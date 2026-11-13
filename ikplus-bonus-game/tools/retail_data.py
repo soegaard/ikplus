@@ -1,0 +1,53 @@
+"""Read addressed numeric data from the R66 listing without assembling code."""
+
+import re
+
+
+DATA = re.compile(
+    r"^\s*(DC|DS)\.([BWL])\s+([^;]+?)\s*;\s*([0-9a-f]+)\b", re.I
+)
+WIDTH = {"B": 1, "W": 2, "L": 4}
+
+
+def number(token):
+    token = token.strip()
+    return int(token[1:], 16) if token.startswith("$") else int(token, 10)
+
+
+def constant(token, width):
+    value = number(token)
+    return value.to_bytes(width, "big", signed=value < 0)
+
+
+class RetailData:
+    def __init__(self, source):
+        self.rows = sorted(
+            (int(m[4], 16), m[1].upper(), WIDTH[m[2].upper()], m[3])
+            for line in source.read_text().splitlines()
+            if (m := DATA.match(line))
+        )
+
+    def read(self, start, length):
+        end = start + length
+        data = bytearray()
+        for i, (address, directive, width, operands) in enumerate(self.rows):
+            if address >= end:
+                break
+            if i + 1 < len(self.rows) and self.rows[i + 1][0] <= start:
+                continue
+            items = operands.split(",")
+            count = number(items[0]) if directive == "DS" else len(items)
+            row_end = address + count * width
+            if row_end <= start:
+                continue
+            offset = max(0, start - address)
+            if address + offset != start + len(data):
+                raise ValueError(f"gap or overlap in listing at 0x{start + len(data):X}")
+            if directive == "DS":
+                row = bytes(count * width)
+            else:
+                row = b"".join(constant(item, width) for item in items)
+            data.extend(row[offset : min(len(row), end - address)])
+        if len(data) != length:
+            raise ValueError(f"incomplete listing data in 0x{start:X}..0x{end:X}")
+        return bytes(data)

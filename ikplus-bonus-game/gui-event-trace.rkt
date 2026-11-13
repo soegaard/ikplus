@@ -1,0 +1,96 @@
+#lang racket
+
+;; Optional GUI event trace. No disk writes occur until capture stops.
+;; See Racket's GUI manual, "Event Dispatching and Eventspaces / Logging".
+
+(provide start-gui-event-tracer
+         trace-gui-span!
+         finish-gui-event-tracer!
+         discard-gui-event-tracer!)
+
+(require racket/format)
+
+;; The GUI reports this prefab payload through Racket's logging system.
+;; Defining the same prefab key lets us recognize the documented data type.
+(struct gui-event (start end name) #:prefab)
+
+(define capacity 16384)
+(struct tracer (path receiver events next count worker) #:mutable)
+
+(define (remember-event! state packet)
+  (define datum (vector-ref packet 2))
+  (when (and (gui-event? datum)
+             (real? (gui-event-start datum))
+             (real? (gui-event-end datum)))
+    (define index (tracer-next state))
+    (define source (if (eq? (vector-ref packet 3) 'ikplus)
+                       "ikplus" "racket-gui"))
+    ;; Only completed events are retained; begin-only records have end=#f.
+    (vector-set! (tracer-events state) index
+                 (vector (gui-event-start datum)
+                         (gui-event-end datum)
+                         source
+                         (gui-event-name datum)))
+    (set-tracer-next! state (modulo (add1 index) capacity))
+    (set-tracer-count! state (min capacity (add1 (tracer-count state))))))
+
+(define (start-gui-event-tracer path)
+  ;; The GUI's own logs and our named spans use the same log receiver.
+  ;; The receiver's background thread owns the ring while gameplay runs.
+  (define receiver (make-log-receiver (current-logger) 'debug))
+  (define state (tracer path receiver (make-vector capacity #f) 0 0 #f))
+  (define worker
+    (thread
+     (lambda ()
+       (let loop ()
+         (remember-event! state (sync receiver))
+         (loop)))))
+  (set-tracer-worker! state worker)
+  state)
+
+(define (trace-gui-span! state name start-ms end-ms)
+  (when state
+    ;; Epoch milliseconds match the timestamps from GUI's built-in logger.
+    (log-message (current-logger) 'debug 'ikplus
+                 (symbol->string name)
+                 (gui-event start-ms end-ms name)
+                 #f)))
+
+(define (csv-field value)
+  (format "\"~a\"" (regexp-replace* #rx"\"" (format "~a" value) "\"\"")))
+
+(define (finish-gui-event-tracer! state)
+  (when state
+    ;; The writer runs only on game shutdown, outside the gameplay period.
+    (kill-thread (tracer-worker state))
+    ;; Drain the small pending tail without generating any more log records.
+    (for ([_ (in-range 1024)])
+      (define packet (sync/timeout 0 (tracer-receiver state)))
+      (when packet (remember-event! state packet)))
+    (define count (tracer-count state))
+    (define start-index (modulo (- (tracer-next state) count) capacity))
+    ;; Never overwrite an existing trace. Use distinct filenames per run.
+    (call-with-output-file
+     (tracer-path state)
+     (lambda (out)
+       (displayln "start_ms,end_ms,duration_ms,source,name" out)
+       (for ([i (in-range count)])
+         (define row (vector-ref (tracer-events state)
+                                 (modulo (+ start-index i) capacity)))
+         (define start (vector-ref row 0))
+         (define end (vector-ref row 1))
+         (fprintf out "~a,~a,~a,~a,~a\n"
+                  (real->decimal-string start 3)
+                  (real->decimal-string end 3)
+                  (real->decimal-string (- end start) 3)
+                  (csv-field (vector-ref row 2))
+                  (csv-field (vector-ref row 3)))))
+     #:exists 'error)
+    (eprintf "IK+ event trace saved: ~a (~a completed events)\n"
+             (tracer-path state) count)))
+
+(define (discard-gui-event-tracer! state)
+  ;; A restart replaces an unfinished capture.  Stop its receiver without
+  ;; writing a partial CSV so the next session begins at the restart marker.
+  (when state
+    (kill-thread (tracer-worker state))))

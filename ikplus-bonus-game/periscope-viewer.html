@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IK+ retail periscope capture — 50 Hz</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { max-width: 1040px; margin: 2rem auto; padding: 0 1rem; background: #141820; color: #edf2f8; }
+    h1 { font-size: 1.35rem; }
+    img { display: block; width: 100%; max-width: 960px; aspect-ratio: 320 / 200;
+          object-fit: contain; image-rendering: pixelated; background: #000; border: 1px solid #566; }
+    .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; }
+    button, select { background: #273c50; color: white; border: 1px solid #607c92;
+                     border-radius: 0.35rem; padding: 0.5rem 0.8rem; font: inherit; cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid gold; }
+    input[type="range"] { flex: 1; min-width: 180px; }
+    #counter { font-variant-numeric: tabular-nums; min-width: 9.5rem; }
+    p { color: #afc1d5; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h1>IK+ — eight retail periscope scripts</h1>
+  <img id="scene" src="frame-0001.png" alt="All eight periscopes at their retail positions">
+  <div class="controls">
+    <button id="play" type="button">Play</button>
+    <button id="prev" type="button">−1 frame</button>
+    <button id="next" type="button">+1 frame</button>
+    <label for="rate">Speed</label>
+    <select id="rate">
+      <option value="0.25">¼×</option><option value="0.5">½×</option>
+      <option value="1" selected>1× (50 Hz)</option><option value="2">2×</option>
+    </select>
+    <span id="counter">Frame 1 / 512</span>
+  </div>
+  <div class="controls"><input id="seek" type="range" min="1" max="512" value="1" aria-label="Frame"></div>
+  <p>The numbered sprites <strong>0–7</strong> run the eight distinct scripts concurrently,
+     each at its original location. These 320×200 PNGs replay the exact sampled poses,
+     wakes, sun reflections and shoreline tiles; fighter and balls are hidden to make
+     the waterline visible. Each step represents 20 ms of game time.
+     <code>frames.csv</code> has the pose, wake and drawing coordinates for every location.</p>
+  <script>
+    const max = 512;
+    const image = document.querySelector('#scene');
+    const seek = document.querySelector('#seek');
+    const counter = document.querySelector('#counter');
+    const play = document.querySelector('#play');
+    const rate = document.querySelector('#rate');
+    let frame = 1, running = false, last = 0, elapsed = 0;
+    const name = i => `frame-${String(i).padStart(4, '0')}.png`;
+    function show(i) {
+      frame = Math.max(1, Math.min(max, i));
+      image.src = name(frame);
+      seek.value = frame;
+      counter.textContent = `Frame ${frame} / ${max}`;
+      // Prefetch a few frames without loading all 256 into memory at once.
+      for (let n = frame + 1; n <= Math.min(max, frame + 3); n++) {
+        const img = new Image(); img.src = name(n);
+      }
+    }
+    function stop() { running = false; play.textContent = 'Play'; }
+    function animate(now) {
+      if (!running) return;
+      elapsed += Math.max(0, Math.min(150, now - last));
+      last = now;
+      const steps = Math.floor(elapsed / (20 / Number(rate.value)));
+      if (steps > 0) {
+        elapsed -= steps * (20 / Number(rate.value));
+        if (frame + steps >= max) { show(max); stop(); return; }
+        show(frame + steps);
+      }
+      requestAnimationFrame(animate);
+    }
+    play.addEventListener('click', () => {
+      if (running) { stop(); return; }
+      if (frame === max) show(1);
+      running = true; last = performance.now(); elapsed = 0;
+      play.textContent = 'Pause'; requestAnimationFrame(animate);
+    });
+    document.querySelector('#prev').addEventListener('click', () => { stop(); show(frame - 1); });
+    document.querySelector('#next').addEventListener('click', () => { stop(); show(frame + 1); });
+    seek.addEventListener('input', () => { stop(); show(Number(seek.value)); });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') { stop(); show(frame - 1); }
+      if (event.key === 'ArrowRight') { stop(); show(frame + 1); }
+    });
+  </script>
+</body>
+</html>
