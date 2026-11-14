@@ -18,7 +18,7 @@
   (with-handlers ([exn:fail?
                    (lambda (e)
                      (place-channel-put channel (list 'unavailable (exn-message e))))])
-    (define bank (prepare-effect-bank))
+    (define bank (prepare-effect-bank #:fight? #t))
     (define mixer
       (with-handlers ([exn:fail? (lambda (e)
                                    (place-channel-put channel

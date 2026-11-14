@@ -1,0 +1,175 @@
+#lang racket/base
+
+(require "ai.rkt" "animation.rkt" "bank.rkt" "math.rkt" "random.rkt" "score.rkt" "state.rkt")
+
+(provide make-round advance-round! fight-continues? advance-fight-clock!
+         rank-fighters result-index begin-results! hold-round-phase!
+         idle-participant! apply-retention! prepare-time-award!)
+
+(define (make-round)
+  (fight-round 0 #x30 25 0 0 0 0 0 0 #f 'fight 'fight 0
+               '(0 1 2) 0 0 #f #f 0 #f #xff 0 0))
+
+(define (advance-round! state)
+  (define r (fight-state-round state))
+  (define fighters (fight-state-fighters state))
+  (define bank (fight-state-bank state))
+  (define human-count (for/sum ([f (in-vector fighters)]) (fighter-human f)))
+  (set-fight-round-human-count! r human-count)
+  (set-fight-state-pending-score! state 0)
+  (set-fight-state-pending-points! state 0)
+  (set-fight-state-score-latch! state 0)
+  (when (zero? human-count)
+    (set-fight-round-number! r 0)
+    (set-fight-round-bonus-counter! r 0)
+    (define difficulty (add1 (fight-round-difficulty r)))
+    (set-fight-round-difficulty! r (if (>= difficulty 4) 2 difficulty)))
+  (set-fight-round-time! r #x30)
+  (set-fight-round-divider! r 25)
+  (when (< (fight-round-number r) #x99)
+    (set-fight-round-number! r (bcd+ (fight-round-number r) 1 2)))
+  (configure-ai! state)
+  (define count (add1 (fight-round-bonus-counter r)))
+  (cond [(= count 3)
+         (define bomb? (fight-round-next-bonus-bomb? r))
+         (set-fight-round-destination! r (if bomb? 'bomb 'ball))
+         (set-fight-round-bonus-counter! r 0)
+         (set-fight-round-next-bonus-bomb?! r (not bomb?))
+         (set-fight-round-difficulty! r (min 5 (add1 (fight-round-difficulty r))))]
+        [else
+         (set-fight-round-destination! r 'fight)
+         (set-fight-round-bonus-counter! r count)])
+  ;; Desktop fight-only routing. A future campaign can consume destination
+  ;; and hand off participants/scores before running the initialization below.
+  (for ([i (in-range 2 -1 -1)])
+    (define f (vector-ref fighters i))
+    (when (zero? human-count) (set-fighter-total-score! f 0))
+    (set-fighter-round-score! f 0)
+    (set-fighter-points! f 0)
+    (set-fighter-last-request! f 0)
+    (set-fighter-request! f 0)
+    (set-fighter-pose! f 0)
+    (set-fighter-hit! f 0)
+    (set-fighter-hit-this-pass?! f #f)
+    (set-fighter-hit-ticks! f 0)
+    (set-fighter-award-ticks! f 0)
+    (set-fighter-burst?! f #f)
+    ;; Cursor setup clears its own animation latches. The source retains
+    ;; secondary wait, old threat and mark phase through round initialization.
+    (set-fighter-x! f (+ (bank-u8 bank 'starts (+ #x63ae i))
+                        (bitwise-and (random-byte! (fight-state-random state)) 3)))
+    (set-fighter-facing! f (bank-u8 bank 'starts (+ (if (= human-count 2) #x63b4 #x63b1) i)))
+    (set-fighter-marker-ticks! f (if (< i 2) 30 0))
+    (force-move! state f #x1c))
+  (set-fight-state-foreground! state 0)
+  (set-fight-state-last-contact! state #f)
+  (set-fight-round-first-attack! r #xff)
+  (hold-round-phase! state 'fight 0 #f)
+  (set-fight-round-message-number! r 0)
+  (set-fight-round-aux-id! r 0)
+  (set-fight-round-aux-ticks! r 0))
+
+(define (fight-continues? state)
+  (define r (fight-state-round state))
+  (and (not (and (zero? (fight-round-time r)) (< (s8 (fight-round-divider r)) 20)))
+       (for/and ([f (in-vector (fight-state-fighters state))]) (< (s8 (fighter-points f)) 6))))
+
+(define (advance-fight-clock! r)
+  (define divider (u8 (sub1 (fight-round-divider r))))
+  (set-fight-round-divider! r divider)
+  (when (and (zero? divider) (positive? (fight-round-time r)))
+    (set-fight-round-time! r (bcd-sub1 (fight-round-time r)))
+    (set-fight-round-divider! r 50)))
+
+(define (standing-key f)
+  ;; Compare the unsigned round point byte, then the two unsigned BCD bytes.
+  (+ (arithmetic-shift (fighter-points f) 16) (fighter-round-score f)))
+
+(define (rank-fighters state)
+  (sort '(0 1 2) > #:key (lambda (i) (standing-key (fighter-at state i)))))
+
+(define (result-index state standings)
+  (define (key i) (standing-key (fighter-at state i)))
+  (define first-tie? (= (key (car standings)) (key (cadr standings))))
+  (define last-tie? (= (key (cadr standings)) (key (caddr standings))))
+  (define ranked-mask
+    (for/fold ([mask 0]) ([slot (in-list standings)])
+      (+ (* 2 mask) (fighter-human (fighter-at state slot)))))
+  (values (+ (if first-tie? 14 0) (if last-tie? 7 0) ranked-mask) ranked-mask))
+
+(define (hold-round-phase! state phase ticks message)
+  (define r (fight-state-round state))
+  (set-fight-round-phase! r phase)
+  (set-fight-round-hold! r ticks)
+  (set-fight-round-message! r message)
+  (define sink (fight-state-event-sink state))
+  (when sink (sink 'round-phase (list phase (fight-round-number r) ticks message))))
+
+(define (begin-results! state)
+  (define bank (fight-state-bank state))
+  (define r (fight-state-round state))
+  (define standings (rank-fighters state))
+  (define-values (index ranked) (result-index state standings))
+  (define outcome (bank-u8 bank 'result (+ #x5cd0 index)))
+  (set-fight-round-standings! r standings)
+  (set-fight-round-ranked-humans! r ranked)
+  (set-fight-round-outcome! r index)
+  (set-fight-round-result-message!
+   r (if (zero? ranked)
+         (bank-u8 bank 'result (+ #x5cec (bitwise-and (random-byte! (fight-state-random state)) 31)))
+         (arithmetic-shift outcome -4)))
+  (for ([slot (in-range 2 -1 -1)])
+    (define f (fighter-at state slot))
+    (set-fighter-held?! f #f)
+    (set-fighter-request! f 0)
+    (set-fighter-idle! f 0)
+    (set-fighter-hit-ticks! f (bitwise-and (fighter-hit-ticks f) #x3f))
+    (set-fighter-award-ticks! f (bitwise-and (fighter-award-ticks f) #x3f))
+    (when (positive? (fighter-wait-ticks f)) (set-fighter-wait-ticks! f 120)))
+  (set-fight-round-suppress-recovery-sound?!
+   r (eqv? (fight-sound-state-delayed-id (fight-state-sound state)) 6))
+  (hold-round-phase! state 'recover 100 #f))
+
+(define (idle-participant! state)
+  (define r (fight-state-round state))
+  (and
+   (memv (fight-round-result-message r) '(6 9))
+   (>= (s8 (fight-round-number r)) 2)
+   (let ([f0 (fighter-at state 0)] [f1 (fighter-at state 1)])
+     (cond
+       [(and (= (fighter-human f0) (fighter-human f1) 1)
+             (= (fighter-last-request f0) (fighter-last-request f1) 0))
+        (set-fighter-human! f0 0)
+        (set-fighter-human! f1 0)
+        (set-fight-round-human-count! r 0)
+        'both]
+       [else
+        (for/or ([f (in-list (list f0 f1))])
+          (and (positive? (fighter-human f)) (zero? (fighter-last-request f))
+               (< (s16 (arithmetic-shift (fighter-total-score f) -8)) #x50)
+               (begin (set-fighter-human! f 0) (fighter-slot f))))]))))
+
+(define (apply-retention! state)
+  (define r (fight-state-round state))
+  (define mask
+    (bitwise-and (bank-u8 (fight-state-bank state) 'result (+ #x5cd0 (fight-round-outcome r))) 7))
+  (cond
+    [(zero? mask) (if (zero? (fight-round-ranked-humans r)) 'demo 'match-over)]
+    [else
+     (for ([slot (in-list (reverse (fight-round-standings r)))] [shift (in-naturals)])
+       (define f (fighter-at state slot))
+       (set-fighter-human! f (bitwise-and (fighter-human f) (arithmetic-shift mask (- shift)))))
+     (set-fighter-human! (fighter-at state 2) 0)
+     (if (for/or ([i (in-range 2)]) (positive? (fighter-human (fighter-at state i))))
+         'fight
+         'match-over)]))
+
+(define (prepare-time-award! state)
+  (define r (fight-state-round state))
+  (set-fight-state-pending-score! state 1)
+  (set-fight-state-score-latch! state 0)
+  (cond [(zero? (fight-round-time r)) #f]
+        [else
+         (set-fight-round-time! r (bcd-sub1 (fight-round-time r)))
+         (award-score! state (fighter-at state (car (fight-round-standings r))))
+         #t]))

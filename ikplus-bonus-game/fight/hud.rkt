@@ -1,0 +1,162 @@
+#lang racket/base
+
+(require "bank.rkt" "math.rkt" "messages.rkt" "score.rkt" "state.rkt")
+
+(provide draw-fight-hud! draw-scene-message! draw-belt-message!)
+
+;; put! writes one destination palette index. paint-sprite! draws indexed
+;; masked artwork at logical screen coordinates.
+(define (draw-glyph! put! font rows code x y color
+                     #:replace? [replace? #f] #:scale-y [scale-y 1] #:outline? [outline? #f])
+  (for ([row (in-range rows)])
+    (define bits (bytes-ref font (+ (* rows code) row)))
+    (define edge (bitwise-xor bits (bitwise-ior bits (arithmetic-shift bits 1)
+                                               (arithmetic-shift bits -1))))
+    (for ([dx (in-range 8)])
+      (define mask (arithmetic-shift #x80 (- dx)))
+      (define ink
+        (cond [(flag? bits mask) color]
+              [(and outline? (flag? edge mask)) 15]
+              [replace? 0]
+              [else #f]))
+      (when ink
+        (for ([dy (in-range scale-y)])
+          (put! (+ x dx) (+ y (* row scale-y) dy) ink))))))
+
+(define (draw-fight-hud! bank frame put! paint-sprite! paused?)
+  (define h (fight-display-hud frame))
+  (define p (fight-display-picture frame))
+  (define font (bank-bytes bank 'hud_font))
+  (define (cell code column color)
+    (draw-glyph! put! font 8 code (* 8 (remainder column 40)) (* 8 (quotient column 40))
+                 color #:replace? #t))
+  (define (two-digits bcd column color)
+    (cell (arithmetic-shift bcd -4) column color)
+    (cell (bitwise-and bcd 15) (add1 column) color))
+  (for ([points (in-list (fight-hud-points h))]
+        [score (in-list (fight-hud-scores h))] [slot (in-naturals)])
+    (define pip-origin (bank-u8 bank 'hud-columns (+ #x7d38 slot)))
+    (for ([pip (in-range 6)])
+      (cell #x0c (+ pip-origin pip)
+            (bank-u8 bank 'pips (+ (if (< pip (s8 points)) #x7cc6 #x7cc9) slot))))
+    (define column (bank-u8 bank 'hud-columns (+ #x7d3b slot)))
+    (define color (bank-u8 bank 'hud-columns (+ #x7d41 slot)))
+    (define seen? #f)
+    (for ([digit (in-range 6)])
+      (define nibble (bitwise-and (arithmetic-shift score (* -4 (- 5 digit))) 15))
+      (when (positive? nibble) (set! seen? #t))
+      (cell (if (or seen? (= digit 5)) nibble #x0a) (+ column digit) color)))
+  (for ([slot (in-range 2)])
+    (define active? (and (positive? (list-ref (fight-hud-humans h) slot))
+                         (not (bitwise-bit-set? (list-ref (fight-hud-markers h) slot) 2))))
+    (paint-sprite! (if active? (if (= slot 0) 'player-0 'player-1) 'player-2)
+                   (if (= slot 0) 48 128) 0))
+  (cell #x1c 28 12)
+  (cell #x26 29 12)
+  (two-digits (fight-hud-round h) 68 12)
+  (define demo? (andmap zero? (fight-hud-humans h)))
+  (define status (cond [paused? #"PAUSE"] [demo? #"DEMO "] [else #"TIME="]))
+  (define status-color
+    (cond [paused? (if (bitwise-bit-set? (fight-hud-master h) 4) 5 15)]
+          [demo? 3] [else 6]))
+  (for ([c (in-bytes status)] [column (in-range 32 37)])
+    (cell (if (= c 32) 10 (- c #x30)) column status-color))
+  (define time (fight-hud-time h))
+  (two-digits time 38
+              (if (and (not paused?) (eq? (fight-hud-phase h) 'fight) (< time 6))
+                  (bank-u8 bank 'time-warning
+                           (+ #x6bb8 (if (bitwise-bit-set? (fight-picture-counter p) 2) 1 0)))
+                  6))
+  (paint-sprite! 'fixed-badge 256 10)
+  (paint-sprite! (string->symbol (format "speed-~a" (fight-hud-speed h))) 288 10))
+
+(define (draw-scene-message! bank picture put! paint-sprite! paint-speaker!)
+  (define id (fight-picture-message picture))
+  (define speaker (fight-picture-speaker picture))
+  (when (and id speaker)
+    (define record (bank-bytes bank (string->symbol (format "message-~a" id))))
+    (define width (+ 2 (bytes-ref record 0)))
+    (define speaker-column (speaker-view-column speaker))
+    (define left (message-left-column speaker-column width))
+    (define x-border-left (+ (* 8 left) 7))
+    (define x-border-right (* 8 (+ left width -1)))
+    (for ([row (in-range 21)])
+      (define y (+ 117 row))
+      (put! x-border-left y 4)
+      (put! x-border-right y 4)
+      (unless (or (zero? row) (= row 20))
+        (put! (sub1 x-border-left) y 4)
+        (put! (add1 x-border-right) y 4))
+      (for ([x (in-range (add1 x-border-left) x-border-right)]) (put! x y 4)))
+    (paint-sprite! 'message-pointer (+ 6 (* 8 speaker-column)) 138)
+    (define font (bank-bytes bank 'scene_font))
+    (define names (bank-bytes bank 'message-names))
+    (define color (bytes-ref record 1))
+    (define new-column (+ left 1))
+    (define line 0)
+    (define column new-column)
+    (define doubled? #f)
+    (define saved-line 0)
+    (define (emit code ink)
+      (define offset (+ 2 (* line 4)))
+      (define y (quotient (integer-bytes->integer (bank-bytes bank 'line_offsets)
+                                                  #f #t offset (+ offset 2)) 160))
+      (draw-glyph! put! font 5 (- code #x30) (* 8 column) y ink
+                   #:scale-y (if doubled? 2 1))
+      (set! column (add1 column)))
+    (define (rank-name rank)
+      (define slot (list-ref (fight-picture-standings picture) rank))
+      (define offset (+ 6 (bytes-ref names (+ 3 slot))))
+      (define ink (bytes-ref names (+ 21 slot)))
+      (for ([i (in-range offset (+ offset (bytes-ref names slot)))])
+        (emit (bytes-ref names i) ink)))
+    (for ([at (in-range 3 (bytes-length record))]
+          #:break (= (bytes-ref record at) #x9b))
+      (define token (bytes-ref record at))
+      (cond
+        [(<= 1 token 9) (set! column (+ column token))]
+        [(<= #x0a token #x0c) (rank-name (- token #x0a))]
+        [(<= #x30 token #x5e) (emit token color)]
+        [else
+         (case token
+           [(#x9a)
+            (set! doubled? #t)
+            (when (= at 3) (set! saved-line line) (set! line 3))]
+           [(#x9c)
+            (when (< line 3) (set! line (add1 line)) (set! column new-column))]
+           [(#x9d)
+            (define value (fight-picture-message-number picture))
+            (define tens (arithmetic-shift value -4))
+            (emit (if (zero? tens) #x40 (+ #x30 tens)) color)
+            (emit (+ #x30 (bitwise-and value 15)) color)]
+           [(#x9e)
+            (set! doubled? #f)
+            (when (= at 3) (set! line saved-line))])]))
+    (paint-speaker! (speaker-view-pose speaker) (+ 20 (* 4 speaker-column)))
+    (for ([mark (in-list (speaker-view-decorations speaker))])
+      (define phase (car mark))
+      (define x (- (* 2 (u8 (+ (* 4 speaker-column) 14 (cadr mark)))) 32))
+      (define y (+ 140 (caddr mark)))
+      (paint-sprite! (string->symbol (format "decoration-~a" phase)) x y))))
+
+(define (draw-belt-message! bank frame put!)
+  (define id (fight-picture-aux-id (fight-display-picture frame)))
+  (when id
+    (define script (bank-bytes bank (string->symbol (format "aux-~a" id))))
+    (define color (bytes-ref script 0))
+    (define x 0)
+    (define y 121)
+    (define font (bank-bytes bank 'scene_font))
+    (define (emit code)
+      (draw-glyph! put! font 5 (- code #x30) x y color #:outline? #t)
+      (set! x (+ x 8)))
+    (for ([i (in-range 1 (bytes-length script))] #:break (= (bytes-ref script i) #x9b))
+      (define token (bytes-ref script i))
+      (cond
+        [(<= 0 token #x14) (set! x (+ x (* 8 token)))]
+        [(= token #x20) (set! x (+ x 8))]
+        [(= token #x9c) (set! x 0) (set! y (+ y 8))]
+        [(memv token '(#x9f #xa0))
+         (define total (list-ref (fight-hud-scores (fight-display-hud frame)) (- token #x9f)))
+         (for ([c (in-bytes (belt-name bank total))]) (emit (if (= c #x3c) #x40 c)))]
+        [(<= #x30 token #x5f) (emit token)]))))

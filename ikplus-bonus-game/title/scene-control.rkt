@@ -1,10 +1,12 @@
 #lang racket/base
 
 (provide initial-scene scene-key-action scene-click-action
-         press-key! release-key! clear-shield-input! shield-key-down?)
+         press-key! release-key! clear-shield-input! consume-control-keys! shield-key-down?)
 
-(define (initial-scene skip-title? periscope? ambient-capture? ambient-preview?)
-  (if (or skip-title? periscope? ambient-capture? ambient-preview?) 'bonus 'title))
+(define (initial-scene skip-title? periscope? ambient-capture? ambient-preview? [fight? #f])
+  (cond [(or skip-title? periscope? ambient-capture? ambient-preview?) 'bonus]
+        [fight? 'fight]
+        [else 'title]))
 
 (define (scene-key-action scene key paused?)
   (case key
@@ -20,8 +22,16 @@
        [(title)
         (case key
           [(#\space #\return #\newline numpad-enter) 'play]
+          [(#\b) 'bonus]
           [(escape) 'close]
           [(#\n) (and paused? 'step)]
+          [else #f])]
+       [(fight)
+        (case key
+          [(escape) 'title]
+          [(#\n) (and paused? 'step)]
+          [(f6 f7 f8 f9 f10) 'speed]
+          [(#\b) 'belt]
           [else #f])]
        [(bonus)
         (case key
@@ -38,7 +48,8 @@
           [(#\0 #\1 #\2 #\3) 'select]
           [else #f])])]))
 
-(define (scene-click-action scene) (if (eq? scene 'title) 'play 'inspect))
+(define (scene-click-action scene)
+  (case scene [(title) 'play] [(bonus) 'inspect] [else #f]))
 
 (define (press-key! held key)
   (cond [(hash-ref held key #f) #f]
@@ -48,7 +59,10 @@
 
 (define (clear-shield-input! held)
   ;; Ignore repeat events from directions down at a scene change until release.
-  (for ([key (in-list '(left right up down))] #:when (hash-has-key? held key))
+  (consume-control-keys! held '(left right up down)))
+
+(define (consume-control-keys! held keys)
+  (for ([key (in-list keys)] #:when (hash-has-key? held key))
     (hash-set! held key 'consumed)))
 
 (define (shield-key-down? held key) (eq? (hash-ref held key #f) 'held))

@@ -7,33 +7,43 @@
          resample-pcm prepare-effect-bank)
 
 (define-runtime-path samples-dir "../assets/sounds/pcm")
+(define-runtime-path fight-samples-dir "../assets/sounds/fight-pcm")
 (define effect-ids '(#x03 #x0b #x0d #x0e #x0f #x11))
+(define fight-effect-ids
+  (for/list ([id (in-range 18)] #:unless (memv id effect-ids)) id))
 (define pal-clock 3546895)
 (define output-rate 48000)
 
 (define (effect-period spawned master-tick)
   (bitwise-and (+ 420 (* -2 spawned) (bitwise-and master-tick 7)) #xffff))
 
-(define (read-sample-bank)
+(define (read-bank directory ids)
   (define manifest
-    (call-with-input-file (build-path samples-dir "manifest.json") read-json))
+    (call-with-input-file (build-path directory "manifest.json") read-json))
   (unless (and (equal? (hash-ref manifest 'schema_version #f) 1)
                (equal? (hash-ref manifest 'encoding #f) "signed 8-bit mono PCM"))
     (error 'read-sample-bank "unsupported sound manifest"))
   (define bank
     (for/fold ([bank (hash)]) ([sample (in-list (hash-ref manifest 'effects))])
       (define id (hash-ref sample 'id))
-      (unless (and (memv id effect-ids) (not (hash-has-key? bank id)))
+      (unless (and (memv id ids) (not (hash-has-key? bank id)))
         (error 'read-sample-bank "unexpected or duplicate effect ID ~a" id))
-      (define samples (file->bytes (build-path samples-dir (hash-ref sample 'file))))
+      (define samples (file->bytes (build-path directory (hash-ref sample 'file))))
       (unless (and (= (bytes-length samples) (hash-ref sample 'programmed_bytes))
                    (equal? (bytes->hex (sha256-bytes samples))
                            (hash-ref sample 'programmed_sha256)))
         (error 'read-sample-bank "effect ~a does not match the sample manifest" id))
       (hash-set bank id samples)))
-  (unless (= (hash-count bank) (length effect-ids))
-    (error 'read-sample-bank "missing bonus effects"))
+  (unless (= (hash-count bank) (length ids))
+    (error 'read-sample-bank "missing effects in ~a" directory))
   bank)
+
+(define (read-sample-bank #:fight? [fight? #f])
+  (define bonus (read-bank samples-dir effect-ids))
+  (if fight?
+      (for/fold ([out bonus]) ([(id sample) (in-hash (read-bank fight-samples-dir fight-effect-ids))])
+        (hash-set out id sample))
+      bonus))
 
 (define (bytes->hex data)
   (define digits "0123456789abcdef")
@@ -63,11 +73,13 @@
         [(> reported-frames frames) (subbytes converted 0 (* 2 frames))]
         [else converted]))
 
-(define (prepare-effect-bank)
+(define (prepare-effect-bank #:fight? [fight? #f])
   (define resample-bytes (dynamic-require 'racket-audio/resampler 'resample-bytes))
   (define signed
-    (for/hash ([(id data) (in-hash (read-sample-bank))])
+    (for/hash ([(id data) (in-hash (read-sample-bank #:fight? fight?))])
       (values id (signed8->signed16 data))))
-  (for*/hash ([(id samples) (in-hash signed)] [period (in-range 292 428)])
+  (define (periods id)
+    (if (memv id effect-ids) (in-range 292 428) (in-range 314 393)))
+  (for*/hash ([(id samples) (in-hash signed)] [period (periods id)])
     (values (cons id period)
             (resample-pcm resample-bytes samples (/ pal-clock period)))))

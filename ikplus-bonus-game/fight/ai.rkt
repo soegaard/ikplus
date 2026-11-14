@@ -1,0 +1,94 @@
+#lang racket/base
+
+(require "animation.rkt" "bank.rkt" "math.rkt" "random.rkt" "state.rkt")
+
+(provide configure-ai! select-opponent choose-ai-move update-ai!)
+
+(define (ai-byte state address [index 0])
+  (bank-u8 (fight-state-bank state) 'ai (+ address index)))
+
+(define (configure-ai! state)
+  (define r (fight-state-round state))
+  (define bank (fight-state-bank state))
+  (define index (bitwise-and (fight-round-number r) 7))
+  (define response (bank-u8 bank 'controls (+ #x6eec index)))
+  (define initiative (bank-u8 bank 'controls (+ #x6ef4 index)))
+  (define default (fight-round-difficulty r))
+  (set-fight-round-response! r (if (zero? response) default response))
+  (set-fight-round-initiative! r (if (zero? initiative) default initiative))
+  (set-fight-round-target-bias! r (bank-u8 bank 'controls (+ #x6efc index))))
+
+(define (select-opponent state slot)
+  (define r (fight-state-round state))
+  (define bank (fight-state-bank state))
+  (define (opponent table index) (bank-u8 bank 'controls (+ table index)))
+  (define (hit? index) (positive? (fighter-hit (fighter-at state index))))
+  (cond
+    [(memv (fight-round-human-count r) '(0 2))
+     (define first (opponent #x6e5e slot))
+     (define other (opponent #x6e61 slot))
+     (define target
+       (if (< (s8 (fighter-points (fighter-at state first)))
+              (s8 (fighter-points (fighter-at state other))))
+           other first))
+     (if (hit? target) (opponent #x6e5e target) target)]
+    [else
+     (define offset (u8 (+ slot (* 3 (fighter-human (fighter-at state 1)))
+                           (fight-round-target-bias r))))
+     (define target (bank-u8 bank 'ai-targets (+ #x6fde offset)))
+     (if (hit? target) (bank-u8 bank 'ai-targets (+ #x6fe4 offset)) target)]))
+
+(define (proactive-move state target geometry q)
+  (define rng (fight-state-random state))
+  (cond
+    [(positive? (fighter-hit target))
+     (ai-byte state #x72f6 (bounded-choice! rng 12))]
+    [(positive? (ai-byte state #x72ba geometry))
+     (define index (bounded-choice! rng 12))
+     (cond [(< q 8) (ai-byte state #x730f index)]
+           [(< q 12) #x0e]
+           [else (ai-byte state #x7303 index)])]
+    [(>= q 10) (ai-byte state #x731b (bounded-choice! rng 12))]
+    [else
+     (define count (ai-byte state #x72b4 (fight-round-difficulty (fight-state-round state))))
+     (ai-byte state #x7367 (+ (ai-byte state #x73d3 q) (bounded-choice! rng count)))]))
+
+(define (response-move state level move class geometry)
+  (define rng (fight-state-random state))
+  (define folded (if (< geometry 4) geometry (- 7 geometry)))
+  (define (try threshold-address mask)
+    (define draw (random-byte! rng))
+    (and (or (negative? (s8 level)) (>= draw (ai-byte state threshold-address level)))
+         (ai-byte state #x7327 (u8 (+ (* 8 (+ (* 2 folded) class))
+                                      (bitwise-and draw mask))))))
+  (or (and (memv move '(2 5 6)) (try #x72a2 3))
+      (try #x72a8 7)))
+
+(define (choose-ai-move state f)
+  (define r (fight-state-round state))
+  (define target (fighter-at state (select-opponent state (fighter-slot f))))
+  (define-values (geometry q) (pair-geometry f target))
+  (define idle-route? (or (zero? (fighter-threat target)) (>= (fighter-hold target) 4)))
+  (define move (fighter-active target))
+  (define (initiative)
+    (define level (fight-round-initiative r))
+    (and (not (negative? (s8 level)))
+         (>= (random-byte! (fight-state-random state)) (ai-byte state #x72ae level))
+         (proactive-move state target geometry q)))
+  (cond
+    [(and (positive? (fighter-active f)) (not (flag? (fighter-flags f) #x10))) #f]
+    [(and idle-route? (>= (fighter-idle f) 48)) (proactive-move state target geometry q)]
+    [(and (not idle-route?) (< q 9))
+     (define class (ai-byte state #x72d2 move))
+     (or (and (not (negative? (s8 class)))
+              (response-move state (fight-round-response r) move class geometry))
+         (initiative))]
+    [else (initiative)]))
+
+(define (update-ai! state f)
+  (when (zero? (fighter-human f))
+    (define move (choose-ai-move state f))
+    (when move
+      (set-fighter-request! f move)
+      (select-request! state f)
+      (set-fighter-request! f 0))))

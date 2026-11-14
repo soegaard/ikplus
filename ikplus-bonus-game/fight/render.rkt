@@ -1,0 +1,51 @@
+#lang racket/base
+
+(require skia skia/gpu "composite.rkt" "state.rkt")
+
+(provide make-fight-renderer fight-renderer-image! fight-renderer-close!)
+
+(struct fight-renderer
+  (bank indices rgba [palette #:mutable] [belts #:mutable]
+        [key #:mutable] [context #:mutable] [image #:mutable]))
+
+(define (make-fight-renderer bank)
+  (define size (* fight-width fight-height))
+  (fight-renderer bank (make-bytes size) (make-bytes (* 4 size))
+                  #f #f #f #f #f))
+
+(define (fight-renderer-close! renderer)
+  (when (fight-renderer-image renderer)
+    (skia-close! (fight-renderer-image renderer))
+    (set-fight-renderer-image! renderer #f))
+  (set-fight-renderer-key! renderer #f)
+  (set-fight-renderer-context! renderer #f))
+
+(define (fight-renderer-image! renderer frame paused? [context #f])
+  (define hud (fight-display-hud frame))
+  (define key
+    (list (fight-display-picture frame) (struct-copy fight-hud hud
+                                                    [master (if (and paused? (bitwise-bit-set?
+                                                                              (fight-hud-master hud) 4))
+                                                                16 0)])
+          paused?))
+  (unless (and (eq? context (fight-renderer-context renderer))
+               (equal? key (fight-renderer-key renderer)))
+    (define bank (fight-renderer-bank renderer))
+    (define belts (fight-hud-belts hud))
+    (unless (equal? belts (fight-renderer-belts renderer))
+      (set-fight-renderer-palette! renderer (make-fight-palette bank belts))
+      (set-fight-renderer-belts! renderer belts))
+    (define pixels (fight-renderer-indices renderer))
+    (define rgba (fight-renderer-rgba renderer))
+    (compose-fight-indices! bank frame pixels #:paused? paused?)
+    (fight-indices->rgba! pixels (fight-renderer-palette renderer) rgba)
+    (define next
+      (if context
+          (with-skia ([im (rgba-bytes->image fight-width fight-height rgba #:premultiplied? #t)])
+            (gpu-upload-image context im #:budgeted? #f))
+          (rgba-bytes->image fight-width fight-height rgba #:premultiplied? #t)))
+    (fight-renderer-close! renderer)
+    (set-fight-renderer-key! renderer key)
+    (set-fight-renderer-context! renderer context)
+    (set-fight-renderer-image! renderer next))
+  (fight-renderer-image renderer))

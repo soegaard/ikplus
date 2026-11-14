@@ -1,0 +1,98 @@
+#lang racket/base
+
+(require rackunit skia skia/gpu "../bank.rkt" "../composite.rkt" "../render.rkt"
+         "../session.rkt" "../state.rkt")
+
+(define bank (load-fight-bank))
+
+(define (fixture bodies)
+  (define s (make-fight-session bank))
+  (define base (fight-presented-frame s))
+  (define picture (fight-display-picture base))
+  (struct-copy fight-display base
+               [picture
+                (struct-copy fight-picture picture
+                             [bodies
+                              (for/list ([spec (in-list bodies)])
+                                (apply fight-body (append spec '(0 0 0 0 0 0 0 #f 0))))])]))
+
+(define (paint frame)
+  (compose-fight-indices! bank frame (make-bytes (* fight-width fight-height))))
+
+(define (pixel frame x y)
+  (bytes-ref frame (+ (* 320 y) x)))
+
+(test-case "R66 pose 0 body pixels use full-width mirror and three plane maps"
+  ;; Indexed source color on the first opaque bonnet/gi sample in the
+  ;; R66 catalog, with a mirrored span origin based on 80 source pixels.
+  (for ([slot '(0 1 2)] [expected '(4 5 1)])
+    (define x 50)
+    (define px (- (* x 2) 32))
+    (define front (paint (fixture (list (list slot x 0 0)))))
+    (define back (paint (fixture (list (list slot x 1 0)))))
+    (check-equal? (pixel front (+ px 13) 152) expected)
+    (check-equal? (pixel back (+ px (- 79 13)) 152) expected))
+  (define overlap (paint (fixture '((0 50 0 0) (2 50 0 0) (1 50 0 0)))))
+  (check-equal? (pixel overlap 81 152) 5 "the last opaque body wins")
+  (check-eq? (pose-data-state (bank-pose bank #x57)) 'empty_list)
+  (check-eq? (pose-data-state (bank-pose bank #x58)) 'zero_pointer))
+
+(test-case "Combined shadows match the R14 floor-map model"
+  ;; Hashes come from applying the source manifest's independent output-to-
+  ;; input pixel maps to two sets of the original shadow rows.
+  (for ([bodies '(((0 36 0 0) (1 80 1 0) (2 120 1 0))
+                   ((0 35 0 0) (1 36 1 0) (2 130 0 58)))]
+        [expected '("90c6864ec061e1b7ab652bcf8ac21b23bba9de014da89db33cf51976b52c2ee0"
+                    "82df5b3147e5719fb3c106de2962292289f8247a569b1bebc7ca5ca8779b7ea9")])
+    (define h (sha256-bytes (subbytes (paint (fixture bodies)) (* 320 192))))
+    (define digits "0123456789abcdef")
+    (define actual
+      (list->string
+       (for*/list ([b (in-bytes h)] [n (in-list (list (arithmetic-shift b -4) (bitwise-and b 15)))])
+         (string-ref digits n))))
+    (check-equal? actual expected)))
+
+(test-case "Seven points fill the same six pip cells as six points"
+  (define frame (fixture '()))
+  (define h (fight-display-hud frame))
+  (define (points n)
+    (paint (struct-copy fight-display frame [hud (struct-copy fight-hud h [points (list n 0 0)])])))
+  (check-equal? (subbytes (points 7) 0 (* 320 8)) (subbytes (points 6) 0 (* 320 8)))
+  (check-not-equal? (subbytes (points 5) 0 (* 320 8)) (subbytes (points 6) 0 (* 320 8))))
+
+(test-case "Paint caching is independent from simulation and immutable across repeated paints"
+  (define s (make-fight-session bank))
+  (define r (make-fight-renderer bank))
+  (define snapshot (fight-presented-frame s))
+  (define diagnostics (fight-session-diagnostics s))
+  (define im (fight-renderer-image! r snapshot #f))
+  (check-eq? im (fight-renderer-image! r (fight-presented-frame s) #f))
+  (check-equal? diagnostics (fight-session-diagnostics s))
+  (check-equal? snapshot (fight-presented-frame s))
+  (fight-renderer-close! r))
+
+(when (getenv "IKPLUS_TEST_METAL")
+  (test-case "Raster and Metal paint identical native-size fight pixels"
+    (define frame (fixture '((2 115 1 #x27) (1 83 1 #x14) (0 53 0 #x45))))
+    (define r (make-fight-renderer bank))
+    (define gpu (make-gpu-context #:backend 'metal))
+    (define (draw canvas im)
+      (canvas-clear! canvas "#777777")
+      (draw-image-rect canvas im 0 0 320 200 #:sampling 'nearest))
+    (define expected
+      (with-skia ([s (make-surface 320 200)])
+        (draw (surface-canvas s) (fight-renderer-image! r frame #f))
+        (with-skia ([snap (surface-snapshot s)])
+          (image->rgba-bytes snap))))
+    (fight-renderer-close! r)
+    (dynamic-wind
+      void
+      (lambda ()
+        (call-with-gpu-context
+         gpu
+         (lambda ()
+           (with-skia ([s (make-gpu-surface gpu 320 200)])
+             (draw (surface-canvas s) (fight-renderer-image! r frame #f gpu))
+             (check-equal? (gpu-surface->rgba-bytes s) expected)
+             (fight-renderer-close! r)))))
+      (lambda () (fight-renderer-close! r) (gpu-context-close! gpu)))))

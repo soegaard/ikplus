@@ -1,19 +1,48 @@
-# IK+ (Amiga) — playable ball and shield bonus round
+# IK+ (Amiga)
 
 The Amiga title plays on launch. It includes the particle wipe, credits,
 fighter miniatures, production-card puzzle, and keyboard help. It repeats
 after about 57 seconds. Press **Enter**, **Space**, or click the
-canvas to start the bonus round. **Escape** returns from the bonus to the
-title and closes the game from the title. **R** restarts the current scene.
+canvas to fight as the white fighter against the red and blue computer
+fighters. Press **B** on the title for the ball-and-shield bonus.
+**Escape** returns to the title and closes the game from the title.
+**R** restarts the current scene.
 On launch with music enabled, the opening note leads the visible particles
 by about a quarter second. The music continues from the same position across
 scene changes and restarts.
 
-Use `--skip-title` to start directly in the bonus round. The existing
-scenery capture flags and `--ambient KIND` start in the bonus scene
+Use `--fight` to start a fight directly and `--skip-title` to start in the bonus.
+The existing scenery capture flags and `--ambient KIND` start in the bonus scene
 automatically. The arrow keys move the shield there. On the title,
 **P** pauses and **N** advances one tick while paused. **F1** opens the
 Diagnostics window, and **F** toggles the current scene's FPS counter.
+
+In a fight, the arrow keys give directions and **Space** is Fire. Use
+diagonals to choose more moves. Forward and back refer to the way the
+fighter faces.
+
+| Direction | Direction alone | With Space |
+| --- | --- | --- |
+| Up | Jump | Flying kick |
+| Up + Forward | Face punch | Head butt |
+| Forward | Walk forward | Stomach kick |
+| Down + Forward | Shin kick | Face kick |
+| Down | Footsweep | Reverse footsweep |
+| Down + Back | Stomach punch | Reverse back kick |
+| Back | Walk backward | Back flip |
+| Up + Back | Reverse punch | Double head-kick |
+
+**P** pauses the fight, **N** steps one 50 Hz service while paused, and
+**B** shows the current belt. **F6–F10** choose speeds 0–4.
+NORMAL publishes a new fighter frame every five eligible services, about
+100 ms. Input sampling, clock and recovery run on the 50 Hz service.
+Use `--fight-speed 0..4` and `--fight-seed N` to reproduce a session.
+
+The result screen ranks all three fighters, awards remaining time when
+applicable, and advances qualified players to the next fight. The desktop
+campaign continues with fights at bonus boundaries. Ball-and-shield is
+available as practice from the title. The bomb bonus, automatic campaign
+bonuses, a second keyboard player, and high-score entry are outside this release.
 
 The original four-voice music and sound effects start at 25% master gain.
 The music keeps all four voices while effects play on a fifth software voice.
@@ -28,7 +57,8 @@ this directory:
 
 ~~~sh
 ./run-macos.sh --renderer gpu --backend metal
-./run-macos.sh --renderer gpu --backend metal --fullscreen
+./run-macos.sh --fight --renderer gpu --backend metal --fullscreen
+./run-macos.sh --fight --renderer raster
 ./run-macos.sh --renderer gpu --backend metal --skip-title
 ~~~
 
@@ -48,7 +78,29 @@ and native submission timestamps.
 
 On the title, **R** starts a GUI trace when `--gui-events` is set. The
 trace identifies the title stage, preview frame, decode time and GPU upload
-time. Start a bonus trace with **R** after entering the bonus.
+time. After entering the fight or bonus, **R** starts a trace for that scene.
+Fight traces include publication, contact, and round phase events.
+
+## Rebuilding and checking the fight
+
+The packaged `assets/fight` bank supplies the original input, move, AI,
+contact, score, and results tables, 96 indexed pose slots, HUD and feedback
+art, and floor shadow rows. The fight's CPU and Metal renderers share an
+indexed compositor. The sound worker uses the same four music voices and
+fifth effect voice for both game modes.
+
+~~~sh
+python3 extract-retail-fight.py
+python3 extract-retail-bonus-sounds.py --fight-bank
+python3 tools/test-retail-fight.py
+raco test fight/tests/*.rkt
+IKPLUS_TEST_METAL=1 raco test fight/tests/presentation-tests.rkt
+~~~
+
+Use the same Racket installation and collections as the launcher. Extraction
+uses the sibling R66 reconstruction. Normal play and the Racket tests use
+the packaged bank. Pass `--contact-sheet /tmp/ikplus-fight-poses.png` to the
+fight extractor to inspect all three colors and both facings with Pillow.
 
 ## Rebuilding and checking the title
 

@@ -3,11 +3,11 @@
 (require racket/format racket/list racket/path "protocol.rkt")
 
 (provide make-audio-trace audio-trace-model! audio-trace-program!
-         audio-trace-output! save-audio-trace!)
+         audio-trace-output! save-audio-trace! set-audio-trace-scene!)
 
-(struct audio-trace (rows [next #:mutable] [count #:mutable] [ordinal #:mutable]))
-(define (make-audio-trace)
-  (audio-trace (make-vector 4096 #f) 0 0 0))
+(struct audio-trace (rows [next #:mutable] [count #:mutable] [ordinal #:mutable] [scene #:mutable]))
+(define (make-audio-trace #:scene [scene 'bonus])
+  (audio-trace (make-vector 4096 #f) 0 0 0 scene))
 
 (define (record! state tick generation phase id context source slot impact deflection
                  delay spawned period sequence due time detail)
@@ -15,7 +15,7 @@
   (set-audio-trace-ordinal! state ordinal)
   (vector-set! (audio-trace-rows state) (audio-trace-next state)
                (list ordinal tick generation phase id context source slot impact deflection
-                     delay spawned period sequence due time detail))
+                     delay spawned period sequence due time detail (audio-trace-scene state)))
   (define capacity (vector-length (audio-trace-rows state)))
   (set-audio-trace-next! state (modulo (add1 (audio-trace-next state)) capacity))
   (set-audio-trace-count! state (min capacity (add1 (audio-trace-count state)))))
@@ -26,7 +26,7 @@
 
 (define (audio-trace-program! state generation intent phase due)
   (record! state (effect-intent-tick intent) generation phase (effect-intent-id intent)
-           #f #f #f #f #f #f (effect-intent-spawn-count intent) (effect-intent-period intent)
+           #f #f #f #f #f #f (trace-spawn-count state intent) (effect-intent-period intent)
            #f due (current-inexact-monotonic-milliseconds) #f))
 
 (define (audio-trace-output! state event)
@@ -34,9 +34,12 @@
   (define intent (play-effect-intent play))
   (record! state (effect-intent-tick intent) (play-effect-generation play)
            (audio-output-event-phase event) (effect-intent-id intent)
-           #f #f #f #f #f #f (effect-intent-spawn-count intent) (effect-intent-period intent)
+           #f #f #f #f #f #f (trace-spawn-count state intent) (effect-intent-period intent)
            (play-effect-sequence play) (play-effect-due-ms play)
            (audio-output-event-time-ms event) (audio-output-event-detail event)))
+
+(define (trace-spawn-count state intent)
+  (and (eq? (audio-trace-scene state) 'bonus) (effect-intent-spawn-count intent)))
 
 (define (csv-value value)
   (cond [(not value) ""]
@@ -67,7 +70,7 @@
                (dynamic-wind
                  void
                  (lambda ()
-                   (displayln "ordinal,tick,generation,phase,id,context,source,slot,impact,deflection,delay,spawned,period,sequence,due_ms,time_ms,detail" out)
+                   (displayln "ordinal,tick,generation,phase,id,context,source,slot,impact,deflection,delay,spawned,period,sequence,due_ms,time_ms,detail,scene" out)
                    (define rows (audio-trace-rows state))
                    (define size (vector-length rows))
                    (define count (audio-trace-count state))
