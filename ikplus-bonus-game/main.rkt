@@ -1941,9 +1941,7 @@
     (define fighter-x (and fighter (fighter-placement-x fighter)))
     (define fighter-y (and fighter (fighter-placement-y fighter)))
     (canvas-clear! canvas "#111822")
-    (with-skia ([floor-pen (make-paint #:color "#D7A15C"
-                                        #:style 'stroke #:stroke-width 0.6)]
-                [trail-0 (make-paint #:color "#F6DB67" #:style 'stroke #:stroke-width 0.7)]
+    (with-skia ([trail-0 (make-paint #:color "#F6DB67" #:style 'stroke #:stroke-width 0.7)]
                 [trail-1 (make-paint #:color "#8FE8F8" #:style 'stroke #:stroke-width 0.7)]
                 [trail-2 (make-paint #:color "#F68F92" #:style 'stroke #:stroke-width 0.7)]
                 [trail-3 (make-paint #:color "#AFF7A8" #:style 'stroke #:stroke-width 0.7)]
@@ -1966,8 +1964,6 @@
           (draw-water-effects canvas art))
         (when (and scenery? background-animations?)
           (draw-foam-effects canvas art))
-        ;; The floor is y-coarse 85 + the renderer's screen offset 96.
-        (draw-line canvas 0 181 320 181 floor-pen)
         (when (and scenery? background-animations?)
           (draw-background-effects canvas art))
         (when (and scenery? background-animations?)
