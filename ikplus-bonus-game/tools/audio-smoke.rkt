@@ -11,11 +11,12 @@
 (define (wav-probe path)
   (define backend (open-pcm-backend #:file path))
   (define write! (pcm-backend-write! backend))
+  (define channels (pcm-backend-channels backend))
   (dynamic-wind
     void
     (lambda ()
-      (write! (make-bytes (* pcm-block-frames 2) 1))
-      (write! (make-bytes 194 2)))
+      (write! (make-bytes (* pcm-block-frames channels 2) 1))
+      (write! (make-bytes (* 97 channels 2) 2)))
     (pcm-backend-close! backend))
   (printf "WAV probe wrote 480 frames and a 97-frame tail to ~a\n" path))
 

@@ -4,7 +4,7 @@
 
 (provide make-sound-state sound-set-enabled! sound-enabled?
          sound-impact sound-deflection sound-delay sound-delayed-id
-         sound-promote! sound-advance-services! sound-request!
+         sound-promote! sound-promote-shield! sound-advance-services! sound-request!
          sound-note-shield! sound-note-first-hit! sound-note-later-hit!
          sound-note-floor! sound-note-reaction-pose! sound-program)
 
@@ -56,6 +56,17 @@
           [else #f]))
   (when promoted (note trace state 'promoted promoted))
   promoted)
+
+;; After scanning every object, advance a surviving shield request without
+;; waiting for the next VBlank. Consuming the latch prevents a second hit
+;; sound from playing on the next tick.
+(define (sound-promote-shield! state #:trace [trace #f])
+  (define pending (sound-interrupt state))
+  (and pending (eq? (request-source pending) 'shield)
+       (begin
+         (set-sound-interrupt! state #f)
+         (note trace state 'promoted pending)
+         pending)))
 
 (define (sound-advance-services! state #:trace [trace #f])
   (when (positive? (sound-impact state))

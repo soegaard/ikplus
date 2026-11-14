@@ -1,6 +1,6 @@
 #lang racket/base
 
-(require "sample-bank.rkt")
+(require racket/file "sample-bank.rkt")
 
 (provide (struct-out pcm-backend) open-pcm-backend pcm-block-frames
          pcm-block-ms scale-pcm-block)
@@ -9,18 +9,53 @@
 (define pcm-block-ms 10)
 (define pcm-block-frames (quotient (* output-rate pcm-block-ms) 1000))
 
-(define (open-pcm-backend #:file [file #f])
+;; libao's file sink leaves a maximum-length WAV header on this host.
+;; The PCM is complete, so set the actual RIFF/data lengths after close.
+(define (finish-wave-file! path)
+  (define length (file-size path))
+  (define data-start
+    (call-with-input-file path
+      (lambda (in)
+        (define header (read-bytes 12 in))
+        (and (bytes? header) (= (bytes-length header) 12)
+             (equal? (subbytes header 0 4) #"RIFF")
+             (equal? (subbytes header 8 12) #"WAVE")
+             (let loop ()
+               (define tag (read-bytes 4 in))
+               (define size (read-bytes 4 in))
+               (cond
+                 [(or (eof-object? tag) (eof-object? size)) #f]
+                 [(equal? tag #"data") (file-position in)]
+                 [else
+                  (define next (+ (file-position in)
+                                  (integer-bytes->integer size #f #f)
+                                  (modulo (integer-bytes->integer size #f #f) 2)))
+                  (and (<= next length)
+                       (begin (file-position in next) (loop)))]))))))
+  (when data-start
+    (unless (< length (expt 2 32))
+      (error 'finish-wave-file! "WAV exceeds the 4 GiB RIFF limit"))
+    (call-with-output-file path #:exists 'update
+      (lambda (out)
+        (file-position out 4)
+        (write-bytes (integer->integer-bytes (- length 8) 4 #f #f) out)
+        (file-position out (- data-start 4))
+        (write-bytes (integer->integer-bytes (- length data-start) 4 #f #f) out)))))
+
+(define (open-pcm-backend #:file [file #f] #:buffer-ms [buffer-ms 100])
   (define open (dynamic-require 'racket-audio/libao 'ao-open-pcm))
   (define write! (dynamic-require 'racket-audio/libao 'ao-write-pcm!))
   (define close! (dynamic-require 'racket-audio/libao 'ao-close-pcm!))
   (define get-driver (dynamic-require 'racket-audio/libao 'ao-pcm-driver))
   (define prime-ms (dynamic-require 'racket-audio/libao 'ao-pcm-prime-ms))
-  (define mono (open output-rate 1 #:file file))
-  (define channels (if mono 1 2))
-  (define device (or mono (and (not file) (open output-rate 2))))
+  (define stereo (open output-rate 2 #:file file #:buffer-ms buffer-ms))
+  (define channels (if stereo 2 1))
+  (define device (or stereo (open output-rate 1 #:file file #:buffer-ms buffer-ms)))
   (unless device (error 'open-pcm-backend "could not open the audio device"))
   (pcm-backend (lambda (data) (write! device data))
-               (lambda () (close! device))
+               (lambda ()
+                 (close! device)
+                 (when file (finish-wave-file! file)))
                (get-driver device) channels (prime-ms device)))
 
 ;; Copy up to one mono block, applying gain and duplicating frames for stereo.

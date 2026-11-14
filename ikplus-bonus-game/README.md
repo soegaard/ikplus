@@ -1,7 +1,10 @@
 # IK+ (Amiga) — playable ball and shield bonus round
 
-Sound starts on at 25% gain. Press **M** to mute or launch with
---mute. Restart with **R**. A body hit drops the shield and plays one
+The original four-voice music and sound effects start at 25% master gain.
+The music keeps all four voices while effects play on a fifth software voice.
+Press **M** to mute, **F3** to toggle music independently, or launch with
+--mute / --no-music. Use --music-gain 0..1 for music balance. Restart with
+**R** while the song continues. A body hit drops the shield and plays one
 of the two original fighter reactions while the remaining balls leave
 the playfield.
 
@@ -35,7 +38,27 @@ package and native-library setup is the same as for the game.
 ~~~sh
 racket tools/audio-smoke.rkt --live --gain 0.15
 racket tools/audio-smoke.rkt --wav /tmp/ikplus-pcm-probe.wav
+racket tools/music-smoke.rkt --wav /tmp/ikplus-music.wav --seconds 30
+racket tools/music-smoke.rkt --wav /tmp/ikplus-voice0.wav --ticks 200 --solo 0
+racket tools/music-restart-smoke.rkt --count 20
 ~~~
+
+The music smoke tool also accepts `--trace register-writes.csv` and
+`--effect-script events.json`. The script is a sorted JSON array of objects
+with `frame`, `id`, `period`, and `volume`. Frame positions are 48 kHz output
+frames; effect IDs are the original decimal IDs, periods are 292–427, and
+volumes are 0–64. `--live` plays for a bounded duration without creating a
+WAV. The tool refuses to overwrite an existing WAV or trace. `--solo 0` through
+`--solo 3` isolate music voices; `--solo 4` isolates the effect voice.
+The restart smoke tool opens the native device and performs real reserve,
+collection, and drain cycles without a window. It is silent by default.
+Its times describe software preparation and collection; they are not native
+underrun counts or a speaker-latency measurement.
+
+Run `python3 tools/test-retail-music.py` and
+`python3 extract-retail-music.py --check` to check the embedded score and
+sample ranges against the R66 source. Normal playback loads the verified
+`assets/music` bank and does not need the research checkout.
 
 Development checks include 816 sample-rate conversions with the exact
 Paula ratio, both recovery animations, and a worker backed by a simulated
@@ -47,6 +70,19 @@ partly filled buffers using intermittent writes and one using the
 continuous stream. The continuous probe measured about 10.4 ms at p95
 from command publication to the first native submission. This measure
 covers the software path through libao.
+
+On macOS, **R** queues roughly 160 ms of upcoming music before the restart's
+full garbage collection. Gameplay
+resumes once that temporary reserve drains to normal depth. The worker
+then maintains its normal 10 ms writes. Music and effects share one
+stereo PCM stream, with the fifth effect voice centered in the mix. The Amiga
+had to interrupt music on AUD3 for effects; this port lets that music voice
+continue playing.
+The soundtrack renderer follows the source's sequencer and digital sample
+timing. Analog Amiga filtering and exact DMA/Copper timing await comparison
+with an original-game capture; the reconstructed catalogs are not a recording.
+See [the music implementation plan](MUSIC-IMPLEMENTATION-PLAN.md) for the
+original sequencing rules and fidelity limits.
 
 ## Stage 28 — separate fighter and shield collision screens
 
@@ -1272,7 +1308,10 @@ cooldowns at 50 Hz and calculates the programmed pitch with
 The racket-audio worker converts the samples to 48 kHz signed PCM and
 streams them through a single voice. On macOS it keeps a short continuous
 stream, writing silence between effects to avoid restarting the device.
-The game's foreground and Copper timing use one service per logical tick.
+The game sends a shield sound at the end of the collision tick if that
+request survives the collision scan. It can take over the effects voice
+from a sound that was already pending. Other effects use the next-tick
+request service.
 The original analog output and music-channel handoff are outside this model.
 
 Position trails now reset whenever a newly spawned projectile reuses a slot,

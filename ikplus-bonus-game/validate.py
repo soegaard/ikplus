@@ -152,6 +152,29 @@ def check_retail_sounds():
     print("PASS: six byte-exact PCM effects with the programmed Paula lengths and hashes")
 
 
+def check_retail_music():
+    assets = HERE / "assets/music"
+    manifest = json.loads((assets / "manifest.json").read_text())
+    blob = (assets / "music.bin").read_bytes()
+    assert manifest["schema_version"] == 1
+    assert manifest["pal_clock_hz"] == 3_546_895
+    assert hashlib.sha256(blob).hexdigest() == manifest["blob_sha256"]
+    assert len(manifest["segments"]) == 15
+    assert len(blob) == 44_366
+    assert len(manifest["pattern_lists"]) == 4
+    assert len(manifest["descriptors"]) == 15
+    occupied = {}
+    for row in manifest["segments"]:
+        data = blob[row["offset"]:row["offset"] + row["length"]]
+        assert len(data) == row["length"]
+        assert hashlib.sha256(data).hexdigest() == row["sha256"]
+        for i, value in enumerate(data):
+            address = row["address"] + i
+            assert address not in occupied
+            occupied[address] = value
+    print("PASS: 15 nonoverlapping music segments with original sample bytes")
+
+
 def check_retail_font():
     font_dir = HERE / "assets/font"
     original = (font_dir / "ikplus_font_8x8.bin").read_bytes()
@@ -1278,6 +1301,7 @@ def main():
             assert all(len(bytes.fromhex(row)) == 10 for row in record["shadow"])
     check_stage28_collision()
     check_retail_sounds()
+    check_retail_music()
     check_retail_font()
     check_retail_colors()
     check_background_animations()

@@ -73,13 +73,33 @@
   (check-equal? (bonus-score-points (bonus-session-score session)) 0))
 
 (test-case "published geometry drives shield priority and arrow input on the following tick"
-  (define session (make-bonus-session (load-visible-collision-masks) #:sound? #t))
-  (put-ball! session 3 (make-ball #:x 90 #:y 53 #:sprite 7 #:phase 0))
-  (bonus-step! session 7)
-  (check-false (world-hit? (bonus-session-world session)))
-  (check-equal? (bonus-score-points (bonus-session-score session)) 100)
-  (check-equal? (shield-state (bonus-session-defender session)) 5)
-  (check-equal? (id (bonus-step! session 15)) #x0b))
+  (define masks (load-visible-collision-masks))
+  (for ([kind '(0 7)] [effect '(#x0f #x0b)])
+    (define session (make-bonus-session masks #:sound? #t))
+    (put-ball! session 3 (make-ball #:x 90 #:y 53 #:sprite kind #:phase 0))
+    (define command (bonus-step! session 7))
+    (check-false (world-hit? (bonus-session-world session)))
+    (check-equal? (bonus-score-points (bonus-session-score session)) 100)
+    (check-equal? (shield-state (bonus-session-defender session)) 5)
+    (check-equal? (id command) effect)
+    (check-equal? (effect-intent-tick command) 1)
+    (check-false (bonus-step! session 15))))
+
+(test-case "shield takes over a pending bounce without replaying either request"
+  (define session (make-bonus-session #f #:sound? #t))
+  (put-ball! session 3 (make-ball #:x 90 #:y 84 #:vy-raw 256))
+  (check-false (bonus-step! session 15))
+  (define hit (bonus-step! session 15 #:contacts '#(#f #f #f shield)))
+  (check-equal? (id hit) #x0f)
+  (check-equal? (effect-intent-tick hit) 2)
+  (check-false (bonus-step! session 15)))
+
+(test-case "an impact later in the scan can still overwrite a shield request"
+  (define session (make-bonus-session #f #:sound? #t))
+  (put-ball! session 3 (make-ball #:x 90 #:y 53))
+  (put-ball! session 2 (make-ball #:x 97 #:y 52))
+  (check-false (bonus-step! session 15 #:contacts '#(#f #f player shield)))
+  (check-equal? (id (bonus-step! session 15)) #x11))
 
 (test-case "unchanged seeded motion and entropy without contact, regardless of audio"
   (define game (make-bonus-session #f #:sound? #t))

@@ -165,6 +165,8 @@
                 [auto-leaf-capture? #f]
                 #:audio-trace [audio-trace-path #f]
                 #:audio-gain [audio-gain 1/4]
+                #:music? [initial-music? #t]
+                #:music-gain [music-gain 1]
                 #:sound? [sound? #t])
   ;; Called on the GUI eventspace thread. Skia resources are GUI-thread-owned.
   (unless (memq renderer '(auto gpu raster))
@@ -207,6 +209,8 @@
   (define raster-present-size #f)
   (define collision-buffers (load-visible-collision-masks))
   (define sounds? sound?)
+  (define music? initial-music?)
+  (define music-available? #t)
   (define session (make-bonus-session collision-buffers #:sound? sounds?))
   (define simulation (bonus-session-world session))
   (define background-state (make-background-world #:seed #x1988))
@@ -228,11 +232,15 @@
   (define eventspace (current-eventspace))
   (define effects
     (make-effects-engine
-     #:gain audio-gain
+     #:gain (if sounds? audio-gain 0)
+     #:music? music? #:music-gain music-gain
      #:report
      (lambda (kind value)
        (case kind
          [(unavailable) (eprintf "IK+ audio unavailable: ~a\n" value)]
+         [(music-unavailable) (eprintf "IK+ music unavailable: ~a\n" value)]
+         [(restart-prefill-timeout)
+          (eprintf "IK+ audio disabled after restart reserve timed out\n")]
          [(shutdown-timeout) (eprintf "IK+ audio worker exceeded its shutdown deadline\n")])
        (parameterize ([current-eventspace eventspace])
          (queue-callback
@@ -244,13 +252,18 @@
                             (= (effects-engine-generation effects)
                                (play-effect-generation (audio-output-event-play value))))
                    (audio-trace-output! audio-trace-state value))]
-                [(ready unavailable) (refresh-labels!)])))
+                [(music-unavailable)
+                 (set! music-available? #f)
+                 (refresh-labels!)]
+                [(ready unavailable restart-prefill-timeout) (refresh-labels!)])))
           #f)))))
   (define histories (make-vector 4 '()))
   (define last-objects (make-vector 4 #f))
   (define held (make-hasheq))
   (define remainder-ms 0.0)
   (define previous-ms (current-inexact-monotonic-milliseconds))
+  (define restart-until-ms #f)
+  (define audio-paused? #f)
   (define ticker #f)
   (define view #f)
   (define pause-button #f)
@@ -421,7 +434,8 @@
     (cond [(not sounds?) "OFF"]
           [(capture-active?) "muted for capture"]
           [else (case (effects-engine-status effects)
-                  [(ready) "original samples"]
+                  [(ready) (if (and music? music-available?)
+                               "music + original samples" "original samples")]
                   [(unavailable stopped) "unavailable (see terminal)"]
                   [else "starting"])]))
 
@@ -664,7 +678,7 @@
 
   (define (toggle-pause!)
     (set! paused? (not paused?))
-    (when paused? (effects-reset! effects))
+    (sync-audio-pause!)
     ;; Do not treat an intentional pause as a missed render callback.
     (set! last-render-finished-ms #f)
     (reset-clock!)
@@ -692,9 +706,11 @@
     (request-frame!))
 
   (define (restart!)
-    (effects-reset! effects)
+    (unless restart-until-ms
     (cancel-periscope-capture!)
     (cancel-ambient-capture!)
+    ;; Keep the song advancing across the explicit collection.
+    (define reserve-end (effects-reset! effects #:before-gc? #t))
     (set! session (make-bonus-session collision-buffers #:sound? sounds?))
     (set! simulation (bonus-session-world session))
     (set! background-state (make-background-world #:seed #x1988))
@@ -708,21 +724,24 @@
     (when pause-button (send pause-button set-label "Pause"))
     (set! selected-slot 0)
     ;; All per-round data from the old simulation is now unreachable.
-    ;; Reclaim it between rounds, never during a 50 Hz gameplay update.
-    ;; GPU textures and persistent rendering surfaces remain in use.
     (collect-garbage)
     (reset-timing-diagnostics!)
     (set! frame-count 0)
     (set! callback-rate 0.0)
     (set! fps-start-ms (current-inexact-monotonic-milliseconds))
     ;; Discard the GC pause instead of counting it as time to catch up.
-    (reset-clock!)
-    (start-event-trace-session!)
+    ;; A new hit must not sit behind the temporary GC reserve.
+    (set! restart-until-ms (and reserve-end (- reserve-end 30)))
+    (unless (and restart-until-ms
+                 (> restart-until-ms (current-inexact-monotonic-milliseconds)))
+      (set! restart-until-ms #f)
+      (reset-clock!)
+      (start-event-trace-session!))
     (when trace-state
       (define moment (current-inexact-milliseconds))
       (trace-gui-span! trace-state 'game-restart moment moment))
     (refresh-labels!)
-    (request-frame!))
+    (request-frame!)))
 
   (define (deflect-selected!)
     ;; Deliberately an injected debug action, NOT a simulated shield collision.
@@ -746,8 +765,21 @@
       (set! sounds? (not sounds?))
       (sound-set-enabled! (bonus-session-sound session) sounds?)
       (effects-reset! effects)
+      (effects-set-gain! effects (if sounds? audio-gain 0))
       (when (and sounds? (not (capture-active?))) (effects-start! effects))
       (refresh-labels!)))
+
+  (define (toggle-music!)
+    (set! music? (not music?))
+    (effects-configure-music! effects music? music-gain)
+    (when (and music? sounds? (not (capture-active?))) (effects-start! effects))
+    (refresh-labels!))
+
+  (define (sync-audio-pause!)
+    (define wanted (or paused? (capture-active?)))
+    (unless (eq? wanted audio-paused?)
+      (set! audio-paused? wanted)
+      (effects-pause! effects wanted)))
 
   (define (set-trails! enabled?)
     (set! trails? enabled?)
@@ -1687,6 +1719,7 @@
              [(#\c) (toggle-collisions!)]
              [(#\h) (toggle-player-hit!)]
              [(#\m) (toggle-sounds!)]
+             [(f3) (toggle-music!)]
              [(#\d) (deflect-selected!)]
              [(#\l) (save-event-trace!)]
              [(f1) (when debug-window
@@ -1829,6 +1862,8 @@
        [callback (lambda (_button _event) (toggle-player-hit!))])
   (new button% [parent side] [label "Toggle original audio (M)"]
        [callback (lambda (_button _event) (toggle-sounds!))])
+  (new button% [parent side] [label "Toggle original music (F3)"]
+       [callback (lambda (_button _event) (toggle-music!))])
   (new button% [parent side] [label "Inject deflection — DEBUG (D)"]
        [callback (lambda (_button _event) (deflect-selected!))])
   (when (or event-trace-path audio-trace-path)
@@ -1846,7 +1881,7 @@
   (set! help-label (make-diagnostic-lines side 9))
   (set-diagnostic-lines!
    help-label
-   "ARROWS: move shield\n0–3: select ball; click to inspect\nP/Space: pause  N: tick  S: spawn\nT: traces  O: ball outline  F: FPS\nF1: show/hide diagnostics\nC: collisions  H: fighter hits\nM: audio  D: debug deflection\nR: new 5 s trace; L: save early\nOriginal art; scenery timing provisional")
+   "ARROWS: move shield\n0–3: select ball; click to inspect\nP/Space: pause  N: tick  S: spawn\nT: traces  O: ball outline  F: FPS\nF1: diagnostics  F3: music\nC: collisions  H: fighter hits\nM: audio  D: debug deflection\nR: new 5 s trace; L: save early\nOriginal art; scenery timing provisional")
 
   (set! ticker
         (new timer% [notify-callback
@@ -1854,8 +1889,13 @@
                        (define trace-start
                          (and trace-state (current-inexact-milliseconds)))
                        (define now (current-inexact-monotonic-milliseconds))
+                       (sync-audio-pause!)
+                       (when (and restart-until-ms (>= now restart-until-ms))
+                         (set! restart-until-ms #f)
+                         (reset-clock!)
+                         (start-event-trace-session!))
                        (define tick-gap (- now previous-ms))
-                       (unless (or paused? failed? closed?)
+                       (unless (or paused? failed? closed? restart-until-ms)
                          ;; Bound catch-up after a stalled UI thread.
                          (set! max-timer-gap-ms
                                (max max-timer-gap-ms (max 0.0 tick-gap)))
@@ -1929,6 +1969,8 @@
   (define selected-trace-path #f)
   (define selected-audio-trace-path #f)
   (define selected-audio-gain 1/4)
+  (define selected-music? #t)
+  (define selected-music-gain 1)
   (define selected-sound? #t)
   (define selected-fullscreen? #f)
   (define selected-auto-periscope-capture? #f)
@@ -1955,6 +1997,13 @@
     (set! selected-audio-gain value)]
    [("--mute") "Start with sound off"
     (set! selected-sound? #f)]
+   [("--no-music") "Start without music; effects remain enabled"
+    (set! selected-music? #f)]
+   [("--music-gain") gain "Music volume from 0 to 1 (default 1)"
+    (define value (string->number gain))
+    (unless (and (real? value) (<= 0 value 1))
+      (raise-user-error 'ikplus "--music-gain must be a number between 0 and 1"))
+    (set! selected-music-gain value)]
    [("--fullscreen") "Start the game window in native fullscreen mode"
     (set! selected-fullscreen? #t)]
    [("--periscope-capture")
@@ -2001,5 +2050,6 @@
              selected-auto-ambient-capture? selected-auto-bird-capture?
              selected-auto-pacman-capture? selected-auto-leaf-capture?
              #:audio-trace selected-audio-trace-path #:audio-gain selected-audio-gain
+             #:music? selected-music? #:music-gain selected-music-gain
              #:sound? selected-sound?))
    #f))

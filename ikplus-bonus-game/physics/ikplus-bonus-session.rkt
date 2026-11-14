@@ -130,8 +130,11 @@
   (sound-advance-services! sound #:trace trace)
   (unless (bonus-finished? session)
     (step-objects! session overrides collisions? player-hit? trace))
+  ;; An accepted shield hit can replace another sound on the single effects
+  ;; voice as soon as this scan is complete.
+  (define shield-request (sound-promote-shield! sound #:trace trace))
   (define command
-    (sound-program promoted (world-spawned (bonus-session-world session))
+    (sound-program (or shield-request promoted) (world-spawned (bonus-session-world session))
                    tick (bitwise-and tick #xff)))
   (unless (bonus-finished? session) (foreground! session nibble trace))
   command)

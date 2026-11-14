@@ -4,13 +4,17 @@
          "protocol.rkt")
 
 (provide make-effects-engine effects-start! effects-reset! effects-submit!
+         effects-configure-music! effects-pause!
+         effects-set-gain!
          effects-trace! effects-close!
          effects-engine-status effects-engine-generation effects-engine-worker)
 
 (define-runtime-path worker-path "effects-worker.rkt")
+(define restart-prefill-timeout-ms 100)
 
 (struct effects-engine (start-worker report desired wake
-                                     status worker closed? generation sequence gain tracing?)
+                                     status worker closed? generation sequence gain tracing?
+                                     music? music-gain paused?)
   #:mutable)
 
 (define (make-effects-engine #:start-worker [start-worker
@@ -19,11 +23,13 @@
                                                  (error 'ikplus "Racket places are unavailable"))
                                                (dynamic-place worker-path 'start-effects-worker))]
                              #:report [report void]
-                             #:gain [gain 1/4])
+                             #:gain [gain 1/4]
+                             #:music? [music? #t] #:music-gain [music-gain 1])
   (unless (and (real? gain) (<= 0 gain 1))
     (raise-argument-error 'make-effects-engine "real number between 0 and 1" gain))
-  (effects-engine start-worker report (playback-state 0 gain #f #f) (make-semaphore)
-                  'idle #f #f 0 0 gain #f))
+  (effects-engine start-worker report
+                  (playback-state 0 gain #f #f #f music? music-gain #f) (make-semaphore)
+                  'idle #f #f 0 0 gain #f music? music-gain #f))
 
 ;; Only the GUI (or a headless client) publishes desired state. Coalesce
 ;; changes here and allow only one unacknowledged message to the place.
@@ -32,11 +38,14 @@
   (unless (sync/timeout 0 (semaphore-peek-evt signal))
     (semaphore-post signal)))
 
-(define (publish! engine play)
+(define (publish! engine play [prefill #f])
   (set-effects-engine-desired!
    engine (playback-state (effects-engine-generation engine)
                           (effects-engine-gain engine) play
-                          (effects-engine-tracing? engine)))
+                          (effects-engine-tracing? engine) prefill
+                          (effects-engine-music? engine)
+                          (effects-engine-music-gain engine)
+                          (effects-engine-paused? engine)))
   (wake! engine))
 
 (define (effects-start! engine)
@@ -46,9 +55,32 @@
     (set-effects-engine-status! engine 'starting)
     (set-effects-engine-worker! engine (thread (lambda () (supervise engine))))))
 
-(define (effects-reset! engine)
+(define (effects-reset! engine #:before-gc? [before-gc? #f])
   (set-effects-engine-generation! engine (add1 (effects-engine-generation engine)))
-  (publish! engine #f))
+  (cond
+    [(and before-gc? (eq? (effects-engine-status engine) 'ready))
+     (define-values (acknowledgment reply) (place-channel))
+     (define deadline (+ (current-inexact-monotonic-milliseconds) restart-prefill-timeout-ms))
+     (publish! engine #f (restart-prefill deadline reply))
+     ;; Only the restart waits. A stopped or blocked device must let it proceed.
+     (define result
+       (sync (handle-evt acknowledgment values)
+             (handle-evt (thread-dead-evt (effects-engine-worker engine))
+                         (lambda (_) 'worker-dead))
+             (handle-evt (alarm-evt deadline #t) (lambda (_) 'timeout))))
+     (cond
+       [(and (list? result) (= (length result) 2)
+             (eq? (car result) 'ready-for-gc)
+             (<= (current-inexact-monotonic-milliseconds) deadline))
+        (cadr result)]
+       [(eq? result 'worker-dead) #f]
+       [else
+        ;; A late native write may still be in flight. Retire this worker
+        ;; before new-round effects can queue behind its stale reserve.
+        (effects-close! engine)
+        ((effects-engine-report engine) 'restart-prefill-timeout #f)
+        #f])]
+    [else (publish! engine #f) #f]))
 
 (define (effects-submit! engine intent due-ms)
   (when (eq? (effects-engine-status engine) 'ready)
@@ -59,6 +91,24 @@
 
 (define (effects-trace! engine tracing?)
   (set-effects-engine-tracing?! engine tracing?)
+  (publish! engine (playback-state-play (effects-engine-desired engine))))
+
+(define (effects-configure-music! engine enabled? [gain (effects-engine-music-gain engine)])
+  (unless (and (real? gain) (<= 0 gain 1))
+    (raise-argument-error 'effects-configure-music! "gain in 0..1" gain))
+  (set-effects-engine-music?! engine enabled?)
+  (set-effects-engine-music-gain! engine gain)
+  (publish! engine (playback-state-play (effects-engine-desired engine))))
+
+(define (effects-pause! engine paused?)
+  (set-effects-engine-paused?! engine paused?)
+  (when paused? (set-effects-engine-generation! engine (add1 (effects-engine-generation engine))))
+  (publish! engine (if paused? #f (playback-state-play (effects-engine-desired engine)))))
+
+(define (effects-set-gain! engine gain)
+  (unless (and (real? gain) (<= 0 gain 1))
+    (raise-argument-error 'effects-set-gain! "gain in 0..1" gain))
+  (set-effects-engine-gain! engine gain)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
 (define (effects-close! engine)
@@ -93,6 +143,8 @@
         [(list 'unavailable reason)
          (set! ready? #f)
          (unavailable! reason)]
+        [(list 'music-unavailable reason)
+         (report 'music-unavailable reason)]
         [(? audio-output-event? event)
          (when (and (not (effects-engine-closed? engine))
                     (effects-engine-tracing? engine)

@@ -3,16 +3,29 @@
 (require racket/place
          "pcm-backend.rkt"
          "protocol.rkt"
-         "sample-bank.rkt")
+         "sample-bank.rkt"
+         "music-bank.rkt"
+         "music-mixer.rkt")
 
 (provide start-effects-worker run-effects-worker)
+
+;; Restart's full GC can take over 100 ms. Leave room for a device callback
+;; while filling the silence reserve.
+(define restart-lookahead-ms 160)
+(define device-buffer-ms (+ restart-lookahead-ms (* 2 pcm-block-ms)))
 
 (define (start-effects-worker channel)
   (with-handlers ([exn:fail?
                    (lambda (e)
                      (place-channel-put channel (list 'unavailable (exn-message e))))])
     (define bank (prepare-effect-bank))
-    (define backend (open-pcm-backend))
+    (define mixer
+      (with-handlers ([exn:fail? (lambda (e)
+                                   (place-channel-put channel
+                                                      (list 'music-unavailable (exn-message e)))
+                                   #f)])
+        (make-music-mixer (load-music-bank))))
+    (define backend (open-pcm-backend #:buffer-ms device-buffer-ms))
     (dynamic-wind
       void
       (lambda ()
@@ -25,7 +38,7 @@
           ((pcm-backend-write! backend)
            (make-bytes (* (quotient (* elapsed output-rate) 1000) 2 channels)))
           (sleep (/ (- elapsed 30) 1000.0)))
-        (run-effects-worker channel backend bank))
+        (run-effects-worker channel backend bank mixer))
       (pcm-backend-close! backend))))
 
 ;; Normal GUI timer jitter plus one PCM block fits in 30 ms. Preserve
@@ -37,10 +50,8 @@
       0
       (inexact->exact (floor (* late (/ output-rate 1000))))))
 
-;; The worker owns the device and writes at most one block per service.
-;; Driver buffering can retain audio already submitted, so avoid feeding
-;; future blocks. The worker never blocks the GUI on device operations.
-(define (run-effects-worker channel backend bank)
+;; The worker owns the device and writes one block per service during play.
+(define (run-effects-worker channel backend bank [mixer #f])
   (define write! (pcm-backend-write! backend))
   (define channels (pcm-backend-channels backend))
   (define generation 0)
@@ -50,19 +61,55 @@
   (define last-sequence 0)
   (define samples #f)
   (define cursor 0)
-  (define continuous? (positive? (pcm-backend-prime-ms backend)))
+  (define prime-ms (pcm-backend-prime-ms backend))
+  (define continuous? (positive? prime-ms))
   (define submitted-through
-    (if continuous? (+ (current-inexact-monotonic-milliseconds) 30) 0.0))
+    (+ (current-inexact-monotonic-milliseconds) (if continuous? 30 pcm-block-ms)))
   (define tail 0)
   (define silence (make-bytes (* pcm-block-frames 2 channels)))
   (define (now) (current-inexact-monotonic-milliseconds))
   (define (next-write) (- submitted-through (if continuous? 20 pcm-block-ms)))
-  (define (write-block! block)
+  (define (write-block! block [duration-ms pcm-block-ms])
     (define started (now))
     (write! block)
     ;; Supply one block of headroom for a device callback. Use the stream
     ;; clock to avoid accumulating a gap every time an alarm wakes late.
-    (set! submitted-through (+ (max submitted-through started) pcm-block-ms)))
+    (set! submitted-through (+ (max submitted-through started) duration-ms)))
+  (define (render-music frames)
+    (define previous-effect-cursor
+      (and mixer (mixer-current-effect-cursor mixer)))
+    (with-handlers ([exn:fail?
+                    (lambda (e)
+                      (place-channel-put channel
+                                         (list 'music-unavailable (exn-message e)))
+                      ;; The current block was not submitted. Keep any
+                      ;; effect at its pre-render cursor for the legacy path.
+                      (when (and samples previous-effect-cursor)
+                        (set! cursor previous-effect-cursor))
+                      (set! mixer #f)
+                      #f)])
+      (mixer-render mixer frames channels gain)))
+  (define (prefill-restart! request)
+    (define started (now))
+    (define deadline (restart-prefill-deadline-ms request))
+    (define expired? #f)
+    (when (and continuous? (< started deadline))
+      (define target-ms (min restart-lookahead-ms (- prime-ms pcm-block-ms)))
+      (define remaining-ms (max 0 (- submitted-through started)))
+      (define blocks (inexact->exact (ceiling (/ (- target-ms remaining-ms) pcm-block-ms))))
+      (when (positive? blocks)
+        (define payload
+          (if mixer
+              (or (render-music (* blocks pcm-block-frames))
+                  (make-bytes (* blocks (bytes-length silence))))
+              (make-bytes (* blocks (bytes-length silence)))))
+        (if (< (now) deadline)
+            (write-block! payload (* blocks pcm-block-ms))
+            (set! expired? #t))))
+    (place-channel-put (restart-prefill-reply request)
+                       (if (or expired? (>= (now) deadline))
+                           '(restart-expired #f)
+                           (list 'ready-for-gc (and continuous? submitted-through)))))
   (define (trace! phase command detail)
     (when (and tracing? command)
       (place-channel-put channel (audio-output-event phase command (now) detail))))
@@ -72,14 +119,21 @@
       [(playback-state? message)
        (define new-generation (playback-state-generation message))
        (define new-play (playback-state-play message))
+       (define prefill (playback-state-prefill message))
        (when (>= new-generation generation)
          (set! tracing? (playback-state-tracing? message))
          (set! gain (playback-state-gain message))
+         (when mixer
+           (mixer-set-music-enabled! mixer (playback-state-music? message))
+           (mixer-set-music-gain! mixer (playback-state-music-gain message))
+           (mixer-set-paused! mixer (playback-state-paused? message)))
          (when (> new-generation generation)
            (trace! 'cleared play new-generation)
            (set! generation new-generation)
            (set! play #f)
-           (set! samples #f))
+           (set! samples #f)
+           (when mixer (mixer-clear-effect! mixer))
+           (when prefill (prefill-restart! prefill)))
          (when (and new-play (= (play-effect-generation new-play) generation)
                     (> (play-effect-sequence new-play) last-sequence))
            (set! last-sequence (play-effect-sequence new-play))
@@ -87,6 +141,7 @@
            (trace! 'replaced play (play-effect-sequence new-play))
            (set! play new-play)
            (set! samples #f)
+           (when mixer (mixer-clear-effect! mixer))
            (set! cursor 0)))
        (place-channel-put channel 'accepted)
        #t]
@@ -102,8 +157,17 @@
       (when (>= (* 2 cursor) (bytes-length samples))
         (trace! 'stale play cursor)
         (set! samples #f)
-        (set! play #f)))
+        (set! play #f))
+      (when (and mixer samples)
+        (mixer-start-effect! mixer samples cursor
+                             (effect-intent-volume (play-effect-intent play)))))
     (cond
+      [mixer
+       (when (and first? samples) (trace! 'submit play cursor))
+       (write-block! (or (render-music pcm-block-frames) silence))
+       (when (and mixer samples (not (mixer-effect-active? mixer)))
+         (set! samples #f)
+         (set! play #f))]
       [samples
        (define block
          (scale-pcm-block samples cursor pcm-block-frames channels
@@ -125,7 +189,7 @@
   (place-channel-put channel (list 'ready (pcm-backend-driver backend) channels))
   (let loop ()
     (define due
-      (cond [(or continuous? (positive? tail)) (next-write)]
+      (cond [(or mixer continuous? (positive? tail)) (next-write)]
             [play (max (next-write) (play-effect-due-ms play))]
             [else #f]))
     (define message
@@ -140,7 +204,7 @@
     (when keep-going?
       (when (and (>= (now) (next-write))
                  (or (and play (>= (now) (play-effect-due-ms play)))
-                     continuous? (and (not play) (positive? tail))))
+                     mixer continuous? (and (not play) (positive? tail))))
         (if (and play (> (play-effect-due-ms play) (now)))
             (write-block! silence)
             (service!)))

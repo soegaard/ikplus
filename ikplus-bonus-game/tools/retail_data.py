@@ -9,18 +9,25 @@ DATA = re.compile(
 WIDTH = {"B": 1, "W": 2, "L": 4}
 
 
-def number(token):
+def number(token, symbols=None):
     token = token.strip()
-    return int(token[1:], 16) if token.startswith("$") else int(token, 10)
+    if token.startswith("$"):
+        return int(token[1:], 16)
+    if re.fullmatch(r"-?[0-9]+", token):
+        return int(token, 10)
+    if symbols is not None and token in symbols:
+        return symbols[token]
+    raise ValueError(f"unknown data operand: {token}")
 
 
-def constant(token, width):
-    value = number(token)
+def constant(token, width, symbols=None):
+    value = number(token, symbols)
     return value.to_bytes(width, "big", signed=value < 0)
 
 
 class RetailData:
-    def __init__(self, source):
+    def __init__(self, source, symbols=None):
+        self.symbols = symbols
         self.rows = sorted(
             (int(m[4], 16), m[1].upper(), WIDTH[m[2].upper()], m[3])
             for line in source.read_text().splitlines()
@@ -36,7 +43,7 @@ class RetailData:
             if i + 1 < len(self.rows) and self.rows[i + 1][0] <= start:
                 continue
             items = operands.split(",")
-            count = number(items[0]) if directive == "DS" else len(items)
+            count = number(items[0], self.symbols) if directive == "DS" else len(items)
             row_end = address + count * width
             if row_end <= start:
                 continue
@@ -46,7 +53,7 @@ class RetailData:
             if directive == "DS":
                 row = bytes(count * width)
             else:
-                row = b"".join(constant(item, width) for item in items)
+                row = b"".join(constant(item, width, self.symbols) for item in items)
             data.extend(row[offset : min(len(row), end - address)])
         if len(data) != length:
             raise ValueError(f"incomplete listing data in 0x{start:X}..0x{end:X}")
