@@ -65,16 +65,20 @@
   (define continuous? (positive? prime-ms))
   (define submitted-through
     (+ (current-inexact-monotonic-milliseconds) (if continuous? 30 pcm-block-ms)))
+  (define music-start-reported? #f)
   (define tail 0)
   (define silence (make-bytes (* pcm-block-frames 2 channels)))
   (define (now) (current-inexact-monotonic-milliseconds))
   (define (next-write) (- submitted-through (if continuous? 20 pcm-block-ms)))
   (define (write-block! block [duration-ms pcm-block-ms])
-    (define started (now))
+    (define block-start (max submitted-through (now)))
     (write! block)
     ;; Supply one block of headroom for a device callback. Use the stream
     ;; clock to avoid accumulating a gap every time an alarm wakes late.
-    (set! submitted-through (+ (max submitted-through started) duration-ms)))
+    (set! submitted-through (+ block-start duration-ms))
+    (when (and (not music-start-reported?) mixer (positive? (mixer-music-frame mixer)))
+      (set! music-start-reported? #t)
+      (place-channel-put channel (list 'music-started block-start))))
   (define (render-music frames)
     (define previous-effect-cursor
       (and mixer (mixer-current-effect-cursor mixer)))
@@ -186,6 +190,8 @@
        (write-block! silence)
        (when (positive? tail) (set! tail (sub1 tail)))]))
 
+  ;; The first playback state decides whether to start the score.
+  (when mixer (mixer-set-music-enabled! mixer #f))
   (place-channel-put channel (list 'ready (pcm-backend-driver backend) channels))
   (let loop ()
     (define due

@@ -9,11 +9,15 @@
          title-state-service-count title-state-exit-visits
          title-frame-bytes title-visible-words)
 
+;; The first preview silhouettes in the retail recording change about every
+;; 100 ms. Pace the whole foreground visit, including the replica history.
+(define preview-interval-ticks 5)
+
 (struct title-state
   (bank layout start rng screen palette particles puzzle preview history
         [startup #:mutable] [master #:mutable] [service-count #:mutable]
         [stage #:mutable] [tick #:mutable] [advance? #:mutable] [script-finished? #:mutable]
-        [preview-ready? #:mutable] [preview-frame #:mutable] [exit-visits #:mutable]
+        [next-preview-service #:mutable] [preview-frame #:mutable] [exit-visits #:mutable]
         [raster #:mutable] [ramp-cursor #:mutable] [revision #:mutable])
   #:transparent)
 
@@ -47,7 +51,7 @@
   (set-title-state-tick! state 0)
   (set-title-state-advance?! state #f)
   (set-title-state-script-finished?! state #f)
-  (set-title-state-preview-ready?! state #f)
+  (set-title-state-next-preview-service! state #f)
   (set-title-state-preview-frame! state 0)
   (set-title-state-exit-visits! state 0)
   (set-title-state-raster! state #x23)
@@ -128,7 +132,7 @@
   (fade! state 'TitlePreviewReadyPalette 2)
   (when (title-state-advance? state)
     (fighter-preview-release! (title-state-preview state))
-    (set-title-state-preview-ready?! state #t)))
+    (set-title-state-next-preview-service! state (title-state-service-count state))))
 
 (define (isolate-credits! state)
   (title-isolated-credits! (screen state) (data state 'TitleArt)
@@ -246,7 +250,10 @@
         (unless frozen? ((vector-ref stages stage) state)))))
 
 (define (title-preview-visit! state)
-  (when (and (title-state-preview-ready? state) (not (title-finished? state)))
+  (define next (title-state-next-preview-service state))
+  (when (and next (>= (title-state-service-count state) next) (not (title-finished? state)))
+    (set-title-state-next-preview-service! state
+                                          (+ (title-state-service-count state) preview-interval-ticks))
     (define frame (title-state-preview-frame state))
     (define done? (title-state-script-finished? state))
     (define preview (title-state-preview state))
@@ -279,7 +286,7 @@
           'stage_tick (title-state-tick state) 'service (title-state-service-count state)
           'master_tick (title-state-master state) 'advance (title-state-advance? state)
           'script_finished (title-state-script-finished? state)
-          'preview_ready (title-state-preview-ready? state)
+          'preview_ready (and (title-state-next-preview-service state) #t)
           'preview_frame (title-state-preview-frame state) 'exit_visits (title-state-exit-visits state)
           'tiles (puzzle-tiles puzzle) 'move_index (puzzle-move-index puzzle)
           'move_pixel (puzzle-move-pixels puzzle) 'split_passes (puzzle-split-passes puzzle)

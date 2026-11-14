@@ -145,6 +145,8 @@
          (unavailable! reason)]
         [(list 'music-unavailable reason)
          (report 'music-unavailable reason)]
+        [(list 'music-started start-ms)
+         (unless (effects-engine-closed? engine) (report 'music-started start-ms))]
         [(? audio-output-event? event)
          (when (and (not (effects-engine-closed? engine))
                     (effects-engine-tracing? engine)

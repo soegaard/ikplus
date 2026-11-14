@@ -2,10 +2,12 @@
 
 The Amiga title plays on launch. It includes the particle wipe, credits,
 fighter miniatures, production-card puzzle, and keyboard help. It repeats
-after about 56 seconds at 50 Hz. Press **Enter**, **Space**, or click the
+after about 57 seconds. Press **Enter**, **Space**, or click the
 canvas to start the bonus round. **Escape** returns from the bonus to the
 title and closes the game from the title. **R** restarts the current scene.
-The music continues from the same position across scene changes and restarts.
+On launch with music enabled, the opening note leads the visible particles
+by about a quarter second. The music continues from the same position across
+scene changes and restarts.
 
 Use `--skip-title` to start directly in the bonus round. The existing
 scenery capture flags and `--ambient KIND` start in the bonus scene
@@ -69,9 +71,10 @@ The offline capture writes checkpoint PNGs, a contact sheet, and a timeline
 with stage counters and palettes. Use a new output directory. Options include
 `--layout B`, `--seed 6536`, `--particle-start 1`, and `--all` for a PNG per
 tick. The live and offline renderers use the same indexed framebuffer.
-The port uses a deterministic title seed and runs preview work after each
-eligible VBlank service. Fighter choices and particle paths can therefore
-differ from a specific Amiga playthrough.
+The title script runs at 50 Hz. The foreground fighters and their delayed
+copies update together every five ticks (100 ms), based on the first
+silhouettes in the recording. The port uses a deterministic seed for fighter
+choices and particle paths. [Amiga title recording](https://youtu.be/lRNl-cDleRs?t=46)
 
 The live smoke test plays all six effects at one early-round pitch,
 then replaces a clang with a late-round cry and clears the active voice.

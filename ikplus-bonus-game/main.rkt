@@ -64,6 +64,10 @@
 (define scene-height 200)
 (define title-height (+ scene-height 16))
 (define step-ms 20.0) ; Exactly 50 updates per simulated second.
+;; In the reference, the score's first note leads the particles by about
+;; 250 ms. Stage 2 draws the first particles on the fourth title tick.
+(define title-start-after-music-ms (- 250.0 (* 4 step-ms)))
+(define title-audio-timeout-ms 4000.0)
 (define diagnostics-refresh-ms 250.0) ; Four diagnostic refreshes per second.
 (define frame-gap-capacity 256) ; Roughly five seconds at the target 50 Hz.
 (define max-trail-points 120)
@@ -223,6 +227,8 @@
   (define title #f)
   (define title-unavailable? #f)
   (define title-renderer #f)
+  ;; Cold start only. The worker's playback timestamp can shorten this deadline.
+  (define title-start-ms #f)
   (define (title-scene?) (eq? scene 'title))
   (define (prepare-title-model!)
     (unless (or title title-unavailable?)
@@ -279,8 +285,15 @@
                    (audio-trace-output! audio-trace-state value))]
                 [(music-unavailable)
                  (set! music-available? #f)
+                 (set! title-start-ms #f)
                  (refresh-labels!)]
-                [(ready unavailable restart-prefill-timeout) (refresh-labels!)])))
+                [(music-started)
+                 (when title-start-ms
+                   (set! title-start-ms (min title-start-ms (+ value title-start-after-music-ms))))]
+                [(unavailable restart-prefill-timeout)
+                 (set! title-start-ms #f)
+                 (refresh-labels!)]
+                [(ready) (refresh-labels!)])))
           #f)))))
   (define histories (make-vector 4 '()))
   (define last-objects (make-vector 4 #f))
@@ -763,7 +776,10 @@
 
   (define (advance-one!)
     (cond
-      [(title-scene?) (when paused? (title-single-step!))]
+      [(title-scene?)
+       (when paused?
+         (set! title-start-ms #f)
+         (title-single-step!))]
       [else
        (unless paused? (toggle-pause!))
        (step-without-playback!)])
@@ -827,6 +843,7 @@
 
   (define (enter-bonus!)
     (when (and (title-scene?) (not closed?) (not failed?))
+      (set! title-start-ms #f)
       (when title-renderer (title-renderer-close! title-renderer))
       (effects-reset! effects)
       (reset-bonus-session!)
@@ -2090,6 +2107,12 @@
                          (and trace-state (current-inexact-milliseconds)))
                        (define now (current-inexact-monotonic-milliseconds))
                        (sync-audio-pause!)
+                       (when title-start-ms
+                         (cond
+                           [(not (and sounds? music?)) (set! title-start-ms #f)]
+                           [(>= now title-start-ms)
+                            (set! previous-ms (max previous-ms title-start-ms))
+                            (set! title-start-ms #f)]))
                        (when (and restart-until-ms (>= now restart-until-ms))
                          (set! restart-until-ms #f)
                          (unless (title-scene?) (reset-clock!))
@@ -2100,7 +2123,8 @@
                              (define at (current-inexact-milliseconds))
                              (trace-gui-span! trace-state 'game-restart at at '(bonus #f #f #f #f)))))
                        (define tick-gap (- now previous-ms))
-                       (unless (or paused? failed? closed? (and restart-until-ms (not (title-scene?))))
+                       (unless (or paused? failed? closed? title-start-ms
+                                   (and restart-until-ms (not (title-scene?))))
                          ;; Bound catch-up after a stalled UI thread.
                          (set! max-timer-gap-ms
                                (max max-timer-gap-ms (max 0.0 tick-gap)))
@@ -2155,6 +2179,8 @@
   (when start-fullscreen? (send window fullscreen #t))
   (send window show #t)
   (send view focus)
+  (when (and (title-scene?) sounds? music? (positive? audio-gain) (positive? music-gain))
+    (set! title-start-ms (+ (current-inexact-monotonic-milliseconds) title-audio-timeout-ms)))
   (reset-clock!)
   (send ticker start 16)
   (when initial-ambient

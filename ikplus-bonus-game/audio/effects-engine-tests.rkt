@@ -15,7 +15,13 @@
     [(eq? mode 'fail-open)
      (place-channel-put channel '(unavailable "fake device could not open"))]
     [else
+     (define wrote-first-note? #f)
      (define (write! pcm)
+       (when (and (eq? mode 'music-start) (not wrote-first-note?)
+                  (for/or ([b (in-bytes pcm)]) (not (zero? b))))
+         (set! wrote-first-note? #t)
+         (place-channel-put probe 'writing-first-note)
+         (sync probe))
        (when (and (memq mode '(restart-prefill restart-prefill-music
                                restart-prefill-stall))
                   (> (bytes-length pcm) (* 2 pcm-block-frames)))
@@ -43,7 +49,7 @@
                                (hash '(15 . 420) (make-bytes 9600 1)
                                      '(11 . 420) (make-bytes 1300 2))
                                (cond
-                                 [(eq? mode 'restart-prefill-music)
+                                 [(memq mode '(music-start restart-prefill-music))
                                   (make-music-mixer (load-music-bank))]
                                  [(eq? mode 'faulty-music)
                                   (define music (load-music-bank))
@@ -55,11 +61,11 @@
 (module+ test
   (require rackunit)
   (define-runtime-path self "effects-engine-tests.rkt")
-  (define (setup [mode 'normal])
+  (define (setup [mode 'normal] #:music? [music? #t])
     (define reports (make-async-channel))
     (define-values (probe target) (place-channel))
     (define engine
-      (make-effects-engine #:gain 1
+      (make-effects-engine #:gain 1 #:music? music?
                            #:report (lambda (kind value) (async-channel-put reports (cons kind value)))
                            #:start-worker (lambda ()
                                             (define worker (dynamic-place self 'test-worker))
@@ -164,6 +170,34 @@
     (play! e 15)
     (define first (await-output-phase reports 'submit))
     (check-equal? (audio-output-event-detail first) 0)
+    (effects-close! e)
+    (await-close e probe))
+
+  (test-case "the first score block reports its stream start after a successful write"
+    (define-values (e reports probe) (setup 'music-start #:music? #f))
+    (place-channel-put probe 'continue)
+    (await-report reports 'ready)
+    (define muted (sync/timeout 5 probe))
+    (check-pred bytes? muted)
+    (check-true (for/and ([b (in-bytes muted)]) (zero? b)))
+    (check-false (sync/timeout 0 reports))
+    (define requested (monotonic))
+    (effects-configure-music! e #t)
+    (define timeout (handle-evt (alarm-evt (+ requested 5000) #t) (lambda (_) #f)))
+    (let await-note-write ()
+      (define message (sync timeout probe))
+      (cond [(bytes? message) (await-note-write)]
+            [(not (eq? message 'writing-first-note))
+             (error 'music-start "expected the first note write, got ~e" message)]))
+    (check-false (sync/timeout 0 reports))
+    (place-channel-put probe 'continue)
+    (define started (await-report reports 'music-started))
+    (check-true (<= requested started (+ (monotonic) 100)))
+    (define note (sync/timeout 5 probe))
+    (check-pred bytes? note)
+    (check-true (for/or ([b (in-bytes note)]) (not (zero? b))))
+    (check-pred bytes? (sync/timeout 5 probe))
+    (check-false (sync/timeout 0 reports))
     (effects-close! e)
     (await-close e probe))
 
