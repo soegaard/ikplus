@@ -4,7 +4,7 @@ The Amiga title plays on launch. It includes the particle wipe, credits,
 fighter miniatures, production-card puzzle, and keyboard help. It repeats
 after about 57 seconds. Press **Enter**, **Space**, or click the
 canvas to fight as the white fighter against the red and blue computer
-fighters. Press **B** on the title to practice the ball-and-shield bonus.
+fighters. Press **B** on the title to practice balls, or **O** to practice bombs.
 **Escape** returns to the title and closes the game from the title.
 **R** starts a new campaign from round 1 during either a fight or a campaign
 bonus. From the title or practice, **R** restarts that scene.
@@ -12,7 +12,9 @@ On launch with music enabled, the opening note leads the visible particles
 by about a quarter second. The music continues from the same position across
 scene changes and restarts.
 
-Use `--fight` to start a campaign directly and `--skip-title` to start in bonus practice.
+Use `--fight` to start a campaign directly, `--skip-title` for ball practice,
+or `--bomb` for bomb practice. Bomb practice accepts `--bomb-difficulty 0..7`
+and `--bomb-seed N`.
 The existing scenery capture flags and `--ambient KIND` start in the bonus scene
 automatically. The arrow keys move the shield there. On the title,
 **P** pauses and **N** advances one tick while paused. **F1** opens the
@@ -40,17 +42,21 @@ NORMAL publishes a new fighter frame every five eligible services, about
 Use `--fight-speed 0..4` and `--fight-seed N` to reproduce a session.
 
 The result screen ranks all three fighters, awards remaining time when
-applicable, and advances qualified players. The campaign plays a ball bonus
-after two fights: fight rounds 1 and 2, ball bonus 3, fight rounds 4 and 5,
-ball bonus 6, and so on. The Amiga alternates ball and bomb bonuses; this
-version plays the ball bonus at both slots.
+applicable, and advances qualified players. The campaign alternates bonuses:
+fight rounds 1 and 2, ball bonus 3, fights 4 and 5, bomb bonus 6, then
+fights 7 and 8 and ball bonus 9. Ball and bomb difficulties advance separately.
 
 Move the shield with the arrow keys. Each deflection earns 100 points, and
 surviving until all 64 balls have been launched and cleared earns another
 5,000. If the fighter gets hit, the remaining balls clear and the next
 fight starts automatically. Points already earned carry forward. Ball
-difficulty advances after each bonus. **P** pauses campaign play, and
-**N** steps once while paused. A second keyboard player and high-score
+difficulty advances after each ball bonus. In the bomb bonus, the arrow keys
+move the fighter and **Space** is Fire. Press **Down** for a footsweep to kick
+a bomb; release and press again to kick again. Each first kick earns 100 points.
+Avoid flying fragments until all 32 bombs have appeared and cleared to earn
+5,000 points. A fragment hit ends the turn after the remaining objects drain.
+**P** pauses campaign play, and **N** steps once while paused.
+A second keyboard player and high-score
 entry are outside this release.
 
 The original four-voice music and sound effects start at 25% master gain.
@@ -69,6 +75,7 @@ this directory:
 ./run-macos.sh --fight --renderer gpu --backend metal --fullscreen
 ./run-macos.sh --fight --renderer raster
 ./run-macos.sh --renderer gpu --backend metal --skip-title
+./run-macos.sh --bomb --renderer gpu --backend metal --fullscreen
 ~~~
 
 The worker requires libao, libsoxr, and the direct PCM functions
@@ -113,10 +120,34 @@ the packaged bank. Pass `--contact-sheet /tmp/ikplus-fight-poses.png` to the
 fight extractor to inspect all three colors and both facings with Pillow.
 The [ball bonus progression plan](BALL-BONUS-PROGRESSION-IMPLEMENTATION-PLAN.md)
 documents the round schedule, score transfer, and timed bonus phases.
-The controller replay in `campaign/tests/replay-tests.rkt` plays through both
-scheduled bonuses. It checks that white keeps 400 bonus points on returning
-to round 4 and another 200 on returning to round 7. The headless tests also
+The controller replay in `campaign/tests/replay-tests.rkt` plays through the
+first ball and bomb bonuses. It checks that white keeps 400 ball points on
+returning to round 4 and that the bomb turn resumes at round 7. The headless tests also
 run all eight difficulty settings to all 64 spawns.
+
+## Rebuilding and checking the bomb bonus
+
+The packaged `assets/bomb` bank contains the R66 parent body, 39 fuse entries,
+32 fragment frames, the sparse kick strip, and spawn/motion tables. Normal
+play needs no Python or Amiga source checkout. With the sibling
+`amiga/ikplus-amiga-source-r66` reconstruction present, check or rebuild it:
+
+~~~sh
+python3 extract-retail-bomb.py --check
+python3 tools/test-retail-bomb.py
+python3 tools/make-bomb-contact-sheet.py
+raco test bomb/tests/bomb-tests.rkt campaign/tests/replay-tests.rkt
+~~~
+
+The generated `assets/bomb/contact-sheet.svg` shows all fuse and fragment
+frames, the sparse kick strip, and both fighter kick poses for visual review.
+
+The bomb model advances on the 50 Hz service. Foreground fighter publication
+occurs every four services in normal play and every five after a hit. Published
+fighter masks detect fragment hits; a separate kick mask tests the old parent
+drawing. Effects use the existing audio worker at fixed Amiga period 358.
+See [the bomb implementation plan](BOMB-BONUS-IMPLEMENTATION-PLAN.md) for
+source addresses and timing boundaries.
 
 ## Rebuilding and checking the title
 

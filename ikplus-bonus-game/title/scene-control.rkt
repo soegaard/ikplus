@@ -23,6 +23,7 @@
         (case key
           [(#\space #\return #\newline numpad-enter) 'play]
           [(#\b) 'bonus]
+          [(#\o) 'bomb]
           [(escape) 'close]
           [(#\n) (and paused? 'step)]
           [else #f])]
@@ -32,6 +33,11 @@
           [(#\n) (and paused? 'step)]
           [(f6 f7 f8 f9 f10) 'speed]
           [(#\b) 'belt]
+          [else #f])]
+       [(bomb)
+        (case key
+          [(escape) 'title]
+          [(#\n) (and paused? 'step)]
           [else #f])]
        [(bonus)
         (case key

@@ -39,7 +39,8 @@
            (audio-output-event-time-ms event) (audio-output-event-detail event)))
 
 (define (trace-spawn-count state intent)
-  (and (eq? (audio-trace-scene state) 'bonus) (effect-intent-spawn-count intent)))
+  (and (memq (audio-trace-scene state) '(bonus bomb))
+       (effect-intent-spawn-count intent)))
 
 (define (csv-value value)
   (cond [(not value) ""]

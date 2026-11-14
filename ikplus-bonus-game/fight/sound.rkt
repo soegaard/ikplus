@@ -3,7 +3,22 @@
 (require "../audio/protocol.rkt" "bank.rkt" "math.rkt" "random.rkt" "state.rkt")
 
 (provide make-fight-sound fight-sound-request! fight-promote-sound!
-         fight-delay-step! dispatch-pose-sounds!)
+         fight-delay-step! dispatch-pose-sounds! pose-sound-selection)
+
+(define (pose-sound-selection bank pose flags hit hit-this-pass?)
+  (define matrix (bank-bytes bank 'pose-sound))
+  (define (column n row) (bytes-ref matrix (+ (* 17 n) row)))
+  (define row (for/first ([i (in-range 17)] #:when (= pose (column 0 i))) i))
+  (define source
+    (cond [hit-this-pass? 4] [(positive? hit) 7]
+          [(flag? flags #x4d) 1] [else #f]))
+  (if (and row source)
+      (let ([id (column source row)]
+            [delay (if (= source 7) 0 (s8 (column (add1 source) row)))])
+        (values (and (not (negative? (s8 id))) id)
+                (and (positive? delay) delay)
+                (and (positive? delay) (column (+ source 2) row))))
+      (values #f #f #f)))
 
 (struct request (id lane source slot) #:transparent)
 

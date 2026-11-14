@@ -1,6 +1,6 @@
 #lang racket/base
 
-(provide make-title-random random-reset! random-word! random-byte!)
+(provide make-title-random random-reset! random-word! random-byte! random-state)
 
 (struct title-random (seed [value #:mutable] supply) #:transparent)
 
@@ -10,6 +10,7 @@
   (title-random seed seed supply))
 
 (define (random-reset! rng) (set-title-random-value! rng (title-random-seed rng)))
+(define (random-state rng) (title-random-value rng))
 
 ;; The original reads live Amiga memory. Keep its draw order with a reproducible
 ;; private stream, or feed in reference words at the same boundary.

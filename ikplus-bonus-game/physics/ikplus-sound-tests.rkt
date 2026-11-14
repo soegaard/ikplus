@@ -54,6 +54,15 @@
   (check-equal? (pop-id s) #x0b)
   (check-false (pop-id s)))
 
+(test-case "bomb impact reserves the delayed pair without a shield cooldown"
+  (define s (enabled))
+  (sound-note-bomb-hit! s 4)
+  (check-equal? (sound-impact s) 50)
+  (check-equal? (sound-deflection s) 0)
+  (check-equal? (sound-delayed-id s) #x11)
+  (check-equal? (sound-delay s) 3)
+  (check-equal? (pop-id s) #x11))
+
 (test-case "cooldowns gate nonzero floor reflections and permit direct contacts"
   (define s (enabled))
   (sound-note-floor! s 0 3)

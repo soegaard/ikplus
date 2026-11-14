@@ -10,7 +10,7 @@
 ;; `fighter-floor-shadow-runs` does the equivalent reversal directly.
 
 (provide fighter-floor-shadow-runs
-         ball-floor-shadow-runs)
+         ball-floor-shadow-runs bomb-floor-shadow-runs)
 
 (require "ikplus-hit-reaction.rkt")
 
@@ -134,10 +134,10 @@
      (filter-floor-shadow-row! pixels row)
      (pixels->runs pixels (+ shadow-top row)))))
 
-(define (ball-floor-shadow-runs x-integer y-integer)
+(define (object-floor-shadow-runs x-integer y-integer baseline)
   ;; $C1F2: ($55 - y) chooses a window only for 0..7.  The source painter
   ;; ignores X's fraction byte, so this uses the coarse integer as well.
-  (define height (- #x55 y-integer))
+  (define height (- baseline y-integer))
   (cond [(or (< height 0) (>= height 8)
              (< x-integer #x08) (>= x-integer #xb0))
          '()]
@@ -153,10 +153,18 @@
                 (vector-set! pixels shadow-x #t)))
             (pixels->runs pixels (+ shadow-top row))))]))
 
+(define (ball-floor-shadow-runs x-integer y-integer)
+  (object-floor-shadow-runs x-integer y-integer #x55))
+
+(define (bomb-floor-shadow-runs x-integer y-integer)
+  ;; Bomb entry uses $B6, one pixel lower than the ball entry's $B5.
+  (object-floor-shadow-runs x-integer y-integer #x56))
+
 (module+ test
   (require rackunit)
   (check-true (pair? (fighter-floor-shadow-runs 24 #f 112)))
   (check-true (pair? (fighter-floor-shadow-runs 34 #t 112)))
   (check-equal? (length (ball-floor-shadow-runs 72 #x55)) 8)
   (check-equal? (length (ball-floor-shadow-runs 72 #x4e)) 1)
-  (check-equal? (ball-floor-shadow-runs 72 #x4d) '()))
+  (check-equal? (ball-floor-shadow-runs 72 #x4d) '())
+  (check-equal? (length (bomb-floor-shadow-runs 72 #x56)) 8))

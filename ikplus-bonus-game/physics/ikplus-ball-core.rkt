@@ -16,7 +16,7 @@
          (struct-out ball)
          (struct-out world)
          make-ball make-world
-         ball-step! ball-blitter-x ball-screen-x ball-screen-y
+         ball-step! ball-motion-step! ball-blitter-x ball-screen-x ball-screen-y
          world-step! world-deflect! world-player-hit!
          world-begin-step! world-step-slot! world-spawn!
          world-snapshot world-finished?
@@ -134,7 +134,7 @@
 
 ;; Returns #t while ball remains in flight; #f once past a side boundary.
 ;; $BCDC-$BEB0 (movement), $BC64-$BCD2 (rotation and flashing).
-(define (ball-step! b frame #:on-floor [on-floor #f])
+(define (ball-motion-step! b #:on-floor [on-floor #f])
   (set-ball-vy! b (s16 (+ (ball-vy b) (ball-gravity b))))
   (set-ball-y! b (u16 (+ (ball-y b) (ball-vy b))))
   (define y (high-byte (ball-y b)))
@@ -143,8 +143,12 @@
           ;; $BE5C: this check is reached only without a floor reflection.
           [else (< y #x68)]))
   (when in-play? (set-ball-x! b (u16 (+ (ball-x b) (ball-vx b)))))
-  (let* ([x-coarse (high-byte (ball-x b))]
-         [visible? (and in-play? (>= x-coarse 3) (< x-coarse #xb7))])
+  (define x-coarse (high-byte (ball-x b)))
+  (and in-play? (>= x-coarse 3) (< x-coarse #xb7)))
+
+(define (ball-step! b frame #:on-floor [on-floor #f])
+  (define visible? (ball-motion-step! b #:on-floor on-floor))
+  (let ()
     (set-ball-phase! b
                      (modulo (+ (ball-phase b)
                                 (if (negative? (ball-vx b)) -1 1)) 9))

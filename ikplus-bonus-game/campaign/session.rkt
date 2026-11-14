@@ -1,6 +1,7 @@
 #lang racket/base
 
 (require "presentation.rkt"
+         "../bomb/bank.rkt" "../bomb/session.rkt"
          "../audio/protocol.rkt"
          "../fight/messages.rkt"
          "../fight/session.rkt"
@@ -13,37 +14,45 @@
 
 (provide make-campaign-session campaign-reset! campaign-abort! campaign-set-sound!
          campaign-step! campaign-view campaign-fight campaign-generation campaign-revision
-         campaign-tick campaign-round-number campaign-ball-difficulty campaign-phase campaign-hold
+         campaign-tick campaign-round-number campaign-ball-difficulty campaign-bomb-difficulty
+         campaign-bonus-kind campaign-phase campaign-hold
          campaign-bonus-session campaign-participant campaign-last-bonus
          campaign-diagnostics (struct-out campaign-service)
          (struct-out bonus-summary) (struct-out turn-summary))
 
 (struct campaign (fight masks seed sound? generation revision tick ball-difficulty
-                        rng distance message-rng run last-bonus aborted?) #:mutable)
+                        rng distance message-rng run last-bonus aborted?
+                        bomb-bank bomb-difficulty bomb-rng bomb-slots) #:mutable)
 (struct ball-run (handoff difficulty sound remaining turn phase hold speaker speaker-view results)
   #:mutable)
+(struct bomb-run (handoff difficulty remaining turn phase hold results) #:mutable)
 (struct turn (slot serial started-tick session) #:transparent)
 (struct turn-summary (slot outcome spawned deflections points completion?) #:transparent)
 (struct bonus-summary (round nominal-kind played-kind difficulty turns) #:transparent)
 (struct campaign-service (intent transition) #:transparent)
 
 (define (bonus-seed seed) (bitwise-xor seed #x42414c4c))
+(define (bomb-seed seed) (bitwise-xor seed #x424f4d42))
 (define (message-seed seed) (bitwise-xor seed #x4d534747))
 
 (define (make-campaign-session bank masks #:seed [seed #x1988] #:humans [humans '(1 0 0)]
-                               #:speed [speed 2] #:sound? [sound? #t])
+                               #:speed [speed 2] #:sound? [sound? #t]
+                               #:bomb-bank [bomb-bank (load-bomb-bank)])
   ;; Fight audio is still modeled when desktop output is muted, so its RNG
   ;; consumption (including the two draws for effect pitch) stays identical.
   (campaign (make-fight-session bank #:seed seed #:humans humans #:speed speed)
             masks seed sound? 1 0 0 0 (bonus-seed seed) 0
-            (make-title-random (message-seed seed)) #f #f #f))
+            (make-title-random (message-seed seed)) #f #f #f
+            bomb-bank 0 (bomb-seed seed) #f))
 
 (define (bump-revision! c)
   (set-campaign-revision! c (add1 (campaign-revision c))))
 
 (define (campaign-abort! c)
   (when (campaign-bonus-session c)
-    (bonus-clear-presentation! (campaign-bonus-session c)))
+    (if (ball-run? (campaign-run c))
+        (bonus-clear-presentation! (campaign-bonus-session c))
+        (bomb-abort! (campaign-bonus-session c))))
   (fight-cancel-bonus! (campaign-fight c))
   (set-campaign-run! c #f)
   (set-campaign-last-bonus! c #f)
@@ -57,6 +66,9 @@
   (set-campaign-aborted?! c #f)
   (set-campaign-tick! c 0)
   (set-campaign-ball-difficulty! c 0)
+  (set-campaign-bomb-difficulty! c 0)
+  (set-campaign-bomb-rng! c (bomb-seed (campaign-seed c)))
+  (set-campaign-bomb-slots! c #f)
   (set-campaign-rng! c (bonus-seed (campaign-seed c)))
   (set-campaign-distance! c 0)
   (random-reset! (campaign-message-rng c)))
@@ -64,10 +76,18 @@
 (define (campaign-set-sound! c enabled?)
   (set-campaign-sound?! c enabled?)
   (define run (campaign-run c))
-  (when run (sound-set-enabled! (ball-run-sound run) enabled?)))
+  (when run
+    (sound-set-enabled!
+     (if (ball-run? run) (ball-run-sound run)
+         (bomb-session-sound (turn-session (bomb-run-turn run)))) enabled?)))
 
 (define (active-turn c)
-  (and (campaign-run c) (ball-run-turn (campaign-run c))))
+  (and (campaign-run c)
+       ((if (ball-run? (campaign-run c)) ball-run-turn bomb-run-turn) (campaign-run c))))
+
+(define (campaign-bonus-kind c)
+  (define run (campaign-run c))
+  (and run (if (ball-run? run) 'ball 'bomb)))
 
 (define (campaign-bonus-session c)
   (and (active-turn c) (turn-session (active-turn c))))
@@ -80,22 +100,34 @@
 
 (define (campaign-phase c)
   (cond [(campaign-aborted? c) 'aborted]
-        [(campaign-run c) => ball-run-phase]
+        [(campaign-run c)
+         => (lambda (run)
+              (if (ball-run? run) (ball-run-phase run)
+                  (if (eq? (bomb-run-phase run) 'play)
+                      (bomb-session-phase (turn-session (bomb-run-turn run)))
+                      (bomb-run-phase run))))]
         [else (fight-round-phase (fight-state-round (campaign-fight c)))]))
 
 (define (campaign-hold c)
-  (and (campaign-run c) (ball-run-hold (campaign-run c))))
+  (and (campaign-run c)
+       (if (ball-run? (campaign-run c)) (ball-run-hold (campaign-run c))
+           (if (eq? (bomb-run-phase (campaign-run c)) 'play)
+               (bomb-session-hold (campaign-bonus-session c))
+               (bomb-run-hold (campaign-run c))))))
 
 (define (campaign-diagnostics c)
   (define f (campaign-fight c))
   (define run (campaign-run c))
-  (define handoff (and run (ball-run-handoff run)))
+  (define handoff (and run (if (ball-run? run) (ball-run-handoff run) (bomb-run-handoff run))))
   (list (campaign-generation c) (campaign-tick c)
         (campaign-round-number c)
         (and handoff (fight-bonus-handoff-kind handoff))
-        (and run 'ball)
-        (campaign-ball-difficulty c) (campaign-participant c) (campaign-phase c)
-        (for/list ([s (in-vector (fight-state-fighters f))]) (fighter-total-score s))))
+        (campaign-bonus-kind c)
+        (if (eq? (campaign-bonus-kind c) 'bomb)
+            (campaign-bomb-difficulty c) (campaign-ball-difficulty c))
+        (campaign-participant c) (campaign-phase c)
+        (for/list ([s (in-vector (fight-state-fighters f))]) (fighter-total-score s))
+        (campaign-ball-difficulty c) (campaign-bomb-difficulty c)))
 
 (define (record! trace c kind [detail #f])
   (when trace (trace kind (append (campaign-diagnostics c) (list detail)))))
@@ -122,6 +154,21 @@
   (phase! run 'bonus-intro 100)
   (bump-revision! c))
 
+(define (start-bomb-turn! c run)
+  (define remaining (bomb-run-remaining run))
+  (define session
+    (make-bomb-session (campaign-bomb-bank c) (fight-state-bank (campaign-fight c))
+                       #:seed (campaign-bomb-rng c) #:difficulty (bomb-run-difficulty run)
+                       #:participant (car remaining) #:master (campaign-tick c)
+                       #:sound? (campaign-sound? c)
+                       #:slots (campaign-bomb-slots c)))
+  (set-campaign-bomb-slots! c (bomb-session-slots session))
+  (set-bomb-run-turn! run (turn (car remaining) (add1 (length (bomb-run-results run)))
+                                (campaign-tick c) session))
+  (set-bomb-run-remaining! run (cdr remaining))
+  (set-bomb-run-phase! run 'play)
+  (bump-revision! c))
+
 (define (advance-message! c)
   (define run (campaign-run c))
   (define id (bonus-message-id (ball-run-phase run)))
@@ -137,7 +184,7 @@
 (define (campaign-view c)
   (define base (fight-presented-frame (campaign-fight c)))
   (define run (campaign-run c))
-  (if run
+  (if (ball-run? run)
       (make-campaign-bonus-display
        (fight-display-hud base) (campaign-round-number c)
        (ball-run-phase run) (campaign-participant c) (bonus-fighter (campaign-bonus-session c))
@@ -145,8 +192,6 @@
       base))
 
 (define (start-bonus! c handoff trace)
-  ;; The desktop plays balls at both nominal bonus slots. Keep the selection
-  ;; in the handoff for diagnostics and future routing to the bomb game.
   (define eligible (fight-bonus-handoff-human-slots handoff))
   (cond [(null? eligible)
          (record! trace c 'campaign-bonus-skipped (fight-bonus-handoff-kind handoff))
@@ -155,12 +200,15 @@
          'resume-fight]
         [else
          (define run
-           (ball-run handoff (campaign-ball-difficulty c)
-                     (make-sound-state #:enabled? (campaign-sound? c)) eligible
-                     #f #f 0 #f #f '()))
+           (if (eq? (fight-bonus-handoff-kind handoff) 'bomb)
+               (bomb-run handoff (campaign-bomb-difficulty c) eligible #f #f 0 '())
+               (ball-run handoff (campaign-ball-difficulty c)
+                         (make-sound-state #:enabled? (campaign-sound? c)) eligible
+                         #f #f 0 #f #f '())))
          (set-campaign-run! c run)
-         (start-turn! c run)
-         (advance-message! c)
+         (if (ball-run? run)
+             (begin (start-turn! c run) (advance-message! c))
+             (start-bomb-turn! c run))
          (record! trace c 'campaign-enter-bonus)
          'enter-bonus]))
 
@@ -169,8 +217,9 @@
     (error 'campaign-step! "cannot resume a fight without its active bonus handoff")))
 
 (define (apply-awards! c run t trace)
-  (define handoff (ball-run-handoff run))
-  (define awards (bonus-take-awards! (turn-session t)))
+  (define handoff (if (ball-run? run) (ball-run-handoff run) (bomb-run-handoff run)))
+  (define awards ((if (ball-run? run) bonus-take-awards! bomb-take-awards!)
+                  (turn-session t)))
   (when (and (pair? awards) (not (eq? (fight-bonus-pending (campaign-fight c)) handoff)))
     (error 'campaign-step! "cannot award points without the active bonus handoff"))
   (for ([a (in-list awards)])
@@ -201,6 +250,46 @@
   (bump-revision! c)
   (record! trace c 'campaign-resume-fight (campaign-last-bonus c))
   'resume-fight)
+
+(define (finish-bomb-bonus! c run trace)
+  (define handoff (bomb-run-handoff run))
+  (set-campaign-last-bonus!
+   c (bonus-summary (fight-bonus-handoff-round handoff) 'bomb 'bomb
+                    (bomb-run-difficulty run) (reverse (bomb-run-results run))))
+  (resume-fight! c handoff)
+  (set-campaign-bomb-difficulty! c (bitwise-and (add1 (bomb-run-difficulty run)) 7))
+  (set-campaign-run! c #f)
+  (bump-revision! c)
+  (record! trace c 'campaign-resume-fight (campaign-last-bonus c))
+  'resume-fight)
+
+(define (step-bomb-run! c run codes trace bonus-trace)
+  (define t (bomb-run-turn run))
+  (define s (turn-session t))
+  (define phase (bomb-run-phase run))
+  (define intent
+    (and (eq? phase 'play)
+         (bomb-step! s (vector-ref codes (turn-slot t)) #:trace bonus-trace)))
+  (apply-awards! c run t trace)
+  (define transition
+    (cond [(eq? phase 'exit)
+           (set-bomb-run-hold! run (sub1 (bomb-run-hold run)))
+           (and (zero? (bomb-run-hold run)) (finish-bomb-bonus! c run trace))]
+          [(and (eq? phase 'play) (bomb-finished? s))
+           (define result (bomb-session-result s))
+           (set-campaign-bomb-rng! c (bomb-session-rng-state s))
+           (set-bomb-run-results! run (cons result (bomb-run-results run)))
+           (record! trace c 'campaign-turn-result result)
+           (if (pair? (bomb-run-remaining run))
+               (begin (start-bomb-turn! c run)
+                      (record! trace c 'campaign-next-turn)
+                      'next-turn)
+               (begin (set-bomb-run-phase! run 'exit)
+                      (set-bomb-run-hold! run 40)
+                      (record! trace c 'campaign-bonus-exit)
+                      #f))]
+          [else #f]))
+  (campaign-service (and (not (eq? transition 'resume-fight)) (stamp-intent c intent)) transition))
 
 (define (elapse-hold! run)
   (define n (sub1 (ball-run-hold run)))
@@ -265,7 +354,9 @@
          (define run (campaign-run c))
          (cond [run
                 (scenery-step!)
-                (step-ball-run! c run codes trace bonus-trace)]
+                (if (ball-run? run)
+                    (step-ball-run! c run codes trace bonus-trace)
+                    (step-bomb-run! c run codes trace bonus-trace))]
                [else
                 (define result (fight-service-step! (campaign-fight c) codes
                                                     #:scenery-step! scenery-step! #:trace trace))

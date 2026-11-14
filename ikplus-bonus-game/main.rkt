@@ -28,6 +28,7 @@
          "fight/render.rkt"
          "fight/session.rkt"
          "campaign/session.rkt"
+         "bomb/bank.rkt" "bomb/contact.rkt" "bomb/session.rkt" "bomb/render.rkt"
          (only-in "fight/state.rkt" fight-state-tick fight-state-master
                   fight-display fight-display-hud fight-hud fight-hud-phase fight-hud-scores)
          "audio/audio-trace.rkt"
@@ -188,7 +189,10 @@
                 #:skip-title? [skip-title? #f]
                 #:fight? [direct-fight? #f]
                 #:fight-speed [initial-fight-speed 2]
-                #:fight-seed [fight-seed #x1988])
+                #:fight-seed [fight-seed #x1988]
+                #:bomb? [direct-bomb? #f]
+                #:bomb-difficulty [bomb-difficulty 0]
+                #:bomb-seed [bomb-seed #x1988])
   ;; Called on the GUI eventspace thread. Skia resources are GUI-thread-owned.
   (unless (memq renderer '(auto gpu raster))
     (raise-argument-error 'launch "'auto, 'gpu, or 'raster" renderer))
@@ -233,8 +237,9 @@
   (define sounds? sound?)
   (define music? initial-music?)
   (define music-available? #t)
-  (define scene (initial-scene skip-title? auto-periscope-capture? auto-ambient-capture?
-                               initial-ambient direct-fight?))
+  (define scene (if direct-bomb? 'bomb
+                    (initial-scene skip-title? auto-periscope-capture? auto-ambient-capture?
+                                   initial-ambient direct-fight?)))
   (define title #f)
   (define title-unavailable? #f)
   (define title-renderer #f)
@@ -243,11 +248,17 @@
   (define (title-scene?) (eq? scene 'title))
   (define (fight-scene?) (eq? scene 'fight))
   (define (bonus-scene?) (eq? scene 'bonus))
+  (define (bomb-scene?) (eq? scene 'bomb))
   (define (practice-bonus?) (and (bonus-scene?) (not campaign)))
+  (define (practice-bomb?) (and (bomb-scene?) (not campaign)))
   (define campaign #f)
   (define fight #f)
   (define fight-bank #f)
   (define fight-renderer #f)
+  (define bomb-bank #f)
+  (define bomb-renderer #f)
+  (define bomb-practice #f)
+  (define bomb-current #f)
   (define fight-error #f)
   (define fight-speed-choice initial-fight-speed)
   (define fight-fps-visible? #f)
@@ -262,13 +273,15 @@
                        #f)])
       (unless fight-bank (set! fight-bank (load-fight-bank)))
       (unless fight-renderer (set! fight-renderer (make-fight-renderer fight-bank)))
+      (unless bomb-bank (set! bomb-bank (load-bomb-bank)))
+      (unless bomb-renderer (set! bomb-renderer (make-bomb-renderer)))
       (cond [campaign
              (fight-set-speed! fight fight-speed-choice)
              (campaign-reset! campaign)]
             [else
              (set! campaign (make-campaign-session fight-bank collision-buffers
                                                    #:seed fight-seed #:speed fight-speed-choice
-                                                   #:sound? sounds?))
+                                                   #:sound? sounds? #:bomb-bank bomb-bank))
              (set! fight (campaign-fight campaign))])
       (set! fight-error #f)
       #t))
@@ -283,6 +296,13 @@
         (set! title-renderer (make-title-renderer))))
     (and (not title-unavailable?) title))
   (cond [(fight-scene?) (prepare-fight-model!)]
+        [(bomb-scene?) (prepare-fight-model!)
+                       (when bomb-bank
+                         (set! bomb-practice
+                               (make-bomb-session bomb-bank fight-bank #:seed bomb-seed
+                                                  #:difficulty bomb-difficulty #:sound? sounds?))
+                         (set! bomb-current bomb-practice)
+                         (set! campaign #f) (set! fight #f))]
         [(and (title-scene?) (not (prepare-title-model!))) (set! scene 'bonus)])
   (define session (make-bonus-session collision-buffers #:sound? sounds?))
   (define simulation (bonus-session-world session))
@@ -433,7 +453,7 @@
           candidate)))
 
   (define (start-event-trace-session!)
-    (define audio-scene? (or (bonus-scene?) (fight-scene?)))
+    (define audio-scene? (or (bonus-scene?) (bomb-scene?) (fight-scene?)))
     (when (or event-trace-path (and audio-trace-path audio-scene?))
       ;; Restart replaces an unfinished attempt rather than mixing its events
       ;; with the new round.  No partial CSV is written for the discarded run.
@@ -562,11 +582,13 @@
      help-label
      (case scene
        [(title)
-        "ENTER/SPACE or click: fight\nB: ball-and-shield practice\nP: pause  N: step when paused\nR: restart title  Esc: quit\nF: FPS  F1: diagnostics\nM: audio  F3: music  L: save trace"]
+        "ENTER/SPACE or click: fight\nB: ball-and-shield practice\nO: bomb practice\nP: pause  N: step when paused\nR: restart title  Esc: quit\nF: FPS  F1: diagnostics\nM: audio  F3: music  L: save trace"]
        [(fight)
         (string-append
          "ARROWS: direction  SPACE: Fire\nP: pause  N: step when paused\nF6–F10: speed  B: belt rank\n"
          "F1: diagnostics  F: FPS\nM: audio  F3: music\nR: new campaign / 5 s trace\nL: save early  Esc: title")]
+       [(bomb)
+        "ARROWS: move  DOWN: footsweep\nRelease and press DOWN to kick again\nSPACE: Fire  P: pause  N: step\nR: restart  Esc: title\nF1: diagnostics  F: FPS\nM: audio  F3: music  L: trace"]
        [else
         (if campaign
             (string-append "ARROWS: move shield\nP: pause  N: step when paused\n"
@@ -599,7 +621,8 @@
       (case scene
         [(title) (refresh-title-labels!)]
         [(fight) (refresh-fight-labels!)]
-        [(bonus) (refresh-bonus-labels!)])
+        [(bonus) (refresh-bonus-labels!)]
+        [(bomb) (refresh-bomb-labels!)])
       (when perf-label
         (let-values ([(gap-p95 gap-max) (recent-frame-gap-stats)])
           (set-diagnostic-lines! perf-label
@@ -658,6 +681,44 @@
            (for ([labels (in-list (list shield-label ball-label background-label))])
              (set-diagnostic-lines! labels ""))]
           [else (refresh-bonus-detail!)]))
+
+  (define (refresh-bomb-labels!)
+    (define s bomb-current)
+    (define live
+      (and s (for/sum ([slot (in-vector (bomb-session-slots s))])
+               (if (positive? (ball-flags (bomb-slot-motion slot))) 1 0))))
+    (set-diagnostic-lines!
+     tick-label
+     (if s
+         (format "BOMB BONUS~a~nPhase: ~a  Hold: ~a~nPAL service: ~a~nDifficulty: ~a~nBorn: ~a / 32~nObserved active: ~a~nLive flags: ~a / 10~nKicks: ~a  Points: ~a~nHit: ~a  Complete: ~a~nAudio: ~a"
+                 (if paused? " (PAUSED)" "") (bomb-session-phase s) (bomb-session-hold s)
+                 (bomb-session-tick s) (bomb-session-difficulty s)
+                 (bomb-session-spawned s) (bomb-session-active-count s) live
+                 (bomb-session-kicks s) (bomb-session-points s)
+                 (bomb-session-hit? s) (bomb-session-complete? s) (audio-status))
+         (format "BOMB stopped~n~a~nR: retry" fight-error)))
+    (when s
+      (define slot-index
+        (for/first ([slot (in-vector (bomb-session-slots s))] [index (in-naturals)]
+                    #:when (positive? (ball-flags (bomb-slot-motion slot)))) index))
+      (define data (bomb-diagnostics s))
+      (set-diagnostic-lines!
+       ball-label
+       (if slot-index
+           (let* ([slot (vector-ref (bomb-session-slots s) slot-index)]
+                  [b (bomb-slot-motion slot)])
+             (format "OBJECT ~a~nState: ~a  Flags: $~x~nX: $~x  Y: $~x~nVX: ~a  VY: ~a~nFuse: ~a  Wait: ~a~nSpawn interval: ~a~nCountdown: ~a~nWait base: ~a~nMask generation: ~a"
+                     slot-index (bomb-slot-state slot) (ball-flags b)
+                     (ball-x b) (ball-y b) (ball-vx b) (ball-vy b)
+                     (bomb-slot-fuse slot) (bomb-slot-wait slot)
+                     (list-ref data 5) (list-ref data 6) (list-ref data 7)
+                     (bomb-contacts-generation (bomb-session-contacts s))))
+           (format "NO ACTIVE OBJECT~nSpawn interval: ~a~nCountdown: ~a~nWait base: ~a~nMask generation: ~a"
+                   (list-ref data 5) (list-ref data 6) (list-ref data 7)
+                   (bomb-contacts-generation (bomb-session-contacts s))))))
+    (for ([labels (in-list (list shield-label background-label
+                                 periscope-capture-label ambient-capture-label))])
+      (set-diagnostic-lines! labels "")))
 
   (define (refresh-bonus-detail!)
     (when tick-label
@@ -877,7 +938,9 @@
 
   (define (trace-bonus-sound! phase id context source slot impact deflection delay)
     (audio-trace-model! audio-trace-state
-                        (if campaign (campaign-tick campaign) (bonus-session-tick session))
+                        (cond [campaign (campaign-tick campaign)]
+                              [(bomb-scene?) (bomb-session-tick bomb-current)]
+                              [else (bonus-session-tick session)])
                         (effects-engine-generation effects)
                         phase id context source slot impact deflection delay))
 
@@ -886,11 +949,13 @@
         (trace-fight-event! kind detail)
         (when trace-state
           (define now (current-inexact-milliseconds))
-          (match-define (list generation tick round nominal played difficulty slot phase totals payload)
+          (match-define (list generation tick round nominal played difficulty slot phase totals
+                              ball-difficulty bomb-difficulty payload)
             detail)
           (trace-gui-span! trace-state kind now now
                            #:campaign (list generation tick (bcd->integer round) nominal played
-                                            difficulty slot phase (map bcd->integer totals) payload)))))
+                                            difficulty slot phase (map bcd->integer totals)
+                                            ball-difficulty bomb-difficulty payload)))))
 
   (define (campaign-single-step!)
     (and (not fight-error) campaign
@@ -907,16 +972,23 @@
              [(title) (enter-title!)]
              [(enter-bonus)
               (effects-reset! effects)
-              (install-bonus-session! (campaign-bonus-session campaign))
-              (finish-scene-change! 'bonus #:automatic? #t)]
+              (if (eq? (campaign-bonus-kind campaign) 'bomb)
+                  (begin (set! bomb-current (campaign-bonus-session campaign))
+                         (finish-scene-change! 'bomb #:automatic? #t))
+                  (begin (install-bonus-session! (campaign-bonus-session campaign))
+                         (finish-scene-change! 'bonus #:automatic? #t)))]
              [(next-turn)
-              (install-bonus-session! (campaign-bonus-session campaign))
+              (if (bomb-scene?)
+                  (set! bomb-current (campaign-bonus-session campaign))
+                  (install-bonus-session! (campaign-bonus-session campaign)))
               (consume-scene-input!)
               (reset-clock!)
               (refresh-labels!)]
              [(resume-fight)
               (effects-reset! effects)
               (install-bonus-session! #f)
+              (set! bomb-current #f)
+              (when bomb-renderer (bomb-renderer-close! bomb-renderer))
               (finish-scene-change! 'fight #:automatic? #t)]
              [else (when (and (bonus-scene?) (not (bonus-finished? session)))
                      (remember-positions!))])
@@ -946,6 +1018,15 @@
 
   (define (game-single-step!)
     (cond [campaign (campaign-single-step!)]
+          [(practice-bomb?)
+           (scenery-service-step!)
+           (bomb-step! bomb-practice
+                       (fight-controller-code (shield-key-down? held 'up)
+                                              (shield-key-down? held 'down)
+                                              (shield-key-down? held 'left)
+                                              (shield-key-down? held 'right)
+                                              (shield-key-down? held #\space))
+                       #:trace (and audio-trace-state trace-bonus-sound!))]
           [(practice-bonus?) (bonus-single-step!)]
           [else #f]))
 
@@ -1019,7 +1100,8 @@
     (sync-audio-pause!))
 
   (define (campaign-pause-tick)
-    (if (bonus-scene?) (campaign-tick campaign) (fight-state-master fight)))
+    (if (or (bonus-scene?) (bomb-scene?)) (campaign-tick campaign)
+        (fight-state-master fight)))
 
   (define (reset-scene-timing!)
     (reset-timing-diagnostics!)
@@ -1031,7 +1113,8 @@
     (format "IK+ — ~a (~a)" (case scene
                               [(title) "Amiga Title"]
                               [(fight) "Amiga Fight"]
-                              [(bonus) (if campaign "Amiga Bonus Round" "Ball Bonus Practice")])
+                              [(bonus) (if campaign "Amiga Ball Bonus" "Ball Bonus Practice")]
+                              [(bomb) (if campaign "Amiga Bomb Bonus" "Bomb Bonus Practice")])
             (if gpu? "GPU" "CPU")))
 
   (define (consume-scene-input!)
@@ -1065,6 +1148,19 @@
       (reset-bonus-session!)
       (finish-scene-change! 'bonus)))
 
+  (define (enter-bomb!)
+    (when (and (title-scene?) (not closed?) (not failed?) (prepare-fight-model!))
+      (set! title-start-ms #f)
+      (when title-renderer (title-renderer-close! title-renderer))
+      (effects-reset! effects)
+      (discard-campaign!)
+      (set! bomb-practice
+            (make-bomb-session bomb-bank fight-bank #:seed bomb-seed
+                               #:difficulty bomb-difficulty #:sound? sounds?))
+      (set! bomb-current bomb-practice)
+      (reset-scenery!)
+      (finish-scene-change! 'bomb)))
+
   (define (enter-fight!)
     (when (and (title-scene?) (not closed?) (not failed?))
       (set! title-start-ms #f)
@@ -1082,7 +1178,9 @@
       (effects-reset! effects)
       (discard-campaign!)
       (install-bonus-session! #f)
+      (set! bomb-current #f)
       (when fight-renderer (fight-renderer-close! fight-renderer))
+      (when bomb-renderer (bomb-renderer-close! bomb-renderer))
       (title-reset! title)
       (finish-scene-change! 'title)))
 
@@ -1125,6 +1223,7 @@
     (effects-reset! effects)
     (prepare-fight-model!)
     (install-bonus-session! #f)
+    (set! bomb-current #f)
     (reset-scenery!)
     (finish-scene-change! 'fight)
     (trace-restart!))
@@ -1143,6 +1242,20 @@
        (refresh-labels!)
        (request-frame!)]
       [(or campaign (fight-scene?)) (restart-fight!)]
+      [(bomb-scene?)
+       (effects-reset! effects)
+       (consume-scene-input!)
+       (set! bomb-practice
+             (make-bomb-session bomb-bank fight-bank #:seed bomb-seed
+                                #:difficulty bomb-difficulty #:sound? sounds?))
+       (set! bomb-current bomb-practice)
+       (when bomb-renderer (bomb-renderer-close! bomb-renderer))
+       (reset-scenery!)
+       (reset-pause!)
+       (reset-clock!)
+       (trace-restart!)
+       (refresh-labels!)
+       (request-frame!)]
       [else (restart-bonus!)]))
 
   (define (deflect-selected!)
@@ -1168,6 +1281,7 @@
     (unless (or closed? failed?)
       (set! sounds? (not sounds?))
       (cond [campaign (campaign-set-sound! campaign sounds?)]
+            [(practice-bomb?) (sound-set-enabled! (bomb-session-sound bomb-practice) sounds?)]
             [(practice-bonus?) (sound-set-enabled! (bonus-session-sound session) sounds?)])
       (effects-reset! effects)
       (effects-set-gain! effects (if sounds? audio-gain 0))
@@ -1702,6 +1816,7 @@
       ;; Retire GPU context children *before* closing the GPU presenter.
       (when title-renderer (title-renderer-close! title-renderer))
       (when fight-renderer (fight-renderer-close! fight-renderer))
+      (when bomb-renderer (bomb-renderer-close! bomb-renderer))
       (when gpu-scene (skia-close! gpu-scene) (set! gpu-scene #f))
       (when gpu-art (close-art-set! gpu-art) (set! gpu-art #f))
       (when raster-title (skia-close! raster-title) (set! raster-title #f))
@@ -2065,7 +2180,7 @@
                              #:trace (and trace-state trace-title-span!)))
     (canvas-clear! canvas "#111822")
     (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
-    (define prompt "ENTER/SPACE PLAY   B PRACTICE")
+    (define prompt "ENTER PLAY  B BALLS  O BOMBS")
     (draw-retail-text canvas font prompt (/ (- scene-width (* 8 (string-length prompt))) 2) 204)
     (when title-fps-visible?
       (draw-retail-text canvas font
@@ -2103,6 +2218,47 @@
            (center "R RESTART   ESC TITLE" 102))
          (when fight-fps-visible?
            (draw-retail-text canvas font
+                             (format "~a FPS" (inexact->exact (round callback-rate))) 4 18))])))
+
+  (define (bomb-practice-score-bcd points)
+    (for/fold ([out 0] [remaining points] #:result out)
+              ([digit (in-range 6)])
+      (values (bitwise-ior out (arithmetic-shift (remainder remaining 10) (* digit 4)))
+              (quotient remaining 10))))
+
+  (define (draw-bomb-scene canvas art [context #f])
+    (define s bomb-current)
+    (with-canvas-state canvas
+      (canvas-clip-rect! canvas 0 0 scene-width scene-height)
+      (draw-image-rect canvas (art-set-background art) 0 0 scene-width scene-height
+                       #:sampling 'nearest)
+      (draw-water-effects canvas art)
+      (draw-foam-effects canvas art)
+      (draw-background-effects canvas art)
+      (draw-retail-ambient canvas art)
+      (cond
+        [(or fight-error (not s))
+         (draw-retail-text canvas (art-set-font art) "BOMB BONUS STOPPED" 80 86)
+         (draw-retail-text canvas (art-set-font art) "R RETRY  ESC TITLE" 76 102)]
+        [else
+         (define hud
+           (if campaign
+               (fight-display-hud (fight-presented-frame fight))
+               (fight-hud 'bonus (bomb-session-master s) 1 1 0
+                          '(1 0 0) '(0 0 0)
+                          (list (bomb-practice-score-bcd (bomb-session-points s)) 0 0)
+                          '(0 0 0) '(#x888 #x888))))
+         (define round (if campaign (campaign-round-number campaign) 1))
+         (define im (bomb-renderer-image! bomb-renderer s hud round paused? context))
+         (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
+         (when (and (practice-bomb?) (bomb-finished? s))
+           (define result (bomb-session-result s))
+           (draw-retail-text canvas (art-set-font art)
+                             (if (eq? (bomb-turn-summary-outcome result) 'success)
+                                 "BOMB BONUS CLEAR" "BOMB BONUS OVER") 88 82)
+           (draw-retail-text canvas (art-set-font art) "R RESTART  ESC TITLE" 76 98))
+         (when fight-fps-visible?
+           (draw-retail-text canvas (art-set-font art)
                              (format "~a FPS" (inexact->exact (round callback-rate))) 4 18))])))
 
   (define (present-title-gpu canvas font width height backing-x backing-y context)
@@ -2154,6 +2310,10 @@
              (with-handlers ([exn:fail? mark-fight-error!])
                (draw-fight-scene (surface-canvas raster-scene) cpu-art))
              (present-logical-bitmap dc (surface->bitmap raster-scene) width height scene-height)]
+            [(bomb-scene?)
+             (with-handlers ([exn:fail? mark-fight-error!])
+               (draw-bomb-scene (surface-canvas raster-scene) cpu-art))
+             (present-logical-bitmap dc (surface->bitmap raster-scene) width height scene-height)]
             [campaign
              (with-handlers ([exn:fail? mark-fight-error!])
                (if fight-error
@@ -2185,6 +2345,7 @@
       (when (and gpu-art (not (eq? context (skia-resource-gpu-context (art-set-font gpu-art)))))
         (when title-renderer (title-renderer-close! title-renderer))
         (when fight-renderer (fight-renderer-close! fight-renderer))
+        (when bomb-renderer (bomb-renderer-close! bomb-renderer))
         (when gpu-scene (skia-close! gpu-scene) (set! gpu-scene #f))
         (close-art-set! gpu-art)
         (set! gpu-art #f))
@@ -2199,7 +2360,10 @@
         [else
          (unless gpu-scene (set! gpu-scene (make-gpu-surface context scene-width scene-height)))
          (define logical-canvas (surface-canvas gpu-scene))
-         (cond [(or (fight-scene?) campaign)
+         (cond [(bomb-scene?)
+                (with-handlers ([exn:fail? mark-fight-error!])
+                  (draw-bomb-scene logical-canvas gpu-art context))]
+               [(or (fight-scene?) campaign)
                 (with-handlers ([exn:fail? mark-fight-error!])
                   (if (or fight-error (fight-scene?))
                       (draw-fight-scene logical-canvas gpu-art context)
@@ -2240,6 +2404,7 @@
            (case (scene-key-action scene key paused? #:campaign? (and campaign #t))
              [(play) (enter-fight!)]
              [(bonus) (enter-bonus!)]
+             [(bomb) (enter-bomb!)]
              [(belt) (when fight (fight-report-belt! fight))]
              [(speed)
               (set! fight-speed-choice
@@ -2571,6 +2736,9 @@
   (define selected-sound? #t)
   (define selected-skip-title? #f)
   (define selected-fight? #f)
+  (define selected-bomb? #f)
+  (define selected-bomb-difficulty 0)
+  (define selected-bomb-seed #x1988)
   (define selected-fight-speed 2)
   (define selected-fight-seed #x1988)
   (define selected-fullscreen? #f)
@@ -2611,6 +2779,18 @@
     (set! selected-skip-title? #t)]
    [("--fight") "Start the campaign without the title"
     (set! selected-fight? #t)]
+   [("--bomb") "Start bomb bonus practice without the title"
+    (set! selected-bomb? #t)]
+   [("--bomb-difficulty") value "Bomb difficulty from 0 to 7"
+    (define parsed (string->number value))
+    (unless (and (exact-integer? parsed) (<= 0 parsed 7))
+      (raise-user-error 'ikplus "--bomb-difficulty must be 0..7"))
+    (set! selected-bomb-difficulty parsed)]
+   [("--bomb-seed") value "Unsigned 32-bit bomb practice seed"
+    (define parsed (string->number value))
+    (unless (and (exact-nonnegative-integer? parsed) (<= parsed #xffffffff))
+      (raise-user-error 'ikplus "--bomb-seed must be an unsigned 32-bit integer"))
+    (set! selected-bomb-seed parsed)]
    [("--fight-speed") speed "Fight speed from 0 to 4 (default 2)"
     (define value (string->number speed))
     (unless (memv value '(0 1 2 3 4))
@@ -2658,6 +2838,14 @@
              (or selected-skip-title? selected-ambient
                  selected-auto-periscope-capture? selected-auto-ambient-capture?))
     (raise-user-error 'ikplus "--fight conflicts with direct bonus and scenery options"))
+  (when (and selected-bomb?
+             (or selected-fight? selected-skip-title? selected-ambient
+                 selected-auto-periscope-capture? selected-auto-ambient-capture?))
+    (raise-user-error 'ikplus "--bomb conflicts with other direct scene or capture options"))
+  (when (and (not selected-bomb?)
+             (or (not (= selected-bomb-difficulty 0))
+                 (not (= selected-bomb-seed #x1988))))
+    (raise-user-error 'ikplus "bomb tuning options require --bomb"))
   (queue-callback
    (lambda ()
      (launch (if (and (or selected-auto-periscope-capture?
@@ -2672,5 +2860,7 @@
              #:music? selected-music? #:music-gain selected-music-gain
              #:sound? selected-sound? #:skip-title? selected-skip-title?
              #:fight? selected-fight? #:fight-speed selected-fight-speed
-             #:fight-seed selected-fight-seed))
+             #:fight-seed selected-fight-seed
+             #:bomb? selected-bomb? #:bomb-difficulty selected-bomb-difficulty
+             #:bomb-seed selected-bomb-seed))
    #f))

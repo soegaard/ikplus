@@ -1,0 +1,401 @@
+#lang racket/base
+
+(require "actor.rkt" "bank.rkt" "contact.rkt"
+         "../audio/protocol.rkt" "../fight/bank.rkt" (only-in "../fight/math.rkt" s8)
+         "../fight/sound.rkt" (only-in "../fight/state.rkt" fighter-flags fighter-hit
+                                                 fighter-hit-this-pass?)
+         "../physics/ikplus-ball-core.rkt" "../physics/ikplus-bonus-session.rkt"
+         "../physics/ikplus-sound.rkt" "../title/random.rkt")
+
+(provide make-bomb-session bomb-session? bomb-session-bank bomb-session-fight-bank
+         bomb-session-actor bomb-session-contacts bomb-session-slots bomb-session-sound
+         bomb-session-tick bomb-session-master bomb-session-phase bomb-session-hold
+         bomb-session-participant
+         bomb-session-spawned bomb-session-active-count bomb-session-complete?
+         bomb-session-hit? bomb-session-kicks bomb-session-points bomb-session-difficulty
+         bomb-session-published-pose bomb-session-published-x bomb-session-published-facing
+         bomb-session-revision bomb-session-blasts bomb-session-result
+         bomb-session-rng-state bomb-diagnostics
+         bomb-step! bomb-take-awards! bomb-finished? bomb-abort!
+         (struct-out bomb-slot) (struct-out bomb-drawing) (struct-out bomb-blast)
+         (struct-out bomb-turn-summary))
+
+;; Slot records are persistent across turns; the parent and fragment writers
+;; deliberately touch different fields.
+(struct bomb-drawing (x y kind phase) #:transparent)
+(struct bomb-blast (x pose) #:transparent)
+(struct bomb-slot (motion [state #:mutable] [fuse #:mutable] [wait #:mutable]
+                           [cursor #:mutable] [kind #:mutable] [drawing #:mutable])
+  #:transparent)
+(struct bomb-turn-summary (slot outcome spawned kicks points completion?) #:transparent)
+(struct bomb-session
+  (bank fight-bank actor contacts slots sound random seed difficulty participant
+        [tick #:mutable] [master #:mutable] [phase #:mutable] [hold #:mutable]
+        [spawned #:mutable] [active-count #:mutable] [complete? #:mutable]
+        [hit? #:mutable] [kicks #:mutable] [points #:mutable]
+        [interval #:mutable] [countdown #:mutable] [wait-base #:mutable]
+        [published-pose #:mutable] [published-x #:mutable] [published-facing #:mutable]
+        [prepared-pose #:mutable] [prepared-x #:mutable] [prepared-facing #:mutable]
+        [prepared-blasts #:mutable]
+        [foreground-wait #:mutable] [blasts #:mutable] [revision #:mutable]
+        [previous-pose #:mutable]
+        [award-sequence #:mutable] [awards #:mutable] [result #:mutable])
+  #:transparent)
+
+(define (u8 n) (bitwise-and n #xff))
+(define (hi n) (bitwise-and (arithmetic-shift n -8) #xff))
+(define (lo n) (bitwise-and n #xff))
+(define (put-hi n value) (bitwise-ior (arithmetic-shift (u8 value) 8) (lo n)))
+(define (active? slot) (positive? (ball-flags (bomb-slot-motion slot))))
+(define (slot-x slot) (ball-screen-x (bomb-slot-motion slot)))
+(define (slot-y slot) (ball-screen-y (bomb-slot-motion slot)))
+
+(define (make-bomb-session bank fight-bank #:seed [seed #x1988]
+                           #:difficulty [difficulty 0] #:participant [participant 0]
+                           #:master [master 0] #:sound? [sound? #t]
+                           #:slots [provided-slots #f])
+  (unless (and (exact-integer? difficulty) (<= 0 difficulty 7))
+    (raise-argument-error 'make-bomb-session "difficulty 0..7" difficulty))
+  (define slots
+    (or provided-slots
+        (for/vector ([_ (in-range 10)])
+          (bomb-slot (make-ball #:x 0 #:y 0 #:flags 0) 0 0 0 0 0 #f))))
+  (when provided-slots
+    (for ([slot (in-vector slots)])
+      (define b (bomb-slot-motion slot))
+      (set-ball-flags! b 0)
+      (set-ball-x! b 0)
+      (set-ball-vx! b 0)
+      (set-ball-vy! b 0)
+      (set-ball-y! b (lo (ball-y b)))
+      (set-ball-gravity! b 0)
+      (set-ball-sprite! b 0)
+      (set-bomb-slot-drawing! slot #f)))
+  (define random (make-title-random seed))
+  (define actor (make-bomb-actor fight-bank participant seed #:random random))
+  (define contacts (make-bomb-contacts))
+  (bomb-actor-advance! actor)
+  (bomb-contacts-prepare! contacts fight-bank bank actor)
+  (bomb-contacts-publish! contacts)
+  (define session
+    (bomb-session bank fight-bank actor contacts slots
+                  (make-sound-state #:enabled? sound?) random
+                  seed difficulty participant 0 (u8 master) 'intro 150
+                  0 0 #f #f 0 0
+                  (bomb-u8 bank 'BombSpawnIntervalsByRound difficulty) 25 48
+                  (bomb-actor-pose actor) (bomb-actor-x actor) (bomb-actor-facing actor)
+                  (bomb-actor-pose actor) (bomb-actor-x actor) (bomb-actor-facing actor)
+                  '() 0 '() 0 (bomb-actor-pose actor) 0 '() #f))
+  ;; The first fighter image is published at entry. Prepare its successor in
+  ;; the work mask so contact always uses the already-published silhouette.
+  (prepare-foreground! session 15 #f)
+  session)
+
+(define (bomb-session-rng-state s) (random-state (bomb-session-random s)))
+
+(define (bomb-diagnostics s)
+  (list (bomb-session-phase s) (bomb-session-tick s) (bomb-session-master s)
+        (bomb-session-spawned s) (bomb-session-active-count s)
+        (bomb-session-interval s) (bomb-session-countdown s)
+        (bomb-session-wait-base s) (bomb-session-hit? s)
+        (bomb-session-complete? s) (bomb-session-kicks s)
+        (bomb-session-points s) (bomb-session-rng-state s)))
+
+(define (bomb-abort! s)
+  (set-bomb-session-phase! s 'finished)
+  (set-bomb-session-awards! s '())
+  (for ([slot (in-vector (bomb-session-slots s))])
+    (set-ball-flags! (bomb-slot-motion slot) 0)
+    (set-bomb-slot-drawing! slot #f)))
+
+(define (bomb-take-awards! s)
+  (define awards (reverse (bomb-session-awards s)))
+  (set-bomb-session-awards! s '())
+  awards)
+(define (bomb-finished? s) (eq? (bomb-session-phase s) 'finished))
+
+(define (award! s kind bcd points)
+  (set-bomb-session-award-sequence! s (add1 (bomb-session-award-sequence s)))
+  (set-bomb-session-awards! s
+                            (cons (bonus-award (bomb-session-award-sequence s) kind bcd)
+                                  (bomb-session-awards s)))
+  (set-bomb-session-points! s (+ (bomb-session-points s) points)))
+
+(define (retire! slot)
+  (define b (bomb-slot-motion slot))
+  (set-ball-flags! b 0)
+  (set-ball-x! b (lo (ball-x b)))
+  (set-bomb-slot-state! slot 0)
+  (set-bomb-slot-drawing! slot #f))
+
+(define (move! s index slot trace)
+  (define b (bomb-slot-motion slot))
+  (unless (ball-motion-step! b #:on-floor
+                            (lambda (vy)
+                              (set-ball-bounces! b (u8 (ball-bounces b)))
+                              (sound-note-floor! (bomb-session-sound s) vy index #:trace trace)))
+    (retire! slot))
+  (when (active? slot)
+    (set-bomb-slot-drawing!
+     slot (bomb-drawing (slot-x slot) (slot-y slot)
+                        (bomb-slot-kind slot) (bomb-slot-fuse slot)))))
+
+(define (reserve-group-free? slots parent)
+  (for/and ([index (in-list (if (zero? parent) '(0 2 3 4 5) '(1 6 7 8 9)))])
+    (not (active? (vector-ref slots index)))))
+
+(define (spawn! s message?)
+  (cond [(>= (bomb-session-spawned s) 32)
+         (set-bomb-session-complete?! s #t)]
+        [(not message?)
+         (set-bomb-session-countdown! s (u8 (sub1 (bomb-session-countdown s))))
+         (when (zero? (bomb-session-countdown s))
+           (define interval (- (max (bomb-session-interval s) 16) 8))
+           (set-bomb-session-interval! s interval)
+           (set-bomb-session-countdown! s interval)
+           (define parent
+             (for/first ([index '(0 1)]
+                         #:when (reserve-group-free? (bomb-session-slots s) index)) index))
+           (when parent
+             (define birth (bomb-session-spawned s))
+             (define column
+               (if (< birth 6)
+                   (bomb-u8 (bomb-session-bank s) 'BombInitialSpawnColumns birth)
+                   (+ 3 (bitwise-and (random-byte! (bomb-session-random s)) 15))))
+             (define slot (vector-ref (bomb-session-slots s) parent))
+             (define b (bomb-slot-motion slot))
+             (set-ball-x! b (arithmetic-shift (+ (* column 8) 16) 8))
+             (set-ball-y! b (arithmetic-shift 86 8))
+             (set-ball-vx! b 0)
+             (set-ball-vy! b 0)
+             (set-ball-gravity! b 0)
+             (set-ball-floor! b 86)
+             (set-ball-flags! b 1)
+             (set-ball-sprite! b 0)
+             (set-ball-phase! b 0)
+             (set-ball-bounces! b 0)
+             (set-bomb-slot-state! slot 1)
+             (set-bomb-slot-fuse! slot 0)
+             (set-bomb-slot-wait! slot (bomb-session-wait-base s))
+             (set-bomb-slot-cursor! slot 0)
+             (set-bomb-slot-drawing! slot #f)
+             (for ([index (in-list (if (zero? parent) '(2 3 4 5) '(6 7 8 9)))])
+               (define fragment (vector-ref (bomb-session-slots s) index))
+               (set-ball-flags! (bomb-slot-motion fragment) 0)
+               (set-bomb-slot-drawing! fragment #f))
+             (set-bomb-session-spawned! s (add1 birth))
+             (cond [(= birth 26) (set-bomb-session-wait-base! s 0)]
+                   [(> (bomb-session-wait-base s) 2)
+                    (set-bomb-session-wait-base! s (- (bomb-session-wait-base s) 2))])))]))
+
+(define (kick-old! s slot trace)
+  (define drawing (bomb-slot-drawing slot))
+  (define b (bomb-slot-motion slot))
+  (when (and drawing (zero? (bitwise-and (ball-flags b) 2))
+             (bomb-overlap? (bomb-contacts-kick (bomb-session-contacts s))
+                            (bomb-body (bomb-session-bank s))
+                            (bomb-drawing-x drawing) (bomb-drawing-y drawing) 10))
+    (set-ball-flags! b #x13)
+    (set-ball-gravity! b 48)
+    (set-ball-vy! b -768)
+    (set-ball-vx! b (if (zero? (bomb-actor-facing (bomb-session-actor s))) 256 -256))
+    (set-bomb-session-kicks! s (add1 (bomb-session-kicks s)))
+    (award! s 'kick #x01 100)))
+
+(define (add-bytewise a b)
+  (s16 (bitwise-ior (arithmetic-shift (u8 (+ (hi a) (hi b))) 8)
+                     (u8 (+ (lo a) (lo b))))))
+
+(define (explode! s parent-index)
+  (define slots (bomb-session-slots s))
+  (define parent (vector-ref slots parent-index))
+  (define b (bomb-slot-motion parent))
+  (define first-x (hi (ball-x b)))
+  (define aligned-x (bitwise-and first-x #xf8))
+  (define y (hi (ball-y b)))
+  (define other (vector-ref slots (bitwise-xor parent-index 1)))
+  (define pieces (if (active? other) 3 4))
+  (define group (if (zero? parent-index) '(2 3 4 5) '(6 7 8 9)))
+  (for ([ordinal (in-range pieces)] [index (in-list group)])
+    (define slot (vector-ref slots index))
+    (define fragment (bomb-slot-motion slot))
+    (define x (+ (if (zero? ordinal) first-x aligned-x)
+                 (bomb-u8 (bomb-session-bank s) 'BombFragmentXOffsets ordinal)))
+    (define signed-y (bomb-u8 (bomb-session-bank s) 'BombFragmentYOffsets ordinal))
+    (define x-index (* 2 (bitwise-and (arithmetic-shift (random-byte! (bomb-session-random s)) -1) 15)))
+    (define vx-adjust
+      (bomb-s16 (bomb-session-bank s) 'BombFragmentVelocityXAdjustments x-index))
+    (define y-index (* 2 (bitwise-and (arithmetic-shift (random-byte! (bomb-session-random s)) -1) 15)))
+    (set-ball-x! fragment (put-hi (ball-x fragment) x))
+    (set-ball-y! fragment (put-hi (ball-y fragment) (+ y (if (>= signed-y 128) (- signed-y 256) signed-y))))
+    (set-ball-vx! fragment (add-bytewise (ball-vx b) vx-adjust))
+    (set-ball-vy! fragment (bomb-s16 (bomb-session-bank s) 'BombFragmentInitialVelocityY y-index))
+    (set-ball-flags! fragment 1)
+    (set-ball-gravity! fragment 24)
+    (set-ball-floor! fragment 116)
+    (set-bomb-slot-state! slot 6)
+    (set-bomb-slot-kind! slot ordinal)
+    (set-bomb-slot-fuse! slot 7))
+  (set-ball-x! b (put-hi (ball-x b) aligned-x))
+  (set-bomb-slot-state! parent 5)
+  (set-bomb-slot-drawing! parent #f))
+
+(define (wait-next! slot next wait-base)
+  (define n (u8 (sub1 (bomb-slot-wait slot))))
+  (set-bomb-slot-wait! slot n)
+  (when (or (zero? n) (>= n 128))
+    (set-bomb-slot-state! slot next)
+    (set-bomb-slot-wait! slot wait-base)))
+
+(define (fragment-hit! s index slot trace)
+  (define drawing (bomb-slot-drawing slot))
+  (when (and drawing (not (bomb-session-hit? s))
+             (bomb-overlap? (bomb-contacts-body (bomb-session-contacts s))
+                            (bomb-fragment (bomb-session-bank s)
+                                           (bomb-drawing-kind drawing)
+                                           (bomb-drawing-phase drawing))
+                            (bomb-drawing-x drawing) (bomb-drawing-y drawing) 9))
+    (define b (bomb-slot-motion slot))
+    (define choice (bitwise-xor (if (negative? (ball-vx b)) 1 0)
+                                (bomb-actor-facing (bomb-session-actor s))))
+    (set-bomb-session-hit?! s #t)
+    (sound-note-bomb-hit! (bomb-session-sound s) index #:trace trace)
+    (bomb-actor-hit! (bomb-session-actor s) (+ #x11 choice))
+    (set-ball-vx! b (s16 (- (ball-vx b))))
+    (set-ball-vy! b (s16 (- (ball-vy b))))))
+
+(define (service-slot! s index slot trace)
+  (define state (bitwise-and (bomb-slot-state slot) 7))
+  (define b (bomb-slot-motion slot))
+  (case state
+    [(1 2 3 4)
+     (kick-old! s slot trace)
+     (case state
+       [(1) (wait-next! slot 2 (bomb-session-wait-base s))]
+       [(2 4)
+        (when (zero? (bitwise-and (bomb-session-master s) 3))
+          (set-bomb-slot-fuse! slot (u8 (add1 (bomb-slot-fuse slot))))
+          (cond [(and (= state 2) (>= (s8 (bomb-slot-fuse slot)) 26))
+                 (if (zero? (bomb-slot-wait slot))
+                     (explode! s index)
+                     (set-bomb-slot-state! slot 3))]
+                [(and (= state 4) (> (s8 (bomb-slot-fuse slot)) 35))
+                 (explode! s index)]))]
+       [(3) (wait-next! slot 4 (bomb-session-wait-base s))])
+     (when (active? slot)
+       (unless (= (bomb-slot-state slot) 5) (move! s index slot trace)))]
+    [(6)
+     (fragment-hit! s index slot trace)
+     (when (active? slot)
+       (move! s index slot trace)
+       (when (active? slot)
+         (define step (bomb-u8 (bomb-session-bank s) 'BombFragmentSpinSteps
+                                (+ (* 4 (bitwise-and index 3))
+                                   (bitwise-and (bomb-session-master s) 3))))
+         (set-bomb-slot-fuse! slot
+                              (bitwise-and (+ (bomb-slot-fuse slot)
+                                              (if (= step #xff) -1 step)) 7))
+         (set-bomb-slot-drawing!
+          slot (bomb-drawing (slot-x slot) (slot-y slot)
+                             (bomb-slot-kind slot) (bomb-slot-fuse slot)))))]))
+
+(define (service-objects! s trace)
+  (define active 0)
+  (for ([slot (in-vector (bomb-session-slots s))] [index (in-naturals)])
+    (when (active? slot)
+      (set! active (add1 active))
+      (service-slot! s index slot trace)))
+  (set-bomb-session-active-count! s active)
+  (unless (bomb-session-hit? s) (spawn! s #f)))
+
+(define (prepare-foreground! s code trace)
+  (define actor (bomb-session-actor s))
+  (unless (bomb-session-hit? s) (bomb-actor-input! actor code))
+  (bomb-actor-advance! actor)
+  (bomb-contacts-prepare! (bomb-session-contacts s) (bomb-session-fight-bank s)
+                          (bomb-session-bank s) actor)
+  (set-bomb-session-prepared-pose! s (bomb-actor-pose actor))
+  (set-bomb-session-prepared-x! s (bomb-actor-x actor))
+  (set-bomb-session-prepared-facing! s (bomb-actor-facing actor))
+  (define blasts
+    (for/list ([index '(0 1)]
+               #:do [(define slot (vector-ref (bomb-session-slots s) index))]
+               #:when (and (active? slot) (= (bomb-slot-state slot) 5)))
+      (define cursor (bomb-slot-cursor slot))
+      (define x (- (hi (ball-x (bomb-slot-motion slot))) 8))
+      (when (zero? cursor)
+        (sound-request! (bomb-session-sound s) 'foreground #x10
+                        #:source 'blast #:slot index #:trace trace))
+      (set-bomb-slot-cursor! slot (add1 cursor))
+      (if (or (>= cursor 9) (< x 16) (> x 151))
+          (begin (retire! slot) #f)
+          (bomb-blast x (+ #x49 cursor)))))
+  (set-bomb-session-prepared-blasts! s (filter values blasts)))
+
+(define (publish-foreground! s trace)
+  (bomb-contacts-publish! (bomb-session-contacts s))
+  (set-bomb-session-published-pose! s (bomb-session-prepared-pose s))
+  (set-bomb-session-published-x! s (bomb-session-prepared-x s))
+  (set-bomb-session-published-facing! s (bomb-session-prepared-facing s))
+  (set-bomb-session-blasts! s (bomb-session-prepared-blasts s))
+  (define pose (bomb-session-published-pose s))
+  (unless (= pose (bomb-session-previous-pose s))
+    (set-bomb-session-previous-pose! s pose)
+    (define f (bomb-actor-fighter (bomb-session-actor s)))
+    (define-values (id delay delayed-id)
+      (pose-sound-selection (bomb-session-fight-bank s) pose
+                            (fighter-flags f) (fighter-hit f)
+                            (fighter-hit-this-pass? f)))
+    (when delay
+      (sound-queue-delayed! (bomb-session-sound s) delayed-id
+                            #:ticks delay #:trace trace))
+    (when id
+      (sound-request! (bomb-session-sound s) 'foreground id
+                      #:source 'pose #:slot (bomb-session-participant s)
+                      #:trace trace)))
+  (when (bomb-session-hit? s)
+    (sound-note-reaction-pose! (bomb-session-sound s) pose #:trace trace)))
+
+(define (finish! s outcome)
+  (set-bomb-session-result!
+   s (bomb-turn-summary (bomb-session-participant s) outcome
+                        (bomb-session-spawned s) (bomb-session-kicks s)
+                        (bomb-session-points s) (eq? outcome 'success)))
+  (set-bomb-session-phase! s (if (eq? outcome 'success) 'success 'hit-hold))
+  (set-bomb-session-hold! s (if (eq? outcome 'success) 100 75)))
+
+(define (bomb-step! s code #:trace [trace #f])
+  (unless (bomb-finished? s)
+    (set-bomb-session-tick! s (add1 (bomb-session-tick s)))
+    (set-bomb-session-master! s (u8 (add1 (bomb-session-master s)))))
+  (define promoted (and (not (bomb-finished? s))
+                        (sound-promote! (bomb-session-sound s) #:trace trace)))
+  (unless (bomb-finished? s)
+    (sound-advance-services! (bomb-session-sound s) #:trace trace)
+    (case (bomb-session-phase s)
+      [(intro)
+       (set-bomb-session-hold! s (sub1 (bomb-session-hold s)))
+       (when (zero? (bomb-session-hold s))
+         (set-bomb-session-phase! s 'play))]
+      [(play)
+       (service-objects! s trace)
+       (set-bomb-session-foreground-wait! s (add1 (bomb-session-foreground-wait s)))
+       (when (>= (bomb-session-foreground-wait s) (if (bomb-session-hit? s) 5 4))
+         (set-bomb-session-foreground-wait! s 0)
+         (publish-foreground! s trace)
+         (prepare-foreground! s code trace))
+       (when (zero? (bomb-session-active-count s))
+         (cond [(bomb-session-hit? s) (finish! s 'hit)]
+               [(bomb-session-complete? s)
+                (award! s 'completion #x50 5000)
+                (finish! s 'success)]))]
+      [(success hit-hold)
+       (set-bomb-session-hold! s (sub1 (bomb-session-hold s)))
+       (when (zero? (bomb-session-hold s))
+         (set-bomb-session-phase! s 'finished))])
+    (set-bomb-session-revision! s (add1 (bomb-session-revision s))))
+  (and promoted
+       (struct-copy effect-intent
+                    (sound-program promoted (bomb-session-spawned s)
+                                   (bomb-session-tick s) (bomb-session-master s))
+                    [period 358])))

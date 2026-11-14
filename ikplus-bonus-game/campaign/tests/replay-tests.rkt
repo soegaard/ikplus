@@ -1,6 +1,7 @@
 #lang racket/base
 
-(require rackunit "fixtures.rkt" "../session.rkt" "../../fight/state.rkt")
+(require rackunit "fixtures.rkt" "../session.rkt" "../../fight/state.rkt"
+         "../../bomb/session.rkt")
 
 ;; Seed 49, speed NORMAL, white fighter. Open with a bow, walk forward,
 ;; then make repeated down-right shin-kick requests. This is an input-only
@@ -20,7 +21,7 @@
   (define round (fight-state-round (campaign-fight c)))
   (let loop ()
     (unless (and (= (fight-round-number round) 7) (eq? (campaign-phase c) 'fight))
-      (when (>= (campaign-tick c) 8500)
+      (when (>= (campaign-tick c) 12000)
         (fail-check (format "controller replay stalled: ~s" (campaign-diagnostics c))))
       (define revision (campaign-revision c))
       (for ([i (in-range batch-size)] #:break (not (= revision (campaign-revision c))))
@@ -42,7 +43,7 @@
       (loop)))
   (values (reverse visited) (reverse awards) (campaign-view c)))
 
-(test-case "Controller replay qualifies for both scheduled ball bonuses and carries their awards"
+(test-case "Controller replay alternates ball and bomb bonuses and carries their awards"
   (define-values (visits awards final) (replay 1 #f))
   (define (visit round) (assoc round visits))
   (check-equal? (map car visits) '(2 3 4 5 6 7))
@@ -52,9 +53,10 @@
                       (bonus-summary 3 'ball 'ball 0 (list (turn-summary 0 'hit 6 4 400 #f)))))
   (check-equal? (visit 6) '(6 enter-bonus 7544 (#x6500 #x0800 #x2700) #f))
   (check-equal? (visit 7)
-                (list 7 'resume-fight 8236 '(#x6700 #x0800 #x2700)
-                      (bonus-summary 6 'bomb 'ball 1 (list (turn-summary 0 'hit 4 2 200 #f)))))
-  (check-equal? (length awards) 6)
+                (list 7 'resume-fight 8944 '(#x6500 #x0800 #x2700)
+                      (bonus-summary 6 'bomb 'bomb 0
+                                     (list (bomb-turn-summary 0 'hit 6 0 0 #f)))))
+  (check-equal? (length awards) 4)
   (define-values (batched-visits batched-awards batched-final) (replay 5 #t))
   (check-equal? batched-visits visits)
   (check-equal? batched-awards awards)

@@ -3,27 +3,35 @@
 (require racket/vector rackunit "fixtures.rkt" "../session.rkt" "../../audio/protocol.rkt"
          "../../fight/session.rkt" "../../fight/state.rkt" "../../title/scene-control.rkt"
          "../../physics/ikplus-ball-core.rkt" "../../physics/ikplus-bonus-score.rkt"
-         "../../physics/ikplus-bonus-session.rkt" "../../physics/ikplus-shield.rkt")
+         "../../physics/ikplus-bonus-session.rkt" "../../physics/ikplus-shield.rkt"
+         "../../bomb/session.rkt")
 
-(test-case "Round selection follows the 1–9 trace, with ball play at the bomb slot"
+(test-case "Round selection alternates ball and bomb bonuses through round 9"
   (define c (make-campaign-session bank #f #:sound? #f))
   (define f (campaign-fight c))
   (define r (fight-state-round f))
   (for ([expected (in-list '((1 1 fight 0 #f) (2 2 fight 0 #f) (3 0 ball 1 0)
-                             (4 1 fight 1 #f) (5 2 fight 1 #f) (6 0 bomb 2 1)
-                             (7 1 fight 2 #f) (8 2 fight 2 #f) (9 0 ball 3 2)))])
+                             (4 1 fight 1 #f) (5 2 fight 1 #f) (6 0 bomb 2 0)
+                             (7 1 fight 2 #f) (8 2 fight 2 #f) (9 0 ball 3 1)))])
     (define handoff (fight-bonus-pending f))
     (check-equal? (list (fight-round-number r) (fight-round-bonus-counter r)
                         (fight-round-destination r) (fight-round-difficulty r)
-                        (and handoff (world-difficulty (bonus-world c))))
+                        (and handoff
+                             (if (eq? (campaign-bonus-kind c) 'bomb)
+                                 (bomb-session-difficulty (campaign-bonus-session c))
+                                 (world-difficulty (bonus-world c)))))
                   expected)
     (unless (= (car expected) 9)
       (if handoff
           (begin
-            (step! c 100)
-            (set-world-hit?! (bonus-world c) #t)
-            (check-equal? (run-until! c (lambda () (eq? (campaign-phase c) 'fight))) 42)
-            (check-eq? (bonus-summary-played-kind (campaign-last-bonus c)) 'ball)
+            (when (eq? (campaign-bonus-kind c) 'ball)
+              (step! c 100)
+              (set-world-hit?! (bonus-world c) #t))
+            (let ([elapsed (run-until! c (lambda () (eq? (campaign-phase c) 'fight)) 5000)])
+              (when (eq? (fight-bonus-handoff-kind handoff) 'ball)
+                (check-equal? elapsed 42)))
+            (check-eq? (bonus-summary-played-kind (campaign-last-bonus c))
+                       (fight-bonus-handoff-kind handoff))
             (check-equal? (fight-round-time r) #x30)
             (check-equal? (fight-round-divider r) 25))
           (begin (set-continuation! f) (step! c 1))))))
@@ -248,13 +256,14 @@
   (check-equal? (world-frame (bonus-world c)) 0)
   (check-equal? (totals c) '(0 0 0)))
 
-(test-case "Every ball difficulty survives a full 64-spawn run; indices wrap 7 to 0"
+(test-case "Every forced ball difficulty survives a full 64-spawn run; indices wrap 7 to 0"
   (define c (make-campaign-session bank #f #:sound? #f))
   (for ([index (in-range 8)]
         [cap '(#x140 #x160 #x180 #x1a0 #x1c0 #x1e0 #x1e0 #x100)]
         [threshold '(4 3 3 4 2 1 0 1)])
     (define f (campaign-fight c))
     (define r (fight-state-round f))
+    (set-fight-round-next-bonus-bomb?! r #f)
     (run-until! c (lambda () (eq? (campaign-phase c) 'bonus-intro)) 3
                 (lambda (_) (set-continuation! f) neutral))
     (define w (bonus-world c))

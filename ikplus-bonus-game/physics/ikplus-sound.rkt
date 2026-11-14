@@ -7,7 +7,8 @@
          sound-impact sound-deflection sound-delay sound-delayed-id
          sound-promote! sound-promote-shield! sound-advance-services! sound-request!
          sound-note-shield! sound-note-first-hit! sound-note-later-hit!
-         sound-note-floor! sound-note-reaction-pose! sound-program)
+         sound-note-floor! sound-note-reaction-pose! sound-note-bomb-hit! sound-program
+         sound-queue-delayed!)
 
 (struct sound (enabled? foreground interrupt delay delayed-id impact deflection)
   #:mutable)
@@ -93,6 +94,13 @@
 (define (sound-note-later-hit! state slot #:trace [trace #f])
   (sound-request! state 'interrupt #x03 #:source 'later-hit #:slot slot #:trace trace))
 
+(define (sound-note-bomb-hit! state slot #:trace [trace #f])
+  ;; Bomb contact sets only the impact cooldown. The delayed pair is shared
+  ;; with subsequent reaction requests and may be overwritten by them.
+  (set-sound-impact! state 50)
+  (sound-request! state 'interrupt #x11 #:source 'first-hit #:slot slot #:trace trace)
+  (sound-queue-delayed! state #x11 #:trace trace))
+
 (define (sound-note-floor! state reflected-vy slot #:trace [trace #f])
   (cond [(and (not (zero? reflected-vy))
               (zero? (sound-deflection state)) (zero? (sound-impact state)))
@@ -106,6 +114,11 @@
     (set-sound-delayed-id! state id)
     (set-sound-delay! state 3)
     (when trace (note trace state 'delayed (request id 'foreground 'reaction #f)))))
+
+(define (sound-queue-delayed! state id #:ticks [ticks 3] #:trace [trace #f])
+  (set-sound-delayed-id! state id)
+  (set-sound-delay! state ticks)
+  (when trace (note trace state 'delayed (request id 'interrupt 'reaction #f))))
 
 (define (sound-program promoted spawned tick master-tick)
   (and promoted (effect-intent tick (request-id promoted) spawned
