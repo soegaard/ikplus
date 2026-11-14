@@ -5,26 +5,75 @@
 
 (provide make-fight-session fight-reset! fight-service-step! fight-presented-frame
          fight-session-diagnostics fight-last-contact fight-speed fight-set-speed! fight-report-belt!
-         fight-bonus-pending (struct-out fight-step) (struct-out fight-bonus-handoff))
+         fight-bonus-pending fight-accept-bonus-award! fight-resume-after-bonus! fight-cancel-bonus!
+         (struct-out fight-step) (struct-out fight-bonus-handoff))
 
-;; Campaign routing can consume this value when a round-cycle call selects
-;; a bonus. The desktop fight-only policy still starts the next fight.
 (struct fight-bonus-handoff
-  (kind human-slots scores round difficulty bonus-counter next-bonus-kind sound-enabled?)
+  (token kind human-slots scores round difficulty bonus-counter next-bonus-kind sound-enabled?)
   #:transparent)
+(struct bonus-gate (handoff sequences) #:transparent)
 
 (define (fight-bonus-pending state)
+  (define gate (fight-state-bonus-gate state))
+  (and gate (bonus-gate-handoff gate)))
+
+(define (open-bonus! state kind)
   (define r (fight-state-round state))
-  (define fighters (fight-state-fighters state))
-  (define kind (fight-round-destination r))
-  (and (memq kind '(ball bomb))
-       (fight-bonus-handoff
-        kind
-        (for/list ([f (in-vector fighters)] #:when (positive? (fighter-human f))) (fighter-slot f))
-        (for/list ([f (in-vector fighters)]) (fighter-total-score f))
-        (fight-round-number r) (fight-round-difficulty r) (fight-round-bonus-counter r)
-        (if (fight-round-next-bonus-bomb? r) 'bomb 'ball)
-        (fight-sound-state-enabled? (fight-state-sound state)))))
+  (define enabled? (fight-sound-state-enabled? (fight-state-sound state)))
+  (define handoff
+    (fight-bonus-handoff
+     (gensym 'bonus) kind
+     (for/list ([slot '(1 0)] #:when (positive? (fighter-human (fighter-at state slot)))) slot)
+     (for/list ([f (in-vector (fight-state-fighters state))]) (fighter-total-score f))
+     (fight-round-number r) (fight-round-difficulty r) (fight-round-bonus-counter r)
+     (if (fight-round-next-bonus-bomb? r) 'bomb 'ball) enabled?))
+  (set-fight-state-prepared! state #f)
+  (set-fight-state-sound! state (make-fight-sound enabled?))
+  (set-fight-state-bonus-gate! state (bonus-gate handoff (vector 0 0)))
+  (set-fight-state-scene-request! state handoff))
+
+(define (active-bonus? state token)
+  (define pending (fight-bonus-pending state))
+  (and pending (eq? token (fight-bonus-handoff-token pending))))
+
+(define (fight-cancel-bonus! state)
+  (set-fight-state-bonus-gate! state #f)
+  (set-fight-state-scene-request! state #f))
+
+(define (fight-accept-bonus-award! state token slot sequence hundreds)
+  (and (active-bonus? state token)
+       (let* ([gate (fight-state-bonus-gate state)]
+              [sequences (bonus-gate-sequences gate)])
+         (unless (and (memv slot (fight-bonus-handoff-human-slots (bonus-gate-handoff gate)))
+                      (exact-positive-integer? sequence) (memv hundreds '(#x01 #x50)))
+           (raise-arguments-error 'fight-accept-bonus-award! "invalid bonus award"
+                                  "slot" slot "sequence" sequence "hundreds (BCD)" hundreds))
+         (define previous (vector-ref sequences slot))
+         (cond [(<= sequence previous) #f]
+               [(not (= sequence (add1 previous)))
+                (error 'fight-accept-bonus-award! "slot ~a: expected award ~a, received ~a"
+                       slot (add1 previous) sequence)]
+               [else
+                (set-fight-state-score-latch! state 0)
+                (set-fight-state-pending-score! state hundreds)
+                (award-score! state (fighter-at state slot))
+                (set-fight-state-pending-score! state 0)
+                (set-fight-state-score-latch! state 0)
+                (vector-set! sequences slot sequence)
+                (publish-belts! state)
+                #t]))))
+
+(define (fight-resume-after-bonus! state token)
+  (and (active-bonus? state token)
+       (begin
+         (fight-cancel-bonus! state)
+         (unless (eq? (advance-round! state) 'fight)
+           (error 'fight-resume-after-bonus! "bonus did not lead to an ordinary fight"))
+         (set-fight-state-wait-count! state 0)
+         (set-fight-state-prepared! state #f)
+         (publish-belts! state)
+         (set-fight-state-presented! state (make-picture! state))
+         #t)))
 
 (define (make-fight-session bank #:seed [seed #x1988] #:humans [humans '(1 0 0)]
                             #:speed [speed 2] #:random-source [supply #f] #:effects? [effects? #t])
@@ -35,7 +84,7 @@
   (define state
     (fight-state bank (make-fight-random seed supply) humans speed #f #f
                  (make-fight-sound effects?) 0 0 0 0 0 0 #f #f
-                 0 0 0 #f #f (make-speaker) #f #f #f))
+                 0 0 0 #f #f (make-speaker) #f #f #f #f))
   (fight-reset! state)
   state)
 
@@ -54,6 +103,10 @@
   (unless (equal? colors (fight-state-pending-belts state))
     (set-fight-state-pending-belts! state colors)))
 
+(define (publish-belts! state)
+  (update-pending-belts! state)
+  (set-fight-state-belts! state (fight-state-pending-belts state)))
+
 (define (fight-reset! state)
   (define sounds? (fight-sound-state-enabled? (fight-state-sound state)))
   (random-reset! (fight-state-random state))
@@ -69,11 +122,10 @@
   (set-fight-state-wait-count! state 0)
   (set-fight-state-prepared! state #f)
   (set-fight-state-speaker! state (make-speaker))
-  (set-fight-state-scene-request! state #f)
+  (fight-cancel-bonus! state)
   (set-fight-state-last-contact! state #f)
   (advance-round! state)
-  (update-pending-belts! state)
-  (set-fight-state-belts! state (fight-state-pending-belts state))
+  (publish-belts! state)
   (set-fight-state-presented! state (make-picture! state))
   (fight-sound-request! state 'foreground #x0f 'restart))
 
@@ -103,7 +155,10 @@
   (define id (fight-round-message r))
   (define aux-ticks (fight-round-aux-ticks r))
   (fight-picture (fight-state-frame-counter state) bodies id (fight-round-message-number r)
-                 (fight-round-standings r) (prepare-speaker! state id)
+                 (fight-round-standings r)
+                 (prepare-speaker-view! (fight-state-speaker state) (fight-state-bank state)
+                                        (fight-state-random state) bodies id
+                                        (fight-state-frame-counter state) (fight-state-wait-count state))
                  (and (> aux-ticks (if (eq? (fight-round-phase r) 'fight) 20 0))
                       (fight-round-aux-id r))
                  (fight-round-number r) (fight-round-time r)))
@@ -189,7 +244,9 @@
             [(demo)
              (hold-round-phase! state 'demo-finished 0 #f)
              (set-fight-state-scene-request! state 'title)])]
-         [(continuation) (advance-round! state)]
+         [(continuation)
+          (define destination (advance-round! state))
+          (unless (eq? destination 'fight) (open-bonus! state destination))]
          [(match-over) (hold-round-phase! state 'finished 0 #x11)]))]))
 
 (define (prepare-foreground! state codes)
@@ -207,7 +264,7 @@
            [else (hold-round-phase! state 'final-hold 50 #x10)])
      (update-pending-belts! state)
      (set-fight-state-prepared! state (make-picture! state))]
-    [(finished demo-finished) (void)]
+    [(finished demo-finished await-bonus) (void)]
     [else
      (define phase (fight-round-phase r))
      (when (memq phase '(fight recover))
@@ -217,6 +274,11 @@
      (set-fight-state-prepared! state (make-picture! state))]))
 
 (define (fight-service-step! state codes #:scenery-step! [scenery-step! void] #:trace [trace #f])
+  (if (eq? (fight-round-phase (fight-state-round state)) 'await-bonus)
+      (fight-step #f #f)
+      (service-fight! state codes scenery-step! trace)))
+
+(define (service-fight! state codes scenery-step! trace)
   (define r (fight-state-round state))
   (set-fight-state-event-sink! state trace)
   (set-fight-state-tick! state (add1 (fight-state-tick state)))

@@ -1,0 +1,61 @@
+#lang racket/base
+
+(require rackunit "fixtures.rkt" "../session.rkt" "../../fight/state.rkt")
+
+;; Seed 49, speed NORMAL, white fighter. Open with a bow, walk forward,
+;; then make repeated down-right shin-kick requests. This is an input-only
+;; replay: no round, score, time, collision, or ball state is injected.
+(define (fight-code tick)
+  (cond [(< tick 76) 15] [(< tick 190) 7]
+        [(< (modulo tick 35) 23) 5] [else 15]))
+
+(define (replay batch-size read-views?)
+  (define c (make-campaign-session bank masks #:seed 49))
+  (define bout-tick 0)
+  (define visited '())
+  (define awards '())
+  (define (record kind detail)
+    (when (eq? kind 'campaign-award)
+      (set! awards (cons detail awards))))
+  (define round (fight-state-round (campaign-fight c)))
+  (let loop ()
+    (unless (and (= (fight-round-number round) 7) (eq? (campaign-phase c) 'fight))
+      (when (>= (campaign-tick c) 8500)
+        (fail-check (format "controller replay stalled: ~s" (campaign-diagnostics c))))
+      (define revision (campaign-revision c))
+      (for ([i (in-range batch-size)] #:break (not (= revision (campaign-revision c))))
+        (define code (if (eq? (campaign-phase c) 'fight) (fight-code bout-tick) 15))
+        (set! bout-tick (add1 bout-tick))
+        (define prev-round (fight-round-number round))
+        (define result (campaign-step! c (vector code 15) #:trace record))
+        (define next-round (fight-round-number round))
+        (unless (= prev-round next-round)
+          (set! bout-tick 0)
+          (set! visited
+                (cons (list next-round (campaign-service-transition result)
+                            (campaign-tick c) (totals c)
+                            (and (eq? (campaign-service-transition result) 'resume-fight)
+                                 (campaign-last-bonus c)))
+                      visited))))
+      (when read-views?
+        (check-equal? (campaign-view c) (campaign-view c)))
+      (loop)))
+  (values (reverse visited) (reverse awards) (campaign-view c)))
+
+(test-case "Controller replay qualifies for both scheduled ball bonuses and carries their awards"
+  (define-values (visits awards final) (replay 1 #f))
+  (define (visit round) (assoc round visits))
+  (check-equal? (map car visits) '(2 3 4 5 6 7))
+  (check-equal? (visit 3) '(3 enter-bonus 3420 (#x2700 0 #x1300) #f))
+  (check-equal? (visit 4)
+                (list 4 'resume-fight 4314 '(#x3100 0 #x1300)
+                      (bonus-summary 3 'ball 'ball 0 (list (turn-summary 0 'hit 6 4 400 #f)))))
+  (check-equal? (visit 6) '(6 enter-bonus 7544 (#x6500 #x0800 #x2700) #f))
+  (check-equal? (visit 7)
+                (list 7 'resume-fight 8236 '(#x6700 #x0800 #x2700)
+                      (bonus-summary 6 'bomb 'ball 1 (list (turn-summary 0 'hit 4 2 200 #f)))))
+  (check-equal? (length awards) 6)
+  (define-values (batched-visits batched-awards batched-final) (replay 5 #t))
+  (check-equal? batched-visits visits)
+  (check-equal? batched-awards awards)
+  (check-equal? batched-final final))

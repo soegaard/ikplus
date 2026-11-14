@@ -4,14 +4,15 @@ The Amiga title plays on launch. It includes the particle wipe, credits,
 fighter miniatures, production-card puzzle, and keyboard help. It repeats
 after about 57 seconds. Press **Enter**, **Space**, or click the
 canvas to fight as the white fighter against the red and blue computer
-fighters. Press **B** on the title for the ball-and-shield bonus.
+fighters. Press **B** on the title to practice the ball-and-shield bonus.
 **Escape** returns to the title and closes the game from the title.
-**R** restarts the current scene.
+**R** starts a new campaign from round 1 during either a fight or a campaign
+bonus. From the title or practice, **R** restarts that scene.
 On launch with music enabled, the opening note leads the visible particles
 by about a quarter second. The music continues from the same position across
 scene changes and restarts.
 
-Use `--fight` to start a fight directly and `--skip-title` to start in the bonus.
+Use `--fight` to start a campaign directly and `--skip-title` to start in bonus practice.
 The existing scenery capture flags and `--ambient KIND` start in the bonus scene
 automatically. The arrow keys move the shield there. On the title,
 **P** pauses and **N** advances one tick while paused. **F1** opens the
@@ -39,10 +40,18 @@ NORMAL publishes a new fighter frame every five eligible services, about
 Use `--fight-speed 0..4` and `--fight-seed N` to reproduce a session.
 
 The result screen ranks all three fighters, awards remaining time when
-applicable, and advances qualified players to the next fight. The desktop
-campaign continues with fights at bonus boundaries. Ball-and-shield is
-available as practice from the title. The bomb bonus, automatic campaign
-bonuses, a second keyboard player, and high-score entry are outside this release.
+applicable, and advances qualified players. The campaign plays a ball bonus
+after two fights: fight rounds 1 and 2, ball bonus 3, fight rounds 4 and 5,
+ball bonus 6, and so on. The Amiga alternates ball and bomb bonuses; this
+version plays the ball bonus at both slots.
+
+Move the shield with the arrow keys. Each deflection earns 100 points, and
+surviving until all 64 balls have been launched and cleared earns another
+5,000. If the fighter gets hit, the remaining balls clear and the next
+fight starts automatically. Points already earned carry forward. Ball
+difficulty advances after each bonus. **P** pauses campaign play, and
+**N** steps once while paused. A second keyboard player and high-score
+entry are outside this release.
 
 The original four-voice music and sound effects start at 25% master gain.
 The music keeps all four voices while effects play on a fifth software voice.
@@ -79,7 +88,8 @@ and native submission timestamps.
 On the title, **R** starts a GUI trace when `--gui-events` is set. The
 trace identifies the title stage, preview frame, decode time and GPU upload
 time. After entering the fight or bonus, **R** starts a trace for that scene.
-Fight traces include publication, contact, and round phase events.
+Fight traces include publication, contact, round phase, and campaign bonus
+transition and award events. A recording can span an automatic scene change.
 
 ## Rebuilding and checking the fight
 
@@ -93,14 +103,20 @@ fifth effect voice for both game modes.
 python3 extract-retail-fight.py
 python3 extract-retail-bonus-sounds.py --fight-bank
 python3 tools/test-retail-fight.py
-raco test fight/tests/*.rkt
-IKPLUS_TEST_METAL=1 raco test fight/tests/presentation-tests.rkt
+raco test fight/tests/*.rkt campaign/tests/*-tests.rkt
+IKPLUS_TEST_METAL=1 raco test fight/tests/presentation-tests.rkt campaign/tests/presentation-tests.rkt
 ~~~
 
 Use the same Racket installation and collections as the launcher. Extraction
 uses the sibling R66 reconstruction. Normal play and the Racket tests use
 the packaged bank. Pass `--contact-sheet /tmp/ikplus-fight-poses.png` to the
 fight extractor to inspect all three colors and both facings with Pillow.
+The [ball bonus progression plan](BALL-BONUS-PROGRESSION-IMPLEMENTATION-PLAN.md)
+documents the round schedule, score transfer, and timed bonus phases.
+The controller replay in `campaign/tests/replay-tests.rkt` plays through both
+scheduled bonuses. It checks that white keeps 400 bonus points on returning
+to round 4 and another 200 on returning to round 7. The headless tests also
+run all eight difficulty settings to all 64 spawns.
 
 ## Rebuilding and checking the title
 

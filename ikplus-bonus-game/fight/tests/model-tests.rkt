@@ -356,14 +356,19 @@
   (dispatch-pose-sounds! s)
   (check-equal? (vector-ref (fight-sound-state-previous-poses (fight-state-sound s)) 0) #x27))
 
-(test-case "Seeded sessions can finish, restart, and continue across a bonus boundary"
+(test-case "Seeded sessions suspend once at a bonus boundary and can finish after resuming"
   (define s (fresh))
   (define r (fight-state-round s))
+  (define transition #f)
   (define (run-until pred)
     (let loop ([limit 2200])
       (cond [(pred) #t]
             [(zero? limit) #f]
-            [else (fight-service-step! s neutral) (loop (sub1 limit))])))
+            [else
+             (define step (fight-service-step! s neutral))
+             (when (fight-step-scene-request step)
+               (set! transition (fight-step-scene-request step)))
+             (loop (sub1 limit))])))
   (for ([round '(2 3)])
     (set-fighter-points! (fighter-at s 0) 6)
     (set-fighter-last-request! (fighter-at s 0) 3)
@@ -372,8 +377,18 @@
   (check-eq? (fight-round-destination r) 'ball)
   (check-true (fight-round-next-bonus-bomb? r))
   (check-equal? (fighter-total-score (fighter-at s 0)) #x6000)
-  (check-equal? (fight-bonus-pending s)
-                (fight-bonus-handoff 'ball '(0) '(#x6000 0 0) 3 1 0 'bomb #f))
+  (check-eq? (fight-round-phase r) 'await-bonus)
+  (define pending (fight-bonus-pending s))
+  (check-eq? pending transition)
+  (check-equal? pending
+                (fight-bonus-handoff (fight-bonus-handoff-token pending)
+                                     'ball '(0) '(#x6000 0 0) 3 1 0 'bomb #f))
+  (define before (fight-session-diagnostics s))
+  (check-equal? (fight-service-step! s neutral) (fight-step #f #f))
+  (check-equal? (fight-session-diagnostics s) before)
+  (check-true (fight-resume-after-bonus! s (fight-bonus-handoff-token pending)))
+  (check-false (fight-resume-after-bonus! s (fight-bonus-handoff-token pending)))
+  (check-equal? (fight-round-number r) 4)
   (set-fighter-points! (fighter-at s 1) 6)
   (set-fighter-points! (fighter-at s 2) 1)
   (check-true (run-until (lambda () (eq? (fight-round-phase r) 'finished))))

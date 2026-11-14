@@ -46,7 +46,7 @@
 
 ;; The original holds four ordinary projectile slots (indices 0..3).
 ;; There is an additional scratch/index-4 position in the processing loop.
-(struct world (frame balls speed gravity clock spawned rng entropy stopped? hit?)
+(struct world (frame balls speed gravity clock spawned rng entropy stopped? hit? difficulty)
   #:mutable #:transparent)
 
 (define (make-ball #:x [x 4]
@@ -65,17 +65,23 @@
 
 (define (make-world #:seed [seed #x1988]
                     #:initial-frame [initial-frame 0]
+                    #:difficulty [difficulty #f]
+                    #:spawn-distance [distance 0]
                     #:retail-entropy [entropy #f])
   (unless (or (not entropy) (retail-entropy? entropy))
     (raise-argument-error 'make-world "(or/c #f retail-entropy?)" entropy))
+  (unless (or (not difficulty) (and (exact-integer? difficulty) (<= 0 difficulty 7)))
+    (raise-argument-error 'make-world "#f or an integer in [0,7]" difficulty))
+  (unless (and (exact-integer? distance) (<= 0 distance #xffff))
+    (raise-argument-error 'make-world "unsigned 16-bit spawn distance" distance))
   (world initial-frame (make-vector 4 #f)
          #x0080  ; $8D4:$8D3, initially 0.5 internal units/tick
          #x0c    ; $8DF: vertical acceleration = 12/256 px/tick^2
-         0       ; $8D6:$8D5: spawn distance accumulator
+         distance ; $8D6:$8D5: spawn distance accumulator
          0       ; $69C: number spawned
          (bitwise-and seed #xffffffff)
          entropy
-         #f #f))
+         #f #f difficulty))
 
 (define (ball-blitter-x b)
   (+ (* 2 (high-byte (ball-x b)))
@@ -187,10 +193,12 @@
                   [right? (mask? entry #x80)]
                   [vx (if right? (- (world-speed w)) (world-speed w))]
                   [sprite (bitwise-and (next-random-byte! w) 7)]
-                  [gate-index (bitwise-and
-                               (if (world-entropy w)
-                                   (retail-entropy-byte-8e8 (world-entropy w))
-                                   (next-random-byte! w)) 7)]
+                  ;; With no override, preserve the retail-memory and practice RNG paths.
+                  [gate-index (or (world-difficulty w)
+                                  (bitwise-and
+                                   (if (world-entropy w)
+                                       (retail-entropy-byte-8e8 (world-entropy w))
+                                       (next-random-byte! w)) 7))]
                   [special? (>= slot (vector-ref special-thresholds gate-index))]
                   [special-height
                    (vector-ref spawn-heights

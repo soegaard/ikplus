@@ -3,6 +3,7 @@
 (require "../audio/protocol.rkt" "../audio/sample-bank.rkt")
 
 (provide make-sound-state sound-set-enabled! sound-enabled?
+         (rename-out [sound? bonus-sound-state?])
          sound-impact sound-deflection sound-delay sound-delayed-id
          sound-promote! sound-promote-shield! sound-advance-services! sound-request!
          sound-note-shield! sound-note-first-hit! sound-note-later-hit!

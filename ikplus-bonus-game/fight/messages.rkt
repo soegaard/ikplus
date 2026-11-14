@@ -2,21 +2,20 @@
 
 (require "bank.rkt" "math.rkt" "random.rkt" "state.rkt")
 
-(provide make-speaker prepare-speaker! message-left-column)
+(provide make-speaker prepare-speaker-view! message-left-column)
 
 (struct message-speaker (column budget marks) #:mutable)
 (struct decoration (phase x y) #:transparent)
 
 (define (make-speaker) (message-speaker #f 0 (make-vector 8 #f)))
 
-(define (speaker-column state)
+(define (speaker-column bank bodies)
   (define occupied (make-bytes 40))
-  (for ([f (in-vector (fight-state-fighters state))])
-    (define slot (fighter-slot f))
-    (define bank (fight-state-bank state))
-    (define base (max 0 (- (quotient (fighter-x f) 4) 4)))
-    (define width (add1 (quotient (bank-u8 bank 'span (+ #x98a2 (fighter-pose f))) 4)))
-    (define mirrored? (positive? (fighter-facing f)))
+  (for ([f (in-list (sort bodies < #:key fight-body-slot))])
+    (define slot (fight-body-slot f))
+    (define base (max 0 (- (quotient (fight-body-x f) 4) 4)))
+    (define width (add1 (quotient (bank-u8 bank 'span (+ #x98a2 (fight-body-pose f))) 4)))
+    (define mirrored? (positive? (fight-body-facing f)))
     (define start (if mirrored? (- (+ base 10) width) base))
     (define end (+ start width))
     (define from (if (and (= slot 2) (< start 9)) 0 start))
@@ -50,26 +49,23 @@
         [(>= col 27) (- (+ col 4) width)]
         [else (- (+ col 3) (quotient width 2))]))
 
-(define (prepare-speaker! state id)
-  (define speaker (fight-state-speaker state))
+(define (prepare-speaker-view! speaker bank rng viewed-bodies id frame-counter wait-count)
   (cond
     [(not id) (set-message-speaker-column! speaker #f) #f]
     [else
      (define marks (message-speaker-marks speaker))
      (unless (message-speaker-column speaker)
-       (set-message-speaker-column! speaker (speaker-column state))
+       (set-message-speaker-column! speaker (speaker-column bank viewed-bodies))
        (set-message-speaker-budget! speaker 40)
        (for ([slot (in-range 6)])
          (define prev (vector-ref marks slot))
          (vector-set! marks slot (decoration (bitwise-and slot 3)
                                              (if prev (decoration-x prev) 0)
                                              (if prev (decoration-y prev) 0)))))
-     (define bank (fight-state-bank state))
-     (define rng (fight-state-random state))
      (define script (bank-bytes bank (string->symbol (format "message-~a" id))))
      (define pose
-       (if (and (positive? (bytes-ref script 2)) (< (s8 (fight-state-wait-count state)) 10))
-           (vector-ref '#(#x46 #x47 #x48 #x47) (bitwise-and (fight-state-frame-counter state) 3))
+       (if (and (positive? (bytes-ref script 2)) (< (s8 wait-count) 10))
+           (vector-ref '#(#x46 #x47 #x48 #x47) (bitwise-and frame-counter 3))
            #x46))
      (define drawings
        (for/fold ([out '()]) ([slot (in-range 7 -1 -1)])

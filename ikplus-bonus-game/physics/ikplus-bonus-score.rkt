@@ -24,9 +24,10 @@
   s)
 
 (define (bonus-score-update-end! s world)
-  (when (and (world-finished? world)
-             (not (world-hit? world))
-             (not (bonus-score-survival-awarded? s)))
-    (set-bonus-score-points! s (+ (bonus-score-points s) 5000))
-    (set-bonus-score-survival-awarded?! s #t))
-  s)
+  (and (world-finished? world)
+       (not (world-hit? world))
+       (not (bonus-score-survival-awarded? s))
+       (begin
+         (set-bonus-score-points! s (+ (bonus-score-points s) 5000))
+         (set-bonus-score-survival-awarded?! s #t)
+         #t)))

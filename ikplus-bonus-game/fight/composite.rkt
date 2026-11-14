@@ -19,9 +19,11 @@
   (bytes-fill! dest transparent-index)
   ;; The HUD replaces its own cells. The clean scene's upper band is black.
   (for ([i (in-range (* fight-width 16))]) (bytes-set! dest i 0))
+  ;; The campaign bonus supplies its own backdrop and shadows.
+  (define bonus? (eq? (fight-hud-phase (fight-display-hud frame)) 'bonus))
   (define floor (bank-bytes bank 'floor))
   (define floor-start (* floor-top fight-width))
-  (for ([pixel (in-bytes floor)] [i (in-naturals floor-start)])
+  (for ([pixel (in-bytes floor)] [i (in-naturals floor-start)] #:unless bonus?)
     (bytes-set! dest i (bitwise-and pixel 14)))
   (define (put! x y index)
     (when (and (<= 0 x 319) (<= 0 y 199)) (bytes-set! dest (+ x (* y fight-width)) index)))
@@ -48,7 +50,7 @@
     (when (eq? (pose-data-state p) 'drawn)
       (blit! (pose-data-pixels p) 80 origin 96 (pose-data-bounds p) mirrored?
              (vector-ref body-indices slot)))
-    (unless (eq? (pose-data-state p) 'zero_pointer)
+    (unless (or bonus? (eq? (pose-data-state p) 'zero_pointer))
       (define bank-bytes* (bank-bytes bank 'shadows))
       (for* ([row (in-range 8)] [col (in-range 10)])
         (define bits (bytes-ref bank-bytes* (+ (* pose 80) (* row 10) col)))
@@ -78,7 +80,7 @@
   ;; Each original edge-filter chain only writes plane zero. Filter the
   ;; combined shadow data once, retaining the backdrop's other plane bits.
   (for ([widths (in-list (bank-shadow-filter-widths bank))]
-        [i (in-range floor-start (* 200 fight-width) fight-width)])
+        [i (in-range floor-start (* 200 fight-width) fight-width)] #:unless bonus?)
     (define (copy-bit! x from)
       (define pos (+ i x))
       (bytes-set! dest pos (bitwise-ior (bitwise-and (bytes-ref dest pos) 14)

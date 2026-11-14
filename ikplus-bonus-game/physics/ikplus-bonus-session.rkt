@@ -10,18 +10,37 @@
 (provide make-bonus-session bonus-session-world bonus-session-defender
          bonus-session-score bonus-session-sound bonus-session-tick
          bonus-session-phase bonus-session-active-count bonus-session-reaction
+         bonus-hold-step! bonus-clear-presentation!
+         bonus-take-awards! (struct-out bonus-award)
          bonus-step! bonus-finished? bonus-fighter bonus-shield)
 
 (struct bonus-session (world defender score sound masks targets
                              [tick #:mutable] [phase #:mutable] [active-count #:mutable]
-                             [reaction #:mutable] [loose-shield #:mutable]))
+                             [reaction #:mutable] [loose-shield #:mutable]
+                             [award-sequence #:mutable] [awards #:mutable]))
+(struct bonus-award (sequence kind hundreds-bcd) #:transparent)
 
-(define (make-bonus-session masks #:seed [seed #x1988] #:sound? [sound? #f])
+(define (make-bonus-session masks #:seed [seed #x1988] #:sound? [sound? #f]
+                            #:sound-state [sound (make-sound-state #:enabled? sound?)]
+                            #:difficulty [difficulty #f] #:spawn-distance [distance 0])
+  (unless (bonus-sound-state? sound)
+    (raise-argument-error 'make-bonus-session "bonus sound state" sound))
   (define defender (make-shield))
   (define targets (and masks (make-collision-targets)))
-  (bonus-session (make-world #:seed seed) defender (make-bonus-score)
-                 (make-sound-state #:enabled? sound?) masks targets
-                 0 'playing 0 #f #f))
+  (bonus-session (make-world #:seed seed #:difficulty difficulty #:spawn-distance distance)
+                 defender (make-bonus-score) sound masks targets 0 'playing 0 #f #f 0 '()))
+
+(define (note-award! session kind hundreds)
+  (define sequence (add1 (bonus-session-award-sequence session)))
+  (set-bonus-session-award-sequence! session sequence)
+  (set-bonus-session-awards! session
+                            (cons (bonus-award sequence kind hundreds)
+                                  (bonus-session-awards session))))
+
+(define (bonus-take-awards! session)
+  (define awards (bonus-session-awards session))
+  (set-bonus-session-awards! session '())
+  (reverse awards))
 
 (define (bonus-finished? session)
   (eq? (bonus-session-phase session) 'finished))
@@ -91,6 +110,7 @@
           [(shield)
            (world-deflect! world slot)
            (bonus-score-deflection! (bonus-session-score session))
+           (note-award! session 'deflection #x01)
            (sound-note-shield! sound (ball-sprite b) slot #:trace trace)]
           [(player)
            (when player-hit?
@@ -105,14 +125,16 @@
   (world-spawn! world)
   (when (and (zero? active) (world-finished? world))
     (set-bonus-session-phase! session 'finished)
-    (bonus-score-update-end! (bonus-session-score session) world)))
+    (when (bonus-score-update-end! (bonus-session-score session) world)
+      (note-award! session 'completion #x50))))
 
 (define (foreground! session nibble trace)
   (define reaction (bonus-session-reaction session))
   (cond [reaction
-         (reaction-step! reaction)
-         (sound-note-reaction-pose! (bonus-session-sound session)
-                                    (reaction-pose reaction) #:trace trace)
+         (unless (reaction-finished? reaction)
+           (reaction-step! reaction)
+           (sound-note-reaction-pose! (bonus-session-sound session)
+                                      (reaction-pose reaction) #:trace trace))
          (when (reaction-finished? reaction)
            (set-bonus-session-phase! session 'draining))]
         [else (shield-step! (bonus-session-defender session) nibble)]))
@@ -123,12 +145,25 @@
 (define (bonus-step! session nibble #:collisions? [collisions? #t]
                      #:player-hit? [player-hit? #t]
                      #:contacts [overrides #f] #:trace [trace #f])
+  (service-bonus! session nibble #t collisions? player-hit? overrides trace))
+
+;; Intro input and delayed audio can advance without servicing any objects.
+(define (bonus-hold-step! session [preview-nibble #f] #:trace [trace #f])
+  (service-bonus! session preview-nibble #f #f #f #f trace))
+
+(define (bonus-clear-presentation! session)
+  (define targets (bonus-session-targets session))
+  (when targets
+    (update-collision-targets! targets (bonus-session-masks session) #f #f))
+  (set-bonus-session-loose-shield! session #f))
+
+(define (service-bonus! session nibble objects? collisions? player-hit? overrides trace)
   (define tick (add1 (bonus-session-tick session)))
   (set-bonus-session-tick! session tick)
   (define sound (bonus-session-sound session))
   (define promoted (sound-promote! sound #:trace trace))
   (sound-advance-services! sound #:trace trace)
-  (unless (bonus-finished? session)
+  (when (and objects? (not (bonus-finished? session)))
     (step-objects! session overrides collisions? player-hit? trace))
   ;; An accepted shield hit can replace another sound on the single effects
   ;; voice as soon as this scan is complete.
@@ -136,5 +171,6 @@
   (define command
     (sound-program (or shield-request promoted) (world-spawned (bonus-session-world session))
                    tick (bitwise-and tick #xff)))
-  (unless (bonus-finished? session) (foreground! session nibble trace))
+  (when (and nibble (not (bonus-finished? session)))
+    (foreground! session nibble trace))
   command)

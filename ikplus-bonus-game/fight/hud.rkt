@@ -55,18 +55,21 @@
   (cell #x26 29 12)
   (two-digits (fight-hud-round h) 68 12)
   (define demo? (andmap zero? (fight-hud-humans h)))
-  (define status (cond [paused? #"PAUSE"] [demo? #"DEMO "] [else #"TIME="]))
+  (define bonus? (eq? (fight-hud-phase h) 'bonus))
+  (define status (cond [paused? #"PAUSE"] [bonus? #"BONUS"] [demo? #"DEMO "] [else #"TIME="]))
   (define status-color
     (cond [paused? (if (bitwise-bit-set? (fight-hud-master h) 4) 5 15)]
+          [bonus? 6]
           [demo? 3] [else 6]))
   (for ([c (in-bytes status)] [column (in-range 32 37)])
     (cell (if (= c 32) 10 (- c #x30)) column status-color))
   (define time (fight-hud-time h))
-  (two-digits time 38
-              (if (and (not paused?) (eq? (fight-hud-phase h) 'fight) (< time 6))
-                  (bank-u8 bank 'time-warning
-                           (+ #x6bb8 (if (bitwise-bit-set? (fight-picture-counter p) 2) 1 0)))
-                  6))
+  (unless bonus?
+    (two-digits time 38
+                (if (and (not paused?) (eq? (fight-hud-phase h) 'fight) (< time 6))
+                    (bank-u8 bank 'time-warning
+                             (+ #x6bb8 (if (bitwise-bit-set? (fight-picture-counter p) 2) 1 0)))
+                    6)))
   (paint-sprite! 'fixed-badge 256 10)
   (paint-sprite! (string->symbol (format "speed-~a" (fight-hud-speed h))) 288 10))
 

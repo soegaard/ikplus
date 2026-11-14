@@ -27,6 +27,7 @@
          (only-in "fight/math.rkt" bcd->integer)
          "fight/render.rkt"
          "fight/session.rkt"
+         "campaign/session.rkt"
          (only-in "fight/state.rkt" fight-state-tick fight-state-master
                   fight-display fight-display-hud fight-hud fight-hud-phase fight-hud-scores)
          "audio/audio-trace.rkt"
@@ -242,6 +243,8 @@
   (define (title-scene?) (eq? scene 'title))
   (define (fight-scene?) (eq? scene 'fight))
   (define (bonus-scene?) (eq? scene 'bonus))
+  (define (practice-bonus?) (and (bonus-scene?) (not campaign)))
+  (define campaign #f)
   (define fight #f)
   (define fight-bank #f)
   (define fight-renderer #f)
@@ -259,9 +262,14 @@
                        #f)])
       (unless fight-bank (set! fight-bank (load-fight-bank)))
       (unless fight-renderer (set! fight-renderer (make-fight-renderer fight-bank)))
-      (cond [fight (fight-set-speed! fight fight-speed-choice) (fight-reset! fight)]
-            [else (set! fight (make-fight-session fight-bank #:seed fight-seed
-                                                   #:speed fight-speed-choice))])
+      (cond [campaign
+             (fight-set-speed! fight fight-speed-choice)
+             (campaign-reset! campaign)]
+            [else
+             (set! campaign (make-campaign-session fight-bank collision-buffers
+                                                   #:seed fight-seed #:speed fight-speed-choice
+                                                   #:sound? sounds?))
+             (set! fight (campaign-fight campaign))])
       (set! fight-error #f)
       #t))
   (define (prepare-title-model!)
@@ -343,6 +351,7 @@
   (define pause-button #f)
   (define restart-button #f)
   (define bonus-controls-panel #f)
+  (define practice-controls-panel #f)
   (define trails-control #f)
   (define selection-box-control #f)
   (define fps-control #f)
@@ -503,7 +512,9 @@
         (trace-gui-span! trace-state 'request-render moment moment))
       (if gpu? (send view request-gpu-render) (send view refresh))))
 
+  (define clock-revision 0)
   (define (reset-clock!)
+    (set! clock-revision (add1 clock-revision))
     (set! remainder-ms 0.0)
     (set! previous-ms (current-inexact-monotonic-milliseconds)))
 
@@ -541,24 +552,31 @@
 
   (define (update-scene-controls!)
     (send bonus-controls-panel enable (bonus-scene?))
+    (send practice-controls-panel enable (practice-bonus?))
     (send restart-button set-label
-          (case scene [(title) "Restart title (R)"] [(fight) "Restart fight (R)"] [else "Restart (R)"]))
+          (cond [(title-scene?) "Restart title (R)"]
+                [(or campaign (fight-scene?)) "Restart campaign (R)"]
+                [else "Restart practice (R)"]))
     (send fps-control set-value (active-fps-visible?))
     (set-diagnostic-lines!
      help-label
      (case scene
        [(title)
-        "ENTER/SPACE or click: fight\nB: ball-and-shield bonus\nP: pause  N: step when paused\nR: restart title  Esc: quit\nF: FPS  F1: diagnostics\nM: audio  F3: music  L: save trace"]
+        "ENTER/SPACE or click: fight\nB: ball-and-shield practice\nP: pause  N: step when paused\nR: restart title  Esc: quit\nF: FPS  F1: diagnostics\nM: audio  F3: music  L: save trace"]
        [(fight)
         (string-append
          "ARROWS: direction  SPACE: Fire\nP: pause  N: step when paused\nF6–F10: speed  B: belt rank\n"
-         "F1: diagnostics  F: FPS\nM: audio  F3: music\nR: new fight / 5 s trace\nL: save early  Esc: title")]
+         "F1: diagnostics  F: FPS\nM: audio  F3: music\nR: new campaign / 5 s trace\nL: save early  Esc: title")]
        [else
-        (string-append
-         "ARROWS: move shield\n0–3: select ball; click to inspect\nP/Space: pause  N: tick  S: spawn\n"
-         "T: traces  O: ball outline  F: FPS\nF1: diagnostics  F3: music\n"
-         "C: collisions  H: fighter hits\nM: audio  D: debug deflection\n"
-         "R: new 5 s trace; L: save early\nEsc: return to title")])))
+        (if campaign
+            (string-append "ARROWS: move shield\nP: pause  N: step when paused\n"
+                           "R: new campaign / 5 s trace\nEsc: title  L: save early\n"
+                           "F1: diagnostics  F: FPS\nM: audio  F3: music")
+            (string-append
+             "ARROWS: move shield\n0–3: select ball; click to inspect\nP/Space: pause  N: tick  S: spawn\n"
+             "T: traces  O: ball outline  F: FPS\nF1: diagnostics  F3: music\n"
+             "C: collisions  H: fighter hits\nM: audio  D: debug deflection\n"
+             "R: new 5 s trace; L: save early\nEsc: return to title"))])))
 
   (define (refresh-title-labels!)
     (set-diagnostic-lines!
@@ -635,11 +653,23 @@
             ""))]))
 
   (define (refresh-bonus-labels!)
+    (cond [fight-error
+           (set-diagnostic-lines! tick-label (format "CAMPAIGN stopped~n~s~nR: retry" fight-error))
+           (for ([labels (in-list (list shield-label ball-label background-label))])
+             (set-diagnostic-lines! labels ""))]
+          [else (refresh-bonus-detail!)]))
+
+  (define (refresh-bonus-detail!)
     (when tick-label
       (set-diagnostic-lines! tick-label
-            (format "PAL tick: ~a\nElapsed: ~a s\nSpawned: ~a / 64\nLive: ~a / 4\nNext speed (8.8 hex): $~a\nGravity: ~a / 256\nShield deflections: ~a\nBonus score: ~a pts\nAudio: ~a\nMode: ~a"
+            (format "PAL tick: ~a\n~a\nSpawned: ~a / 64\nLive: ~a / 4\nNext speed (8.8 hex): $~a\nGravity: ~a / 256\nShield deflections: ~a\nBonus score: ~a pts\nAudio: ~a\nMode: ~a"
                     (world-frame simulation)
-                    (real->decimal-string (/ (world-frame simulation) 50.0) 2)
+                    (if campaign
+                        (format "Round ~a   ~a   Difficulty ~a"
+                                (bcd->integer (campaign-round-number campaign))
+                                (if (eqv? (campaign-participant campaign) 1) "Red" "White")
+                                (campaign-ball-difficulty campaign))
+                        (format "Elapsed: ~a s" (real->decimal-string (/ (world-frame simulation) 50.0) 2)))
                     (world-spawned simulation)
                     (length (world-snapshot simulation))
                     (number->string (world-speed simulation) 16)
@@ -649,6 +679,11 @@
                     (audio-status)
                     (cond [failed? "rendering failed"]
                           [paused? "PAUSED"]
+                          [campaign
+                           (if (eq? (campaign-phase campaign) 'bonus-play)
+                               (bonus-session-phase session)
+                               (format "~a (~a ticks left)" (campaign-phase campaign)
+                                       (campaign-hold campaign)))]
                           [(and (world-hit? simulation) (bonus-finished? session))
                            "ROUND OVER (HIT) — press R"]
                           [(world-hit? simulation) "HIT — remaining objects in play"]
@@ -668,8 +703,8 @@
                                        (shield-placement-y shield)) "-")
                     (fighter-placement-pose fighter)
                     (if (fighter-placement-mirrored? fighter) "yes" "no")
-                    (if collisions? "on (retail 1-bit model)" "off")
-                    (if player-hit? "on (scene masks provisional)" "off"))))
+                    (if (or campaign collisions?) "on (retail 1-bit model)" "off")
+                    (if (or campaign player-hit?) "on (scene masks provisional)" "off"))))
     (when ball-label
       (define b (vector-ref (world-balls simulation) selected-slot))
       (set-diagnostic-lines! ball-label
@@ -811,12 +846,8 @@
                                       (shield-key-down? held 'up)
                                       (shield-key-down? held 'down))
                      #:collisions? collisions? #:player-hit? player-hit?
-                     #:trace
-                     (and audio-trace-state
-                          (lambda (phase id context source slot impact deflection delay)
-                            (audio-trace-model! audio-trace-state (bonus-session-tick session)
-                                                (effects-engine-generation effects)
-                                                phase id context source slot impact deflection delay)))))
+                     #:trace (and audio-trace-state trace-bonus-sound!)))
+      (bonus-take-awards! session)
       (unless (bonus-finished? session) (remember-positions!))
       intent))
 
@@ -837,24 +868,59 @@
       (when trace-state (trace-title-span! 'title-step started (current-inexact-milliseconds)))))
 
   (define (mark-fight-error! e)
-    (set! fight-error (exn-message e))
-    (effects-reset! effects)
-    (eprintf "IK+ fight stopped: ~a\n" fight-error)
-    (refresh-labels!)
-    (request-frame!))
+    (unless fight-error
+      (set! fight-error (exn-message e))
+      (effects-reset! effects)
+      (eprintf "IK+ campaign stopped: ~a\n" fight-error)
+      (refresh-labels!)
+      (request-frame!)))
 
-  (define (fight-single-step!)
-    (and (not fight-error) fight
+  (define (trace-bonus-sound! phase id context source slot impact deflection delay)
+    (audio-trace-model! audio-trace-state
+                        (if campaign (campaign-tick campaign) (bonus-session-tick session))
+                        (effects-engine-generation effects)
+                        phase id context source slot impact deflection delay))
+
+  (define (trace-campaign-event! kind detail)
+    (if (memq kind '(publication round-phase contact sound))
+        (trace-fight-event! kind detail)
+        (when trace-state
+          (define now (current-inexact-milliseconds))
+          (match-define (list generation tick round nominal played difficulty slot phase totals payload)
+            detail)
+          (trace-gui-span! trace-state kind now now
+                           #:campaign (list generation tick (bcd->integer round) nominal played
+                                            difficulty slot phase (map bcd->integer totals) payload)))))
+
+  (define (campaign-single-step!)
+    (and (not fight-error) campaign
          (with-handlers ([exn:fail? (lambda (e) (mark-fight-error! e) #f)])
            (define (held? key) (shield-key-down? held key))
            (define code (fight-controller-code (held? 'up) (held? 'down)
                                                (held? 'left) (held? 'right) (held? #\space)))
-           (define result (fight-service-step!
-                           fight (vector code #x0f)
-                           #:scenery-step! scenery-service-step!
-                           #:trace (and (or trace-state audio-trace-state) trace-fight-event!)))
-           (cond [(eq? (fight-step-scene-request result) 'title) (enter-title!) #f]
-                 [else (fight-step-intent result)]))))
+           (define result
+             (campaign-step! campaign (vector code #x0f)
+                             #:scenery-step! scenery-service-step!
+                             #:trace (and (or trace-state audio-trace-state) trace-campaign-event!)
+                             #:bonus-trace (and audio-trace-state trace-bonus-sound!)))
+           (case (campaign-service-transition result)
+             [(title) (enter-title!)]
+             [(enter-bonus)
+              (effects-reset! effects)
+              (install-bonus-session! (campaign-bonus-session campaign))
+              (finish-scene-change! 'bonus #:automatic? #t)]
+             [(next-turn)
+              (install-bonus-session! (campaign-bonus-session campaign))
+              (consume-scene-input!)
+              (reset-clock!)
+              (refresh-labels!)]
+             [(resume-fight)
+              (effects-reset! effects)
+              (install-bonus-session! #f)
+              (finish-scene-change! 'fight #:automatic? #t)]
+             [else (when (and (bonus-scene?) (not (bonus-finished? session)))
+                     (remember-positions!))])
+           (campaign-service-intent result))))
 
   (define (trace-fight-event! kind detail)
     (when trace-state
@@ -875,21 +941,25 @@
                                         (fight-contact-attack-index detail) (fight-contact-class detail)))]))
     (when (and audio-trace-state (eq? kind 'sound))
       (match-define (list phase id lane source slot delay) detail)
-      (audio-trace-model! audio-trace-state (fight-state-tick fight)
+      (audio-trace-model! audio-trace-state (campaign-tick campaign)
                           (effects-engine-generation effects) phase id lane source slot #f #f delay)))
 
+  (define (game-single-step!)
+    (cond [campaign (campaign-single-step!)]
+          [(practice-bonus?) (bonus-single-step!)]
+          [else #f]))
+
   (define (step-without-playback!)
-    (define intent (case scene [(fight) (fight-single-step!)] [(bonus) (bonus-single-step!)] [else #f]))
+    (define intent (game-single-step!))
     (when (and intent audio-trace-state)
       (audio-trace-program! audio-trace-state (effects-engine-generation effects)
                             intent 'suppressed-output #f)))
 
   (define (toggle-pause!)
     (set! paused? (not paused?))
-    (when (fight-scene?)
+    (when campaign
       (set! fight-pause-start-ms (and paused? (current-inexact-monotonic-milliseconds)))
-      (set! fight-pause-phase?
-            (and fight (bitwise-bit-set? (fight-state-master fight) 4))))
+      (set! fight-pause-phase? (bitwise-bit-set? (campaign-pause-tick) 4)))
     (sync-audio-pause!)
     ;; Do not treat an intentional pause as a missed render callback.
     (set! last-render-finished-ms #f)
@@ -905,23 +975,24 @@
        (when paused?
          (set! title-start-ms #f)
          (title-single-step!))]
-      [else
+      [(or paused? (practice-bonus?))
        (unless paused? (toggle-pause!))
        (step-without-playback!)])
     (refresh-labels!)
     (request-frame!))
 
   (define (next-spawn!)
-    (unless paused? (toggle-pause!))
-    (define previous-count (world-spawned simulation))
-    (let loop ([remaining 2000])
-      (when (and (positive? remaining)
-                 (= previous-count (world-spawned simulation))
-                 (not (bonus-finished? session)))
-        (step-without-playback!)
-        (loop (sub1 remaining))))
-    (refresh-labels!)
-    (request-frame!))
+    (when (practice-bonus?)
+      (unless paused? (toggle-pause!))
+      (define previous-count (world-spawned simulation))
+      (let loop ([remaining 2000])
+        (when (and (positive? remaining)
+                   (= previous-count (world-spawned simulation))
+                   (not (bonus-finished? session)))
+          (step-without-playback!)
+          (loop (sub1 remaining))))
+      (refresh-labels!)
+      (request-frame!)))
 
   (define (reset-scenery!)
     (set! background-state (make-background-world #:seed #x1988))
@@ -929,20 +1000,26 @@
     (set! water-state (make-water-world))
     (set! foam-state (make-foam-world #:seed #x18f44)))
 
-  (define (reset-bonus-session!)
-    (set! session (make-bonus-session collision-buffers #:sound? sounds?))
-    (set! simulation (bonus-session-world session))
-    (reset-scenery!)
+  (define (install-bonus-session! next)
+    (set! session next)
+    (set! simulation (and next (bonus-session-world next)))
     (set! histories (make-vector 4 '()))
     (set! last-objects (make-vector 4 #f))
-    (set! progress (bonus-session-score session))
+    (set! progress (and next (bonus-session-score next)))
     (set! selected-slot 0))
+
+  (define (reset-bonus-session!)
+    (install-bonus-session! (make-bonus-session collision-buffers #:sound? sounds?))
+    (reset-scenery!))
 
   (define (reset-pause!)
     (set! paused? #f)
     (set! fight-pause-start-ms #f)
     (when pause-button (send pause-button set-label "Pause"))
     (sync-audio-pause!))
+
+  (define (campaign-pause-tick)
+    (if (bonus-scene?) (campaign-tick campaign) (fight-state-master fight)))
 
   (define (reset-scene-timing!)
     (reset-timing-diagnostics!)
@@ -954,17 +1031,21 @@
     (format "IK+ — ~a (~a)" (case scene
                               [(title) "Amiga Title"]
                               [(fight) "Amiga Fight"]
-                              [(bonus) "Amiga Bonus Round"])
+                              [(bonus) (if campaign "Amiga Bonus Round" "Ball Bonus Practice")])
             (if gpu? "GPU" "CPU")))
 
-  (define (finish-scene-change! next)
+  (define (consume-scene-input!)
+    (clear-shield-input! held)
+    (consume-control-keys! held '(#\space)))
+
+  (define (finish-scene-change! next #:automatic? [automatic? #f])
     (set! scene next)
     (when audio-trace-state (set-audio-trace-scene! audio-trace-state next))
-    (set! restart-trace-pending? #f)
-    (set! restart-until-ms #f)
-    (clear-shield-input! held)
-    (consume-control-keys! held '(#\space))
-    (reset-pause!)
+    (consume-scene-input!)
+    (unless automatic?
+      (set! restart-trace-pending? #f)
+      (set! restart-until-ms #f)
+      (reset-pause!))
     (reset-scene-timing!)
     (reset-clock!)
     (send window set-label (window-title))
@@ -990,6 +1071,7 @@
       (when title-renderer (title-renderer-close! title-renderer))
       (effects-reset! effects)
       (prepare-fight-model!)
+      (install-bonus-session! #f)
       (reset-scenery!)
       (finish-scene-change! 'fight)))
 
@@ -998,15 +1080,24 @@
       (cancel-periscope-capture!)
       (cancel-ambient-capture!)
       (effects-reset! effects)
+      (discard-campaign!)
+      (install-bonus-session! #f)
       (when fight-renderer (fight-renderer-close! fight-renderer))
       (title-reset! title)
       (finish-scene-change! 'title)))
 
+  (define (discard-campaign!)
+    (when campaign (campaign-abort! campaign))
+    (set! campaign #f)
+    (set! fight #f))
+
   (define (trace-restart!)
     (start-event-trace-session!)
     (when trace-state
-      (define now (current-inexact-milliseconds))
-      (trace-gui-span! trace-state 'game-restart now now (list scene #f #f #f #f))))
+      (if campaign
+          (trace-campaign-event! 'game-restart (append (campaign-diagnostics campaign) '(#f)))
+          (let ([now (current-inexact-milliseconds)])
+            (trace-gui-span! trace-state 'game-restart now now (list scene #f #f #f #f))))))
 
   (define (restart-bonus!)
     (unless restart-until-ms
@@ -1033,6 +1124,7 @@
     ;; The bank and renderer are reused. Restart does not force a full GC.
     (effects-reset! effects)
     (prepare-fight-model!)
+    (install-bonus-session! #f)
     (reset-scenery!)
     (finish-scene-change! 'fight)
     (trace-restart!))
@@ -1050,30 +1142,33 @@
          (trace-title-span! 'title-restart now now))
        (refresh-labels!)
        (request-frame!)]
-      [(fight-scene?) (restart-fight!)]
+      [(or campaign (fight-scene?)) (restart-fight!)]
       [else (restart-bonus!)]))
 
   (define (deflect-selected!)
     ;; Deliberately an injected debug action, NOT a simulated shield collision.
-    (when (vector-ref (world-balls simulation) selected-slot)
+    (when (and (practice-bonus?) (vector-ref (world-balls simulation) selected-slot))
       (world-deflect! simulation selected-slot)
       (refresh-labels!)
       (request-frame!)))
 
   (define (toggle-collisions!)
-    (set! collisions? (not collisions?))
-    (refresh-labels!)
-    (request-frame!))
+    (when (practice-bonus?)
+      (set! collisions? (not collisions?))
+      (refresh-labels!)
+      (request-frame!)))
 
   (define (toggle-player-hit!)
-    (set! player-hit? (not player-hit?))
-    (refresh-labels!)
-    (request-frame!))
+    (when (practice-bonus?)
+      (set! player-hit? (not player-hit?))
+      (refresh-labels!)
+      (request-frame!)))
 
   (define (toggle-sounds!)
     (unless (or closed? failed?)
       (set! sounds? (not sounds?))
-      (when (bonus-scene?) (sound-set-enabled! (bonus-session-sound session) sounds?))
+      (cond [campaign (campaign-set-sound! campaign sounds?)]
+            [(practice-bonus?) (sound-set-enabled! (bonus-session-sound session) sounds?)])
       (effects-reset! effects)
       (effects-set-gain! effects (if sounds? audio-gain 0))
       (when (and sounds? (not (capture-active?))) (effects-start! effects))
@@ -1106,12 +1201,14 @@
   (define (toggle-selection-box!) (set-selection-box! (not selection-box?)))
 
   (define (active-fps-visible?)
-    (case scene [(title) title-fps-visible?] [(fight) fight-fps-visible?] [else fps-visible?]))
+    (cond [(title-scene?) title-fps-visible?]
+          [(or campaign (fight-scene?)) fight-fps-visible?]
+          [else fps-visible?]))
 
   (define (set-fps-visible! enabled?)
-    (case scene
-      [(title) (set! title-fps-visible? enabled?)]
-      [(fight) (set! fight-fps-visible? enabled?)]
+    (cond
+      [(title-scene?) (set! title-fps-visible? enabled?)]
+      [(or campaign (fight-scene?)) (set! fight-fps-visible? enabled?)]
       [else (set! fps-visible? enabled?)])
     (when fps-control (send fps-control set-value enabled?))
     (request-frame!))
@@ -1274,7 +1371,7 @@
       (send periscope-export-timer start 10)))
 
   (define (preview-periscope!)
-    (unless (or periscope-recording periscope-export-timer
+    (unless (or (not (practice-bonus?)) periscope-recording periscope-export-timer
                 ambient-recording ambient-export-timer)
       (effects-reset! effects)
       (with-handlers ([exn:fail?
@@ -1509,7 +1606,7 @@
       (send ambient-export-timer start 10)))
 
   (define (preview-ambient! [birds? #f] [pacman? #f] [leaf? #f])
-    (unless (or ambient-recording ambient-export-timer
+    (unless (or (not (practice-bonus?)) ambient-recording ambient-export-timer
                 periscope-recording periscope-export-timer)
       (effects-reset! effects)
       (with-handlers ([exn:fail?
@@ -1599,6 +1696,7 @@
       (set! closed? #t)
       (effects-close! effects)
       (when ticker (send ticker stop))
+      (discard-campaign!)
       (cancel-periscope-capture!)
       (cancel-ambient-capture!)
       ;; Retire GPU context children *before* closing the GPU presenter.
@@ -1826,7 +1924,7 @@
                   (list (third point) (second point) 1 1))
                 #:sampling 'nearest))
 
-  (define (draw-scene canvas art)
+  (define (draw-scene canvas art [context #f])
     ;; Every scene is rendered at the Amiga's native 320x200 resolution.
     ;; Scaling and letterboxing belong only to present-scene below.
     (define atlas (art-set-atlas art))
@@ -1836,11 +1934,12 @@
     (define fighter-images (art-set-fighters art))
     (define active (world-snapshot simulation))
     (define selected (vector-ref (world-balls simulation) selected-slot))
-    (define fighter (bonus-fighter session))
-    (define shield (bonus-shield session))
-    (define fighter-image (hash-ref fighter-images (fighter-placement-pose fighter)))
-    (define fighter-x (fighter-placement-x fighter))
-    (define fighter-y (fighter-placement-y fighter))
+    (define show-defender?
+      (or (not campaign) (not (eq? (campaign-phase campaign) 'bonus-cleanup))))
+    (define fighter (and show-defender? (bonus-fighter session)))
+    (define shield (and show-defender? (bonus-shield session)))
+    (define fighter-x (and fighter (fighter-placement-x fighter)))
+    (define fighter-y (and fighter (fighter-placement-y fighter)))
     (canvas-clear! canvas "#111822")
     (with-skia ([floor-pen (make-paint #:color "#D7A15C"
                                         #:style 'stroke #:stroke-width 0.6)]
@@ -1878,12 +1977,13 @@
         ;; separately projects each live ball onto those same ground rows.
         ;; A complete Skia frame is redrawn from scratch, so unlike the Amiga
         ;; bitplane path there is no previous-shadow restoration step here.
-        (draw-shadow-runs
-         canvas
-         (fighter-floor-shadow-runs (fighter-placement-pose fighter)
-                                    (fighter-placement-mirrored? fighter)
-                                    fighter-x)
-         shadow)
+        (when fighter
+          (draw-shadow-runs
+           canvas
+           (fighter-floor-shadow-runs (fighter-placement-pose fighter)
+                                      (fighter-placement-mirrored? fighter)
+                                      fighter-x)
+           shadow))
         (for ([ball (in-vector (world-balls simulation))] #:when ball)
           (draw-shadow-runs
            canvas
@@ -1895,14 +1995,19 @@
         ;; The screen-x helper includes the original blitter's -4-byte
         ;; (-32-pixel) destination correction. Keeping full 80x100 PNGs
         ;; preserves the local transparent padding in both orientations.
-        (if (fighter-placement-mirrored? fighter)
-            (with-canvas-state canvas
-              (canvas-translate! canvas (+ fighter-x 80) fighter-y)
-              (canvas-scale! canvas -1 1)
-              (draw-image-rect canvas fighter-image 0 0 80 100
-                               #:sampling 'nearest))
-            (draw-image-rect canvas fighter-image fighter-x fighter-y 80 100
-                             #:sampling 'nearest))
+        (cond [campaign
+               (define im (fight-renderer-image! fight-renderer (paused-frame (campaign-view campaign))
+                                                 paused? context))
+               (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)]
+              [else
+               (define fighter-image (hash-ref fighter-images (fighter-placement-pose fighter)))
+               (if (fighter-placement-mirrored? fighter)
+                   (with-canvas-state canvas
+                     (canvas-translate! canvas (+ fighter-x 80) fighter-y)
+                     (canvas-scale! canvas -1 1)
+                     (draw-image-rect canvas fighter-image 0 0 80 100 #:sampling 'nearest))
+                   (draw-image-rect canvas fighter-image fighter-x fighter-y 80 100
+                                    #:sampling 'nearest))])
         (when trails?
           (define trail-pens (vector trail-0 trail-1 trail-2 trail-3))
           (for ([slot (in-range 4)])
@@ -1926,22 +2031,24 @@
         (when (and selection-box? selected)
           (draw-rect canvas (- (ball-screen-x selected) 2)
                      (- (ball-screen-y selected) 2) 20 15 outline))
-        ;; The black HUD strip holds round status, rounded callback FPS and
-        ;; score in non-overlapping 8x8 character regions.
-        (draw-retail-text
-         canvas font-atlas
-         (cond [(and (world-hit? simulation) (bonus-finished? session)) "BONUS OVER - R"]
-               [(bonus-score-survival-awarded? progress)
-                "SURVIVED +5000"]
-               [else "IK+"])
-         8 4)
-        (when fps-visible?
-          (draw-retail-text canvas font-atlas
-                            (format "FPS ~a" (inexact->exact (round callback-rate)))
-                            160 4))
-        (draw-retail-text canvas font-atlas
-                          (format "SCORE ~a" (bonus-score-points progress))
-                          232 4))))
+        (cond [campaign
+               (when fight-fps-visible?
+                 (draw-retail-text canvas font-atlas
+                                   (format "~a FPS" (inexact->exact (round callback-rate))) 4 18))]
+              [else
+               (draw-retail-text
+                canvas font-atlas
+                (cond [(and (world-hit? simulation) (bonus-finished? session)) "BONUS OVER - R"]
+                      [(bonus-score-survival-awarded? progress) "SURVIVED +5000"]
+                      [else "IK+"])
+                8 4)
+               (when fps-visible?
+                 (draw-retail-text canvas font-atlas
+                                   (format "FPS ~a" (inexact->exact (round callback-rate)))
+                                   160 4))
+               (draw-retail-text canvas font-atlas
+                                 (format "SCORE ~a" (bonus-score-points progress))
+                                 232 4)]))))
 
   (define (present-scene canvas snapshot width height backing-x backing-y)
     ;; A single nearest-neighbour upscale makes one game pixel a uniform
@@ -1962,11 +2069,18 @@
                              #:trace (and trace-state trace-title-span!)))
     (canvas-clear! canvas "#111822")
     (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
-    (define prompt "ENTER/SPACE FIGHT   B BONUS")
+    (define prompt "ENTER/SPACE PLAY   B PRACTICE")
     (draw-retail-text canvas font prompt (/ (- scene-width (* 8 (string-length prompt))) 2) 204)
     (when title-fps-visible?
       (draw-retail-text canvas font
                         (format "~a FPS" (inexact->exact (round callback-rate))) 0 204)))
+
+  (define (paused-frame frame)
+    (if paused?
+        (struct-copy fight-display frame
+                     [hud (struct-copy fight-hud (fight-display-hud frame)
+                                       [master (if fight-pause-phase? 16 0)])])
+        frame))
 
   (define (draw-fight-scene canvas art [context #f])
     (define font (art-set-font art))
@@ -1981,16 +2095,10 @@
       (draw-retail-ambient canvas art)
       (cond
         [fight-error
-         (center "FIGHT STOPPED" 86)
+         (center "CAMPAIGN STOPPED" 86)
          (center "R RETRY   ESC TITLE" 102)]
         [else
-         (define frame (fight-presented-frame fight))
-         (define snapshot
-           (if paused?
-               (struct-copy fight-display frame
-                            [hud (struct-copy fight-hud (fight-display-hud frame)
-                                              [master (if fight-pause-phase? 16 0)])])
-               frame))
+         (define snapshot (paused-frame (fight-presented-frame fight)))
          (define hud (fight-display-hud snapshot))
          (define im (fight-renderer-image! fight-renderer snapshot paused? context))
          (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
@@ -2050,6 +2158,12 @@
              (with-handlers ([exn:fail? mark-fight-error!])
                (draw-fight-scene (surface-canvas raster-scene) cpu-art))
              (present-logical-bitmap dc (surface->bitmap raster-scene) width height scene-height)]
+            [campaign
+             (with-handlers ([exn:fail? mark-fight-error!])
+               (if fight-error
+                   (draw-fight-scene (surface-canvas raster-scene) cpu-art)
+                   (draw-scene (surface-canvas raster-scene) cpu-art)))
+             (present-logical-bitmap dc (surface->bitmap raster-scene) width height scene-height)]
             [else
              ;; Recycle the existing bonus presentation surface until resize.
              (unless (equal? raster-present-size (cons width height))
@@ -2088,10 +2202,13 @@
         [(title-scene?) (present-title-gpu canvas (art-set-font gpu-art) width height sx sy context)]
         [else
          (unless gpu-scene (set! gpu-scene (make-gpu-surface context scene-width scene-height)))
-         (if (fight-scene?)
-             (with-handlers ([exn:fail? mark-fight-error!])
-               (draw-fight-scene (surface-canvas gpu-scene) gpu-art context))
-             (draw-scene (surface-canvas gpu-scene) gpu-art))
+         (define logical-canvas (surface-canvas gpu-scene))
+         (cond [(or (fight-scene?) campaign)
+                (with-handlers ([exn:fail? mark-fight-error!])
+                  (if (or fight-error (fight-scene?))
+                      (draw-fight-scene logical-canvas gpu-art context)
+                      (draw-scene logical-canvas gpu-art context)))]
+               [else (draw-scene logical-canvas gpu-art context)])
          (with-skia ([snap (gpu-surface-snapshot gpu-scene)])
            (present-scene canvas snap width height sx sy))])
       (record-render! started)
@@ -2124,7 +2241,7 @@
         (cond
           [released? (release-key! held key)]
           [(press-key! held key)
-           (case (scene-key-action scene key paused?)
+           (case (scene-key-action scene key paused? #:campaign? (and campaign #t))
              [(play) (enter-fight!)]
              [(bonus) (enter-bonus!)]
              [(belt) (when fight (fight-report-belt! fight))]
@@ -2226,8 +2343,6 @@
   (set! bonus-controls-panel
         (new vertical-panel% [parent side] [alignment '(center top)]
              [stretchable-height #f]))
-  (new button% [parent bonus-controls-panel] [label "Advance to next spawn (S)"]
-       [callback (lambda (_button _event) (next-spawn!))])
   (set! trails-control
         (new check-box% [parent bonus-controls-panel]
              [label "Projectile traces (T)"] [value trails?]
@@ -2244,62 +2359,67 @@
              [value background-animations?]
              [callback (lambda (box _event)
                          (set-background-animations! (send box get-value)))]))
+  (new button% [parent bonus-controls-panel] [label "Toggle scenery (B)"]
+       [callback (lambda (_button _event) (set! scenery? (not scenery?)) (request-frame!))])
+  (set! practice-controls-panel
+        (new vertical-panel% [parent bonus-controls-panel] [alignment '(center top)]
+             [stretchable-height #f]))
+  (new button% [parent practice-controls-panel] [label "Advance to next spawn (S)"]
+       [callback (lambda (_button _event) (next-spawn!))])
   (set! periscope-button
-        (new button% [parent bonus-controls-panel]
+        (new button% [parent practice-controls-panel]
              [label "Show all periscopes + record 512 frames"]
              [callback (lambda (_button _event) (preview-periscope!))]))
   (set! ambient-button
-        (new button% [parent bonus-controls-panel]
+        (new button% [parent practice-controls-panel]
              [label "Show all fish/spiders/crawlers + record 1024 frames"]
              [callback (lambda (_button _event) (preview-ambient!))]))
   (set! bird-button
-        (new button% [parent bonus-controls-panel]
+        (new button% [parent practice-controls-panel]
              [label "Show all retail birds + record 1024 frames"]
              [callback (lambda (_button _event) (preview-ambient! #t))]))
   (set! pacman-button
-        (new button% [parent bonus-controls-panel]
+        (new button% [parent practice-controls-panel]
              [label "Show all retail Pac-Man paths + record 256 frames"]
              [callback (lambda (_button _event) (preview-ambient! #f #t))]))
   (set! leaf-button
-        (new button% [parent bonus-controls-panel]
+        (new button% [parent practice-controls-panel]
              [label "Leaf-eating crawler + record 768 frames"]
              [callback (lambda (_button _event) (preview-ambient! #f #f #t))]))
-  (new button% [parent bonus-controls-panel] [label "Retail crawler eating a leaf pile (site 3)"]
+  (new button% [parent practice-controls-panel] [label "Retail crawler eating a leaf pile (site 3)"]
        [callback (lambda (_button _event) (preview-retail-leaf-eater!))])
-  (new button% [parent bonus-controls-panel] [label "Legacy larger caterpillar hypothesis (unverified)"]
+  (new button% [parent practice-controls-panel] [label "Legacy larger caterpillar hypothesis (unverified)"]
        [callback (lambda (_button _event) (preview-worm!))])
-  (new button% [parent bonus-controls-panel] [label "Retail jumping fish (20 poses)"]
+  (new button% [parent practice-controls-panel] [label "Retail jumping fish (20 poses)"]
        [callback (lambda (_button _event)
                    (ambient-force-fish! ambient-state)
                    (set-background-animations! #t)
                    (request-frame!))])
-  (new button% [parent bonus-controls-panel] [label "Retail lowering spider (raster masks)"]
+  (new button% [parent practice-controls-panel] [label "Retail lowering spider (raster masks)"]
        [callback (lambda (_button _event)
                    (ambient-force-spider! ambient-state)
                    (set-background-animations! #t)
                    (request-frame!))])
-  (new button% [parent bonus-controls-panel] [label "Retail tiny crawler (12 poses)"]
+  (new button% [parent practice-controls-panel] [label "Retail tiny crawler (12 poses)"]
        [callback (lambda (_button _event)
                    (ambient-force-crawler! ambient-state)
                    (set-background-animations! #t)
                    (request-frame!))])
-  (new button% [parent bonus-controls-panel] [label "Retail flying bird (5-row masks)"]
+  (new button% [parent practice-controls-panel] [label "Retail flying bird (5-row masks)"]
        [callback (lambda (_button _event)
                    (ambient-force-bird! ambient-state)
                    (set-background-animations! #t)
                    (request-frame!))])
-  (new button% [parent bonus-controls-panel] [label "Retail Pac-Man (8-row sprite)"]
+  (new button% [parent practice-controls-panel] [label "Retail Pac-Man (8-row sprite)"]
        [callback (lambda (_button _event)
                    (ambient-force-pacman! ambient-state)
                    (set-background-animations! #t)
                    (request-frame!))])
-  (new button% [parent bonus-controls-panel] [label "Toggle scenery (B)"]
-       [callback (lambda (_button _event) (set! scenery? (not scenery?)) (request-frame!))])
-  (new button% [parent bonus-controls-panel] [label "Toggle retail bitplane collisions (C)"]
+  (new button% [parent practice-controls-panel] [label "Toggle retail bitplane collisions (C)"]
        [callback (lambda (_button _event) (toggle-collisions!))])
-  (new button% [parent bonus-controls-panel] [label "Toggle fighter hit detection (H)"]
+  (new button% [parent practice-controls-panel] [label "Toggle fighter hit detection (H)"]
        [callback (lambda (_button _event) (toggle-player-hit!))])
-  (new button% [parent bonus-controls-panel] [label "Inject deflection — DEBUG (D)"]
+  (new button% [parent practice-controls-panel] [label "Inject deflection — DEBUG (D)"]
        [callback (lambda (_button _event) (deflect-selected!))])
   (when (or event-trace-path audio-trace-path)
     (new button% [parent side] [label "Save active event trace (L)"]
@@ -2323,9 +2443,9 @@
                          (and trace-state (current-inexact-milliseconds)))
                        (define now (current-inexact-monotonic-milliseconds))
                        (sync-audio-pause!)
-                       ;; The pause label can blink while the fight model is frozen.
-                       (when (and fight-pause-start-ms fight (not fight-error))
-                         (define base (fight-state-master fight))
+                       ;; Blink the pause label without stepping the campaign.
+                       (when (and fight-pause-start-ms campaign (not fight-error))
+                         (define base (campaign-pause-tick))
                          (define elapsed (inexact->exact (floor (/ (- now fight-pause-start-ms) step-ms))))
                          (define phase? (bitwise-bit-set? (+ base elapsed) 4))
                          (unless (eq? phase? fight-pause-phase?)
@@ -2343,6 +2463,7 @@
                          (when restart-trace-pending?
                            (set! restart-trace-pending? #f)
                            (trace-restart!)))
+                       (define callback-clock-revision clock-revision)
                        (define tick-gap (- now previous-ms))
                        (unless (or paused? failed? closed? title-start-ms
                                    (and restart-until-ms (bonus-scene?)))
@@ -2352,30 +2473,39 @@
                          (when (and trace-state (title-scene?) (> tick-gap 100.0))
                            (define wall-now (current-inexact-milliseconds))
                            (trace-title-span! 'title-time-dropped (- wall-now (- tick-gap 100.0)) wall-now))
-                         (when (and trace-state (fight-scene?) (> tick-gap 100.0))
+                         (when (and trace-state campaign (> tick-gap 100.0))
                            (define wall-now (current-inexact-milliseconds))
-                           (trace-gui-span! trace-state 'fight-time-dropped
+                           (trace-gui-span! trace-state (if (fight-scene?) 'fight-time-dropped
+                                                           'bonus-time-dropped)
                                             (- wall-now (- tick-gap 100.0)) wall-now))
                          (set! remainder-ms (+ remainder-ms (min 100.0 (max 0.0 tick-gap))))
                          (let ([steps (min 5 (inexact->exact (floor (/ remainder-ms step-ms))))])
                            (set! remainder-ms (- remainder-ms (* steps step-ms)))
-                           (when (> steps 1)
-                             (set! extra-catch-up-ticks
-                                   (+ extra-catch-up-ticks (sub1 steps)))
-                             (set! catch-up-bursts (add1 catch-up-bursts)))
                            (when (positive? steps)
                              (define latest #f)
                              (define latest-due #f)
                              (define stepping-scene scene)
-                             (for ([i (in-range steps)] #:break (not (eq? scene stepping-scene)))
+                             (define stepping-revision (and campaign (campaign-revision campaign)))
+                             (define stepping-effect-generation (effects-engine-generation effects))
+                             (define batch-remainder remainder-ms)
+                             (define executed 0)
+                             (define (same-turn?)
+                               (and (eq? scene stepping-scene)
+                                    (eqv? stepping-revision (and campaign (campaign-revision campaign)))))
+                             (for ([i (in-range steps)] #:break (not (same-turn?)))
+                               (set! executed (add1 executed))
                                (define capturing? (capture-active?))
                                (define intent
-                                 (case scene
-                                   [(title) (title-single-step!) #f]
-                                   [(fight) (fight-single-step!)]
-                                   [(bonus) (bonus-single-step!)]))
+                                 (if (title-scene?) (begin (title-single-step!) #f)
+                                     (game-single-step!)))
+                               ;; Drop older intents at a participant change,
+                               ;; but keep a shared bonus sound promoted on
+                               ;; the service that completed the previous turn.
+                               (unless (same-turn?) (set! latest #f))
                                (when intent
-                                 (define due (- now remainder-ms (* (- steps i 1) step-ms)))
+                                 (define due (if (same-turn?)
+                                                 (- now batch-remainder (* (- steps i 1) step-ms))
+                                                 now))
                                  (define suppress? (or capturing? (not sounds?)))
                                  (when audio-trace-state
                                    (audio-trace-program!
@@ -2384,11 +2514,15 @@
                                  (unless suppress?
                                    (set! latest intent)
                                    (set! latest-due due))))
+                             (when (and (> executed 1) (= callback-clock-revision clock-revision))
+                               (set! extra-catch-up-ticks (+ extra-catch-up-ticks (sub1 executed)))
+                               (set! catch-up-bursts (add1 catch-up-bursts)))
                              (when (and sounds? (not (capture-active?)))
                                (when (eq? (effects-engine-status effects) 'idle)
                                  (effects-start! effects))
                                (when (and latest (eq? scene stepping-scene)
-                                          (not (and (fight-scene?) fight-error)))
+                                          (= stepping-effect-generation (effects-engine-generation effects))
+                                          (not fight-error))
                                  (define audio-start (and trace-state (current-inexact-milliseconds)))
                                  (effects-submit! effects latest latest-due)
                                  (when trace-state
@@ -2396,7 +2530,8 @@
                                                     audio-start (current-inexact-milliseconds)))))
                              (maybe-refresh-labels!)
                              (request-frame!))))
-                       (set! previous-ms now)
+                       (when (= callback-clock-revision clock-revision)
+                         (set! previous-ms now))
                        (when trace-state
                          (trace-gui-span! trace-state 'timer-notify
                                           trace-start
@@ -2476,9 +2611,9 @@
     (set! selected-music-gain value)]
    [("--fullscreen") "Start the game window in native fullscreen mode"
     (set! selected-fullscreen? #t)]
-   [("--skip-title") "Start directly in the ball-and-shield bonus round"
+   [("--skip-title") "Start directly in ball-and-shield practice"
     (set! selected-skip-title? #t)]
-   [("--fight") "Start directly in the three-fighter game"
+   [("--fight") "Start the campaign without the title"
     (set! selected-fight? #t)]
    [("--fight-speed") speed "Fight speed from 0 to 4 (default 2)"
     (define value (string->number speed))

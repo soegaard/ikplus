@@ -8,7 +8,7 @@
         [fight? 'fight]
         [else 'title]))
 
-(define (scene-key-action scene key paused?)
+(define (scene-key-action scene key paused? #:campaign? [campaign? #f])
   (case key
     [(#\r) 'restart]
     [(#\p) 'pause]
@@ -35,16 +35,16 @@
           [else #f])]
        [(bonus)
         (case key
-          [(#\space) 'pause]
+          [(#\space) (and (not campaign?) 'pause)]
           [(escape) 'title]
-          [(#\n) 'step]
-          [(#\s) 'next-spawn]
+          [(#\n) (and (or paused? (not campaign?)) 'step)]
+          [(#\s) (and (not campaign?) 'next-spawn)]
           [(#\t) 'trails]
           [(#\o) 'outline]
           [(#\b) 'scenery]
-          [(#\c) 'collisions]
-          [(#\h) 'fighter-hit]
-          [(#\d) 'deflect]
+          [(#\c) (and (not campaign?) 'collisions)]
+          [(#\h) (and (not campaign?) 'fighter-hit)]
+          [(#\d) (and (not campaign?) 'deflect)]
           [(#\0 #\1 #\2 #\3) 'select]
           [else #f])])]))
 

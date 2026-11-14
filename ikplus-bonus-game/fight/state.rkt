@@ -29,7 +29,7 @@
   (bank random initial-humans speed fighters round sound
         tick master active-service-count frame-counter wait-count foreground prepared presented
         pending-score pending-points score-latch belts pending-belts
-        speaker event-sink scene-request last-contact)
+        speaker event-sink scene-request last-contact bonus-gate)
   #:mutable #:transparent)
 
 ;; These value records never reference live fighter or round objects. HUD

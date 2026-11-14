@@ -60,9 +60,10 @@
   (unless (equal? fighter (collision-targets-fighter targets))
     (define plane (collision-planes-fighter planes))
     (bytes-fill! plane 0)
-    (mark-coverage! plane (hash-ref fighters (fighter-placement-pose fighter))
-                    (fighter-placement-x fighter) (fighter-placement-y fighter)
-                    #:mirror? (fighter-placement-mirrored? fighter))
+    (when fighter
+      (mark-coverage! plane (hash-ref fighters (fighter-placement-pose fighter))
+                      (fighter-placement-x fighter) (fighter-placement-y fighter)
+                      #:mirror? (fighter-placement-mirrored? fighter)))
     (set-collision-targets-fighter! targets fighter))
   (unless (equal? shield (collision-targets-shield targets))
     (define plane (collision-planes-shield planes))
