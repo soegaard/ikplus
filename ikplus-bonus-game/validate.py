@@ -175,6 +175,40 @@ def check_retail_music():
     print("PASS: 15 nonoverlapping music segments with original sample bytes")
 
 
+def check_retail_title():
+    assets = HERE / "assets/title"
+    manifest = json.loads((assets / "manifest.json").read_text())
+    blob = (assets / "data.bin").read_bytes()
+    assert manifest["schema"] == "ikplus.retail-title.v1"
+    assert manifest["layout"] == "320x200-row-interleaved-planar4"
+    assert hashlib.sha256(blob).hexdigest() == manifest["blob_sha256"]
+    offset = 0
+    tables = {}
+    for row in manifest["segments"]:
+        name = row["name"]
+        assert name not in tables and row["offset"] == offset and row["length"] > 0
+        data = blob[offset:offset + row["length"]]
+        assert len(data) == row["length"]
+        assert hashlib.sha256(data).hexdigest() == row["sha256"], name
+        tables[name] = data
+        offset += len(data)
+    assert offset == len(blob)
+    art = tables["TitleArt"]
+    assert len(art) == 32_160
+    assert hashlib.sha256(art[:32_000]).hexdigest() == (
+        "19a8806c619bb9a8898ea96c56254875350667666637ce1c69dd9626ea6d108c")
+    assert len(tables["TitleStageHandlers"]) == 33 * 4
+    assert len(tables["TitleHelpColorStream"]) == 162 * 2
+    assert len(manifest["replicas"]) == 22
+    assert len(manifest["poses"]) == 96
+    offset = 0
+    for i, pose in enumerate(manifest["poses"]):
+        assert pose["id"] == i and pose["offset"] == offset and pose["length"] >= 0
+        offset += pose["length"]
+    assert offset == len(tables["FighterMaskPackets"])
+    print("PASS: R66 title bitmap, 32 executable stages, 22 replica destinations and 96 fighter masks")
+
+
 def check_retail_font():
     font_dir = HERE / "assets/font"
     original = (font_dir / "ikplus_font_8x8.bin").read_bytes()
@@ -226,7 +260,8 @@ def check_retail_font():
     assert "[label \"Projectile traces (T)\"]" in source
     assert "[label \"Selected ball outline (O)\"]" in source
     assert "[label \"Show FPS counter (F)\"]" in source
-    assert "[(#\\f) (toggle-fps-visible!)]" in source
+    scene_control = (HERE / "title/scene-control.rkt").read_text()
+    assert "[(#\\f) 'fps]" in scene_control and "[(fps) (toggle-fps-visible!)]" in source
     assert "(define (make-diagnostic-lines parent count)" in source
     assert "(set-diagnostic-lines!" in source
     assert "[label \" \"" in source
@@ -250,7 +285,7 @@ def check_retail_font():
     assert "(define gc-now (current-gc-milliseconds))" in source
     assert "(define (reset-timing-diagnostics!)" in source
     assert "(set! last-render-finished-ms #f)\n    (reset-clock!)" in source
-    assert "(collect-garbage)\n    (reset-timing-diagnostics!)" in source
+    assert "(collect-garbage)\n      (reset-scene-timing!)" in source
     assert "(set! max-timer-gap-ms" in source
     assert "(set! extra-catch-up-ticks" in source
     assert "(set! catch-up-bursts (add1 catch-up-bursts))" in source
@@ -263,7 +298,7 @@ def check_retail_font():
     # Stage 12 deliberately starts tracing only after the restart's GC.
     assert "(set! trace-state (start-gui-event-tracer trace-output-path))" in source
     assert "(start-event-trace-session!)" in source
-    assert "[(#\\l) (save-event-trace!)]" in source
+    assert "[(#\\l) 'save-trace]" in scene_control and "[(save-trace) (save-event-trace!)]" in source
     assert "(trace-gui-span! trace-state 'timer-notify" in source
     assert "(trace-gui-span! trace-state 'render-gpu" in source
     assert "(trace-gui-span! trace-state 'render-raster" in source
@@ -277,13 +312,13 @@ def check_retail_font():
     # Real message% objects receive only single-line strings. Multi-line
     # diagnostics are split first by set-diagnostic-lines!.
     assert source.count("(new message%") == 1
-    restart = re.search(r"\(define \(restart!\)(.*?)\n  \(define \(deflect-selected!\)",
+    restart = re.search(r"\(define \(restart-bonus!\)(.*?)\n  \(define \(restart!\)",
                         source, re.S)
-    assert restart, "restart! definition not found"
+    assert restart, "restart-bonus! definition not found"
     body = restart.group(1)
     assert body.count("(collect-garbage)") == 1
-    assert body.index("(set! last-objects") < body.index("(collect-garbage)")
-    assert body.index("(set! progress") < body.index("(collect-garbage)")
+    assert "(set! last-objects" in source and "(set! progress" in source
+    assert body.index("(reset-bonus-session!)") < body.index("(collect-garbage)")
     assert body.index("(collect-garbage)") < body.index("(reset-clock!)")
     print("PASS: original retail Amiga font, 64 glyphs / 512 bytes, atlas alpha and GPU upload")
     print("PASS: 4 Hz visible-only diagnostics, immediate F1 reopen refresh, unchanged FPS HUD")
@@ -1302,6 +1337,7 @@ def main():
     check_stage28_collision()
     check_retail_sounds()
     check_retail_music()
+    check_retail_title()
     check_retail_font()
     check_retail_colors()
     check_background_animations()

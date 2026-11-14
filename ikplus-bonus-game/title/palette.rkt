@@ -1,0 +1,135 @@
+#lang racket/base
+
+(require "bank.rkt" "planar.rkt")
+
+(provide make-title-palette palette-reset! palette-publish! palette-install!
+         palette-direct! palette-set-wipe! palette-fade! palette-write-rgba!
+         palette-cycle-puzzle! palette-start-help! palette-step-help!
+         title-palette-current title-palette-visible title-palette-wipe
+         title-palette-fade-counter title-palette-help-cursor
+         title-palette-help-cycles title-palette-help-steps title-palette-help-delay)
+
+(struct title-palette
+  (current visible colors bands first-band-row
+           [wipe #:mutable] [fade-counter #:mutable] [help-cursor #:mutable]
+           [help-cycles #:mutable] [help-steps #:mutable] [help-delay #:mutable])
+  #:transparent)
+
+(define (make-title-palette bank)
+  (define copper (title-bank-data bank 'TitleWipeCopper))
+  (define start-line (bytes-ref copper 38)) ; DIWSTRT high byte
+  (define bands
+    (for/vector ([band (in-range 8)])
+      (for/vector ([color (in-range 8)])
+        (be16 copper (+ 50 (* 36 band) (* color 4))))))
+  (title-palette (make-vector 16 0) (make-vector 16 0) (make-bytes 64)
+                 bands (- (bytes-ref copper 44) start-line) #f 0 0 0 0 0))
+
+(define (palette-reset! p black)
+  (vector-copy! (title-palette-current p) 0 black)
+  (vector-copy! (title-palette-visible p) 0 black)
+  (set-title-palette-wipe! p #f)
+  (set-title-palette-fade-counter! p 0)
+  (set-title-palette-help-delay! p 0)
+  (palette-start-help! p))
+
+(define (palette-publish! p words)
+  (define visible (title-palette-visible p))
+  (define changed? (or (title-palette-wipe p) (not (equal? words visible))))
+  ;; The VBlank entry first restores the plain Copper list.
+  (set-title-palette-wipe! p #f)
+  (vector-copy! visible 0 words)
+  changed?)
+
+(define (palette-install! p words [start 0] [end (vector-length words)] [dest 0])
+  (vector-copy! (title-palette-current p) dest words start end))
+
+(define (palette-direct! p index word)
+  (vector-set! (title-palette-visible p) index word)
+  (vector-set! (title-palette-current p) index word))
+
+(define (palette-set-wipe! p offset)
+  (set-title-palette-wipe! p (+ offset (title-palette-first-band-row p))))
+
+;; Return true on the admitted visit that finds no differing RGB components.
+(define (palette-fade! p target interval)
+  (define counter (bitwise-and (add1 (title-palette-fade-counter p)) #xf))
+  (set-title-palette-fade-counter! p counter)
+  (and (>= counter (s16 interval))
+       (let ([current (title-palette-current p)])
+         (set-title-palette-fade-counter! p 0)
+         (define changed? #f)
+         (for ([to (in-vector target)] [i (in-naturals)])
+           (define from (vector-ref current i))
+           (define word
+             (for/fold ([word from]) ([unit (in-list '(1 16 256))])
+               (define mask (* #xf unit))
+               (define a (bitwise-and from mask))
+               (define b (bitwise-and to mask))
+               (cond [(= a b) word]
+                     [else (set! changed? #t) (if (< a b) (+ word unit) (- word unit))])))
+           (vector-set! current i word))
+         (not changed?))))
+
+(define (palette-cycle-puzzle! p master-tick)
+  (when (zero? (bitwise-and master-tick 3))
+    (define words (title-palette-current p))
+    (define last (vector-ref words 15))
+    (for ([i (in-range 15 9 -1)]) (vector-set! words i (vector-ref words (sub1 i))))
+    (vector-set! words 9 last)))
+
+(define (palette-start-help! p)
+  (set-title-palette-help-cursor! p 0)
+  (set-title-palette-help-cycles! p 0)
+  (set-title-palette-help-steps! p 0))
+
+(define (palette-step-help! p prefix stream)
+  (define delay (u16 (sub1 (bitwise-and (title-palette-help-delay p) #xf))))
+  (set-title-palette-help-delay! p delay)
+  (and (zero? delay)
+       (let ([cursor (title-palette-help-cursor p)]
+             [cycles (title-palette-help-cycles p)]
+             [words (title-palette-current p)])
+         (set-title-palette-help-delay! p 3)
+         (cond
+           [(>= cursor 154) #t]
+           [(positive? cycles)
+            (define first (vector-ref words 8))
+            (for ([i (in-range 8 15)]) (vector-set! words i (vector-ref words (add1 i))))
+            (vector-set! words 15 first)
+            (define steps (u16 (sub1 (title-palette-help-steps p))))
+            (set-title-palette-help-steps! p steps)
+            (when (zero? steps)
+              (set-title-palette-help-cycles! p (sub1 cycles))
+              (when (> cycles 1) (set-title-palette-help-steps! p 8)))
+            #f]
+           [else
+            (set-title-palette-help-cursor! p (add1 cursor))
+            (for ([i (in-range (- cursor 7) (add1 cursor))] [out (in-range 8 16)])
+              (vector-set! words out (if (negative? i) (vector-ref prefix (+ i 8))
+                                         (vector-ref stream i))))
+            (define command (arithmetic-shift (vector-ref words 15) -12))
+            (when (positive? command)
+              (set-title-palette-help-cycles! p command)
+              (set-title-palette-help-steps! p 8))
+            #f]))))
+
+(define (write-colors! rgba words)
+  (for ([word (in-vector words)] [i (in-range 0 (* 4 (vector-length words)) 4)])
+    (bytes-set! rgba i (* 17 (bitwise-and #xf (arithmetic-shift word -8))))
+    (bytes-set! rgba (+ i 1) (* 17 (bitwise-and #xf (arithmetic-shift word -4))))
+    (bytes-set! rgba (+ i 2) (* 17 (bitwise-and #xf word)))
+    (bytes-set! rgba (+ i 3) 255)))
+
+(define (palette-write-rgba! p screen dst)
+  (define colors (title-palette-colors p))
+  (define first-row (title-palette-wipe p))
+  (write-colors! colors (title-palette-visible p))
+  (define (begin-row! y)
+    (define band (- y first-row))
+    (when (>= band 0)
+      ;; The last group persists below its WAIT. If it starts above the
+      ;; viewport, apply the most recent group on the first visible row.
+      (when (or (zero? y) (< band 8))
+        (write-colors! colors (vector-ref (title-palette-bands p) (min 7 band))))))
+  (write-planar-rgba! dst screen colors (if first-row begin-row! void)))

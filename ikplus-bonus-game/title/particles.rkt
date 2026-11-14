@@ -1,0 +1,87 @@
+#lang racket/base
+
+(require "bank.rkt" "planar.rkt" "random.rkt")
+
+(provide make-particles particles-reset! particles-redirect! particles-step!
+         (struct-out particle))
+
+(struct particle (x y dx dy mask offset) #:mutable #:transparent)
+
+(define (make-particles)
+  (build-vector 300 (lambda (_) (particle 0 0 0 0 0 0))))
+
+(define (candidate word)
+  (- (u8 word) (if (bitwise-bit-set? word 15) 256 0)))
+
+(define (particles-reset! particles bank rng selector)
+  (define patterns (title-bank-data bank 'TitleParticleStartPatterns))
+  (define pointers (title-bank-data bank 'TitleParticleStartPatternPointers))
+  (define start (- (be32 pointers (* 4 selector)) #x2edc))
+  (define budget 60000)
+  (for ([p (in-vector particles)] [counter (in-range 299 -1 -1)])
+    (define component (+ start (bitwise-and counter 6)))
+    (set-particle-x! p (be16 patterns component))
+    (set-particle-y! p (be16 patterns (+ component 8)))
+    (let choose-velocity ()
+      (when (zero? budget) (error 'particles-reset! "random draw budget exhausted"))
+      (set! budget (sub1 budget))
+      (define dx (candidate (random-word! rng)))
+      (define dy (candidate (random-word! rng)))
+      (define ax (abs dx))
+      (define ay (abs dy))
+      (if (and (>= (bitwise-ior ax ay) 32) (<= (s16 (* ax ay)) #x2000))
+          (begin
+            (set-particle-dx! p (arithmetic-shift dx -1))
+            (set-particle-dy! p (arithmetic-shift dy -1)))
+          (choose-velocity)))
+    (set-particle-mask! p 0)
+    (set-particle-offset! p 0)))
+
+(define (particles-redirect! particles bank rng)
+  (define selector (random-byte! rng))
+  (cond
+    [(bitwise-bit-set? selector 7)
+     (define (new-speed old)
+       (define speed (bitwise-ior #x20 (bitwise-and (random-byte! rng) #x7f)))
+       (if (negative? old) (- speed) speed))
+     (for ([p (in-vector particles 0 25)])
+       (set-particle-dx! p (new-speed (particle-dx p)))
+       (set-particle-dy! p (new-speed (particle-dy p))))]
+    [else
+     (define directions
+       (title-bank-words bank (if (bitwise-bit-set? selector 2)
+                                  'TitleParticleDirectionSetB 'TitleParticleDirectionSetA)))
+     (for ([p (in-vector particles 0 25)])
+       (define i (arithmetic-shift (bitwise-and (random-byte! rng) #xc) -1))
+       (set-particle-dx! p (s16 (vector-ref directions i)))
+       (set-particle-dy! p (s16 (vector-ref directions (add1 i)))))]))
+
+(define (position-step p v low high)
+  (define candidate (+ p v))
+  (if (<= low candidate (sub1 high)) (values candidate v) (values p (- v))))
+
+(define (particles-step! particles bank screen stage-tick)
+  (define tick (s16 stage-tick))
+  (define leading-only? (>= tick 300))
+  (define trail? (>= tick 390))
+  (define masks (title-bank-words bank 'TitleParticleBitMasks))
+  (for ([p (in-vector particles)] [i (in-naturals)])
+    (define old (+ 120 (particle-offset p)))
+    (define mask (particle-mask p))
+    (be16-set! screen old (bitwise-and (be16 screen old) (bitwise-not mask)))
+    (when (or (not leading-only?) (< i 25))
+      (when trail? (be16-set! screen old (bitwise-ior (be16 screen old) mask)))
+      (define-values (x dx) (position-step (particle-x p) (particle-dx p) #x1540 #x3980))
+      (define-values (y dy) (position-step (particle-y p) (particle-dy p) #x0b40 #x2580))
+      (define px (arithmetic-shift x -6))
+      (define py (arithmetic-shift y -6))
+      (define offset (+ (* py 160) (* 2 (arithmetic-shift px -4))))
+      (define bit (vector-ref masks (bitwise-and px 15)))
+      (set-particle-x! p x)
+      (set-particle-y! p y)
+      (set-particle-dx! p dx)
+      (set-particle-dy! p dy)
+      (set-particle-mask! p bit)
+      (set-particle-offset! p offset)
+      (define at (+ 120 offset))
+      (be16-set! screen at (bitwise-ior (be16 screen at) bit)))))

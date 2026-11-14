@@ -15,7 +15,7 @@
 (struct gui-event (start end name) #:prefab)
 
 (define capacity 16384)
-(struct tracer (path receiver events next count worker) #:mutable)
+(struct tracer (path receiver events next count worker metadata) #:mutable)
 
 (define (remember-event! state packet)
   (define datum (vector-ref packet 2))
@@ -23,14 +23,18 @@
              (real? (gui-event-start datum))
              (real? (gui-event-end datum)))
     (define index (tracer-next state))
-    (define source (if (eq? (vector-ref packet 3) 'ikplus)
-                       "ikplus" "racket-gui"))
+    (define payload (gui-event-name datum))
+    (define game-event? (eq? (vector-ref packet 3) 'ikplus))
+    (define fields (and game-event? (pair? payload) (cdr payload)))
+    (when fields (set-tracer-metadata! state #t))
+    (define source (if game-event? "ikplus" "racket-gui"))
     ;; Only completed events are retained; begin-only records have end=#f.
     (vector-set! (tracer-events state) index
                  (vector (gui-event-start datum)
                          (gui-event-end datum)
                          source
-                         (gui-event-name datum)))
+                         (if fields (car payload) payload)
+                         fields))
     (set-tracer-next! state (modulo (add1 index) capacity))
     (set-tracer-count! state (min capacity (add1 (tracer-count state))))))
 
@@ -38,7 +42,7 @@
   ;; The GUI's own logs and our named spans use the same log receiver.
   ;; The receiver's background thread owns the ring while gameplay runs.
   (define receiver (make-log-receiver (current-logger) 'debug))
-  (define state (tracer path receiver (make-vector capacity #f) 0 0 #f))
+  (define state (tracer path receiver (make-vector capacity #f) 0 0 #f #f))
   (define worker
     (thread
      (lambda ()
@@ -48,12 +52,12 @@
   (set-tracer-worker! state worker)
   state)
 
-(define (trace-gui-span! state name start-ms end-ms)
+(define (trace-gui-span! state name start-ms end-ms [fields #f])
   (when state
     ;; Epoch milliseconds match the timestamps from GUI's built-in logger.
     (log-message (current-logger) 'debug 'ikplus
                  (symbol->string name)
-                 (gui-event start-ms end-ms name)
+                 (gui-event start-ms end-ms (if fields (cons name fields) name))
                  #f)))
 
 (define (csv-field value)
@@ -73,18 +77,25 @@
     (call-with-output-file
      (tracer-path state)
      (lambda (out)
-       (displayln "start_ms,end_ms,duration_ms,source,name" out)
+       (display "start_ms,end_ms,duration_ms,source,name" out)
+       (when (tracer-metadata state)
+         (display ",scene,title_stage,title_tick,preview_frame,frame_revision" out))
+       (newline out)
        (for ([i (in-range count)])
          (define row (vector-ref (tracer-events state)
                                  (modulo (+ start-index i) capacity)))
          (define start (vector-ref row 0))
          (define end (vector-ref row 1))
-         (fprintf out "~a,~a,~a,~a,~a\n"
+         (fprintf out "~a,~a,~a,~a,~a"
                   (real->decimal-string start 3)
                   (real->decimal-string end 3)
                   (real->decimal-string (- end start) 3)
                   (csv-field (vector-ref row 2))
-                  (csv-field (vector-ref row 3)))))
+                  (csv-field (vector-ref row 3)))
+         (when (tracer-metadata state)
+           (for ([field (in-list (or (vector-ref row 4) '(#f #f #f #f #f)))])
+             (fprintf out ",~a" (if field (csv-field field) ""))))
+         (newline out)))
      #:exists 'error)
     (eprintf "IK+ event trace saved: ~a (~a completed events)\n"
              (tracer-path state) count)))

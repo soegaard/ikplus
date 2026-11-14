@@ -18,6 +18,10 @@
          skia/gpu
          skia/gpu-gui
          "gui-event-trace.rkt"
+         "title/bank.rkt"
+         "title/model.rkt"
+         "title/render.rkt"
+         "title/scene-control.rkt"
          "audio/audio-trace.rkt"
          "audio/effects-engine.rkt"
          "audio/protocol.rkt"
@@ -58,6 +62,7 @@
 
 (define scene-width 320)
 (define scene-height 200)
+(define title-height (+ scene-height 16))
 (define step-ms 20.0) ; Exactly 50 updates per simulated second.
 (define diagnostics-refresh-ms 250.0) ; Four diagnostic refreshes per second.
 (define frame-gap-capacity 256) ; Roughly five seconds at the target 50 Hz.
@@ -167,7 +172,8 @@
                 #:audio-gain [audio-gain 1/4]
                 #:music? [initial-music? #t]
                 #:music-gain [music-gain 1]
-                #:sound? [sound? #t])
+                #:sound? [sound? #t]
+                #:skip-title? [skip-title? #f])
   ;; Called on the GUI eventspace thread. Skia resources are GUI-thread-owned.
   (unless (memq renderer '(auto gpu raster))
     (raise-argument-error 'launch "'auto, 'gpu, or 'raster" renderer))
@@ -205,12 +211,30 @@
   (define gpu-art #f)
   (define gpu-scene #f) ; 320x200 GPU surface, created in the first frame
   (define raster-scene (and (not gpu?) (make-surface scene-width scene-height)))
+  (define raster-title #f)
   (define raster-present #f) ; cached, window-sized raster surface
   (define raster-present-size #f)
   (define collision-buffers (load-visible-collision-masks))
   (define sounds? sound?)
   (define music? initial-music?)
   (define music-available? #t)
+  (define scene (initial-scene skip-title? auto-periscope-capture? auto-ambient-capture?
+                               initial-ambient))
+  (define title #f)
+  (define title-unavailable? #f)
+  (define title-renderer #f)
+  (define (title-scene?) (eq? scene 'title))
+  (define (prepare-title-model!)
+    (unless (or title title-unavailable?)
+      (with-handlers ([exn:fail?
+                       (lambda (e)
+                         (set! title-unavailable? #t)
+                         (eprintf "IK+ title unavailable: ~a. Starting the bonus round.\n"
+                                  (exn-message e)))])
+        (set! title (make-title-state (load-title-bank)))
+        (set! title-renderer (make-title-renderer))))
+    (and (not title-unavailable?) title))
+  (when (and (title-scene?) (not (prepare-title-model!))) (set! scene 'bonus))
   (define session (make-bonus-session collision-buffers #:sound? sounds?))
   (define simulation (bonus-session-world session))
   (define background-state (make-background-world #:seed #x1988))
@@ -222,6 +246,7 @@
   (define trails? #f) ; normal play starts without projectile traces
   (define selection-box? #f) ; or an outline around the selected ball
   (define fps-visible? #t) ; game HUD, independently toggled with F
+  (define title-fps-visible? #f)
   (define scenery? #t)
   (define background-animations? #t)
   (define collisions? #t)
@@ -263,10 +288,13 @@
   (define remainder-ms 0.0)
   (define previous-ms (current-inexact-monotonic-milliseconds))
   (define restart-until-ms #f)
+  (define restart-trace-pending? #f)
   (define audio-paused? #f)
   (define ticker #f)
   (define view #f)
   (define pause-button #f)
+  (define restart-button #f)
+  (define bonus-controls-panel #f)
   (define trails-control #f)
   (define selection-box-control #f)
   (define fps-control #f)
@@ -348,7 +376,7 @@
           candidate)))
 
   (define (start-event-trace-session!)
-    (when (or event-trace-path audio-trace-path)
+    (when (or event-trace-path (and audio-trace-path (not (title-scene?))))
       ;; Restart replaces an unfinished attempt rather than mixing its events
       ;; with the new round.  No partial CSV is written for the discarded run.
       (stop-trace-auto-save!)
@@ -359,7 +387,10 @@
         (set! trace-output-path (next-trace-output-path event-trace-path))
         (set! trace-state (start-gui-event-tracer trace-output-path))
         (eprintf "IK+ event trace started: ~a (auto-save in 5 s)\n" trace-output-path))
-      (when audio-trace-path
+      (when audio-trace-state
+        (set! audio-trace-state #f)
+        (effects-trace! effects #f))
+      (when (and audio-trace-path (not (title-scene?)))
         (set! audio-trace-state (make-audio-trace))
         (effects-trace! effects #t))
       (set! trace-auto-save-timer
@@ -459,13 +490,58 @@
   (define (diagnostics-visible?)
     (and debug-window (send debug-window is-shown?)))
 
+  (define (update-scene-controls!)
+    (send bonus-controls-panel enable (not (title-scene?)))
+    (send restart-button set-label (if (title-scene?) "Restart title (R)" "Restart (R)"))
+    (send fps-control set-value (if (title-scene?) title-fps-visible? fps-visible?))
+    (set-diagnostic-lines!
+     help-label
+     (if (title-scene?)
+         "ENTER/SPACE or click: play\nP: pause  N: step when paused\nR: restart title  Esc: quit\nF: FPS  F1: diagnostics\nM: audio  F3: music  L: save trace"
+         (string-append
+          "ARROWS: move shield\n0–3: select ball; click to inspect\nP/Space: pause  N: tick  S: spawn\n"
+          "T: traces  O: ball outline  F: FPS\nF1: diagnostics  F3: music\n"
+          "C: collisions  H: fighter hits\nM: audio  D: debug deflection\n"
+          "R: new 5 s trace; L: save early\nEsc: return to title"))))
+
+  (define (refresh-title-labels!)
+    (set-diagnostic-lines!
+     tick-label
+     (format "TITLE~a\nStage ~a: ~a\nStage tick: ~a\nPAL services: ~a\nPreview frames: ~a\nAudio: ~a"
+             (if paused? " (PAUSED)" "")
+             (title-state-stage title) (title-stage-name title)
+             (title-state-tick title) (title-state-service-count title)
+             (title-state-preview-frame title) (audio-status)))
+    (for ([labels (in-list (list shield-label ball-label background-label
+                                 periscope-capture-label ambient-capture-label))])
+      (set-diagnostic-lines! labels "")))
+
   (define (refresh-labels!)
     ;; Diagnostic labels share the GUI eventspace with the game. When hidden,
     ;; skip *all* string formatting, message% updates and layout work.
     (when (diagnostics-visible?)
       (set! last-diagnostics-refresh-ms
             (current-inexact-monotonic-milliseconds))
-      (when tick-label
+      (if (title-scene?) (refresh-title-labels!) (refresh-bonus-labels!))
+      (when perf-label
+        (let-values ([(gap-p95 gap-max) (recent-frame-gap-stats)])
+          (set-diagnostic-lines! perf-label
+                (format "RENDERER\n~a / ~a\nNative: 320 x 200\nScale: ~ax\nCallback: ~a ms\nCallbacks/s: ~a\nGap samples: ~a / 256\nGap p95: ~a ms\nGap max: ~a ms\nTimer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: ~a ms\nLong gaps + GC: ~a"
+                        (if gpu? "GPU" "CPU")
+                        (if gpu? (send view get-gpu-backend) "raster")
+                        current-scale
+                        (real->decimal-string last-render-ms 2)
+                        (real->decimal-string callback-rate 1)
+                        frame-gap-count
+                        (format-milliseconds gap-p95)
+                        (format-milliseconds gap-max)
+                        (format-milliseconds max-timer-gap-ms)
+                        extra-catch-up-ticks catch-up-bursts
+                        (- (current-gc-milliseconds) gc-baseline-ms)
+                        long-gaps-with-gc))))))
+
+  (define (refresh-bonus-labels!)
+    (when tick-label
       (set-diagnostic-lines! tick-label
             (format "PAL tick: ~a\nElapsed: ~a s\nSpawned: ~a / 64\nLive: ~a / 4\nNext speed (8.8 hex): $~a\nGravity: ~a / 256\nShield deflections: ~a\nBonus score: ~a pts\nAudio: ~a\nMode: ~a"
                     (world-frame simulation)
@@ -485,7 +561,7 @@
                           [(bonus-score-survival-awarded? progress) "SURVIVED! +5000 points"]
                           [(bonus-finished? session) "FINISHED"]
                           [else "RUNNING"]))))
-      (when shield-label
+    (when shield-label
       (define defender (bonus-session-defender session))
       (define fighter (bonus-fighter session))
       (define shield (bonus-shield session))
@@ -500,7 +576,7 @@
                     (if (fighter-placement-mirrored? fighter) "yes" "no")
                     (if collisions? "on (retail 1-bit model)" "off")
                     (if player-hit? "on (scene masks provisional)" "off"))))
-      (when ball-label
+    (when ball-label
       (define b (vector-ref (world-balls simulation) selected-slot))
       (set-diagnostic-lines! ball-label
             (if b
@@ -513,24 +589,8 @@
                         (number->string (ball-flags b) 16)
                         (ball-bounces b))
                 (format "SLOT ~a\nEmpty" selected-slot))))
-      (when perf-label
-        (let-values ([(gap-p95 gap-max) (recent-frame-gap-stats)])
-          (set-diagnostic-lines! perf-label
-                (format "RENDERER\n~a / ~a\nNative: 320 x 200\nScale: ~ax\nCallback: ~a ms\nCallbacks/s: ~a\nGap samples: ~a / 256\nGap p95: ~a ms\nGap max: ~a ms\nTimer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: ~a ms\nLong gaps + GC: ~a"
-                        (if gpu? "GPU" "CPU")
-                        (if gpu? (send view get-gpu-backend) "raster")
-                        current-scale
-                        (real->decimal-string last-render-ms 2)
-                        (real->decimal-string callback-rate 1)
-                        frame-gap-count
-                        (format-milliseconds gap-p95)
-                        (format-milliseconds gap-max)
-                        (format-milliseconds max-timer-gap-ms)
-                        extra-catch-up-ticks catch-up-bursts
-                        (- (current-gc-milliseconds) gc-baseline-ms)
-                        long-gaps-with-gc))))
-      (when background-label
-        (set-diagnostic-lines!
+    (when background-label
+      (set-diagnostic-lines!
          background-label
          (format "BACKGROUND (~a)\nFalling: ~a  Settled: ~a / 30\nWorm: ~a\nPeriscope: ~a\nRetail ambient: ~a"
                  (if background-animations? "ON" "OFF")
@@ -547,12 +607,10 @@
                                     (ambient-view-location view)
                                     (ambient-view-frame view))
                        "idle")))))
-      (when periscope-capture-label
-        (set-diagnostic-lines! periscope-capture-label
-                               periscope-capture-status))
-      (when ambient-capture-label
-        (set-diagnostic-lines! ambient-capture-label
-                               ambient-capture-status))))
+    (when periscope-capture-label
+      (set-diagnostic-lines! periscope-capture-label periscope-capture-status))
+    (when ambient-capture-label
+      (set-diagnostic-lines! ambient-capture-label ambient-capture-status)))
 
   (define (maybe-refresh-labels!)
     ;; The 50 Hz timer calls this, but GUI diagnostics only update at 4 Hz.
@@ -592,7 +650,7 @@
                        '()))
       (vector-set! last-objects slot b)))
 
-  (define (single-step!)
+  (define (bonus-single-step!)
     (unless (or failed? closed?)
       ;; Scenery continues after a round ends, just as the fixed backdrop
       ;; remains on screen. It never touches the projectile RNG/state.
@@ -656,10 +714,10 @@
           (begin-ambient-export!)))
       (define intent
         (bonus-step! session
-                     (joystick-nibble (hash-ref held 'left #f)
-                                      (hash-ref held 'right #f)
-                                      (hash-ref held 'up #f)
-                                      (hash-ref held 'down #f))
+                     (joystick-nibble (shield-key-down? held 'left)
+                                      (shield-key-down? held 'right)
+                                      (shield-key-down? held 'up)
+                                      (shield-key-down? held 'down))
                      #:collisions? collisions? #:player-hit? player-hit?
                      #:trace
                      (and audio-trace-state
@@ -670,8 +728,24 @@
       (unless (bonus-finished? session) (remember-positions!))
       intent))
 
+  (define (trace-title-span! name start end)
+    (trace-gui-span! trace-state name start end
+                     (list 'title (title-state-stage title) (title-state-tick title)
+                           (title-state-preview-frame title) (title-frame-revision title))))
+
+  (define (title-single-step!)
+    (with-handlers ([exn:fail?
+                     (lambda (e)
+                       (set! title-unavailable? #t)
+                       (eprintf "IK+ title stopped: ~a. Starting the bonus round.\n" (exn-message e))
+                       (enter-bonus!))])
+      (define started (and trace-state (current-inexact-milliseconds)))
+      (when (title-finished? title) (title-reset! title))
+      (title-step! title)
+      (when trace-state (trace-title-span! 'title-step started (current-inexact-milliseconds)))))
+
   (define (step-without-playback!)
-    (define intent (single-step!))
+    (define intent (bonus-single-step!))
     (when (and intent audio-trace-state)
       (audio-trace-program! audio-trace-state (effects-engine-generation effects)
                             intent 'suppressed-output #f)))
@@ -688,8 +762,11 @@
     (request-frame!))
 
   (define (advance-one!)
-    (unless paused? (toggle-pause!))
-    (step-without-playback!)
+    (cond
+      [(title-scene?) (when paused? (title-single-step!))]
+      [else
+       (unless paused? (toggle-pause!))
+       (step-without-playback!)])
     (refresh-labels!)
     (request-frame!))
 
@@ -705,12 +782,7 @@
     (refresh-labels!)
     (request-frame!))
 
-  (define (restart!)
-    (unless restart-until-ms
-    (cancel-periscope-capture!)
-    (cancel-ambient-capture!)
-    ;; Keep the song advancing across the explicit collection.
-    (define reserve-end (effects-reset! effects #:before-gc? #t))
+  (define (reset-bonus-session!)
     (set! session (make-bonus-session collision-buffers #:sound? sounds?))
     (set! simulation (bonus-session-world session))
     (set! background-state (make-background-world #:seed #x1988))
@@ -720,28 +792,92 @@
     (set! histories (make-vector 4 '()))
     (set! last-objects (make-vector 4 #f))
     (set! progress (bonus-session-score session))
+    (set! selected-slot 0))
+
+  (define (reset-pause!)
     (set! paused? #f)
     (when pause-button (send pause-button set-label "Pause"))
-    (set! selected-slot 0)
-    ;; All per-round data from the old simulation is now unreachable.
-    (collect-garbage)
+    (sync-audio-pause!))
+
+  (define (reset-scene-timing!)
     (reset-timing-diagnostics!)
     (set! frame-count 0)
     (set! callback-rate 0.0)
-    (set! fps-start-ms (current-inexact-monotonic-milliseconds))
-    ;; Discard the GC pause instead of counting it as time to catch up.
-    ;; A new hit must not sit behind the temporary GC reserve.
-    (set! restart-until-ms (and reserve-end (- reserve-end 30)))
-    (unless (and restart-until-ms
-                 (> restart-until-ms (current-inexact-monotonic-milliseconds)))
-      (set! restart-until-ms #f)
-      (reset-clock!)
-      (start-event-trace-session!))
+    (set! fps-start-ms (current-inexact-monotonic-milliseconds)))
+
+  (define (window-title)
+    (format "IK+ — ~a (~a)" (if (title-scene?) "Amiga Title" "Amiga Bonus Round")
+            (if gpu? "GPU" "CPU")))
+
+  (define (finish-scene-change! next)
+    (set! scene next)
+    (set! restart-trace-pending? #f)
+    (clear-shield-input! held)
+    (reset-pause!)
+    (reset-scene-timing!)
+    (reset-clock!)
+    (send window set-label (window-title))
+    (update-scene-controls!)
     (when trace-state
-      (define moment (current-inexact-milliseconds))
-      (trace-gui-span! trace-state 'game-restart moment moment))
+      (define now (current-inexact-milliseconds))
+      (if (title-scene?) (trace-title-span! 'scene-change now now)
+          (trace-gui-span! trace-state 'scene-change now now '(bonus #f #f #f #f))))
     (refresh-labels!)
-    (request-frame!)))
+    (request-frame!))
+
+  (define (enter-bonus!)
+    (when (and (title-scene?) (not closed?) (not failed?))
+      (when title-renderer (title-renderer-close! title-renderer))
+      (effects-reset! effects)
+      (reset-bonus-session!)
+      (finish-scene-change! 'bonus)))
+
+  (define (enter-title!)
+    (when (and (not closed?) (not failed?) (prepare-title-model!))
+      (cancel-periscope-capture!)
+      (cancel-ambient-capture!)
+      (effects-reset! effects)
+      (title-reset! title)
+      (finish-scene-change! 'title)))
+
+  (define (restart-bonus!)
+    (unless restart-until-ms
+      (cancel-periscope-capture!)
+      (cancel-ambient-capture!)
+      ;; Queue upcoming music across the explicit full collection.
+      (define reserve-end (effects-reset! effects #:before-gc? #t))
+      (reset-bonus-session!)
+      (reset-pause!)
+      (collect-garbage)
+      (reset-scene-timing!)
+      ;; Resume play only once the temporary reserve reaches normal depth.
+      (set! restart-until-ms (and reserve-end (- reserve-end 30)))
+      (set! restart-trace-pending?
+            (and restart-until-ms (> restart-until-ms (current-inexact-monotonic-milliseconds))))
+      (unless restart-trace-pending?
+        (set! restart-until-ms #f)
+        (reset-clock!)
+        (start-event-trace-session!)
+        (when trace-state
+          (define now (current-inexact-milliseconds))
+          (trace-gui-span! trace-state 'game-restart now now '(bonus #f #f #f #f))))
+      (refresh-labels!)
+      (request-frame!)))
+
+  (define (restart!)
+    (cond
+      [(title-scene?)
+       (title-reset! title)
+       (reset-pause!)
+       (reset-scene-timing!)
+       (reset-clock!)
+       (start-event-trace-session!)
+       (when trace-state
+         (define now (current-inexact-milliseconds))
+         (trace-title-span! 'title-restart now now))
+       (refresh-labels!)
+       (request-frame!)]
+      [else (restart-bonus!)]))
 
   (define (deflect-selected!)
     ;; Deliberately an injected debug action, NOT a simulated shield collision.
@@ -763,7 +899,7 @@
   (define (toggle-sounds!)
     (unless (or closed? failed?)
       (set! sounds? (not sounds?))
-      (sound-set-enabled! (bonus-session-sound session) sounds?)
+      (unless (title-scene?) (sound-set-enabled! (bonus-session-sound session) sounds?))
       (effects-reset! effects)
       (effects-set-gain! effects (if sounds? audio-gain 0))
       (when (and sounds? (not (capture-active?))) (effects-start! effects))
@@ -796,11 +932,12 @@
   (define (toggle-selection-box!) (set-selection-box! (not selection-box?)))
 
   (define (set-fps-visible! enabled?)
-    (set! fps-visible? enabled?)
-    (when fps-control (send fps-control set-value fps-visible?))
+    (if (title-scene?) (set! title-fps-visible? enabled?) (set! fps-visible? enabled?))
+    (when fps-control (send fps-control set-value enabled?))
     (request-frame!))
 
-  (define (toggle-fps-visible!) (set-fps-visible! (not fps-visible?)))
+  (define (toggle-fps-visible!)
+    (set-fps-visible! (not (if (title-scene?) title-fps-visible? fps-visible?))))
 
   (define (set-background-animations! enabled?)
     (set! background-animations? enabled?)
@@ -1285,8 +1422,10 @@
       (cancel-periscope-capture!)
       (cancel-ambient-capture!)
       ;; Retire GPU context children *before* closing the GPU presenter.
+      (when title-renderer (title-renderer-close! title-renderer))
       (when gpu-scene (skia-close! gpu-scene) (set! gpu-scene #f))
       (when gpu-art (close-art-set! gpu-art) (set! gpu-art #f))
+      (when raster-title (skia-close! raster-title) (set! raster-title #f))
       (when raster-present (skia-close! raster-present) (set! raster-present #f))
       (when raster-scene (skia-close! raster-scene) (set! raster-scene #f))
       (close-art-set! cpu-art)
@@ -1307,13 +1446,14 @@
         (close-window!)
         (exit 1))))
 
-  (define (viewport width height)
-    (define scale (max 1 (inexact->exact
-                          (floor (min (/ width scene-width)
-                                      (/ height scene-height))))))
+  (define (viewport width height [content-height scene-height])
+    (define fit (min (/ width scene-width) (/ height content-height)))
+    (define scale
+      (if (and (= content-height title-height) (< fit 1)) fit
+          (max 1 (inexact->exact (floor fit)))))
     (values scale
             (/ (- width (* scale scene-width)) 2)
-            (/ (- height (* scale scene-height)) 2)))
+            (/ (- height (* scale content-height)) 2)))
 
   (define (draw-periscope-views canvas effects views)
     ;; One common blit path for live GPU/raster rendering and the frame
@@ -1635,6 +1775,51 @@
                      (* scene-height scale backing-y)
                      #:sampling 'nearest))
 
+  (define (draw-title-scene canvas font [context #f])
+    (define im
+      (title-renderer-image! title-renderer title context
+                             #:trace (and trace-state trace-title-span!)))
+    (canvas-clear! canvas "#111822")
+    (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
+    (define prompt "ENTER OR SPACE TO PLAY")
+    (draw-retail-text canvas font prompt (/ (- scene-width (* 8 (string-length prompt))) 2) 204)
+    (when title-fps-visible?
+      (draw-retail-text canvas font
+                        (format "~a FPS" (inexact->exact (round callback-rate))) 0 204)))
+
+  (define (present-title-gpu canvas font width height backing-x backing-y context)
+    (define-values (scale ox oy) (viewport width height title-height))
+    (set! current-scale scale)
+    (with-canvas-state canvas
+      (canvas-translate! canvas (* ox backing-x) (* oy backing-y))
+      (canvas-scale! canvas (* scale backing-x) (* scale backing-y))
+      (draw-title-scene canvas font context)))
+
+  (define (present-title-raster dc width height)
+    ;; Transfer the native-size scene to Racket's DC and scale there. Copying
+    ;; a window-size Skia surface costs roughly scale squared on every paint.
+    (unless raster-title (set! raster-title (make-surface scene-width title-height)))
+    (draw-title-scene (surface-canvas raster-title) (art-set-font cpu-art))
+    (define bitmap (surface->bitmap raster-title))
+    (define-values (scale ox oy) (viewport width height title-height))
+    (set! current-scale scale)
+    (define transform (send dc get-transformation))
+    (define smoothing (send dc get-smoothing))
+    (define background (send dc get-background))
+    (dynamic-wind
+      void
+      (lambda ()
+        (send dc set-background (make-object color% 17 24 34))
+        (send dc clear)
+        (send dc translate ox oy)
+        (send dc scale scale scale)
+        (send dc set-smoothing 'unsmoothed)
+        (send dc draw-bitmap bitmap 0 0))
+      (lambda ()
+        (send dc set-transformation transform)
+        (send dc set-smoothing smoothing)
+        (send dc set-background background))))
+
   (define (paint-raster widget dc)
     (with-handlers ([exn:fail? render-error])
       (unless (or closed? failed?)
@@ -1642,17 +1827,19 @@
         (when (and (positive? width) (positive? height))
           (define trace-start (and trace-state (current-inexact-milliseconds)))
           (define started (current-inexact-monotonic-milliseconds))
-          ;; The scene surface is permanent and never scales on resize. The
-          ;; presentation surface is recycled unless the window size changes.
-          (unless (equal? raster-present-size (cons width height))
-            (when raster-present (skia-close! raster-present))
-            (set! raster-present (make-surface width height))
-            (set! raster-present-size (cons width height)))
-          (draw-scene (surface-canvas raster-scene) cpu-art)
-          (with-skia ([snap (surface-snapshot raster-scene)])
-            (present-scene (surface-canvas raster-present) snap
-                           width height 1 1))
-          (send dc draw-bitmap (surface->bitmap raster-present) 0 0)
+          (cond
+            [(title-scene?)
+             (present-title-raster dc width height)]
+            [else
+             ;; Recycle the existing bonus presentation surface until resize.
+             (unless (equal? raster-present-size (cons width height))
+               (when raster-present (skia-close! raster-present))
+               (set! raster-present (make-surface width height))
+               (set! raster-present-size (cons width height)))
+             (draw-scene (surface-canvas raster-scene) cpu-art)
+             (with-skia ([snap (surface-snapshot raster-scene)])
+               (present-scene (surface-canvas raster-present) snap width height 1 1))
+             (send dc draw-bitmap (surface->bitmap raster-present) 0 0)])
           (record-render! started)
           (when trace-state
             (trace-gui-span! trace-state 'render-raster
@@ -1664,17 +1851,25 @@
     (unless (or closed? failed?)
       (define trace-start (and trace-state (current-inexact-milliseconds)))
       (define started (current-inexact-monotonic-milliseconds))
-      (unless gpu-art (set! gpu-art (upload-art-set (gpu-frame-context frame) cpu-art)))
-      (unless gpu-scene
-        (set! gpu-scene (make-gpu-surface (gpu-frame-context frame)
-                                         scene-width scene-height)))
-      (draw-scene (surface-canvas gpu-scene) gpu-art)
-      (with-skia ([snap (gpu-surface-snapshot gpu-scene)])
-        (present-scene (gpu-frame-canvas frame) snap
-                       (gpu-frame-logical-width frame)
-                       (gpu-frame-logical-height frame)
-                       (gpu-frame-scale-x frame)
-                       (gpu-frame-scale-y frame)))
+      (define context (gpu-frame-context frame))
+      (when (and gpu-art (not (eq? context (skia-resource-gpu-context (art-set-font gpu-art)))))
+        (when title-renderer (title-renderer-close! title-renderer))
+        (when gpu-scene (skia-close! gpu-scene) (set! gpu-scene #f))
+        (close-art-set! gpu-art)
+        (set! gpu-art #f))
+      (unless gpu-art (set! gpu-art (upload-art-set context cpu-art)))
+      (define canvas (gpu-frame-canvas frame))
+      (define width (gpu-frame-logical-width frame))
+      (define height (gpu-frame-logical-height frame))
+      (define sx (gpu-frame-scale-x frame))
+      (define sy (gpu-frame-scale-y frame))
+      (cond
+        [(title-scene?) (present-title-gpu canvas (art-set-font gpu-art) width height sx sy context)]
+        [else
+         (unless gpu-scene (set! gpu-scene (make-gpu-surface context scene-width scene-height)))
+         (draw-scene (surface-canvas gpu-scene) gpu-art)
+         (with-skia ([snap (gpu-surface-snapshot gpu-scene)])
+           (present-scene canvas snap width height sx sy))])
       (record-render! started)
       (when trace-state
         (trace-gui-span! trace-state 'render-gpu
@@ -1692,7 +1887,6 @@
       (define/augment (on-close) (send this show #f))))
   (define (input-canvas-mixin base%)
     ;; One identical input handler for the Racket raster and Skia GPU widgets.
-    ;; Keyboard bindings and game logic are deliberately unchanged.
     (class base%
       (super-new)
       (define/override (on-focus focused?)
@@ -1704,36 +1898,40 @@
                         (send event get-key-code)))
         (define key (if (char? raw) (char-downcase raw) raw))
         (cond
-          [released? (hash-remove! held key)]
-          [(not (hash-ref held key #f))
-           (hash-set! held key #t)
-           (case key
-             [(#\p #\space) (toggle-pause!)]
-             [(#\n) (advance-one!)]
-             [(#\s) (next-spawn!)]
-             [(#\r) (restart!)]
-             [(#\t) (toggle-trails!)]
-             [(#\o) (toggle-selection-box!)]
-             [(#\f) (toggle-fps-visible!)]
-             [(#\b) (set! scenery? (not scenery?)) (request-frame!)]
-             [(#\c) (toggle-collisions!)]
-             [(#\h) (toggle-player-hit!)]
-             [(#\m) (toggle-sounds!)]
-             [(f3) (toggle-music!)]
-             [(#\d) (deflect-selected!)]
-             [(#\l) (save-event-trace!)]
-             [(f1) (when debug-window
+          [released? (release-key! held key)]
+          [(press-key! held key)
+           (case (scene-key-action scene key paused?)
+             [(play) (enter-bonus!)]
+             [(title) (enter-title!)]
+             [(close) (close-window!)]
+             [(pause) (toggle-pause!)]
+             [(step) (advance-one!)]
+             [(next-spawn) (next-spawn!)]
+             [(restart) (restart!)]
+             [(trails) (toggle-trails!)]
+             [(outline) (toggle-selection-box!)]
+             [(fps) (toggle-fps-visible!)]
+             [(scenery) (set! scenery? (not scenery?)) (request-frame!)]
+             [(collisions) (toggle-collisions!)]
+             [(fighter-hit) (toggle-player-hit!)]
+             [(sound) (toggle-sounds!)]
+             [(music) (toggle-music!)]
+             [(deflect) (deflect-selected!)]
+             [(save-trace) (save-event-trace!)]
+             [(diagnostics) (when debug-window
                      (let ([reopen? (not (send debug-window is-shown?))])
                        (send debug-window show reopen?)
                        (when reopen? (refresh-labels!))))]
-             [(#\0 #\1 #\2 #\3)
+             [(select)
               (set! selected-slot (- (char->integer key) (char->integer #\0)))
               (refresh-labels!) (request-frame!)]
              [else (void)])]))
       (define/override (on-event event)
         (when (send event button-down? 'left)
           (send this focus)
-          (let-values ([(width height) (send this get-client-size)])
+          (if (eq? (scene-click-action scene) 'play)
+              (enter-bonus!)
+              (let-values ([(width height) (send this get-client-size)])
             (let-values ([(scale ox oy) (viewport width height)])
               (define gx (/ (- (send event get-x) ox) scale))
               (define gy (/ (- (send event get-y) oy) scale))
@@ -1750,14 +1948,14 @@
               (when near
                 (set! selected-slot (car near))
                 (refresh-labels!)
-                (request-frame!))))))))
+                (request-frame!)))))))))
 
   (define raster-input-canvas% (input-canvas-mixin canvas%))
   (define gpu-input-canvas% (input-canvas-mixin gpu-canvas%))
 
   (set! window (new window%
-                    [label (format "IK+ — Amiga bonus round (~a)"
-                                   (if gpu? "GPU" "CPU"))]
+                    [label (window-title)]
+                    [style (if (eq? (system-type 'os) 'macosx) '(fullscreen-button) '())]
                     [width 980] [height 660]))
   (set! view
         (if gpu?
@@ -1780,91 +1978,95 @@
              [callback (lambda (_button _event) (toggle-pause!))]))
   (new button% [parent side] [label "Step one 50 Hz tick (N)"]
        [callback (lambda (_button _event) (advance-one!))])
-  (new button% [parent side] [label "Advance to next spawn (S)"]
-       [callback (lambda (_button _event) (next-spawn!))])
-  (new button% [parent side] [label "Restart (R)"]
-       [callback (lambda (_button _event) (restart!))])
-  (set! trails-control
-        (new check-box% [parent side]
-             [label "Projectile traces (T)"] [value trails?]
-             [callback (lambda (box _event)
-                         (set-trails! (send box get-value)))]))
-  (set! selection-box-control
-        (new check-box% [parent side]
-             [label "Selected ball outline (O)"] [value selection-box?]
-             [callback (lambda (box _event)
-                         (set-selection-box! (send box get-value)))]))
+  (set! restart-button
+        (new button% [parent side] [label "Restart (R)"]
+             [callback (lambda (_button _event) (restart!))]))
   (set! fps-control
         (new check-box% [parent side]
              [label "Show FPS counter (F)"] [value fps-visible?]
              [callback (lambda (box _event)
                          (set-fps-visible! (send box get-value)))]))
+  (new button% [parent side] [label "Toggle original audio (M)"]
+       [callback (lambda (_button _event) (toggle-sounds!))])
+  (new button% [parent side] [label "Toggle original music (F3)"]
+       [callback (lambda (_button _event) (toggle-music!))])
+  (set! bonus-controls-panel
+        (new vertical-panel% [parent side] [alignment '(center top)]
+             [stretchable-height #f]))
+  (new button% [parent bonus-controls-panel] [label "Advance to next spawn (S)"]
+       [callback (lambda (_button _event) (next-spawn!))])
+  (set! trails-control
+        (new check-box% [parent bonus-controls-panel]
+             [label "Projectile traces (T)"] [value trails?]
+             [callback (lambda (box _event)
+                         (set-trails! (send box get-value)))]))
+  (set! selection-box-control
+        (new check-box% [parent bonus-controls-panel]
+             [label "Selected ball outline (O)"] [value selection-box?]
+             [callback (lambda (box _event)
+                         (set-selection-box! (send box get-value)))]))
   (set! background-animation-control
-        (new check-box% [parent side]
+        (new check-box% [parent bonus-controls-panel]
              [label "Background animations (experimental)"]
              [value background-animations?]
              [callback (lambda (box _event)
                          (set-background-animations! (send box get-value)))]))
   (set! periscope-button
-        (new button% [parent side]
+        (new button% [parent bonus-controls-panel]
              [label "Show all periscopes + record 512 frames"]
              [callback (lambda (_button _event) (preview-periscope!))]))
   (set! ambient-button
-        (new button% [parent side]
+        (new button% [parent bonus-controls-panel]
              [label "Show all fish/spiders/crawlers + record 1024 frames"]
              [callback (lambda (_button _event) (preview-ambient!))]))
   (set! bird-button
-        (new button% [parent side]
+        (new button% [parent bonus-controls-panel]
              [label "Show all retail birds + record 1024 frames"]
              [callback (lambda (_button _event) (preview-ambient! #t))]))
   (set! pacman-button
-        (new button% [parent side]
+        (new button% [parent bonus-controls-panel]
              [label "Show all retail Pac-Man paths + record 256 frames"]
              [callback (lambda (_button _event) (preview-ambient! #f #t))]))
   (set! leaf-button
-        (new button% [parent side]
+        (new button% [parent bonus-controls-panel]
              [label "Leaf-eating crawler + record 768 frames"]
              [callback (lambda (_button _event) (preview-ambient! #f #f #t))]))
-  (new button% [parent side] [label "Retail crawler eating a leaf pile (site 3)"]
+  (new button% [parent bonus-controls-panel] [label "Retail crawler eating a leaf pile (site 3)"]
        [callback (lambda (_button _event) (preview-retail-leaf-eater!))])
-  (new button% [parent side] [label "Legacy larger caterpillar hypothesis (unverified)"]
+  (new button% [parent bonus-controls-panel] [label "Legacy larger caterpillar hypothesis (unverified)"]
        [callback (lambda (_button _event) (preview-worm!))])
-  (new button% [parent side] [label "Retail jumping fish (20 poses)"]
+  (new button% [parent bonus-controls-panel] [label "Retail jumping fish (20 poses)"]
        [callback (lambda (_button _event)
                    (ambient-force-fish! ambient-state)
                    (set-background-animations! #t)
                    (request-frame!))])
-  (new button% [parent side] [label "Retail lowering spider (raster masks)"]
+  (new button% [parent bonus-controls-panel] [label "Retail lowering spider (raster masks)"]
        [callback (lambda (_button _event)
                    (ambient-force-spider! ambient-state)
                    (set-background-animations! #t)
                    (request-frame!))])
-  (new button% [parent side] [label "Retail tiny crawler (12 poses)"]
+  (new button% [parent bonus-controls-panel] [label "Retail tiny crawler (12 poses)"]
        [callback (lambda (_button _event)
                    (ambient-force-crawler! ambient-state)
                    (set-background-animations! #t)
                    (request-frame!))])
-  (new button% [parent side] [label "Retail flying bird (5-row masks)"]
+  (new button% [parent bonus-controls-panel] [label "Retail flying bird (5-row masks)"]
        [callback (lambda (_button _event)
                    (ambient-force-bird! ambient-state)
                    (set-background-animations! #t)
                    (request-frame!))])
-  (new button% [parent side] [label "Retail Pac-Man (8-row sprite)"]
+  (new button% [parent bonus-controls-panel] [label "Retail Pac-Man (8-row sprite)"]
        [callback (lambda (_button _event)
                    (ambient-force-pacman! ambient-state)
                    (set-background-animations! #t)
                    (request-frame!))])
-  (new button% [parent side] [label "Toggle scenery (B)"]
+  (new button% [parent bonus-controls-panel] [label "Toggle scenery (B)"]
        [callback (lambda (_button _event) (set! scenery? (not scenery?)) (request-frame!))])
-  (new button% [parent side] [label "Toggle retail bitplane collisions (C)"]
+  (new button% [parent bonus-controls-panel] [label "Toggle retail bitplane collisions (C)"]
        [callback (lambda (_button _event) (toggle-collisions!))])
-  (new button% [parent side] [label "Toggle fighter hit detection (H)"]
+  (new button% [parent bonus-controls-panel] [label "Toggle fighter hit detection (H)"]
        [callback (lambda (_button _event) (toggle-player-hit!))])
-  (new button% [parent side] [label "Toggle original audio (M)"]
-       [callback (lambda (_button _event) (toggle-sounds!))])
-  (new button% [parent side] [label "Toggle original music (F3)"]
-       [callback (lambda (_button _event) (toggle-music!))])
-  (new button% [parent side] [label "Inject deflection — DEBUG (D)"]
+  (new button% [parent bonus-controls-panel] [label "Inject deflection — DEBUG (D)"]
        [callback (lambda (_button _event) (deflect-selected!))])
   (when (or event-trace-path audio-trace-path)
     (new button% [parent side] [label "Save active event trace (L)"]
@@ -1879,9 +2081,7 @@
   (set! periscope-capture-label (make-diagnostic-lines side 1))
   (set! ambient-capture-label (make-diagnostic-lines side 1))
   (set! help-label (make-diagnostic-lines side 9))
-  (set-diagnostic-lines!
-   help-label
-   "ARROWS: move shield\n0–3: select ball; click to inspect\nP/Space: pause  N: tick  S: spawn\nT: traces  O: ball outline  F: FPS\nF1: diagnostics  F3: music\nC: collisions  H: fighter hits\nM: audio  D: debug deflection\nR: new 5 s trace; L: save early\nOriginal art; scenery timing provisional")
+  (update-scene-controls!)
 
   (set! ticker
         (new timer% [notify-callback
@@ -1892,13 +2092,21 @@
                        (sync-audio-pause!)
                        (when (and restart-until-ms (>= now restart-until-ms))
                          (set! restart-until-ms #f)
-                         (reset-clock!)
-                         (start-event-trace-session!))
+                         (unless (title-scene?) (reset-clock!))
+                         (when restart-trace-pending?
+                           (set! restart-trace-pending? #f)
+                           (start-event-trace-session!)
+                           (when trace-state
+                             (define at (current-inexact-milliseconds))
+                             (trace-gui-span! trace-state 'game-restart at at '(bonus #f #f #f #f)))))
                        (define tick-gap (- now previous-ms))
-                       (unless (or paused? failed? closed? restart-until-ms)
+                       (unless (or paused? failed? closed? (and restart-until-ms (not (title-scene?))))
                          ;; Bound catch-up after a stalled UI thread.
                          (set! max-timer-gap-ms
                                (max max-timer-gap-ms (max 0.0 tick-gap)))
+                         (when (and trace-state (title-scene?) (> tick-gap 100.0))
+                           (define wall-now (current-inexact-milliseconds))
+                           (trace-title-span! 'title-time-dropped (- wall-now (- tick-gap 100.0)) wall-now))
                          (set! remainder-ms (+ remainder-ms (min 100.0 (max 0.0 tick-gap))))
                          (let ([steps (min 5 (inexact->exact (floor (/ remainder-ms step-ms))))])
                            (set! remainder-ms (- remainder-ms (* steps step-ms)))
@@ -1909,9 +2117,12 @@
                            (when (positive? steps)
                              (define latest #f)
                              (define latest-due #f)
-                             (for ([i (in-range steps)])
+                             (define stepping-scene scene)
+                             (for ([i (in-range steps)] #:break (not (eq? scene stepping-scene)))
                                (define capturing? (capture-active?))
-                               (define intent (single-step!))
+                               (define intent
+                                 (cond [(title-scene?) (title-single-step!) #f]
+                                       [else (bonus-single-step!)]))
                                (when intent
                                  (define due (- now remainder-ms (* (- steps i 1) step-ms)))
                                  (when audio-trace-state
@@ -1941,8 +2152,8 @@
   ;; default pacing measurement. F1 reopens this window when needed.
   (send debug-window show #f)
   (refresh-labels!)
-  (send window show #t)
   (when start-fullscreen? (send window fullscreen #t))
+  (send window show #t)
   (send view focus)
   (reset-clock!)
   (send ticker start 16)
@@ -1972,6 +2183,7 @@
   (define selected-music? #t)
   (define selected-music-gain 1)
   (define selected-sound? #t)
+  (define selected-skip-title? #f)
   (define selected-fullscreen? #f)
   (define selected-auto-periscope-capture? #f)
   (define selected-auto-ambient-capture? #f)
@@ -2006,6 +2218,8 @@
     (set! selected-music-gain value)]
    [("--fullscreen") "Start the game window in native fullscreen mode"
     (set! selected-fullscreen? #t)]
+   [("--skip-title") "Start directly in the ball-and-shield bonus round"
+    (set! selected-skip-title? #t)]
    [("--periscope-capture")
     "Show all eight periscope scripts, capture 512 animation frames, then exit"
     (set! selected-auto-periscope-capture? #t)]
@@ -2051,5 +2265,5 @@
              selected-auto-pacman-capture? selected-auto-leaf-capture?
              #:audio-trace selected-audio-trace-path #:audio-gain selected-audio-gain
              #:music? selected-music? #:music-gain selected-music-gain
-             #:sound? selected-sound?))
+             #:sound? selected-sound? #:skip-title? selected-skip-title?))
    #f))

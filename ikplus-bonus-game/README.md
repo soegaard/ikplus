@@ -1,5 +1,18 @@
 # IK+ (Amiga) — playable ball and shield bonus round
 
+The Amiga title plays on launch. It includes the particle wipe, credits,
+fighter miniatures, production-card puzzle, and keyboard help. It repeats
+after about 56 seconds at 50 Hz. Press **Enter**, **Space**, or click the
+canvas to start the bonus round. **Escape** returns from the bonus to the
+title and closes the game from the title. **R** restarts the current scene.
+The music continues from the same position across scene changes and restarts.
+
+Use `--skip-title` to start directly in the bonus round. The existing
+scenery capture flags and `--ambient KIND` start in the bonus scene
+automatically. The arrow keys move the shield there. On the title,
+**P** pauses and **N** advances one tick while paused. **F1** opens the
+Diagnostics window, and **F** toggles the current scene's FPS counter.
+
 The original four-voice music and sound effects start at 25% master gain.
 The music keeps all four voices while effects play on a fifth software voice.
 Press **M** to mute, **F3** to toggle music independently, or launch with
@@ -14,6 +27,7 @@ this directory:
 ~~~sh
 ./run-macos.sh --renderer gpu --backend metal
 ./run-macos.sh --renderer gpu --backend metal --fullscreen
+./run-macos.sh --renderer gpu --backend metal --skip-title
 ~~~
 
 The worker requires libao, libsoxr, and the direct PCM functions
@@ -29,6 +43,35 @@ frame timing with audio timing. Press **R** to start a five-second
 recording or **L** to save it early. Each recording uses a new filename.
 The audio trace includes logical requests, overwrites, pitch at promotion,
 and native submission timestamps.
+
+On the title, **R** starts a GUI trace when `--gui-events` is set. The
+trace identifies the title stage, preview frame, decode time and GPU upload
+time. Start a bonus trace with **R** after entering the bonus.
+
+## Rebuilding and checking the title
+
+The packaged `assets/title` bank contains the four-plane graphics and
+tables extracted from the R66 Amiga listing. Regenerate it with
+`python3 extract-retail-title.py` from this directory. The extractor
+uses the sibling `amiga/ikplus-amiga-source-r66` directory by default.
+Normal launches use the packaged bank.
+
+Use the matching development `raco` for these checks.
+
+~~~sh
+python3 extract-retail-title.py --check
+python3 tools/test-retail-title.py
+raco test title/title-tests.rkt
+racket tools/title-capture.rkt /tmp/ikplus-title-preview
+~~~
+
+The offline capture writes checkpoint PNGs, a contact sheet, and a timeline
+with stage counters and palettes. Use a new output directory. Options include
+`--layout B`, `--seed 6536`, `--particle-start 1`, and `--all` for a PNG per
+tick. The live and offline renderers use the same indexed framebuffer.
+The port uses a deterministic title seed and runs preview work after each
+eligible VBlank service. Fighter choices and particle paths can therefore
+differ from a specific Amiga playthrough.
 
 The live smoke test plays all six effects at one early-round pitch,
 then replaces a clang with a late-round cry and clears the active voice.
@@ -1039,7 +1082,7 @@ racket main.rkt --renderer gpu --backend metal --fullscreen
 In a terminal, start the windowed run:
 
 ```sh
-racket main.rkt --renderer gpu --backend metal --gui-events windowed-events.csv
+racket main.rkt --renderer gpu --backend metal --skip-title --gui-events windowed-events.csv
 ```
 
 1. Keep the game windowed. Diagnostics starts hidden; click the game canvas
@@ -1049,7 +1092,7 @@ racket main.rkt --renderer gpu --backend metal --gui-events windowed-events.csv
 3. Quit, then start a *fresh* run in fullscreen with a **different filename**:
 
 ```sh
-racket main.rkt --renderer gpu --backend metal --gui-events fullscreen-events.csv
+racket main.rkt --renderer gpu --backend metal --fullscreen --skip-title --gui-events fullscreen-events.csv
 ```
 
 Enter fullscreen *first*, click the game canvas, then press **R** and play for
