@@ -1,7 +1,7 @@
 #lang racket/base
 
 (require rackunit "fixtures.rkt" "../actions.rkt" "../controller.rkt" "../players.rkt"
-         "../profiles.rkt" "../../title/player-setup.rkt")
+         "../profiles.rkt" "../../title/player-setup.rkt" "../../title/scene-control.rkt")
 
 (define (sample id sequence [mask 0])
   ;; These devices share a GUID, but each has its own state.
@@ -90,3 +90,38 @@
   (define-values (cleared _cleared-start?) (player-setup-act full 9 'clear))
   (define-values (filled _filled-start?) (player-setup-act cleared 5 'join))
   (check-equal? (player-setup-sources filled) '#(5 keyboard 12)))
+
+(test-case "Fresh demo starts and returns are distinct from human fight and manual score actions"
+  (check-eq? (scene-key-action 'fight #\return #t #:attract? #t) 'play)
+  (check-eq? (scene-key-action 'highscores #\space #f #:attract? #t) 'play)
+  (check-false (scene-key-action 'fight #\space #f))
+  (check-eq? (scene-key-action 'highscores #\space #f) 'leave-score-browser)
+  (define input (input-fixture))
+  (define (command batch) (controller-action-for-attract (input-batch-edges batch)))
+  (check-equal? (command (player-input-observe! input (list (sample 1 2 pad-start)
+                                                            (sample 2 2 pad-start)
+                                                            (sample 3 2 pad-back))))
+                '(title . 3))
+  (player-input-consume! input)
+  (check-false (command (player-input-observe! input (list (sample 1 3 pad-start)
+                                                            (sample 2 3 pad-start)
+                                                            (sample 3 3 pad-back)))))
+  (player-input-observe! input (list (sample 1 4) (sample 2 4) (sample 3 4)))
+  (check-equal? (command (player-input-observe! input (list (sample 1 5 pad-south)
+                                                            (sample 2 5 pad-east)
+                                                            (sample 3 5))))
+                '(play . 1))
+  (player-input-consume! input)
+  (check-false (command (player-input-observe! input (list (sample 1 6 (pad-mask 'south 'east))
+                                                            (sample 2 6 pad-east)
+                                                            (sample 3 6)))))
+  (player-input-press-key! input #\return)
+  (player-input-focus! input #f #:consume-keys? #t)
+  (player-input-focus! input #t)
+  (check-false (player-input-press-key! input #\return))
+  (player-input-release-key! input #\return)
+  (check-true (player-input-press-key! input #\return))
+  (check-false (command (player-input-observe! input (list (sample 4 7 pad-east)))))
+  (player-input-observe! input (list (sample 4 8)))
+  (check-equal? (command (player-input-observe! input (list (sample 4 9 pad-east))))
+                '(play . 4)))

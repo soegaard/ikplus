@@ -4,17 +4,19 @@
          "messages.rkt" "random.rkt" "round.rkt" "rules.rkt" "score.rkt" "sound.rkt" "state.rkt"
          "../game/players.rkt")
 
-(provide make-fight-session fight-reset! fight-service-step! fight-presented-frame
+(provide make-fight-session fight-reset! fight-service-step! fight-presented-frame fight-set-sound!
          fight-session-diagnostics fight-last-contact fight-speed fight-set-speed! fight-report-belt!
          fight-bonus-pending fight-accept-bonus-award! fight-resume-after-bonus! fight-cancel-bonus!
          copy-fight-presentation refresh-fight-picture! tick-fight-feedback! tick-fight-markers!
-         (struct-out fight-step) (struct-out fight-bonus-handoff) (struct-out fight-match-over))
+         (struct-out fight-step) (struct-out fight-bonus-handoff) (struct-out fight-match-over)
+         (struct-out fight-demo-finished))
 
 (struct fight-bonus-handoff
   (token kind human-slots scores round difficulty bonus-counter next-bonus-kind sound-enabled?)
   #:transparent)
 (struct bonus-gate (handoff sequences) #:transparent)
 (struct fight-match-over (slot total) #:transparent)
+(struct fight-demo-finished () #:transparent)
 
 (define (fight-bonus-pending state)
   (define gate (fight-state-bonus-gate state))
@@ -81,18 +83,22 @@
 
 (define (make-fight-session bank #:seed [seed #x1988] #:humans [humans '(1 0 0)]
                             #:rules [rules 'retail] #:speed [speed 2]
-                            #:random-source [supply #f] #:effects? [effects? #t])
+                            #:random-source [supply #f] #:effects? [effects? #t]
+                            #:restart-effect? [restart-effect? #t])
   (unless (memv speed '(0 1 2 3 4))
     (raise-argument-error 'make-fight-session "fight speed from 0 to 4" speed))
   (define state
     (fight-state bank (make-fight-random seed supply) (normalize-roster humans rules) rules speed #f #f
                  (make-fight-sound effects?) 0 0 0 0 0 0 #f #f
                  0 0 0 #f #f (make-speaker) #f #f #f #f))
-  (fight-reset! state)
+  (fight-reset! state #:restart-effect? restart-effect?)
   state)
 
 (define fight-speed fight-state-speed)
 (define fight-last-contact fight-state-last-contact)
+
+(define (fight-set-sound! state enabled?)
+  (set-fight-state-sound! state (make-fight-sound enabled?)))
 
 (define (fight-set-speed! state speed)
   (unless (memv speed '(0 1 2 3 4))
@@ -112,7 +118,7 @@
   (update-pending-belts! state)
   (set-fight-state-belts! state (fight-state-pending-belts state)))
 
-(define (fight-reset! state)
+(define (fight-reset! state #:restart-effect? [restart-effect? #t])
   (define sounds? (fight-sound-state-enabled? (fight-state-sound state)))
   (random-reset! (fight-state-random state))
   (set-fight-state-fighters!
@@ -132,7 +138,7 @@
   (advance-round! state)
   (publish-belts! state)
   (set-fight-state-presented! state (make-picture! state))
-  (fight-sound-request! state 'foreground #x0f 'restart))
+  (when restart-effect? (fight-sound-request! state 'foreground #x0f 'restart)))
 
 (define (fight-report-belt! state)
   (define r (fight-state-round state))
@@ -263,8 +269,13 @@
             [(fight) (hold-round-phase! state 'continuation 20 #f)]
             [(match-over) (hold-round-phase! state 'match-over 200 #x11)]
             [(demo)
-             (hold-round-phase! state 'demo-finished 0 #f)
-             (set-fight-state-scene-request! state 'title)])]
+             ;; $6120–$614A clears the result message before the mode-4 handoff.
+             (set-fight-round-aux-id! r 0)
+             (set-fight-round-aux-ticks! r 15)
+             (hold-round-phase! state 'demo-exit 20 #f)])]
+         [(demo-exit)
+          (hold-round-phase! state 'demo-finished 0 #f)
+          (set-fight-state-scene-request! state (fight-demo-finished))]
          [(continuation)
           (define destination (advance-round! state))
           (unless (eq? destination 'fight) (open-bonus! state destination))]
@@ -324,6 +335,8 @@
   (fight-delay-step! state)
   (scenery-step!)
   (tick-fight-markers! state)
+  (when (and (eq? (fight-round-phase r) 'demo-exit) (positive? (fight-round-aux-ticks r)))
+    (set-fight-round-aux-ticks! r (sub1 (fight-round-aux-ticks r))))
   (when (and (eq? (fight-round-phase r) 'fight)
              (not (= (fighter-active (fighter-at state 0)) #x1c)))
     (when (positive? (fight-round-aux-ticks r))

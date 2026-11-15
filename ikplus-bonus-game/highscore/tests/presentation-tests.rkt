@@ -2,6 +2,7 @@
 
 (require rackunit racket/class racket/runtime-path skia skia/bitmap skia/gpu
          "../bank.rkt" "../composite.rkt" "../render.rkt" "../session.rkt" "../table.rkt"
+         "../../attract/session.rkt" "../../attract/scenes.rkt"
          "../../fight/bank.rkt" "../../fight/composite.rkt"
          "../../fight/render.rkt" "../../fight/session.rkt" "../../fight/state.rkt")
 
@@ -78,6 +79,18 @@
 
 (when (equal? (getenv "IKPLUS_TEST_METAL") "1")
   (test-case "Raster and Metal produce identical score-screen pixels and survive a scene change"
+    (define attract (make-attract-session #x1988))
+    (attract-activate! attract #:demo? #t)
+    (define demo (make-attract-fight attract bank 2 #f))
+    (for ([_ (in-range 300)]) (attract-fight-step! attract demo))
+    (define demo-frame (fight-presented-frame demo))
+    (check-eq?
+     (for/or ([_ (in-range 2200)])
+       (define-values (_ transition) (attract-fight-step! attract demo))
+       transition)
+     'begin-score-browser)
+    (define inherited (make-attract-browser attract (capture-attract-score attract demo) defaults))
+    (for ([_ (in-range 80)]) (attract-browser-step! attract inherited #f))
     (define r (make-fight-renderer bank))
     (define context (make-gpu-context #:backend 'metal))
     (dynamic-wind
@@ -85,8 +98,8 @@
       (lambda ()
         (with-skia ([background (image-from-file stage)]
                     [raster (make-surface 320 200)])
-          (for ([view (in-list (list (browser-view) (initials-view)))])
-            (paint (surface-canvas raster) background (highscore-renderer-image! r assets view #f))
+          (define (check-render draw)
+            (paint (surface-canvas raster) background (draw #f))
             (define expected
               (with-skia ([snap (surface-snapshot raster)]) (image->rgba-bytes snap)))
             (fight-renderer-close! r)
@@ -95,10 +108,12 @@
              (lambda ()
                (with-skia ([gpu (make-gpu-surface context 320 200)]
                            [gpu-background (gpu-upload-image context background #:budgeted? #f)])
-                 (paint (surface-canvas gpu) gpu-background
-                        (highscore-renderer-image! r assets view #f context))
+                 (paint (surface-canvas gpu) gpu-background (draw context))
                  (check-equal? (gpu-surface->rgba-bytes gpu) expected)
                  (fight-renderer-close! r)))))
+          (check-render (lambda (context) (fight-renderer-image! r demo-frame #f context)))
+          (for ([view (in-list (list (highscore-presented-view inherited) (browser-view) (initials-view)))])
+            (check-render (lambda (context) (highscore-renderer-image! r assets view #f context))))
           (define fight (fight-presented-frame (make-fight-session bank)))
           (paint (surface-canvas raster) background (fight-renderer-image! r fight #f))))
       (lambda () (fight-renderer-close! r) (gpu-context-close! context)))))

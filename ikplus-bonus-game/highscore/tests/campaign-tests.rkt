@@ -2,7 +2,7 @@
 
 (require rackunit "../bank.rkt" "../session.rkt" "../table.rkt"
          "../../campaign/session.rkt" "../../campaign/tests/fixtures.rkt"
-         "../../fight/state.rkt")
+         "../../fight/state.rkt" "../../fight/session.rkt")
 
 (define defaults (make-default-highscore-table (load-highscore-bank)))
 
@@ -69,3 +69,11 @@
     (set-fight-round-phase! (fight-state-round f) 'match-over)
     (set-fight-state-wait-count! f 10)
     (check-false (campaign-service-transition (campaign-step! c '#(15 15 15))))))
+
+(test-case "A zero-human campaign caller receives the browse-only demo completion"
+  (define c (make-campaign-session bank masks #:humans '(0 0 0) #:sound? #f))
+  (define result
+    (for/or ([_ (in-range 2200)])
+      (campaign-service-transition (campaign-step! c '#(15 15 15)))))
+  (check-true (fight-demo-finished? result))
+  (check-false (campaign-service-transition (campaign-step! c '#(15 15 15)))))

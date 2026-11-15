@@ -8,7 +8,7 @@
         [fight? 'fight]
         [else 'title]))
 
-(define (scene-key-action scene key paused? #:campaign? [campaign? #f])
+(define (scene-key-action scene key paused? #:campaign? [campaign? #f] #:attract? [attract? #f])
   (case key
     [(#\r) 'restart]
     [(#\p) 'pause]
@@ -31,6 +31,7 @@
        [(fight)
         (case key
           [(escape) 'title]
+          [(#\space #\return #\newline numpad-enter) (and attract? 'play)]
           [(#\n) (and paused? 'step)]
           [(f6 f7 f8 f9 f10) 'speed]
           [(#\b) 'belt]
@@ -38,7 +39,7 @@
        [(highscores)
         (case key
           [(escape) 'title]
-          [(#\space #\return #\newline numpad-enter) 'leave-score-browser]
+          [(#\space #\return #\newline numpad-enter) (if attract? 'play 'leave-score-browser)]
           [(#\n) (and paused? 'step)]
           [else #f])]
        [(bomb)

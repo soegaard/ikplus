@@ -20,9 +20,9 @@ tested on those systems.
 | NES30 control | Action |
 | --- | --- |
 | D-pad | Eight directions. Moves the shield in the ball bonus. Left/Right chooses an initial and Up/Down scrolls the Top 50. |
-| A or B | Start from the title. In fights or bombs, hold with a direction for a Fire move. In initials entry, release both buttons before accepting another letter. |
-| Start | Start from the title or pause/resume play and the score screen. |
-| Select | Open the Top 50 from the title, leave the Top 50 browser, or return to the title from a paused game. |
+| A or B | Start from the title, computer demo, or automatic Top 50. In human fights or bombs, hold with a direction for a Fire move. In initials entry, release both buttons before accepting another letter. |
+| Start | Start a game during the idle loop. Pause or resume a human game or a manually opened score screen. |
+| Select | Open the Top 50 from the title. Return to the title from the computer demo, Top 50 browser, or a paused human game. |
 
 For example, press **D-pad toward the opponent + A** for a stomach kick.
 In bomb practice, press **Down alone** to footsweep a bomb; release Down
@@ -32,8 +32,10 @@ practice directly. **Escape** returns to the title and quits from the title.
 In solo play, unplugging the controller pauses IK+ and clears its input.
 You can resume with **P** on the keyboard. After reconnecting, release the
 controls and press **Start** to resume. Switching away from the game pauses
-an active controller session; switch back and press Start again. Buttons
-held across a restart or scene change must be released before they act again.
+an active controller session. Switch back and press Start again. The idle
+demo and automatic Top 50 continue when an unused controller disconnects or
+the window loses focus. Buttons held across a restart or scene change must
+be released before they act again.
 
 ## Checking a controller
 
@@ -75,7 +77,7 @@ still takes the press. See [Apple's controller settings guide](https://support.a
   accepts Left/Right or the D-pad. Enter, A/B, or Start confirms the count.
 - **--controller auto** (default) enables mapped pads. In solo play the first
   eligible pad and the keyboard both control white. A pad that starts the
-  solo campaign from the title takes that assignment.
+  solo campaign during the idle loop takes that assignment.
 - **--controller off** bypasses SDL. Automated scenery exports also bypass it.
 - **--controller-guid GUID** limits which controllers can join. Identical
   pads may share a GUID. Each joined controller has its own live connection.
@@ -89,7 +91,7 @@ still takes the press. See [Apple's controller settings guide](https://support.a
 Two players can use two pads or a keyboard and one pad. Three players can
 use three pads or a keyboard and two pads.
 
-The source that confirms the title selection takes
+The source that starts multiplayer from the title, demo, or automatic Top 50 takes
 white. Each additional pad joins the next open slot with **A/B** or **Start**.
 **Enter** or **Space** joins with the keyboard if it is free. A click or
 keyboard confirmation on the title assigns the keyboard to white. If you

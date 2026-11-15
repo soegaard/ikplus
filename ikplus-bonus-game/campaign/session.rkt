@@ -378,4 +378,5 @@
                        (record! trace c 'campaign-match-over (fight-match-over-slot request))
                        (campaign-service #f handoff)]
                       [(eq? request 'title) (campaign-service #f 'title)]
+                      [(fight-demo-finished? request) (campaign-service #f request)]
                       [else (campaign-service (stamp-intent c (fight-step-intent result)) #f)])])]))

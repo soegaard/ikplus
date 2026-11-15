@@ -1,7 +1,7 @@
 #lang racket/base
 
 (require "state.rkt" "profiles.rkt" "../fight/input.rkt" "../physics/ikplus-shield.rkt")
-(provide controller-scene-action controller-title-action controller-setup-action
+(provide controller-scene-action controller-title-action controller-setup-action controller-attract-action
          controller-highscore-action controls-fight-code controls-shield-nibble)
 
 (define (pressed-action? event field)
@@ -25,6 +25,11 @@
             [(and left? (not right?)) 'left]
             [(and right? (not left?)) 'right]
             [else #f])))
+
+(define (controller-attract-action event)
+  (cond [(pressed-action? event pad-profile-select) 'title]
+        [(or (pressed-action? event pad-profile-start) (pressed-action? event pad-profile-fire)) 'play]
+        [else #f]))
 
 (define (controller-highscore-action event browsing? paused?)
   (cond [(and browsing? (or (pressed-action? event pad-profile-select)

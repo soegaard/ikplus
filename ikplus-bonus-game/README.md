@@ -1,16 +1,19 @@
 # IK+ (Amiga)
 
 The Amiga title plays on launch. It includes the particle wipe, credits,
-fighter miniatures, production-card puzzle, and keyboard help. It repeats
-after about 57 seconds. Press **Enter**, **Space**, or click the
-canvas to confirm the player count. **Left/Right** or the D-pad selects one,
+fighter miniatures, production-card puzzle, and keyboard help. After about
+57 seconds, three computer fighters play one round, the Top 50 scrolls, and
+the title starts again. Press **Enter**, **Space**, controller **Start**, or
+**A/B** anywhere in the idle loop to start a game. You can also click the
+title to start. **Left/Right** or the D-pad on the title selects one,
 two, or three local players. The solo campaign starts immediately, with
 white against red and blue computer fighters. Multiplayer opens a join
 screen for controllers and one optional keyboard player. Press **B** on
 the title to practice balls, **O** to practice bombs, or **H** to browse the Top 50.
 **Escape** returns to the title and closes the game from the title.
-**R** starts a new campaign from round 1 during either a fight or a campaign
-bonus. From the title or practice, **R** restarts that scene.
+**R** starts a new campaign from round 1 during a human fight or campaign
+bonus. In practice it restarts that scene. In the idle loop it returns to
+the start of the title and resets the computer fight seed.
 On launch with music enabled, the opening note leads the visible particles
 by about a quarter second. The music continues from the same position across
 scene changes and restarts.
@@ -18,7 +21,8 @@ scene changes and restarts.
 Use `--players 2` or `--players 3` to preselect multiplayer. Combine it
 with `--fight` to open the join screen directly. Use `--fight` alone to
 start the solo campaign, `--skip-title` for ball practice,
-or `--bomb` for bomb practice. Bomb practice accepts `--bomb-difficulty 0..7`
+or `--bomb` for bomb practice. Use `--demo` to open at the computer fight
+and continue through the idle loop. Bomb practice accepts `--bomb-difficulty 0..7`
 and `--bomb-seed N`.
 The existing scenery capture flags and `--ambient KIND` start in the bonus scene
 automatically. The arrow keys move the shield there. On the title,
@@ -83,6 +87,7 @@ this directory:
 ~~~sh
 ./run-macos.sh --renderer gpu --backend metal
 ./run-macos.sh --fight --renderer gpu --backend metal --fullscreen
+./run-macos.sh --demo --renderer gpu --backend metal --fullscreen
 ./run-macos.sh --fight --players 3 --renderer gpu --backend metal --fullscreen
 ./run-macos.sh --fight --renderer raster
 ./run-macos.sh --renderer gpu --backend metal --skip-title
@@ -119,7 +124,9 @@ saves the accepted letters and leaves dots in the remaining positions.
 
 Press **H** or controller **Select** at the title to browse. Use **Up/Down** to
 scroll and **Escape**, **Enter**, **Space**, controller **Select**, or controller
-Fire to return to the title. During initials, **Escape** or **Select** while
+Fire to return to the title. In the idle loop's Top 50, **Enter**, **Space**,
+controller **Start**, and **A/B** start the selected game. **Escape** or
+**Select** returns to the title. During initials, **Escape** or **Select** while
 paused finishes the entry. **R** finishes any active entry and starts a solo
 campaign.
 
@@ -186,6 +193,12 @@ See [the bomb implementation plan](BOMB-BONUS-IMPLEMENTATION-PLAN.md) for
 source addresses and timing boundaries.
 
 ## Rebuilding and checking the title
+
+Run the idle sequence quickly with `racket tools/attract-smoke.rkt --cycles 10`.
+Pass `--native metal --fullscreen --sound` to watch normal-speed cycles on
+macOS, or `--native raster` to use the CPU renderer. The native smoke test uses
+a temporary Top 50 file. Run `racket attract/tests/window-tests.rkt` to check
+keyboard and controller takeover through the game window.
 
 The packaged `assets/title` bank contains the four-plane graphics and
 tables extracted from the R66 Amiga listing. Regenerate it with

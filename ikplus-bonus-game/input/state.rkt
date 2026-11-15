@@ -61,6 +61,8 @@
         (define lost? (and fresh-connection? (pad-input-device-id pad) #t))
         (define previous (if fresh-connection? 0 (visible-pad pad)))
         (define profile (controller-sample-profile sample))
+        (define fire-mask (pad-profile-fire profile))
+        (define held-fire? (and (not fresh-connection?) (pad-pressed? (pad-input-raw pad) fire-mask)))
         (define now (bitwise-and (controller-sample-buttons sample) (profile-action-mask profile)))
         (when fresh-connection?
           (set-pad-input-device-id! pad id)
@@ -72,7 +74,10 @@
         (set-pad-input-blocked! pad (bitwise-and (pad-input-blocked pad) now))
         (when (and (pad-input-focused? pad) (zero? now))
           (set-pad-input-ready?! pad #t))
-        (pad-observation (bitwise-and (visible-pad pad) (bitwise-not previous))
+        (define pressed (bitwise-and (visible-pad pad) (bitwise-not previous)))
+        ;; A second physical Fire button doesn't create a new Fire press.
+        ;; Include held buttons blocked by a scene change until release.
+        (pad-observation (if held-fire? (bitwise-and pressed (bitwise-not fire-mask)) pressed)
                          profile lost? fresh-connection?)])]))
 
 (define (read-controls keys pad)

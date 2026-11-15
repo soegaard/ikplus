@@ -412,15 +412,19 @@
   (define contacts 0)
   (for ([seed (in-range 32)])
     (define s (make-fight-session bank #:seed seed #:humans '(0 0 0) #:speed (modulo seed 5)))
-    (for ([_ (in-range 2200)] #:break (eq? (fight-round-phase (fight-state-round s)) 'demo-finished))
-      (fight-service-step!
-       s neutral #:trace (lambda (kind data)
-                           (case kind
-                             [(publication)
-                              (set! publications (add1 publications))
-                              (for ([b (in-list (fight-picture-bodies (fight-state-presented s)))])
-                                (bank-pose bank (fight-body-pose b)))]
-                             [(contact) (set! contacts (add1 contacts))]))))
-    (check-eq? (fight-round-phase (fight-state-round s)) 'demo-finished))
+    (define finish
+      (for/or ([_ (in-range 2200)])
+        (fight-step-scene-request
+         (fight-service-step!
+          s neutral #:trace (lambda (kind data)
+                              (case kind
+                                [(publication)
+                                 (set! publications (add1 publications))
+                                 (for ([b (in-list (fight-picture-bodies (fight-state-presented s)))])
+                                   (bank-pose bank (fight-body-pose b)))]
+                                [(contact) (set! contacts (add1 contacts))]))))))
+    (check-true (fight-demo-finished? finish))
+    (check-eq? (fight-round-phase (fight-state-round s)) 'demo-finished)
+    (check-false (fight-step-scene-request (fight-service-step! s neutral))))
   (check-true (> publications 3000))
   (check-true (> contacts 100)))

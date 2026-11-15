@@ -6,7 +6,8 @@
          player-input-press-key! player-input-release-key! player-input-clear-keys!
          player-input-consume! player-input-rearm! player-input-observe!
          player-input-controls player-input-pad-ready?
-         source-slot missing-source-slots set-player-source remove-player-sources controller-action-for-players
+         source-slot missing-source-slots set-player-source remove-player-sources
+         controller-action-for-players controller-action-for-attract
          (struct-out source-edge) (struct-out input-batch))
 
 (struct player-input (keys pads focused? generation) #:mutable)
@@ -19,11 +20,15 @@
 (define (player-input-release-key! input key) (release-key! (player-input-keys input) key))
 (define (player-input-clear-keys! input) (hash-clear! (player-input-keys input)))
 
+(define (consume-keys! input)
+  (define keys (player-input-keys input))
+  (consume-control-keys! keys (hash-keys keys)))
+
 (define (player-input-focus! input active? #:consume-keys? [consume-keys? #f])
   (set-player-input-focused?! input active?)
   (unless active?
     (if consume-keys?
-        (consume-control-keys! (player-input-keys input) gameplay-keys)
+        (consume-keys! input)
         (player-input-clear-keys! input)))
   (for ([pad (in-hash-values (player-input-pads input))])
     (pad-input-focus! pad active?)))
@@ -32,7 +37,7 @@
   (for ([pad (in-hash-values (player-input-pads input))]) (pad-input-rearm! pad)))
 
 (define (player-input-consume! input)
-  (consume-control-keys! (player-input-keys input) gameplay-keys)
+  (consume-keys! input)
   (for ([pad (in-hash-values (player-input-pads input))]) (pad-input-consume! pad)))
 
 (define (player-input-pad-ready? input id)
@@ -97,3 +102,14 @@
                #:when action)
       (cons action (source-edge-id edge))))
   (or (assq 'title requests) (and (pair? requests) (car requests))))
+
+(define (controller-action-for-attract edges)
+  ;; Polling provides instance order. A return takes priority over any start.
+  (define start #f)
+  (or (for/or ([edge (in-list edges)])
+        (define id (source-edge-id edge))
+        (case (controller-attract-action (source-edge-observation edge))
+          [(title) (cons 'title id)]
+          [(play) (unless start (set! start (cons 'play id))) #f]
+          [else #f]))
+      start))
