@@ -25,6 +25,19 @@
   (check-eq? image (bomb-renderer-image! renderer session hud 1 #f))
   (bomb-renderer-close! renderer))
 
+(test-case "The bomb palette keeps red blast pixels above the dark floor marks"
+  (define s (make-bomb-session (load-bomb-bank) bank))
+  ;; A bomb's floor mark crosses black grout while a nearby blast is visible.
+  (for ([_ (in-range 580)]) (bomb-step! s 15))
+  (define renderer (make-bomb-renderer))
+  (dynamic-wind
+    void
+    (lambda ()
+      (define rgba (image->rgba-bytes (bomb-renderer-image! renderer s hud 1 #f)))
+      (check-equal? (pixel rgba 101 192) (bytes 0 0 0 255))
+      (check-equal? (pixel rgba 111 174) (bytes 238 0 0 255)))
+    (lambda () (bomb-renderer-close! renderer))))
+
 (test-case "A central blast covers overlapping fighter pixels"
   (define s (make-bomb-session (load-bomb-bank) bank))
   (set-bomb-session-phase! s 'play)

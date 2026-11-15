@@ -94,8 +94,9 @@
     (define belts (fight-hud-belts hud))
     (unless (equal? belts (bomb-renderer-belts r))
       (define palette (bytes-copy (make-fight-palette bank belts)))
-      ;; Bomb-mode Copper changes COLOR01 to $E00 from the lower-scene split.
-      (for ([y (in-range 115 200)])
+      ;; Bomb mode changes lower COLOR01 at $C5CC. The separate
+      ;; Copper write at $E64 clears it again for the floor.
+      (for ([y (in-range 115 192)])
         (define offset (+ (* y 64) 4))
         (bytes-set! palette offset 238)
         (bytes-set! palette (+ offset 1) 0)
