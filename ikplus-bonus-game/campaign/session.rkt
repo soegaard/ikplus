@@ -19,7 +19,7 @@
          campaign-bonus-kind campaign-phase campaign-hold
          campaign-bonus-session campaign-participant campaign-last-bonus
          campaign-diagnostics (struct-out campaign-service)
-         (struct-out bonus-summary) (struct-out turn-summary))
+         (struct-out bonus-summary) (struct-out turn-summary) (struct-out campaign-match-over))
 
 (struct campaign (fight masks seed sound? generation revision tick ball-difficulty
                         rng distance message-rng run last-bonus aborted?
@@ -31,6 +31,7 @@
 (struct turn-summary (slot outcome spawned deflections points completion?) #:transparent)
 (struct bonus-summary (round nominal-kind played-kind difficulty turns) #:transparent)
 (struct campaign-service (intent transition) #:transparent)
+(struct campaign-match-over (generation slot total presentation) #:transparent)
 
 (define (bonus-seed seed) (bitwise-xor seed #x42414c4c))
 (define (bomb-seed seed) (bitwise-xor seed #x424f4d42))
@@ -368,5 +369,13 @@
                 (define request (fight-step-scene-request result))
                 (cond [(fight-bonus-handoff? request)
                        (campaign-service #f (start-bonus! c request trace))]
+                      [(fight-match-over? request)
+                       (bump-revision! c)
+                       (define handoff
+                         (campaign-match-over (campaign-generation c) (fight-match-over-slot request)
+                                              (fight-match-over-total request)
+                                              (copy-fight-presentation (campaign-fight c))))
+                       (record! trace c 'campaign-match-over (fight-match-over-slot request))
+                       (campaign-service #f handoff)]
                       [(eq? request 'title) (campaign-service #f 'title)]
                       [else (campaign-service (stamp-intent c (fight-step-intent result)) #f)])])]))

@@ -33,6 +33,7 @@
     (eval '(define (title-scene?) #f))
     (eval '(define (fight-scene?) #f))
     (eval '(define (bomb-scene?) #t))
+    (eval '(define (highscore-scene?) #f))
     (eval '(define (practice-bomb?) (not campaign)))
     (eval '(define (request-frame!) (void)))
     (eval '(define (campaign-round-number c) c))
@@ -50,7 +51,7 @@
              (set! seen-round round-number) #f))
     (eval '(define (canvas-clip-rect! . args) (void)))
     (eval '(define (draw-image-rect a b c d e f #:sampling sampling) (void)))
-    (for ([name '(bomb-practice-score-bcd active-fps-visible?
+    (for ([name '(draw-fight-backdrop! bomb-practice-score-bcd active-fps-visible?
                   set-fps-visible! draw-bomb-scene)])
       (eval (definition name source)))
     (eval '(set-fps-visible! #t))

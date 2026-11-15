@@ -3,7 +3,7 @@
 (require "bank.rkt" "math.rkt" "messages.rkt" "rules.rkt" "score.rkt" "state.rkt"
          "../game/players.rkt")
 
-(provide draw-fight-hud! draw-scene-message! draw-belt-message! local-ink-index)
+(provide draw-fight-hud! draw-scene-message! draw-belt-message! draw-glyph! local-ink-index)
 
 (define local-ink-index 18)
 

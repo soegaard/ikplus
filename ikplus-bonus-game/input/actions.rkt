@@ -2,7 +2,7 @@
 
 (require "state.rkt" "profiles.rkt" "../fight/input.rkt" "../physics/ikplus-shield.rkt")
 (provide controller-scene-action controller-title-action controller-setup-action
-         controls-fight-code controls-shield-nibble)
+         controller-highscore-action controls-fight-code controls-shield-nibble)
 
 (define (pressed-action? event field)
   (define profile (pad-observation-profile event))
@@ -21,9 +21,16 @@
   (define left? (pressed-action? event (lambda (_) pad-left)))
   (define right? (pressed-action? event (lambda (_) pad-right)))
   (or (controller-scene-action event 'title #f)
-      (cond [(and left? (not right?)) 'left]
+      (cond [(pressed-action? event pad-profile-select) 'highscores]
+            [(and left? (not right?)) 'left]
             [(and right? (not left?)) 'right]
             [else #f])))
+
+(define (controller-highscore-action event browsing? paused?)
+  (cond [(and browsing? (or (pressed-action? event pad-profile-select)
+                             (pressed-action? event pad-profile-fire)))
+         'title]
+        [else (controller-scene-action event 'highscores paused?)]))
 
 (define (controller-setup-action event)
   (cond [(pressed-action? event pad-profile-select) 'clear]

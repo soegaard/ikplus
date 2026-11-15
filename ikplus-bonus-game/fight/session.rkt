@@ -7,12 +7,14 @@
 (provide make-fight-session fight-reset! fight-service-step! fight-presented-frame
          fight-session-diagnostics fight-last-contact fight-speed fight-set-speed! fight-report-belt!
          fight-bonus-pending fight-accept-bonus-award! fight-resume-after-bonus! fight-cancel-bonus!
-         (struct-out fight-step) (struct-out fight-bonus-handoff))
+         copy-fight-presentation refresh-fight-picture! tick-fight-feedback! tick-fight-markers!
+         (struct-out fight-step) (struct-out fight-bonus-handoff) (struct-out fight-match-over))
 
 (struct fight-bonus-handoff
   (token kind human-slots scores round difficulty bonus-counter next-bonus-kind sound-enabled?)
   #:transparent)
 (struct bonus-gate (handoff sequences) #:transparent)
+(struct fight-match-over (slot total) #:transparent)
 
 (define (fight-bonus-pending state)
   (define gate (fight-state-bonus-gate state))
@@ -166,6 +168,19 @@
                       (fight-round-aux-id r))
                  (fight-round-number r) (fight-round-time r)))
 
+(define (copy-fight-presentation state)
+  (struct-copy fight-state state
+               [random (make-fight-random (random-state (fight-state-random state)))]
+               [fighters (for/vector ([f (in-vector (fight-state-fighters state))])
+                           (struct-copy fighter f))]
+               [round (struct-copy fight-round (fight-state-round state))]
+               [sound (make-fight-sound #f)]
+               [speaker (make-speaker)]
+               [prepared #f] [event-sink #f] [scene-request #f] [bonus-gate #f]))
+
+(define (refresh-fight-picture! state)
+  (set-fight-state-presented! state (make-picture! state)))
+
 (define (fight-presented-frame state)
   (define r (fight-state-round state))
   (define fighters (fight-state-fighters state))
@@ -178,7 +193,7 @@
                             (values-by-slot fighter-total-score)
                             (values-by-slot fighter-marker-ticks) (fight-state-belts state))))
 
-(define (tick-feedback! state)
+(define (tick-fight-feedback! state)
   (for ([f (in-vector (fight-state-fighters state))])
     (when (positive? (fighter-award-ticks f))
       (set-fighter-award-ticks! f (sub1 (fighter-award-ticks f))))
@@ -187,7 +202,7 @@
           [(positive? (fighter-wait-ticks f))
            (set-fighter-wait-ticks! f (sub1 (fighter-wait-ticks f)))])))
 
-(define (tick-markers! state)
+(define (tick-fight-markers! state)
   (when (zero? (bitwise-and (fight-state-master state) 3))
     (for ([f (in-vector (fight-state-fighters state))])
       (when (and (positive? (fighter-human f)) (positive? (fighter-marker-ticks f)))
@@ -253,7 +268,16 @@
          [(continuation)
           (define destination (advance-round! state))
           (unless (eq? destination 'fight) (open-bonus! state destination))]
-         [(match-over) (hold-round-phase! state 'finished 0 #x11)]))]))
+         [(match-over)
+          (hold-round-phase! state 'finished 0 #x11)
+          (define humans
+            (for/list ([flag (in-vector (fight-state-initial-humans state))]
+                       [slot (in-naturals)] #:when (positive? flag))
+              slot))
+          (when (and (eq? (fight-state-rules state) 'retail) (= (length humans) 1))
+            (define slot (car humans))
+            (set-fight-state-scene-request!
+             state (fight-match-over slot (fighter-total-score (fighter-at state slot)))))]))]))
 
 (define (prepare-foreground! state codes)
   (define r (fight-state-round state))
@@ -296,10 +320,10 @@
   (set-fight-state-belts! state (fight-state-pending-belts state))
   (set-fight-state-active-service-count! state (u8 (add1 (fight-state-active-service-count state))))
   (set-fight-state-wait-count! state (u8 (add1 (fight-state-wait-count state))))
-  (tick-feedback! state)
+  (tick-fight-feedback! state)
   (fight-delay-step! state)
   (scenery-step!)
-  (tick-markers! state)
+  (tick-fight-markers! state)
   (when (and (eq? (fight-round-phase r) 'fight)
              (not (= (fighter-active (fighter-at state 0)) #x1c)))
     (when (positive? (fight-round-aux-ticks r))

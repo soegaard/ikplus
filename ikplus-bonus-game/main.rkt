@@ -22,6 +22,7 @@
          "input/controller.rkt"
          "input/players.rkt"
          "input/profiles.rkt"
+         (only-in "input/state.rkt" controls-up? controls-down?)
          "title/bank.rkt"
          "title/model.rkt"
          "title/player-setup.rkt"
@@ -34,6 +35,8 @@
          "fight/render.rkt"
          "fight/session.rkt"
          "campaign/session.rkt"
+         "highscore/bank.rkt" "highscore/render.rkt" "highscore/session.rkt"
+         "highscore/store.rkt" "highscore/table.rkt"
          "bomb/bank.rkt" "bomb/contact.rkt" "bomb/session.rkt" "bomb/render.rkt"
          (only-in "fight/state.rkt" fight-state-tick fight-state-master
                   fight-display fight-display-hud fight-hud fight-hud-phase fight-hud-scores)
@@ -196,6 +199,8 @@
                 #:fight? [direct-fight? #f]
                 #:fight-speed [initial-fight-speed 2]
                 #:fight-seed [fight-seed #x1988]
+                #:high-scores? [direct-highscores? #f]
+                #:high-scores-file [score-file (default-highscore-path)]
                 #:bomb? [direct-bomb? #f]
                 #:bomb-difficulty [bomb-difficulty 0]
                 #:bomb-seed [bomb-seed #x1988]
@@ -255,9 +260,11 @@
   (define sounds? sound?)
   (define music? initial-music?)
   (define music-available? #t)
-  (define scene (if direct-bomb? 'bomb
-                    (initial-scene skip-title? auto-periscope-capture? auto-ambient-capture?
-                                   initial-ambient (and direct-fight? (not direct-setup?)))))
+  (define scene
+    (cond [direct-bomb? 'bomb]
+          [direct-highscores? 'highscores]
+          [else (initial-scene skip-title? auto-periscope-capture? auto-ambient-capture?
+                               initial-ambient (and direct-fight? (not direct-setup?)))]))
   (define title #f)
   (define title-unavailable? #f)
   (define title-renderer #f)
@@ -267,6 +274,7 @@
   (define (fight-scene?) (eq? scene 'fight))
   (define (bonus-scene?) (eq? scene 'bonus))
   (define (bomb-scene?) (eq? scene 'bomb))
+  (define (highscore-scene?) (eq? scene 'highscores))
   (define (practice-bonus?) (and (bonus-scene?) (not campaign)))
   (define (practice-bomb?) (and (bomb-scene?) (not campaign)))
   (define campaign #f)
@@ -278,6 +286,16 @@
   (define bomb-practice #f)
   (define bomb-current #f)
   (define fight-error #f)
+  (define score-assets #f)
+  (define score-store #f)
+  (define score-table #f)
+  (define score-session #f)
+  (define score-handoff #f)
+  (define score-source 'solo)
+  (define score-serial 0)
+  (define score-error #f)
+  (define score-displaced? #f)
+  (define score-closing? #f)
   (define fight-speed-choice initial-fight-speed)
   (define fight-fps-visible? #f)
   (define fight-pause-start-ms #f)
@@ -607,9 +625,10 @@
 
   (define (note-game-activation! active?)
     (unless (eq? active? (player-input-focused? input))
-      (player-input-focus! input active?)
+      (player-input-focus! input active? #:consume-keys? (highscore-scene?))
       (unless active?
-        (when (if match-sources (ormap number? (vector->list match-sources)) solo-pad)
+        (when (or (highscore-scene?)
+                  (if match-sources (ormap number? (vector->list match-sources)) solo-pad))
           (ensure-controller-paused! #f)))
       (trace-input! 'controller-focus (if active? 'active 'inactive))))
 
@@ -677,8 +696,23 @@
                             #:slot (source-slot assigned (cdr command)))
               (dispatch-scene-action! (car command))])]))
 
+  (define (service-score-controller! edges solo-lost?)
+    (unless (eq? score-source 'keyboard)
+      (cond [solo-lost? (ensure-controller-paused! #t)]
+            [else
+             (for/or ([edge (in-list edges)] #:when (eqv? solo-pad (source-edge-id edge)))
+               (define action (controller-highscore-action
+                               (source-edge-observation edge)
+                               (highscore-browsing? score-session) paused?))
+               (and action
+                    (begin
+                      (trace-input! 'controller-action action #:device solo-pad #:slot 0)
+                      (dispatch-scene-action! action)
+                      #t)))])))
+
   (define (service-controller!)
     (cond
+      [score-closing? (void)]
       [(capture-active?) (player-input-rearm! input)]
       [(and pad (not closed?) (not failed?)
             (memq (controller-state pad) '(waiting connected disconnected)))
@@ -699,9 +733,9 @@
        (when (input-batch-changed? batch)
          (trace-input! 'controller-connection (list state lost (map controller-sample-id samples)))
          (request-frame!))
-       (if (title-scene?)
-           (service-title-controllers! (input-batch-edges batch) lost)
-           (service-match-controllers! (input-batch-edges batch) lost solo-lost?))]))
+       (cond [(title-scene?) (service-title-controllers! (input-batch-edges batch) lost)]
+             [(highscore-scene?) (service-score-controller! (input-batch-edges batch) solo-lost?)]
+             [else (service-match-controllers! (input-batch-edges batch) lost solo-lost?)])]))
 
   (define (close-controller!)
     (when pad
@@ -743,14 +777,16 @@
     (send practice-controls-panel enable (practice-bonus?))
     (send restart-button set-label
           (cond [(title-scene?) "Restart title (R)"]
-                [(or campaign (fight-scene?)) "Restart campaign (R)"]
+                [(or campaign (fight-scene?) (highscore-scene?)) "Restart campaign (R)"]
                 [else "Restart practice (R)"]))
     (send fps-control set-value (active-fps-visible?))
     (set-diagnostic-lines!
      help-label
      (case scene
        [(title)
-        "LEFT/RIGHT: player count\nENTER/SPACE or click: select\nB: ball-and-shield practice\nO: bomb practice\nP: pause  N: step when paused\nR: restart title  Esc: back or quit\nF: FPS  F1: diagnostics\nM: audio  F3: music  L: save trace"]
+        "LEFT/RIGHT: player count\nENTER/SPACE or click: select\nB: ball-and-shield practice\nO: bomb practice  H: Top 50\nP: pause  N: step when paused\nR: restart title  Esc: back or quit\nF: FPS  F1: diagnostics\nM: audio  F3: music  L: save trace"]
+       [(highscores)
+        "LEFT/RIGHT: choose a letter\nSPACE: accept a letter\nUP/DOWN: browse the Top 50\nENTER or SPACE: finish browsing\nP: pause  R: new solo campaign\nEsc: finish and return to title"]
        [(fight)
         (string-append
          "ARROWS: direction  SPACE: Fire\nP: pause  N: step when paused\nF6–F10: speed  B: belt rank\n"
@@ -788,6 +824,17 @@
             (current-inexact-monotonic-milliseconds))
       (case scene
         [(title) (refresh-title-labels!)]
+        [(highscores)
+         (set-diagnostic-lines!
+          tick-label
+          (format "TOP 50~a\n~a\nPAL services: ~a\n~a"
+                  (if paused? " (PAUSED)" "")
+                  (if score-session (highscore-session-phase score-session) "Loading scores")
+                  (if score-session (highscore-session-tick score-session) 0)
+                  (or score-error score-file)))
+         (for ([labels (in-list (list shield-label ball-label background-label
+                                      periscope-capture-label ambient-capture-label))])
+           (set-diagnostic-lines! labels ""))]
         [(fight) (refresh-fight-labels!)]
         [(bonus) (refresh-bonus-labels!)]
         [(bomb) (refresh-bomb-labels!)])
@@ -854,13 +901,16 @@
                      (case scene
                        [(title) (and (controller-action-available? pad-profile-fire)
                                      "D-pad: players  A/B: select or join")]
+                       [(highscores) "D-pad: initials or scroll  A/B: Fire"]
                        [(bonus) "D-pad: move shield"]
                        [else (if (controller-action-available? pad-profile-fire)
                                  "D-pad + face button: Fire moves" "D-pad: direction")])
                      (and (controller-action-available? pad-profile-start)
                           (if (title-scene?) "Start: start campaign" "Start: pause or resume"))
-                     (and (not (title-scene?)) (controller-action-available? pad-profile-select)
-                          "Select while paused: return to title")))
+                     (and (controller-action-available? pad-profile-select)
+                          (cond [(title-scene?) (and (not setup) "Select: Top 50")]
+                                [(highscore-browsing? score-session) "Select: return to title"]
+                                [else "Select while paused: return to title"]))))
             "\n")
            ""))))
 
@@ -1185,23 +1235,27 @@
                              #:scenery-step! scenery-service-step!
                              #:trace (and (or trace-state audio-trace-state) trace-campaign-event!)
                              #:bonus-trace (and audio-trace-state trace-bonus-sound!)))
-           (case (campaign-service-transition result)
-             [(title) (enter-title!)]
-             [(enter-bonus)
+           (define transition (campaign-service-transition result))
+           (cond
+             [(campaign-match-over? transition)
+              (when (= (campaign-match-over-generation transition) (campaign-generation campaign))
+                (enter-highscores! 'solo transition))]
+             [(eq? transition 'title) (enter-title!)]
+             [(eq? transition 'enter-bonus)
               (effects-reset! effects)
               (if (eq? (campaign-bonus-kind campaign) 'bomb)
                   (begin (set! bomb-current (campaign-bonus-session campaign))
                          (finish-scene-change! 'bomb #:automatic? #t))
                   (begin (install-bonus-session! (campaign-bonus-session campaign))
                          (finish-scene-change! 'bonus #:automatic? #t)))]
-             [(next-turn)
+             [(eq? transition 'next-turn)
               (if (bomb-scene?)
                   (set! bomb-current (campaign-bonus-session campaign))
                   (install-bonus-session! (campaign-bonus-session campaign)))
               (consume-scene-input! 'participant)
               (reset-clock!)
               (refresh-labels!)]
-             [(resume-fight)
+             [(eq? transition 'resume-fight)
               (effects-reset! effects)
               (install-bonus-session! #f)
               (set! bomb-current #f)
@@ -1235,6 +1289,7 @@
 
   (define (game-single-step!)
     (cond
+      [(highscore-scene?) (highscore-single-step!) #f]
       [campaign
        (define codes
          (if match-sources
@@ -1268,6 +1323,7 @@
   (define (change-pause! pause?)
     (set! paused? pause?)
     (consume-scene-input! (if paused? 'pause 'resume))
+    (highscore-disarm! score-session)
     (unless paused? (set! controller-disconnected? #f))
     (when campaign
       (set! fight-pause-start-ms (and paused? (current-inexact-monotonic-milliseconds)))
@@ -1346,6 +1402,7 @@
     (format "IK+ — ~a (~a)" (case scene
                               [(title) "Amiga Title"]
                               [(fight) "Amiga Fight"]
+                              [(highscores) "Amiga Top 50"]
                               [(bonus) (if campaign "Amiga Ball Bonus" "Ball Bonus Practice")]
                               [(bomb) (if campaign "Amiga Bomb Bonus" "Bomb Bonus Practice")])
             (if gpu? "GPU" "CPU")))
@@ -1372,6 +1429,139 @@
           (trace-gui-span! trace-state 'scene-change now now (list scene #f #f #f #f))))
     (refresh-labels!)
     (request-frame!))
+
+  (define (trace-highscore! event detail [id #f])
+    (when trace-state
+      (define entry (and score-session (highscore-session-entry score-session)))
+      (trace-input! event (list (or id (and entry (initials-entry-id entry))) detail)
+                    #:slot (and entry (initials-entry-slot entry))
+                    #:device (and (not (eq? score-source 'keyboard)) solo-pad))))
+
+  (define (receive-score-update! update)
+    (when (>= (highscore-update-serial update) score-serial)
+      (define error (highscore-update-error update))
+      (when (and error (not (equal? error score-error))) (eprintf "IK+ Top 50: ~a\n" error))
+      (set! score-error error)
+      (set! score-table (highscore-update-table update))
+      (trace-highscore! 'highscore-store (or error (highscore-update-rank update))
+                        (highscore-update-id update))
+      (when (and (highscore-scene?) (not score-closing?))
+        (unless score-session (initialize-highscore-session!))
+        (when score-session
+          (define entry (highscore-session-entry score-session))
+          (highscore-refresh-table! score-session score-table)
+          (when (and entry (eq? (initials-entry-outcome entry) 'qualified)
+                     (equal? (initials-entry-id entry) (highscore-update-id update)))
+            (set! score-displaced? (not (or error (highscore-update-rank update))))))
+        (refresh-labels!)
+        (request-frame!)))
+    (when (highscore-update-closing? update) (close-window-now!)))
+
+  (define (ensure-score-store!)
+    (unless score-store
+      (with-handlers ([exn:fail? (lambda (e)
+                                  (set! score-error (exn-message e))
+                                  (eprintf "IK+ Top 50: ~a\n" score-error))])
+        (set! score-assets (load-highscore-bank))
+        (set! score-store
+              (start-highscore-store score-file (make-default-highscore-table score-assets)
+                                     (lambda (update)
+                                       (parameterize ([current-eventspace eventspace])
+                                         (queue-callback
+                                          (lambda () (receive-score-update! update)) #f)))))))
+    score-store)
+
+  (define (initialize-highscore-session!)
+    (when score-table
+      (with-handlers ([exn:fail? (lambda (e)
+                                  (set! score-error (exn-message e))
+                                  (eprintf "IK+ Top 50: ~a\n" score-error))])
+        (unless fight-bank (set! fight-bank (load-fight-bank)))
+        (unless fight-renderer (set! fight-renderer (make-fight-renderer fight-bank)))
+        (set! score-session
+              (cond
+                [score-handoff
+                 (make-highscore-entry score-table (campaign-match-over-presentation score-handoff)
+                                       (make-score-id) (campaign-match-over-slot score-handoff)
+                                       (campaign-match-over-total score-handoff))]
+                [else
+                 (make-highscore-browser score-table
+                  (make-fight-session fight-bank #:humans '(0 0 0) #:speed fight-speed-choice
+                                      #:seed fight-seed #:effects? #f))]))
+        (set! score-handoff #f)
+        (reset-clock!)
+        (define entry (highscore-session-entry score-session))
+        (when entry
+          (trace-highscore! 'highscore-qualification
+                            (list (initials-entry-outcome entry) (initials-entry-score entry)))))))
+
+  (define (enter-highscores! [source 'keyboard] [handoff #f])
+    (when (and (not closed?) (not failed?))
+      (when title-renderer (title-renderer-close! title-renderer))
+      (set! title-start-ms #f)
+      (set! score-source
+            (cond [(pad-sample source)
+                   => (lambda (sample) (select-solo-pad! sample) 'pad)]
+                  [else source]))
+      (set! score-session #f)
+      (set! score-handoff handoff)
+      (set! score-displaced? #f)
+      (discard-campaign!)
+      (effects-reset! effects)
+      (unless handoff (reset-scenery!))
+      (when (ensure-score-store!)
+        (when score-error (highscore-store-retry! score-store score-serial))
+        (initialize-highscore-session!))
+      (finish-scene-change! 'highscores #:automatic? (and handoff #t))))
+
+  (define (submit-highscore! attempt)
+    (set! score-serial (add1 score-serial))
+    (set! score-table (apply-highscore-attempt score-table attempt))
+    (highscore-refresh-table! score-session score-table)
+    (trace-highscore! 'highscore-submit (score-attempt-score attempt))
+    (highscore-store-submit! score-store score-serial attempt)
+    (reset-clock!))
+
+  (define (finalize-highscore!)
+    (define attempt (highscore-finalize! score-session))
+    (when attempt (submit-highscore! attempt)))
+
+  (define (leave-highscores!)
+    (when (highscore-scene?)
+      (finalize-highscore!)
+      (trace-highscore! 'highscore-exit (and score-session (highscore-session-phase score-session)))
+      (set! score-session #f)
+      (set! score-handoff #f)
+      (when fight-renderer (fight-renderer-close! fight-renderer))))
+
+  (define (highscore-single-step!)
+    (when score-session
+      (scenery-service-step!)
+      (define controls
+        (case score-source
+          [(keyboard) (player-input-controls input 'keyboard)]
+          [(pad) (player-input-controls input solo-pad)]
+          [else (player-input-controls input 'keyboard solo-pad)]))
+      (define direction
+        (cond [(controls-up? controls) 'up] [(controls-down? controls) 'down] [else #f]))
+      (define old-phase (highscore-session-phase score-session))
+      (define old-row (highscore-session-displayed-row score-session))
+      (define entry (highscore-session-entry score-session))
+      (define accepted (and entry (initials-entry-accepted entry)))
+      (define outcome
+        (highscore-step! score-session (controls-fight-code controls) #:scroll direction
+                         #:armed? (and (player-input-focused? input)
+                                       (or (not (eq? score-source 'pad))
+                                           (player-input-pad-ready? input solo-pad)))))
+      (when (and trace-state (not (eq? old-phase (highscore-session-phase score-session))))
+        (trace-highscore! 'highscore-phase (highscore-session-phase score-session)))
+      (when (and trace-state entry (not (eq? accepted (initials-entry-accepted entry))))
+        (trace-highscore! 'highscore-initials (bytes->list (initials-entry-accepted entry))))
+      (when (and trace-state (highscore-browsing? score-session)
+                 (not (= old-row (highscore-session-displayed-row score-session))))
+        (trace-highscore! 'highscore-row (highscore-session-displayed-row score-session)))
+      (cond [(eq? outcome 'title) (enter-title!)]
+            [(score-attempt? outcome) (submit-highscore! outcome)])))
 
   (define (enter-bonus!)
     (when (and (title-scene?) (not closed?) (not failed?))
@@ -1454,11 +1644,14 @@
          (trace-input! 'controller-action action #:device id)
          (case action
            [(play) (confirm-player-count! id)]
+           [(highscores) (enter-highscores! id)]
            [else (choose-player-count! action)])
          #t)]))
 
   (define (enter-title!)
     (when (and (not closed?) (not failed?) (prepare-title-model!))
+      (leave-highscores!)
+      (ensure-score-store!)
       (cancel-periscope-capture!)
       (cancel-ambient-capture!)
       (effects-reset! effects)
@@ -1533,6 +1726,7 @@
          (trace-title-span! 'title-restart now now))
        (refresh-labels!)
        (request-frame!)]
+      [(highscore-scene?) (leave-highscores!) (restart-fight!)]
       [(or campaign (fight-scene?)) (restart-fight!)]
       [(bomb-scene?)
        (effects-reset! effects)
@@ -1608,13 +1802,13 @@
 
   (define (active-fps-visible?)
     (cond [(title-scene?) title-fps-visible?]
-          [(or campaign (fight-scene?) (bomb-scene?)) fight-fps-visible?]
+          [(or campaign (fight-scene?) (bomb-scene?) (highscore-scene?)) fight-fps-visible?]
           [else fps-visible?]))
 
   (define (set-fps-visible! enabled?)
     (cond
       [(title-scene?) (set! title-fps-visible? enabled?)]
-      [(or campaign (fight-scene?) (bomb-scene?)) (set! fight-fps-visible? enabled?)]
+      [(or campaign (fight-scene?) (bomb-scene?) (highscore-scene?)) (set! fight-fps-visible? enabled?)]
       [else (set! fps-visible? enabled?)])
     (when fps-control (send fps-control set-value enabled?))
     (request-frame!))
@@ -2098,6 +2292,14 @@
         (finish-gui-event-tracer! active-trace))))
 
   (define (close-window!)
+    (unless (or closed? score-closing?)
+      (finalize-highscore!)
+      (cond [score-store
+             (set! score-closing? #t)
+             (highscore-store-close! score-store score-serial)]
+            [else (close-window-now!)])))
+
+  (define (close-window-now!)
     (unless closed?
       (set! closed? #t)
       (when ticker (send ticker stop))
@@ -2477,7 +2679,8 @@
     (define (text label x y) (draw-retail-text canvas font label x y))
     (if setup
         (draw-player-setup! canvas text setup assigned-source-name (controller-state pad))
-        (draw-player-selector! text player-count (controller-action-available? pad-profile-start)))
+        (draw-player-selector! text player-count (controller-action-available? pad-profile-start)
+                               (controller-action-available? pad-profile-select)))
     (when title-fps-visible?
       (draw-retail-text canvas font
                         (format "~a FPS" (inexact->exact (round callback-rate))) 4 4)))
@@ -2489,17 +2692,40 @@
                                        [master (if fight-pause-phase? 16 0)])])
         frame))
 
+  (define (draw-fight-backdrop! canvas art)
+    (draw-image-rect canvas (art-set-background art) 0 0 scene-width scene-height
+                     #:sampling 'nearest)
+    (draw-water-effects canvas art)
+    (draw-foam-effects canvas art)
+    (draw-background-effects canvas art)
+    (draw-retail-ambient canvas art))
+
+  (define (draw-highscores-scene canvas art context)
+    (define font (art-set-font art))
+    (define (center text y)
+      (draw-retail-text canvas font text (quotient (- 320 (* 8 (string-length text))) 2) y))
+    (with-canvas-state canvas
+      (canvas-clip-rect! canvas 0 0 scene-width scene-height)
+      (draw-fight-backdrop! canvas art)
+      (cond [score-session
+             (define im (highscore-renderer-image! fight-renderer score-assets
+                                                  (highscore-presented-view score-session)
+                                                  paused? context))
+             (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
+             (cond [score-error (center "SCORES FILE ERROR" 102)]
+                   [score-displaced? (center "SCORE BELOW TOP 50" 102)])]
+            [else (center (if score-error "SCORES UNAVAILABLE" "LOADING SCORES") 94)])
+      (when fight-fps-visible?
+        (draw-retail-text canvas font
+                          (format "~a FPS" (inexact->exact (round callback-rate))) 4 18))))
+
   (define (draw-fight-scene canvas art [context #f])
     (define font (art-set-font art))
     (define (center text y)
       (draw-retail-text canvas font text (quotient (- 320 (* 8 (string-length text))) 2) y))
     (with-canvas-state canvas
       (canvas-clip-rect! canvas 0 0 scene-width scene-height)
-      (draw-image-rect canvas (art-set-background art) 0 0 scene-width scene-height #:sampling 'nearest)
-      (draw-water-effects canvas art)
-      (draw-foam-effects canvas art)
-      (draw-background-effects canvas art)
-      (draw-retail-ambient canvas art)
+      (draw-fight-backdrop! canvas art)
       (cond
         [fight-error
          (center "CAMPAIGN STOPPED" 86)
@@ -2526,12 +2752,7 @@
     (define s bomb-current)
     (with-canvas-state canvas
       (canvas-clip-rect! canvas 0 0 scene-width scene-height)
-      (draw-image-rect canvas (art-set-background art) 0 0 scene-width scene-height
-                       #:sampling 'nearest)
-      (draw-water-effects canvas art)
-      (draw-foam-effects canvas art)
-      (draw-background-effects canvas art)
-      (draw-retail-ambient canvas art)
+      (draw-fight-backdrop! canvas art)
       (cond
         [(or fight-error (not s))
          (draw-retail-text canvas (art-set-font art) "BOMB BONUS STOPPED" 80 86)
@@ -2594,6 +2815,7 @@
 
   (define (draw-live-scene canvas art [context #f])
     (cond
+      [(highscore-scene?) (draw-highscores-scene canvas art context)]
       [(bomb-scene?)
        (with-handlers ([exn:fail? mark-fight-error!])
          (draw-bomb-scene canvas art context))]
@@ -2634,7 +2856,7 @@
           (cond
             [(title-scene?)
              (present-title-raster dc width height)]
-            [(or (fight-scene?) (bomb-scene?) campaign)
+            [(or (fight-scene?) (bomb-scene?) (highscore-scene?) campaign)
              (draw-live-scene (surface-canvas raster-scene) cpu-art)
              (present-logical-bitmap dc (surface->bitmap raster-scene) width height scene-height)]
             [else
@@ -2703,6 +2925,8 @@
       [(play) (confirm-player-count! 'keyboard)]
       [(bonus) (enter-bonus!)]
       [(bomb) (enter-bomb!)]
+      [(highscores) (enter-highscores!)]
+      [(leave-score-browser) (when (highscore-browsing? score-session) (enter-title!))]
       [(belt) (when fight (fight-report-belt! fight))]
       [(speed)
        (set! fight-speed-choice (index-of '(f6 f7 f8 f9 f10) key))
@@ -2744,7 +2968,7 @@
          [(#\space) (setup-action! 'keyboard 'join)]
          [else
           (define action (scene-key-action scene key paused?))
-          (unless (memq action '(bonus bomb)) (dispatch-scene-action! action key))])]
+          (unless (memq action '(bonus bomb highscores)) (dispatch-scene-action! action key))])]
       [(and (title-scene?) (memq key '(left right))) (choose-player-count! key)]
       [(and paused? recovery-slot (memv key '(up down #\return #\newline numpad-enter)))
        (case key
@@ -2767,7 +2991,10 @@
     (class base%
       (super-new)
       (define/override (on-focus focused?)
-        (unless focused? (player-input-clear-keys! input)))
+        (unless focused?
+          (if (highscore-scene?)
+              (begin (player-input-consume! input) (ensure-controller-paused! #f))
+              (player-input-clear-keys! input))))
       (define/override (on-char event)
         (define released? (eq? (send event get-key-code) 'release))
         (define raw (if released?
@@ -2776,9 +3003,9 @@
         (define key (if (char? raw) (char-downcase raw) raw))
         (cond
           [released? (player-input-release-key! input key)]
-          [(player-input-press-key! input key) (keyboard-action! key)]))
+          [(and (not score-closing?) (player-input-press-key! input key)) (keyboard-action! key)]))
       (define/override (on-event event)
-        (when (send event button-down? 'left)
+        (when (and (not score-closing?) (send event button-down? 'left))
           (send this focus)
           (define-values (gx gy)
             (logical-mouse-coordinates this event (if (title-scene?) title-height scene-height)))
@@ -2988,7 +3215,7 @@
                            (trace-restart!)))
                        (define callback-clock-revision clock-revision)
                        (define tick-gap (- now previous-ms))
-                       (unless (or paused? failed? closed? title-start-ms
+                       (unless (or paused? failed? closed? score-closing? title-start-ms
                                    (and restart-until-ms (bonus-scene?)))
                          ;; Bound catch-up after a stalled UI thread.
                          (set! max-timer-gap-ms
@@ -3014,7 +3241,9 @@
                              (define executed 0)
                              (define (same-turn?)
                                (and (eq? scene stepping-scene)
-                                    (eqv? stepping-revision (and campaign (campaign-revision campaign)))))
+                                    (eqv? stepping-revision (and campaign (campaign-revision campaign)))
+                                    (or (not (highscore-scene?))
+                                        (= callback-clock-revision clock-revision))))
                              (for ([i (in-range steps)] #:break (not (same-turn?)))
                                (set! executed (add1 executed))
                                (define capturing? (capture-active?))
@@ -3062,6 +3291,7 @@
   ;; Diagnostics are opt-in so their label/layout work cannot perturb the
   ;; default pacing measurement. F1 reopens this window when needed.
   (send debug-window show #f)
+  (when (or (title-scene?) (fight-scene?) (highscore-scene?)) (ensure-score-store!))
   (refresh-labels!)
   (when start-fullscreen? (send window fullscreen #t))
   (send window show #t)
@@ -3098,6 +3328,8 @@
   (define selected-sound? #t)
   (define selected-skip-title? #f)
   (define selected-fight? #f)
+  (define selected-highscores? #f)
+  (define selected-scores-file #f)
   (define selected-bomb? #f)
   (define selected-bomb-difficulty 0)
   (define selected-bomb-seed #x1988)
@@ -3153,6 +3385,10 @@
     (set! selected-skip-title? #t)]
    [("--fight") "Start the solo campaign or open multiplayer setup"
     (set! selected-fight? #t)]
+   [("--high-scores") "Open the Amiga Top 50 browser"
+    (set! selected-highscores? #t)]
+   [("--high-scores-file") path "Read and save the Top 50 at this path"
+    (set! selected-scores-file path)]
    [("--bomb") "Start bomb bonus practice without the title"
     (set! selected-bomb? #t)]
    [("--bomb-difficulty") value "Bomb difficulty from 0 to 7"
@@ -3215,6 +3451,10 @@
              (or selected-skip-title? selected-ambient
                  selected-auto-periscope-capture? selected-auto-ambient-capture?))
     (raise-user-error 'ikplus "--fight conflicts with direct bonus and scenery options"))
+  (when (and selected-highscores?
+             (or selected-fight? selected-bomb? selected-skip-title? selected-ambient
+                 selected-auto-periscope-capture? selected-auto-ambient-capture?))
+    (raise-user-error 'ikplus "--high-scores conflicts with other direct scene or capture options"))
   (when (and selected-bomb?
              (or selected-fight? selected-skip-title? selected-ambient
                  selected-auto-periscope-capture? selected-auto-ambient-capture?))
@@ -3241,6 +3481,8 @@
              #:sound? selected-sound? #:skip-title? selected-skip-title?
              #:fight? selected-fight? #:fight-speed selected-fight-speed
              #:fight-seed selected-fight-seed
+             #:high-scores? selected-highscores?
+             #:high-scores-file (or selected-scores-file (default-highscore-path))
              #:bomb? selected-bomb? #:bomb-difficulty selected-bomb-difficulty
              #:bomb-seed selected-bomb-seed
              #:players selected-player-count

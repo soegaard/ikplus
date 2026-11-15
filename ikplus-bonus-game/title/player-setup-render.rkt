@@ -13,12 +13,13 @@
     (draw-rect canvas 12 y 296 height background)
     (draw)))
 
-(define (draw-player-selector! draw count pad-start?)
+(define (draw-player-selector! draw count pad-start? [pad-select? #f])
   (center draw (format "LEFT/RIGHT   ~a   ~a"
                        (if (= count 1) "1 PLAYER" (format "~a PLAYERS" count))
                        (if pad-start? "ENTER/START" "ENTER"))
           200)
-  (center draw "B BALLS   O BOMBS" 208))
+  (center draw (if pad-select? "H/SELECT TOP 50   B BALLS   O BOMBS"
+                   "H TOP 50   B BALLS   O BOMBS") 208))
 
 (define (player-label slot)
   (format "P~a ~a" (add1 slot) (player-color slot)))

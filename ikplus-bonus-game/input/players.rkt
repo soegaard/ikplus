@@ -19,9 +19,12 @@
 (define (player-input-release-key! input key) (release-key! (player-input-keys input) key))
 (define (player-input-clear-keys! input) (hash-clear! (player-input-keys input)))
 
-(define (player-input-focus! input active?)
+(define (player-input-focus! input active? #:consume-keys? [consume-keys? #f])
   (set-player-input-focused?! input active?)
-  (unless active? (player-input-clear-keys! input))
+  (unless active?
+    (if consume-keys?
+        (consume-control-keys! (player-input-keys input) gameplay-keys)
+        (player-input-clear-keys! input)))
   (for ([pad (in-hash-values (player-input-pads input))])
     (pad-input-focus! pad active?)))
 

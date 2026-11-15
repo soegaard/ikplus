@@ -19,10 +19,10 @@ tested on those systems.
 
 | NES30 control | Action |
 | --- | --- |
-| D-pad | Eight directions. In the ball bonus it moves the shield. |
-| A or B | Start from the title. In fights or bombs, hold with a direction for a Fire move. A or B alone does not attack. |
-| Start | Start from the title; pause or resume a fight or either bonus. |
-| Select | Return to the title from a paused game. |
+| D-pad | Eight directions. Moves the shield in the ball bonus. Left/Right chooses an initial and Up/Down scrolls the Top 50. |
+| A or B | Start from the title. In fights or bombs, hold with a direction for a Fire move. In initials entry, release both buttons before accepting another letter. |
+| Start | Start from the title or pause/resume play and the score screen. |
+| Select | Open the Top 50 from the title, leave the Top 50 browser, or return to the title from a paused game. |
 
 For example, press **D-pad toward the opponent + A** for a stomach kick.
 In bomb practice, press **Down alone** to footsweep a bomb; release Down

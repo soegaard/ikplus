@@ -1,0 +1,41 @@
+#lang racket/base
+
+(require json racket/file racket/runtime-path)
+
+(provide load-highscore-bank (struct-out highscore-bank))
+
+(define-runtime-path asset-directory "../assets/highscore")
+(define reference "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d")
+
+(struct highscore-bank (seed initials-cells headings border) #:transparent)
+
+(define (digest data)
+  (define digits "0123456789abcdef")
+  (list->string (for*/list ([byte (in-bytes (sha256-bytes data))]
+                           [nibble (in-list (list (arithmetic-shift byte -4)
+                                                  (bitwise-and byte 15)))])
+                  (string-ref digits nibble))))
+
+(define (load-highscore-bank [directory asset-directory])
+  (define manifest (call-with-input-file (build-path directory "manifest.json") read-json))
+  (define blob (file->bytes (build-path directory "data.bin")))
+  (define expected '(("seed" #x16f2 153) ("initials-cells" #xa6de 12)
+                     ("headings" #xab32 28) ("border" #x22a9c 384)))
+  (define sections (hash-ref manifest 'sections))
+  (unless (and (equal? (hash-ref manifest 'schema) "ikplus.retail-highscores.v1")
+               (equal? (hash-ref manifest 'reference_image_sha256) reference)
+               (equal? (digest blob) (hash-ref manifest 'blob_sha256))
+               (= (bytes-length blob) (apply + (map caddr expected)))
+               (= (length sections) (length expected)))
+    (error 'load-highscore-bank "invalid Top 50 asset manifest"))
+  (define-values (parts _)
+    (for/fold ([parts '()] [start 0])
+              ([entry (in-list sections)] [spec (in-list expected)])
+      (define size (caddr spec))
+      (define data (bytes->immutable-bytes (subbytes blob start (+ start size))))
+      (unless (and (equal? (map (lambda (key) (hash-ref entry key)) '(name address length)) spec)
+                   (= start (hash-ref entry 'offset))
+                   (equal? (digest data) (hash-ref entry 'sha256)))
+        (error 'load-highscore-bank "invalid Top 50 asset section ~a" (car spec)))
+      (values (cons data parts) (+ start size))))
+  (apply highscore-bank (reverse parts)))

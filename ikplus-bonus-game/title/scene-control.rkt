@@ -22,6 +22,7 @@
        [(title)
         (case key
           [(#\space #\return #\newline numpad-enter) 'play]
+          [(#\h) 'highscores]
           [(#\b) 'bonus]
           [(#\o) 'bomb]
           [(escape) 'close]
@@ -33,6 +34,12 @@
           [(#\n) (and paused? 'step)]
           [(f6 f7 f8 f9 f10) 'speed]
           [(#\b) 'belt]
+          [else #f])]
+       [(highscores)
+        (case key
+          [(escape) 'title]
+          [(#\space #\return #\newline numpad-enter) 'leave-score-browser]
+          [(#\n) (and paused? 'step)]
           [else #f])]
        [(bomb)
         (case key

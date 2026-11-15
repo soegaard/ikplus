@@ -7,7 +7,7 @@ canvas to confirm the player count. **Left/Right** or the D-pad selects one,
 two, or three local players. The solo campaign starts immediately, with
 white against red and blue computer fighters. Multiplayer opens a join
 screen for controllers and one optional keyboard player. Press **B** on
-the title to practice balls, or **O** to practice bombs.
+the title to practice balls, **O** to practice bombs, or **H** to browse the Top 50.
 **Escape** returns to the title and closes the game from the title.
 **R** starts a new campaign from round 1 during either a fight or a campaign
 bonus. From the title or practice, **R** restarts that scene.
@@ -108,6 +108,30 @@ trace identifies the title stage, preview frame, decode time and GPU upload
 time. After entering the fight or bonus, **R** starts a trace for that scene.
 Fight traces include publication, contact, round phase, and campaign bonus
 transition and award events. A recording can span an automatic scene change.
+
+## Top 50
+
+At the end of a solo campaign, your total is compared with the last score on
+the table. A qualifying score lets you choose three initials. Use **Left/Right**
+or the D-pad to cycle through blank and A–Z. Press **Space**, **A**, or **B** to
+accept each character, releasing Fire between letters. A timeout or early exit
+saves the accepted letters and leaves dots in the remaining positions.
+
+Press **H** or controller **Select** at the title to browse. Use **Up/Down** to
+scroll and **Escape**, **Enter**, **Space**, controller **Select**, or controller
+Fire to return to the title. During initials, **Escape** or **Select** while
+paused finishes the entry. **R** finishes any active entry and starts a solo
+campaign.
+
+The table is shared across launches and accepts scores from completed solo
+campaigns. It starts with the original Amiga ranks and initials. The save file
+is `ikplus/top50-v1.json` in Racket's user preferences directory, normally
+`~/Library/Preferences` on macOS. Use `--high-scores-file PATH` to use a
+different table and `--high-scores` to open the browser at startup.
+
+~~~sh
+./run-macos.sh --high-scores --renderer gpu --backend metal --fullscreen
+~~~
 
 ## Rebuilding and checking the fight
 

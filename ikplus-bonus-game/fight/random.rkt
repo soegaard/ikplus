@@ -3,7 +3,7 @@
 (require "../title/random.rkt")
 
 (provide (rename-out [make-title-random make-fight-random])
-         random-reset! random-byte! bounded-choice!)
+         random-reset! random-state random-byte! bounded-choice!)
 
 ;; Both masks are applied to the same draw. A bad fixture must not park the UI.
 (define (bounded-choice! rng bound)

@@ -1,0 +1,119 @@
+#lang racket/base
+
+(require rackunit racket/class racket/runtime-path skia skia/bitmap skia/gpu
+         "../bank.rkt" "../composite.rkt" "../render.rkt" "../session.rkt" "../table.rkt"
+         "../../fight/bank.rkt" "../../fight/composite.rkt"
+         "../../fight/render.rkt" "../../fight/session.rkt" "../../fight/state.rkt")
+
+(define assets (load-highscore-bank))
+(define bank (load-fight-bank))
+(define defaults (make-default-highscore-table assets))
+(define-runtime-path stage "../../assets/game_background.png")
+
+(define (browser-view)
+  (define fight (make-fight-session bank #:humans '(0 0 0)))
+  (define s (make-highscore-browser defaults fight))
+  (for ([_ (in-range 80)]) (highscore-step! s #x0f))
+  (highscore-presented-view s))
+
+(define (initials-view)
+  (define s (make-highscore-entry defaults (make-fight-session bank) "new" 0 #x8900))
+  (for ([_ (in-range 205)]) (highscore-step! s #x0f))
+  (highscore-step! s #x1f)
+  (for ([_ (in-range 10)]) (highscore-step! s #x07))
+  (highscore-presented-view s))
+
+(define (put-blue-over-table view)
+  (define frame (highscore-view-frame view))
+  (define picture (fight-display-picture frame))
+  (define bodies
+    (for/list ([body (in-list (fight-picture-bodies picture))])
+      (if (= (fight-body-slot body) 2)
+          (struct-copy fight-body body [x 76] [facing 0] [pose 0])
+          body)))
+  (struct-copy highscore-view view
+               [frame (struct-copy fight-display frame
+                                   [picture (struct-copy fight-picture picture [bodies bodies])])]))
+
+(test-case "Both original overlap orders and the six-row high-score layout compose at logical resolution"
+  (define v (put-blue-over-table (browser-view)))
+  (define under (compose-highscore-indices! bank assets (struct-copy highscore-view v [blue-over? #f])
+                                           (make-bytes (* 320 200))))
+  (define over (compose-highscore-indices! bank assets (struct-copy highscore-view v [blue-over? #t])
+                                          (make-bytes (* 320 200))))
+  (check-equal? (length (highscore-view-rows v)) 6)
+  (define differences
+    (for*/list ([y (in-range 200)] [x (in-range 320)]
+                #:do [(define index (+ x (* y 320)))]
+                #:unless (= (bytes-ref under index) (bytes-ref over index)))
+      (cons x y)))
+  (check-true (pair? differences))
+  (for ([xy (in-list differences)])
+    (check-true (<= 80 (car xy) 287))
+    (check-true (<= 128 (cdr xy) 180))
+    (check-not-false (memv (bytes-ref under (+ (car xy) (* (cdr xy) 320))) '(4 9 15))))
+  (check-not-false
+   (for*/or ([y (in-range 120 176)] [x (in-range 2 62)])
+     (memv (bytes-ref under (+ x (* y 320))) '(4 6 12)))))
+
+(test-case "Initials cursor and animated border use the extracted art, with no writes after they clear"
+  (define v (initials-view))
+  (define scratch (make-bytes (* 320 200)))
+  (define without-border
+    (compose-highscore-indices! bank assets (struct-copy highscore-view v [border-ticks #f]) scratch))
+  (define comparison (bytes-copy without-border))
+  (for ([ticks (in-list '(0 1 31 32 64 96 128 160 192 224 255))])
+    (compose-highscore-indices! bank assets (struct-copy highscore-view v [border-ticks ticks]) scratch)
+    (check-not-equal? scratch comparison)
+    (compose-highscore-indices! bank assets (struct-copy highscore-view v [border-ticks #f]) scratch)
+    (check-equal? scratch comparison))
+  (define selected-y (+ 136 (* 8 (highscore-view-cursor-line v))))
+  (check-true
+   (for*/or ([y (in-range selected-y (+ selected-y 5))] [x (in-range 136 144)])
+     (= (bytes-ref comparison (+ x (* y 320))) (highscore-view-color v)))))
+
+(define (paint canvas background image)
+  (draw-image-rect canvas background 0 0 320 200 #:sampling 'nearest)
+  (draw-image-rect canvas image 0 0 320 200 #:sampling 'nearest))
+
+(when (equal? (getenv "IKPLUS_TEST_METAL") "1")
+  (test-case "Raster and Metal produce identical score-screen pixels and survive a scene change"
+    (define r (make-fight-renderer bank))
+    (define context (make-gpu-context #:backend 'metal))
+    (dynamic-wind
+      void
+      (lambda ()
+        (with-skia ([background (image-from-file stage)]
+                    [raster (make-surface 320 200)])
+          (for ([view (in-list (list (browser-view) (initials-view)))])
+            (paint (surface-canvas raster) background (highscore-renderer-image! r assets view #f))
+            (define expected
+              (with-skia ([snap (surface-snapshot raster)]) (image->rgba-bytes snap)))
+            (fight-renderer-close! r)
+            (call-with-gpu-context
+             context
+             (lambda ()
+               (with-skia ([gpu (make-gpu-surface context 320 200)]
+                           [gpu-background (gpu-upload-image context background #:budgeted? #f)])
+                 (paint (surface-canvas gpu) gpu-background
+                        (highscore-renderer-image! r assets view #f context))
+                 (check-equal? (gpu-surface->rgba-bytes gpu) expected)
+                 (fight-renderer-close! r)))))
+          (define fight (fight-presented-frame (make-fight-session bank)))
+          (paint (surface-canvas raster) background (fight-renderer-image! r fight #f))))
+      (lambda () (fight-renderer-close! r) (gpu-context-close! context)))))
+
+;; The PNGs use the same logical raster and assets as the application.
+(define preview-directory (getenv "IKPLUS_TOP50_PREVIEWS"))
+(when preview-directory
+  (define r (make-fight-renderer bank))
+  (define browse (put-blue-over-table (browser-view)))
+  (with-skia ([background (image-from-file stage)] [surface (make-surface 320 200)])
+    (for ([file (in-list '("initials.png" "top50-fighter-under.png" "top50-fighter-over.png"))]
+          [view (in-list (list (initials-view)
+                              (struct-copy highscore-view browse [blue-over? #f])
+                              (struct-copy highscore-view browse [blue-over? #t])))])
+      (paint (surface-canvas surface) background (highscore-renderer-image! r assets view #f))
+      (unless (send (surface->bitmap surface) save-file (build-path preview-directory file) 'png)
+        (error 'top50-preview "could not write ~a" file))))
+  (fight-renderer-close! r))

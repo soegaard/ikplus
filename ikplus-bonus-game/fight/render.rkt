@@ -2,7 +2,7 @@
 
 (require skia skia/gpu "composite.rkt" "state.rkt")
 
-(provide make-fight-renderer fight-renderer-image! fight-renderer-close!)
+(provide make-fight-renderer fight-renderer-image! fight-renderer-compose! fight-renderer-close!)
 
 (struct fight-renderer
   (bank indices rgba [palette #:mutable] [belts #:mutable]
@@ -28,16 +28,20 @@
                                                                               (fight-hud-master hud) 4))
                                                                 16 0)])
           paused?))
+  (fight-renderer-compose! renderer key (fight-hud-belts hud)
+                           (lambda (bank pixels) (compose-fight-indices! bank frame pixels #:paused? paused?))
+                           context))
+
+(define (fight-renderer-compose! renderer key belts paint! context)
   (unless (and (eq? context (fight-renderer-context renderer))
                (equal? key (fight-renderer-key renderer)))
     (define bank (fight-renderer-bank renderer))
-    (define belts (fight-hud-belts hud))
     (unless (equal? belts (fight-renderer-belts renderer))
       (set-fight-renderer-palette! renderer (make-fight-palette bank belts))
       (set-fight-renderer-belts! renderer belts))
     (define pixels (fight-renderer-indices renderer))
     (define rgba (fight-renderer-rgba renderer))
-    (compose-fight-indices! bank frame pixels #:paused? paused?)
+    (paint! bank pixels)
     (fight-indices->rgba! pixels (fight-renderer-palette renderer) rgba)
     (define next
       (if context
