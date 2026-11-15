@@ -1,6 +1,6 @@
 # Controller setup
 
-IK+ accepts one controller for the white player. The USB 8BitDo NES30 was
+IK+ supports one to three local players. The USB 8BitDo NES30 was
 checked on Apple Silicon with macOS 26.5, SDL 3.4.18 and Racket CS 9.3.0.8.
 
 Install the native SDL3 library (3.2 or newer) for the same architecture as
@@ -29,7 +29,7 @@ In bomb practice, press **Down alone** to footsweep a bomb; release Down
 before the next kick. Use **B** or **O on the keyboard** to enter ball or bomb
 practice directly. **Escape** returns to the title and quits from the title.
 
-If the controller is unplugged during play, IK+ pauses and clears its input.
+In solo play, unplugging the controller pauses IK+ and clears its input.
 You can resume with **P** on the keyboard. After reconnecting, release the
 controls and press **Start** to resume. Switching away from the game pauses
 an active controller session; switch back and press Start again. Buttons
@@ -71,23 +71,46 @@ still takes the press. See [Apple's controller settings guide](https://support.a
 
 ## Launch options
 
-- **--controller auto** (default) selects the first usable mapped pad.
-  Keyboard controls stay available if SDL or a controller is missing.
+- **--players 1|2|3** sets the initial player count. The title selector also
+  accepts Left/Right or the D-pad. Enter, A/B, or Start confirms the count.
+- **--controller auto** (default) enables mapped pads. In solo play the first
+  eligible pad and the keyboard both control white. A pad that starts the
+  solo campaign from the title takes that assignment.
 - **--controller off** bypasses SDL. Automated scenery exports also bypass it.
-- **--controller-guid GUID** selects a specific SDL mapping identity. It
-  identifies a device type; identical pads can share a GUID. Connecting a
-  second pad does not take over the active controller.
+- **--controller-guid GUID** limits which controllers can join. Identical
+  pads may share a GUID. Each joined controller has its own live connection.
 - **--controller-mappings PATH** loads a local SDL gamepad database file
   after the bundled mapping. Use the SDL format with the device GUID and
   a platform field (for example, platform:macOS,). A joystick appearing
   as “raw only” needs a mapping before it can drive the game.
 
-**F1** shows controller state, available actions, and the latest poll time
-in Diagnostics. **--gui-events PATH** adds controller polling, discovery
-and action rows to the existing trace. Press **R** to start a five-second
-recording. The input code is the Amiga control byte passed to the model;
-input_age_ms measures the time from the application's observation to that
-tick. It does not measure USB or input-to-screen latency.
+## Joining and reconnecting
+
+Two players can use two pads or a keyboard and one pad. Three players can
+use three pads or a keyboard and two pads.
+
+The source that confirms the title selection takes
+white. Each additional pad joins the next open slot with **A/B** or **Start**.
+**Enter** or **Space** joins with the keyboard if it is free. A click or
+keyboard confirmation on the title assigns the keyboard to white. If you
+want every player on a pad, confirm from a pad or use `--fight --players 2`
+or `--fight --players 3` to open setup with all seats empty.
+
+Once the seats are filled, press **Start** on a joined pad or **Enter** on
+the joined keyboard to begin. **Select** on a joined pad or clicking
+**Clear** releases its seat. **Escape** returns to the title selector.
+
+If a pad disconnects during multiplayer, play pauses. If several players
+are missing, select the affected seat with **Up/Down** or click its row.
+Release the replacement pad's controls, then press **Start** on it to
+claim that seat. You can also press **Enter** to take the seat with a free
+keyboard. Once everyone is assigned, press **Start** or **P** to resume.
+
+**F1** shows player assignments, controller state, and poll time in
+Diagnostics. **--gui-events PATH** records discovery, controller actions,
+and the three Amiga input codes per model tick. Press **R** to start a
+five-second recording. Sample age measures the time from the game's
+observation to the model tick.
 
 ## Tests
 
@@ -98,7 +121,5 @@ Run the input suite with the matching development Racket:
 IKPLUS_TEST_SDL3=1 ../../racket/racket/bin/raco test input/tests/native-tests.rkt
 ~~~
 
-The first command needs no SDL library. The second uses an SDL virtual
-joystick to replay the physical NES30 observations through the actual
-mapping, check a simultaneous direction and Fire, and exercise disconnect
-and reconnection.
+The first command needs no SDL library. The second uses three SDL virtual
+joysticks to verify the NES30 mapping, independent inputs, and reconnection.

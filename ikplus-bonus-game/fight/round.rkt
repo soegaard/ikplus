@@ -1,6 +1,6 @@
 #lang racket/base
 
-(require "ai.rkt" "animation.rkt" "bank.rkt" "math.rkt" "random.rkt" "score.rkt" "state.rkt")
+(require "ai.rkt" "animation.rkt" "bank.rkt" "math.rkt" "random.rkt" "rules.rkt" "score.rkt" "state.rkt")
 
 (provide make-round advance-round! fight-continues? advance-fight-clock!
          rank-fighters result-index begin-results! hold-round-phase!
@@ -76,8 +76,8 @@
     ;; secondary wait, old threat and mark phase through round initialization.
     (set-fighter-x! f (+ (bank-u8 bank 'starts (+ #x63ae i))
                         (bitwise-and (random-byte! (fight-state-random state)) 3)))
-    (set-fighter-facing! f (bank-u8 bank 'starts (+ (if (= human-count 2) #x63b4 #x63b1) i)))
-    (set-fighter-marker-ticks! f (if (< i 2) 30 0))
+    (set-fighter-facing! f (bank-u8 bank 'starts (+ (if (>= human-count 2) #x63b4 #x63b1) i)))
+    (set-fighter-marker-ticks! f (if (or (< i 2) (positive? (fighter-human f))) 30 0))
     (force-move! state f #x1c))
   (set-fight-state-foreground! state 0)
   (set-fight-round-first-attack! r #xff))
@@ -99,7 +99,7 @@
   (+ (arithmetic-shift (fighter-points f) 16) (fighter-round-score f)))
 
 (define (rank-fighters state)
-  (sort '(0 1 2) > #:key (lambda (i) (standing-key (fighter-at state i)))))
+  (rank-by-score (lambda (i) (standing-key (fighter-at state i)))))
 
 (define (result-index state standings)
   (define (key i) (standing-key (fighter-at state i)))
@@ -122,15 +122,21 @@
   (define bank (fight-state-bank state))
   (define r (fight-state-round state))
   (define standings (rank-fighters state))
-  (define-values (index ranked) (result-index state standings))
-  (define outcome (bank-u8 bank 'result (+ #x5cd0 index)))
   (set-fight-round-standings! r standings)
-  (set-fight-round-ranked-humans! r ranked)
-  (set-fight-round-outcome! r index)
-  (set-fight-round-result-message!
-   r (if (zero? ranked)
-         (bank-u8 bank 'result (+ #x5cec (bitwise-and (random-byte! (fight-state-random state)) 31)))
-         (arithmetic-shift outcome -4)))
+  (cond
+    [(eq? (fight-state-rules state) 'local)
+     (define result (resolve-local-result standings (lambda (i) (standing-key (fighter-at state i)))))
+     (set-fight-round-outcome! r result)
+     (set-fight-round-result-message! r result)]
+    [else
+     (define-values (index ranked) (result-index state standings))
+     (define outcome (bank-u8 bank 'result (+ #x5cd0 index)))
+     (set-fight-round-ranked-humans! r ranked)
+     (set-fight-round-outcome! r index)
+     (set-fight-round-result-message!
+      r (if (zero? ranked)
+            (bank-u8 bank 'result (+ #x5cec (bitwise-and (random-byte! (fight-state-random state)) 31)))
+            (arithmetic-shift outcome -4)))])
   (for ([slot (in-range 2 -1 -1)])
     (define f (fighter-at state slot))
     (set-fighter-held?! f #f)
@@ -146,6 +152,7 @@
 (define (idle-participant! state)
   (define r (fight-state-round state))
   (and
+   (eq? (fight-state-rules state) 'retail)
    (memv (fight-round-result-message r) '(6 9))
    (>= (s8 (fight-round-number r)) 2)
    (let ([f0 (fighter-at state 0)] [f1 (fighter-at state 1)])
@@ -163,6 +170,9 @@
                (begin (set-fighter-human! f 0) (fighter-slot f))))]))))
 
 (define (apply-retention! state)
+  (if (eq? (fight-state-rules state) 'local) 'fight (apply-retail-retention! state)))
+
+(define (apply-retail-retention! state)
   (define r (fight-state-round state))
   (define mask
     (bitwise-and (bank-u8 (fight-state-bank state) 'result (+ #x5cd0 (fight-round-outcome r))) 7))

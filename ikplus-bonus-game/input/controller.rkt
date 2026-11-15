@@ -2,9 +2,9 @@
 
 (require racket/list racket/runtime-path "profiles.rkt")
 
-(provide open-controller controller-poll! controller-close!
+(provide open-controller controller-poll! controller-poll-all! controller-close!
          controller-state controller-error controller-runtime-info
-         controller-inventory controller-assigned-device controller-latest
+         controller-inventory controller-assigned-device controller-latest controller-samples controller-sample-id
          controller-poll-ms controller-discovery-ms
          normalize-controller-options
          (struct-out controller-device) (struct-out controller-runtime)
@@ -14,13 +14,15 @@
 (struct controller-device (id name guid vendor product version mapped?) #:transparent)
 (struct controller-runtime (version revision library main-thread? subsystems) #:transparent)
 (struct controller-sample (generation device sequence time-ms profile buttons available raw) #:transparent)
+(define (controller-sample-id sample) (controller-device-id (controller-sample-device sample)))
 (struct controller-raw (connection mapping axes button-count buttons hats) #:transparent)
 ;; A driver owns all native resources. Only the facade holds its opaque handles.
 (struct controller-driver (info update! list-devices open-device connected?
                                read-buttons read-raw close-device! close!) #:transparent)
-(struct controller (driver-ref state error guid inspect? clock
-                               handle assigned profile inventory next-discovery
-                               preferred-guid generation sequence latest poll-ms discovery-ms)
+(struct connection (handle device profile generation) #:transparent)
+(struct controller (driver-ref state error guid inspect? all? clock
+                               connections inventory next-discovery
+                               preferred-guid generation sequence samples poll-ms discovery-ms)
   #:mutable)
 
 (define-runtime-path sdl-driver-path "sdl3.rkt")
@@ -42,11 +44,11 @@
   ((dynamic-require sdl-driver-path 'open-sdl-driver) mappings))
 
 (define (open-controller #:mode [mode 'auto] #:guid [guid #f] #:mappings [mappings #f]
-                         #:inspect? [inspect? #f] #:driver [make-driver load-driver]
+                         #:inspect? [inspect? #f] #:all? [all? #f] #:driver [make-driver load-driver]
                          #:clock [clock current-inexact-monotonic-milliseconds])
   (define-values (selector path) (normalize-controller-options mode guid mappings))
-  (define c (controller #f 'off #f selector inspect? clock
-                        #f #f #f '() -inf.0 #f 0 0 #f 0.0 #f))
+  (define c (controller #f 'off #f selector inspect? all? clock
+                        (make-hasheqv) '() -inf.0 #f 0 0 '() 0.0 #f))
   (when (eq? mode 'auto)
     (with-handlers ([exn:fail? (lambda (e)
                                 (set-controller-state! c 'unavailable)
@@ -59,20 +61,32 @@
   (and (controller-driver-ref c)
        (controller-driver-info (controller-driver-ref c))))
 
-(define (controller-assigned-device c) (controller-assigned c))
+(define (controller-latest c)
+  (define samples (controller-samples c))
+  (and (pair? samples) (car samples)))
 
-(define (drop-device! c d)
-  (define h (controller-handle c))
-  (set-controller-handle! c #f)
-  (set-controller-assigned! c #f)
-  (set-controller-profile! c #f)
-  (set-controller-latest! c #f)
-  (when h ((controller-driver-close-device! d) h)))
+(define (controller-assigned-device c)
+  (define sample (controller-latest c))
+  (and sample (controller-sample-device sample)))
+
+(define (drop-device! c d id)
+  (define owned (hash-ref (controller-connections c) id))
+  (hash-remove! (controller-connections c) id)
+  ((controller-driver-close-device! d) (connection-handle owned)))
 
 (define (release-driver! c d)
   ;; Retire references before closing; repeat shutdown is harmless.
   (set-controller-driver-ref! c #f)
-  (dynamic-wind void (lambda () (drop-device! c d)) (controller-driver-close! d)))
+  (set-controller-samples! c '())
+  (define problem #f)
+  (dynamic-wind
+    void
+    (lambda ()
+      (for ([id (in-list (hash-keys (controller-connections c)))])
+        (with-handlers ([exn:fail? (lambda (e) (unless problem (set! problem e)))])
+          (drop-device! c d id))))
+    (controller-driver-close! d))
+  (when problem (raise problem)))
 
 (define (controller-close! c)
   (define d (controller-driver-ref c))
@@ -84,7 +98,7 @@
   (set-controller-state! c 'unavailable)
   ;; Preserve the original error if shutdown reports a second error.
   (with-handlers ([exn:fail? void]) (release-driver! c d))
-  #f)
+  '())
 
 (define (wanted? c dev)
   (define expected (or (controller-guid c) (controller-preferred-guid c)))
@@ -95,60 +109,70 @@
   (define inventory (sort ((controller-driver-list-devices d)) < #:key controller-device-id))
   (set-controller-inventory! c inventory)
   (set-controller-next-discovery! c (+ began discovery-interval-ms))
-  (unless (controller-handle c)
-    (define eligible (filter (lambda (dev) (wanted? c dev)) inventory))
+  (define all? (controller-all? c))
+  (define connections (controller-connections c))
+  (when (or all? (hash-empty? connections))
+    (define eligible
+      (filter (lambda (dev)
+                (and (wanted? c dev)
+                     (not (hash-has-key? connections (controller-device-id dev)))))
+              inventory))
     ;; Diagnostics can inspect an unmapped joystick; gameplay needs a mapping.
     (define-values (mapped unmapped) (partition controller-device-mapped? eligible))
-    (for/or ([dev (in-list (append mapped unmapped))])
+    (for ([dev (in-list (append mapped unmapped))]
+          #:break (and (not all?) (not (hash-empty? connections))))
       (define h ((controller-driver-open-device d) dev (controller-inspect? c)))
-      (and h
-           (begin
-             (set-controller-handle! c h)
-             (set-controller-assigned! c dev)
-             (set-controller-profile!
-              c (profile-for-device (controller-device-name dev)
-                                    (controller-device-vendor dev)
-                                    (controller-device-product dev)))
-             (set-controller-preferred-guid! c (controller-device-guid dev))
-             (set-controller-generation! c (add1 (controller-generation c)))
-             (set-controller-state! c 'connected)
-             #t)))))
+      (when h
+        (define generation (add1 (controller-generation c)))
+        (define profile (profile-for-device (controller-device-name dev)
+                                            (controller-device-vendor dev)
+                                            (controller-device-product dev)))
+        (set-controller-generation! c generation)
+        (hash-set! connections (controller-device-id dev) (connection h dev profile generation))
+        (unless all? (set-controller-preferred-guid! c (controller-device-guid dev)))
+        (set-controller-state! c 'connected)))))
 
 (define (controller-poll! c)
+  (controller-poll-all! c)
+  (controller-latest c))
+
+(define (controller-poll-all! c)
   (define d (controller-driver-ref c))
   (set-controller-discovery-ms! c #f)
-  (and d
+  (if (not d) '()
        (with-handlers ([exn:fail? (lambda (e) (handle-failure! c d e))])
          (define clock (controller-clock c))
          (define began (clock))
          ((controller-driver-update! d))
-         (define lost? (and (controller-handle c)
-                            (not ((controller-driver-connected? d) (controller-handle c)))))
-         (when lost?
-           (drop-device! c d)
-           (set-controller-state! c 'disconnected)
+         (define connections (controller-connections c))
+         (define lost
+           (for/list ([(id owned) (in-hash connections)]
+                      #:unless ((controller-driver-connected? d) (connection-handle owned)))
+             id))
+         (unless (null? lost)
+           (for ([id (in-list lost)]) (drop-device! c d id))
+           (when (hash-empty? connections) (set-controller-state! c 'disconnected))
            ;; Report the loss this pass even if a replacement is ready.
            (set-controller-next-discovery! c -inf.0))
          (define checked-at (clock))
          (define read-began
-           (cond [(and (not lost?) (>= checked-at (controller-next-discovery c)))
+           (cond [(and (null? lost) (>= checked-at (controller-next-discovery c)))
                   (discover! c d checked-at)
                   (define discovered-at (clock))
                   (set-controller-discovery-ms! c (- discovered-at checked-at))
                   discovered-at]
                  [else checked-at]))
-         (define h (controller-handle c))
-         (define-values (buttons available)
-           (if h ((controller-driver-read-buttons d) h) (values 0 0)))
-         (define observed-at (clock))
-         (set-controller-poll-ms! c (+ (- checked-at began) (- observed-at read-began)))
-         (define s
-           (and h
-                (begin
-                  (set-controller-sequence! c (add1 (controller-sequence c)))
-                  (controller-sample
-                   (controller-generation c) (controller-assigned c) (controller-sequence c)
-                   observed-at (controller-profile c) buttons available
-                   (and (controller-inspect? c) ((controller-driver-read-raw d) h))))))
-         (set-controller-latest! c s)
-         s)))
+         (define samples
+           (for/list ([id (in-list (sort (hash-keys connections) <))])
+             (define owned (hash-ref connections id))
+             (define h (connection-handle owned))
+             (define-values (buttons available) ((controller-driver-read-buttons d) h))
+             (define observed-at (clock))
+             (set-controller-sequence! c (add1 (controller-sequence c)))
+             (controller-sample
+              (connection-generation owned) (connection-device owned) (controller-sequence c)
+              observed-at (connection-profile owned) buttons available
+              (and (controller-inspect? c) ((controller-driver-read-raw d) h)))))
+         (set-controller-poll-ms! c (+ (- checked-at began) (- (clock) read-began)))
+         (set-controller-samples! c samples)
+         samples)))

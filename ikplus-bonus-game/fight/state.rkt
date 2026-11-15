@@ -3,7 +3,7 @@
 (require "math.rkt")
 
 (provide (struct-out fighter) (struct-out fight-state) (struct-out fight-round)
-         (struct-out fight-body) (struct-out fight-picture) (struct-out fight-hud)
+         (struct-out fight-body) (struct-out fight-prop) (struct-out fight-picture) (struct-out fight-hud)
          (struct-out fight-display) (struct-out fight-step) (struct-out speaker-view)
          make-fighter fighter-at pair-geometry fighters-facing?
          (struct-out fight-sound-state))
@@ -26,7 +26,7 @@
   #:mutable #:transparent)
 
 (struct fight-state
-  (bank random initial-humans speed fighters round sound
+  (bank random initial-humans rules speed fighters round sound
         tick master active-service-count frame-counter wait-count foreground prepared presented
         pending-score pending-points score-latch belts pending-belts
         speaker event-sink scene-request last-contact bonus-gate)
@@ -38,6 +38,7 @@
   (slot x facing pose hit-ticks mark-phase award-ticks award-id award-slot award-x award-y
         burst? burst-x)
   #:transparent)
+(struct fight-prop fight-body () #:transparent)
 (struct speaker-view (column pose decorations) #:transparent)
 (struct fight-picture (counter bodies message message-number standings speaker aux-id round time)
   #:transparent)

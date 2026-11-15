@@ -1,7 +1,7 @@
 #lang racket/base
 
 (require rackunit skia skia/gpu "../bank.rkt" "../composite.rkt" "../render.rkt"
-         "../session.rkt" "../state.rkt")
+         "../rules.rkt" "../session.rkt" "../state.rkt")
 
 (define bank (load-fight-bank))
 
@@ -22,6 +22,11 @@
 (define (pixel frame x y)
   (bytes-ref frame (+ (* 320 y) x)))
 
+(define (with-blue-player frame [belt #x0f0])
+  (struct-copy fight-display frame
+               [hud (struct-copy fight-hud (fight-display-hud frame)
+                                 [humans '(1 1 1)] [belts (list #x888 #x888 belt)])]))
+
 (test-case "R66 pose 0 body pixels use full-width mirror and three plane maps"
   ;; Indexed source color on the first opaque bonnet/gi sample in the
   ;; R66 catalog, with a mirrored span origin based on 80 source pixels.
@@ -36,6 +41,28 @@
   (check-equal? (pixel overlap 81 152) 5 "the last opaque body wins")
   (check-eq? (pose-data-state (bank-pose bank #x57)) 'empty_list)
   (check-eq? (pose-data-state (bank-pose bank #x58)) 'zero_pointer))
+
+(test-case "Blue's belt is local to that body's pixels and follows painter order"
+  (define baseline (fixture '((2 50 0 0))))
+  (define reference (paint baseline))
+  (define frame (with-blue-player baseline))
+  (define indices (paint frame))
+  (define belt-pos
+    (for*/first ([y (in-range 115 192)] [x (in-range 68 148)]
+                 #:when (= 9 (pixel reference x y)))
+      (+ x (* y 320))))
+  (check-not-false belt-pos)
+  (define palette (make-fight-palette bank (fight-hud-belts (fight-display-hud frame)) #:bomb? #t))
+  (define rgba (fight-indices->rgba! indices palette (make-bytes (* 320 200 4))))
+  (define (rgba-at pos) (subbytes rgba (* 4 pos) (* 4 (add1 pos))))
+  (check-equal? (rgba-at (+ (* 320 152) 81)) (bytes 0 0 255 255) "blue gi survives bomb palette")
+  (check-equal? (rgba-at belt-pos) (bytes 0 255 0 255) "only player belt pixels use rank colour")
+  (check-equal? (pixel (paint (with-blue-player (fixture '((2 50 0 0) (1 50 0 0)))))
+                       81 152)
+                5 "overlapping red pixels replace blue style")
+  (define (marker-at pixels)
+    (for*/list ([y (in-range 8)] [x (in-range 208 224)]) (pixel pixels x y)))
+  (check-not-equal? (marker-at reference) (marker-at indices)))
 
 (test-case "Combined shadows match the R14 floor-map model"
   ;; Hashes come from applying the source manifest's independent output-to-
@@ -73,7 +100,12 @@
 
 (when (getenv "IKPLUS_TEST_METAL")
   (test-case "Raster and Metal paint identical native-size fight pixels"
-    (define frame (fixture '((2 115 1 #x27) (1 83 1 #x14) (0 53 0 #x45))))
+    (define base (with-blue-player (fixture '((2 115 1 #x27) (1 83 1 #x14) (0 53 0 #x45)))))
+    (define frame
+      (struct-copy fight-display base
+                   [picture (struct-copy fight-picture (fight-display-picture base)
+                                         [message (local-result '(1 2))]
+                                         [aux-id 'local-belts])]))
     (define r (make-fight-renderer bank))
     (define gpu (make-gpu-context #:backend 'metal))
     (define (draw canvas im)

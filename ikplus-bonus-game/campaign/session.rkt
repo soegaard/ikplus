@@ -6,6 +6,7 @@
          "../fight/messages.rkt"
          "../fight/session.rkt"
          "../fight/state.rkt"
+         "../game/players.rkt"
          "../physics/ikplus-ball-core.rkt"
          "../physics/ikplus-bonus-score.rkt"
          "../physics/ikplus-bonus-session.rkt"
@@ -36,11 +37,12 @@
 (define (message-seed seed) (bitwise-xor seed #x4d534747))
 
 (define (make-campaign-session bank masks #:seed [seed #x1988] #:humans [humans '(1 0 0)]
+                               #:rules [rules 'retail]
                                #:speed [speed 2] #:sound? [sound? #t]
                                #:bomb-bank [bomb-bank (load-bomb-bank)])
   ;; Fight audio is still modeled when desktop output is muted, so its RNG
   ;; consumption (including the two draws for effect pitch) stays identical.
-  (campaign (make-fight-session bank #:seed seed #:humans humans #:speed speed)
+  (campaign (make-fight-session bank #:seed seed #:humans humans #:rules rules #:speed speed)
             masks seed sound? 1 0 0 0 (bonus-seed seed) 0
             (make-title-random (message-seed seed)) #f #f #f
             bomb-bank 0 (bomb-seed seed) #f))
@@ -350,15 +352,18 @@
                         #:trace [trace #f] #:bonus-trace [bonus-trace #f])
   (cond [(campaign-aborted? c) (campaign-service #f #f)]
         [else
+         (define normalized
+           (normalize-player-codes 'campaign-step! codes
+                                   (positive? (fighter-human (fighter-at (campaign-fight c) 2)))))
          (set-campaign-tick! c (add1 (campaign-tick c)))
          (define run (campaign-run c))
          (cond [run
                 (scenery-step!)
                 (if (ball-run? run)
-                    (step-ball-run! c run codes trace bonus-trace)
-                    (step-bomb-run! c run codes trace bonus-trace))]
+                    (step-ball-run! c run normalized trace bonus-trace)
+                    (step-bomb-run! c run normalized trace bonus-trace))]
                [else
-                (define result (fight-service-step! (campaign-fight c) codes
+                (define result (fight-service-step! (campaign-fight c) normalized
                                                     #:scenery-step! scenery-step! #:trace trace))
                 (define request (fight-step-scene-request result))
                 (cond [(fight-bonus-handoff? request)

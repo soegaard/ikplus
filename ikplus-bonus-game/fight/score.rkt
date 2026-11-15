@@ -28,7 +28,8 @@
   (define slot (fighter-slot f))
   (if (zero? (fighter-human f))
       (if (zero? slot) #xc00 #xe6e)
-      (bank-u16 bank 'belts (+ #xaad2 (* 48 slot)
+      ;; The blue human uses the white player's rank colour sequence.
+      (bank-u16 bank 'belts (+ #xaad2 (if (= slot 1) 48 0)
                                (* 2 (belt-rank bank (fighter-total-score f)))))))
 
 (define (belt-name bank total)

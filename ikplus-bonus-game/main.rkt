@@ -16,13 +16,16 @@
          skia/bitmap
          skia/gpu
          skia/gpu-gui
+         "game/players.rkt"
          "gui-event-trace.rkt"
          "input/actions.rkt"
          "input/controller.rkt"
+         "input/players.rkt"
          "input/profiles.rkt"
-         "input/state.rkt"
          "title/bank.rkt"
          "title/model.rkt"
+         "title/player-setup.rkt"
+         "title/player-setup-render.rkt"
          "title/render.rkt"
          "title/scene-control.rkt"
          "fight/bank.rkt"
@@ -196,6 +199,7 @@
                 #:bomb? [direct-bomb? #f]
                 #:bomb-difficulty [bomb-difficulty 0]
                 #:bomb-seed [bomb-seed #x1988]
+                #:players [initial-player-count 1]
                 #:controller [controller-mode 'auto]
                 #:controller-guid [controller-guid #f]
                 #:controller-mappings [controller-mappings #f])
@@ -204,6 +208,14 @@
     (raise-argument-error 'launch "'auto, 'gpu, or 'raster" renderer))
   (unless (memq backend '(auto metal opengl direct3d))
     (raise-argument-error 'launch "'auto, 'metal, 'opengl, or 'direct3d" backend))
+  (validate-player-options initial-player-count controller-mode
+                           (or skip-title? direct-bomb? initial-ambient
+                               auto-periscope-capture? auto-ambient-capture?))
+  (define direct-setup? (and direct-fight? (> initial-player-count 1)))
+  (define player-count initial-player-count)
+  (define setup (and direct-setup? (make-player-setup player-count)))
+  (define match-sources #f)
+  (define recovery-slot #f)
   ;; macOS starts on Metal. Other systems default to the portable raster mode;
   ;; explicitly request --renderer gpu for their native GPU presenter.
   (define gpu? (if (eq? renderer 'auto) (eq? (system-type 'os) 'macosx)
@@ -245,7 +257,7 @@
   (define music-available? #t)
   (define scene (if direct-bomb? 'bomb
                     (initial-scene skip-title? auto-periscope-capture? auto-ambient-capture?
-                                   initial-ambient direct-fight?)))
+                                   initial-ambient (and direct-fight? (not direct-setup?)))))
   (define title #f)
   (define title-unavailable? #f)
   (define title-renderer #f)
@@ -271,7 +283,7 @@
   (define fight-pause-start-ms #f)
   (define fight-pause-phase? #f)
 
-  (define (prepare-fight-model!)
+  (define (prepare-fight-model! [count (if match-sources player-count 1)])
     (with-handlers ([exn:fail?
                      (lambda (e)
                        (set! fight-error (exn-message e))
@@ -287,6 +299,7 @@
             [else
              (set! campaign (make-campaign-session fight-bank collision-buffers
                                                    #:seed fight-seed #:speed fight-speed-choice
+                                                   #:humans (player-roster count) #:rules (player-rules count)
                                                    #:sound? sounds? #:bomb-bank bomb-bank))
              (set! fight (campaign-fight campaign))])
       (set! fight-error #f)
@@ -366,8 +379,10 @@
           #f)))))
   (define histories (make-vector 4 '()))
   (define last-objects (make-vector 4 #f))
-  (define input (make-game-input))
+  (define input (make-player-input))
   (define pad #f)
+  (define solo-pad #f)
+  (define solo-pad-guid #f)
   (define controller-disconnected? #f)
   (define remainder-ms 0.0)
   (define previous-ms (current-inexact-monotonic-milliseconds))
@@ -551,19 +566,38 @@
   (define (capture-active?)
     (or periscope-recording periscope-export-timer ambient-recording ambient-export-timer))
 
-  (define (trace-input! name detail [began #f] [finished #f] #:code [code #f])
+  (define (input-source slot)
+    (cond [match-sources (vector-ref match-sources slot)]
+          [setup (vector-ref (player-setup-sources setup) slot)]
+          [else (and (= slot 0) (or solo-pad 'keyboard))]))
+
+  (define (pad-sample id)
+    (and pad id (findf (lambda (s) (eqv? (controller-sample-id s) id)) (controller-samples pad))))
+
+  (define (trace-input! name detail [began #f] [finished #f]
+                        #:code [code #f] #:codes [codes #f] #:slot [slot #f] #:device [id #f])
     (when trace-state
       (define now (or finished (current-inexact-milliseconds)))
-      (define sample (and pad (controller-latest pad)))
+      (define source (or id (and slot (input-source slot))))
+      (define sample (pad-sample source))
+      (define slots (or match-sources (and setup (player-setup-sources setup))))
       (trace-gui-span! trace-state name (or began now) now
                        #:input (list scene
                                      (and sample (controller-sample-sequence sample))
                                      (and sample (controller-sample-generation sample))
                                      code
-                                     (and code sample (game-input-pad-ready? input)
+                                     (and code sample (player-input-pad-ready? input source)
                                           (- (current-inexact-monotonic-milliseconds)
                                              (controller-sample-time-ms sample)))
-                                     detail))))
+                                     detail (and slot (add1 slot)) (and (number? source) source)
+                                     (or slots (vector 'keyboard solo-pad))
+                                     (and codes (vector-ref codes 0))
+                                     (and codes (vector-ref codes 1))
+                                     (and codes (vector-ref codes 2))
+                                     (and codes
+                                          (for/vector #:length 3 ([i (in-range 3)])
+                                            (define s (pad-sample (input-source i)))
+                                            (and s (controller-sample-generation s))))))))
 
   (define (ensure-controller-paused! disconnected?)
     (unless (or (title-scene?) (capture-active?) closed? failed?)
@@ -572,22 +606,88 @@
             [disconnected? (request-frame!)])))
 
   (define (note-game-activation! active?)
-    (unless (eq? active? (game-input-focused? input))
-      (game-input-focus! input active?)
+    (unless (eq? active? (player-input-focused? input))
+      (player-input-focus! input active?)
       (unless active?
-        (game-input-clear-keys! input)
-        (when (game-input-pad-connected? input) (ensure-controller-paused! #f)))
+        (when (if match-sources (ormap number? (vector->list match-sources)) solo-pad)
+          (ensure-controller-paused! #f)))
       (trace-input! 'controller-focus (if active? 'active 'inactive))))
+
+  (define (select-solo-pad! sample)
+    (set! solo-pad (controller-sample-id sample))
+    (set! solo-pad-guid (controller-device-guid (controller-sample-device sample))))
+
+  (define (update-solo-pad! samples lost)
+    (cond [(and solo-pad (memv solo-pad lost))
+           (set! solo-pad #f)
+           #t]
+          [(not solo-pad)
+           (define sample
+             (findf (lambda (s) (or (not solo-pad-guid)
+                                    (equal? solo-pad-guid (controller-device-guid (controller-sample-device s)))))
+                    samples))
+           (when sample (select-solo-pad! sample))
+           #f]
+          [else #f]))
+
+  (define (missing-match-slots)
+    (if match-sources (missing-source-slots player-count match-sources) '()))
+
+  (define (select-recovery-slot! slot)
+    (when (memv slot (missing-match-slots))
+      (set! recovery-slot slot)
+      (request-frame!)))
+
+  (define (claim-player-source! source)
+    (and recovery-slot (not (source-slot match-sources source))
+         (let ([slot recovery-slot])
+           (set! match-sources (set-player-source match-sources slot source))
+           (set! recovery-slot (first-missing-match-slot))
+           (consume-scene-input! 'player-reconnect)
+           (trace-input! 'controller-action 'rejoin #:slot slot #:device (and (number? source) source))
+           (refresh-labels!)
+           (request-frame!)
+           #t)))
+
+  (define (first-missing-match-slot)
+    (define missing (missing-match-slots))
+    (and (pair? missing) (car missing)))
+
+  (define (service-match-controllers! edges lost solo-lost?)
+    (define before match-sources)
+    (when match-sources (set! match-sources (remove-player-sources match-sources lost)))
+    (cond
+      [(if match-sources (not (eq? before match-sources)) solo-lost?)
+       (set! recovery-slot (first-missing-match-slot))
+       (ensure-controller-paused! (not match-sources))]
+      [else
+       (define assigned (or match-sources (vector solo-pad)))
+       (define command (controller-action-for-players edges assigned scene paused?))
+       (cond [(and command (eq? (car command) 'title))
+              (trace-input! 'controller-action 'title #:device (cdr command)
+                            #:slot (source-slot assigned (cdr command)))
+              (enter-title!)]
+             [recovery-slot
+              (for/or ([edge (in-list edges)]
+                       #:unless (source-slot assigned (source-edge-id edge))
+                       #:when (eq? 'confirm (controller-setup-action (source-edge-observation edge))))
+                (claim-player-source! (source-edge-id edge)))]
+             [command
+              (trace-input! 'controller-action (car command) #:device (cdr command)
+                            #:slot (source-slot assigned (cdr command)))
+              (dispatch-scene-action! (car command))])]))
 
   (define (service-controller!)
     (cond
-      [(capture-active?) (game-input-rearm! input)]
+      [(capture-active?) (player-input-rearm! input)]
       [(and pad (not closed?) (not failed?)
             (memq (controller-state pad) '(waiting connected disconnected)))
        (define began (and trace-state (current-inexact-milliseconds)))
        (define old-state (controller-state pad))
-       (define sample (controller-poll! pad))
-       (define event (game-input-observe! input sample))
+       (define samples (controller-poll-all! pad))
+       (define batch (player-input-observe! input samples))
+       (define lost (input-batch-lost batch))
+       (define solo-lost? (update-solo-pad! samples lost))
        (define state (controller-state pad))
        (when (and (eq? state 'unavailable) (not (eq? state old-state)))
          (eprintf "IK+ controller: ~a\n" (controller-error pad)))
@@ -596,20 +696,18 @@
          (define discovery (controller-discovery-ms pad))
          (trace-input! (if discovery 'controller-discovery 'controller-poll)
                        (and discovery (list 'enumeration-open-ms discovery)) began end))
-       (when (pad-observation-changed? event)
-         (trace-input! 'controller-connection state)
-         (when (or (title-scene?) controller-disconnected?) (request-frame!)))
-       (cond [(pad-observation-lost? event) (ensure-controller-paused! #t)]
-             [(controller-scene-action event scene paused?)
-              => (lambda (action)
-                   (trace-input! 'controller-action action)
-                   (dispatch-scene-action! action))])]))
+       (when (input-batch-changed? batch)
+         (trace-input! 'controller-connection (list state lost (map controller-sample-id samples)))
+         (request-frame!))
+       (if (title-scene?)
+           (service-title-controllers! (input-batch-edges batch) lost)
+           (service-match-controllers! (input-batch-edges batch) lost solo-lost?))]))
 
   (define (close-controller!)
     (when pad
       (with-handlers ([exn:fail? (lambda (e) (eprintf "IK+ controller: ~a\n" (exn-message e)))])
         (controller-close! pad))
-      (game-input-observe! input #f)))
+      (player-input-observe! input '())))
 
   (define (audio-status)
     (cond [(not sounds?) "OFF"]
@@ -652,7 +750,7 @@
      help-label
      (case scene
        [(title)
-        "ENTER/SPACE or click: fight\nB: ball-and-shield practice\nO: bomb practice\nP: pause  N: step when paused\nR: restart title  Esc: quit\nF: FPS  F1: diagnostics\nM: audio  F3: music  L: save trace"]
+        "LEFT/RIGHT: player count\nENTER/SPACE or click: select\nB: ball-and-shield practice\nO: bomb practice\nP: pause  N: step when paused\nR: restart title  Esc: back or quit\nF: FPS  F1: diagnostics\nM: audio  F3: music  L: save trace"]
        [(fight)
         (string-append
          "ARROWS: direction  SPACE: Fire\nP: pause  N: step when paused\nF6–F10: speed  B: belt rank\n"
@@ -712,39 +810,50 @@
                         long-gaps-with-gc))))))
 
   (define (controller-action-available? accessor)
-    (define sample (and pad (controller-latest pad)))
-    (and sample
-         (pad-pressed? (controller-sample-available sample)
-                       (accessor (controller-sample-profile sample)))))
+    (and pad
+         (for/or ([sample (in-list (controller-samples pad))]
+                  #:when (or (title-scene?)
+                             (if match-sources (source-slot match-sources (controller-sample-id sample))
+                                 (eqv? (controller-sample-id sample) solo-pad))))
+           (pad-pressed? (controller-sample-available sample)
+                         (accessor (controller-sample-profile sample))))))
+
+  (define (assigned-source-name source)
+    (cond [(eq? source 'keyboard) "Keyboard"]
+          [(pad-sample source) => (lambda (sample) (controller-device-name (controller-sample-device sample)))]
+          [else "Controller"]))
 
   (define (refresh-controller-labels!)
     (when (and pad controller-label controller-help-label)
       (define state (controller-state pad))
-      (define sample (controller-latest pad))
       (define inventory (controller-inventory pad))
       (set-diagnostic-lines!
        controller-label
-       (cond [sample
-              (format "CONTROLLER: ~a\n~a  /  connection ~a\n~a  /  poll ~a ms"
-                      (controller-device-name (controller-sample-device sample))
-                      (if (game-input-pad-ready? input) "Ready" "Release controls in game window")
-                      (controller-sample-generation sample)
-                      (pad-buttons (controller-sample-buttons sample))
-                      (format-milliseconds (controller-poll-ms pad)))]
-             [(eq? state 'unavailable) "Controller unavailable (see terminal)"]
-             [(eq? state 'disconnected) "Controller disconnected"]
-             [(eq? state 'off) "Controller: off"]
-             [(pair? inventory) "No eligible controller (see controller test)"]
-             [else "Waiting for a controller"]))
+       (string-join
+        (cons (format "SDL ~a  /  ~a mapped  /  poll ~a ms" state (length (controller-samples pad))
+                      (format-milliseconds (controller-poll-ms pad)))
+              (for/list ([slot (in-range (cond [setup (player-setup-count setup)]
+                                               [match-sources player-count] [else 1]))])
+                (define source (input-source slot))
+                (define sample (pad-sample source))
+                (cond [sample
+                       (format "P~a  ~a #~a/g~a  ~a"
+                               (add1 slot) (assigned-source-name source) source
+                               (controller-sample-generation sample)
+                               (if (player-input-pad-ready? input source)
+                                   (pad-buttons (controller-sample-buttons sample)) "release controls"))]
+                      [source (format "P~a  ~a" (add1 slot) (assigned-source-name source))]
+                      [else (format "P~a  ~a" (add1 slot) (if setup "waiting to join" "disconnected"))])))
+        "\n"))
       (set-diagnostic-lines!
        controller-help-label
-       (if sample
+       (if (pair? (controller-samples pad))
            (string-join
             (filter values
                     (list
                      (case scene
                        [(title) (and (controller-action-available? pad-profile-fire)
-                                     "Face buttons: start campaign")]
+                                     "D-pad: players  A/B: select or join")]
                        [(bonus) "D-pad: move shield"]
                        [else (if (controller-action-available? pad-profile-fire)
                                  "D-pad + face button: Fire moves" "D-pad: direction")])
@@ -1068,11 +1177,11 @@
                                             difficulty slot phase (map bcd->integer totals)
                                             ball-difficulty bomb-difficulty payload)))))
 
-  (define (campaign-single-step! code)
+  (define (campaign-single-step! codes)
     (and (not fight-error) campaign
          (with-handlers ([exn:fail? (lambda (e) (mark-fight-error! e) #f)])
            (define result
-             (campaign-step! campaign (vector code #x0f)
+             (campaign-step! campaign codes
                              #:scenery-step! scenery-service-step!
                              #:trace (and (or trace-state audio-trace-state) trace-campaign-event!)
                              #:bonus-trace (and audio-trace-state trace-bonus-sound!)))
@@ -1125,16 +1234,27 @@
                           (effects-engine-generation effects) phase id lane source slot #f #f delay)))
 
   (define (game-single-step!)
-    (define c (game-input-controls input))
-    (define code (if (practice-bonus?) (controls-shield-nibble c) (controls-fight-code c)))
-    (when trace-state (trace-input! 'input-tick #f #:code code))
-    (cond [campaign (campaign-single-step! code)]
-          [(practice-bomb?)
-           (scenery-service-step!)
-           (bomb-step! bomb-practice code
-                       #:trace (and audio-trace-state trace-bonus-sound!))]
-          [(practice-bonus?) (bonus-single-step! code)]
-          [else #f]))
+    (cond
+      [campaign
+       (define codes
+         (if match-sources
+             (for/vector #:length 3 ([source (in-vector match-sources)])
+               (controls-fight-code (player-input-controls input source)))
+             (vector (controls-fight-code (player-input-controls input 'keyboard solo-pad)) #x0f #x0f)))
+       (when trace-state
+         (define slot (campaign-participant campaign))
+         (trace-input! 'input-tick #f #:slot (or slot (and (not match-sources) 0))
+                       #:code (vector-ref codes (or slot 0)) #:codes codes))
+       (campaign-single-step! codes)]
+      [else
+       (define c (player-input-controls input 'keyboard solo-pad))
+       (define code (if (practice-bonus?) (controls-shield-nibble c) (controls-fight-code c)))
+       (trace-input! 'input-tick #f #:slot 0 #:code code #:codes (and trace-state (vector code #x0f #x0f)))
+       (cond [(practice-bomb?)
+              (scenery-service-step!)
+              (bomb-step! bomb-practice code #:trace (and audio-trace-state trace-bonus-sound!))]
+             [(practice-bonus?) (bonus-single-step! code)]
+             [else #f])]))
 
   (define (step-without-playback!)
     (define intent (game-single-step!))
@@ -1143,7 +1263,10 @@
                             intent 'suppressed-output #f)))
 
   (define (toggle-pause!)
-    (set! paused? (not paused?))
+    (unless (and paused? recovery-slot) (change-pause! (not paused?))))
+
+  (define (change-pause! pause?)
+    (set! paused? pause?)
     (consume-scene-input! (if paused? 'pause 'resume))
     (unless paused? (set! controller-disconnected? #f))
     (when campaign
@@ -1164,7 +1287,7 @@
        (when paused?
          (set! title-start-ms #f)
          (title-single-step!))]
-      [(or paused? (practice-bonus?))
+      [(and (not recovery-slot) (or paused? (practice-bonus?)))
        (unless paused? (toggle-pause!))
        (step-without-playback!)])
     (refresh-labels!)
@@ -1202,10 +1325,11 @@
     (reset-scenery!))
 
   (define (reset-pause!)
-    (set! paused? #f)
+    (set! paused? (and recovery-slot #t))
     (set! controller-disconnected? #f)
-    (set! fight-pause-start-ms #f)
-    (when pause-button (send pause-button set-label "Pause"))
+    (set! fight-pause-start-ms (and paused? (current-inexact-monotonic-milliseconds)))
+    (when (and paused? campaign) (set! fight-pause-phase? (bitwise-bit-set? (campaign-pause-tick) 4)))
+    (when pause-button (send pause-button set-label (if paused? "Resume" "Pause")))
     (sync-audio-pause!))
 
   (define (campaign-pause-tick)
@@ -1227,7 +1351,7 @@
             (if gpu? "GPU" "CPU")))
 
   (define (consume-scene-input! [reason 'scene])
-    (game-input-consume! input)
+    (player-input-consume! input)
     (trace-input! 'input-boundary reason))
 
   (define (finish-scene-change! next #:automatic? [automatic? #f])
@@ -1251,6 +1375,7 @@
 
   (define (enter-bonus!)
     (when (and (title-scene?) (not closed?) (not failed?))
+      (set! setup #f)
       (set! title-start-ms #f)
       (when title-renderer (title-renderer-close! title-renderer))
       (effects-reset! effects)
@@ -1258,7 +1383,8 @@
       (finish-scene-change! 'bonus)))
 
   (define (enter-bomb!)
-    (when (and (title-scene?) (not closed?) (not failed?) (prepare-fight-model!))
+    (when (and (title-scene?) (not closed?) (not failed?) (prepare-fight-model! 1))
+      (set! setup #f)
       (set! title-start-ms #f)
       (when title-renderer (title-renderer-close! title-renderer))
       (effects-reset! effects)
@@ -1270,8 +1396,10 @@
       (reset-scenery!)
       (finish-scene-change! 'bomb)))
 
-  (define (enter-fight!)
+  (define (enter-fight! [sources #f])
     (when (and (title-scene?) (not closed?) (not failed?))
+      (set! match-sources sources)
+      (set! setup #f)
       (set! title-start-ms #f)
       (when title-renderer (title-renderer-close! title-renderer))
       (effects-reset! effects)
@@ -1280,12 +1408,64 @@
       (reset-scenery!)
       (finish-scene-change! 'fight)))
 
+  (define (choose-player-count! action)
+    (set! player-count (next-player-count player-count action))
+    (request-frame!))
+
+  (define (confirm-player-count! source)
+    (cond [(= player-count 1)
+           (define sample (pad-sample source))
+           (when sample (select-solo-pad! sample))
+           (enter-fight!)]
+          [else
+           (set! setup (make-player-setup player-count source))
+           (when paused? (change-pause! #f))
+           (consume-scene-input! 'player-setup)
+           (refresh-labels!)
+           (request-frame!)]))
+
+  (define (replace-setup! next)
+    (unless (equal? setup next)
+      (set! setup next)
+      (trace-input! 'player-assignments 'setup)
+      (refresh-labels!)
+      (request-frame!)))
+
+  (define (setup-action! source action [can-start? #t])
+    (define-values (next start?) (player-setup-act setup source action))
+    (replace-setup! next)
+    (and start? can-start? (begin (enter-fight! (player-setup-sources setup)) #t)))
+
+  (define (service-title-controllers! edges lost)
+    (cond
+      [setup
+       (replace-setup! (struct-copy player-setup setup
+                                    [sources (remove-player-sources (player-setup-sources setup) lost)]))
+       (define ready-before? (player-setup-ready? setup))
+       (for/or ([edge (in-list edges)]
+                #:do [(define action (controller-setup-action (source-edge-observation edge)))]
+                #:when action)
+         (setup-action! (source-edge-id edge) action ready-before?))]
+      [else
+       (for/or ([edge (in-list edges)]
+                #:do [(define action (controller-title-action (source-edge-observation edge)))]
+                #:when action)
+         (define id (source-edge-id edge))
+         (trace-input! 'controller-action action #:device id)
+         (case action
+           [(play) (confirm-player-count! id)]
+           [else (choose-player-count! action)])
+         #t)]))
+
   (define (enter-title!)
     (when (and (not closed?) (not failed?) (prepare-title-model!))
       (cancel-periscope-capture!)
       (cancel-ambient-capture!)
       (effects-reset! effects)
       (discard-campaign!)
+      (set! match-sources #f)
+      (set! recovery-slot #f)
+      (set! setup #f)
       (install-bonus-session! #f)
       (set! bomb-current #f)
       (when fight-renderer (fight-renderer-close! fight-renderer))
@@ -2294,14 +2474,13 @@
                              #:trace (and trace-state trace-title-span!)))
     (canvas-clear! canvas "#111822")
     (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
-    (define prompt
-      (if (controller-action-available? pad-profile-start)
-          "START PLAY  B BALLS  O BOMBS"
-          "ENTER PLAY  B BALLS  O BOMBS"))
-    (draw-retail-text canvas font prompt (/ (- scene-width (* 8 (string-length prompt))) 2) 204)
+    (define (text label x y) (draw-retail-text canvas font label x y))
+    (if setup
+        (draw-player-setup! canvas text setup assigned-source-name (controller-state pad))
+        (draw-player-selector! text player-count (controller-action-available? pad-profile-start)))
     (when title-fps-visible?
       (draw-retail-text canvas font
-                        (format "~a FPS" (inexact->exact (round callback-rate))) 0 204)))
+                        (format "~a FPS" (inexact->exact (round callback-rate))) 4 4)))
 
   (define (paused-frame frame)
     (if paused?
@@ -2426,13 +2605,24 @@
       [else (draw-scene canvas art context)])
     ;; Both renderers composite this after the cached game image, so a hotplug
     ;; can update the notice even when no model frame has changed.
-    (when (and paused? controller-disconnected?)
+    (when (and match-sources
+               (or (and (bonus-scene?) (eq? (campaign-phase campaign) 'bonus-intro))
+                   (and (bomb-scene?) (eq? (campaign-phase campaign) 'intro))))
+      (draw-bonus-participant!
+       canvas (lambda (label x y) (draw-retail-text canvas (art-set-font art) label x y))
+       (campaign-participant campaign)))
+    (cond
+      [(and paused? recovery-slot)
+       (draw-player-recovery!
+        canvas (lambda (label x y) (draw-retail-text canvas (art-set-font art) label x y))
+        (missing-match-slots) recovery-slot (not (source-slot match-sources 'keyboard)))]
+      [(and paused? controller-disconnected?)
       (define font (art-set-font art))
       (draw-rect canvas 56 78 208 34 (make-paint #:color "#111822"))
       (draw-retail-text canvas font "CONTROLLER DISCONNECTED" 68 83)
       (define hint (if (controller-action-available? pad-profile-start)
                        "START OR P RESUME" "P RESUME"))
-      (draw-retail-text canvas font hint (quotient (- scene-width (* 8 (string-length hint))) 2) 98)))
+       (draw-retail-text canvas font hint (quotient (- scene-width (* 8 (string-length hint))) 2) 98)]))
 
   (define (paint-raster widget dc)
     (with-handlers ([exn:fail? render-error])
@@ -2510,7 +2700,7 @@
       (define/augment (on-close) (send this show #f))))
   (define (dispatch-scene-action! action [key #f])
     (case action
-      [(play) (enter-fight!)]
+      [(play) (confirm-player-count! 'keyboard)]
       [(bonus) (enter-bonus!)]
       [(bomb) (enter-bomb!)]
       [(belt) (when fight (fight-report-belt! fight))]
@@ -2545,12 +2735,39 @@
        (refresh-labels!)
        (request-frame!)]))
 
+  (define (keyboard-action! key)
+    (cond
+      [(and (title-scene?) setup)
+       (case key
+         [(escape) (replace-setup! #f) (consume-scene-input! 'player-setup-cancel)]
+         [(#\return #\newline numpad-enter) (setup-action! 'keyboard 'confirm)]
+         [(#\space) (setup-action! 'keyboard 'join)]
+         [else
+          (define action (scene-key-action scene key paused?))
+          (unless (memq action '(bonus bomb)) (dispatch-scene-action! action key))])]
+      [(and (title-scene?) (memq key '(left right))) (choose-player-count! key)]
+      [(and paused? recovery-slot (memv key '(up down #\return #\newline numpad-enter)))
+       (case key
+         [(up down)
+          (define slots (missing-match-slots))
+          (define index (index-of slots recovery-slot))
+          (select-recovery-slot!
+           (list-ref slots (modulo (+ index (if (eq? key 'up) -1 1)) (length slots))))]
+         [else (claim-player-source! 'keyboard)])]
+      [else
+       (dispatch-scene-action! (scene-key-action scene key paused? #:campaign? (and campaign #t)) key)]))
+
+  (define (logical-mouse-coordinates widget event content-height)
+    (define-values (width height) (send widget get-client-size))
+    (define-values (scale ox oy) (viewport width height content-height))
+    (values (/ (- (send event get-x) ox) scale) (/ (- (send event get-y) oy) scale)))
+
   (define (input-canvas-mixin base%)
     ;; Keyboard and controller dispatch the same actions, from separate inputs.
     (class base%
       (super-new)
       (define/override (on-focus focused?)
-        (unless focused? (game-input-clear-keys! input)))
+        (unless focused? (player-input-clear-keys! input)))
       (define/override (on-char event)
         (define released? (eq? (send event get-key-code) 'release))
         (define raw (if released?
@@ -2558,20 +2775,24 @@
                         (send event get-key-code)))
         (define key (if (char? raw) (char-downcase raw) raw))
         (cond
-          [released? (game-input-release-key! input key)]
-          [(game-input-press-key! input key)
-           (dispatch-scene-action!
-            (scene-key-action scene key paused? #:campaign? (and campaign #t)) key)]))
+          [released? (player-input-release-key! input key)]
+          [(player-input-press-key! input key) (keyboard-action! key)]))
       (define/override (on-event event)
         (when (send event button-down? 'left)
           (send this focus)
-          (case (scene-click-action scene)
-            [(play) (enter-fight!)]
-            [(inspect)
-             (define-values (width height) (send this get-client-size))
-             (define-values (scale ox oy) (viewport width height))
-             (define gx (/ (- (send event get-x) ox) scale))
-             (define gy (/ (- (send event get-y) oy) scale))
+          (define-values (gx gy)
+            (logical-mouse-coordinates this event (if (title-scene?) title-height scene-height)))
+          (cond
+            [(and paused? recovery-slot)
+             (define slot (recovery-seat-at (missing-match-slots) gx gy))
+             (when slot (select-recovery-slot! slot))]
+            [(and (title-scene?) setup)
+             (define slot (setup-clear-at gx gy))
+             (when slot
+               (replace-setup! (player-setup-clear setup slot))
+               (consume-scene-input! 'player-setup-clear))]
+            [(eq? (scene-click-action scene) 'play) (confirm-player-count! 'keyboard)]
+            [(eq? (scene-click-action scene) 'inspect)
              (define near
                (for/fold ([best #f]) ([slot (in-range 4)])
                  (define b (vector-ref (world-balls simulation) slot))
@@ -2721,7 +2942,7 @@
   (set! periscope-capture-label (make-diagnostic-lines side 1))
   (set! ambient-capture-label (make-diagnostic-lines side 1))
   (set! help-label (make-diagnostic-lines side 9))
-  (set! controller-label (make-diagnostic-lines side 3))
+  (set! controller-label (make-diagnostic-lines side 4))
   (set! controller-help-label (make-diagnostic-lines side 3))
   (update-scene-controls!)
 
@@ -2731,7 +2952,7 @@
         (if (or auto-periscope-capture? auto-ambient-capture?)
             (open-controller #:mode 'off)
             (open-controller #:mode controller-mode #:guid controller-guid
-                             #:mappings controller-mappings)))
+                             #:mappings controller-mappings #:all? #t)))
   (when (controller-error pad)
     (eprintf "IK+ controller: ~a\n" (controller-error pad)))
 
@@ -2880,6 +3101,7 @@
   (define selected-bomb? #f)
   (define selected-bomb-difficulty 0)
   (define selected-bomb-seed #x1988)
+  (define selected-player-count 1)
   (define selected-controller 'auto)
   (define selected-controller-guid #f)
   (define selected-controller-mappings #f)
@@ -2919,15 +3141,17 @@
     (set! selected-music-gain value)]
    [("--fullscreen") "Start the game window in native fullscreen mode"
     (set! selected-fullscreen? #t)]
+   [("--players") count "Choose 1, 2, or 3 human players (default 1)"
+    (set! selected-player-count (string->number count))]
    [("--controller") mode "auto, or off for keyboard only"
     (set! selected-controller (string->symbol mode))]
-   [("--controller-guid") guid "Select the controller with this SDL GUID"
+   [("--controller-guid") guid "Only allow controllers with this SDL GUID"
     (set! selected-controller-guid guid)]
    [("--controller-mappings") path "Load additional SDL3 controller mappings"
     (set! selected-controller-mappings path)]
    [("--skip-title") "Start directly in ball-and-shield practice"
     (set! selected-skip-title? #t)]
-   [("--fight") "Start the campaign without the title"
+   [("--fight") "Start the solo campaign or open multiplayer setup"
     (set! selected-fight? #t)]
    [("--bomb") "Start bomb bonus practice without the title"
     (set! selected-bomb? #t)]
@@ -2975,6 +3199,9 @@
       (raise-user-error 'ikplus "--ambient must be fish, spider, crawler, leaf-eater, bird or pacman"))
     (set! selected-ambient (string->symbol kind))]
    #:args () (void))
+  (validate-player-options selected-player-count selected-controller
+                           (or selected-skip-title? selected-bomb? selected-ambient
+                               selected-auto-periscope-capture? selected-auto-ambient-capture?))
   (when (or (and selected-auto-periscope-capture?
                  selected-auto-ambient-capture?)
             (> (length (filter values
@@ -3016,6 +3243,7 @@
              #:fight-seed selected-fight-seed
              #:bomb? selected-bomb? #:bomb-difficulty selected-bomb-difficulty
              #:bomb-seed selected-bomb-seed
+             #:players selected-player-count
              #:controller selected-controller #:controller-guid guid
              #:controller-mappings mapping-path))
    #f))

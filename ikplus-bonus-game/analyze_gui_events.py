@@ -36,6 +36,8 @@ def load_trace(path):
                 "duration": float(row["duration_ms"]),
                 "source": row["source"],
                 "name": row["name"],
+                "player_codes": [row.get(f"input_p{i}_code") for i in range(1, 4)],
+                "input_age": row.get("input_age_ms"),
             })
     return sorted(events, key=lambda e: (e["start"], e["end"]))
 
@@ -97,6 +99,14 @@ def report(path):
     show_stat("Request-to-render estimate", request_to_render_gaps(app, renders))
     show_stat("Diagnostics callback work", [e["duration"] for e in diagnostics])
     show_stat("Racket GUI handler work", [e["duration"] for e in gui])
+    input_ticks = [e for e in app if e["name"] == "input-tick"]
+    if input_ticks:
+        ages = [float(e["input_age"]) for e in input_ticks if e["input_age"]]
+        show_stat("Sample age at model tick", ages)
+        for slot in range(3):
+            codes = [int(e["player_codes"][slot]) for e in input_ticks if e["player_codes"][slot]]
+            if codes:
+                print(f"  P{slot+1} input: {len(codes)} ticks, {sum(c != 15 for c in codes)} non-neutral")
 
     if gui:
         print("  Longest Racket GUI event handlers:")

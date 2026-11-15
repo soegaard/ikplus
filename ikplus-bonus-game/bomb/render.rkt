@@ -30,7 +30,7 @@
                 (bomb-session-published-pose s) 0 0 0 0 0 0 0 #f 0))
   (define blasts
     (for/list ([blast (in-list (bomb-session-blasts s))])
-      (fight-body 2 (bomb-blast-x blast) 0 (bomb-blast-pose blast)
+      (fight-prop 2 (bomb-blast-x blast) 0 (bomb-blast-pose blast)
                   0 0 0 0 0 0 0 #f 0)))
   (define phase (bomb-session-phase s))
   (define message (case phase [(intro) #x20] [(success) #x15] [else #f]))
@@ -87,21 +87,13 @@
                            x y 9)]))))
 
 (define (bomb-renderer-image! r s hud round paused? [context #f])
-  (define key (list (bomb-session-revision s) hud round paused?))
+  (define key (list (bomb-session-participant s) (bomb-session-revision s) hud round paused?))
   (unless (and (eq? context (bomb-renderer-context r))
                (equal? key (bomb-renderer-key r)))
     (define bank (bomb-session-fight-bank s))
     (define belts (fight-hud-belts hud))
     (unless (equal? belts (bomb-renderer-belts r))
-      (define palette (bytes-copy (make-fight-palette bank belts)))
-      ;; Bomb mode changes lower COLOR01 at $C5CC. The separate
-      ;; Copper write at $E64 clears it again for the floor.
-      (for ([y (in-range 115 192)])
-        (define offset (+ (* y 64) 4))
-        (bytes-set! palette offset 238)
-        (bytes-set! palette (+ offset 1) 0)
-        (bytes-set! palette (+ offset 2) 0))
-      (set-bomb-renderer-palette! r palette)
+      (set-bomb-renderer-palette! r (make-fight-palette bank belts #:bomb? #t))
       (set-bomb-renderer-belts! r belts))
     (define pixels (bomb-renderer-indices r))
     (compose-fight-indices! bank (make-display s hud round) pixels

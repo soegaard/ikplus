@@ -53,6 +53,24 @@
   (check-equal? (pixel with-blast 250 176) (bytes 204 204 0 255))
   (bomb-renderer-close! renderer))
 
+(test-case "A blue bomb player keeps the blue gi while the blast keeps its original colours"
+  (define s (make-bomb-session (load-bomb-bank) bank #:participant 2))
+  (define r (make-bomb-renderer))
+  (define local-hud (struct-copy fight-hud hud [belts '(#x888 #x888 #x0f0)]))
+  (set-bomb-session-phase! s 'play)
+  (define bare (image->rgba-bytes (bomb-renderer-image! r s local-hud 6 #f)))
+  (define (count-color image color)
+    (for/sum ([i (in-range (* 320 115 4) (bytes-length image) 4)]
+              #:when (bytes=? (subbytes image i (+ i 4)) color))
+      1))
+  (check-true (positive? (count-color bare (bytes 0 0 255 255))))
+  (check-true (positive? (count-color bare (bytes 0 255 0 255))))
+  (set-bomb-session-blasts! s (list (bomb-blast 120 #x4d)))
+  (set-bomb-session-revision! s 1)
+  (define blast (image->rgba-bytes (bomb-renderer-image! r s local-hud 6 #f)))
+  (check-equal? (pixel blast 250 176) (bytes 204 204 0 255))
+  (bomb-renderer-close! r))
+
 (when (getenv "IKPLUS_TEST_METAL")
   (test-case "Bomb raster and Metal output agree at native size"
     (define renderer (make-bomb-renderer))

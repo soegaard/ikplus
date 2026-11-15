@@ -1,7 +1,8 @@
 #lang racket/base
 
 (require "ai.rkt" "animation.rkt" "bank.rkt" "contact.rkt" "input.rkt" "math.rkt"
-         "messages.rkt" "random.rkt" "round.rkt" "score.rkt" "sound.rkt" "state.rkt")
+         "messages.rkt" "random.rkt" "round.rkt" "rules.rkt" "score.rkt" "sound.rkt" "state.rkt"
+         "../game/players.rkt")
 
 (provide make-fight-session fight-reset! fight-service-step! fight-presented-frame
          fight-session-diagnostics fight-last-contact fight-speed fight-set-speed! fight-report-belt!
@@ -20,16 +21,17 @@
 (define (open-bonus! state kind)
   (define r (fight-state-round state))
   (define enabled? (fight-sound-state-enabled? (fight-state-sound state)))
+  (define order (if (eq? (fight-state-rules state) 'local) '(0 1 2) '(1 0)))
   (define handoff
     (fight-bonus-handoff
      (gensym 'bonus) kind
-     (for/list ([slot '(1 0)] #:when (positive? (fighter-human (fighter-at state slot)))) slot)
+     (for/list ([slot (in-list order)] #:when (positive? (fighter-human (fighter-at state slot)))) slot)
      (for/list ([f (in-vector (fight-state-fighters state))]) (fighter-total-score f))
      (fight-round-number r) (fight-round-difficulty r) (fight-round-bonus-counter r)
      (if (fight-round-next-bonus-bomb? r) 'bomb 'ball) enabled?))
   (set-fight-state-prepared! state #f)
   (set-fight-state-sound! state (make-fight-sound enabled?))
-  (set-fight-state-bonus-gate! state (bonus-gate handoff (vector 0 0)))
+  (set-fight-state-bonus-gate! state (bonus-gate handoff (make-vector 3 0)))
   (set-fight-state-scene-request! state handoff))
 
 (define (active-bonus? state token)
@@ -76,13 +78,12 @@
          #t)))
 
 (define (make-fight-session bank #:seed [seed #x1988] #:humans [humans '(1 0 0)]
-                            #:speed [speed 2] #:random-source [supply #f] #:effects? [effects? #t])
+                            #:rules [rules 'retail] #:speed [speed 2]
+                            #:random-source [supply #f] #:effects? [effects? #t])
   (unless (memv speed '(0 1 2 3 4))
     (raise-argument-error 'make-fight-session "fight speed from 0 to 4" speed))
-  (unless (member humans '((1 0 0) (0 1 0) (1 1 0) (0 0 0)))
-    (raise-argument-error 'make-fight-session "three human flags with slot 2 computer-controlled" humans))
   (define state
-    (fight-state bank (make-fight-random seed supply) humans speed #f #f
+    (fight-state bank (make-fight-random seed supply) (normalize-roster humans rules) rules speed #f #f
                  (make-fight-sound effects?) 0 0 0 0 0 0 #f #f
                  0 0 0 #f #f (make-speaker) #f #f #f #f))
   (fight-reset! state)
@@ -99,7 +100,9 @@
 (define (update-pending-belts! state)
   (define b (fight-state-bank state))
   (define colors
-    (for/list ([i (in-range 2)]) (belt-color b (fighter-at state i))))
+    (for/list ([f (in-vector (fight-state-fighters state))]
+               #:when (or (< (fighter-slot f) 2) (positive? (fighter-human f))))
+      (belt-color b f)))
   (unless (equal? colors (fight-state-pending-belts state))
     (set-fight-state-pending-belts! state colors)))
 
@@ -111,7 +114,7 @@
   (define sounds? (fight-sound-state-enabled? (fight-state-sound state)))
   (random-reset! (fight-state-random state))
   (set-fight-state-fighters!
-   state (for/vector ([human (in-list (fight-state-initial-humans state))] [slot (in-naturals)])
+   state (for/vector ([human (in-vector (fight-state-initial-humans state))] [slot (in-naturals)])
            (make-fighter slot human)))
   (set-fight-state-round! state (make-round))
   (set-fight-state-sound! state (make-fight-sound sounds?))
@@ -134,7 +137,7 @@
   (when (eq? (fight-round-phase r) 'fight)
     (set-fight-round-aux-id! r
                             (case (fight-round-human-count r)
-                              [(0) 0] [(2) 3]
+                              [(0) 0] [(2) 3] [(3) 'local-belts]
                               [else (if (positive? (fighter-human (fighter-at state 0))) 1 2)]))
     (set-fight-round-aux-ticks! r 150)))
 
@@ -157,7 +160,7 @@
   (fight-picture (fight-state-frame-counter state) bodies id (fight-round-message-number r)
                  (fight-round-standings r)
                  (prepare-speaker-view! (fight-state-speaker state) (fight-state-bank state)
-                                        (fight-state-random state) bodies id
+                                        (fight-state-random state) bodies (and (number? id) id)
                                         (fight-state-frame-counter state) (fight-state-wait-count state))
                  (and (> aux-ticks (if (eq? (fight-round-phase r) 'fight) 20 0))
                       (fight-round-aux-id r))
@@ -186,14 +189,13 @@
 
 (define (tick-markers! state)
   (when (zero? (bitwise-and (fight-state-master state) 3))
-    (for ([slot '(1 0)])
-      (define f (fighter-at state slot))
+    (for ([f (in-vector (fight-state-fighters state))])
       (when (and (positive? (fighter-human f)) (positive? (fighter-marker-ticks f)))
         (set-fighter-marker-ticks! f (sub1 (fighter-marker-ticks f)))))))
 
 (define (update-fighters! state codes phase)
   (define fighting? (eq? phase 'fight))
-  (translate-human-controls! state codes #:results? (not fighting?))
+  (translate-fighter-controls! state codes #:results? (not fighting?))
   (for ([f (in-vector (fight-state-fighters state))])
     (when fighting? (update-ai! state f))
     (update-animation! state f)))
@@ -209,6 +211,10 @@
 (define (begin-announcement-exit! state)
   (define r (fight-state-round state))
   (cond
+    [(eq? (fight-state-rules state) 'local)
+     (if (pair? (cdr (local-result-leaders (fight-round-outcome r))))
+         (hold-round-phase! state 'final-hold 50 (fight-round-message r))
+         (begin-time-or-finish! state))]
     [(or (zero? (fight-round-human-count r)) (= (fight-round-outcome r) 1))
      (hold-round-phase! state 'final-hold 50 (fight-round-message r))]
     [else
@@ -274,9 +280,11 @@
      (set-fight-state-prepared! state (make-picture! state))]))
 
 (define (fight-service-step! state codes #:scenery-step! [scenery-step! void] #:trace [trace #f])
+  (define normalized
+    (normalize-player-codes 'fight-service-step! codes (positive? (fighter-human (fighter-at state 2)))))
   (if (eq? (fight-round-phase (fight-state-round state)) 'await-bonus)
       (fight-step #f #f)
-      (service-fight! state codes scenery-step! trace)))
+      (service-fight! state normalized scenery-step! trace)))
 
 (define (service-fight! state codes scenery-step! trace)
   (define r (fight-state-round state))

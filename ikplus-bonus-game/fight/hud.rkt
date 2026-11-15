@@ -1,8 +1,11 @@
 #lang racket/base
 
-(require "bank.rkt" "math.rkt" "messages.rkt" "score.rkt" "state.rkt")
+(require "bank.rkt" "math.rkt" "messages.rkt" "rules.rkt" "score.rkt" "state.rkt"
+         "../game/players.rkt")
 
-(provide draw-fight-hud! draw-scene-message! draw-belt-message!)
+(provide draw-fight-hud! draw-scene-message! draw-belt-message! local-ink-index)
+
+(define local-ink-index 18)
 
 ;; put! writes one destination palette index. paint-sprite! draws indexed
 ;; masked artwork at logical screen coordinates.
@@ -51,6 +54,10 @@
                          (not (bitwise-bit-set? (list-ref (fight-hud-markers h) slot) 2))))
     (paint-sprite! (if active? (if (= slot 0) 'player-0 'player-1) 'player-2)
                    (if (= slot 0) 48 128) 0))
+  (when (positive? (list-ref (fight-hud-humans h) 2))
+    (if (bitwise-bit-set? (list-ref (fight-hud-markers h) 2) 2)
+        (paint-sprite! 'player-2 208 0)
+        (begin (cell #x20 26 5) (cell 3 27 5)))) ; P3 sits just after the blue pips.
   (cell #x1c 28 12)
   (cell #x26 29 12)
   (two-digits (fight-hud-round h) 68 12)
@@ -73,7 +80,29 @@
   (paint-sprite! 'fixed-badge 256 10)
   (paint-sprite! (string->symbol (format "speed-~a" (fight-hud-speed h))) 288 10))
 
+(define (draw-local-line! bank put! text y)
+  (define width (* 8 (string-length text)))
+  (define left (quotient (- 320 width) 2))
+  (define font (bank-bytes bank 'hud_font))
+  (for* ([x (in-range (- left 4) (+ left width 4))]
+         [row (in-range (- y 2) (+ y 10))])
+    (put! x row 0))
+  (for ([c (in-string text)] [x (in-naturals)])
+    (define code (if (char=? c #\space) #x0a (- (char->integer c) #x30)))
+    (draw-glyph! put! font 8 code (+ left (* x 8)) y local-ink-index)))
+
 (define (draw-scene-message! bank picture put! paint-sprite! paint-speaker!)
+  (define id (fight-picture-message picture))
+  (cond
+    [(local-result? id)
+     (define leaders (local-result-leaders id))
+     (draw-local-line! bank put! (if (null? (cdr leaders))
+                                    (string-append (player-color (car leaders)) " WINS")
+                                    "DRAW")
+                       82)]
+    [else (draw-retail-message! bank picture put! paint-sprite! paint-speaker!)]))
+
+(define (draw-retail-message! bank picture put! paint-sprite! paint-speaker!)
   (define id (fight-picture-message picture))
   (define speaker (fight-picture-speaker picture))
   (when (and id speaker)
@@ -144,6 +173,16 @@
 
 (define (draw-belt-message! bank frame put!)
   (define id (fight-picture-aux-id (fight-display-picture frame)))
+  (cond
+    [(eq? id 'local-belts)
+     (for ([score (in-list (fight-hud-scores (fight-display-hud frame)))] [slot (in-naturals)])
+       (define name (bytes->string/latin-1 (belt-name bank score)))
+       (draw-local-line! bank put!
+                         (string-append (player-color slot) " " (regexp-replace* #rx"<" name " "))
+                         (+ 38 (* slot 14))))]
+    [else (draw-retail-belt-message! bank frame put! id)]))
+
+(define (draw-retail-belt-message! bank frame put! id)
   (when id
     (define script (bank-bytes bank (string->symbol (format "aux-~a" id))))
     (define color (bytes-ref script 0))

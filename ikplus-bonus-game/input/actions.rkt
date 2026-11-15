@@ -1,20 +1,35 @@
 #lang racket/base
 
 (require "state.rkt" "profiles.rkt" "../fight/input.rkt" "../physics/ikplus-shield.rkt")
-(provide controller-scene-action controls-fight-code controls-shield-nibble)
+(provide controller-scene-action controller-title-action controller-setup-action
+         controls-fight-code controls-shield-nibble)
+
+(define (pressed-action? event field)
+  (define profile (pad-observation-profile event))
+  (and profile (not (pad-observation-lost? event))
+       (pad-pressed? (pad-observation-pressed event) (field profile))))
 
 ;; Take at most one action, using the scene and pause state at observation.
 ;; In particular, Fire is never a synthetic Space press in ball practice.
 (define (controller-scene-action event scene paused?)
-  (define profile (pad-observation-profile event))
-  (define pressed (pad-observation-pressed event))
-  (and profile (not (pad-observation-lost? event))
-       (cond [(and (not (eq? scene 'title)) paused?
-                   (pad-pressed? pressed (pad-profile-select profile))) 'title]
-             [(pad-pressed? pressed (pad-profile-start profile))
-              (if (eq? scene 'title) 'play 'pause)]
-             [(and (eq? scene 'title) (pad-pressed? pressed (pad-profile-fire profile))) 'play]
-             [else #f])))
+  (cond [(and (not (eq? scene 'title)) paused? (pressed-action? event pad-profile-select)) 'title]
+        [(pressed-action? event pad-profile-start) (if (eq? scene 'title) 'play 'pause)]
+        [(and (eq? scene 'title) (pressed-action? event pad-profile-fire)) 'play]
+        [else #f]))
+
+(define (controller-title-action event)
+  (define left? (pressed-action? event (lambda (_) pad-left)))
+  (define right? (pressed-action? event (lambda (_) pad-right)))
+  (or (controller-scene-action event 'title #f)
+      (cond [(and left? (not right?)) 'left]
+            [(and right? (not left?)) 'right]
+            [else #f])))
+
+(define (controller-setup-action event)
+  (cond [(pressed-action? event pad-profile-select) 'clear]
+        [(pressed-action? event pad-profile-start) 'confirm]
+        [(pressed-action? event pad-profile-fire) 'join]
+        [else #f]))
 
 (define (controls-fight-code c)
   (fight-controller-code (controls-up? c) (controls-down? c)

@@ -13,9 +13,10 @@
 (define (make-bomb-actor bank slot seed #:random [random (make-fight-random seed)])
   ;; Build only the animation context. A fight round would consume position
   ;; random draws and would emit the fight restart sound.
-  (define fighters (for/vector ([i (in-range 3)]) (make-fighter i (if (= i slot) 1 0))))
+  (define humans (for/vector #:length 3 ([i (in-range 3)]) (if (= i slot) 1 0)))
+  (define fighters (for/vector ([human (in-vector humans)] [i (in-naturals)]) (make-fighter i human)))
   (define state
-    (fight-state bank random (if (= slot 1) '(0 1 0) '(1 0 0))
+    (fight-state bank random (vector->immutable-vector humans) 'retail
                  1 fighters (make-round) #f 0 0 0 0 0 0 #f #f
                  0 0 0 #f #f #f #f #f #f #f))
   (define actor (vector-ref fighters slot))

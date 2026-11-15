@@ -9,9 +9,15 @@
 (define fight-height 200)
 (define transparent-index #xff)
 (define floor-top 192)
+;; Extra indices carry the blue player's colours through the same painter
+;; order as the retail colours. A later draw replaces the entire index.
+(define blue-gi-index 16)
+(define blue-belt-index 17)
+(define palette-width (add1 local-ink-index))
 (define body-indices '#(#(0 2 4 6 8 10 12 14)
                        #(0 2 5 7 8 10 13 15)
                        #(0 2 1 3 8 10 9 11)))
+(define blue-human-indices (vector 0 2 blue-gi-index 3 8 10 blue-belt-index 11))
 
 (define (coarse->pixel x) (- (* 2 (u8 x)) 32))
 
@@ -21,7 +27,9 @@
   ;; The HUD replaces its own cells. The clean scene's upper band is black.
   (for ([i (in-range (* fight-width 16))]) (bytes-set! dest i 0))
   ;; The campaign bonus supplies its own backdrop and shadows.
-  (define bonus? (eq? (fight-hud-phase (fight-display-hud frame)) 'bonus))
+  (define hud (fight-display-hud frame))
+  (define bonus? (eq? (fight-hud-phase hud) 'bonus))
+  (define blue-human? (positive? (list-ref (fight-hud-humans hud) 2)))
   (define floor (bank-bytes bank 'floor))
   (define floor-start (* floor-top fight-width))
   (for ([pixel (in-bytes floor)] [i (in-naturals floor-start)]
@@ -45,13 +53,15 @@
     (define sprite (hash-ref (bank-sprites bank) name))
     (define w (sprite-data-width sprite))
     (blit! (sprite-data-pixels sprite) w x y (list 0 0 w (sprite-data-height sprite)) #f #f))
-  (define (body! slot pose x facing)
+  (define (body! slot pose x facing [player? #t])
     (define p (bank-pose bank pose))
     (define mirrored? (positive? facing))
     (define origin (coarse->pixel x))
     (when (eq? (pose-data-state p) 'drawn)
       (blit! (pose-data-pixels p) 80 origin 96 (pose-data-bounds p) mirrored?
-             (vector-ref body-indices slot)))
+             (if (and player? blue-human? (= slot 2))
+                 blue-human-indices
+                 (vector-ref body-indices slot))))
     (unless (or (and bonus? (not bonus-shadows?))
                 (eq? (pose-data-state p) 'zero_pointer))
       (define bank-bytes* (bank-bytes bank 'shadows))
@@ -66,7 +76,7 @@
     (define pose (fight-body-pose f))
     (define x (fight-body-x f))
     (define facing (fight-body-facing f))
-    (body! (fight-body-slot f) pose x facing)
+    (body! (fight-body-slot f) pose x facing (not (fight-prop? f)))
     (when (<= #x24 pose #x2f)
       (when (positive? (fight-body-award-ticks f))
         (sprite! (string->symbol (format "award-~a-~a" (fight-body-award-slot f) (fight-body-award-id f)))
@@ -96,16 +106,26 @@
   (draw-fight-hud! bank frame put! sprite! paused?)
   dest)
 
-(define (make-fight-palette bank belts)
+(define (make-fight-palette bank belts #:bomb? [bomb? #f])
   (define colors (bank-bytes bank 'palette))
-  (define rgba (make-bytes (* 200 16 4) 255))
-  (for* ([y (in-range 200)] [index (in-range 16)])
-    (define i (+ (* y 16) index))
+  (define blue-belt (and (pair? (cddr belts)) (caddr belts)))
+  (define rgba (make-bytes (* fight-height palette-width 4) 255))
+  (define (retail-color y index)
+    (define pos (* 2 (+ (* y 16) index)))
+    (integer-bytes->integer colors #f #t pos (+ pos 2)))
+  (for* ([y (in-range fight-height)] [index (in-range palette-width)])
+    (define i (+ (* y palette-width) index))
     (define rgb12
       (cond [(and (>= y 115) (= index 12)) (car belts)]
             [(and (>= y 115) (= index 13)) (cadr belts)]
             [(and (>= y 192) (= index 15)) #x333]
-            [else (integer-bytes->integer colors #f #t (* 2 i) (+ (* 2 i) 2))]))
+            [(= index blue-belt-index) (if (and (>= y 115) blue-belt) blue-belt (retail-color y 9))]
+            [(= index blue-gi-index) (retail-color y 1)]
+            [(= index local-ink-index) #xeee]
+            ;; Bomb mode changes lower COLOR01 at $C5CC. The separate
+            ;; Copper write at $E64 clears it again for the floor.
+            [(and bomb? (= index 1) (<= 115 y) (< y floor-top)) #xe00]
+            [else (retail-color y index)]))
     (for ([component (in-range 3)] [shift '(-8 -4 0)])
       (bytes-set! rgba (+ (* 4 i) component)
                    (* 17 (bitwise-and (arithmetic-shift rgb12 shift) 15)))))
@@ -114,7 +134,7 @@
 (define (fight-indices->rgba! pixels palette rgba)
   (for ([y (in-range fight-height)])
     (define start (* y fight-width))
-    (define palette-start (* y 64))
+    (define palette-start (* y palette-width 4))
     (for ([i (in-range start (+ start fight-width))])
       (define color (bytes-ref pixels i))
       (define to (* 4 i))

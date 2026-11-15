@@ -107,9 +107,13 @@
        (when (tracer-fight-metadata state)
          (display ",fight_tick,fight_frame,fight_phase,fight_round,attacker,target,attack_index,hit_class" out))
        (when (tracer-campaign-metadata state)
-         (display ",campaign_generation,campaign_tick,campaign_round,nominal_bonus,played_bonus,ball_difficulty,participant,campaign_phase,totals,campaign_detail" out))
+         (display (string-append ",campaign_generation,campaign_tick,campaign_round,nominal_bonus,played_bonus"
+                                 ",bonus_difficulty,participant,campaign_phase,totals,ball_difficulty,bomb_difficulty"
+                                 ",campaign_detail") out))
        (when (tracer-input-metadata state)
-         (display ",input_scene,input_sequence,input_generation,input_code,input_age_ms,input_detail" out))
+         (display (string-append ",input_scene,input_sequence,input_generation,input_code,input_age_ms,input_detail"
+                                 ",input_player,input_device,input_sources,input_p1_code,input_p2_code,input_p3_code"
+                                 ",input_generations") out))
        (newline out)
        (for ([i (in-range count)])
          (define row (vector-ref (tracer-events state)
@@ -129,10 +133,11 @@
            (for ([field (in-list (or (vector-ref row 5) '(#f #f #f #f #f #f #f #f)))])
              (fprintf out ",~a" (if field (csv-field field) ""))))
          (when (tracer-campaign-metadata state)
-           (for ([field (in-list (or (vector-ref row 6) (make-list 10 #f)))])
+           (for ([field (in-list (or (vector-ref row 6) (make-list 12 #f)))])
              (fprintf out ",~a" (if field (csv-field field) ""))))
          (when (tracer-input-metadata state)
-           (for ([field (in-list (or (vector-ref row 7) (make-list 6 #f)))])
+           (define fields (or (vector-ref row 7) '()))
+           (for ([field (in-list (append fields (make-list (- 13 (length fields)) #f)))])
              (fprintf out ",~a" (if field (csv-field field) ""))))
          (newline out)))
      #:exists 'error)

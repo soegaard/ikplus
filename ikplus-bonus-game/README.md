@@ -3,8 +3,11 @@
 The Amiga title plays on launch. It includes the particle wipe, credits,
 fighter miniatures, production-card puzzle, and keyboard help. It repeats
 after about 57 seconds. Press **Enter**, **Space**, or click the
-canvas to fight as the white fighter against the red and blue computer
-fighters. Press **B** on the title to practice balls, or **O** to practice bombs.
+canvas to confirm the player count. **Left/Right** or the D-pad selects one,
+two, or three local players. The solo campaign starts immediately, with
+white against red and blue computer fighters. Multiplayer opens a join
+screen for controllers and one optional keyboard player. Press **B** on
+the title to practice balls, or **O** to practice bombs.
 **Escape** returns to the title and closes the game from the title.
 **R** starts a new campaign from round 1 during either a fight or a campaign
 bonus. From the title or practice, **R** restarts that scene.
@@ -12,7 +15,9 @@ On launch with music enabled, the opening note leads the visible particles
 by about a quarter second. The music continues from the same position across
 scene changes and restarts.
 
-Use `--fight` to start a campaign directly, `--skip-title` for ball practice,
+Use `--players 2` or `--players 3` to preselect multiplayer. Combine it
+with `--fight` to open the join screen directly. Use `--fight` alone to
+start the solo campaign, `--skip-title` for ball practice,
 or `--bomb` for bomb practice. Bomb practice accepts `--bomb-difficulty 0..7`
 and `--bomb-seed N`.
 The existing scenery capture flags and `--ambient KIND` start in the bonus scene
@@ -46,8 +51,10 @@ NORMAL publishes a new fighter frame every five eligible services, about
 100 ms. Input sampling, clock and recovery run on the 50 Hz service.
 Use `--fight-speed 0..4` and `--fight-seed N` to reproduce a session.
 
-The result screen ranks all three fighters, awards remaining time when
-applicable, and advances qualified players. The campaign alternates bonuses:
+The result screen ranks all three fighters. The solo campaign advances
+qualified players. In local multiplayer, all humans continue, a unique
+winner receives the remaining time as score, and a tie for first is a draw.
+Each human takes a separate bonus turn, in white, red, blue order. The campaign alternates bonuses:
 fight rounds 1 and 2, ball bonus 3, fights 4 and 5, bomb bonus 6, then
 fights 7 and 8 and ball bonus 9. Ball and bomb difficulties advance separately.
 
@@ -61,8 +68,6 @@ a bomb; release and press again to kick again. Each first kick earns 100 points.
 Avoid flying fragments until all 32 bombs have appeared and cleared to earn
 5,000 points. A fragment hit ends the turn after the remaining objects drain.
 **P** pauses campaign play, and **N** steps once while paused.
-A second keyboard player and high-score
-entry are outside this release.
 
 The original four-voice music and sound effects start at 25% master gain.
 The music keeps all four voices while effects play on a fifth software voice.
@@ -78,6 +83,7 @@ this directory:
 ~~~sh
 ./run-macos.sh --renderer gpu --backend metal
 ./run-macos.sh --fight --renderer gpu --backend metal --fullscreen
+./run-macos.sh --fight --players 3 --renderer gpu --backend metal --fullscreen
 ./run-macos.sh --fight --renderer raster
 ./run-macos.sh --renderer gpu --backend metal --skip-title
 ./run-macos.sh --bomb --renderer gpu --backend metal --fullscreen

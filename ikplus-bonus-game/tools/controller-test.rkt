@@ -31,10 +31,25 @@
           (if (pad-pressed? mask (pad-profile-select p)) '(select) '())))
 (define (names values) (map symbol->string values))
 
+(define (describe-sample s)
+  (define raw (controller-sample-raw s))
+  (string-append
+   (format "\n~a #~a    Connection ~a    Sample ~a\nProfile: ~a    Available: ~a\nMapped pressed: ~a\nIK+ input: ~a\n"
+           (controller-device-name (controller-sample-device s)) (controller-sample-id s)
+           (controller-sample-generation s) (controller-sample-sequence s)
+           (pad-profile-name (controller-sample-profile s))
+           (pad-buttons (controller-sample-available s))
+           (if (positive? (controller-sample-buttons s)) (pad-buttons (controller-sample-buttons s)) "neutral")
+           (action-names s))
+   (if raw (format "SDL transport: ~a\nRaw axes (~a): ~a\nRaw buttons (~a), pressed indices: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
+                   (controller-raw-connection raw)
+                   (length (controller-raw-axes raw)) (controller-raw-axes raw)
+                   (controller-raw-button-count raw) (controller-raw-buttons raw)
+                   (length (controller-raw-hats raw)) (controller-raw-hats raw)
+                   (or (controller-raw-mapping raw) "none")) "")))
+
 (define (describe c)
   (define r (controller-runtime-info c))
-  (define s (controller-latest c))
-  (define raw (and s (controller-sample-raw s)))
   (string-append
    (format "Racket ~a (~a)    ~a\n" (version) (system-type 'arch)
            (if r (format "SDL ~a / native main thread: ~a"
@@ -54,20 +69,7 @@
                         (hex (controller-device-version d))
                         (if (controller-device-mapped? d) "mapped" "raw only")
                         (controller-device-guid d)))))
-   (if s (format "\nSelected: ~a    Connection ~a    Sample ~a\nProfile: ~a    Available: ~a\nMapped pressed: ~a\nIK+ input: ~a\n"
-                 (controller-device-id (controller-sample-device s))
-                 (controller-sample-generation s) (controller-sample-sequence s)
-                 (pad-profile-name (controller-sample-profile s))
-                 (pad-buttons (controller-sample-available s))
-                 (or (and (positive? (controller-sample-buttons s))
-                          (pad-buttons (controller-sample-buttons s))) "neutral")
-                 (action-names s)) "")
-   (if raw (format "\nSDL transport: ~a\nRaw axes (~a): ~a\nRaw buttons (~a), pressed indices: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
-                   (controller-raw-connection raw)
-                   (length (controller-raw-axes raw)) (controller-raw-axes raw)
-                   (controller-raw-button-count raw) (controller-raw-buttons raw)
-                   (length (controller-raw-hats raw)) (controller-raw-hats raw)
-                   (or (controller-raw-mapping raw) "none")) "")))
+   (apply string-append (map describe-sample (controller-samples c)))))
 
 (define record-limit 2048)
 (struct recording (path began runtime events count last total truncated?) #:mutable)
@@ -75,12 +77,31 @@
   (and path (recording path (current-inexact-monotonic-milliseconds)
                        (runtime-info c) '() 0 #f 0 #f)))
 
-(define (record! r c sample)
+(define (sample-info sample)
+  (define raw (controller-sample-raw sample))
+  (hasheq 'sequence (controller-sample-sequence sample)
+          'generation (controller-sample-generation sample)
+          'device (device-info (controller-sample-device sample))
+          'profile (symbol->string (pad-profile-name (controller-sample-profile sample)))
+          'pressed (names (pad-buttons (controller-sample-buttons sample)))
+          'available (names (pad-buttons (controller-sample-available sample)))
+          'actions (names (action-names sample))
+          'raw (if raw
+                   (hasheq 'transport (symbol->string (controller-raw-connection raw))
+                           'axes (controller-raw-axes raw)
+                           'button_count (controller-raw-button-count raw)
+                           'buttons (controller-raw-buttons raw)
+                           'hats (controller-raw-hats raw)
+                           'mapping (or (controller-raw-mapping raw) 'null))
+                   'null)))
+
+(define (record! r c samples)
   (when r
-    (define raw (and sample (controller-sample-raw sample)))
     (define signature
-      (list (controller-state c) (and sample (controller-sample-generation sample))
-            (and sample (controller-sample-buttons sample)) raw (controller-inventory c)))
+      (list (controller-state c) (controller-inventory c)
+            (for/list ([sample (in-list samples)])
+              (list (controller-sample-generation sample) (controller-sample-buttons sample)
+                    (controller-sample-raw sample)))))
     (set-recording-total! r (add1 (recording-total r)))
     (unless (equal? signature (recording-last r))
       (set-recording-last! r signature)
@@ -88,30 +109,15 @@
         [(>= (recording-count r) record-limit) (set-recording-truncated?! r #t)]
         [else
          (set-recording-count! r (add1 (recording-count r)))
+         (define observations (map sample-info samples))
          (set-recording-events!
           r (cons
              (hasheq 'ms (- (current-inexact-monotonic-milliseconds) (recording-began r))
                      'status (symbol->string (controller-state c))
                      'devices (map device-info (controller-inventory c))
                      'poll_ms (controller-poll-ms c)
-                     'sample
-                     (if sample
-                         (hasheq 'sequence (controller-sample-sequence sample)
-                                 'generation (controller-sample-generation sample)
-                                 'device (device-info (controller-sample-device sample))
-                                 'profile (symbol->string (pad-profile-name (controller-sample-profile sample)))
-                                 'pressed (names (pad-buttons (controller-sample-buttons sample)))
-                                 'available (names (pad-buttons (controller-sample-available sample)))
-                                 'actions (names (action-names sample))
-                                 'raw (if raw
-                                          (hasheq 'transport (symbol->string (controller-raw-connection raw))
-                                                  'axes (controller-raw-axes raw)
-                                                  'button_count (controller-raw-button-count raw)
-                                                  'buttons (controller-raw-buttons raw)
-                                                  'hats (controller-raw-hats raw)
-                                                  'mapping (or (controller-raw-mapping raw) 'null))
-                                          'null))
-                         'null))
+                     'sample (if (pair? observations) (car observations) 'null)
+                     'samples observations)
              (recording-events r)))]))))
 
 (define (save! r)
@@ -136,7 +142,7 @@
     (lambda ()
       (define until (+ (current-inexact-monotonic-milliseconds) (* 1000 (or seconds 1))))
       (let loop ()
-        (record! r c (controller-poll! c))
+        (record! r c (controller-poll-all! c))
         (when (and (< (current-inexact-monotonic-milliseconds) until)
                    (not (memq (controller-state c) '(off unavailable))))
           (sleep 0.016)
@@ -182,8 +188,7 @@
      (define until (and seconds (+ began (* 1000 seconds))))
      (define next-display began)
      (define (poll!)
-       (define s (controller-poll! c))
-       (record! r c s)
+       (record! r c (controller-poll-all! c))
        (define now (current-inexact-monotonic-milliseconds))
        (when (>= now next-display)
          (set! next-display (+ now 100.0))
@@ -222,7 +227,7 @@
       (raise-user-error 'controller-test "--seconds must be a positive number"))
     (set! seconds n)]
    [("--controller") value "auto or off" (set! mode (string->symbol value))]
-   [("--controller-guid") value "Select a device with the given SDL GUID" (set! guid value)]
+   [("--controller-guid") value "Inspect devices with the given SDL GUID" (set! guid value)]
    [("--controller-mappings") path "Load an SDL3 gamepad mapping file" (set! mappings path)]
    #:args () (void))
   (define-values (normalized-guid mappings-path)
@@ -231,5 +236,5 @@
     (raise-user-error 'controller-test "recording already exists: ~a" output))
   ((if list? run-list run-gui)
    (lambda () (open-controller #:mode mode #:guid normalized-guid
-                               #:mappings mappings-path #:inspect? #t))
+                               #:mappings mappings-path #:inspect? #t #:all? #t))
    seconds output))
