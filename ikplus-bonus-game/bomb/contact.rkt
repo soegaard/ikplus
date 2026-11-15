@@ -58,6 +58,35 @@
   (set-bomb-contacts-generation! contacts (add1 (bomb-contacts-generation contacts))))
 
 (define (bomb-overlap? plane sprite x0 y0 height)
-  (for*/or ([y (in-range height)] [x (in-range 16)]
-            #:when (positive? (bytes-ref sprite (+ (* y 16) x))))
-    (bomb-mask-bit? plane (+ x0 x) (+ y0 y))))
+  ;; $1C076 normalizes the original blitter coordinates before clipping.
+  (define x (bitwise-and (+ x0 32) #x1ff))
+  (define y (bitwise-and y0 #xff))
+  (define coarse (bitwise-and (arithmetic-shift x -1) #xf8))
+  (and (< y 200) (<= 8 coarse) (< coarse 176)
+       (let* ([shift (bitwise-and x 15)]
+              [clip (cond [(< coarse 16) #x0000ffff]
+                          [(>= coarse 168) #xffff0000]
+                          [else #xffffffff])]
+              ;; $1C10C converts a flat four-plane display offset to a
+              ;; one-plane pointer. At screen X=-16..-1 this is deliberately
+              ;; not the geometric mask row (it is three rows farther down).
+              [display-offset
+               (bitwise-and (- (+ (* y 160) (quotient coarse 4)) 4) #x7ffe)]
+              [mask-offset (+ (* 40 (quotient display-offset 160))
+                              (remainder display-offset 160))])
+         (for/or ([row (in-range (min height (- 200 y)))])
+           (define word
+             (for/fold ([bits 0]) ([column (in-range 16)])
+               (bitwise-ior (arithmetic-shift bits 1)
+                            (if (positive? (bytes-ref sprite (+ (* row 16) column))) 1 0))))
+           ;; ROR.L of the low source word, followed by SWAP, is this shift.
+           (define aligned (bitwise-and clip (arithmetic-shift word (- 16 shift))))
+           (for/or ([part (in-range 4)])
+             (define offset (+ mask-offset (* row 40) part))
+             ;; The port owns only the 8,000-byte plane. Reads beyond its
+             ;; end have no captured fighter/kick pixels.
+             (and (< offset (bytes-length plane))
+                  (not (zero? (bitwise-and
+                               (bytes-ref plane offset)
+                               (bitwise-and #xff
+                                            (arithmetic-shift aligned (* -8 (- 3 part)))))))))))))

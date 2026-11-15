@@ -1,6 +1,7 @@
 #lang racket/base
 
 (require rackunit skia skia/gpu "../bank.rkt" "../session.rkt" "../render.rkt"
+         (submod "../session.rkt" test-support)
          "../../fight/bank.rkt" "../../fight/state.rkt")
 
 (define bank (load-fight-bank))
@@ -22,6 +23,21 @@
   (check-equal? (pixel rgba 132 193) (bytes 51 51 51 255))
   (check-equal? (pixel rgba 319 50) (bytes 0 0 0 0))
   (check-eq? image (bomb-renderer-image! renderer session hud 1 #f))
+  (bomb-renderer-close! renderer))
+
+(test-case "A central blast covers overlapping fighter pixels"
+  (define s (make-bomb-session (load-bomb-bank) bank))
+  (set-bomb-session-phase! s 'play)
+  (define renderer (make-bomb-renderer))
+  (define bare
+    (image->rgba-bytes (bomb-renderer-image! renderer s hud 1 #f)))
+  (set-bomb-session-blasts! s (list (bomb-blast 120 #x4d)))
+  ;; The renderer caches by revision, as a real foreground publication does.
+  (set-bomb-session-revision! s 1)
+  (define with-blast
+    (image->rgba-bytes (bomb-renderer-image! renderer s hud 1 #f)))
+  (check-not-equal? (pixel bare 250 176) (pixel with-blast 250 176))
+  (check-equal? (pixel with-blast 250 176) (bytes 204 204 0 255))
   (bomb-renderer-close! renderer))
 
 (when (getenv "IKPLUS_TEST_METAL")

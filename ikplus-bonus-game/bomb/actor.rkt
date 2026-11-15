@@ -42,6 +42,8 @@
   (define f (bomb-actor-fighter a))
   (set-fighter-recovery?! f #f)
   (set-fighter-hit! f 1)
+  ;; $C718 retains the reaction request throughout the hit drain.
+  (set-fighter-request! f move)
   (force-move! (bomb-actor-state a) f move))
 
 (define (bomb-actor-pose a) (fighter-pose (bomb-actor-fighter a)))

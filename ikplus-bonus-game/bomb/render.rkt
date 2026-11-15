@@ -35,7 +35,8 @@
   (define phase (bomb-session-phase s))
   (define message (case phase [(intro) #x20] [(success) #x15] [else #f]))
   (fight-display
-   (fight-picture (bomb-session-revision s) (append blasts (list body))
+   ;; $C852 draws the fighter before $C86E paints the two parent blasts.
+   (fight-picture (bomb-session-revision s) (cons body blasts)
                   message (if (eq? phase 'success) #x50 0)
                   '(0 1 2) (and message (speaker-view 16 #x46 '()))
                   #f round 0)

@@ -3,7 +3,7 @@
 (require "actor.rkt" "bank.rkt" "contact.rkt"
          "../audio/protocol.rkt" "../fight/bank.rkt" (only-in "../fight/math.rkt" s8)
          "../fight/sound.rkt" (only-in "../fight/state.rkt" fighter-flags fighter-hit
-                                                 fighter-hit-this-pass?)
+                                                 fighter-hit-this-pass? fighter-recovery?)
          "../physics/ikplus-ball-core.rkt" "../physics/ikplus-bonus-session.rkt"
          "../physics/ikplus-sound.rkt" "../title/random.rkt")
 
@@ -311,7 +311,10 @@
 (define (prepare-foreground! s code trace)
   (define actor (bomb-session-actor s))
   (unless (bomb-session-hit? s) (bomb-actor-input! actor code))
-  (bomb-actor-advance! actor)
+  ;; $C730: keep the final reaction pose while the remaining objects drain.
+  (unless (and (bomb-session-hit? s)
+               (fighter-recovery? (bomb-actor-fighter actor)))
+    (bomb-actor-advance! actor))
   (bomb-contacts-prepare! (bomb-session-contacts s) (bomb-session-fight-bank s)
                           (bomb-session-bank s) actor)
   (set-bomb-session-prepared-pose! s (bomb-actor-pose actor))
@@ -364,6 +367,16 @@
   (set-bomb-session-phase! s (if (eq? outcome 'success) 'success 'hit-hold))
   (set-bomb-session-hold! s (if (eq? outcome 'success) 100 75)))
 
+;; ServiceBombBonusFrame returns only after publication. Callers must inspect
+;; holds/outcomes before preparing the next frame, which can retire a blast.
+(define (foreground-ready? s)
+  (set-bomb-session-foreground-wait! s (add1 (bomb-session-foreground-wait s)))
+  (and (>= (bomb-session-foreground-wait s) (if (bomb-session-hit? s) 5 4))
+       (begin (set-bomb-session-foreground-wait! s 0) #t)))
+
+(define (advance-hold! s)
+  (set-bomb-session-hold! s (max 0 (sub1 (bomb-session-hold s)))))
+
 (define (bomb-step! s code #:trace [trace #f])
   (unless (bomb-finished? s)
     (set-bomb-session-tick! s (add1 (bomb-session-tick s)))
@@ -374,23 +387,34 @@
     (sound-advance-services! (bomb-session-sound s) #:trace trace)
     (case (bomb-session-phase s)
       [(intro)
-       (set-bomb-session-hold! s (sub1 (bomb-session-hold s)))
-       (when (zero? (bomb-session-hold s))
-         (set-bomb-session-phase! s 'play))]
+       (advance-hold! s)
+       (when (foreground-ready? s)
+         (publish-foreground! s trace)
+         (when (zero? (bomb-session-hold s))
+           (set-bomb-session-phase! s 'play))
+         (prepare-foreground! s code trace))]
       [(play)
        (service-objects! s trace)
-       (set-bomb-session-foreground-wait! s (add1 (bomb-session-foreground-wait s)))
-       (when (>= (bomb-session-foreground-wait s) (if (bomb-session-hit? s) 5 4))
-         (set-bomb-session-foreground-wait! s 0)
+       (when (foreground-ready? s)
          (publish-foreground! s trace)
-         (prepare-foreground! s code trace))
-       (when (zero? (bomb-session-active-count s))
-         (cond [(bomb-session-hit? s) (finish! s 'hit)]
-               [(bomb-session-complete? s)
-                (award! s 'completion #x50 5000)
-                (finish! s 'success)]))]
-      [(success hit-hold)
-       (set-bomb-session-hold! s (sub1 (bomb-session-hold s)))
+         (when (zero? (bomb-session-active-count s))
+           (cond [(bomb-session-hit? s) (finish! s 'hit)]
+                 [(bomb-session-complete? s)
+                  (award! s 'completion #x50 5000)
+                  (finish! s 'success)]))
+         (when (memq (bomb-session-phase s) '(play success))
+           (prepare-foreground! s code trace)))]
+      [(success)
+       ;; Like intro, the success message runs ServiceBombBonusFrame, so
+       ;; fighter controls remain active until the hold's final publication.
+       (advance-hold! s)
+       (when (foreground-ready? s)
+         (publish-foreground! s trace)
+         (if (zero? (bomb-session-hold s))
+             (set-bomb-session-phase! s 'finished)
+             (prepare-foreground! s code trace)))]
+      [(hit-hold)
+       (advance-hold! s)
        (when (zero? (bomb-session-hold s))
          (set-bomb-session-phase! s 'finished))])
     (set-bomb-session-revision! s (add1 (bomb-session-revision s))))
@@ -399,3 +423,11 @@
                     (sound-program promoted (bomb-session-spawned s)
                                    (bomb-session-tick s) (bomb-session-master s))
                     [period 358])))
+
+;; Boundary fixtures can set up the last blast without skipping its real
+;; retirement, publication or result handling. These setters are test-only.
+(module+ test-support
+  (provide set-bomb-session-phase! set-bomb-session-spawned!
+           set-bomb-session-complete?! set-bomb-session-foreground-wait!
+           set-bomb-session-hit?! set-bomb-session-blasts!
+           set-bomb-session-revision!))

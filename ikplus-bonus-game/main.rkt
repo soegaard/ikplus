@@ -1245,6 +1245,7 @@
       [(bomb-scene?)
        (effects-reset! effects)
        (consume-scene-input!)
+       (set! fight-error #f)
        (set! bomb-practice
              (make-bomb-session bomb-bank fight-bank #:seed bomb-seed
                                 #:difficulty bomb-difficulty #:sound? sounds?))
@@ -1316,13 +1317,13 @@
 
   (define (active-fps-visible?)
     (cond [(title-scene?) title-fps-visible?]
-          [(or campaign (fight-scene?)) fight-fps-visible?]
+          [(or campaign (fight-scene?) (bomb-scene?)) fight-fps-visible?]
           [else fps-visible?]))
 
   (define (set-fps-visible! enabled?)
     (cond
       [(title-scene?) (set! title-fps-visible? enabled?)]
-      [(or campaign (fight-scene?)) (set! fight-fps-visible? enabled?)]
+      [(or campaign (fight-scene?) (bomb-scene?)) (set! fight-fps-visible? enabled?)]
       [else (set! fps-visible? enabled?)])
     (when fps-control (send fps-control set-value enabled?))
     (request-frame!))
@@ -2248,8 +2249,8 @@
                           '(1 0 0) '(0 0 0)
                           (list (bomb-practice-score-bcd (bomb-session-points s)) 0 0)
                           '(0 0 0) '(#x888 #x888))))
-         (define round (if campaign (campaign-round-number campaign) 1))
-         (define im (bomb-renderer-image! bomb-renderer s hud round paused? context))
+         (define round-number (if campaign (campaign-round-number campaign) 1))
+         (define im (bomb-renderer-image! bomb-renderer s hud round-number paused? context))
          (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
          (when (and (practice-bomb?) (bomb-finished? s))
            (define result (bomb-session-result s))

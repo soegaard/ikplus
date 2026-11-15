@@ -53,7 +53,7 @@
                       (bonus-summary 3 'ball 'ball 0 (list (turn-summary 0 'hit 6 4 400 #f)))))
   (check-equal? (visit 6) '(6 enter-bonus 7544 (#x6500 #x0800 #x2700) #f))
   (check-equal? (visit 7)
-                (list 7 'resume-fight 8944 '(#x6500 #x0800 #x2700)
+                (list 7 'resume-fight 8949 '(#x6500 #x0800 #x2700)
                       (bonus-summary 6 'bomb 'bomb 0
                                      (list (bomb-turn-summary 0 'hit 6 0 0 #f)))))
   (check-equal? (length awards) 4)
