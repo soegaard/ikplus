@@ -15,7 +15,8 @@
 (struct gui-event (start end name) #:prefab)
 
 (define capacity 16384)
-(struct tracer (path receiver events next count worker metadata fight-metadata campaign-metadata)
+(struct tracer (path receiver events next count worker metadata fight-metadata campaign-metadata
+                     input-metadata)
   #:mutable)
 
 (define (remember-event! state packet)
@@ -31,22 +32,27 @@
     (define campaign-fields
       (and game-event? (pair? payload) (pair? (cdr payload))
            (eq? (cadr payload) 'campaign-detail) (cddr payload)))
+    (define input-fields
+      (and game-event? (pair? payload) (pair? (cdr payload))
+           (eq? (cadr payload) 'input-detail) (cddr payload)))
     (define fields (and game-event? (pair? payload)
                         (cond [fight-fields '(fight #f #f #f #f)]
                               [campaign-fields
                                (list (if (list-ref campaign-fields 4) 'bonus 'fight) #f #f #f #f)]
+                              [input-fields #f]
                               [else (cdr payload)])))
     (when fields (set-tracer-metadata! state #t))
     (when fight-fields (set-tracer-fight-metadata! state #t))
     (when campaign-fields (set-tracer-campaign-metadata! state #t))
+    (when input-fields (set-tracer-input-metadata! state #t))
     (define source (if game-event? "ikplus" "racket-gui"))
     ;; Only completed events are retained; begin-only records have end=#f.
     (vector-set! (tracer-events state) index
                  (vector (gui-event-start datum)
                          (gui-event-end datum)
                          source
-                         (if fields (car payload) payload)
-                         fields fight-fields campaign-fields))
+                         (if (or fields input-fields) (car payload) payload)
+                         fields fight-fields campaign-fields input-fields))
     (set-tracer-next! state (modulo (add1 index) capacity))
     (set-tracer-count! state (min capacity (add1 (tracer-count state))))))
 
@@ -54,7 +60,7 @@
   ;; The GUI's own logs and our named spans use the same log receiver.
   ;; The receiver's background thread owns the ring while gameplay runs.
   (define receiver (make-log-receiver (current-logger) 'debug))
-  (define state (tracer path receiver (make-vector capacity #f) 0 0 #f #f #f #f))
+  (define state (tracer path receiver (make-vector capacity #f) 0 0 #f #f #f #f #f))
   (define worker
     (thread
      (lambda ()
@@ -65,7 +71,7 @@
   state)
 
 (define (trace-gui-span! state name start-ms end-ms [fields #f] #:fight [fight-fields #f]
-                         #:campaign [campaign-fields #f])
+                         #:campaign [campaign-fields #f] #:input [input-fields #f])
   (when state
     ;; Epoch milliseconds match the timestamps from GUI's built-in logger.
     (log-message (current-logger) 'debug 'ikplus
@@ -73,6 +79,7 @@
                  (gui-event start-ms end-ms
                             (cond [fight-fields (list* name 'fight-detail fight-fields)]
                                   [campaign-fields (list* name 'campaign-detail campaign-fields)]
+                                  [input-fields (list* name 'input-detail input-fields)]
                                   [fields (cons name fields)]
                                   [else name]))
                  #f)))
@@ -101,6 +108,8 @@
          (display ",fight_tick,fight_frame,fight_phase,fight_round,attacker,target,attack_index,hit_class" out))
        (when (tracer-campaign-metadata state)
          (display ",campaign_generation,campaign_tick,campaign_round,nominal_bonus,played_bonus,ball_difficulty,participant,campaign_phase,totals,campaign_detail" out))
+       (when (tracer-input-metadata state)
+         (display ",input_scene,input_sequence,input_generation,input_code,input_age_ms,input_detail" out))
        (newline out)
        (for ([i (in-range count)])
          (define row (vector-ref (tracer-events state)
@@ -121,6 +130,9 @@
              (fprintf out ",~a" (if field (csv-field field) ""))))
          (when (tracer-campaign-metadata state)
            (for ([field (in-list (or (vector-ref row 6) (make-list 10 #f)))])
+             (fprintf out ",~a" (if field (csv-field field) ""))))
+         (when (tracer-input-metadata state)
+           (for ([field (in-list (or (vector-ref row 7) (make-list 6 #f)))])
              (fprintf out ",~a" (if field (csv-field field) ""))))
          (newline out)))
      #:exists 'error)

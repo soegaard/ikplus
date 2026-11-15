@@ -24,7 +24,12 @@ In a fight, the arrow keys give directions and **Space** is Fire. Use
 diagonals to choose more moves. Forward and back refer to the way the
 fighter faces.
 
-| Direction | Direction alone | With Space |
+For a USB 8BitDo NES30, use the D-pad for directions and **A** or **B**
+with a direction for a Fire move. **Start** starts the campaign or pauses
+and resumes play. **Select** returns to the title while paused. See
+[controller setup](CONTROLLERS.md) for SDL3 installation and diagnostics.
+
+| Direction | Direction alone | With Fire |
 | --- | --- | --- |
 | Up | Jump | Flying kick |
 | Up + Forward | Face punch | Head butt |
@@ -120,10 +125,11 @@ the packaged bank. Pass `--contact-sheet /tmp/ikplus-fight-poses.png` to the
 fight extractor to inspect all three colors and both facings with Pillow.
 The [ball bonus progression plan](BALL-BONUS-PROGRESSION-IMPLEMENTATION-PLAN.md)
 documents the round schedule, score transfer, and timed bonus phases.
-The controller replay in `campaign/tests/replay-tests.rkt` plays through the
-first ball and bomb bonuses. It checks that white keeps 400 ball points on
-returning to round 4 and that the bomb turn resumes at round 7. The headless tests also
-run all eight difficulty settings to all 64 spawns.
+The campaign replay drives both the keyboard and controller input paths
+through the first ball and bomb bonuses. It checks that white keeps 400
+ball points on returning to round 4 and that the bomb turn resumes at
+round 7. The headless tests also run all eight difficulty settings to all
+64 spawns.
 
 ## Rebuilding and checking the bomb bonus
 
