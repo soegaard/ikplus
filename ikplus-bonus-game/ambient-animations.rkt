@@ -2,13 +2,14 @@
 
 ;; IK+ Amiga type-1 bird, type-2 spider, type-3 tiny crawler, type-4 fish,
 ;; and type-6 Pac-Man cameo.
-;; Geometry and pose data are from the original executable. All four run
-;; at 50 Hz independently of frame presentation and the periscope showcase.
-;; The standalone event scheduler and the spider's game-mode interruptions
-;; are deliberately simplified; see README.md.
+;; Production timing and selection are owned by scenery/session.rkt.
+;; The capture/showcase driver below remains separate from that schedule.
+
+(require racket/vector "scenery/bank.rkt")
 
 (provide make-ambient-world
          ambient-step!
+         ambient-step-active! ambient-start-basic! ambient-start-visitor!
          ambient-force-fish!
          ambient-force-spider!
          ambient-force-crawler!
@@ -26,28 +27,28 @@
          (struct-out ambient-world)
          (struct-out ambient-view))
 
-(struct ambient-world (tick seed event) #:mutable #:transparent)
+(struct ambient-world (tick seed event fish-tick) #:mutable #:transparent)
 (struct ambient-event (kind location frame substep delay cycle direction x y
-                           repeats descending?)
+                           repeats descending? paint? source-timed?)
   #:mutable #:transparent)
 (struct ambient-view (kind location frame cycle direction x y) #:transparent)
 (struct ambient-showcase (fish-left fish-right spiders crawlers birds pacmans) #:transparent)
 
 ;; $199D4, $199E4, $199F4.
-(define fish-start-x '#(20 20 32 36 48 64 84 112 122 132 144 164 70 104 128 36))
-(define fish-start-y '#(74 85 78 90 84 80 81 79 80 85 76 78 82 82 88 91))
-(define fish-repeat-flags '#(0 0 1 1 1 2 1 2 1 2 1 0 3 2 2 1))
+(define fish-start-x (scenery-table 'FishStartXPositions))
+(define fish-start-y (scenery-table 'FishStartYPositions))
+(define fish-repeat-flags (scenery-table 'FishRepeatCounts))
 
 ;; $19376/19396 entries 8..15, $1936E frame limits, $193B6 pixel bit.
-(define spider-start-x '#(60 132 149 162 114 90 98 80))
-(define spider-start-y '#(42 42 67 62 58 58 57 43))
-(define spider-frame-limits '#(35 39 19 29 19 19 19 19))
+(define spider-start-x (vector-copy (scenery-table 'SceneryCandidateX) 8 16))
+(define spider-start-y (vector-copy (scenery-table 'SceneryCandidateY) 8 16))
+(define spider-frame-limits (scenery-table 'SpiderPhaseLimits))
 (define spider-color-bit '#(0 1 1 1 0 0 0 0))
 
 ;; $19376/19396 entries 16..23 and $199CC crawl end points.
-(define crawler-start-x '#(16 76 96 115 164 79 115 164))
-(define crawler-start-y '#(108 50 50 108 100 108 108 98))
-(define crawler-end-x '#(75 92 112 160 174 112 155 174))
+(define crawler-start-x (vector-copy (scenery-table 'SceneryCandidateX) 16 24))
+(define crawler-start-y (vector-copy (scenery-table 'SceneryCandidateY) 16 24))
+(define crawler-end-x (scenery-table 'CrawlerAnimationEndX))
 ;; Number of complete twelve-pose cycles per location. Each moves six
 ;; physical screen pixels (3 half-width units).
 (define crawler-cycles '#(20 6 6 15 4 11 14 4))
@@ -56,23 +57,23 @@
 
 ;; $19376/$19396/$193B6 [0:8], $193D6 and $193DE: type-1 bird.
 ;; The four 5-row raster silhouettes live at $1944A; the phase is X & 3.
-(define bird-start-x '#(0 174 174 0 0 0 174 174))
-(define bird-start-y '#(20 18 69 32 37 68 61 47))
-(define bird-color-bit '#(0 1 0 1 1 1 1 0))
-(define bird-left '#(0 1 1 0 0 0 1 1))
-(define bird-end-x '#(178 4 4 178 178 178 4 4))
+(define bird-start-x (scenery-table 'BirdInitialX))
+(define bird-start-y (scenery-table 'BirdInitialY))
+(define bird-color-bit (vector-copy (scenery-table 'SceneryCandidateColor) 0 8))
+(define bird-left (scenery-table 'BirdTravelDirections))
+(define bird-end-x (scenery-table 'BirdEndXPositions))
 
 ;; $19E68..$19E86: the PAC code also forces this $19ED8 type-6 event.
 ;; It traverses one phase, then advances a four-phase sequence for next time.
 ;; Full-pixel X, eight rows, ten original mouth/source frames at $19E88.
 (define pacman-dx '#(1 -1 -1 1))
-(define pacman-start-x '#(16 96 352 306))
-(define pacman-end-x '#(96 16 322 352))
-(define pacman-start-y '#(108 108 100 100))
+(define pacman-start-x (scenery-table 'PacmanStartXPositions))
+(define pacman-end-x (scenery-table 'PacmanEndXPositions))
+(define pacman-start-y (scenery-table 'PacmanYPositions))
 (define pacman-prefixes '#(0 810 1620 1930))
 
 (define (make-ambient-world #:seed [seed #x1992])
-  (ambient-world 0 seed #f))
+  (ambient-world 0 seed #f 0))
 
 (define (ambient-rand! state limit)
   (define next (bitwise-and #x7fffffff
@@ -90,21 +91,21 @@
   (set-ambient-world-event!
    state (ambient-event 'fish loc 0 0 (+ 3 (ambient-rand! state 2))
                         0 dir (vector-ref fish-start-x loc)
-                        (vector-ref fish-start-y loc) loops #t)))
+                        (vector-ref fish-start-y loc) loops #t #t #f)))
 
 (define (ambient-force-spider! state [location #f])
   (define loc (if location location (ambient-rand! state 8)))
   (set-ambient-world-event!
    state (ambient-event 'spider loc 0 0 4 0 0
                         (vector-ref spider-start-x loc)
-                        (vector-ref spider-start-y loc) 1 #t)))
+                        (vector-ref spider-start-y loc) 1 #t #t #f)))
 
 (define (ambient-force-crawler! state [location #f])
   (define loc (if location location (ambient-rand! state 8)))
   (set-ambient-world-event!
    state (ambient-event 'crawler loc 0 0 4 0 0
                         (vector-ref crawler-start-x loc)
-                        (vector-ref crawler-start-y loc) 1 #t)))
+                        (vector-ref crawler-start-y loc) 1 #t #t #f)))
 
 (define (ambient-force-bird! state [location #f] [variant #f])
   (define loc (if location location (ambient-rand! state 8)))
@@ -114,7 +115,7 @@
   (set-ambient-world-event!
    state (ambient-event 'bird loc 0 0 4 wing (vector-ref bird-left loc)
                         (vector-ref bird-start-x loc)
-                        (vector-ref bird-start-y loc) 1 #t)))
+                        (vector-ref bird-start-y loc) 1 #t #t #f)))
 
 (define (ambient-force-pacman! state [phase #f])
   (define loc (if phase phase (ambient-rand! state 4)))
@@ -122,19 +123,45 @@
    state (ambient-event 'pacman loc 0 0 2 loc
                         (vector-ref pacman-dx loc)
                         (vector-ref pacman-start-x loc)
-                        (vector-ref pacman-start-y loc) 1 #t)))
+                        (vector-ref pacman-start-y loc) 1 #t #t #f)))
+
+(define (ambient-start-basic! state kind location bank
+                              #:fish-first [first 0] #:fish-second [second 0])
+  (case kind
+    [(bird) (ambient-force-bird! state location (quotient bank 40))]
+    [(spider) (ambient-force-spider! state location)]
+    [(crawler) (ambient-force-crawler! state location)]
+    [(fish)
+     (define site (bitwise-and second 15))
+     (define repeats (if (zero? (bitwise-and second #xc0)) 0
+                         (vector-ref fish-repeat-flags site)))
+     (set-ambient-world-event!
+      state (ambient-event 'fish site 0 (ambient-world-fish-tick state)
+                           (+ 3 (bitwise-and first 1)) 0
+                           (if (bitwise-bit-set? second 5) 1 0)
+                           (vector-ref fish-start-x site) (vector-ref fish-start-y site)
+                           (add1 repeats) #t #t #t))]
+    [else (raise-argument-error 'ambient-start-basic! "basic scenery kind" kind)]))
+
+(define (ambient-start-visitor! state path)
+  (ambient-force-pacman! state path))
 
 (define (advance-fish! state event)
   ;; $19A7A..$19B14: pose advances every three or four ticks. At pose six
   ;; the fish travels four half-width units; each repeat shifts another
   ;; eight half-width units in the same direction.
+  (set-ambient-event-paint?! event #t)
   (set-ambient-event-substep! event (add1 (ambient-event-substep event)))
+  (set-ambient-world-fish-tick! state (ambient-event-substep event))
   (when (>= (ambient-event-substep event) (ambient-event-delay event))
     (set-ambient-event-substep! event 0)
+    (set-ambient-world-fish-tick! state 0)
     (set-ambient-event-frame! event (add1 (ambient-event-frame event)))
     (let ([sign (if (zero? (ambient-event-direction event)) -1 1)])
       (cond
         [(>= (ambient-event-frame event) 20)
+         (when (ambient-event-source-timed? event)
+           (set-ambient-event-paint?! event #f))
          (if (>= (add1 (ambient-event-cycle event)) (ambient-event-repeats event))
              (set-ambient-world-event! state #f)
              (begin
@@ -144,20 +171,23 @@
         [(= (ambient-event-frame event) 6)
          (set-ambient-event-x! event (+ (ambient-event-x event) (* 4 sign)))]))))
 
-(define (advance-spider! state event)
+(define (advance-spider! state event master water-phase)
   ;; $196A2..$19720: pose evolves every fourth retail tick and reverses
   ;; at the location-specific endpoint. Retail game-mode flags may pause or
   ;; reverse earlier; those bonus/gameplay decisions are not simulated here.
   (when (zero? (bitwise-and (ambient-world-tick state) 3))
-    (define next (+ (ambient-event-frame event)
-                    (if (ambient-event-descending? event) 1 -1)))
-    (cond
-      [(negative? next) (set-ambient-world-event! state #f)]
-      [else
-       (set-ambient-event-frame! event next)
-       (when (>= next (vector-ref spider-frame-limits
-                                    (ambient-event-location event)))
-         (set-ambient-event-descending?! event #f))])))
+    (if (and master (< (bitwise-and master #xc0) 64))
+        (when (< water-phase 15)
+          (set-ambient-event-descending?! event (not (ambient-event-descending? event))))
+        (let ([next (+ (ambient-event-frame event)
+                       (if (ambient-event-descending? event) 1 -1))])
+          (cond
+            [(negative? next) (set-ambient-world-event! state #f)]
+            [else
+             (set-ambient-event-frame! event next)
+             (when (>= next (vector-ref spider-frame-limits
+                                          (ambient-event-location event)))
+               (set-ambient-event-descending?! event #f))])))))
 
 (define (advance-crawler! state event)
   ;; $1992C..$19976: the 12-pose sprite advances once per four retail
@@ -186,11 +216,11 @@
           (set-ambient-event-x! event next)
           (set-ambient-event-frame! event (bitwise-and next 3))))))
 
-(define (advance-pacman! state event)
+(define (advance-pacman! state event master)
   ;; $19F30..$19F9E: mouth index and X both advance on every other tick.
   ;; On reaching the phase endpoint, the retail routine ends this event;
   ;; $1891A selects the following phase on the next activation.
-  (when (zero? (bitwise-and (ambient-world-tick state) 1))
+  (when (zero? (bitwise-and (or master (ambient-world-tick state)) 1))
     (define next (+ (ambient-event-x event)
                     (ambient-event-direction event)))
     (if (= next (vector-ref pacman-end-x (ambient-event-location event)))
@@ -200,16 +230,20 @@
           (set-ambient-event-frame!
            event (modulo (add1 (ambient-event-frame event)) 10))))))
 
-(define (advance-active-event! state)
+(define (advance-active-event! state [master #f] [water-phase 16])
   (let ([event (ambient-world-event state)])
     (when event
       (case (ambient-event-kind event)
-        [(pacman) (advance-pacman! state event)]
+        [(pacman) (advance-pacman! state event master)]
         [(bird) (advance-bird! state event)]
         [(fish) (advance-fish! state event)]
-        [(spider) (advance-spider! state event)]
+        [(spider) (advance-spider! state event master water-phase)]
         [(crawler) (advance-crawler! state event)])))
   (void))
+
+(define (ambient-step-active! state scenery-tick master water-phase)
+  (set-ambient-world-tick! state scenery-tick)
+  (advance-active-event! state master water-phase))
 
 (define (ambient-step! state)
   (set-ambient-world-tick! state (add1 (ambient-world-tick state)))
@@ -320,12 +354,12 @@
                                   "a fish, spider, crawler, bird or Pac-Man panel"
                                   panel)]))
   (for/list ([state (in-vector group)]
-             #:when (ambient-world-event state))
+             #:when (ambient-current-view state))
     (ambient-current-view state)))
 
 (define (ambient-current-view state)
   (define event (ambient-world-event state))
-  (and event
+  (and event (ambient-event-paint? event)
        (ambient-view (ambient-event-kind event)
                      (ambient-event-location event)
                      (if (eq? (ambient-event-kind event) 'bird)

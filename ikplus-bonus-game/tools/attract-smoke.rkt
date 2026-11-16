@@ -3,7 +3,9 @@
 (require racket/async-channel racket/class racket/cmdline racket/file racket/list racket/runtime-path
          "../attract/session.rkt" "../attract/scenes.rkt" "../title/bank.rkt" "../title/model.rkt"
          "../fight/bank.rkt" "../fight/session.rkt" "../fight/state.rkt"
-         "../highscore/bank.rkt" "../highscore/session.rkt" "../highscore/store.rkt" "../highscore/table.rkt")
+         "../highscore/bank.rkt" "../highscore/session.rkt" "../highscore/store.rkt" "../highscore/table.rkt"
+         "../scenery/session.rkt" "../ambient-animations.rkt" "../background-animations.rkt"
+         "../water-animations.rkt" "../foam-animations.rkt")
 
 (provide replay-idle-loop)
 
@@ -15,6 +17,10 @@
   (define bank (load-fight-bank))
   (define table (make-default-highscore-table (load-highscore-bank)))
   (define attract (make-attract-session seed))
+  (define scenery (make-scenery-world (make-background-world) (make-ambient-world)))
+  (define water (make-water-world))
+  (define foam (make-foam-world))
+  (define (step-scenery! context) (scenery-service! scenery context water foam))
   (define fight #f)
   (define scores #f)
   (define image (and sample-frames? (make-bytes (* 320 200 4))))
@@ -36,10 +42,12 @@
        (when (eq? (attract-title-step! attract title) 'begin-demo)
          (record! 'attract-complete 'title (title-state-service-count title) 'title)
          (set! fight (make-attract-fight attract bank speed sound?))
+         (set-fight-state-master! fight (title-state-master title))
          (record! 'attract-scene 'fight 0))]
       [(demo)
        (when sample? (fight-presented-frame fight))
-       (define-values (_ transition) (attract-fight-step! attract fight))
+       (define-values (_ transition)
+         (attract-fight-step! attract fight #:scenery-step! step-scenery!))
        (when (eq? transition 'begin-score-browser)
          (record! 'attract-complete 'fight (fight-state-tick fight) 'demo)
          (set! scores (make-attract-browser attract (capture-attract-score attract fight) table))
@@ -47,10 +55,13 @@
          (record! 'attract-scene 'highscores 0))]
       [(scores)
        (when sample? (highscore-presented-view scores))
-       (when (eq? (attract-browser-step! attract scores #f) 'begin-title)
+       (when (eq? (attract-browser-step! attract scores #f
+                                         #:scenery-step! step-scenery!) 'begin-title)
+         (define master (highscore-session-master scores))
          (record! 'attract-complete 'highscores (highscore-session-tick scores) 'scores)
          (set! scores #f)
-         (title-reset! title)
+         (scenery-cancel-event! scenery)
+         (title-reset! title #:master master)
          (record! 'attract-scene 'title 0))]))
   (unless (= cycles (attract-session-cycles attract))
     (error 'attract-smoke "service limit reached in ~a" (attract-session-phase attract)))

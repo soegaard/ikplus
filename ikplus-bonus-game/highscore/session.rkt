@@ -1,7 +1,7 @@
 #lang racket/base
 
 (require "fighters.rkt" "table.rkt" "../fight/bank.rkt" "../fight/math.rkt"
-         "../fight/session.rkt" "../fight/state.rkt")
+         "../fight/session.rkt" "../fight/state.rkt" "../game/service-context.rkt")
 
 (provide make-highscore-browser make-highscore-entry highscore-step! highscore-finalize!
          highscore-disarm! highscore-presented-view highscore-browsing? highscore-refresh-table!
@@ -171,7 +171,8 @@
       s (case direction [(up) (max 0 (sub1 row))] [(down) (min 49 (add1 row))] [else row]))
      (and (>= wraps 5) (finish-scene! s))]))
 
-(define (highscore-step! s code #:scroll [direction #f] #:armed? [armed? #t])
+(define (highscore-step! s code #:scroll [direction #f] #:armed? [armed? #t]
+                         #:scenery-step! [scenery-step! void])
   (define state (highscore-session-fight s))
   (define entry (highscore-session-entry s))
   (define phase (highscore-session-phase s))
@@ -180,6 +181,9 @@
   (set-highscore-session-master! s master)
   (set-fight-state-master! state master)
   (tick-fight-feedback! state)
+  (if (procedure-arity-includes? scenery-step! 1)
+      (scenery-step! (service-context master 4 (and (highscore-session-border-ticks s) #t)))
+      (scenery-step!))
   (tick-fight-markers! state)
   (when (zero? master) (set-highscore-session-wraps! s (u8 (add1 (highscore-session-wraps s)))))
   (set-highscore-session-repeat! s (u8 (add1 (highscore-session-repeat s))))

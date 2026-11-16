@@ -31,7 +31,8 @@
        [(fight)
         (case key
           [(escape) 'title]
-          [(#\space #\return #\newline numpad-enter) (and attract? 'play)]
+          [(#\space #\return #\newline numpad-enter) (if attract? 'play (and paused? 'pause-fire))]
+          [(#\s) (and paused? 'pause-effects)]
           [(#\n) (and paused? 'step)]
           [(f6 f7 f8 f9 f10) 'speed]
           [(#\b) 'belt]

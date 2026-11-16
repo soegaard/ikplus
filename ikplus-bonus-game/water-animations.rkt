@@ -49,10 +49,10 @@
                (make-vector 21 0)
                0 0 0))
 
-(define (water-step! state)
+(define (water-step! state [master #f])
   (define tick (add1 (water-world-tick state)))
   (set-water-world-tick! state tick)
-  (when (even? tick)
+  (when (even? (or master tick))
     (define count (bitwise-and #xff (add1 (water-world-counter state))))
     (set-water-world-counter! state count)
     (for ([row (in-range 21)])

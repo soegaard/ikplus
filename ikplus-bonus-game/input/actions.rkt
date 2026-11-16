@@ -15,6 +15,7 @@
   (cond [(and (not (eq? scene 'title)) paused? (pressed-action? event pad-profile-select)) 'title]
         [(pressed-action? event pad-profile-start) (if (eq? scene 'title) 'play 'pause)]
         [(and (eq? scene 'title) (pressed-action? event pad-profile-fire)) 'play]
+        [(and (eq? scene 'fight) paused? (pressed-action? event pad-profile-fire)) 'pause-fire]
         [else #f]))
 
 (define (controller-title-action event)

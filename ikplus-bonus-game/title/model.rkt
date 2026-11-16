@@ -6,7 +6,7 @@
 (provide make-title-state title-reset! title-step! title-vblank! title-preview-visit!
          title-finished? title-write-rgba! title-frame-revision title-snapshot
          title-stage-name title-state-stage title-state-tick title-state-preview-frame
-         title-state-service-count title-state-exit-visits
+         title-state-service-count title-state-exit-visits title-state-master
          title-frame-bytes title-visible-words)
 
 ;; The first preview silhouettes in the retail recording change about every
@@ -43,9 +43,9 @@
 (define (dirty! state)
   (set-title-state-revision! state (add1 (title-state-revision state))))
 
-(define (title-reset! state)
+(define (title-reset! state #:master [master 0])
   (set-title-state-startup! state 2)
-  (set-title-state-master! state 0)
+  (set-title-state-master! state (bitwise-and master #xff))
   (set-title-state-service-count! state 0)
   (set-title-state-stage! state 0)
   (set-title-state-tick! state 0)

@@ -25,7 +25,8 @@ or `--bomb` for bomb practice. Use `--demo` to open at the computer fight
 and continue through the idle loop. Bomb practice accepts `--bomb-difficulty 0..7`
 and `--bomb-seed N`.
 The existing scenery capture flags and `--ambient KIND` start in the bonus scene
-automatically. The arrow keys move the shield there. On the title,
+automatically. They use isolated showcase drivers; ordinary play uses one
+source-driven scenery event at a time. The arrow keys move the shield there. On the title,
 **P** pauses and **N** advances one tick while paused. **F1** opens the
 Diagnostics window, and **F** toggles the current scene's FPS counter.
 
@@ -49,8 +50,15 @@ and resumes play. **Select** returns to the title while paused. See
 | Back | Walk backward | Back flip |
 | Up + Back | Reverse punch | Double head-kick |
 
-**P** pauses the fight, **N** steps one 50 Hz service while paused, and
-**B** shows the current belt. **F6–F10** choose speeds 0–4.
+**P**, controller **Start**, or the Diagnostics Pause button requests the
+Amiga fight pause at the next fighter publication. The fighters move into six
+animated copies. Combat and the round clock stop while scenery, music, and
+active timers continue. Press **P** or **Start** again, or press fresh **Space**,
+**A**, or **B**, to resume after the 25-service cooldown. Their original
+positions and facings return; their moves restart from idle. **S** toggles
+pose effects during this animation, starting off on each entry. **N** steps
+one 50 Hz service only during a full freeze. **B** shows the current belt.
+**F6–F10** choose speeds 0–4.
 NORMAL publishes a new fighter frame every five eligible services, about
 100 ms. Input sampling, clock and recovery run on the 50 Hz service.
 Use `--fight-speed 0..4` and `--fight-seed N` to reproduce a session.
@@ -71,7 +79,11 @@ move the fighter and **Space** is Fire. Press **Down** for a footsweep to kick
 a bomb; release and press again to kick again. Each first kick earns 100 points.
 Avoid flying fragments until all 32 bombs have appeared and cleared to earn
 5,000 points. A fragment hit ends the turn after the remaining objects drain.
-**P** pauses campaign play, and **N** steps once while paused.
+**P** fully freezes a bonus, result, title, or Top 50 scene. A controller
+disconnect or focus loss also freezes immediately, even during the animated
+fight pause. Reconnect and release the controls, then press **Start** once to
+resume the animation and again to leave it. **N** steps once while fully
+frozen, unless controller recovery is still required.
 
 The original four-voice music and sound effects start at 25% master gain.
 The music keeps all four voices while effects play on a fifth software voice.
@@ -113,6 +125,29 @@ trace identifies the title stage, preview frame, decode time and GPU upload
 time. After entering the fight or bonus, **R** starts a trace for that scene.
 Fight traces include publication, contact, round phase, and campaign bonus
 transition and award events. A recording can span an automatic scene change.
+
+## Animated pause and scenery
+
+The fight pause uses the R66 Amiga anchors, thirteen-move script, animation
+interpreter, and six ordered body draws. It accepts a pause request after a
+published fighter frame, following that frame's contact and sound handling.
+The 25-service cooldown applies both when entering and leaving. During a
+manual fight pause, music and the single scenery scheduler continue; a safety
+freeze suspends both until the player explicitly resumes. The pause pose
+effects switch is separate from master mute and music mute.
+
+Ordinary fight, bonus, demo, and Top 50 services share one scenery session.
+New events obey the R66 request priority, random draw order, master-byte
+phase, and mode gates. Ball and bomb bonuses, and an enabled initials border,
+block new selections while an active event and water keep advancing. Title
+entry clears the active event without resetting the shared clock; an explicit
+restart starts a fresh session. The shoreline, foam, and sun reflection are
+composed in source order. The packaged control tables live in
+`assets/scenery/manifest.json`; `python3 extract-retail-scenery.py --check`
+checks them against the R66 source checkout. The graphics still use atomic
+desktop frames and a reproducible replacement random stream, rather than
+the Amiga's mutable display buffers and memory-sampled randomness. The
+capture flags intentionally keep their independent multi-actor showcases.
 
 ## Top 50
 

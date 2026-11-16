@@ -7,6 +7,7 @@
          "../fight/session.rkt"
          "../fight/state.rkt"
          "../game/players.rkt"
+         "../game/service-context.rkt"
          "../physics/ikplus-ball-core.rkt"
          "../physics/ikplus-bonus-score.rkt"
          "../physics/ikplus-bonus-session.rkt"
@@ -15,13 +16,13 @@
 
 (provide make-campaign-session campaign-reset! campaign-abort! campaign-set-sound!
          campaign-step! campaign-view campaign-fight campaign-generation campaign-revision
-         campaign-tick campaign-round-number campaign-ball-difficulty campaign-bomb-difficulty
+         campaign-tick campaign-master campaign-round-number campaign-ball-difficulty campaign-bomb-difficulty
          campaign-bonus-kind campaign-phase campaign-hold
          campaign-bonus-session campaign-participant campaign-last-bonus
          campaign-diagnostics (struct-out campaign-service)
          (struct-out bonus-summary) (struct-out turn-summary) (struct-out campaign-match-over))
 
-(struct campaign (fight masks seed sound? generation revision tick ball-difficulty
+(struct campaign (fight masks seed sound? generation revision tick master ball-difficulty
                         rng distance message-rng run last-bonus aborted?
                         bomb-bank bomb-difficulty bomb-rng bomb-slots) #:mutable)
 (struct ball-run (handoff difficulty sound remaining turn phase hold speaker speaker-view results)
@@ -39,12 +40,13 @@
 
 (define (make-campaign-session bank masks #:seed [seed #x1988] #:humans [humans '(1 0 0)]
                                #:rules [rules 'retail]
-                               #:speed [speed 2] #:sound? [sound? #t]
+                               #:speed [speed 2] #:sound? [sound? #t] #:master [master 0]
                                #:bomb-bank [bomb-bank (load-bomb-bank)])
   ;; Fight audio is still modeled when desktop output is muted, so its RNG
   ;; consumption (including the two draws for effect pitch) stays identical.
-  (campaign (make-fight-session bank #:seed seed #:humans humans #:rules rules #:speed speed)
-            masks seed sound? 1 0 0 0 (bonus-seed seed) 0
+  (define fight (make-fight-session bank #:seed seed #:humans humans #:rules rules #:speed speed))
+  (set-fight-state-master! fight (bitwise-and master #xff))
+  (campaign fight masks seed sound? 1 0 0 (bitwise-and master #xff) 0 (bonus-seed seed) 0
             (make-title-random (message-seed seed)) #f #f #f
             bomb-bank 0 (bomb-seed seed) #f))
 
@@ -68,6 +70,7 @@
   (fight-reset! (campaign-fight c))
   (set-campaign-aborted?! c #f)
   (set-campaign-tick! c 0)
+  (set-campaign-master! c 0)
   (set-campaign-ball-difficulty! c 0)
   (set-campaign-bomb-difficulty! c 0)
   (set-campaign-bomb-rng! c (bomb-seed (campaign-seed c)))
@@ -162,7 +165,7 @@
   (define session
     (make-bomb-session (campaign-bomb-bank c) (fight-state-bank (campaign-fight c))
                        #:seed (campaign-bomb-rng c) #:difficulty (bomb-run-difficulty run)
-                       #:participant (car remaining) #:master (campaign-tick c)
+                       #:participant (car remaining) #:master (campaign-master c)
                        #:sound? (campaign-sound? c)
                        #:slots (campaign-bomb-slots c)))
   (set-campaign-bomb-slots! c (bomb-session-slots session))
@@ -216,6 +219,7 @@
          'enter-bonus]))
 
 (define (resume-fight! c handoff)
+  (set-fight-state-master! (campaign-fight c) (campaign-master c))
   (unless (fight-resume-after-bonus! (campaign-fight c) (fight-bonus-handoff-token handoff))
     (error 'campaign-step! "cannot resume a fight without its active bonus handoff")))
 
@@ -357,9 +361,13 @@
            (normalize-player-codes 'campaign-step! codes
                                    (positive? (fighter-human (fighter-at (campaign-fight c) 2)))))
          (set-campaign-tick! c (add1 (campaign-tick c)))
+         (set-campaign-master! c (bitwise-and #xff (add1 (campaign-master c))))
          (define run (campaign-run c))
          (cond [run
-                (scenery-step!)
+                (if (procedure-arity-includes? scenery-step! 1)
+                    (scenery-step! (service-context (campaign-master c)
+                                                    (if (ball-run? run) 5 7) #f))
+                    (scenery-step!))
                 (if (ball-run? run)
                     (step-ball-run! c run normalized trace bonus-trace)
                     (step-bomb-run! c run normalized trace bonus-trace))]

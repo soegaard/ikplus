@@ -32,8 +32,9 @@
   (and (attract-current? attract 'scores (attract-score-generation handoff))
        (make-highscore-browser table (attract-score-presentation handoff))))
 
-(define (attract-browser-step! attract scores direction)
+(define (attract-browser-step! attract scores direction #:scenery-step! [scenery-step! void])
   (define generation (attract-session-generation attract))
-  (and (eq? (highscore-step! scores #x0f #:scroll direction) 'title)
+  (and (eq? (highscore-step! scores #x0f #:scroll direction
+                             #:scenery-step! scenery-step!) 'title)
        (attract-complete! attract generation 'scores-complete
                           #:next-seed (random-state (fight-state-random (highscore-session-fight scores))))))

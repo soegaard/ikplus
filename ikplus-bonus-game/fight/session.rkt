@@ -1,10 +1,12 @@
 #lang racket/base
 
-(require "ai.rkt" "animation.rkt" "bank.rkt" "contact.rkt" "input.rkt" "math.rkt"
+(require racket/vector "ai.rkt" "animation.rkt" "bank.rkt" "contact.rkt" "input.rkt" "math.rkt" "pause.rkt"
          "messages.rkt" "random.rkt" "round.rkt" "rules.rkt" "score.rkt" "sound.rkt" "state.rkt"
-         "../game/players.rkt")
+         "../game/players.rkt" "../game/service-context.rkt")
 
 (provide make-fight-session fight-reset! fight-service-step! fight-presented-frame fight-set-sound!
+         fight-request-pause! fight-cancel-pause-request! fight-pause-active?
+         fight-pause-effects? fight-pause-diagnostics fight-toggle-pause-effects!
          fight-session-diagnostics fight-last-contact fight-speed fight-set-speed! fight-report-belt!
          fight-bonus-pending fight-accept-bonus-award! fight-resume-after-bonus! fight-cancel-bonus!
          copy-fight-presentation refresh-fight-picture! tick-fight-feedback! tick-fight-markers!
@@ -90,12 +92,40 @@
   (define state
     (fight-state bank (make-fight-random seed supply) (normalize-roster humans rules) rules speed #f #f
                  (make-fight-sound effects?) 0 0 0 0 0 0 #f #f
-                 0 0 0 #f #f (make-speaker) #f #f #f #f))
+                 0 0 0 #f #f (make-speaker) #f #f #f #f #f 0 #f))
   (fight-reset! state #:restart-effect? restart-effect?)
   state)
 
 (define fight-speed fight-state-speed)
 (define fight-last-contact fight-state-last-contact)
+
+(define (fight-pause-active? state) (and (fight-state-pause state) #t))
+
+(define (fight-request-pause! state)
+  (cond [(or (positive? (fight-state-pause-cooldown state))
+             (fight-state-pause-request state)) #f]
+        [(fight-pause-active? state)
+         (set-fight-state-pause-request! state 'exit)
+         #t]
+        [(eq? (fight-round-phase (fight-state-round state)) 'fight)
+         (set-fight-state-pause-request! state 'enter)
+         #t]
+        [else #f]))
+
+(define (fight-toggle-pause-effects! state) (toggle-pause-effects! state))
+(define (fight-cancel-pause-request! state)
+  (define pending (fight-state-pause-request state))
+  (set-fight-state-pause-request! state #f)
+  pending)
+(define (fight-pause-effects? state)
+  (and (fight-state-pause state) (pause-display-effects? (fight-state-pause state))))
+(define (fight-pause-diagnostics state)
+  (list (if (fight-state-pause state) 'animated 'running)
+        (fight-state-pause-cooldown state)
+        (fight-state-pause-request state)
+        (and (fight-state-pause state)
+             (vector->list (pause-display-cursors (fight-state-pause state))))
+        (fight-pause-effects? state)))
 
 (define (fight-set-sound! state enabled?)
   (set-fight-state-sound! state (make-fight-sound enabled?)))
@@ -133,6 +163,9 @@
   (set-fight-state-wait-count! state 0)
   (set-fight-state-prepared! state #f)
   (set-fight-state-speaker! state (make-speaker))
+  (set-fight-state-pause! state #f)
+  (set-fight-state-pause-cooldown! state 0)
+  (set-fight-state-pause-request! state #f)
   (fight-cancel-bonus! state)
   (set-fight-state-last-contact! state #f)
   (advance-round! state)
@@ -181,6 +214,10 @@
                            (struct-copy fighter f))]
                [round (struct-copy fight-round (fight-state-round state))]
                [sound (make-fight-sound #f)]
+               [pause (and (fight-state-pause state)
+                           (struct-copy pause-display (fight-state-pause state)
+                                        [saved (vector-copy (pause-display-saved (fight-state-pause state)))]
+                                        [cursors (vector-copy (pause-display-cursors (fight-state-pause state)))]) )]
                [speaker (make-speaker)]
                [prepared #f] [event-sink #f] [scene-request #f] [bonus-gate #f]))
 
@@ -193,7 +230,8 @@
   (define picture (fight-state-presented state))
   (define (values-by-slot get) (for/list ([f (in-vector fighters)]) (get f)))
   (fight-display picture
-                 (fight-hud (fight-round-phase r) (fight-state-master state) (fight-speed state)
+                 (fight-hud (if (fight-pause-active? state) 'pause (fight-round-phase r))
+                            (fight-state-master state) (fight-speed state)
                             (fight-picture-round picture) (fight-picture-time picture)
                             (values-by-slot fighter-human) (values-by-slot fighter-points)
                             (values-by-slot fighter-total-score)
@@ -323,26 +361,40 @@
 
 (define (service-fight! state codes scenery-step! trace)
   (define r (fight-state-round state))
+  (define paused? (fight-pause-active? state))
   (set-fight-state-event-sink! state trace)
   (set-fight-state-tick! state (add1 (fight-state-tick state)))
   (set-fight-state-master! state (u8 (add1 (fight-state-master state))))
-  (when (positive? (fight-round-hold r)) (set-fight-round-hold! r (sub1 (fight-round-hold r))))
+  (when (positive? (fight-state-pause-cooldown state))
+    (set-fight-state-pause-cooldown! state (sub1 (fight-state-pause-cooldown state))))
+  (when (and (not paused?) (positive? (fight-round-hold r)))
+    (set-fight-round-hold! r (sub1 (fight-round-hold r))))
   (define intent (fight-promote-sound! state))
   (set-fight-state-belts! state (fight-state-pending-belts state))
   (set-fight-state-active-service-count! state (u8 (add1 (fight-state-active-service-count state))))
   (set-fight-state-wait-count! state (u8 (add1 (fight-state-wait-count state))))
   (tick-fight-feedback! state)
   (fight-delay-step! state)
-  (scenery-step!)
+  (define mode (cond [paused? 6]
+                     [(eq? (fight-round-phase r) 'fight) 1]
+                     [(memq (fight-round-phase r) '(match-over demo-exit demo-finished finished)) 4]
+                     [else 3]))
+  (if (procedure-arity-includes? scenery-step! 1)
+      (scenery-step! (service-context (fight-state-master state) mode #f))
+      (scenery-step!))
   (tick-fight-markers! state)
   (when (and (eq? (fight-round-phase r) 'demo-exit) (positive? (fight-round-aux-ticks r)))
     (set-fight-round-aux-ticks! r (sub1 (fight-round-aux-ticks r))))
-  (when (and (eq? (fight-round-phase r) 'fight)
+  (when (and (not paused?) (eq? (fight-round-phase r) 'fight)
              (not (= (fighter-active (fighter-at state 0)) #x1c)))
     (when (positive? (fight-round-aux-ticks r))
       (set-fight-round-aux-ticks! r (sub1 (fight-round-aux-ticks r))))
     (advance-fight-clock! r))
-  (unless (fight-state-prepared state) (prepare-foreground! state codes))
+  (unless (fight-state-prepared state)
+    (if paused?
+        (begin (advance-pause! state)
+               (set-fight-state-prepared! state (pause-picture! state)))
+        (prepare-foreground! state codes)))
   (when (and (fight-state-prepared state)
              (> (fight-state-wait-count state)
                 (bank-u8 (fight-state-bank state) 'speed (+ #x65a0 (fight-state-speed state)))))
@@ -355,8 +407,28 @@
     (set-fight-state-prepared! state #f)
     (update-pending-belts! state)
     (when trace (trace 'publication (list (fight-state-tick state) counter (fight-round-phase r))))
-    (after-publication! state)
-    (prepare-foreground! state codes))
+    (cond
+      [paused?
+       (when (pause-display-effects? (fight-state-pause state))
+         (dispatch-pose-sounds! state))
+       (when (eq? (fight-state-pause-request state) 'exit)
+         (set-fight-state-pause-request! state #f)
+         (set-fight-state-pause-cooldown! state 25)
+         (leave-pause! state)
+         (when trace (trace 'pause-resumed (list (fight-state-tick state) counter)))
+         (set-fight-state-presented! state (make-picture! state)))]
+      [else
+       (after-publication! state)
+       (when (and (eq? (fight-state-pause-request state) 'enter)
+                  (eq? (fight-round-phase r) 'fight))
+         (set-fight-state-pause-request! state #f)
+         (set-fight-state-pause-cooldown! state 25)
+         (enter-pause! state)
+         (when trace (trace 'pause-entered (list (fight-state-tick state) counter))))])
+    (if (fight-pause-active? state)
+        (begin (advance-pause! state)
+               (set-fight-state-prepared! state (pause-picture! state)))
+        (prepare-foreground! state codes)))
   (define transition (fight-state-scene-request state))
   (set-fight-state-scene-request! state #f)
   (set-fight-state-event-sink! state #f)

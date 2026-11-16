@@ -18,6 +18,8 @@
          skia/gpu-gui
          "attract/session.rkt" "attract/scenes.rkt"
          "game/players.rkt"
+         "game/pause-control.rkt"
+         "game/service-context.rkt"
          "gui-event-trace.rkt"
          "input/actions.rkt"
          "input/controller.rkt"
@@ -39,7 +41,7 @@
          "highscore/bank.rkt" "highscore/render.rkt" "highscore/session.rkt"
          "highscore/store.rkt" "highscore/table.rkt"
          "bomb/bank.rkt" "bomb/contact.rkt" "bomb/session.rkt" "bomb/render.rkt"
-         (only-in "fight/state.rkt" fight-state-tick fight-state-master
+         (only-in "fight/state.rkt" fight-state-tick fight-state-master set-fight-state-master!
                   fight-display fight-display-hud fight-hud fight-hud-phase fight-hud-scores)
          "audio/audio-trace.rkt"
          "audio/effects-engine.rkt"
@@ -48,6 +50,7 @@
          "ambient-animations.rkt"
          "foam-animations.rkt"
          "water-animations.rkt"
+         "scenery/session.rkt"
          "physics/ikplus-ball-core.rkt"
          "physics/ikplus-bonus-score.rkt"
          "physics/ikplus-bonus-session.rkt"
@@ -332,6 +335,7 @@
             [else
              (set! campaign (make-campaign-session fight-bank collision-buffers
                                                    #:seed fight-seed #:speed fight-speed-choice
+                                                   #:master (if title (title-state-master title) 0)
                                                    #:humans (player-roster count) #:rules (player-rules count)
                                                    #:sound? sounds? #:bomb-bank bomb-bank))
              (set! fight (campaign-fight campaign))])
@@ -362,8 +366,10 @@
   (define ambient-state (make-ambient-world #:seed #x1992))
   (define water-state (make-water-world))
   (define foam-state (make-foam-world #:seed #x18f44))
+  (define scenery-state (make-scenery-world background-state ambient-state))
   (define selected-slot 0)
   (define paused? #f)
+  (define pause-control (make-pause-control))
   (define trails? #f) ; normal play starts without projectile traces
   (define selection-box? #f) ; or an outline around the selected ball
   (define fps-visible? #t) ; game HUD, independently toggled with F
@@ -426,6 +432,7 @@
   (define ticker #f)
   (define view #f)
   (define pause-button #f)
+  (define pause-effects-control #f)
   (define restart-button #f)
   (define bonus-controls-panel #f)
   (define practice-controls-panel #f)
@@ -440,6 +447,7 @@
   (define controller-label #f)
   (define controller-help-label #f)
   (define background-label #f)
+  (define scenery-label #f)
   (define periscope-capture-label #f)
   (define periscope-button #f)
   (define ambient-capture-label #f)
@@ -638,8 +646,12 @@
   (define (ensure-controller-paused! disconnected?)
     (unless (or (attract-active?) (title-scene?) (capture-active?) (not (scene-open?)))
       (when disconnected? (set! controller-disconnected? #t))
-      (cond [(not paused?) (toggle-pause!)]
-            [disconnected? (request-frame!)])))
+      (cond [(not paused?)
+             (cancel-fight-pause-request!)
+             (change-pause! #t #:reason (if disconnected? 'controller-loss 'focus-loss))]
+            [disconnected?
+             (pause-control-freeze! pause-control 'controller-loss)
+             (request-frame!)])))
 
   (define (note-game-activation! active?)
     (unless (eq? active? (player-input-focused? input))
@@ -699,7 +711,8 @@
        (ensure-controller-paused! (not match-sources))]
       [else
        (define assigned (or match-sources (vector solo-pad)))
-       (define command (controller-action-for-players edges assigned scene paused?))
+       (define command (controller-action-for-players
+                        edges assigned scene (or paused? (and fight (fight-pause-active? fight)))))
        (cond [(and command (eq? (car command) 'title))
               (trace-input! 'controller-action 'title #:device (cdr command)
                             #:slot (source-slot assigned (cdr command)))
@@ -818,9 +831,9 @@
             "LEFT/RIGHT: choose a letter\nSPACE: accept a letter\nUP/DOWN: browse the Top 50\nENTER or SPACE: finish browsing\nP: pause  R: new solo campaign\nEsc: finish and return to title")]
        [(fight)
         (if (demo-scene?)
-            "ENTER/SPACE: start game\nEsc: title  R: restart idle loop\nP: pause  N: step when paused\nF6–F10: speed  B: belt rank\nM: audio  F3: music\nF: FPS  F1: diagnostics\nL: save trace"
+            "ENTER/SPACE: start game\nEsc: title  R: restart idle loop\nP: animated pause  S: pause effects\nF6–F10: speed  B: belt rank\nM: audio  F3: music\nF: FPS  F1: diagnostics\nL: save trace"
             (string-append
-             "ARROWS: direction  SPACE: Fire\nP: pause  N: step when paused\nF6–F10: speed  B: belt rank\n"
+             "ARROWS: direction  SPACE: Fire\nP: animated pause  S: pause effects\nSPACE: resume while dancing\nF6–F10: speed  B: belt rank\n"
              "F1: diagnostics  F: FPS\nM: audio  F3: music\nR: new campaign / 5 s trace\nL: save early  Esc: title"))]
        [(bomb)
         "ARROWS: move  DOWN: footsweep\nRelease and press DOWN to kick again\nSPACE: Fire  P: pause  N: step\nR: restart  Esc: title\nF1: diagnostics  F: FPS\nM: audio  F3: music  L: trace"]
@@ -859,6 +872,26 @@
     (when (diagnostics-visible?)
       (set! last-diagnostics-refresh-ms
             (current-inexact-monotonic-milliseconds))
+      (when pause-effects-control
+        (send pause-effects-control enable (and fight (fight-pause-active? fight) (not paused?)))
+        (send pause-effects-control set-value (and fight (fight-pause-effects? fight) #t)))
+      (set-diagnostic-lines!
+       scenery-label
+       (format "SCENERY  event ~a / tick ~a / draws ~a~nMaster ~a  Mode ~a  Border ~a~nRequests ~a~nPause ~a"
+               (scenery-world-event scenery-state) (scenery-world-tick scenery-state)
+               (scenery-world-draws scenery-state)
+               (cond [score-session (highscore-session-master score-session)]
+                     [campaign (campaign-master campaign)]
+                     [fight (fight-state-master fight)]
+                     [title (title-state-master title)] [else 0])
+               (cond [(title-scene?) 8] [(highscore-scene?) 4] [(bomb-scene?) 7]
+                     [(bonus-scene?) 5] [(and fight (fight-pause-active? fight)) 6]
+                     [(fight-scene?) 1] [else 0])
+               (and score-session (highscore-session-border-ticks score-session) #t)
+               (vector->list (scenery-world-requests scenery-state))
+               (list (pause-control-mode pause-control (and fight (fight-pause-active? fight)))
+                     (pause-control-reason pause-control)
+                     (and fight (fight-pause-diagnostics fight)))))
       (case scene
         [(title) (refresh-title-labels!)]
         [(highscores)
@@ -1159,17 +1192,29 @@
                        '()))
       (vector-set! last-objects slot b)))
 
-  (define (scenery-service-step!)
-    (background-step! background-state)
-    ;; Restore five scenery rows behind the last crawler pose.
-    (define previous-ambient-view (ambient-current-view ambient-state))
-    (when (and previous-ambient-view (eq? (ambient-view-kind previous-ambient-view) 'crawler))
-      (background-erase-crawler-trail! background-state
-                                      (ambient-view-x previous-ambient-view)
-                                      (ambient-view-y previous-ambient-view)))
-    (ambient-step! ambient-state)
-    (water-step! water-state)
-    (foam-step! foam-state water-state))
+  (define (scenery-service-step! [context #f])
+    (define mode (cond [(bomb-scene?) 7] [(bonus-scene?) 5] [else 1]))
+    (define master
+      (bitwise-and #xff
+                   (add1 (cond [(practice-bomb?) (bomb-session-master bomb-practice)]
+                               [(practice-bonus?) (bonus-session-tick session)]
+                               [else (scenery-world-tick scenery-state)]))))
+    (define actual (or context (service-context master mode #f)))
+    (if (or (capture-active?) initial-ambient)
+        (begin (water-step! water-state (service-context-master actual))
+               (foam-step! foam-state water-state (service-context-master actual))
+               (when initial-ambient
+                 (if (eq? initial-ambient 'leaf-eater)
+                     (background-step! background-state)
+                     (ambient-step-active! ambient-state
+                                           (add1 (ambient-world-tick ambient-state))
+                                           (service-context-master actual)
+                                           (vector-ref (water-world-phases water-state) 17)))))
+        (scenery-service! scenery-state actual water-state foam-state
+                          #:trace (and trace-state
+                                       (lambda (kind detail)
+                                         (define at (current-inexact-milliseconds))
+                                         (trace-gui-span! trace-state kind at at detail))))))
 
   (define (bonus-single-step! code)
     (unless (or failed? closed?)
@@ -1329,7 +1374,9 @@
          (trace-gui-span! trace-state 'fight-contact at at
                           #:fight (list (fight-state-tick fight) #f #f #f
                                         (fight-contact-attacker detail) (fight-contact-target detail)
-                                        (fight-contact-attack-index detail) (fight-contact-class detail)))]))
+                                        (fight-contact-attack-index detail) (fight-contact-class detail)))]
+        [(pause-entered pause-resumed)
+         (trace-gui-span! trace-state kind at at detail)]))
     (when (and audio-trace-state (eq? kind 'sound))
       (match-define (list phase id lane source slot delay) detail)
       (audio-trace-model! audio-trace-state (if campaign (campaign-tick campaign) (fight-state-tick fight))
@@ -1379,11 +1426,37 @@
       (audio-trace-program! audio-trace-state (effects-engine-generation effects)
                             intent 'suppressed-output #f)))
 
-  (define (toggle-pause!)
-    (unless (and paused? recovery-slot) (change-pause! (not paused?))))
+  (define (cancel-fight-pause-request!)
+    (when fight
+      (define cancelled (fight-cancel-pause-request! fight))
+      (when (and cancelled trace-state)
+        (define at (current-inexact-milliseconds))
+        (trace-gui-span! trace-state 'pause-cancelled at at
+                         (list cancelled (fight-state-tick fight))))))
 
-  (define (change-pause! pause?)
+  (define (toggle-pause!)
+    (unless (and paused? recovery-slot)
+      (cond [paused? (change-pause! #f)]
+            [(and (fight-scene?) fight
+                  (or (fight-pause-active? fight)
+                      (eq? (fight-hud-phase (fight-display-hud (fight-presented-frame fight))) 'fight)))
+             (when (fight-request-pause! fight)
+               (when trace-state
+                 (define at (current-inexact-milliseconds))
+                 (trace-gui-span! trace-state 'pause-requested at at
+                                  (list (fight-state-tick fight) (fight-pause-active? fight))))
+               (consume-scene-input! 'pause)
+               (when pause-button
+                 (send pause-button set-label (if (fight-pause-active? fight) "Pause" "Resume")))
+               (request-frame!))]
+            [else (change-pause! #t)])))
+
+  (define (change-pause! pause? #:reason [reason 'manual])
     (set! paused? pause?)
+    (if pause?
+        (pause-control-freeze! pause-control reason)
+        (pause-control-resume! pause-control))
+    (when pause? (cancel-fight-pause-request!))
     (consume-scene-input! (if paused? 'pause 'resume))
     (highscore-disarm! score-session)
     (unless paused? (set! controller-disconnected? #f))
@@ -1426,7 +1499,8 @@
     (set! background-state (make-background-world #:seed #x1988))
     (set! ambient-state (make-ambient-world #:seed #x1992))
     (set! water-state (make-water-world))
-    (set! foam-state (make-foam-world #:seed #x18f44)))
+    (set! foam-state (make-foam-world #:seed #x18f44))
+    (set! scenery-state (make-scenery-world background-state ambient-state)))
 
   (define (install-bonus-session! next)
     (set! session next)
@@ -1442,6 +1516,7 @@
 
   (define (reset-pause!)
     (set! paused? (and recovery-slot #t))
+    (pause-control-reset! pause-control (and recovery-slot 'controller-loss))
     (set! controller-disconnected? #f)
     (reset-pause-hud!)
     (when pause-button (send pause-button set-label (if paused? "Resume" "Pause")))
@@ -1650,14 +1725,14 @@
 
   (define (highscore-single-step!)
     (when score-session
-      (scenery-service-step!)
       (define old-phase (highscore-session-phase score-session))
       (define old-row (highscore-session-displayed-row score-session))
       (define entry (highscore-session-entry score-session))
       (define accepted (and entry (initials-entry-accepted entry)))
       (define outcome
         (cond [(eq? score-origin 'attract)
-               (attract-browser-step! attract score-session (attract-browse-direction))]
+               (attract-browser-step! attract score-session (attract-browse-direction)
+                                     #:scenery-step! scenery-service-step!)]
               [else
                (define controls
                  (case score-source
@@ -1665,6 +1740,7 @@
                    [(pad) (player-input-controls input solo-pad)]
                    [else (player-input-controls input 'keyboard solo-pad)]))
                (highscore-step! score-session (controls-fight-code controls) #:scroll (browse-direction controls)
+                                #:scenery-step! scenery-service-step!
                                 #:armed? (and (player-input-focused? input)
                                               (or (not (eq? score-source 'pad))
                                                   (player-input-pad-ready? input solo-pad))))]))
@@ -1707,12 +1783,12 @@
   (define (enter-demo!)
     (with-handlers ([exn:fail? (lambda (e) (fail-attract! 'demo e))])
       (define next (make-attract-fight attract fight-bank fight-speed-choice sounds?))
+      (when title (set-fight-state-master! next (title-state-master title)))
       (close-title-presentation!)
       (effects-reset! effects)
       (set! fight next)
       (set! fight-error #f)
       (install-bonus-session! #f)
-      (reset-scenery!)
       (finish-scene-change! 'fight #:automatic? #t)))
 
   (define (enter-bonus! #:fallback? [fallback? #f])
@@ -1754,7 +1830,6 @@
       (effects-reset! effects)
       (prepare-fight-model!)
       (install-bonus-session! #f)
-      (reset-scenery!)
       (finish-scene-change! 'fight)))
 
   (define (choose-player-count! action)
@@ -1814,8 +1889,15 @@
          #t)]))
 
   (define (enter-title! #:automatic? [automatic? #f] #:setup [next-setup #f]
-                        #:reason [reason 'return-title])
+                        #:reason [reason 'return-title] #:fresh? [fresh? #f])
     (when (scene-open?)
+      (define inherited-master
+        (if fresh? 0
+            (cond [score-session (highscore-session-master score-session)]
+                  [campaign (campaign-master campaign)]
+                  [fight (fight-state-master fight)]
+                  [title (title-state-master title)]
+                  [else 0])))
       (cond
         [(prepare-title-model!)
          (unless automatic? (cancel-attract! reason))
@@ -1832,7 +1914,8 @@
          (set! bomb-current #f)
          (when fight-renderer (fight-renderer-close! fight-renderer))
          (when bomb-renderer (bomb-renderer-close! bomb-renderer))
-         (title-reset! title)
+         (scenery-cancel-event! scenery-state)
+         (title-reset! title #:master inherited-master)
          (when (and (not automatic?) (not setup) (not attract-error) (prepare-attract-assets!))
            (attract-activate! attract))
          (finish-scene-change! 'title #:automatic? automatic?)]
@@ -1891,7 +1974,7 @@
        (unless setup
          (attract-reset! attract)
          (set! attract-error #f))
-       (enter-title! #:setup setup)
+       (enter-title! #:setup setup #:fresh? #t)
        (start-event-trace-session!)
        (trace-input! 'input-boundary 'restart)
        (record-attract! 'attract-restart)
@@ -2571,7 +2654,7 @@
                (inexact->exact (round (flying-leaf-y leaf)))
                128 162 16 2))
        (append*
-        (for/list ([leaf (in-list (background-world-grounded background-state))])
+        (for/list ([leaf (in-list (scenery-visible-grounded scenery-state))])
           (grounded-leaf-visible-parts leaf)))))
     ;; Source cell is two 16-pixel rows. Landed leaves retain the exact
     ;; missing-pixel mask left behind by the crawler's retail eraser.
@@ -2662,11 +2745,12 @@
         (captured-periscope-frame-shore frame)
         (captured-ambient-frame-shore frame)))
 
-  (define (draw-water-effects canvas art [recorded-frame #f])
+  (define (draw-water-effects canvas art [recorded-frame #f]
+                              #:shore? [shore? #t] #:reflection? [reflection? #t])
     (define water (art-set-water art))
     ;; $18DC2 executes first: eighteen independent 8x1 shoreline tiles.
     ;; The tile family (low/high bit mask) is already baked into the atlas.
-    (draw-atlas canvas water
+    (when shore? (draw-atlas canvas water
                 (for/list ([point (in-range 18)])
                   (define-values (x y) (water-shore-position point))
                   (make-atlas-transform x y))
@@ -2677,10 +2761,10 @@
                                   point)
                                  (water-shore-frame water-state point)))
                         (+ 21 point) 8 1))
-                #:sampling 'nearest)
+                #:sampling 'nearest))
     ;; $18CE2 is an animated reflection of the sun: 21 independently
     ;; selected 64-pixel-wide rows, not a single scrolling bitmap.
-    (draw-atlas canvas water
+    (when reflection? (draw-atlas canvas water
                 (for/list ([row (in-range 21)])
                   (make-atlas-transform water-sun-x (+ water-sun-y row)))
                 (for/list ([row (in-range 21)])
@@ -2689,7 +2773,7 @@
                                    (recorded-water-reflection recorded-frame) row)
                                   (water-reflection-frame water-state row)))
                         row 64 1))
-                #:sampling 'nearest))
+                #:sampling 'nearest)))
 
   (define (draw-foam-effects canvas art)
     ;; Retail $18F44 alters the least-significant bitplane byte at twelve
@@ -2749,9 +2833,11 @@
                              #:sampling 'nearest)
             (void))
         (when (and scenery? background-animations?)
-          (draw-water-effects canvas art))
+          (draw-water-effects canvas art #f #:reflection? #f))
         (when (and scenery? background-animations?)
           (draw-foam-effects canvas art))
+        (when (and scenery? background-animations?)
+          (draw-water-effects canvas art #f #:shore? #f))
         (when (and scenery? background-animations?)
           (draw-background-effects canvas art))
         (when (and scenery? background-animations?)
@@ -2872,8 +2958,9 @@
   (define (draw-fight-backdrop! canvas art)
     (draw-image-rect canvas (art-set-background art) 0 0 scene-width scene-height
                      #:sampling 'nearest)
-    (draw-water-effects canvas art)
+    (draw-water-effects canvas art #f #:reflection? #f)
     (draw-foam-effects canvas art)
+    (draw-water-effects canvas art #f #:shore? #f)
     (draw-background-effects canvas art)
     (draw-retail-ambient canvas art))
 
@@ -3116,6 +3203,8 @@
       [(title) (enter-title!)]
       [(close) (close-window!)]
       [(pause) (toggle-pause!)]
+      [(pause-fire) (when (and fight (fight-pause-active? fight)) (toggle-pause!))]
+      [(pause-effects) (when fight (fight-toggle-pause-effects! fight))]
       [(step) (advance-one!)]
       [(next-spawn) (next-spawn!)]
       [(restart) (restart!)]
@@ -3159,7 +3248,9 @@
            (list-ref slots (modulo (+ index (if (eq? key 'up) -1 1)) (length slots))))]
          [else (claim-player-source! 'keyboard)])]
       [else
-       (dispatch-scene-action! (scene-key-action scene key paused? #:campaign? (and campaign #t)
+       (dispatch-scene-action! (scene-key-action scene key
+                                                (or paused? (and fight (fight-pause-active? fight)))
+                                                #:campaign? (and campaign #t)
                                                 #:attract? (attract-playback?)) key)]))
 
   (define (logical-mouse-coordinates widget event content-height)
@@ -3245,6 +3336,12 @@
   (set! pause-button
         (new button% [parent side] [label "Pause"]
              [callback (lambda (_button _event) (toggle-pause!))]))
+  (set! pause-effects-control
+        (new check-box% [parent side] [label "Pause pose effects (S)"] [value #f]
+             [callback (lambda (box _event)
+                         (when (and fight (fight-pause-active? fight)
+                                    (not (eq? (send box get-value) (fight-pause-effects? fight))))
+                           (fight-toggle-pause-effects! fight)))]))
   (new button% [parent side] [label "Step one 50 Hz tick (N)"]
        [callback (lambda (_button _event) (advance-one!))])
   (set! restart-button
@@ -3311,27 +3408,27 @@
        [callback (lambda (_button _event) (preview-worm!))])
   (new button% [parent practice-controls-panel] [label "Retail jumping fish (20 poses)"]
        [callback (lambda (_button _event)
-                   (ambient-force-fish! ambient-state)
+                   (scenery-force-preview! scenery-state 'fish)
                    (set-background-animations! #t)
                    (request-frame!))])
   (new button% [parent practice-controls-panel] [label "Retail lowering spider (raster masks)"]
        [callback (lambda (_button _event)
-                   (ambient-force-spider! ambient-state)
+                   (scenery-force-preview! scenery-state 'spider)
                    (set-background-animations! #t)
                    (request-frame!))])
   (new button% [parent practice-controls-panel] [label "Retail tiny crawler (12 poses)"]
        [callback (lambda (_button _event)
-                   (ambient-force-crawler! ambient-state)
+                   (scenery-force-preview! scenery-state 'crawler)
                    (set-background-animations! #t)
                    (request-frame!))])
   (new button% [parent practice-controls-panel] [label "Retail flying bird (5-row masks)"]
        [callback (lambda (_button _event)
-                   (ambient-force-bird! ambient-state)
+                   (scenery-force-preview! scenery-state 'bird)
                    (set-background-animations! #t)
                    (request-frame!))])
   (new button% [parent practice-controls-panel] [label "Retail Pac-Man (8-row sprite)"]
        [callback (lambda (_button _event)
-                   (ambient-force-pacman! ambient-state)
+                   (scenery-force-preview! scenery-state 'visitor)
                    (set-background-animations! #t)
                    (request-frame!))])
   (new button% [parent practice-controls-panel] [label "Toggle retail bitplane collisions (C)"]
@@ -3350,6 +3447,7 @@
   (set! ball-label (make-diagnostic-lines side 10))
   (set! perf-label (make-diagnostic-lines side 13))
   (set! background-label (make-diagnostic-lines side 5))
+  (set! scenery-label (make-diagnostic-lines side 4))
   (set! periscope-capture-label (make-diagnostic-lines side 1))
   (set! ambient-capture-label (make-diagnostic-lines side 1))
   (set! help-label (make-diagnostic-lines side 9))
@@ -3422,12 +3520,16 @@
                              (define stepping-revision (and campaign (campaign-revision campaign)))
                              (define stepping-attract-generation (attract-session-generation attract))
                              (define stepping-effect-generation (effects-engine-generation effects))
+                             (define stepping-fight-pause (and fight (fight-pause-active? fight)))
+                             (define stepping-pause-revision (pause-control-revision pause-control))
                              (define batch-remainder remainder-ms)
                              (define executed 0)
                              (define (same-turn?)
                                (and (eq? scene stepping-scene)
                                     (eqv? stepping-revision (and campaign (campaign-revision campaign)))
                                     (= stepping-attract-generation (attract-session-generation attract))
+                                    (eq? stepping-fight-pause (and fight (fight-pause-active? fight)))
+                                    (= stepping-pause-revision (pause-control-revision pause-control))
                                     (= callback-clock-revision clock-revision)))
                              (for ([i (in-range steps)] #:break (not (same-turn?)))
                                (set! executed (add1 executed))

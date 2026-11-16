@@ -20,8 +20,8 @@ tested on those systems.
 | NES30 control | Action |
 | --- | --- |
 | D-pad | Eight directions. Moves the shield in the ball bonus. Left/Right chooses an initial and Up/Down scrolls the Top 50. |
-| A or B | Start from the title, computer demo, or automatic Top 50. In human fights or bombs, hold with a direction for a Fire move. In initials entry, release both buttons before accepting another letter. |
-| Start | Start a game during the idle loop. Pause or resume a human game or a manually opened score screen. |
+| A or B | Start from the title, computer demo, or automatic Top 50. In human fights or bombs, hold with a direction for a Fire move. Fresh Fire resumes an animated fight pause after its cooldown. In initials entry, release both buttons before accepting another letter. |
+| Start | Start a game during the idle loop. Request or leave the animated pause in an active fight; fully freeze or resume other scenes. |
 | Select | Open the Top 50 from the title. Return to the title from the computer demo, Top 50 browser, or a paused human game. |
 
 For example, press **D-pad toward the opponent + A** for a stomach kick.
@@ -29,10 +29,12 @@ In bomb practice, press **Down alone** to footsweep a bomb; release Down
 before the next kick. Use **B** or **O on the keyboard** to enter ball or bomb
 practice directly. **Escape** returns to the title and quits from the title.
 
-In solo play, unplugging the controller pauses IK+ and clears its input.
+In solo play, unplugging the controller immediately freezes IK+ and clears its input.
 You can resume with **P** on the keyboard. After reconnecting, release the
-controls and press **Start** to resume. Switching away from the game pauses
-an active controller session. Switch back and press Start again. The idle
+controls and press **Start** to resume. If it froze during an animated fight
+pause, that first press resumes the animation; a later press exits it.
+Switching away from the game freezes an active controller session. Switch
+back and press Start again. The idle
 demo and automatic Top 50 continue when an unused controller disconnects or
 the window loses focus. Buttons held across a restart or scene change must
 be released before they act again.

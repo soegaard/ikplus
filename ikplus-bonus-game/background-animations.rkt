@@ -1,11 +1,13 @@
 #lang racket/base
 
-;; IK+ Amiga scenery, stepped independently at 50 Hz.
-;; The leaf and periscope geometry comes from the retail 68000 executable.
-;; Event scheduling and the standalone RNG remain documented approximations.
+;; Retail scenery geometry. Production timing and selection live in
+;; scenery/session.rkt; the independent driver below is for captures.
+
+(require racket/vector "scenery/bank.rkt")
 
 (provide make-background-world
          background-step!
+         background-step-active! background-start-leaf! background-start-periscope!
          background-force-periscope!
          background-force-worm!
          background-force-leaf-pile!
@@ -55,16 +57,21 @@
 ;; from the final destination.  The renderer handles this shared offset;
 ;; the simulation intentionally retains the original X for its thresholds.
 (define leaf-starts
-  '#((267 . 30) (282 . 25) (292 . 20) (322 . 25)
-     (327 . 30) (336 . 40) (340 . 44) (342 . 47)
-     (339 . 50) (335 . 45) (337 . 40) (312 . 35)
-     (287 . 40) (294 . 75) (302 . 78) (310 . 83)))
+  (let ([xs (scenery-table 'LeafInitialXPositions)]
+        [ys (scenery-table 'LeafInitialYPositions)])
+    (for/vector ([x (in-vector xs)] [y (in-vector ys)])
+      (cons (+ x 32) y))))
 
 ;; Signed movement table $19C84, sampled once per update.
-(define leaf-drift '#(0 0 -2 -1 -1 -1 -1 -1 1 1 1 1 1 2 0 0))
+(define leaf-drift
+  (for/vector ([word (in-vector (scenery-table 'LeafDriftDeltas))])
+    (if (>= word #x8000) (- word #x10000) word)))
 
 (define (start-leaf! bg)
-  (define pos (vector-ref leaf-starts (rand! bg 16)))
+  (background-start-leaf! bg (rand! bg 16)))
+
+(define (background-start-leaf! bg site)
+  (define pos (vector-ref leaf-starts site))
   (set-background-world-flying!
    bg (list (flying-leaf (car pos) (cdr pos) 0 0 0))))
 
@@ -92,13 +99,18 @@
 ;; also needed to look up the retail silhouette masks; the visible sprite
 ;; is positioned 32px to the left in main.rkt.
 (define periscope-positions
-  '#((64 . 88) (32 . 84) (128 . 88) (160 . 90)
-     (240 . 82) (256 . 90) (272 . 86) (330 . 84)))
+  (let ([xs (scenery-table 'PeriscopeXPositions)]
+        [ys (scenery-table 'PeriscopeYPositions)])
+    (for/vector ([x (in-vector xs)] [y (in-vector ys)])
+      (cons (+ x 32) y))))
 
 (define (background-force-periscope! bg)
   (define position-index (rand! bg 8))
+  (background-start-periscope! bg (rand! bg 8) position-index))
+
+(define (background-start-periscope! bg script-index position-index)
   (define pos (vector-ref periscope-positions position-index))
-  (define script (vector-ref periscope-scripts (rand! bg 8)))
+  (define script (vector-ref periscope-scripts script-index))
   (set-background-world-periscope!
    bg (periscope (car pos) (cdr pos) position-index script 0 0 #xfe 0 0)))
 
@@ -186,26 +198,45 @@
   (define extra (- (length items) 16))
   (if (positive? extra) (list-tail items extra) items))
 
-(define (step-leaf! bg tick)
+(define (commit-grounded-leaf! bg leaf)
+  (define history (background-world-grounded bg))
+  ;; Retail paints the new two-row mark before restoring the old three-row
+  ;; rectangle in the reused ring slot. Its overlap can erase the new mark.
+  (when (>= (length history) 16)
+    (define old (car history))
+    (define old-left (- (* 16 (quotient (grounded-leaf-x old) 16)) 32))
+    (define fresh-left (- (grounded-leaf-x leaf) 32))
+    (define bits (grounded-leaf-mask leaf))
+    (for* ([row (in-range 2)] [column (in-range 16)]
+           #:when (and (<= old-left (+ fresh-left column) (+ old-left 31))
+                       (<= (grounded-leaf-y old) (+ (grounded-leaf-y leaf) row)
+                           (+ (grounded-leaf-y old) 2))))
+      (set! bits (bitwise-and bits (bitwise-not (arithmetic-shift 1 (+ (* 16 row) column))))))
+    (set-grounded-leaf-mask! leaf bits))
+  (set-background-world-grounded! bg (take-last-16 (append history (list leaf)))))
+
+(define (step-leaf! bg tick [sample #f])
   (when (pair? (background-world-flying bg))
     (define leaf (car (background-world-flying bg)))
-    (define new-x (+ (flying-leaf-x leaf)
-                     (vector-ref leaf-drift (rand! bg 16))))
+    (define (draw limit) (if sample (modulo (sample) limit) (rand! bg limit)))
+    (define new-x (bitwise-and #xffff
+                               (+ (flying-leaf-x leaf)
+                                  (vector-ref leaf-drift (draw 16)))))
+    (define signed-x (if (>= new-x #x8000) (- new-x #x10000) new-x))
     (set-flying-leaf-age! leaf (add1 (flying-leaf-age leaf)))
-    (set-flying-leaf-x! leaf (if (< new-x 242) (+ new-x 3) new-x))
+    (set-flying-leaf-x! leaf
+                        (bitwise-and #xffff (if (< signed-x 242) (+ new-x 3) new-x)))
     (when (odd? tick)
       ;; $19D92..$19DB6: threshold 108..112, newly sampled on odd ticks.
-      (define r (rand! bg 8))
+      (define r (draw 8))
       (define stop-y (+ 108 (if (>= r 5) (bitwise-and r 3) r)))
-      (set-flying-leaf-y! leaf (add1 (flying-leaf-y leaf)))
-      (when (>= (flying-leaf-y leaf) stop-y)
+      (define new-y (bitwise-and #xffff (add1 (flying-leaf-y leaf))))
+      (set-flying-leaf-y! leaf new-y)
+      (when (>= (if (>= new-y #x8000) (- new-y #x10000) new-y) stop-y)
         (set-background-world-flying! bg '())
         ;; $19BD8/$19C18: retain 16 landed leaves in a circular buffer.
-        (set-background-world-grounded!
-         bg (take-last-16
-             (append (background-world-grounded bg)
-                     (list (grounded-leaf (flying-leaf-x leaf)
-                                          (flying-leaf-y leaf) #xffffffff)))))))))
+        (commit-grounded-leaf!
+         bg (grounded-leaf (flying-leaf-x leaf) (flying-leaf-y leaf) #xffffffff))))))
 
 (define (background-force-leaf-pile! bg)
   ;; Reproducible diagnosis: all 16 original tree-side spawn columns, placed
@@ -299,6 +330,12 @@
   (step-periscope! bg tick)
   (void))
 
+(define (background-step-active! bg scenery-tick master sample)
+  (set-background-world-tick! bg scenery-tick)
+  (step-leaf! bg master sample)
+  (step-periscope! bg master)
+  (void))
+
 (module+ test
   (require rackunit racket/list)
   (define b1 (make-background-world #:seed 123))
@@ -356,4 +393,19 @@
   (background-force-leaf-pile! control)
   (background-erase-crawler-trail! control 296 100)
   (check-true (andmap (lambda (leaf) (= (grounded-leaf-mask leaf) #xffffffff))
-                      (background-world-grounded control))))
+                      (background-world-grounded control)))
+  ;; The source compares the wrapped X word as signed before its +3 nudge.
+  (define raw (make-background-world))
+  (set-background-world-flying! raw (list (flying-leaf #x8000 50 0 0 0)))
+  (background-step-active! raw 1 2 (lambda () 0))
+  (check-equal? (flying-leaf-x (car (background-world-flying raw))) #x8003)
+  ;; Reusing a slot that covers the freshly landed leaf removes its pixels.
+  (define overlap (make-background-world))
+  (set-background-world-grounded!
+   overlap (cons (grounded-leaf 267 108 #xffffffff)
+                 (for/list ([n (in-range 15)])
+                   (grounded-leaf (+ 300 n) 130 #xffffffff))))
+  (set-background-world-flying! overlap (list (flying-leaf 267 107 0 0 0)))
+  (background-step-active! overlap 1 1 (lambda () 0))
+  (check-equal? (length (background-world-grounded overlap)) 16)
+  (check-equal? (grounded-leaf-mask (last (background-world-grounded overlap))) 0))

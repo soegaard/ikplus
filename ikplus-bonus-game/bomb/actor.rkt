@@ -18,7 +18,7 @@
   (define state
     (fight-state bank random (vector->immutable-vector humans) 'retail
                  1 fighters (make-round) #f 0 0 0 0 0 0 #f #f
-                 0 0 0 #f #f #f #f #f #f #f))
+                 0 0 0 #f #f #f #f #f #f #f #f 0 #f))
   (define actor (vector-ref fighters slot))
   (set-fighter-x! actor 120)
   (set-fighter-facing! actor 1)

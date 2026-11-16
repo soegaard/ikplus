@@ -1,0 +1,175 @@
+#lang racket/base
+
+(require "bank.rkt" "../ambient-animations.rkt" "../background-animations.rkt"
+         "../water-animations.rkt" "../foam-animations.rkt"
+         "../game/service-context.rkt")
+
+(provide make-scenery-world scenery-service! scenery-request! scenery-force-preview!
+         scenery-cancel-event!
+         scenery-visible-grounded
+         (struct-out scenery-world))
+
+;; One event owns the production animation slot. The old animation modules
+;; remain as isolated capture/showcase drivers and supply their art views.
+(struct scenery-world (background ambient tick seed supplied draws event initialized?
+                                  location bank crawler-cursor visitor-path requests hidden-leaves
+                                  blocked-reported?)
+  #:mutable #:transparent)
+
+(define extended (scenery-table 'ExtendedSceneryChoiceTable))
+(define (make-scenery-world background ambient #:seed [seed #x1988]
+                            #:random-source [supplied #f])
+  (scenery-world background ambient 0 seed supplied 0 0 #f 0 0 0 0
+                 (make-vector 4 #f) (make-weak-hasheq) #f))
+
+(define (scenery-visible-grounded s)
+  (filter (lambda (leaf) (not (hash-ref (scenery-world-hidden-leaves s) leaf #f)))
+          (background-world-grounded (scenery-world-background s))))
+
+(define (draw! s)
+  (set-scenery-world-draws! s (add1 (scenery-world-draws s)))
+  (define supplied (scenery-world-supplied s))
+  (if supplied
+      (bitwise-and (supplied) #xff)
+      (let ([next (bitwise-and #x7fffffff
+                               (+ (* 1103515245 (scenery-world-seed s)) 12345))])
+        (set-scenery-world-seed! s next)
+        (bitwise-and #xff (arithmetic-shift next -16)))))
+
+(define (request-index kind)
+  (case kind [(visitor) 0] [(periscope) 1] [(fish) 2] [(bird) 3]
+    [else (raise-argument-error 'scenery-request! "visitor, periscope, fish, or bird" kind)]))
+(define (requested? s kind) (vector-ref (scenery-world-requests s) (request-index kind)))
+(define (clear-request! s kind)
+  (vector-set! (scenery-world-requests s) (request-index kind) #f))
+(define (scenery-request! s kind)
+  (vector-set! (scenery-world-requests s) (request-index kind) #t))
+
+(define (scenery-force-preview! s kind)
+  ;; Diagnostics can display one event even in ball practice (mode 5).
+  ;; This is an explicit preview, not an ordinary gated scheduler request.
+  (set-ambient-world-event! (scenery-world-ambient s) #f)
+  (set-background-world-flying! (scenery-world-background s) '())
+  (set-background-world-periscope! (scenery-world-background s) #f)
+  (case kind
+    [(bird) (basic! s (bitwise-and (draw! s) 7))]
+    [(spider) (basic! s (+ 8 (bitwise-and (draw! s) 7)))]
+    [(crawler) (basic! s (+ 16 (bitwise-and (draw! s) 7)))]
+    [(fish) (basic! s #x18)]
+    [(visitor) (select! s 6)]
+    [else (raise-argument-error 'scenery-force-preview!
+                                "bird, spider, crawler, fish, or visitor" kind)]))
+
+(define (select! s event [location 0] [bank 0])
+  (set-scenery-world-event! s event)
+  (set-scenery-world-location! s location)
+  (set-scenery-world-bank! s bank)
+  (set-scenery-world-initialized?! s #f))
+
+(define (basic! s choice)
+  (define group (arithmetic-shift (bitwise-and choice #x1f) -3))
+  (define location (bitwise-and choice 7))
+  (when (= group 2)
+    (set! location (bitwise-and (scenery-world-crawler-cursor s) 7))
+    (set-scenery-world-crawler-cursor! s (bitwise-and 7 (add1 (scenery-world-crawler-cursor s)))))
+  (define sample (draw! s))
+  (define bank (if (bitwise-bit-set? sample 6) 0 (* 40 (bitwise-and sample 3))))
+  (select! s (add1 group) location bank))
+
+(define (select-next! s context)
+  (cond
+    [(or (memv (service-context-mode context) '(5 7))
+         (service-context-border-enabled? context)) (void)]
+    [(requested? s 'visitor) (clear-request! s 'visitor) (select! s 6)]
+    [(requested? s 'periscope) (clear-request! s 'periscope) (select! s 7)]
+    [(requested? s 'fish) (basic! s #x18)]
+    [(requested? s 'bird) (basic! s (bitwise-and (draw! s) 7))]
+    [else
+     (draw! s) ; Source consumes this byte even when the tick gate fails.
+     (when (zero? (bitwise-and (scenery-world-tick s) #xfd))
+       (define decision (draw! s))
+       (if (< decision #x80)
+           (basic! s (bitwise-and decision #x1f))
+           (select! s (vector-ref extended (bitwise-and (draw! s) 15)))))]))
+
+(define (initialize! s)
+  (define event (scenery-world-event s))
+  (define bg (scenery-world-background s))
+  (define ambient (scenery-world-ambient s))
+  (case event
+    [(1) (ambient-start-basic! ambient 'bird (scenery-world-location s) (scenery-world-bank s))]
+    [(2) (ambient-start-basic! ambient 'spider (scenery-world-location s) (scenery-world-bank s))]
+    [(3) (ambient-start-basic! ambient 'crawler (scenery-world-location s) (scenery-world-bank s))]
+    [(4)
+     (clear-request! s 'fish)
+     (ambient-start-basic! ambient 'fish (scenery-world-location s) (scenery-world-bank s)
+                           #:fish-first (draw! s) #:fish-second (draw! s))]
+    [(5) (background-start-leaf! bg (bitwise-and (arithmetic-shift (draw! s) -1) 15))]
+    [(6) (ambient-start-visitor! ambient (scenery-world-visitor-path s))]
+    [(7)
+     (define script (bitwise-and (draw! s) 7))
+     (define position (arithmetic-shift (bitwise-and (draw! s) #xe) -1))
+     (background-start-periscope! bg script position)])
+  (set-scenery-world-initialized?! s #t))
+
+(define (advance! s master water)
+  (unless (scenery-world-initialized? s) (initialize! s))
+  (define event (scenery-world-event s))
+  (define tick (scenery-world-tick s))
+  (define bg (scenery-world-background s))
+  (define ambient (scenery-world-ambient s))
+  (case event
+    [(1 2 3 4 6)
+     (ambient-step-active! ambient tick master (vector-ref (water-world-phases water) 17))
+     (unless (ambient-world-event ambient)
+       (when (= event 1) (clear-request! s 'bird))
+       (when (= event 6)
+         (set-scenery-world-visitor-path! s (bitwise-and 3 (add1 (scenery-world-visitor-path s)))))
+       (set-scenery-world-event! s 0))]
+    [(5 7)
+     (background-step-active! bg tick master (lambda () (draw! s)))
+     (when (if (= event 5)
+               (null? (background-world-flying bg))
+               (not (background-periscope-frame bg)))
+       (set-scenery-world-event! s 0))]))
+
+(define (scenery-service! s context water foam #:trace [trace #f])
+  (define before-event (scenery-world-event s))
+  (define before-initialized? (scenery-world-initialized? s))
+  (define blocked?
+    (and (zero? before-event)
+         (or (memv (service-context-mode context) '(5 7))
+             (service-context-border-enabled? context))
+         (for/or ([request (in-vector (scenery-world-requests s))]) request)))
+  (define previous (ambient-current-view (scenery-world-ambient s)))
+  (when (and (= (scenery-world-event s) 3) previous
+             (eq? (ambient-view-kind previous) 'crawler))
+    (background-erase-crawler-trail! (scenery-world-background s)
+                                    (ambient-view-x previous) (ambient-view-y previous)))
+  (water-step! water (service-context-master context))
+  (foam-step! foam water (service-context-master context))
+  (set-scenery-world-tick! s (bitwise-and #xff (add1 (scenery-world-tick s))))
+  (if (zero? (scenery-world-event s))
+      (select-next! s context)
+      (advance! s (service-context-master context) water))
+  (define report-blocked? (and blocked? (not (scenery-world-blocked-reported? s))))
+  (set-scenery-world-blocked-reported?! s (and blocked? #t))
+  (when trace
+    (define event (scenery-world-event s))
+    (define detail (list (scenery-world-tick s) (service-context-master context)
+                         (service-context-mode context) event (scenery-world-draws s)))
+    (cond [report-blocked? (trace 'scenery-blocked detail)]
+          [(and (zero? before-event) (positive? event)) (trace 'scenery-selected detail)]
+          [(and (positive? before-event) (zero? event)) (trace 'scenery-completed detail)]
+          [(and (positive? before-event) (not before-initialized?)
+                (scenery-world-initialized? s)) (trace 'scenery-initialized detail)]))
+  (void))
+
+(define (scenery-cancel-event! s)
+  (for ([leaf (in-list (background-world-grounded (scenery-world-background s)))])
+    (hash-set! (scenery-world-hidden-leaves s) leaf #t))
+  (set-scenery-world-event! s 0)
+  (set-scenery-world-initialized?! s #f)
+  (set-ambient-world-event! (scenery-world-ambient s) #f)
+  (set-background-world-flying! (scenery-world-background s) '())
+  (set-background-world-periscope! (scenery-world-background s) #f))

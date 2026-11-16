@@ -6,7 +6,7 @@
 ;; GPU-resident 16x200 color LUT. The unknown retail noise/phase seeds are
 ;; replaced with a deterministic standalone seed (not a timing claim).
 
-(require json racket/file racket/runtime-path "water-animations.rkt")
+(require json racket/file racket/runtime-path racket/vector "water-animations.rkt")
 
 (provide make-foam-world
          foam-step!
@@ -26,21 +26,15 @@
 (unless (= (bytes-length base-indices) (* 320 200))
   (error 'foam "invalid original indexed 320x200 backdrop"))
 
-;; The initial signed byte displacements are zero, matching cleared state
-;; in $188BE..$188CC. The original $608 noise and seven $18869..$1886F
-;; phase seeds are not presently synchronized with the minigame's RNG.
+;; Foam uses the supplied master byte and live water phases. The last two
+;; initial displacement words are 32, as written by InitializeWaterTables.
 (struct foam-world (tick seed positions render-positions bytes) #:mutable #:transparent)
 (struct foam-patch (x y value) #:transparent)
-(define phase-seeds '#(17 51 89 131 173 203 227 251))
-
 (define (make-foam-world #:seed [seed #x18F44])
-  (foam-world 0 seed (make-vector 8 0) (make-vector 8 0) (make-vector 8 0)))
-
-(define (foam-rand! state)
-  (define seed (bitwise-and #x7fffffff
-                            (+ (* (foam-world-seed state) 1103515245) 12345)))
-  (set-foam-world-seed! state seed)
-  (bitwise-and #xff (arithmetic-shift seed -16)))
+  (define positions (make-vector 8 0))
+  (vector-set! positions 6 32)
+  (vector-set! positions 7 32)
+  (foam-world 0 seed positions (vector-copy positions) (make-vector 8 0)))
 
 (define (wave-mask state index)
   (if (< index 21)
@@ -65,24 +59,25 @@
                (bitwise-ior (arithmetic-shift x bits)
                             (arithmetic-shift x (- bits 8)))))
 
-(define (new-foam-position state water stream)
-  (define n (foam-rand! state))
+(define (new-foam-position state water stream master)
+  (define n (bitwise-and master #xff))
   (define c (water-world-counter water))
-  (define (seed idx) (vector-ref phase-seeds idx))
+  (define (phase idx) (vector-ref (water-world-phases water) idx))
   (define sample
     (case stream
-      [(0 1 2 3) (+ n (seed stream))]
-      [(4) (+ (bitwise-xor (rol8 n 3) (seed 5)) (seed 6))]
-      [(5) (+ (bitwise-xor (rol8 n 6) (seed 3)) (seed 5))]
-      [(6) (+ (- n c) (seed 4))]
-      [(7) (+ n c (seed 2))]))
+      [(0 1 2 3) (+ n (phase stream))]
+      [(4) (+ (bitwise-xor (rol8 n 3) (phase 5)) (phase 6))]
+      [(5) (+ (bitwise-xor (rol8 n 6) (phase 3)) (phase 5))]
+      [(6) (+ (- n c) (phase 4))]
+      [(7) (+ n c (phase 2))]))
   (define table (cond [(<= stream 3) top-offsets]
                       [(<= stream 5) middle-offsets]
                       [else bottom-offsets]))
   (vector-ref table (bitwise-and (sub1 (vector-length table)) sample)))
 
-(define (foam-step! state water)
+(define (foam-step! state water [master #f])
   (set-foam-world-tick! state (add1 (foam-world-tick state)))
+  (define supplied-master (or master (bitwise-and (foam-world-tick state) #xff)))
   (for ([stream (in-range 8)])
     (define value (foam-mask-byte water stream))
     ;; Save the actual byte location BEFORE changing the address on zero.
@@ -91,7 +86,7 @@
     (vector-set! (foam-world-bytes state) stream value)
     (when (zero? value)
       (vector-set! (foam-world-positions state) stream
-                   (new-foam-position state water stream))))
+                   (new-foam-position state water stream supplied-master))))
   (void))
 
 (define (byte-patch address value)
@@ -143,11 +138,14 @@
   (define wave (make-water-world))
   (define a (make-foam-world #:seed 17))
   (define b (make-foam-world #:seed 17))
+  (check-equal? (vector->list (foam-world-positions a)) '(0 0 0 0 0 0 32 32))
+  (define original-seed (foam-world-seed a))
   (for ([_ (in-range 600)])
     (water-step! wave)
     (foam-step! a wave)
     (foam-step! b wave))
   (check-equal? a b)
+  (check-equal? (foam-world-seed a) original-seed "foam consumes no random samples")
   (check-equal? (length (foam-current-patches a)) 12)
   (for ([p (in-list (foam-current-patches a))])
     (check-true (<= 0 (foam-patch-x p) 312))
