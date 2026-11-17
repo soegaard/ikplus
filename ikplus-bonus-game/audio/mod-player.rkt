@@ -3,7 +3,8 @@
 (require racket/file racket/format racket/match
          "music-bank.rkt" "paula-voice.rkt" "sample-bank.rkt")
 
-(provide load-mod make-mod-player mod-next-frame! mod-player-frame)
+(provide load-mod make-mod-player mod-next-frame! mod-player-frame mod-player-finished?
+         make-mod-playlist mod-playlist-next-frame! mod-playlist-frame)
 
 (define channels 4)
 (define rows-per-pattern 64)
@@ -19,7 +20,8 @@
 (struct instrument-header (words repeat repeat-words volume finetune) #:transparent)
 
 ;; The reader accepts 31-instrument, four-channel MODs with note playback
-;; and the Bxx, Cxx, Dxx and Fxx effects. Check commands before streaming.
+;; and the Bxx, Cxx, Dxx and Fxx effects. E0x is the Amiga's analogue
+;; filter switch. It is accepted as a hardware marker in the digital mix.
 (define (load-mod path)
   (define file (file->bytes path))
   (define (invalid fmt . args) (error 'load-mod "~a: ~a" path (apply format fmt args)))
@@ -62,7 +64,8 @@
                  (quotient index cells-per-pattern)
                  (quotient (remainder index cells-per-pattern) channels)))
       (unless (or (and (zero? effect) (zero? parameter))
-                  (memv effect '(#xB #xC #xD #xF)))
+                  (memv effect '(#xB #xC #xD #xF))
+                  (and (= effect #xE) (< parameter #x10)))
         (invalid "unsupported effect ~x~a in pattern ~a, row ~a"
                  effect (~r parameter #:base 16 #:min-width 2 #:pad-string "0")
                  (quotient index cells-per-pattern)
@@ -89,19 +92,20 @@
 
 (struct mod-voice (paula [instrument #:mutable]) #:transparent)
 
-(struct mod-player (score voices [frame #:mutable]
+(struct mod-player (score voices visited [frame #:mutable]
                           [order #:mutable] [row #:mutable] [ticks-left #:mutable]
                           [speed #:mutable] [tick-duration #:mutable]
                           [tick-position #:mutable] [next-tick #:mutable]
-                          [stopped? #:mutable]) #:transparent)
+                          [finished? #:mutable]) #:transparent)
 
 ;; MOD tempo is expressed in beats per minute with 2.5 / BPM seconds per tick.
 (define (tick-duration bpm) (/ (* 5 output-rate) (* 2 bpm)))
 
-(define (make-mod-player score)
+(define (make-mod-player score #:loop? [loop? #t])
   (mod-player score
               (for/vector ([_ (in-range channels)])
                 (mod-voice (make-paula-voice (mod-score-bank score)) #f))
+              (and (not loop?) (make-bytes (* rows-per-pattern (bytes-length (mod-score-orders score)))))
               0 0 0 0 6 (tick-duration 125) 0 0 #f))
 
 (define (set-loop! voice instrument)
@@ -146,23 +150,37 @@
        (define destination (+ (* 10 (quotient parameter 16)) (remainder parameter 16)))
        (set! break-row (if (< destination rows-per-pattern) destination 0))]
       [(#xF)
-       (cond [(zero? parameter) (set-mod-player-stopped?! player #t)]
+       (cond [(zero? parameter) (set-mod-player-finished?! player #t)]
              [(< parameter 32) (set-mod-player-speed! player parameter)]
              [else (set-mod-player-tick-duration! player (tick-duration parameter))])]))
   (cond
     [(or jump (= row (sub1 rows-per-pattern)))
      (define next-order (or jump (add1 order)))
      (set-mod-player-order! player
-                            (if (< next-order (bytes-length orders)) next-order
-                                (mod-score-restart score)))
+                            (cond [(< next-order (bytes-length orders)) next-order]
+                                  [(mod-player-visited player) (bytes-length orders)]
+                                  [else (mod-score-restart score)]))
      (set-mod-player-row! player break-row)]
     [else (set-mod-player-row! player (add1 row))])
   (set-mod-player-ticks-left! player (sub1 (mod-player-speed player))))
 
 (define (advance-tick! player)
-  (if (zero? (mod-player-ticks-left player))
-      (play-row! player)
-      (set-mod-player-ticks-left! player (sub1 (mod-player-ticks-left player))))
+  (cond
+    [(positive? (mod-player-ticks-left player))
+     (set-mod-player-ticks-left! player (sub1 (mod-player-ticks-left player)))]
+    [else
+     (define visited (mod-player-visited player))
+     (cond
+       [visited
+        ;; Track order positions because several orders can share a pattern.
+        ;; Check at tick zero so the last row plays for its full duration.
+        (define row (+ (* (mod-player-order player) rows-per-pattern) (mod-player-row player)))
+        (cond [(or (>= row (bytes-length visited)) (positive? (bytes-ref visited row)))
+               (set-mod-player-finished?! player #t)]
+              [else
+               (bytes-set! visited row 1)
+               (play-row! player)])]
+       [else (play-row! player)])])
   ;; Carry the fractional sample position across ticks and order jumps.
   (define next (+ (mod-player-tick-position player) (mod-player-tick-duration player)))
   (set-mod-player-tick-position! player next)
@@ -170,10 +188,10 @@
 
 (define (mod-next-frame! player)
   (define position (mod-player-frame player))
-  (when (and (not (mod-player-stopped? player)) (= position (mod-player-next-tick player)))
+  (when (and (not (mod-player-finished? player)) (= position (mod-player-next-tick player)))
     (advance-tick! player))
   (cond
-    [(mod-player-stopped? player) (values 0 0 0 0)]
+    [(mod-player-finished? player) (values 0 0 0 0)]
     [else
      (define voices (mod-player-voices player))
      (set-mod-player-frame! player (add1 position))
@@ -181,3 +199,39 @@
              (paula-frame (mod-voice-paula (vector-ref voices 1)))
              (paula-frame (mod-voice-paula (vector-ref voices 2)))
              (paula-frame (mod-voice-paula (vector-ref voices 3))))]))
+
+(struct mod-playlist (scores [index #:mutable] [player #:mutable] [completed-frames #:mutable])
+  #:transparent)
+
+(define (make-mod-playlist scores)
+  (unless (pair? scores)
+    (raise-argument-error 'make-mod-playlist "nonempty list of MOD scores" scores))
+  (mod-playlist (list->vector scores) 0 (make-mod-player (car scores) #:loop? #f) 0))
+
+(define (mod-playlist-frame playlist)
+  (define player (mod-playlist-player playlist))
+  (+ (mod-playlist-completed-frames playlist) (if player (mod-player-frame player) 0)))
+
+(define (mod-playlist-next-frame! playlist)
+  (define scores (mod-playlist-scores playlist))
+  (define count (vector-length scores))
+  (let next ([remaining count])
+    (define player (mod-playlist-player playlist))
+    (cond
+      [(not player) (values 0 0 0 0)]
+      [else
+       (define-values (c0 c1 c2 c3) (mod-next-frame! player))
+       (cond
+         [(not (mod-player-finished? player)) (values c0 c1 c2 c3)]
+         [(zero? remaining)
+          ;; Every new pass stopped on its first row.
+          (set-mod-playlist-player! playlist #f)
+          (values 0 0 0 0)]
+         [else
+          (define index (modulo (add1 (mod-playlist-index playlist)) count))
+          (set-mod-playlist-completed-frames! playlist (mod-playlist-frame playlist))
+          (set-mod-playlist-index! playlist index)
+          (set-mod-playlist-player! playlist
+                                   (make-mod-player (vector-ref scores index) #:loop? #f))
+          ;; Start the next tune at this output frame, including mid-block.
+          (next (sub1 remaining))])])))

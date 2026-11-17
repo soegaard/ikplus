@@ -36,9 +36,12 @@ Santa hats, and the ball bonus uses baubles. The title's miniature fighters
 keep their original silhouettes. The theme lasts across rounds and restarts
 until you toggle it again or quit. Add **--christmas** to start with it on,
 for example with **--skip-title** to go straight to festive ball practice.
-Christmas mode plays **Rudolph** from the bundled [MOD](assets/rudolph.mod)
-alongside the normal game effects. Turning the theme off resumes the IK+
-score. **F3** toggles music and **M** toggles sound.
+Christmas mode plays **Rudolph**, **Jingle Bells**, and **Good King Wenceslas**
+in that order, one pass per tune, alongside the normal game effects. Turning
+the theme off resumes the IK+ score. **F3** toggles music and **M** toggles
+sound. The Jingle Bells and Good King Wenceslas MODs come from Mindless's
+*Holiday Lemmings* rip.
+[Lemmings Archive music downloads](https://www.camanis.net/lemmings/music.php)
 
 In a fight, the arrow keys give directions and **Space** is Fire. Use
 diagonals to choose more moves. Forward and back refer to the way the

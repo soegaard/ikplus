@@ -10,18 +10,18 @@
 
 (struct music-mixer (bank player voices
                           [music-frame #:mutable] [next-service #:mutable]
-                          christmas-module [christmas-player #:mutable]
+                          christmas-mods [christmas-playlist #:mutable]
                           [effect #:mutable] [effect-cursor #:mutable]
                           [effect-volume #:mutable] [music-gain #:mutable]
                           [paused? #:mutable] solo trace) #:transparent)
 
 (define (make-music-mixer bank #:solo [solo #f] #:trace [trace #f]
-                         #:christmas-module [christmas-module #f])
+                         #:christmas-mods [christmas-mods '()])
   (unless (or (not solo) (memv solo '(0 1 2 3 4)))
     (raise-argument-error 'make-music-mixer "#f or voice number 0..4" solo))
   (music-mixer bank (make-music-player bank)
                (for/vector ([_ (in-range 4)]) (make-paula-voice bank))
-               0 0 christmas-module #f #f 0 64 1 #f solo trace))
+               0 0 christmas-mods #f #f 0 64 1 #f solo trace))
 
 (define (mixer-set-music-enabled! mixer enabled?)
   (unless enabled?
@@ -31,16 +31,16 @@
 (define (mixer-set-music-gain! mixer gain) (set-music-mixer-music-gain! mixer gain))
 (define (mixer-set-paused! mixer paused?) (set-music-mixer-paused?! mixer paused?))
 (define (mixer-set-christmas! mixer enabled?)
-  (define module (music-mixer-christmas-module mixer))
+  (define scores (music-mixer-christmas-mods mixer))
   (cond
-    [(and enabled? module)
-     (unless (music-mixer-christmas-player mixer)
-       (set-music-mixer-christmas-player! mixer (make-mod-player module)))]
-    [else (set-music-mixer-christmas-player! mixer #f)]))
+    [(and enabled? (pair? scores))
+     (unless (music-mixer-christmas-playlist mixer)
+       (set-music-mixer-christmas-playlist! mixer (make-mod-playlist scores)))]
+    [else (set-music-mixer-christmas-playlist! mixer #f)]))
 
 (define (mixer-music-frame mixer)
-  (define holiday (music-mixer-christmas-player mixer))
-  (if holiday (mod-player-frame holiday) (music-mixer-music-frame mixer)))
+  (define holiday (music-mixer-christmas-playlist mixer))
+  (if holiday (mod-playlist-frame holiday) (music-mixer-music-frame mixer)))
 (define (mixer-effect-active? mixer) (and (music-mixer-effect mixer) #t))
 (define (mixer-current-effect-cursor mixer) (music-mixer-effect-cursor mixer))
 
@@ -78,7 +78,7 @@
   (define output (make-bytes (* frames channels 2)))
   (define voices (music-mixer-voices mixer))
   (define player (music-mixer-player mixer))
-  (define holiday (music-mixer-christmas-player mixer))
+  (define holiday (music-mixer-christmas-playlist mixer))
   (define enabled? (music-player-enabled? player))
   (unless (memv channels '(1 2)) (error 'mixer-render "invalid channel count"))
   (unless (music-mixer-paused? mixer)
@@ -86,7 +86,7 @@
       (define-values (c0 c1 c2 c3)
         (cond
           [(not enabled?) (values 0 0 0 0)]
-          [holiday (mod-next-frame! holiday)]
+          [holiday (mod-playlist-next-frame! holiday)]
           [else
            (when (= (music-mixer-music-frame mixer) (music-mixer-next-service mixer))
              (music-service! player

@@ -1,9 +1,9 @@
 #lang racket/base
 
 (require rackunit racket/runtime-path
-         "mod-player.rkt" "music-bank.rkt" "music-mixer.rkt")
+         "effects-worker.rkt" "mod-player.rkt" "music-bank.rkt" "music-mixer.rkt")
 
-(define-runtime-path rudolph "../assets/rudolph.mod")
+(define-runtime-path assets "../assets")
 
 (module+ test
   (define bank (load-music-bank))
@@ -111,8 +111,8 @@
     (check-equal? (mixer-music-frame mixer) 1))
 
   (test-case "Christmas soundtrack switches without interrupting an effect"
-    (define holiday (load-mod rudolph))
-    (define mixer (make-music-mixer bank #:christmas-module holiday))
+    (define holiday (list (load-mod (build-path assets "rudolph.mod"))))
+    (define mixer (make-music-mixer bank #:christmas-mods holiday))
     (define original (make-music-mixer bank))
     (check-equal? (mixer-render mixer 480 2 1/4) (mixer-render original 480 2 1/4))
     (define effect (make-bytes 4))
@@ -120,7 +120,7 @@
     (integer->integer-bytes 4000 2 #t (system-big-endian?) effect 2)
     (mixer-start-effect! mixer effect)
     (mixer-set-christmas! mixer #t)
-    (define clean (make-music-mixer bank #:christmas-module holiday))
+    (define clean (make-music-mixer bank #:christmas-mods holiday))
     (mixer-set-christmas! clean #t)
     (define christmas-with-effect (mixer-render mixer 1 2 1/4))
     (define christmas-only (mixer-render clean 1 2 1/4))
@@ -137,4 +137,38 @@
     (mixer-set-christmas! mixer #f)
     (check-equal? (mixer-render mixer 480 2 1/4) (mixer-render original 480 2 1/4))
     (mixer-set-christmas! mixer #t)
-    (check-equal? (mixer-render mixer 1 2 1/4) christmas-only)))
+    (check-equal? (mixer-render mixer 1 2 1/4) christmas-only))
+
+  (test-case "The shipped Christmas playlist cycles across exact PCM frame boundaries"
+    (define scores (load-christmas-mods))
+    (check-equal? (length scores) 3)
+    (define mixer (make-music-mixer bank #:christmas-mods scores))
+    (define preview-frames 480)
+    (define lead-frames 17)
+    (define openings
+      (for/list ([name (in-list '("rudolph.mod" "jingle-bells.mod" "good-king-wenceslas.mod"))])
+        (define score (load-mod (build-path assets name)))
+        (define solo (make-music-mixer bank #:christmas-mods (list score)))
+        (mixer-set-christmas! solo #t)
+        (define pcm (mixer-render solo preview-frames 2 1/4))
+        (check-true (for/or ([byte (in-bytes pcm)]) (not (zero? byte))))
+        pcm))
+    ;; At 48 kHz, the modules play 3,462 ticks at 175 BPM and 4,608
+    ;; ticks each at 134 and 159 BPM. Round the end up to an output frame.
+    (define lengths '(2373943 4126568 3477736))
+    (mixer-set-christmas! mixer #t)
+    (check-equal? (mixer-render mixer preview-frames 2 1/4) (car openings))
+    (for ([length (in-list lengths)]
+          [next-opening (in-list (append (cdr openings) (list (car openings))))])
+      (define skip (- length preview-frames lead-frames))
+      (for ([frame (in-range 0 skip 8192)])
+        (mixer-render mixer (min 8192 (- skip frame)) 2 1/4))
+      (define position (mixer-music-frame mixer))
+      (mixer-set-christmas! mixer #t)
+      (mixer-set-paused! mixer #t)
+      (check-equal? (mixer-render mixer (* 2 lead-frames) 2 1/4) (make-bytes (* 8 lead-frames)))
+      (check-equal? (mixer-music-frame mixer) position)
+      (mixer-set-paused! mixer #f)
+      (define chunk (mixer-render mixer (+ lead-frames preview-frames) 2 1/4))
+      (check-equal? (subbytes chunk (* 4 lead-frames)) next-opening))
+    (check-equal? (mixer-music-frame mixer) (+ (apply + lengths) preview-frames))))

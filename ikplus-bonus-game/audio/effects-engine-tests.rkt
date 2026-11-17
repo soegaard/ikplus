@@ -53,9 +53,10 @@
                                (cond
                                  [(memq mode '(music-start christmas-start restart-prefill-music))
                                   (make-music-mixer (load-music-bank)
-                                                    #:christmas-module
-                                                    (and (eq? mode 'christmas-start)
-                                                         (load-mod rudolph)))]
+                                                    #:christmas-mods
+                                                    (if (eq? mode 'christmas-start)
+                                                        (load-christmas-mods)
+                                                        '()))]
                                  [(eq? mode 'faulty-music)
                                   (define music (load-music-bank))
                                   (vector-set! (music-bank-memory music) #xD6D4 #f)
@@ -204,7 +205,7 @@
       (check-pred bytes? note)
       (check-true (for/or ([b (in-bytes note)]) (not (zero? b))))
       (when christmas?
-        (define mixer (make-music-mixer (load-music-bank) #:christmas-module (load-mod rudolph)))
+        (define mixer (make-music-mixer (load-music-bank) #:christmas-mods (list (load-mod rudolph))))
         (mixer-set-christmas! mixer #t)
         (check-equal? note (mixer-render mixer pcm-block-frames 1 1)))
       (check-pred bytes? (sync/timeout 5 probe))

@@ -1,6 +1,7 @@
 #lang racket/base
 
-(require racket/place racket/runtime-path
+(require (for-syntax racket/base)
+         racket/place racket/runtime-path
          "pcm-backend.rkt"
          "protocol.rkt"
          "sample-bank.rkt"
@@ -8,14 +9,25 @@
          "music-bank.rkt"
          "music-mixer.rkt")
 
-(provide start-effects-worker run-effects-worker)
+(provide start-effects-worker run-effects-worker load-christmas-mods)
 
 ;; Restart's full GC can take over 100 ms. Leave room for a device callback
 ;; while filling the silence reserve.
 (define restart-lookahead-ms 160)
 (define device-buffer-ms (+ restart-lookahead-ms (* 2 pcm-block-ms)))
 
-(define-runtime-path christmas-mod "../assets/rudolph.mod")
+(define-runtime-path-list christmas-mod-paths
+  '("../assets/rudolph.mod"
+    "../assets/jingle-bells.mod"
+    "../assets/good-king-wenceslas.mod"))
+
+(define (load-christmas-mods [on-error raise])
+  (for/list ([path (in-list christmas-mod-paths)]
+             #:do [(define score
+                     (with-handlers ([exn:fail? (lambda (e) (on-error e) #f)])
+                       (load-mod path)))]
+             #:when score)
+    score))
 
 (define (start-effects-worker channel)
   (with-handlers ([exn:fail?
@@ -29,13 +41,10 @@
                                    #f)])
         (define music (load-music-bank))
         (define holiday
-          (with-handlers ([exn:fail?
-                           (lambda (e)
-                             (place-channel-put
-                              channel (list 'christmas-music-unavailable (exn-message e)))
-                             #f)])
-            (load-mod christmas-mod)))
-        (make-music-mixer music #:christmas-module holiday)))
+          (load-christmas-mods
+           (lambda (e)
+             (place-channel-put channel (list 'christmas-music-unavailable (exn-message e))))))
+        (make-music-mixer music #:christmas-mods holiday)))
     (define backend (open-pcm-backend #:buffer-ms device-buffer-ms))
     (dynamic-wind
       void

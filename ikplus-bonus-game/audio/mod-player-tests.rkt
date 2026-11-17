@@ -44,6 +44,21 @@
                            (4096 0 0 0)))
     (check-equal? (mod-player-frame player) 4801))
 
+  (test-case "One-pass playback finishes on the loop, order-list end, or F00"
+    (for ([ending (in-list '((#x0B 4800) (#x0D 4800) (#x0F 3200)))])
+      (define data (fixture))
+      ;; Change the last row's B00 to D00 (past the last order) or F00.
+      (bytes-set! data (+ 1084 1024 (* 16 5) (* 4 3) 2) (car ending))
+      (define frames (cadr ending))
+      (define player (make-mod-player (read-fixture data) #:loop? #f))
+      (for ([_ (in-range frames)])
+        (define-values (c0 c1 c2 c3) (mod-next-frame! player))
+        (void))
+      (check-false (mod-player-finished? player))
+      (check-equal? (call-with-values (lambda () (mod-next-frame! player)) list) '(0 0 0 0))
+      (check-true (mod-player-finished? player))
+      (check-equal? (mod-player-frame player) frames)))
+
   (test-case "MOD validates the pattern and sample data before streaming"
     (define data (fixture))
     (check-exn #rx"does not match the header"
