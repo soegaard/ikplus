@@ -1,6 +1,9 @@
 #lang racket/base
 
-(require rackunit "music-bank.rkt" "music-mixer.rkt")
+(require rackunit racket/runtime-path
+         "mod-player.rkt" "music-bank.rkt" "music-mixer.rkt")
+
+(define-runtime-path rudolph "../audi-xmas/rudolph.mod")
 
 (module+ test
   (define bank (load-music-bank))
@@ -105,4 +108,33 @@
     (check-equal? (for/list ([i (in-list '(0 2))])
                     (integer-bytes->integer second #t (system-big-endian?) i (+ i 2)))
                   '(4000 4000))
-    (check-equal? (mixer-music-frame mixer) 1)))
+    (check-equal? (mixer-music-frame mixer) 1))
+
+  (test-case "Christmas soundtrack switches without interrupting an effect"
+    (define holiday (load-mod rudolph))
+    (define mixer (make-music-mixer bank #:christmas-module holiday))
+    (define original (make-music-mixer bank))
+    (check-equal? (mixer-render mixer 480 2 1/4) (mixer-render original 480 2 1/4))
+    (define effect (make-bytes 4))
+    (integer->integer-bytes 8000 2 #t (system-big-endian?) effect 0)
+    (integer->integer-bytes 4000 2 #t (system-big-endian?) effect 2)
+    (mixer-start-effect! mixer effect)
+    (mixer-set-christmas! mixer #t)
+    (define clean (make-music-mixer bank #:christmas-module holiday))
+    (mixer-set-christmas! clean #t)
+    (define christmas-with-effect (mixer-render mixer 1 2 1/4))
+    (define christmas-only (mixer-render clean 1 2 1/4))
+    (for ([offset (in-list '(0 2))])
+      (check-equal? (integer-bytes->integer christmas-with-effect #t (system-big-endian?)
+                                          offset (+ offset 2))
+                    (+ 2000 (integer-bytes->integer christmas-only #t (system-big-endian?)
+                                                    offset (+ offset 2)))))
+    (check-equal? (mixer-current-effect-cursor mixer) 1)
+    (mixer-clear-effect! mixer)
+    (mixer-set-christmas! mixer #t)
+    (check-equal? (mixer-render mixer 479 2 1/4) (mixer-render clean 479 2 1/4))
+    (check-equal? (mixer-music-frame mixer) 480)
+    (mixer-set-christmas! mixer #f)
+    (check-equal? (mixer-render mixer 480 2 1/4) (mixer-render original 480 2 1/4))
+    (mixer-set-christmas! mixer #t)
+    (check-equal? (mixer-render mixer 1 2 1/4) christmas-only)))

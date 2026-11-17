@@ -1,0 +1,53 @@
+#lang racket/base
+
+(require rackunit racket/file
+         "mod-player.rkt")
+
+;; Two patterns with a looping sample, a cut, a break into a nonzero row,
+;; and a jump back to the start. The tempo and speed are set independently.
+(define (fixture)
+  (define data (make-bytes (+ 1084 (* 2 1024) 8)))
+  (define (cell! pattern row channel lead period command parameter)
+    (define offset (+ 1084 (* pattern 1024) (* row 16) (* channel 4)))
+    (bytes-copy! data offset (bytes lead period command parameter)))
+  (bytes-copy! data 1080 #"M.K.")
+  (bytes-copy! data 42 (bytes 0 4 0 64 0 1 0 2))
+  (bytes-copy! data 950 (bytes 2 #x7F 0 1))
+  (cell! 0 0 0 4 0 #x1F 2)
+  (cell! 0 0 3 0 0 #x0F 150)
+  (cell! 0 1 0 0 0 #x0C 0)
+  (cell! 0 1 1 0 0 #x0D 5)
+  (cell! 1 5 0 4 0 #x0C 32)
+  (cell! 1 5 3 0 0 #x0B 0)
+  (bytes-copy! data (+ 1084 (* 2 1024)) (bytes 16 16 32 32 32 32 96 96))
+  data)
+
+(define (read-fixture data)
+  (define path (make-temporary-file "ikplus-mod-~a.mod"))
+  (dynamic-wind
+    void
+    (lambda ()
+      (call-with-output-file path (lambda (out) (write-bytes data out)) #:exists 'truncate)
+      (load-mod path))
+    (lambda () (delete-file path))))
+
+(module+ test
+  (test-case "MOD clock, sample loop, volume and order control"
+    (define player (make-mod-player (read-fixture (fixture))))
+    (define actual
+      (for/list ([i (in-range 4801)]
+                 #:do [(define-values (left c1 c2 c3) (mod-next-frame! player))]
+                 #:when (memv i '(0 128 1599 1600 3199 3200 4800)))
+        (list left c1 c2 c3)))
+    (check-equal? actual '((4096 0 0 0) (8192 0 0 0) (8192 0 0 0)
+                           (0 0 0 0) (0 0 0 0) (2048 0 0 0)
+                           (4096 0 0 0)))
+    (check-equal? (mod-player-frame player) 4801))
+
+  (test-case "MOD validates the pattern and sample data before streaming"
+    (define data (fixture))
+    (check-exn #rx"does not match the header"
+               (lambda () (read-fixture (subbytes data 0 (sub1 (bytes-length data))))))
+    (bytes-set! data (+ 1084 2) #x11)
+    (check-exn #rx"unsupported effect 102 in pattern 0, row 0"
+               (lambda () (read-fixture data)))))

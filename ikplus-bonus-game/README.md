@@ -30,6 +30,11 @@ source-driven scenery event at a time. The arrow keys move the shield there. On 
 **P** pauses and **N** advances one tick while paused. **F1** opens the
 Diagnostics window, and **F** toggles the current scene's FPS counter.
 
+Start with **--christmas** or type **XMAS** on the title screen to play
+**Rudolph** from the bundled [MOD](audi-xmas/rudolph.mod) alongside the
+normal game effects. Type **XMAS** again on the title screen to resume the
+IK+ score. **F3** toggles music and **M** toggles sound.
+
 In a fight, the arrow keys give directions and **Space** is Fire. Use
 diagonals to choose more moves. Forward and back refer to the way the
 fighter faces.

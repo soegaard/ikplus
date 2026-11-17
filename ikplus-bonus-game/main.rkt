@@ -17,6 +17,7 @@
          skia/gpu
          skia/gpu-gui
          "attract/session.rkt" "attract/scenes.rkt"
+         "christmas/activation.rkt"
          "game/players.rkt"
          "game/pause-control.rkt"
          "game/service-context.rkt"
@@ -199,6 +200,7 @@
                 #:music? [initial-music? #t]
                 #:music-gain [music-gain 1]
                 #:sound? [sound? #t]
+                #:christmas? [initial-christmas? #f]
                 #:skip-title? [skip-title? #f]
                 #:fight? [direct-fight? #f]
                 #:demo? [direct-demo? #f]
@@ -241,6 +243,8 @@
   (define trace-output-path #f)
   (define trace-auto-save-timer #f)
   (define audio-trace-state #f)
+  (define christmas? initial-christmas?)
+  (define christmas-activation (make-christmas-activation))
   (define cpu-art
     (art-set (image-from-file atlas-path)
              (image-from-file background-path)
@@ -387,11 +391,13 @@
     (make-effects-engine
      #:gain (if sounds? audio-gain 0)
      #:music? music? #:music-gain music-gain
+     #:christmas? initial-christmas?
      #:report
      (lambda (kind value)
        (case kind
          [(unavailable) (eprintf "IK+ audio unavailable: ~a\n" value)]
          [(music-unavailable) (eprintf "IK+ music unavailable: ~a\n" value)]
+         [(christmas-music-unavailable) (eprintf "IK+ Christmas music unavailable: ~a\n" value)]
          [(restart-prefill-timeout)
           (eprintf "IK+ audio disabled after restart reserve timed out\n")]
          [(shutdown-timeout) (eprintf "IK+ audio worker exceeded its shutdown deadline\n")])
@@ -608,6 +614,11 @@
   (define (capture-active?)
     (or periscope-recording periscope-export-timer ambient-recording ambient-export-timer))
 
+  (define (toggle-christmas!)
+    (set! christmas? (not christmas?))
+    (effects-set-christmas! effects christmas?)
+    (trace-input! 'christmas-toggle (list christmas? sounds?)))
+
   (define (input-source slot)
     (cond [match-sources (vector-ref match-sources slot)]
           [setup (vector-ref (player-setup-sources setup) slot)]
@@ -657,6 +668,7 @@
     (unless (eq? active? (player-input-focused? input))
       (player-input-focus! input active? #:consume-keys? (or (attract-active?) (highscore-scene?)))
       (unless active?
+        (christmas-reset-prefix! christmas-activation)
         (when (or (highscore-scene?)
                   (if match-sources (ormap number? (vector->list match-sources)) solo-pad))
           (ensure-controller-paused! #f)))
@@ -1550,6 +1562,7 @@
             (if gpu? "GPU" "CPU")))
 
   (define (consume-scene-input! [reason 'scene])
+    (christmas-reset-prefix! christmas-activation)
     (player-input-consume! input)
     (trace-input! 'input-boundary reason))
 
@@ -2549,6 +2562,7 @@
 
   (define (close-window!)
     (unless (or closed? score-closing?)
+      (christmas-reset-prefix! christmas-activation)
       (cancel-attract! 'close)
       (set! score-handoff #f)
       (finalize-highscore!)
@@ -3264,6 +3278,7 @@
       (super-new)
       (define/override (on-focus focused?)
         (unless focused?
+          (christmas-reset-prefix! christmas-activation)
           (cond [(attract-active?) (player-input-consume! input)]
                 [(highscore-scene?) (player-input-consume! input) (ensure-controller-paused! #f)]
                 [else (player-input-clear-keys! input)])))
@@ -3276,9 +3291,18 @@
         (cond
           [released? (player-input-release-key! input key)]
           [(and (not (or closed? score-closing?)) (player-input-press-key! input key))
-           (if (and (attract-active?) (not (player-input-focused? input)))
-               (player-input-consume! input)
-               (keyboard-action! key))]))
+           (cond
+             [(and (attract-active?) (not (player-input-focused? input)))
+              (player-input-consume! input)]
+             [(and (title-scene?) (not setup) (player-input-focused? input)
+                   (scene-open?) (not initial-ambient) (not (capture-active?)))
+              (case (christmas-key! christmas-activation key (current-inexact-monotonic-milliseconds)
+                                    #:modified? (or (send event get-control-down)
+                                                    (send event get-meta-down)
+                                                    (send event get-alt-down)))
+                [(pass) (keyboard-action! key)]
+                [(toggle) (toggle-christmas!)])]
+             [else (keyboard-action! key)])]))
       (define/override (on-event event)
         (when (and (not score-closing?) (send event button-down? 'left))
           (send this focus)
@@ -3352,9 +3376,9 @@
              [label "Show FPS counter (F)"] [value fps-visible?]
              [callback (lambda (box _event)
                          (set-fps-visible! (send box get-value)))]))
-  (new button% [parent side] [label "Toggle original audio (M)"]
+  (new button% [parent side] [label "Toggle sound (M)"]
        [callback (lambda (_button _event) (toggle-sounds!))])
-  (new button% [parent side] [label "Toggle original music (F3)"]
+  (new button% [parent side] [label "Toggle music (F3)"]
        [callback (lambda (_button _event) (toggle-music!))])
   (set! bonus-controls-panel
         (new vertical-panel% [parent side] [alignment '(center top)]
@@ -3640,6 +3664,7 @@
   (define selected-fight-speed 2)
   (define selected-fight-seed #x1988)
   (define selected-fullscreen? #f)
+  (define selected-christmas? #f)
   (define selected-auto-periscope-capture? #f)
   (define selected-auto-ambient-capture? #f)
   (define selected-auto-bird-capture? #f)
@@ -3673,6 +3698,8 @@
     (set! selected-music-gain value)]
    [("--fullscreen") "Start the game window in native fullscreen mode"
     (set! selected-fullscreen? #t)]
+   [("--christmas") "Start with the Christmas soundtrack enabled"
+    (set! selected-christmas? #t)]
    [("--players") count "Choose 1, 2, or 3 human players (default 1)"
     (set! selected-player-count (string->number count))]
    [("--controller") mode "auto, or off for keyboard only"
@@ -3784,7 +3811,7 @@
              selected-auto-pacman-capture? selected-auto-leaf-capture?
              #:audio-trace selected-audio-trace-path #:audio-gain selected-audio-gain
              #:music? selected-music? #:music-gain selected-music-gain
-             #:sound? selected-sound? #:skip-title? selected-skip-title?
+             #:sound? selected-sound? #:christmas? selected-christmas? #:skip-title? selected-skip-title?
              #:fight? selected-fight? #:demo? selected-demo? #:fight-speed selected-fight-speed
              #:fight-seed selected-fight-seed
              #:high-scores? selected-highscores?

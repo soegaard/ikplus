@@ -11,5 +11,5 @@
 (struct play-effect (generation sequence intent due-ms) #:prefab)
 (struct restart-prefill (deadline-ms reply) #:prefab)
 ;; Complete desired state, so the client can replace an unsent update.
-(struct playback-state (generation gain play tracing? prefill music? music-gain paused?) #:prefab)
+(struct playback-state (generation gain play tracing? prefill music? music-gain paused? christmas?) #:prefab)
 (struct audio-output-event (phase play time-ms detail) #:prefab)

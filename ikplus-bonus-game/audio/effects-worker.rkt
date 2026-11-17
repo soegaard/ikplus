@@ -1,9 +1,10 @@
 #lang racket/base
 
-(require racket/place
+(require racket/place racket/runtime-path
          "pcm-backend.rkt"
          "protocol.rkt"
          "sample-bank.rkt"
+         "mod-player.rkt"
          "music-bank.rkt"
          "music-mixer.rkt")
 
@@ -13,6 +14,8 @@
 ;; while filling the silence reserve.
 (define restart-lookahead-ms 160)
 (define device-buffer-ms (+ restart-lookahead-ms (* 2 pcm-block-ms)))
+
+(define-runtime-path christmas-mod "../audi-xmas/rudolph.mod")
 
 (define (start-effects-worker channel)
   (with-handlers ([exn:fail?
@@ -24,7 +27,15 @@
                                    (place-channel-put channel
                                                       (list 'music-unavailable (exn-message e)))
                                    #f)])
-        (make-music-mixer (load-music-bank))))
+        (define music (load-music-bank))
+        (define holiday
+          (with-handlers ([exn:fail?
+                           (lambda (e)
+                             (place-channel-put
+                              channel (list 'christmas-music-unavailable (exn-message e)))
+                             #f)])
+            (load-mod christmas-mod)))
+        (make-music-mixer music #:christmas-module holiday)))
     (define backend (open-pcm-backend #:buffer-ms device-buffer-ms))
     (dynamic-wind
       void
@@ -130,7 +141,8 @@
          (when mixer
            (mixer-set-music-enabled! mixer (playback-state-music? message))
            (mixer-set-music-gain! mixer (playback-state-music-gain message))
-           (mixer-set-paused! mixer (playback-state-paused? message)))
+           (mixer-set-paused! mixer (playback-state-paused? message))
+           (mixer-set-christmas! mixer (playback-state-christmas? message)))
          (when (> new-generation generation)
            (trace! 'cleared play new-generation)
            (set! generation new-generation)

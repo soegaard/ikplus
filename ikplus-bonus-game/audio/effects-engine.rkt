@@ -4,7 +4,7 @@
          "protocol.rkt")
 
 (provide make-effects-engine effects-start! effects-reset! effects-submit!
-         effects-configure-music! effects-pause!
+         effects-configure-music! effects-set-christmas! effects-pause!
          effects-set-gain!
          effects-trace! effects-close!
          effects-engine-status effects-engine-generation effects-engine-worker)
@@ -14,7 +14,7 @@
 
 (struct effects-engine (start-worker report desired wake
                                      status worker closed? generation sequence gain tracing?
-                                     music? music-gain paused?)
+                                     music? music-gain paused? christmas?)
   #:mutable)
 
 (define (make-effects-engine #:start-worker [start-worker
@@ -24,12 +24,13 @@
                                                (dynamic-place worker-path 'start-effects-worker))]
                              #:report [report void]
                              #:gain [gain 1/4]
-                             #:music? [music? #t] #:music-gain [music-gain 1])
+                             #:music? [music? #t] #:music-gain [music-gain 1]
+                             #:christmas? [christmas? #f])
   (unless (and (real? gain) (<= 0 gain 1))
     (raise-argument-error 'make-effects-engine "real number between 0 and 1" gain))
   (effects-engine start-worker report
-                  (playback-state 0 gain #f #f #f music? music-gain #f) (make-semaphore)
-                  'idle #f #f 0 0 gain #f music? music-gain #f))
+                  (playback-state 0 gain #f #f #f music? music-gain #f christmas?) (make-semaphore)
+                  'idle #f #f 0 0 gain #f music? music-gain #f christmas?))
 
 ;; Only the GUI (or a headless client) publishes desired state. Coalesce
 ;; changes here and allow only one unacknowledged message to the place.
@@ -45,7 +46,8 @@
                           (effects-engine-tracing? engine) prefill
                           (effects-engine-music? engine)
                           (effects-engine-music-gain engine)
-                          (effects-engine-paused? engine)))
+                          (effects-engine-paused? engine)
+                          (effects-engine-christmas? engine)))
   (wake! engine))
 
 (define (effects-start! engine)
@@ -100,6 +102,10 @@
   (set-effects-engine-music-gain! engine gain)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
+(define (effects-set-christmas! engine enabled?)
+  (set-effects-engine-christmas?! engine enabled?)
+  (publish! engine (playback-state-play (effects-engine-desired engine))))
+
 (define (effects-pause! engine paused?)
   (set-effects-engine-paused?! engine paused?)
   (when paused? (set-effects-engine-generation! engine (add1 (effects-engine-generation engine))))
@@ -145,6 +151,8 @@
          (unavailable! reason)]
         [(list 'music-unavailable reason)
          (report 'music-unavailable reason)]
+        [(list 'christmas-music-unavailable reason)
+         (report 'christmas-music-unavailable reason)]
         [(list 'music-started start-ms)
          (unless (effects-engine-closed? engine) (report 'music-started start-ms))]
         [(? audio-output-event? event)

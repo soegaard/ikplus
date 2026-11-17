@@ -2,7 +2,9 @@
 
 (require racket/async-channel racket/match racket/place racket/runtime-path
          "effects-engine.rkt" "effects-worker.rkt" "pcm-backend.rkt" "protocol.rkt"
-         "music-bank.rkt" "music-mixer.rkt")
+         "mod-player.rkt" "music-bank.rkt" "music-mixer.rkt")
+
+(define-runtime-path rudolph "../audi-xmas/rudolph.mod")
 
 (provide test-worker)
 
@@ -17,7 +19,7 @@
     [else
      (define wrote-first-note? #f)
      (define (write! pcm)
-       (when (and (eq? mode 'music-start) (not wrote-first-note?)
+       (when (and (memq mode '(music-start christmas-start)) (not wrote-first-note?)
                   (for/or ([b (in-bytes pcm)]) (not (zero? b))))
          (set! wrote-first-note? #t)
          (place-channel-put probe 'writing-first-note)
@@ -49,8 +51,11 @@
                                (hash '(15 . 420) (make-bytes 9600 1)
                                      '(11 . 420) (make-bytes 1300 2))
                                (cond
-                                 [(memq mode '(music-start restart-prefill-music))
-                                  (make-music-mixer (load-music-bank))]
+                                 [(memq mode '(music-start christmas-start restart-prefill-music))
+                                  (make-music-mixer (load-music-bank)
+                                                    #:christmas-module
+                                                    (and (eq? mode 'christmas-start)
+                                                         (load-mod rudolph)))]
                                  [(eq? mode 'faulty-music)
                                   (define music (load-music-bank))
                                   (vector-set! (music-bank-memory music) #xD6D4 #f)
@@ -61,11 +66,11 @@
 (module+ test
   (require rackunit)
   (define-runtime-path self "effects-engine-tests.rkt")
-  (define (setup [mode 'normal] #:music? [music? #t])
+  (define (setup [mode 'normal] #:music? [music? #t] #:christmas? [christmas? #f])
     (define reports (make-async-channel))
     (define-values (probe target) (place-channel))
     (define engine
-      (make-effects-engine #:gain 1 #:music? music?
+      (make-effects-engine #:gain 1 #:music? music? #:christmas? christmas?
                            #:report (lambda (kind value) (async-channel-put reports (cons kind value)))
                            #:start-worker (lambda ()
                                             (define worker (dynamic-place self 'test-worker))
@@ -173,33 +178,39 @@
     (effects-close! e)
     (await-close e probe))
 
-  (test-case "the first score block reports its stream start after a successful write"
-    (define-values (e reports probe) (setup 'music-start #:music? #f))
-    (place-channel-put probe 'continue)
-    (await-report reports 'ready)
-    (define muted (sync/timeout 5 probe))
-    (check-pred bytes? muted)
-    (check-true (for/and ([b (in-bytes muted)]) (zero? b)))
-    (check-false (sync/timeout 0 reports))
-    (define requested (monotonic))
-    (effects-configure-music! e #t)
-    (define timeout (handle-evt (alarm-evt (+ requested 5000) #t) (lambda (_) #f)))
-    (let await-note-write ()
-      (define message (sync timeout probe))
-      (cond [(bytes? message) (await-note-write)]
-            [(not (eq? message 'writing-first-note))
-             (error 'music-start "expected the first note write, got ~e" message)]))
-    (check-false (sync/timeout 0 reports))
-    (place-channel-put probe 'continue)
-    (define started (await-report reports 'music-started))
-    (check-true (<= requested started (+ (monotonic) 100)))
-    (define note (sync/timeout 5 probe))
-    (check-pred bytes? note)
-    (check-true (for/or ([b (in-bytes note)]) (not (zero? b))))
-    (check-pred bytes? (sync/timeout 5 probe))
-    (check-false (sync/timeout 0 reports))
-    (effects-close! e)
-    (await-close e probe))
+  (for ([mode (in-list '(music-start christmas-start))])
+    (test-case (format "~a reports stream start after its first successful score write" mode)
+      (define christmas? (eq? mode 'christmas-start))
+      (define-values (e reports probe) (setup mode #:music? #f #:christmas? christmas?))
+      (place-channel-put probe 'continue)
+      (await-report reports 'ready)
+      (define muted (sync/timeout 5 probe))
+      (check-pred bytes? muted)
+      (check-true (for/and ([b (in-bytes muted)]) (zero? b)))
+      (check-false (sync/timeout 0 reports))
+      (define requested (monotonic))
+      (effects-configure-music! e #t)
+      (define timeout (handle-evt (alarm-evt (+ requested 5000) #t) (lambda (_) #f)))
+      (let await-note-write ()
+        (define message (sync timeout probe))
+        (cond [(bytes? message) (await-note-write)]
+              [(not (eq? message 'writing-first-note))
+               (error 'music-start "expected the first note write, got ~e" message)]))
+      (check-false (sync/timeout 0 reports))
+      (place-channel-put probe 'continue)
+      (define started (await-report reports 'music-started))
+      (check-true (<= requested started (+ (monotonic) 100)))
+      (define note (sync/timeout 5 probe))
+      (check-pred bytes? note)
+      (check-true (for/or ([b (in-bytes note)]) (not (zero? b))))
+      (when christmas?
+        (define mixer (make-music-mixer (load-music-bank) #:christmas-module (load-mod rudolph)))
+        (mixer-set-christmas! mixer #t)
+        (check-equal? note (mixer-render mixer pcm-block-frames 1 1)))
+      (check-pred bytes? (sync/timeout 5 probe))
+      (check-false (sync/timeout 0 reports))
+      (effects-close! e)
+      (await-close e probe)))
 
   (test-case "restart reserve contains upcoming music before GC acknowledgement"
     (define-values (e reports probe) (setup 'restart-prefill-music))
