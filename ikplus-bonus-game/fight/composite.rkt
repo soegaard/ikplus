@@ -1,16 +1,15 @@
 #lang racket/base
 
-(require "bank.rkt" "hud.rkt" "painter.rkt" "state.rkt")
+(require "bank.rkt" "hud.rkt" "painter.rkt" "palette-indices.rkt" "state.rkt"
+         "../christmas/hats.rkt")
 
 (provide compose-fight-indices! fight-indices->rgba! make-fight-palette
          fight-width fight-height transparent-index)
 
-(define palette-width (add1 local-ink-index))
-
 (define (compose-fight-indices! bank frame dest #:paused? [paused? #f]
-                               #:bonus-shadows? [bonus-shadows? #f])
+                               #:bonus-shadows? [bonus-shadows? #f] #:hats [hats #f])
   (define-values (put! sprite! body! filter-shadows!)
-    (make-fight-painters! bank frame dest #:bonus-shadows? bonus-shadows?))
+    (make-fight-painters! bank frame dest #:bonus-shadows? bonus-shadows? #:hats hats))
   (define picture (fight-display-picture frame))
   (for ([f (in-list (fight-picture-bodies picture))])
     (paint-fight-body! bank f body! sprite!))
@@ -36,6 +35,7 @@
             [(= index blue-belt-index) (if (and (>= y 115) blue-belt) blue-belt (retail-color y 9))]
             [(= index blue-gi-index) (retail-color y 1)]
             [(= index local-ink-index) #xeee]
+            [(>= index hat-first-index) (vector-ref hat-rgb12 (- index hat-first-index))]
             ;; Bomb mode changes lower COLOR01 at $C5CC. The separate
             ;; Copper write at $E64 clears it again for the floor.
             [(and bomb? (= index 1) (<= 115 y) (< y floor-top)) #xe00]

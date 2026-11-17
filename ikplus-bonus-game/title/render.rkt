@@ -3,7 +3,8 @@
 (require skia skia/gpu
          "model.rkt" "planar.rkt")
 
-(provide make-title-renderer title-renderer-image! title-renderer-close!)
+(provide make-title-renderer title-renderer-image! title-renderer-close!
+         title-renderer-empty-background?)
 
 (struct title-renderer (pixels [revision #:mutable] [context #:mutable] [image #:mutable])
   #:transparent)
@@ -43,3 +44,16 @@
     (set-title-renderer-context! cache context)
     (set-title-renderer-revision! cache revision))
   (title-renderer-image cache))
+
+;; Check the decoded CPU frame at the few points snow can touch. A margin
+;; around the two-pixel stamp keeps flakes out of glyph holes and edges.
+(define (title-renderer-empty-background? cache x y)
+  (and (title-renderer-image cache)
+       (<= 2 x (- raster-width 4)) (<= 2 y (- raster-height 4))
+       (let ([pixels (title-renderer-pixels cache)])
+         (for*/and ([row (in-range (- y 2) (+ y 4))]
+                    [col (in-range (- x 2) (+ x 4))])
+           (define i (* 4 (+ (* row raster-width) col)))
+           (and (zero? (bytes-ref pixels i))
+                (zero? (bytes-ref pixels (+ i 1)))
+                (zero? (bytes-ref pixels (+ i 2))))))))

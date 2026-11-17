@@ -1,11 +1,9 @@
 #lang racket/base
 
-(require "bank.rkt" "math.rkt" "messages.rkt" "rules.rkt" "score.rkt" "state.rkt"
+(require "bank.rkt" "math.rkt" "messages.rkt" "palette-indices.rkt" "rules.rkt" "score.rkt" "state.rkt"
          "../game/players.rkt")
 
 (provide draw-fight-hud! draw-scene-message! draw-belt-message! draw-glyph! local-ink-index)
-
-(define local-ink-index 18)
 
 ;; put! writes one destination palette index. paint-sprite! draws indexed
 ;; masked artwork at logical screen coordinates.

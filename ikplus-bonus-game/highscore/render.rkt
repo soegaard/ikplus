@@ -4,11 +4,11 @@
 
 (provide highscore-renderer-image!)
 
-(define (highscore-renderer-image! renderer assets view paused? [context #f])
+(define (highscore-renderer-image! renderer assets view paused? [context #f] #:hats [hats #f])
   (define frame (highscore-view-frame view))
   (define hud (fight-display-hud frame))
   (define key
-    (cons paused?
+    (list paused? hats
           (struct-copy highscore-view view
                        [frame (struct-copy fight-display frame
                                            [hud (struct-copy fight-hud hud
@@ -17,5 +17,6 @@
                                                                          0)])])])))
   (fight-renderer-compose! renderer key (fight-hud-belts hud)
                            (lambda (bank pixels)
-                             (compose-highscore-indices! bank assets view pixels #:paused? paused?))
+                             (compose-highscore-indices! bank assets view pixels
+                                                         #:paused? paused? #:hats hats))
                            context))

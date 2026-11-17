@@ -1,6 +1,7 @@
 #lang racket/base
 
-(require "bank.rkt" "math.rkt" "state.rkt")
+(require "bank.rkt" "math.rkt" "palette-indices.rkt" "state.rkt"
+         "../christmas/hats.rkt")
 
 (provide fight-width fight-height transparent-index floor-top blue-gi-index blue-belt-index
          make-fight-painters! paint-fight-body!)
@@ -11,8 +12,6 @@
 (define floor-top 192)
 ;; Extra indices carry the blue player's colours through the same painter
 ;; order as the retail colours. A later draw replaces the entire index.
-(define blue-gi-index 16)
-(define blue-belt-index 17)
 (define body-indices '#(#(0 2 4 6 8 10 12 14)
                        #(0 2 5 7 8 10 13 15)
                        #(0 2 1 3 8 10 9 11)))
@@ -20,7 +19,8 @@
 
 (define (coarse->pixel x) (- (* 2 (u8 x)) 32))
 
-(define (make-fight-painters! bank frame dest #:bonus-shadows? [bonus-shadows? #f])
+(define (make-fight-painters! bank frame dest #:bonus-shadows? [bonus-shadows? #f]
+                              #:hats [hats #f])
   (bytes-fill! dest transparent-index)
   ;; The HUD replaces its own cells. The clean scene's upper band is black.
   (for ([i (in-range (* fight-width 16))]) (bytes-set! dest i 0))
@@ -59,7 +59,11 @@
       (blit! (pose-data-pixels p) 80 origin 96 (pose-data-bounds p) mirrored?
              (if (and player? blue-human? (= slot 2))
                  blue-human-indices
-                 (vector-ref body-indices slot))))
+                 (vector-ref body-indices slot)))
+      (define hat (and hats player? (vector-ref hats pose)))
+      (when hat
+        (paint-hat! hat origin 96 mirrored?
+                    (lambda (px py ink) (put! px py (+ hat-first-index (sub1 ink)))))))
     (unless (or (and bonus? (not bonus-shadows?))
                 (eq? (pose-data-state p) 'zero_pointer))
       (define bank-bytes* (bank-bytes bank 'shadows))

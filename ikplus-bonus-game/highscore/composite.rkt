@@ -60,12 +60,13 @@
   (for ([i (in-range 4)]) (piece! (+ 6 i) (- 336 phase (* 64 i)) 184))
   (for ([i (in-range 2)]) (piece! (+ 10 i) 80 (- 184 half (* 32 i)))))
 
-(define (compose-highscore-indices! bank assets view dest #:paused? [paused? #f])
+(define (compose-highscore-indices! bank assets view dest #:paused? [paused? #f] #:hats [hats #f])
   (define frame (highscore-view-frame view))
   (define ticks (highscore-view-border-ticks view))
   (cond
     [(highscore-view-rows view)
-     (define-values (put! sprite! body! filter-shadows!) (make-fight-painters! bank frame dest))
+     (define-values (put! sprite! body! filter-shadows!)
+       (make-fight-painters! bank frame dest #:hats hats))
      (define bodies (fight-picture-bodies (fight-display-picture frame)))
      (define (draw-slot! slot)
        (define body (for/first ([body (in-list bodies)] #:when (= (fight-body-slot body) slot)) body))
@@ -83,7 +84,7 @@
      (draw-fight-hud! bank frame put! sprite! paused?)
      (when ticks (draw-border! assets ticks put!))]
     [else
-     (compose-fight-indices! bank frame dest #:paused? paused?)
+     (compose-fight-indices! bank frame dest #:paused? paused? #:hats hats)
      (when ticks
        (draw-border! assets ticks (lambda (x y value) (bytes-set! dest (+ x (* y 320)) value))))])
   dest)

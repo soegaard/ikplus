@@ -35,6 +35,7 @@
     (eval '(define (bomb-scene?) #t))
     (eval '(define (highscore-scene?) #f))
     (eval '(define (practice-bomb?) (not campaign)))
+    (eval '(define (visible-christmas) #f))
     (eval '(define (request-frame!) (void)))
     (eval '(define (campaign-round-number c) c))
     (eval '(define (fight-presented-frame f) f))
@@ -42,16 +43,15 @@
              (fight-display #f
                             (fight-hud 'bonus 0 1 1 0 '(1 0 0) '(0 0 0)
                                        '(0 0 0) '(0 0 0) '(#x888 #x888)))))
-    (for ([name '(art-set-background art-set-font draw-water-effects
-                  draw-foam-effects draw-background-effects draw-retail-ambient)])
-      (eval `(define (,name . args) #f)))
+    (eval '(define (art-set-font _) #f))
+    (eval '(define (draw-courtyard! canvas art context holiday) (void)))
     (eval '(define (draw-retail-text canvas font label x y)
              (set! seen-labels (cons label seen-labels))))
-    (eval '(define (bomb-renderer-image! renderer s hud round-number paused? context)
+    (eval '(define (bomb-renderer-image! renderer s hud round-number paused? context #:hats hats)
              (set! seen-round round-number) #f))
     (eval '(define (canvas-clip-rect! . args) (void)))
     (eval '(define (draw-image-rect a b c d e f #:sampling sampling) (void)))
-    (for ([name '(draw-fight-backdrop! bomb-practice-score-bcd active-fps-visible?
+    (for ([name '(bomb-practice-score-bcd active-fps-visible?
                   set-fps-visible! draw-bomb-scene)])
       (eval (definition name source)))
     (eval '(set-fps-visible! #t))

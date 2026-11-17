@@ -17,7 +17,7 @@
          skia/gpu
          skia/gpu-gui
          "attract/session.rkt" "attract/scenes.rkt"
-         "christmas/activation.rkt"
+         "christmas/activation.rkt" "christmas/render.rkt" "christmas/state.rkt"
          "game/players.rkt"
          "game/pause-control.rkt"
          "game/service-context.rkt"
@@ -190,6 +190,10 @@
              (upload (art-set-ambient art))
              (upload (art-set-foam art)))))
 
+(define (check-christmas-options enabled? preview? periscope? ambient?)
+  (when (and enabled? (or preview? periscope? ambient?))
+    (raise-user-error 'ikplus "--christmas conflicts with scenery previews and reference captures")))
+
 (define (launch [renderer 'auto] [backend 'auto] [event-trace-path #f]
                 [start-fullscreen? #f] [auto-periscope-capture? #f]
                 [initial-ambient #f] [auto-ambient-capture? #f]
@@ -216,6 +220,9 @@
                 #:controller-guid [controller-guid #f]
                 #:controller-mappings [controller-mappings #f]
                 #:on-attract-event [on-attract-event #f]
+                ;; Test-support hooks for bounded native captures.
+                #:inspect-frame [inspect-frame #f]
+                #:trace-ms [trace-ms 5000]
                 #:open-controller [open-game-controller open-controller]
                 #:start-score-store [start-score-store start-highscore-store])
   ;; Called on the GUI eventspace thread. Skia resources are GUI-thread-owned.
@@ -223,6 +230,8 @@
     (raise-argument-error 'launch "'auto, 'gpu, or 'raster" renderer))
   (unless (memq backend '(auto metal opengl direct3d))
     (raise-argument-error 'launch "'auto, 'metal, 'opengl, or 'direct3d" backend))
+  (check-christmas-options initial-christmas? initial-ambient
+                           auto-periscope-capture? auto-ambient-capture?)
   (validate-player-options initial-player-count controller-mode
                            (or skip-title? direct-bomb? initial-ambient
                                auto-periscope-capture? auto-ambient-capture?))
@@ -243,8 +252,9 @@
   (define trace-output-path #f)
   (define trace-auto-save-timer #f)
   (define audio-trace-state #f)
-  (define christmas? initial-christmas?)
+  (define christmas (make-christmas-state initial-christmas?))
   (define christmas-activation (make-christmas-activation))
+  (define christmas-art (and initial-christmas? (make-christmas-renderer)))
   (define cpu-art
     (art-set (image-from-file atlas-path)
              (image-from-file background-path)
@@ -537,7 +547,9 @@
       (when event-trace-path
         (set! trace-output-path (next-trace-output-path event-trace-path))
         (set! trace-state (start-gui-event-tracer trace-output-path))
-        (eprintf "IK+ event trace started: ~a (auto-save in 5 s)\n" trace-output-path))
+        (trace-input! 'christmas-state (christmas-state-enabled? christmas))
+        (eprintf "IK+ event trace started: ~a (auto-save in ~a s)\n"
+                 trace-output-path (/ trace-ms 1000)))
       (when audio-trace-state
         (set! audio-trace-state #f)
         (effects-trace! effects #f))
@@ -550,7 +562,7 @@
                   (lambda ()
                     (set! trace-auto-save-timer #f)
                     (save-event-trace!))]))
-      (send trace-auto-save-timer start 5000 #t)))
+      (send trace-auto-save-timer start trace-ms #t)))
 
   (define (reset-timing-diagnostics!)
     ;; The explicit full GC on R is not an in-gameplay timing outlier.
@@ -614,10 +626,23 @@
   (define (capture-active?)
     (or periscope-recording periscope-export-timer ambient-recording ambient-export-timer))
 
+  (define (visible-christmas)
+    (and (christmas-state-enabled? christmas) (not initial-ambient)
+         (not (capture-active?)) christmas-art))
+
+  (define (christmas-tick)
+    (christmas-view-weather-tick (christmas-snapshot christmas)))
+
   (define (toggle-christmas!)
-    (set! christmas? (not christmas?))
-    (effects-set-christmas! effects christmas?)
-    (trace-input! 'christmas-toggle (list christmas? sounds?)))
+    (define enable? (not (christmas-state-enabled? christmas)))
+    (with-handlers ([exn:fail? (lambda (e) (eprintf "IK+ Christmas artwork: ~a\n" (exn-message e)))])
+      (when (and enable? (not christmas-art))
+        (set! christmas-art (make-christmas-renderer)))
+      (christmas-set-enabled! christmas enable?)
+      (effects-set-christmas! effects enable?)
+      (trace-input! 'christmas-toggle (list enable? sounds?))
+      (refresh-labels!)
+      (request-frame!)))
 
   (define (input-source slot)
     (cond [match-sources (vector-ref match-sources slot)]
@@ -924,8 +949,9 @@
       (refresh-controller-labels!)
       (when perf-label
         (let-values ([(gap-p95 gap-max) (recent-frame-gap-stats)])
+          (define holiday (christmas-snapshot christmas))
           (set-diagnostic-lines! perf-label
-                (format "RENDERER\n~a / ~a\nNative: 320 x 200\nScale: ~ax\nCallback: ~a ms\nCallbacks/s: ~a\nGap samples: ~a / 256\nGap p95: ~a ms\nGap max: ~a ms\nTimer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: ~a ms\nLong gaps + GC: ~a"
+                (format "RENDERER\n~a / ~a\nNative: 320 x 200\nScale: ~ax\nCallback: ~a ms\nCallbacks/s: ~a\nGap samples: ~a / 256\nGap p95: ~a ms\nGap max: ~a ms\nTimer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: ~a ms\nLong gaps + GC: ~a\nChristmas: ~a  Weather: ~a"
                         (if gpu? "GPU" "CPU")
                         (if gpu? (send view get-gpu-backend) "raster")
                         current-scale
@@ -937,7 +963,9 @@
                         (format-milliseconds max-timer-gap-ms)
                         extra-catch-up-ticks catch-up-bursts
                         (- (current-gc-milliseconds) gc-baseline-ms)
-                        long-gaps-with-gc))))))
+                        long-gaps-with-gc
+                        (if (christmas-view-enabled? holiday) "ON" "OFF")
+                        (christmas-view-weather-tick holiday)))))))
 
   (define (controller-action-available? accessor)
     (and pad
@@ -1432,8 +1460,16 @@
              [(practice-bonus?) (bonus-single-step! code)]
              [else #f])]))
 
+  ;; Live catch-up and explicit single-stepping use the same service boundary.
+  (define (service-single-step!)
+    (unless (capture-active?)
+      (christmas-step! christmas #:weather? background-animations?))
+    (if (title-scene?)
+        (begin (title-single-step!) #f)
+        (game-single-step!)))
+
   (define (step-without-playback!)
-    (define intent (game-single-step!))
+    (define intent (service-single-step!))
     (when (and intent audio-trace-state)
       (audio-trace-program! audio-trace-state (effects-engine-generation effects)
                             intent 'suppressed-output #f)))
@@ -1487,7 +1523,7 @@
       [(title-scene?)
        (when paused?
          (set! title-start-ms #f)
-         (title-single-step!))]
+         (service-single-step!))]
       [(and (not recovery-slot) (or paused? (practice-bonus?)))
        (unless paused? (toggle-pause!))
        (step-without-playback!)])
@@ -2584,6 +2620,7 @@
       (when title-renderer (title-renderer-close! title-renderer))
       (when fight-renderer (fight-renderer-close! fight-renderer))
       (when bomb-renderer (bomb-renderer-close! bomb-renderer))
+      (when christmas-art (christmas-renderer-close! christmas-art))
       (when gpu-scene (skia-close! gpu-scene) (set! gpu-scene #f))
       (when gpu-art (close-art-set! gpu-art) (set! gpu-art #f))
       (when raster-title (skia-close! raster-title) (set! raster-title #f))
@@ -2813,8 +2850,7 @@
   (define (draw-scene canvas art [context #f])
     ;; Every scene is rendered at the Amiga's native 320x200 resolution.
     ;; Scaling and letterboxing belong only to present-scene below.
-    (define atlas (art-set-atlas art))
-    (define background (art-set-background art))
+    (define holiday (visible-christmas))
     (define font-atlas (art-set-font art))
     (define shield-images (art-set-shields art))
     (define fighter-images (art-set-fighters art))
@@ -2842,20 +2878,8 @@
                                      #:style 'stroke #:stroke-width 0.8)])
       (with-canvas-state canvas
         (canvas-clip-rect! canvas 0 0 scene-width scene-height)
-        (if scenery?
-            (draw-image-rect canvas background 0 0 scene-width scene-height
-                             #:sampling 'nearest)
-            (void))
-        (when (and scenery? background-animations?)
-          (draw-water-effects canvas art #f #:reflection? #f))
-        (when (and scenery? background-animations?)
-          (draw-foam-effects canvas art))
-        (when (and scenery? background-animations?)
-          (draw-water-effects canvas art #f #:shore? #f))
-        (when (and scenery? background-animations?)
-          (draw-background-effects canvas art))
-        (when (and scenery? background-animations?)
-          (draw-retail-ambient canvas art))
+        (when scenery?
+          (draw-courtyard! canvas art context holiday #:animate? background-animations?))
         ;; $AF7E/$B00A: paint the current pose's eight one-bit floor rows,
         ;; then apply the original outward lower-edge deformation.  $C164
         ;; separately projects each live ball onto those same ground rows.
@@ -2881,7 +2905,8 @@
         ;; preserves the local transparent padding in both orientations.
         (cond [campaign
                (define im (fight-renderer-image! fight-renderer (paused-frame (campaign-view campaign))
-                                                 paused? context))
+                                                 paused? context
+                                                 #:hats (and holiday (christmas-renderer-hats holiday))))
                (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)]
               [else
                (define fighter-image (hash-ref fighter-images (fighter-placement-pose fighter)))
@@ -2891,7 +2916,10 @@
                      (canvas-scale! canvas -1 1)
                      (draw-image-rect canvas fighter-image 0 0 80 100 #:sampling 'nearest))
                    (draw-image-rect canvas fighter-image fighter-x fighter-y 80 100
-                                    #:sampling 'nearest))])
+                                    #:sampling 'nearest))
+               (when holiday
+                 (draw-christmas-hat! canvas holiday (fighter-placement-pose fighter)
+                                      fighter-x fighter-y (fighter-placement-mirrored? fighter) context))])
         (when trails?
           (define trail-pens (vector trail-0 trail-1 trail-2 trail-3))
           (for ([slot (in-range 4)])
@@ -2900,7 +2928,7 @@
               (draw-line canvas (car a) (+ (cdr a) 5)
                          (car b) (+ (cdr b) 5) (vector-ref trail-pens slot)))))
         (unless (null? active)
-          (draw-atlas canvas atlas
+          (draw-atlas canvas (if holiday (christmas-bauble-image holiday context) (art-set-atlas art))
                       (for/list ([item (in-list active)])
                         (make-atlas-transform (hash-ref item 'x) (hash-ref item 'y)))
                       (for/list ([item (in-list active)])
@@ -2954,6 +2982,18 @@
     (canvas-clear! canvas "#111822")
     (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
     (define (text label x y) (draw-retail-text canvas font label x y))
+    (define holiday (visible-christmas))
+    (define snapshot (christmas-snapshot christmas))
+    (when holiday
+      (draw-christmas-snow! canvas holiday (christmas-view-weather-tick snapshot) context
+                           #:background? (lambda (x y) (title-renderer-empty-background? title-renderer x y))))
+    (define notice (and (not setup) (christmas-view-notice snapshot)))
+    (when notice
+      (define width (* 8 (string-length notice)))
+      (define left (quotient (- scene-width width) 2))
+      (with-skia ([paint (make-paint #:color "#111822")])
+        (draw-rect canvas (- left 4) 187 (+ width 8) 12 paint))
+      (text notice left 189))
     (if setup
         (draw-player-setup! canvas text setup assigned-source-name (controller-state pad))
         (draw-player-selector! text player-count (controller-action-available? pad-profile-start)
@@ -2969,29 +3009,36 @@
                                        [master (if fight-pause-phase? 16 0)])])
         frame))
 
-  (define (draw-fight-backdrop! canvas art)
+  (define (draw-courtyard! canvas art context holiday #:animate? [animate? #t])
+    (define tick (and holiday (christmas-tick)))
     (draw-image-rect canvas (art-set-background art) 0 0 scene-width scene-height
                      #:sampling 'nearest)
-    (draw-water-effects canvas art #f #:reflection? #f)
-    (draw-foam-effects canvas art)
-    (draw-water-effects canvas art #f #:shore? #f)
-    (draw-background-effects canvas art)
-    (draw-retail-ambient canvas art))
+    (when animate?
+      (draw-water-effects canvas art #f #:reflection? #f)
+      (draw-foam-effects canvas art)
+      (draw-water-effects canvas art #f #:shore? #f))
+    (when holiday (draw-christmas-tree! canvas holiday tick context))
+    (when animate?
+      (draw-background-effects canvas art)
+      (draw-retail-ambient canvas art))
+    (when holiday (draw-christmas-snow! canvas holiday tick context)))
 
   (define (draw-highscores-scene canvas art context)
     (define font (art-set-font art))
+    (define holiday (visible-christmas))
     (define (center text y)
       (draw-retail-text canvas font text (quotient (- 320 (* 8 (string-length text))) 2) y))
     (with-canvas-state canvas
       (canvas-clip-rect! canvas 0 0 scene-width scene-height)
-      (draw-fight-backdrop! canvas art)
+      (draw-courtyard! canvas art context holiday)
       (cond [score-session
              (define score-view (highscore-presented-view score-session))
              (define frame
                (if (and paused? (eq? score-origin 'attract))
                    (struct-copy highscore-view score-view [frame (paused-frame (highscore-view-frame score-view))])
                    score-view))
-             (define im (highscore-renderer-image! fight-renderer score-assets frame paused? context))
+             (define im (highscore-renderer-image! fight-renderer score-assets frame paused? context
+                                                   #:hats (and holiday (christmas-renderer-hats holiday))))
              (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
              (cond [score-error (center "SCORES FILE ERROR" 102)]
                    [score-displaced? (center "SCORE BELOW TOP 50" 102)])]
@@ -3002,11 +3049,12 @@
 
   (define (draw-fight-scene canvas art [context #f])
     (define font (art-set-font art))
+    (define holiday (visible-christmas))
     (define (center text y)
       (draw-retail-text canvas font text (quotient (- 320 (* 8 (string-length text))) 2) y))
     (with-canvas-state canvas
       (canvas-clip-rect! canvas 0 0 scene-width scene-height)
-      (draw-fight-backdrop! canvas art)
+      (draw-courtyard! canvas art context holiday)
       (cond
         [fight-error
          (center "CAMPAIGN STOPPED" 86)
@@ -3014,7 +3062,8 @@
         [else
          (define snapshot (paused-frame (fight-presented-frame fight)))
          (define hud (fight-display-hud snapshot))
-         (define im (fight-renderer-image! fight-renderer snapshot paused? context))
+         (define im (fight-renderer-image! fight-renderer snapshot paused? context
+                                          #:hats (and holiday (christmas-renderer-hats holiday))))
          (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
          (when (eq? (fight-hud-phase hud) 'finished)
            (center (format "FINAL SCORE ~a" (bcd->integer (car (fight-hud-scores hud)))) 86)
@@ -3031,9 +3080,10 @@
 
   (define (draw-bomb-scene canvas art [context #f])
     (define s bomb-current)
+    (define holiday (visible-christmas))
     (with-canvas-state canvas
       (canvas-clip-rect! canvas 0 0 scene-width scene-height)
-      (draw-fight-backdrop! canvas art)
+      (draw-courtyard! canvas art context holiday)
       (cond
         [(or fight-error (not s))
          (draw-retail-text canvas (art-set-font art) "BOMB BONUS STOPPED" 80 86)
@@ -3047,7 +3097,8 @@
                           (list (bomb-practice-score-bcd (bomb-session-points s)) 0 0)
                           '(0 0 0) '(#x888 #x888))))
          (define round-number (if campaign (campaign-round-number campaign) 1))
-         (define im (bomb-renderer-image! bomb-renderer s hud round-number paused? context))
+         (define im (bomb-renderer-image! bomb-renderer s hud round-number paused? context
+                                         #:hats (and holiday (christmas-renderer-hats holiday))))
          (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
          (when (and (practice-bomb?) (bomb-finished? s))
            (define result (bomb-session-result s))
@@ -3127,6 +3178,18 @@
                        "START OR P RESUME" "P RESUME"))
        (draw-retail-text canvas font hint (quotient (- scene-width (* 8 (string-length hint))) 2) 98)]))
 
+  (define (inspect-current-frame! context)
+    (when inspect-frame
+      ;; Keep readback out of the regular timer and render measurements.
+      ;; A probe may call read-pixels while the render callback owns the surface.
+      (define read-pixels
+        (cond [context (and (not (title-scene?)) (lambda () (gpu-surface->rgba-bytes gpu-scene)))]
+              [else (lambda ()
+                      (with-skia ([im (surface-snapshot (if (title-scene?) raster-title raster-scene))])
+                        (image->rgba-bytes im)))]))
+      (inspect-frame scene (christmas-snapshot christmas) sounds?
+                     (and fight (fight-pause-active? fight)) read-pixels)))
+
   (define (paint-raster widget dc)
     (with-handlers ([exn:fail? render-error])
       (unless (or closed? failed?)
@@ -3153,7 +3216,8 @@
           (record-render! started)
           (when trace-state
             (trace-gui-span! trace-state 'render-raster
-                             trace-start (current-inexact-milliseconds)))))))
+                             trace-start (current-inexact-milliseconds)))
+          (inspect-current-frame! #f)))))
 
   (define (render-gpu frame)
     ;; This callback runs with the presenter's GPU context active. Nothing
@@ -3166,6 +3230,7 @@
         (when title-renderer (title-renderer-close! title-renderer))
         (when fight-renderer (fight-renderer-close! fight-renderer))
         (when bomb-renderer (bomb-renderer-close! bomb-renderer))
+        (when christmas-art (christmas-renderer-close-gpu! christmas-art))
         (when gpu-scene (skia-close! gpu-scene) (set! gpu-scene #f))
         (close-art-set! gpu-art)
         (set! gpu-art #f))
@@ -3186,7 +3251,8 @@
       (record-render! started)
       (when trace-state
         (trace-gui-span! trace-state 'render-gpu
-                         trace-start (current-inexact-milliseconds)))))
+                         trace-start (current-inexact-milliseconds)))
+      (inspect-current-frame! context)))
 
   (define window%
     (class frame%
@@ -3469,7 +3535,7 @@
   (set! tick-label (make-diagnostic-lines side 10))
   (set! shield-label (make-diagnostic-lines side 9))
   (set! ball-label (make-diagnostic-lines side 10))
-  (set! perf-label (make-diagnostic-lines side 13))
+  (set! perf-label (make-diagnostic-lines side 14))
   (set! background-label (make-diagnostic-lines side 5))
   (set! scenery-label (make-diagnostic-lines side 4))
   (set! periscope-capture-label (make-diagnostic-lines side 1))
@@ -3558,9 +3624,7 @@
                              (for ([i (in-range steps)] #:break (not (same-turn?)))
                                (set! executed (add1 executed))
                                (define capturing? (capture-active?))
-                               (define intent
-                                 (if (title-scene?) (begin (title-single-step!) #f)
-                                     (game-single-step!)))
+                               (define intent (service-single-step!))
                                ;; Drop older intents at a participant change,
                                ;; but keep a shared bonus sound promoted on
                                ;; the service that completed the previous turn.
@@ -3698,7 +3762,7 @@
     (set! selected-music-gain value)]
    [("--fullscreen") "Start the game window in native fullscreen mode"
     (set! selected-fullscreen? #t)]
-   [("--christmas") "Start with the Christmas soundtrack enabled"
+   [("--christmas") "Start with the Christmas theme enabled"
     (set! selected-christmas? #t)]
    [("--players") count "Choose 1, 2, or 3 human players (default 1)"
     (set! selected-player-count (string->number count))]
@@ -3767,6 +3831,8 @@
   (validate-player-options selected-player-count selected-controller
                            (or selected-skip-title? selected-bomb? selected-ambient
                                selected-auto-periscope-capture? selected-auto-ambient-capture?))
+  (check-christmas-options selected-christmas? selected-ambient
+                           selected-auto-periscope-capture? selected-auto-ambient-capture?)
   (when (or (and selected-auto-periscope-capture?
                  selected-auto-ambient-capture?)
             (> (length (filter values

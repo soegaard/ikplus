@@ -86,8 +86,8 @@
                                           (bomb-drawing-phase drawing))
                            x y 9)]))))
 
-(define (bomb-renderer-image! r s hud round paused? [context #f])
-  (define key (list (bomb-session-participant s) (bomb-session-revision s) hud round paused?))
+(define (bomb-renderer-image! r s hud round paused? [context #f] #:hats [hats #f])
+  (define key (list (bomb-session-participant s) (bomb-session-revision s) hud round paused? hats))
   (unless (and (eq? context (bomb-renderer-context r))
                (equal? key (bomb-renderer-key r)))
     (define bank (bomb-session-fight-bank s))
@@ -97,7 +97,7 @@
       (set-bomb-renderer-belts! r belts))
     (define pixels (bomb-renderer-indices r))
     (compose-fight-indices! bank (make-display s hud round) pixels
-                            #:paused? paused? #:bonus-shadows? #t)
+                            #:paused? paused? #:bonus-shadows? #t #:hats hats)
     (paint-objects! pixels s)
     (fight-indices->rgba! pixels (bomb-renderer-palette r) (bomb-renderer-rgba r))
     (define next

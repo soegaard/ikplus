@@ -20,7 +20,7 @@
   (set-fight-renderer-key! renderer #f)
   (set-fight-renderer-context! renderer #f))
 
-(define (fight-renderer-image! renderer frame paused? [context #f])
+(define (fight-renderer-image! renderer frame paused? [context #f] #:hats [hats #f])
   (define hud (fight-display-hud frame))
   (define display-paused? (or paused? (eq? (fight-hud-phase hud) 'pause)))
   (define key
@@ -28,9 +28,11 @@
                                                     [master (if (and display-paused? (bitwise-bit-set?
                                                                               (fight-hud-master hud) 4))
                                                                 16 0)])
-          display-paused?))
+          display-paused? hats))
   (fight-renderer-compose! renderer key (fight-hud-belts hud)
-                           (lambda (bank pixels) (compose-fight-indices! bank frame pixels #:paused? display-paused?))
+                           (lambda (bank pixels)
+                             (compose-fight-indices! bank frame pixels
+                                                     #:paused? display-paused? #:hats hats))
                            context))
 
 (define (fight-renderer-compose! renderer key belts paint! context)
