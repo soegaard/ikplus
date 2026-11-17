@@ -3,7 +3,7 @@
 (require rackunit racket/runtime-path
          "mod-player.rkt" "music-bank.rkt" "music-mixer.rkt")
 
-(define-runtime-path rudolph "../audi-xmas/rudolph.mod")
+(define-runtime-path rudolph "../assets/rudolph.mod")
 
 (module+ test
   (define bank (load-music-bank))

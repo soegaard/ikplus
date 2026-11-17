@@ -15,7 +15,7 @@
 (define restart-lookahead-ms 160)
 (define device-buffer-ms (+ restart-lookahead-ms (* 2 pcm-block-ms)))
 
-(define-runtime-path christmas-mod "../audi-xmas/rudolph.mod")
+(define-runtime-path christmas-mod "../assets/rudolph.mod")
 
 (define (start-effects-worker channel)
   (with-handlers ([exn:fail?

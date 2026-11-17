@@ -31,7 +31,7 @@ source-driven scenery event at a time. The arrow keys move the shield there. On 
 Diagnostics window, and **F** toggles the current scene's FPS counter.
 
 Start with **--christmas** or type **XMAS** on the title screen to play
-**Rudolph** from the bundled [MOD](audi-xmas/rudolph.mod) alongside the
+**Rudolph** from the bundled [MOD](assets/rudolph.mod) alongside the
 normal game effects. Type **XMAS** again on the title screen to resume the
 IK+ score. **F3** toggles music and **M** toggles sound.
 
