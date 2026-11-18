@@ -1,13 +1,19 @@
 #lang racket/base
 
-(require racket/vector "ai.rkt" "animation.rkt" "bank.rkt" "contact.rkt" "input.rkt" "math.rkt" "pause.rkt"
+;;; Fight / Session
+;; 50 Hz fight service, published frames and fight-level commands.
+
+(require racket/vector "ai.rkt" "animation.rkt" "bank.rkt" "contact.rkt" "input.rkt"
+         "../game/number.rkt" "pause.rkt"
          "messages.rkt" "random.rkt" "round.rkt" "rules.rkt" "score.rkt" "sound.rkt" "state.rkt"
          "../game/players.rkt" "../game/service-context.rkt")
 
 (provide make-fight-session fight-reset! fight-service-step! fight-presented-frame fight-set-sound!
          fight-request-pause! fight-cancel-pause-request! fight-pause-active?
+         fight-request-trousers!
          fight-pause-effects? fight-pause-diagnostics fight-toggle-pause-effects!
-         fight-session-diagnostics fight-last-contact fight-speed fight-set-speed! fight-report-belt!
+         fight-session-diagnostics fight-last-contact fight-speed fight-set-speed!
+         fight-report-belt!
          fight-bonus-pending fight-accept-bonus-award! fight-resume-after-bonus! fight-cancel-bonus!
          copy-fight-presentation refresh-fight-picture! tick-fight-feedback! tick-fight-markers!
          (struct-out fight-step) (struct-out fight-bonus-handoff) (struct-out fight-match-over)
@@ -16,14 +22,35 @@
 (struct fight-bonus-handoff
   (token kind human-slots scores round difficulty bonus-counter next-bonus-kind sound-enabled?)
   #:transparent)
+;; Fields are listed in constructor order.
+;; token: Token retained by the fight bonus handoff record.
+;; kind: Kind retained by the fight bonus handoff record.
+;; human-slots: Human slots retained by the fight bonus handoff record.
+;; scores: Scores retained by the fight bonus handoff record.
+;; round: Round retained by the fight bonus handoff record.
+;; difficulty: Difficulty retained by the fight bonus handoff record.
+;; bonus-counter: Bonus counter retained by the fight bonus handoff record.
+;; next-bonus-kind: Next bonus kind retained by the fight bonus handoff record.
+;; sound-enabled?: Whether sound enabled; updated only when the owning model changes it.
 (struct bonus-gate (handoff sequences) #:transparent)
+;; Fields are listed in constructor order.
+;; handoff: Handoff retained by the bonus gate record.
+;; sequences: Sequences retained by the bonus gate record.
 (struct fight-match-over (slot total) #:transparent)
+;; Fields are listed in constructor order.
+;; slot: Slot retained by the fight match over record.
+;; total: Total retained by the fight match over record.
 (struct fight-demo-finished () #:transparent)
+;; Fields are listed in constructor order.
 
+; fight-bonus-pending : any/c -> any/c
+;   Returns fight bonus pending for the supplied state or lookup arguments.
 (define (fight-bonus-pending state)
   (define gate (fight-state-bonus-gate state))
   (and gate (bonus-gate-handoff gate)))
 
+; open-bonus! : any/c any/c -> any/c
+;   Applies open bonus to the supplied mutable state.
 (define (open-bonus! state kind)
   (define r (fight-state-round state))
   (define enabled? (fight-sound-state-enabled? (fight-state-sound state)))
@@ -31,7 +58,8 @@
   (define handoff
     (fight-bonus-handoff
      (gensym 'bonus) kind
-     (for/list ([slot (in-list order)] #:when (positive? (fighter-human (fighter-at state slot)))) slot)
+     (for/list ([slot (in-list order)] #:when (positive? (fighter-human (fighter-at state
+                                                                                    slot)))) slot)
      (for/list ([f (in-vector (fight-state-fighters state))]) (fighter-total-score f))
      (fight-round-number r) (fight-round-difficulty r) (fight-round-bonus-counter r)
      (if (fight-round-next-bonus-bomb? r) 'bomb 'ball) enabled?))
@@ -40,14 +68,20 @@
   (set-fight-state-bonus-gate! state (bonus-gate handoff (make-vector 3 0)))
   (set-fight-state-scene-request! state handoff))
 
+; active-bonus? : any/c any/c -> any/c
+;   Tests whether active bonus holds for the supplied state.
 (define (active-bonus? state token)
   (define pending (fight-bonus-pending state))
   (and pending (eq? token (fight-bonus-handoff-token pending))))
 
+; fight-cancel-bonus! : any/c -> any/c
+;   Applies fight cancel bonus to the supplied mutable state.
 (define (fight-cancel-bonus! state)
   (set-fight-state-bonus-gate! state #f)
   (set-fight-state-scene-request! state #f))
 
+; fight-accept-bonus-award! : any/c any/c any/c any/c any/c -> any/c
+;   Applies fight accept bonus award to the supplied mutable state.
 (define (fight-accept-bonus-award! state token slot sequence hundreds)
   (and (active-bonus? state token)
        (let* ([gate (fight-state-bonus-gate state)]
@@ -71,6 +105,8 @@
                 (publish-belts! state)
                 #t]))))
 
+; fight-resume-after-bonus! : any/c any/c -> any/c
+;   Applies fight resume after bonus to the supplied mutable state.
 (define (fight-resume-after-bonus! state token)
   (and (active-bonus? state token)
        (begin
@@ -83,6 +119,10 @@
          (set-fight-state-presented! state (make-picture! state))
          #t)))
 
+; make-fight-session : any/c [#:seed exact-integer?] [#:humans list?] [#:rules symbol?] [#:speed
+;     exact-integer?] [#:random-source any/c] [#:effects? boolean?] [#:restart-effect? boolean?] ->
+;     any/c
+;   Creates fight session for the supplied arguments.
 (define (make-fight-session bank #:seed [seed #x1988] #:humans [humans '(1 0 0)]
                             #:rules [rules 'retail] #:speed [speed 2]
                             #:random-source [supply #f] #:effects? [effects? #t]
@@ -90,17 +130,27 @@
   (unless (memv speed '(0 1 2 3 4))
     (raise-argument-error 'make-fight-session "fight speed from 0 to 4" speed))
   (define state
-    (fight-state bank (make-fight-random seed supply) (normalize-roster humans rules) rules speed #f #f
+    (fight-state bank (make-fight-random seed supply) (normalize-roster humans rules) rules
+                 speed #f #f
                  (make-fight-sound effects?) 0 0 0 0 0 0 #f #f
                  0 0 0 #f #f (make-speaker) #f #f #f #f #f 0 #f))
   (fight-reset! state #:restart-effect? restart-effect?)
   state)
 
+; fight-speed : any/c
+;   Holds fight speed for the operations in this module.
 (define fight-speed fight-state-speed)
+
+; fight-last-contact : any/c
+;   Holds fight last contact for the operations in this module.
 (define fight-last-contact fight-state-last-contact)
 
+; fight-pause-active? : any/c -> any/c
+;   Tests whether fight pause active holds for the supplied state.
 (define (fight-pause-active? state) (and (fight-state-pause state) #t))
 
+; fight-request-pause! : any/c -> boolean?
+;   Applies fight request pause to the supplied mutable state.
 (define (fight-request-pause! state)
   (cond [(or (positive? (fight-state-pause-cooldown state))
              (fight-state-pause-request state)) #f]
@@ -112,13 +162,24 @@
          #t]
         [else #f]))
 
+; fight-toggle-pause-effects! : any/c -> any/c
+;   Applies fight toggle pause effects to the supplied mutable state.
 (define (fight-toggle-pause-effects! state) (toggle-pause-effects! state))
+
+; fight-cancel-pause-request! : any/c -> any/c
+;   Applies fight cancel pause request to the supplied mutable state.
 (define (fight-cancel-pause-request! state)
   (define pending (fight-state-pause-request state))
   (set-fight-state-pause-request! state #f)
   pending)
+
+; fight-pause-effects? : any/c -> any/c
+;   Tests whether fight pause effects holds for the supplied state.
 (define (fight-pause-effects? state)
   (and (fight-state-pause state) (pause-display-effects? (fight-state-pause state))))
+
+; fight-pause-diagnostics : any/c -> list?
+;   Returns fight pause diagnostics for the supplied state or lookup arguments.
 (define (fight-pause-diagnostics state)
   (list (if (fight-state-pause state) 'animated 'running)
         (fight-state-pause-cooldown state)
@@ -127,14 +188,20 @@
              (vector->list (pause-display-cursors (fight-state-pause state))))
         (fight-pause-effects? state)))
 
+; fight-set-sound! : any/c boolean? -> any/c
+;   Applies fight set sound to the supplied mutable state.
 (define (fight-set-sound! state enabled?)
   (set-fight-state-sound! state (make-fight-sound enabled?)))
 
+; fight-set-speed! : any/c any/c -> any/c
+;   Applies fight set speed to the supplied mutable state.
 (define (fight-set-speed! state speed)
   (unless (memv speed '(0 1 2 3 4))
     (raise-argument-error 'fight-set-speed! "fight speed from 0 to 4" speed))
   (set-fight-state-speed! state speed))
 
+; update-pending-belts! : any/c -> void?
+;   Updates pending belts in the supplied mutable state.
 (define (update-pending-belts! state)
   (define b (fight-state-bank state))
   (define colors
@@ -144,10 +211,14 @@
   (unless (equal? colors (fight-state-pending-belts state))
     (set-fight-state-pending-belts! state colors)))
 
+; publish-belts! : any/c -> any/c
+;   Publishes belts in the supplied mutable state.
 (define (publish-belts! state)
   (update-pending-belts! state)
   (set-fight-state-belts! state (fight-state-pending-belts state)))
 
+; fight-reset! : any/c [#:restart-effect? boolean?] -> void?
+;   Applies fight reset to the supplied mutable state.
 (define (fight-reset! state #:restart-effect? [restart-effect? #t])
   (define sounds? (fight-sound-state-enabled? (fight-state-sound state)))
   (random-reset! (fight-state-random state))
@@ -173,15 +244,28 @@
   (set-fight-state-presented! state (make-picture! state))
   (when restart-effect? (fight-sound-request! state 'foreground #x0f 'restart)))
 
+; fight-report-belt! : any/c -> void?
+;   Applies fight report belt to the supplied mutable state.
 (define (fight-report-belt! state)
   (define r (fight-state-round state))
   (when (eq? (fight-round-phase r) 'fight)
     (set-fight-round-aux-id! r
-                            (case (fight-round-human-count r)
-                              [(0) 0] [(2) 3] [(3) 'local-belts]
-                              [else (if (positive? (fighter-human (fighter-at state 0))) 1 2)]))
+                             (case (fight-round-human-count r)
+                               [(0) 0] [(2) 3] [(3) 'local-belts]
+                               [else (if (positive? (fighter-human (fighter-at state 0))) 1 2)]))
     (set-fight-round-aux-ticks! r 150)))
 
+; fight-request-trousers! : any/c -> any/c
+;   Applies fight request trousers to the supplied mutable state.
+(define (fight-request-trousers! state)
+  (define r (fight-state-round state))
+  (and (eq? (fight-round-phase r) 'fight)
+       (not (fight-pause-active? state))
+       (< (fight-round-number r) #x05)
+       (begin (set-fight-round-trousers-request?! r #t) #t)))
+
+; make-picture! : any/c -> fight-picture?
+;   Creates picture in the supplied mutable state.
 (define (make-picture! state)
   (define r (fight-state-round state))
   (define priority (fight-state-foreground state))
@@ -202,28 +286,37 @@
                  (fight-round-standings r)
                  (prepare-speaker-view! (fight-state-speaker state) (fight-state-bank state)
                                         (fight-state-random state) bodies (and (number? id) id)
-                                        (fight-state-frame-counter state) (fight-state-wait-count state))
+                                        (fight-state-frame-counter state)
+                                        (fight-state-wait-count state))
                  (and (> aux-ticks (if (eq? (fight-round-phase r) 'fight) 20 0))
                       (fight-round-aux-id r))
                  (fight-round-number r) (fight-round-time r)))
 
+; copy-fight-presentation : any/c -> any/c
+;   Returns copy fight presentation for the supplied state or lookup arguments.
 (define (copy-fight-presentation state)
   (struct-copy fight-state state
-               [random (make-fight-random (random-state (fight-state-random state)))]
-               [fighters (for/vector ([f (in-vector (fight-state-fighters state))])
-                           (struct-copy fighter f))]
-               [round (struct-copy fight-round (fight-state-round state))]
-               [sound (make-fight-sound #f)]
-               [pause (and (fight-state-pause state)
-                           (struct-copy pause-display (fight-state-pause state)
-                                        [saved (vector-copy (pause-display-saved (fight-state-pause state)))]
-                                        [cursors (vector-copy (pause-display-cursors (fight-state-pause state)))]) )]
-               [speaker (make-speaker)]
-               [prepared #f] [event-sink #f] [scene-request #f] [bonus-gate #f]))
+    [random (make-fight-random (random-state (fight-state-random state)))]
+    [fighters (for/vector ([f (in-vector (fight-state-fighters state))])
+                (struct-copy fighter f))]
+    [round (struct-copy fight-round (fight-state-round state))]
+    [sound (make-fight-sound #f)]
+    [pause (and (fight-state-pause state)
+                (struct-copy pause-display (fight-state-pause state)
+                  [saved (vector-copy (pause-display-saved
+                                       (fight-state-pause state)))]
+                  [cursors (vector-copy (pause-display-cursors
+                                         (fight-state-pause state)))]) )]
+    [speaker (make-speaker)]
+    [prepared #f] [event-sink #f] [scene-request #f] [bonus-gate #f]))
 
+; refresh-fight-picture! : any/c -> any/c
+;   Applies refresh fight picture to the supplied mutable state.
 (define (refresh-fight-picture! state)
   (set-fight-state-presented! state (make-picture! state)))
 
+; fight-presented-frame : any/c -> fight-display?
+;   Returns fight presented frame for the supplied state or lookup arguments.
 (define (fight-presented-frame state)
   (define r (fight-state-round state))
   (define fighters (fight-state-fighters state))
@@ -237,6 +330,8 @@
                             (values-by-slot fighter-total-score)
                             (values-by-slot fighter-marker-ticks) (fight-state-belts state))))
 
+; tick-fight-feedback! : any/c -> void?
+;   Applies tick fight feedback to the supplied mutable state.
 (define (tick-fight-feedback! state)
   (for ([f (in-vector (fight-state-fighters state))])
     (when (positive? (fighter-award-ticks f))
@@ -246,19 +341,29 @@
           [(positive? (fighter-wait-ticks f))
            (set-fighter-wait-ticks! f (sub1 (fighter-wait-ticks f)))])))
 
+; tick-fight-markers! : any/c -> void?
+;   Applies tick fight markers to the supplied mutable state.
 (define (tick-fight-markers! state)
   (when (zero? (bitwise-and (fight-state-master state) 3))
     (for ([f (in-vector (fight-state-fighters state))])
       (when (and (positive? (fighter-human f)) (positive? (fighter-marker-ticks f)))
         (set-fighter-marker-ticks! f (sub1 (fighter-marker-ticks f)))))))
 
+; update-fighters! : any/c any/c any/c -> void?
+;   Updates fighters in the supplied mutable state.
 (define (update-fighters! state codes phase)
   (define fighting? (eq? phase 'fight))
+  (define r (fight-state-round state))
+  ;; A short key press can arrive between fighter updates.
+  (define trousers? (and fighting? (fight-round-trousers-request? r)))
+  (set-fight-round-trousers-request?! r #f)
   (translate-fighter-controls! state codes #:results? (not fighting?))
   (for ([f (in-vector (fight-state-fighters state))])
     (when fighting? (update-ai! state f))
-    (update-animation! state f)))
+    (update-animation! state f #:trousers? trousers?)))
 
+; begin-time-or-finish! : any/c -> any/c
+;   Starts time or finish in the supplied mutable state.
 (define (begin-time-or-finish! state)
   (define r (fight-state-round state))
   (if (zero? (fight-round-time r))
@@ -267,6 +372,8 @@
         (set-fight-round-message-number! r (fight-round-time r))
         (hold-round-phase! state 'time-intro 50 #x10))))
 
+; begin-announcement-exit! : any/c -> any/c
+;   Starts announcement exit in the supplied mutable state.
 (define (begin-announcement-exit! state)
   (define r (fight-state-round state))
   (cond
@@ -283,6 +390,8 @@
        [(1) (hold-round-phase! state 'idle-player 200 #x25)]
        [else (begin-time-or-finish! state)])]))
 
+; after-publication! : any/c -> any/c
+;   Applies after publication to the supplied mutable state.
 (define (after-publication! state)
   (define r (fight-state-round state))
   (case (fight-round-phase r)
@@ -294,7 +403,7 @@
        (case (fight-round-phase r)
          [(recover)
           (define duration (bank-u8 (fight-state-bank state) 'result
-                                   (+ #x5d0c (fight-round-difficulty r))))
+                                    (+ #x5d0c (fight-round-difficulty r))))
           (hold-round-phase! state 'announce duration (fight-round-result-message r))]
          [(announce) (begin-announcement-exit! state)]
          [(idle-player) (begin-time-or-finish! state)]
@@ -328,6 +437,8 @@
             (set-fight-state-scene-request!
              state (fight-match-over slot (fighter-total-score (fighter-at state slot)))))]))]))
 
+; prepare-foreground! : any/c any/c -> any/c
+;   Applies prepare foreground to the supplied mutable state.
 (define (prepare-foreground! state codes)
   (define r (fight-state-round state))
   (when (and (eq? (fight-round-phase r) 'fight) (not (fight-continues? state)))
@@ -339,7 +450,7 @@
             ;; their next publication. Normal VBlank changes the RAM clock.
             (set-fight-state-presented!
              state (struct-copy fight-picture (fight-state-presented state)
-                                [time (fight-round-time r)]))]
+                     [time (fight-round-time r)]))]
            [else (hold-round-phase! state 'final-hold 50 #x10)])
      (update-pending-belts! state)
      (set-fight-state-prepared! state (make-picture! state))]
@@ -352,13 +463,18 @@
          (dispatch-pose-sounds! state)))
      (set-fight-state-prepared! state (make-picture! state))]))
 
+; fight-service-step! : any/c any/c [#:scenery-step! any/c] [#:trace any/c] -> any/c
+;   Applies fight service step to the supplied mutable state.
 (define (fight-service-step! state codes #:scenery-step! [scenery-step! void] #:trace [trace #f])
   (define normalized
-    (normalize-player-codes 'fight-service-step! codes (positive? (fighter-human (fighter-at state 2)))))
+    (normalize-player-codes 'fight-service-step! codes (positive? (fighter-human
+                                                                   (fighter-at state 2)))))
   (if (eq? (fight-round-phase (fight-state-round state)) 'await-bonus)
       (fight-step #f #f)
       (service-fight! state normalized scenery-step! trace)))
 
+; service-fight! : any/c any/c any/c any/c -> fight-step?
+;   Services fight in the supplied mutable state.
 (define (service-fight! state codes scenery-step! trace)
   (define r (fight-state-round state))
   (define paused? (fight-pause-active? state))
@@ -403,7 +519,8 @@
     (set-fight-state-wait-count! state 0)
     (set-fight-state-presented!
      state (struct-copy fight-picture (fight-state-prepared state)
-                        [counter counter] [round (fight-round-number r)] [time (fight-round-time r)]))
+             [counter counter] [round (fight-round-number r)] [time
+                                                               (fight-round-time r)]))
     (set-fight-state-prepared! state #f)
     (update-pending-belts! state)
     (when trace (trace 'publication (list (fight-state-tick state) counter (fight-round-phase r))))
@@ -423,6 +540,7 @@
                   (eq? (fight-round-phase r) 'fight))
          (set-fight-state-pause-request! state #f)
          (set-fight-state-pause-cooldown! state 25)
+         (set-fight-round-trousers-request?! r #f)
          (enter-pause! state)
          (when trace (trace 'pause-entered (list (fight-state-tick state) counter))))])
     (if (fight-pause-active? state)
@@ -434,6 +552,8 @@
   (set-fight-state-event-sink! state #f)
   (fight-step intent transition))
 
+; fight-session-diagnostics : any/c -> list?
+;   Returns fight session diagnostics for the supplied state or lookup arguments.
 (define (fight-session-diagnostics state)
   (define r (fight-state-round state))
   (list (fight-state-tick state) (fight-round-phase r) (fight-state-frame-counter state)

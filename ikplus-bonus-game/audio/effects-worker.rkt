@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Audio / Effects Worker
+;; Audio-place service loop, playback and Christmas MOD loading.
+
 (require (for-syntax racket/base)
          racket/place racket/runtime-path
          "pcm-backend.rkt"
@@ -13,14 +16,24 @@
 
 ;; Restart's full GC can take over 100 ms. Leave room for a device callback
 ;; while filling the silence reserve.
+
+; restart-lookahead-ms : exact-integer?
+;   Defines restart lookahead ms in the representation used by this module.
 (define restart-lookahead-ms 160)
+
+; device-buffer-ms : number?
+;   Holds device buffer ms for the operations in this module.
 (define device-buffer-ms (+ restart-lookahead-ms (* 2 pcm-block-ms)))
 
+; christmas-mod-paths : (listof path?)
+;   Anchors the christmas mod paths to this module, independent of the process working directory.
 (define-runtime-path-list christmas-mod-paths
   '("../assets/rudolph.mod"
     "../assets/jingle-bells.mod"
     "../assets/good-king-wenceslas.mod"))
 
+; load-christmas-mods : [any/c] -> list?
+;   Loads christmas mods for the supplied arguments.
 (define (load-christmas-mods [on-error raise])
   (for/list ([path (in-list christmas-mod-paths)]
              #:do [(define score
@@ -29,6 +42,8 @@
              #:when score)
     score))
 
+; start-effects-worker : any/c -> any/c
+;   Starts effects worker for the supplied arguments.
 (define (start-effects-worker channel)
   (with-handlers ([exn:fail?
                    (lambda (e)
@@ -47,23 +62,26 @@
         (make-music-mixer music #:christmas-mods holiday)))
     (define backend (open-pcm-backend #:buffer-ms device-buffer-ms))
     (dynamic-wind
-      void
-      (lambda ()
-        (define prime-ms (pcm-backend-prime-ms backend))
-        (when (positive? prime-ms)
-          ;; Start Core Audio with silence, then leave two device callbacks
-          ;; worth of headroom. Use the native stream as the playback clock.
-          (define channels (pcm-backend-channels backend))
-          (define elapsed (+ prime-ms pcm-block-ms))
-          ((pcm-backend-write! backend)
-           (make-bytes (* (quotient (* elapsed output-rate) 1000) 2 channels)))
-          (sleep (/ (- elapsed 30) 1000.0)))
-        (run-effects-worker channel backend bank mixer))
-      (pcm-backend-close! backend))))
+     void
+     (lambda ()
+       (define prime-ms (pcm-backend-prime-ms backend))
+       (when (positive? prime-ms)
+         ;; Start Core Audio with silence, then leave two device callbacks
+         ;; worth of headroom. Use the native stream as the playback clock.
+         (define channels (pcm-backend-channels backend))
+         (define elapsed (+ prime-ms pcm-block-ms))
+         ((pcm-backend-write! backend)
+          (make-bytes (* (quotient (* elapsed output-rate) 1000) 2 channels)))
+         (sleep (/ (- elapsed 30) 1000.0)))
+       (run-effects-worker channel backend bank mixer))
+     (pcm-backend-close! backend))))
 
 ;; Normal GUI timer jitter plus one PCM block fits in 30 ms. Preserve
 ;; transients in that window. Catch up to the intended sample position
 ;; after a real stall, and discard clips that would already be over.
+
+; start-frame : any/c any/c -> any/c
+;   Normal GUI timer jitter plus one PCM block fits in 30 ms.
 (define (start-frame command time)
   (define late (- time (play-effect-due-ms command)))
   (if (<= late 30)
@@ -71,6 +89,9 @@
       (inexact->exact (floor (* late (/ output-rate 1000))))))
 
 ;; The worker owns the device and writes one block per service during play.
+
+; run-effects-worker : any/c any/c any/c [any/c] -> void?
+;   The worker owns the device and writes one block per service during play.
 (define (run-effects-worker channel backend bank [mixer #f])
   (define write! (pcm-backend-write! backend))
   (define channels (pcm-backend-channels backend))
@@ -103,15 +124,15 @@
     (define previous-effect-cursor
       (and mixer (mixer-current-effect-cursor mixer)))
     (with-handlers ([exn:fail?
-                    (lambda (e)
-                      (place-channel-put channel
-                                         (list 'music-unavailable (exn-message e)))
-                      ;; The current block was not submitted. Keep any
-                      ;; effect at its pre-render cursor for the legacy path.
-                      (when (and samples previous-effect-cursor)
-                        (set! cursor previous-effect-cursor))
-                      (set! mixer #f)
-                      #f)])
+                     (lambda (e)
+                       (place-channel-put channel
+                                          (list 'music-unavailable (exn-message e)))
+                       ;; The current block was not submitted. Keep any
+                       ;; effect at its pre-render cursor for the legacy path.
+                       (when (and samples previous-effect-cursor)
+                         (set! cursor previous-effect-cursor))
+                       (set! mixer #f)
+                       #f)])
       (mixer-render mixer frames channels gain)))
   (define (prefill-restart! request)
     (define started (now))
@@ -177,7 +198,7 @@
     (when first?
       (define intent (play-effect-intent play))
       (set! samples (hash-ref bank (cons (effect-intent-id intent)
-                                        (effect-intent-period intent))))
+                                         (effect-intent-period intent))))
       (set! cursor (start-frame play (now)))
       (when (>= (* 2 cursor) (bytes-length samples))
         (trace! 'stale play cursor)

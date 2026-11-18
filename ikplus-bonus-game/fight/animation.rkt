@@ -1,12 +1,19 @@
 #lang racket/base
 
-(require "bank.rkt" "math.rkt" "random.rkt" "state.rkt")
+;;; Fight / Animation
+;; Original fighter move/pose interpreter and displacement.
+
+(require "bank.rkt" "../game/number.rkt" "random.rkt" "state.rkt")
 
 (provide force-move! select-request! update-animation! displaced-x)
 
+; move-byte : any/c any/c any/c -> any/c
+;   Returns move byte for the supplied state or lookup arguments.
 (define (move-byte state address index)
   (bank-u8 (fight-state-bank state) 'moves (+ address index)))
 
+; initialize-cursors! : any/c any/c any/c -> any/c
+;   Applies initialize cursors to the supplied mutable state.
 (define (initialize-cursors! state f move)
   (define start (move-byte state #x9e0a move))
   (set-fighter-active! f move)
@@ -21,22 +28,33 @@
   (set-fighter-previous-flags! f 0)
   (set-fighter-recovery?! f #f))
 
+; force-move! : any/c any/c any/c -> any/c
+;   Forces move in the supplied mutable state.
 (define (force-move! state f move)
   (set-fighter-idle! f move)
   (initialize-cursors! state f move))
 
-(define (select-request! state f)
+; select-request! : any/c any/c [#:trousers? boolean?] -> any/c
+;   Selects request in the supplied mutable state.
+(define (select-request! state f #:trousers? [trousers? #f])
   (define move (fighter-request f))
   (cond [(positive? move) (force-move! state f move)]
         [else
          (define rng (fight-state-random state))
          (define idle (u8 (add1 (fighter-idle f))))
          (set-fighter-idle! f idle)
-         (cond [(and (negative? (s8 idle)) (< (bitwise-and (random-byte! rng) 127) 8))
+         ;; At $97D2 the T shortcut shares the original idle variation, $20.
+         (define variation?
+           (if (negative? (s8 idle))
+               (< (bitwise-and (random-byte! rng) 127) 8)
+               trousers?))
+         (cond [variation?
                 (set-fighter-idle! f (add1 (bitwise-and (random-byte! rng) 63)))
                 (initialize-cursors! state f #x20)]
                [else (initialize-cursors! state f 0)])]))
 
+; displaced-x : any/c any/c any/c any/c any/c -> any/c
+;   Returns displaced x for the supplied state or lookup arguments.
 (define (displaced-x x delta span facing direction)
   (define x1 (u8 ((if (zero? direction) + -) x delta)))
   (define right (u8 (+ x1 (if (zero? direction) span 40))))
@@ -47,13 +65,17 @@
           [else x1]))
   (if (>= bounded 208) 16 bounded))
 
+; displace! : any/c any/c boolean? -> any/c
+;   Applies displace to the supplied mutable state.
 (define (displace! state f reverse?)
   (define delta (move-byte state #x9f28 (fighter-cursor f)))
   (define span (bank-u8 (fight-state-bank state) 'span (+ #x98a2 (fighter-pose f))))
   (define facing (fighter-facing f))
   (set-fighter-x! f (displaced-x (fighter-x f) delta span facing
-                                (bitwise-xor facing (if reverse? 1 0)))))
+                                 (bitwise-xor facing (if reverse? 1 0)))))
 
+; apply-frame! : any/c any/c any/c -> any/c
+;   Applies frame in the supplied mutable state.
 (define (apply-frame! state f flags)
   (when (flag? flags #x02)
     (set-fighter-facing! f (bitwise-xor (fighter-facing f) 1))
@@ -66,6 +88,8 @@
   (displace! state f #f)
   (set-fighter-next! f (u8 (add1 (fighter-cursor f)))))
 
+; recover! : any/c any/c -> void?
+;   Applies recover to the supplied mutable state.
 (define (recover! state f)
   (when (and (zero? (fighter-hit-ticks f))
              (if (zero? (fighter-human f))
@@ -78,11 +102,13 @@
     (set-fighter-hit! f 0)
     (force-move! state f move)))
 
-(define (update-animation! state f)
+; update-animation! : any/c any/c [#:trousers? boolean?] -> any/c
+;   Updates animation in the supplied mutable state.
+(define (update-animation! state f #:trousers? [trousers? #f])
   (cond [(fighter-recovery? f) (recover! state f)]
         [else
          (define (reselect!)
-           (select-request! state f)
+           (select-request! state f #:trousers? trousers?)
            (load-forward!))
          (define (load-forward!)
            (define at (fighter-cursor f))

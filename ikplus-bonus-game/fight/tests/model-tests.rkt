@@ -1,15 +1,30 @@
 #lang racket/base
 
+;;; Fight / Tests / Model Tests
+;; Fight model, moves, scoring and trousers regressions.
+
+(require "../../app/options.rkt" "../../input/scene-actions.rkt")
+
 (require rackunit racket/list racket/set
-         "../../audio/protocol.rkt" "../../title/scene-control.rkt"
+         "../../audio/protocol.rkt" "../../input/keyboard.rkt"
          "../ai.rkt" "../animation.rkt" "../bank.rkt" "../contact.rkt"
-         "../input.rkt" "../math.rkt" "../random.rkt" "../round.rkt" "../score.rkt"
+         "../input.rkt" "../../game/number.rkt" "../random.rkt" "../round.rkt" "../score.rkt"
          "../session.rkt" "../sound.rkt" "../state.rkt")
 
+; bank : any/c
+;   Provides the bank fixture used by the checks below.
 (define bank (load-fight-bank))
+
+; neutral : any/c
+;   Provides the neutral fixture used by the checks below.
 (define neutral #(#x0f #x0f))
+
+; fresh : -> any/c
+;   Exercises fresh using the explicit fixtures or arguments supplied by this check.
 (define (fresh) (make-fight-session bank #:effects? #f))
 
+; put-fighter! : any/c any/c any/c any/c any/c -> any/c
+;   Exercises put fighter using the explicit fixtures or arguments supplied by this check.
 (define (put-fighter! state slot pose x facing)
   (define f (fighter-at state slot))
   (set-fighter-pose! f pose)
@@ -30,6 +45,33 @@
   (check-false (press-key! held #\space))
   (release-key! held #\space)
   (check-true (press-key! held #\space)))
+
+(test-case "T publishes the original trousers animation on idle fighters in rounds 1–4"
+  (define s (make-fight-session bank #:humans '(1 1 1) #:rules 'local #:effects? #f))
+  (define r (fight-state-round s))
+  (define (publish-pose! slot codes)
+    (for ([_ (in-range 5)]) (fight-service-step! s codes))
+    (for/first ([body (in-list (fight-picture-bodies
+                                (fight-display-picture (fight-presented-frame s))))]
+                #:when (= (fight-body-slot body) slot))
+      (fight-body-pose body)))
+  (check-eq? (scene-key-action 'fight #\t #f) 'trousers)
+  (check-false (scene-key-action 'fight #\t #t))
+  (check-false (scene-key-action 'bonus #\t #f))
+  (check-false (scene-key-action 'bonus #\t #f #:campaign? #t))
+  (set-fight-round-number! r #x04)
+  (for ([f (in-vector (fight-state-fighters s))]) (force-move! s f 0))
+  (check-true (fight-request-trousers! s))
+  ;; Blue requests a jump while the idle white and red fighters start $20.
+  (check-equal? (publish-pose! 0 '#(15 15 14)) 0)
+  (check-equal? (fighter-active (fighter-at s 1)) #x20)
+  (check-equal? (fighter-active (fighter-at s 2)) 1)
+  (check-equal? (for/list ([_ (in-range 15)]) (publish-pose! 0 '#(15 15 15)))
+                '(#x32 #x33 #x33 #x33 #x40 #x40 #x40 #x40 #x40 #x40 #x40 #x40 #x40 0 0))
+  (check-equal? (fighter-active (fighter-at s 0)) 0)
+  (set-fight-round-number! r #x05)
+  (check-false (fight-request-trousers! s))
+  (check-equal? (publish-pose! 0 '#(15 15 15)) 0))
 
 (test-case "The four input maps and the context fallback"
   ;; U, UF, F, DF, D, DB, B, UB in each facing, before adding fire bit 4.
@@ -91,14 +133,16 @@
     (for ([expected (in-list trace)] [i (in-naturals)])
       (when (= i 2) (set-fighter-request! f 0))
       (update-animation! s f)
-      (check-equal? (list (fighter-cursor f) (fighter-pose f) (fighter-facing f) (fighter-x f))
+      (check-equal? (list (fighter-cursor f) (fighter-pose f) (fighter-facing f)
+                          (fighter-x f))
                     expected)))
   (check-equal? (displaced-x 0 2 20 1 1) 16))
 
 (test-case "AI uses signed point ranking, one fallback, and original response aliases"
   (define draws 0)
   (define (supply) (set! draws (add1 draws)) 1)
-  (define s (make-fight-session bank #:humans '(1 1 0) #:random-source supply #:effects? #f))
+  (define s (make-fight-session bank #:humans '(1 1 0) #:random-source supply
+                                #:effects? #f))
   (define r (fight-state-round s))
   (define f (put-fighter! s 2 0 45 0))
   (define other (put-fighter! s 0 0 65 0))
@@ -141,7 +185,8 @@
         (check-equal? (select-opponent s slot) fallback)
         (set-fighter-hit! (fighter-at s target) 0))))
   (define supply '(31 19))
-  (define rng (make-fight-random 0 (lambda () (begin0 (car supply) (set! supply (cdr supply))))))
+  (define rng (make-fight-random 0 (lambda () (begin0 (car supply) (set! supply
+                                                                         (cdr supply))))))
   (check-equal? (bounded-choice! rng 6) 3)
   (check-equal? supply '()))
 
@@ -153,9 +198,11 @@
   (put-fighter! s 2 0 125 1)
   (define h (resolve-contact s w t 4))
   (check-equal? (list (fight-contact-geometry h) (fight-contact-shape h)
-                      (fight-contact-lane h) (fight-contact-delta h) (fight-contact-class h))
+                      (fight-contact-lane h) (fight-contact-delta h)
+                      (fight-contact-class h))
                 '(0 23 2 2 1))
-  (check-equal? (fight-contact-shape (resolve-contact s (put-fighter! s 0 #x12 54 0) t 2)) 35)
+  (check-equal? (fight-contact-shape (resolve-contact s (put-fighter! s 0 #x12 54
+                                                                      0) t 2)) 35)
   (put-fighter! s 0 #x15 55 0)
   (set-fighter-hold! w 1)
   (check-contacts! s)
@@ -212,7 +259,7 @@
     (define hits '())
     (set-fight-state-event-sink!
      state (lambda (_ hit) (set! hits (cons (list (fight-contact-attacker hit)
-                                                 (fight-contact-target hit)) hits))))
+                                                  (fight-contact-target hit)) hits))))
     (put-fighter! state 0 #x58 150 0)
     (define r (put-fighter! state 1 #x14 60 0))
     (put-fighter! state 2 #x44 70 0)
@@ -237,7 +284,8 @@
   (define reachable
     (for*/set ([flags (in-list '((0 0 0) (1 0 0) (0 1 0) (1 1 0)))]
                [points (in-list '((0 0 0) (0 0 1) (0 1 0) (0 1 1) (0 1 2) (0 2 1)
-                                  (1 0 0) (1 0 1) (1 0 2) (1 1 0) (1 2 0) (2 0 1) (2 1 0)))])
+                                          (1 0 0) (1 0 1) (1 0 2) (1 1 0) (1 2 0)
+                                          (2 0 1) (2 1 0)))])
       (define s (make-fight-session bank #:humans flags #:effects? #f))
       (for ([f (in-vector (fight-state-fighters s))] [p (in-list points)])
         (set-fighter-points! f p))
@@ -318,20 +366,23 @@
     (for/list ([body (in-list (fight-picture-bodies old))])
       (define f (fighter-at s (fight-body-slot body)))
       (struct-copy fight-body body [pose (fighter-pose f)] [x (fighter-x f)]
-                   [facing (fighter-facing f)])))
+        [facing (fighter-facing f)])))
   (set-fight-state-prepared! s (struct-copy fight-picture old [bodies bodies]))
   (set-fight-state-wait-count! s 4)
   (define events '())
-  (fight-service-step! s neutral #:trace (lambda (kind _) (set! events (cons kind events))))
+  (fight-service-step! s neutral #:trace (lambda (kind _) (set! events (cons kind
+                                                                             events))))
   (check-equal? (reverse events) '(publication contact))
   (define frame (fight-presented-frame s))
   (check-equal? (fight-hud-points (fight-display-hud frame)) '(1 0 0))
   (check-equal? (fight-body-pose (findf (lambda (b) (= (fight-body-slot b) 1))
-                                       (fight-picture-bodies (fight-display-picture frame))))
+                                        (fight-picture-bodies
+                                         (fight-display-picture frame))))
                 #x20)
   (for ([_ (in-range 5)]) (fight-service-step! s neutral))
   (check-not-equal? (fight-body-pose (findf (lambda (b) (= (fight-body-slot b) 1))
-                                           (fight-picture-bodies (fight-state-presented s))))
+                                            (fight-picture-bodies
+                                             (fight-state-presented s))))
                     #x20))
 
 (test-case "Foreground effects take priority and delayed IDs survive consumption"
@@ -344,7 +395,8 @@
   (dispatch-pose-sounds! s)
   (fight-sound-request! s 'service 8 'fixture)
   (define intent (fight-promote-sound! s))
-  (check-equal? (list (effect-intent-id intent) (effect-intent-period intent) (effect-intent-volume intent))
+  (check-equal? (list (effect-intent-id intent) (effect-intent-period intent)
+                      (effect-intent-volume intent))
                 '(14 392 64))
   (dispatch-pose-sounds! s)
   (check-equal? (effect-intent-id (fight-promote-sound! s)) 8)
@@ -354,7 +406,8 @@
   (set-fight-sound-state-enabled?! (fight-state-sound s) #f)
   (set-fighter-pose! white #x2b)
   (dispatch-pose-sounds! s)
-  (check-equal? (vector-ref (fight-sound-state-previous-poses (fight-state-sound s)) 0) #x27))
+  (check-equal? (vector-ref (fight-sound-state-previous-poses (fight-state-sound
+                                                               s)) 0) #x27))
 
 (test-case "Seeded sessions suspend once at a bonus boundary and can finish after resuming"
   (define s (fresh))
@@ -398,7 +451,8 @@
 (test-case "Different batches and intermediate presentation reads give the same game"
   (define a (make-fight-session bank))
   (define b (make-fight-session bank))
-  (define (code i) (vector (vector-ref '#(7 7 6 21 13 9 27 15) (modulo (quotient i 22) 8)) 15))
+  (define (code i) (vector (vector-ref '#(7 7 6 21 13 9 27 15) (modulo (quotient i
+                                                                                 22) 8)) 15))
   (for ([i (in-range 500)]) (fight-service-step! a (code i)))
   (for ([start (in-range 0 500 5)])
     (for ([i (in-range start (+ start 5))]) (fight-service-step! b (code i)))
@@ -411,7 +465,8 @@
   (define publications 0)
   (define contacts 0)
   (for ([seed (in-range 32)])
-    (define s (make-fight-session bank #:seed seed #:humans '(0 0 0) #:speed (modulo seed 5)))
+    (define s (make-fight-session bank #:seed seed #:humans '(0 0 0) #:speed
+                                  (modulo seed 5)))
     (define finish
       (for/or ([_ (in-range 2200)])
         (fight-step-scene-request
@@ -420,7 +475,8 @@
                               (case kind
                                 [(publication)
                                  (set! publications (add1 publications))
-                                 (for ([b (in-list (fight-picture-bodies (fight-state-presented s)))])
+                                 (for ([b (in-list (fight-picture-bodies
+                                                    (fight-state-presented s)))])
                                    (bank-pose bank (fight-body-pose b)))]
                                 [(contact) (set! contacts (add1 contacts))]))))))
     (check-true (fight-demo-finished? finish))

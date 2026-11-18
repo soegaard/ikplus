@@ -1,9 +1,18 @@
 #lang racket/base
 
-(require rackunit racket/list "../input.rkt" "../round.rkt" "../rules.rkt" "../session.rkt" "../state.rkt"
+;;; Fight / Tests / Multiplayer Tests
+;; Local human roster, ranking and continuation rules.
+
+(require rackunit racket/list "../input.rkt" "../round.rkt" "../rules.rkt" "../session.rkt"
+         "../state.rkt"
          "../bank.rkt" "../score.rkt" "../../game/players.rkt")
 
+; bank : any/c
+;   Provides the bank fixture used by the checks below.
 (define bank (load-fight-bank))
+
+; neutral : vector?
+;   Provides the neutral fixture used by the checks below.
 (define neutral '#(15 15 15))
 
 (test-case "All fighter slots translate inputs in both facings, including blue's context map"
@@ -40,11 +49,13 @@
   (check-equal? (fight-state-tick state) 0)
   (check-exn exn:fail:contract? (lambda () (make-fight-session bank #:humans '(1 1 1)))))
 
+; orderings : any/c
+;   Provides the orderings fixture used by the checks below.
 (define orderings
   (for*/list ([a (in-range 3)] [b (in-range 3)] [c (in-range 3)]
-              #:do [(define scores (list a b c))
-                    (define ranks (sort (remove-duplicates scores) <))]
-              #:when (equal? ranks (range (length ranks))))
+                               #:do [(define scores (list a b c))
+                                     (define ranks (sort (remove-duplicates scores) <))]
+                               #:when (equal? ranks (range (length ranks))))
     scores))
 
 (test-case "Local results keep every human and award time only to a unique winner"
@@ -58,33 +69,39 @@
     (for ([f (in-vector (fight-state-fighters state))] [p (in-list points)])
       (set-fighter-points! f p))
     (define leaders
-      (for/list ([p (in-list points)] [i (in-naturals)] #:when (= p (apply max points))) i))
+      (for/list ([p (in-list points)] [i (in-naturals)] #:when (= p (apply max
+                                                                           points))) i))
     (begin-results! state)
     (check-equal? (fight-round-outcome r) (local-result leaders))
     (check-equal? (fight-round-hold r) 100)
     (define visited '())
     (define (trace event payload)
-      (when (eq? event 'round-phase) (set! visited (cons (list (car payload) (caddr payload)) visited))))
+      (when (eq? event 'round-phase) (set! visited (cons (list (car payload) (caddr
+                                                                              payload)) visited))))
     (for ([_ (in-range 800)] #:break (eq? (fight-round-phase r) 'fight))
       (fight-service-step! state neutral #:trace trace))
     (check-eq? (fight-round-phase r) 'fight)
-    (check-equal? (for/vector ([f (in-vector (fight-state-fighters state))]) (fighter-human f)) humans)
+    (check-equal? (for/vector ([f (in-vector (fight-state-fighters state))]) (fighter-human
+                                                                              f)) humans)
     (define unique? (= (length leaders) 1))
     (check-equal? (map car (reverse visited))
-                  (if unique? '(announce time-intro time-award final-hold continuation fight)
+                  (if unique? '(announce time-intro time-award final-hold
+                                         continuation fight)
                       '(announce final-hold continuation fight)))
     (check-equal? (assq 'final-hold visited) '(final-hold 50))
     (check-equal? (assq 'continuation visited) '(continuation 20))
     (check-equal? (for/list ([f (in-vector (fight-state-fighters state))])
                     (fighter-total-score f))
-                  (for/list ([i (in-range 3)]) (if (and unique? (= i (car leaders))) #x0300 0)))))
+                  (for/list ([i (in-range 3)]) (if (and unique? (= i (car
+                                                                      leaders))) #x0300 0)))))
 
 (test-case "Blue's belt uses white's complete rank sequence"
   (define white (make-fighter 0 1))
   (define blue (make-fighter 2 1))
   (for ([rank (in-range 24)])
     (define total
-      (if (= rank 0) 0 (arithmetic-shift (bank-u16 bank 'belts (+ #xa9e4 (* 2 (sub1 rank)))) 8)))
+      (if (= rank 0) 0 (arithmetic-shift (bank-u16 bank 'belts (+ #xa9e4 (* 2
+                                                                            (sub1 rank)))) 8)))
     (set-fighter-total-score! white total)
     (set-fighter-total-score! blue total)
     (check-equal? (belt-rank bank total) rank)

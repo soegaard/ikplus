@@ -1,9 +1,15 @@
 #lang racket/base
 
-(require "state.rkt" "profiles.rkt" "../fight/input.rkt" "../physics/ikplus-shield.rkt")
-(provide controller-scene-action controller-title-action controller-setup-action controller-attract-action
+;;; Input / Actions
+;; Map controller button edges to scene actions and logical game codes.
+
+(require "state.rkt" "profiles.rkt" "encoding.rkt")
+(provide controller-scene-action controller-title-action controller-setup-action
+         controller-attract-action
          controller-highscore-action controls-fight-code controls-shield-nibble)
 
+; pressed-action? : any/c any/c -> any/c
+;   Tests whether pressed action holds for the supplied state.
 (define (pressed-action? event field)
   (define profile (pad-observation-profile event))
   (and profile (not (pad-observation-lost? event))
@@ -11,6 +17,9 @@
 
 ;; Take at most one action, using the scene and pause state at observation.
 ;; In particular, Fire is never a synthetic Space press in ball practice.
+
+; controller-scene-action : any/c any/c boolean? -> (or/c boolean? symbol?)
+;   Chooses one scene command from fresh controller edges, including Fire during animated pause.
 (define (controller-scene-action event scene paused?)
   (cond [(and (not (eq? scene 'title)) paused? (pressed-action? event pad-profile-select)) 'title]
         [(pressed-action? event pad-profile-start) (if (eq? scene 'title) 'play 'pause)]
@@ -18,6 +27,8 @@
         [(and (eq? scene 'fight) paused? (pressed-action? event pad-profile-fire)) 'pause-fire]
         [else #f]))
 
+; controller-title-action : any/c -> any/c
+;   Returns controller title action for the supplied state or lookup arguments.
 (define (controller-title-action event)
   (define left? (pressed-action? event (lambda (_) pad-left)))
   (define right? (pressed-action? event (lambda (_) pad-right)))
@@ -27,26 +38,37 @@
             [(and right? (not left?)) 'right]
             [else #f])))
 
+; controller-attract-action : any/c -> (or/c boolean? symbol?)
+;   Returns controller attract action for the supplied state or lookup arguments.
 (define (controller-attract-action event)
   (cond [(pressed-action? event pad-profile-select) 'title]
-        [(or (pressed-action? event pad-profile-start) (pressed-action? event pad-profile-fire)) 'play]
+        [(or (pressed-action? event pad-profile-start) (pressed-action? event
+                                                                        pad-profile-fire)) 'play]
         [else #f]))
 
+; controller-highscore-action : any/c boolean? boolean? -> any/c
+;   Returns controller highscore action for the supplied state or lookup arguments.
 (define (controller-highscore-action event browsing? paused?)
   (cond [(and browsing? (or (pressed-action? event pad-profile-select)
-                             (pressed-action? event pad-profile-fire)))
+                            (pressed-action? event pad-profile-fire)))
          'title]
         [else (controller-scene-action event 'highscores paused?)]))
 
+; controller-setup-action : any/c -> (or/c boolean? symbol?)
+;   Returns controller setup action for the supplied state or lookup arguments.
 (define (controller-setup-action event)
   (cond [(pressed-action? event pad-profile-select) 'clear]
         [(pressed-action? event pad-profile-start) 'confirm]
         [(pressed-action? event pad-profile-fire) 'join]
         [else #f]))
 
+; controls-fight-code : any/c -> any/c
+;   Encodes one assigned player’s held controls for the fight service.
 (define (controls-fight-code c)
   (fight-controller-code (controls-up? c) (controls-down? c)
                          (controls-left? c) (controls-right? c) (controls-fire? c)))
 
+; controls-shield-nibble : any/c -> any/c
+;   Encodes one assigned player’s held directions for the ball shield state machine.
 (define (controls-shield-nibble c)
   (joystick-nibble (controls-left? c) (controls-right? c) (controls-up? c) (controls-down? c)))

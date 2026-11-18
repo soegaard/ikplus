@@ -1,22 +1,47 @@
 #lang racket/base
 
-(require racket/vector "animation.rkt" "bank.rkt" "math.rkt" "score.rkt" "state.rkt")
+;;; Fight / Contact
+;; Resolve fighter contact and attacks.
+
+(require racket/vector "animation.rkt" "bank.rkt" "../game/number.rkt" "score.rkt" "state.rkt")
 
 (provide (struct-out fight-contact) check-contacts! resolve-contact)
 
 (struct fight-contact (attacker target attack-index shape lane geometry delta width
                                 class score award recovery descriptor)
   #:transparent)
+;; Fields are listed in constructor order.
+;; attacker: Attacker retained by the fight contact record.
+;; target: Target retained by the fight contact record.
+;; attack-index: Attack index retained by the fight contact record.
+;; shape: Shape retained by the fight contact record.
+;; lane: Lane retained by the fight contact record.
+;; geometry: Geometry retained by the fight contact record.
+;; delta: Delta retained by the fight contact record.
+;; width: Width in the coordinate system of this record’s producer.
+;; class: Class retained by the fight contact record.
+;; score: Score retained by the fight contact record.
+;; award: Award retained by the fight contact record.
+;; recovery: Recovery retained by the fight contact record.
+;; descriptor: Descriptor retained by the fight contact record.
 
+; contact-byte : any/c any/c [exact-integer?] -> any/c
+;   Returns contact byte for the supplied state or lookup arguments.
 (define (contact-byte state address [index 0])
   (bank-u8 (fight-state-bank state) 'contact (+ address index)))
 
+; attack-index : any/c any/c -> any/c
+;   Returns attack index for the supplied state or lookup arguments.
 (define (attack-index state pose)
   (for/first ([i (in-range 9 -1 -1)] #:when (= (contact-byte state #x74b0 i) pose)) i))
 
+; anchor : any/c any/c -> any/c
+;   Returns anchor for the supplied state or lookup arguments.
 (define (anchor fighter offset)
   (u8 (+ (fighter-x fighter) (if (zero? (fighter-facing fighter)) offset (- 40 offset)))))
 
+; resolve-contact : any/c any/c any/c any/c -> any/c
+;   Returns resolve contact for the supplied state or lookup arguments.
 (define (resolve-contact state a t index)
   (define raw (contact-byte state #x7544 (fighter-pose t)))
   (and
@@ -50,6 +75,8 @@
                 (contact-byte state (if two? #x7501 #x750b) index)
                 (contact-byte state #x751c (+ (* 4 index) pair))))))))))
 
+; commit! : any/c any/c any/c any/c -> void?
+;   Applies commit to the supplied mutable state.
 (define (commit! state a t hit)
   (define slot (fighter-slot a))
   (define descriptor (fight-contact-descriptor hit))
@@ -79,6 +106,8 @@
   (define sink (fight-state-event-sink state))
   (when sink (sink 'contact hit)))
 
+; check-contacts! : any/c -> void?
+;   Checks contacts in the supplied mutable state.
 (define (check-contacts! state)
   (define fighters (fight-state-fighters state))
   (define holds (vector-map fighter-hold fighters))

@@ -1,9 +1,26 @@
 #lang racket/base
 
+;;; Input / Tests / Controller Tests
+;; Controller abstraction, device selection and lifecycle.
+
 (require rackunit racket/file racket/list "fixtures.rkt" "../controller.rkt" "../profiles.rkt")
 
 (struct rig (devices refused read-fails? buttons time events) #:mutable)
+;; Fields are listed in constructor order.
+;; devices: Devices retained by the rig record.
+;; refused: Refused retained by the rig record.
+;; read-fails?: Whether read fails; updated only when the owning model changes it.
+;; buttons: Buttons retained by the rig record.
+;; time: Time retained by the rig record.
+;; events: Events retained by the rig record.
+;; Mutable fields belong to the component that created the record.
+
+; make-rig : -> rig?
+;   Exercises make rig using the explicit fixtures or arguments supplied by this check.
 (define (make-rig) (rig '() '() #f 0 0.0 '()))
+
+; fake-driver : any/c -> controller-driver?
+;   Exercises fake driver using the explicit fixtures or arguments supplied by this check.
 (define (fake-driver r)
   (define (log! entry) (set-rig-events! r (cons entry (rig-events r))))
   (controller-driver
@@ -23,14 +40,26 @@
    (lambda (_) (controller-raw 'wired #f '(0 0) 4 '() '()))
    (lambda (id) (log! (list 'close id)))
    (lambda () (log! 'quit))))
+
+; connect : any/c [#:guid any/c] [#:inspect? boolean?] -> any/c
+;   Exercises connect using the explicit fixtures or arguments supplied by this check.
 (define (connect r #:guid [guid #f] #:inspect? [inspect? #f])
   (open-controller #:guid guid #:inspect? inspect? #:driver (lambda (_) (fake-driver r))
                    #:clock (lambda () (rig-time r))))
+
+; tick! : any/c any/c [real?] -> any/c
+;   Exercises tick using the explicit fixtures or arguments supplied by this check.
 (define (tick! r c [ms 250.0])
   (set-rig-time! r (+ (rig-time r) ms))
   (controller-poll! c))
+
+; other : any/c
+;   Provides the other fixture used by the checks below.
 (define other
   (struct-copy controller-device nes30 [id 9] [name "Other Pad"] [guid (make-string 32 #\a)]))
+
+; replacement : any/c
+;   Provides the replacement fixture used by the checks below.
 (define replacement (struct-copy controller-device nes30 [id 10]))
 
 (test-case "One update services all handles and a failed open does not discard other pads"
@@ -73,7 +102,8 @@
   (check-equal? (filter list? (reverse (rig-events r))) '((open 1 #f)))
   (controller-close! c))
 
-(test-case "Disconnect reports loss before replacement, accepts only the same profile, and closes once"
+(test-case
+  "Disconnect reports loss before replacement, accepts only the same profile, and closes once"
   (define r (make-rig))
   (set-rig-devices! r (list nes30 other))
   (define c (connect r))
@@ -140,7 +170,8 @@
 (test-case "CLI options reject invalid GUIDs, disabled selection and missing mappings"
   (check-exn exn:fail:user? (lambda () (normalize-controller-options 'maybe #f #f)))
   (check-exn exn:fail:user? (lambda () (normalize-controller-options 'auto "abc" #f)))
-  (check-exn exn:fail:user? (lambda () (normalize-controller-options 'off (make-string 32 #\0) #f)))
+  (check-exn exn:fail:user? (lambda () (normalize-controller-options 'off
+                                                                     (make-string 32 #\0) #f)))
   (define temporary (make-temporary-file "ikplus-mapping-~a" 'directory))
   (dynamic-wind void
                 (lambda ()

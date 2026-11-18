@@ -1,22 +1,26 @@
 #lang racket/base
 
+;;; Campaign / Session
+;; Campaign rounds, qualification, scores and per-human bonus turns.
+
 (require "presentation.rkt"
-         "../bomb/bank.rkt" "../bomb/session.rkt"
+         "../bonus/bomb/bank.rkt" "../bonus/bomb/session.rkt"
          "../audio/protocol.rkt"
          "../fight/messages.rkt"
          "../fight/session.rkt"
          "../fight/state.rkt"
          "../game/players.rkt"
          "../game/service-context.rkt"
-         "../physics/ikplus-ball-core.rkt"
-         "../physics/ikplus-bonus-score.rkt"
-         "../physics/ikplus-bonus-session.rkt"
-         "../physics/ikplus-sound.rkt"
-         "../title/random.rkt")
+         "../bonus/ball/world.rkt"
+         "../bonus/ball/score.rkt"
+         "../bonus/ball/session.rkt"
+         "../bonus/common/sound.rkt"
+         "../game/random.rkt")
 
 (provide make-campaign-session campaign-reset! campaign-abort! campaign-set-sound!
          campaign-step! campaign-view campaign-fight campaign-generation campaign-revision
-         campaign-tick campaign-master campaign-round-number campaign-ball-difficulty campaign-bomb-difficulty
+         campaign-tick campaign-master campaign-round-number campaign-ball-difficulty
+         campaign-bomb-difficulty
          campaign-bonus-kind campaign-phase campaign-hold
          campaign-bonus-session campaign-participant campaign-last-bonus
          campaign-diagnostics (struct-out campaign-service)
@@ -25,19 +29,99 @@
 (struct campaign (fight masks seed sound? generation revision tick master ball-difficulty
                         rng distance message-rng run last-bonus aborted?
                         bomb-bank bomb-difficulty bomb-rng bomb-slots) #:mutable)
+;; Fields are listed in constructor order.
+;; fight: Fight session retained across bonus turns.
+;; masks: Prepared ball/shield collision masks shared by ball turns.
+;; seed: Initial campaign seed used for deterministic resets.
+;; sound?: Whether sound; updated only when the owning model changes it.
+;; generation: Generation identifying the current state/publication.
+;; revision: Revision identifying the current state/publication.
+;; tick: Tick in this model’s service ticks.
+;; master: Wrapped master service byte shared with scenery scheduling.
+;; ball-difficulty: Current 0..7 ball bonus difficulty.
+;; rng: Ball bonus random stream, independent of fight and scenery.
+;; distance: Ball spawn distance carried according to the campaign handoff rules.
+;; message-rng: Independent random source for bonus messages/speakers.
+;; run: Active ball-run or bomb-run, or #f during a fight.
+;; last-bonus: Immutable summary of the most recently completed bonus.
+;; aborted?: Whether aborted; updated only when the owning model changes it.
+;; bomb-bank: Prepared bomb data shared by bomb turns.
+;; bomb-difficulty: Current 0..7 bomb bonus difficulty.
+;; bomb-rng: Random stream retained for bomb scheduling.
+;; bomb-slots: Persistent bomb/fragment slots carried between turns.
+;; Mutable fields belong to the component that created the record.
 (struct ball-run (handoff difficulty sound remaining turn phase hold speaker speaker-view results)
   #:mutable)
+;; Fields are listed in constructor order.
+;; handoff: Immutable fight bonus handoff that authorized this run.
+;; difficulty: Difficulty frozen for every human turn in this bonus run.
+;; sound: Shared bonus sound-latch state for the run.
+;; remaining: Human fighter slots still awaiting a bonus turn.
+;; turn: Current participant’s turn record, or #f between turns.
+;; phase: Run phase used for introduction, active play and result holds.
+;; hold: Hold in this model’s service ticks.
+;; speaker: Mutable message-speaker state used between ball turns.
+;; speaker-view: Published speaker view for rendering.
+;; results: Completed turn summaries in the run’s accumulation order.
+;; Mutable fields belong to the component that created the record.
 (struct bomb-run (handoff difficulty remaining turn phase hold results) #:mutable)
+;; Fields are listed in constructor order.
+;; handoff: Immutable fight bonus handoff that authorized this run.
+;; difficulty: Difficulty frozen for every human turn in this bonus run.
+;; remaining: Human fighter slots still awaiting a bonus turn.
+;; turn: Current participant’s turn record, or #f between turns.
+;; phase: Run phase used for introduction, active play and result holds.
+;; hold: Hold in this model’s service ticks.
+;; results: Completed turn summaries in the run’s accumulation order.
+;; Mutable fields belong to the component that created the record.
 (struct turn (slot serial started-tick session) #:transparent)
+;; Fields are listed in constructor order.
+;; slot: Participant’s white/red/blue fighter slot.
+;; serial: Serial identifying the current state/publication.
+;; started-tick: Started tick in this model’s service ticks.
+;; session: Concrete ball or bomb session for this participant.
 (struct turn-summary (slot outcome spawned deflections points completion?) #:transparent)
+;; Fields are listed in constructor order.
+;; slot: Participant’s white/red/blue fighter slot.
+;; outcome: Turn result, such as completion or a player hit.
+;; spawned: Number of objects spawned during the turn.
+;; deflections: Number of accepted shield contacts.
+;; points: Ordinary integer score earned in the turn, before BCD transfer.
+;; completion?: Whether completion; updated only when the owning model changes it.
 (struct bonus-summary (round nominal-kind played-kind difficulty turns) #:transparent)
+;; Fields are listed in constructor order.
+;; round: Fight round associated with this completed bonus.
+;; nominal-kind: Bonus kind requested by the original round schedule.
+;; played-kind: Concrete bonus kind actually serviced.
+;; difficulty: Difficulty frozen for every human turn in this bonus run.
+;; turns: Immutable per-participant result summaries.
 (struct campaign-service (intent transition) #:transparent)
+;; Fields are listed in constructor order.
+;; intent: Sound intent selected during this campaign service, or #f.
+;; transition: Scene/progression change produced by this service, or #f.
 (struct campaign-match-over (generation slot total presentation) #:transparent)
+;; Fields are listed in constructor order.
+;; generation: Campaign identity used to reject stale submissions.
+;; slot: Participant’s white/red/blue fighter slot.
+;; total: Final solo score forwarded to high-score qualification.
+;; presentation: Immutable completed-fight presentation used during the handoff.
 
+; bonus-seed : any/c -> exact-integer?
+;   Returns bonus seed for the supplied state or lookup arguments.
 (define (bonus-seed seed) (bitwise-xor seed #x42414c4c))
+
+; bomb-seed : any/c -> exact-integer?
+;   Returns bomb seed for the supplied state or lookup arguments.
 (define (bomb-seed seed) (bitwise-xor seed #x424f4d42))
+
+; message-seed : any/c -> exact-integer?
+;   Returns message seed for the supplied state or lookup arguments.
 (define (message-seed seed) (bitwise-xor seed #x4d534747))
 
+; make-campaign-session : any/c any/c [#:seed exact-integer?] [#:humans list?] [#:rules symbol?]
+;     [#:speed exact-integer?] [#:sound? boolean?] [#:master exact-integer?] [#:bomb-bank any/c] ->
+;     campaign?
+;   Creates campaign session for the supplied arguments.
 (define (make-campaign-session bank masks #:seed [seed #x1988] #:humans [humans '(1 0 0)]
                                #:rules [rules 'retail]
                                #:speed [speed 2] #:sound? [sound? #t] #:master [master 0]
@@ -50,9 +134,13 @@
             (make-title-random (message-seed seed)) #f #f #f
             bomb-bank 0 (bomb-seed seed) #f))
 
+; bump-revision! : any/c -> any/c
+;   Applies bump revision to the supplied mutable state.
 (define (bump-revision! c)
   (set-campaign-revision! c (add1 (campaign-revision c))))
 
+; campaign-abort! : any/c -> any/c
+;   Applies campaign abort to the supplied mutable state.
 (define (campaign-abort! c)
   (when (campaign-bonus-session c)
     (if (ball-run? (campaign-run c))
@@ -65,6 +153,8 @@
   (set-campaign-generation! c (add1 (campaign-generation c)))
   (bump-revision! c))
 
+; campaign-reset! : any/c -> any/c
+;   Applies campaign reset to the supplied mutable state.
 (define (campaign-reset! c)
   (campaign-abort! c)
   (fight-reset! (campaign-fight c))
@@ -79,6 +169,8 @@
   (set-campaign-distance! c 0)
   (random-reset! (campaign-message-rng c)))
 
+; campaign-set-sound! : any/c boolean? -> void?
+;   Applies campaign set sound to the supplied mutable state.
 (define (campaign-set-sound! c enabled?)
   (set-campaign-sound?! c enabled?)
   (define run (campaign-run c))
@@ -87,23 +179,35 @@
      (if (ball-run? run) (ball-run-sound run)
          (bomb-session-sound (turn-session (bomb-run-turn run)))) enabled?)))
 
+; active-turn : any/c -> any/c
+;   Returns active turn for the supplied state or lookup arguments.
 (define (active-turn c)
   (and (campaign-run c)
        ((if (ball-run? (campaign-run c)) ball-run-turn bomb-run-turn) (campaign-run c))))
 
+; campaign-bonus-kind : any/c -> any/c
+;   Returns campaign bonus kind for the supplied state or lookup arguments.
 (define (campaign-bonus-kind c)
   (define run (campaign-run c))
   (and run (if (ball-run? run) 'ball 'bomb)))
 
+; campaign-bonus-session : any/c -> any/c
+;   Returns campaign bonus session for the supplied state or lookup arguments.
 (define (campaign-bonus-session c)
   (and (active-turn c) (turn-session (active-turn c))))
 
+; campaign-participant : any/c -> any/c
+;   Returns campaign participant for the supplied state or lookup arguments.
 (define (campaign-participant c)
   (and (active-turn c) (turn-slot (active-turn c))))
 
+; campaign-round-number : any/c -> any/c
+;   Returns campaign round number for the supplied state or lookup arguments.
 (define (campaign-round-number c)
   (fight-round-number (fight-state-round (campaign-fight c))))
 
+; campaign-phase : any/c -> any/c
+;   Returns campaign phase for the supplied state or lookup arguments.
 (define (campaign-phase c)
   (cond [(campaign-aborted? c) 'aborted]
         [(campaign-run c)
@@ -114,6 +218,8 @@
                       (bomb-run-phase run))))]
         [else (fight-round-phase (fight-state-round (campaign-fight c)))]))
 
+; campaign-hold : any/c -> any/c
+;   Returns campaign hold for the supplied state or lookup arguments.
 (define (campaign-hold c)
   (and (campaign-run c)
        (if (ball-run? (campaign-run c)) (ball-run-hold (campaign-run c))
@@ -121,6 +227,8 @@
                (bomb-session-hold (campaign-bonus-session c))
                (bomb-run-hold (campaign-run c))))))
 
+; campaign-diagnostics : any/c -> list?
+;   Returns campaign diagnostics for the supplied state or lookup arguments.
 (define (campaign-diagnostics c)
   (define f (campaign-fight c))
   (define run (campaign-run c))
@@ -135,17 +243,25 @@
         (for/list ([s (in-vector (fight-state-fighters f))]) (fighter-total-score s))
         (campaign-ball-difficulty c) (campaign-bomb-difficulty c)))
 
+; record! : any/c any/c any/c [any/c] -> void?
+;   Applies record to the supplied mutable state.
 (define (record! trace c kind [detail #f])
   (when trace (trace kind (append (campaign-diagnostics c) (list detail)))))
 
+; phase! : any/c any/c any/c -> any/c
+;   Applies phase to the supplied mutable state.
 (define (phase! run phase services)
   (set-ball-run-phase! run phase)
   (set-ball-run-hold! run services))
 
+; change-bonus-phase! : any/c any/c any/c any/c any/c -> any/c
+;   Applies change bonus phase to the supplied mutable state.
 (define (change-bonus-phase! c run phase services trace)
   (phase! run phase services)
   (record! trace c 'campaign-bonus-phase services))
 
+; start-turn! : any/c any/c -> any/c
+;   Starts turn in the supplied mutable state.
 (define (start-turn! c run)
   (define remaining (ball-run-remaining run))
   (define session
@@ -160,6 +276,8 @@
   (phase! run 'bonus-intro 100)
   (bump-revision! c))
 
+; start-bomb-turn! : any/c any/c -> any/c
+;   Starts bomb turn in the supplied mutable state.
 (define (start-bomb-turn! c run)
   (define remaining (bomb-run-remaining run))
   (define session
@@ -175,18 +293,22 @@
   (set-bomb-run-phase! run 'play)
   (bump-revision! c))
 
+; advance-message! : any/c -> any/c
+;   Advances message in the supplied mutable state.
 (define (advance-message! c)
   (define run (campaign-run c))
   (define id (bonus-message-id (ball-run-phase run)))
   (set-ball-run-speaker-view!
    run (prepare-speaker-view! (ball-run-speaker run) (fight-state-bank (campaign-fight c))
-                             (campaign-message-rng c)
-                             (if id
-                                 (bonus-bodies (ball-run-phase run) (campaign-participant c)
-                                               (bonus-fighter (campaign-bonus-session c)))
-                                 '())
-                             id (campaign-tick c) 0)))
+                              (campaign-message-rng c)
+                              (if id
+                                  (bonus-bodies (ball-run-phase run) (campaign-participant c)
+                                                (bonus-fighter (campaign-bonus-session c)))
+                                  '())
+                              id (campaign-tick c) 0)))
 
+; campaign-view : any/c -> any/c
+;   Returns campaign view for the supplied state or lookup arguments.
 (define (campaign-view c)
   (define base (fight-presented-frame (campaign-fight c)))
   (define run (campaign-run c))
@@ -197,6 +319,8 @@
        (ball-run-speaker-view run) (campaign-tick c) (turn-started-tick (ball-run-turn run)))
       base))
 
+; start-bonus! : any/c any/c any/c -> symbol?
+;   Starts bonus in the supplied mutable state.
 (define (start-bonus! c handoff trace)
   (define eligible (fight-bonus-handoff-human-slots handoff))
   (cond [(null? eligible)
@@ -218,11 +342,15 @@
          (record! trace c 'campaign-enter-bonus)
          'enter-bonus]))
 
+; resume-fight! : any/c any/c -> void?
+;   Applies resume fight to the supplied mutable state.
 (define (resume-fight! c handoff)
   (set-fight-state-master! (campaign-fight c) (campaign-master c))
   (unless (fight-resume-after-bonus! (campaign-fight c) (fight-bonus-handoff-token handoff))
     (error 'campaign-step! "cannot resume a fight without its active bonus handoff")))
 
+; apply-awards! : any/c any/c any/c any/c -> void?
+;   Applies awards in the supplied mutable state.
 (define (apply-awards! c run t trace)
   (define handoff (if (ball-run? run) (ball-run-handoff run) (bomb-run-handoff run)))
   (define awards ((if (ball-run? run) bonus-take-awards! bomb-take-awards!)
@@ -230,11 +358,14 @@
   (when (and (pair? awards) (not (eq? (fight-bonus-pending (campaign-fight c)) handoff)))
     (error 'campaign-step! "cannot award points without the active bonus handoff"))
   (for ([a (in-list awards)])
-    (when (fight-accept-bonus-award! (campaign-fight c) (fight-bonus-handoff-token handoff) (turn-slot t)
-                                    (bonus-award-sequence a) (bonus-award-hundreds-bcd a))
+    (when (fight-accept-bonus-award! (campaign-fight c) (fight-bonus-handoff-token handoff)
+                                     (turn-slot t)
+                                     (bonus-award-sequence a) (bonus-award-hundreds-bcd a))
       (record! trace c 'campaign-award
                (list (turn-serial t) (bonus-award-sequence a) (bonus-award-kind a))))))
 
+; finish-turn! : any/c any/c any/c -> (or/c boolean? symbol?)
+;   Completes turn in the supplied mutable state.
 (define (finish-turn! c run trace)
   (cond [(null? (ball-run-remaining run))
          (phase! run 'bonus-exit 40)
@@ -246,6 +377,8 @@
          (record! trace c 'campaign-next-turn)
          'next-turn]))
 
+; finish-bonus! : any/c any/c any/c -> symbol?
+;   Completes bonus in the supplied mutable state.
 (define (finish-bonus! c run trace)
   (define handoff (ball-run-handoff run))
   (set-campaign-last-bonus!
@@ -258,6 +391,8 @@
   (record! trace c 'campaign-resume-fight (campaign-last-bonus c))
   'resume-fight)
 
+; finish-bomb-bonus! : any/c any/c any/c -> symbol?
+;   Completes bomb bonus in the supplied mutable state.
 (define (finish-bomb-bonus! c run trace)
   (define handoff (bomb-run-handoff run))
   (set-campaign-last-bonus!
@@ -270,6 +405,8 @@
   (record! trace c 'campaign-resume-fight (campaign-last-bonus c))
   'resume-fight)
 
+; step-bomb-run! : any/c any/c any/c any/c any/c -> campaign-service?
+;   Advances bomb run in the supplied mutable state.
 (define (step-bomb-run! c run codes trace bonus-trace)
   (define t (bomb-run-turn run))
   (define s (turn-session t))
@@ -298,11 +435,15 @@
           [else #f]))
   (campaign-service (and (not (eq? transition 'resume-fight)) (stamp-intent c intent)) transition))
 
+; elapse-hold! : any/c -> boolean?
+;   Applies elapse hold to the supplied mutable state.
 (define (elapse-hold! run)
   (define n (sub1 (ball-run-hold run)))
   (set-ball-run-hold! run n)
   (zero? n))
 
+; step-ball-run! : any/c any/c any/c any/c any/c -> campaign-service?
+;   Advances ball run in the supplied mutable state.
 (define (step-ball-run! c run codes trace bonus-trace)
   (define t (ball-run-turn run))
   (define s (turn-session t))
@@ -348,11 +489,16 @@
   ;; that tick is still valid. Fight/bonus scene changes retire old effects.
   (campaign-service (and (not (eq? transition 'resume-fight)) (stamp-intent c intent)) transition))
 
+; stamp-intent : any/c any/c -> any/c
+;   Pitch still uses the active model's local time.
 (define (stamp-intent c intent)
   ;; Pitch still uses the active model's local time. The output and trace key
   ;; span the campaign, including consecutive bonus turns in one audio generation.
   (and intent (struct-copy effect-intent intent [tick (campaign-tick c)])))
 
+; campaign-step! : any/c any/c [#:scenery-step! any/c] [#:trace any/c] [#:bonus-trace any/c] ->
+;     any/c
+;   Applies campaign step to the supplied mutable state.
 (define (campaign-step! c codes #:scenery-step! [scenery-step! void]
                         #:trace [trace #f] #:bonus-trace [bonus-trace #f])
   (cond [(campaign-aborted? c) (campaign-service #f #f)]
@@ -380,7 +526,8 @@
                       [(fight-match-over? request)
                        (bump-revision! c)
                        (define handoff
-                         (campaign-match-over (campaign-generation c) (fight-match-over-slot request)
+                         (campaign-match-over (campaign-generation c)
+                                              (fight-match-over-slot request)
                                               (fight-match-over-total request)
                                               (copy-fight-presentation (campaign-fight c))))
                        (record! trace c 'campaign-match-over (fight-match-over-slot request))

@@ -1,7 +1,10 @@
 #lang racket/base
 
-(require "bank.rkt" "../ambient-animations.rkt" "../background-animations.rkt"
-         "../water-animations.rkt" "../foam-animations.rkt"
+;;; Scenery / Session
+;; Single-event scenery selection, random draw order and mode gates.
+
+(require "../game/control-tables.rkt" "ambient.rkt" "background.rkt"
+         "water.rkt" "foam.rkt"
          "../game/service-context.rkt")
 
 (provide make-scenery-world scenery-service! scenery-request! scenery-force-preview!
@@ -15,17 +18,43 @@
                                   location bank crawler-cursor visitor-path requests hidden-leaves
                                   blocked-reported?)
   #:mutable #:transparent)
+;; Fields are listed in constructor order.
+;; background: Background retained by the scenery world record.
+;; ambient: Ambient retained by the scenery world record.
+;; tick: Tick in this model’s service ticks.
+;; seed: Seed retained by the scenery world record.
+;; supplied: Supplied retained by the scenery world record.
+;; draws: Draws retained by the scenery world record.
+;; event: Event retained by the scenery world record.
+;; initialized?: Whether initialized; updated only when the owning model changes it.
+;; location: Location retained by the scenery world record.
+;; bank: Bank retained by the scenery world record.
+;; crawler-cursor: Crawler cursor retained by the scenery world record.
+;; visitor-path: Visitor path retained by the scenery world record.
+;; requests: Requests retained by the scenery world record.
+;; hidden-leaves: Hidden leaves retained by the scenery world record.
+;; blocked-reported?: Whether blocked reported; updated only when the owning model changes it.
+;; Mutable fields belong to the component that created the record.
 
+; extended : any/c
+;   Holds extended for the operations in this module.
 (define extended (scenery-table 'ExtendedSceneryChoiceTable))
+
+; make-scenery-world : any/c any/c [#:seed exact-integer?] [#:random-source any/c] -> scenery-world?
+;   Creates scenery world for the supplied arguments.
 (define (make-scenery-world background ambient #:seed [seed #x1988]
                             #:random-source [supplied #f])
   (scenery-world background ambient 0 seed supplied 0 0 #f 0 0 0 0
                  (make-vector 4 #f) (make-weak-hasheq) #f))
 
+; scenery-visible-grounded : any/c -> any/c
+;   Returns scenery visible grounded for the supplied state or lookup arguments.
 (define (scenery-visible-grounded s)
   (filter (lambda (leaf) (not (hash-ref (scenery-world-hidden-leaves s) leaf #f)))
           (background-world-grounded (scenery-world-background s))))
 
+; draw! : any/c -> exact-integer?
+;   Applies draw to the supplied mutable state.
 (define (draw! s)
   (set-scenery-world-draws! s (add1 (scenery-world-draws s)))
   (define supplied (scenery-world-supplied s))
@@ -36,15 +65,28 @@
         (set-scenery-world-seed! s next)
         (bitwise-and #xff (arithmetic-shift next -16)))))
 
+; request-index : any/c -> any/c
+;   Returns request index for the supplied state or lookup arguments.
 (define (request-index kind)
   (case kind [(visitor) 0] [(periscope) 1] [(fish) 2] [(bird) 3]
     [else (raise-argument-error 'scenery-request! "visitor, periscope, fish, or bird" kind)]))
+
+; requested? : any/c any/c -> any/c
+;   Tests whether requested holds for the supplied state.
 (define (requested? s kind) (vector-ref (scenery-world-requests s) (request-index kind)))
+
+; clear-request! : any/c any/c -> any/c
+;   Clears request in the supplied mutable state.
 (define (clear-request! s kind)
   (vector-set! (scenery-world-requests s) (request-index kind) #f))
+
+; scenery-request! : any/c any/c -> any/c
+;   Applies scenery request to the supplied mutable state.
 (define (scenery-request! s kind)
   (vector-set! (scenery-world-requests s) (request-index kind) #t))
 
+; scenery-force-preview! : any/c any/c -> any/c
+;   Diagnostics can display one event even in ball practice (mode 5).
 (define (scenery-force-preview! s kind)
   ;; Diagnostics can display one event even in ball practice (mode 5).
   ;; This is an explicit preview, not an ordinary gated scheduler request.
@@ -60,12 +102,16 @@
     [else (raise-argument-error 'scenery-force-preview!
                                 "bird, spider, crawler, fish, or visitor" kind)]))
 
+; select! : any/c any/c [exact-integer?] [exact-integer?] -> any/c
+;   Applies select to the supplied mutable state.
 (define (select! s event [location 0] [bank 0])
   (set-scenery-world-event! s event)
   (set-scenery-world-location! s location)
   (set-scenery-world-bank! s bank)
   (set-scenery-world-initialized?! s #f))
 
+; basic! : any/c any/c -> any/c
+;   Applies basic to the supplied mutable state.
 (define (basic! s choice)
   (define group (arithmetic-shift (bitwise-and choice #x1f) -3))
   (define location (bitwise-and choice 7))
@@ -76,6 +122,8 @@
   (define bank (if (bitwise-bit-set? sample 6) 0 (* 40 (bitwise-and sample 3))))
   (select! s (add1 group) location bank))
 
+; select-next! : any/c any/c -> any/c
+;   Selects next in the supplied mutable state.
 (define (select-next! s context)
   (cond
     [(or (memv (service-context-mode context) '(5 7))
@@ -92,6 +140,8 @@
            (basic! s (bitwise-and decision #x1f))
            (select! s (vector-ref extended (bitwise-and (draw! s) 15)))))]))
 
+; initialize! : any/c -> any/c
+;   Applies initialize to the supplied mutable state.
 (define (initialize! s)
   (define event (scenery-world-event s))
   (define bg (scenery-world-background s))
@@ -112,6 +162,8 @@
      (background-start-periscope! bg script position)])
   (set-scenery-world-initialized?! s #t))
 
+; advance! : any/c any/c any/c -> void?
+;   Applies advance to the supplied mutable state.
 (define (advance! s master water)
   (unless (scenery-world-initialized? s) (initialize! s))
   (define event (scenery-world-event s))
@@ -133,6 +185,8 @@
                (not (background-periscope-frame bg)))
        (set-scenery-world-event! s 0))]))
 
+; scenery-service! : any/c any/c any/c any/c [#:trace any/c] -> void?
+;   Applies scenery service to the supplied mutable state.
 (define (scenery-service! s context water foam #:trace [trace #f])
   (define before-event (scenery-world-event s))
   (define before-initialized? (scenery-world-initialized? s))
@@ -145,7 +199,7 @@
   (when (and (= (scenery-world-event s) 3) previous
              (eq? (ambient-view-kind previous) 'crawler))
     (background-erase-crawler-trail! (scenery-world-background s)
-                                    (ambient-view-x previous) (ambient-view-y previous)))
+                                     (ambient-view-x previous) (ambient-view-y previous)))
   (water-step! water (service-context-master context))
   (foam-step! foam water (service-context-master context))
   (set-scenery-world-tick! s (bitwise-and #xff (add1 (scenery-world-tick s))))
@@ -165,6 +219,8 @@
                 (scenery-world-initialized? s)) (trace 'scenery-initialized detail)]))
   (void))
 
+; scenery-cancel-event! : any/c -> any/c
+;   Applies scenery cancel event to the supplied mutable state.
 (define (scenery-cancel-event! s)
   (for ([leaf (in-list (background-world-grounded (scenery-world-background s)))])
     (hash-set! (scenery-world-hidden-leaves s) leaf #t))

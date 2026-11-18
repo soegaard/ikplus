@@ -1,18 +1,35 @@
 #lang racket/base
 
-(require "bank.rkt" "planar.rkt" "random.rkt")
+;;; Title / Particles
+;; Title particle paths and wipe state.
+
+(require "bank.rkt" "planar.rkt" "../game/random.rkt")
 
 (provide make-particles particles-reset! particles-redirect! particles-step!
          (struct-out particle))
 
 (struct particle (x y dx dy mask offset) #:mutable #:transparent)
+;; Fields are listed in constructor order.
+;; x: X in the coordinate system of this record’s producer.
+;; y: Y in the coordinate system of this record’s producer.
+;; dx: Dx retained by the particle record.
+;; dy: Dy retained by the particle record.
+;; mask: Mask retained by the particle record.
+;; offset: Offset retained by the particle record.
+;; Mutable fields belong to the component that created the record.
 
+; make-particles : -> any/c
+;   Creates particles for the supplied arguments.
 (define (make-particles)
   (build-vector 300 (lambda (_) (particle 0 0 0 0 0 0))))
 
+; candidate : any/c -> number?
+;   Returns candidate for the supplied state or lookup arguments.
 (define (candidate word)
   (- (u8 word) (if (bitwise-bit-set? word 15) 256 0)))
 
+; particles-reset! : any/c any/c any/c any/c -> void?
+;   Applies particles reset to the supplied mutable state.
 (define (particles-reset! particles bank rng selector)
   (define patterns (title-bank-data bank 'TitleParticleStartPatterns))
   (define pointers (title-bank-data bank 'TitleParticleStartPatternPointers))
@@ -37,6 +54,8 @@
     (set-particle-mask! p 0)
     (set-particle-offset! p 0)))
 
+; particles-redirect! : any/c any/c any/c -> void?
+;   Applies particles redirect to the supplied mutable state.
 (define (particles-redirect! particles bank rng)
   (define selector (random-byte! rng))
   (cond
@@ -56,10 +75,14 @@
        (set-particle-dx! p (s16 (vector-ref directions i)))
        (set-particle-dy! p (s16 (vector-ref directions (add1 i)))))]))
 
+; position-step : any/c any/c any/c any/c -> (or/c (values any/c any/c) (values any/c number?))
+;   Returns position step for the supplied state or lookup arguments.
 (define (position-step p v low high)
   (define candidate (+ p v))
   (if (<= low candidate (sub1 high)) (values candidate v) (values p (- v))))
 
+; particles-step! : any/c any/c any/c any/c -> void?
+;   Applies particles step to the supplied mutable state.
 (define (particles-step! particles bank screen stage-tick)
   (define tick (s16 stage-tick))
   (define leading-only? (>= tick 300))

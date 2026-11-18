@@ -1,14 +1,30 @@
 #lang racket/base
 
-(require "bank.rkt" "math.rkt" "random.rkt" "state.rkt")
+;;; Fight / Messages
+;; Speaker/message state and published text placement.
+
+(require "bank.rkt" "../game/number.rkt" "random.rkt" "state.rkt")
 
 (provide make-speaker prepare-speaker-view! message-left-column)
 
 (struct message-speaker (column budget marks) #:mutable)
+;; Fields are listed in constructor order.
+;; column: Column retained by the message speaker record.
+;; budget: Budget retained by the message speaker record.
+;; marks: Marks retained by the message speaker record.
+;; Mutable fields belong to the component that created the record.
 (struct decoration (phase x y) #:transparent)
+;; Fields are listed in constructor order.
+;; phase: Phase retained by the decoration record.
+;; x: X in the coordinate system of this record’s producer.
+;; y: Y in the coordinate system of this record’s producer.
 
+; make-speaker : -> message-speaker?
+;   Creates speaker for the supplied arguments.
 (define (make-speaker) (message-speaker #f 0 (make-vector 8 #f)))
 
+; speaker-column : any/c any/c -> number?
+;   Returns speaker column for the supplied state or lookup arguments.
 (define (speaker-column bank bodies)
   (define occupied (make-bytes 40))
   (for ([f (in-list (sort bodies < #:key fight-body-slot))])
@@ -44,11 +60,15 @@
          (min 33 (max 0 (if (and (< 0 start) (< right 40) (= 3 (bytes-ref occupied right)))
                             (sub1 start) start)))]))
 
+; message-left-column : any/c any/c -> any/c
+;   Returns message left column for the supplied state or lookup arguments.
 (define (message-left-column col width)
   (cond [(< col 10) col]
         [(>= col 27) (- (+ col 4) width)]
         [else (- (+ col 3) (quotient width 2))]))
 
+; prepare-speaker-view! : any/c any/c any/c any/c any/c any/c any/c -> (or/c boolean? speaker-view?)
+;   Applies prepare speaker view to the supplied mutable state.
 (define (prepare-speaker-view! speaker bank rng viewed-bodies id frame-counter wait-count)
   (cond
     [(not id) (set-message-speaker-column! speaker #f) #f]
@@ -75,8 +95,10 @@
                   (struct-copy decoration prev [phase (sub1 (decoration-phase prev))])]
                  [(positive? (message-speaker-budget speaker))
                   (set-message-speaker-budget! speaker (sub1 (message-speaker-budget speaker)))
-                  (decoration 3 (bank-u8 bank 'decorations (+ #x8218 (bitwise-and (random-byte! rng) 31)))
-                              (bank-u8 bank 'decorations (+ #x8239 (bitwise-and (random-byte! rng) 31))))]
+                  (decoration 3 (bank-u8 bank 'decorations (+ #x8218 (bitwise-and
+                                                                      (random-byte! rng) 31)))
+                              (bank-u8 bank 'decorations (+ #x8239 (bitwise-and
+                                                                    (random-byte! rng) 31))))]
                  [else #f]))
          (when next (vector-set! marks slot next))
          (if next (cons (list (decoration-phase next) (decoration-x next) (decoration-y next)) out)

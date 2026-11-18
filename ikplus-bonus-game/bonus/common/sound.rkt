@@ -1,0 +1,176 @@
+#lang racket/base
+
+;;; Bonus / Common / Sound
+;; Shared bonus sound latches, cooldowns, delayed cries and shield-hit promotion.
+
+(require "../../audio/protocol.rkt" "../../audio/sample-bank.rkt")
+
+(provide make-sound-state sound-set-enabled! sound-enabled?
+         (rename-out [sound? bonus-sound-state?])
+         sound-impact sound-deflection sound-delay sound-delayed-id
+         sound-promote! sound-promote-shield! sound-advance-services! sound-request!
+         sound-note-shield! sound-note-first-hit! sound-note-later-hit!
+         sound-note-floor! sound-note-reaction-pose! sound-note-bomb-hit! sound-program
+         sound-queue-delayed!)
+
+(struct sound (enabled? foreground interrupt delay delayed-id impact deflection)
+  #:mutable)
+;; Fields are listed in constructor order.
+;; enabled?: Whether new sound requests may be accepted.
+;; foreground: Pending foreground request, or #f; promotion checks this lane first.
+;; interrupt: Pending interrupt-lane request, or #f.
+;; delay: Service ticks remaining before the delayed reaction sound is requested.
+;; delayed-id: Effect number to request when delay reaches zero.
+;; impact: Remaining impact cooldown in 50 Hz service ticks.
+;; deflection: Remaining shield-deflection cooldown in service ticks.
+;; Mutable fields belong to the component that created the record.
+(struct request (id context source slot) #:transparent)
+;; Fields are listed in constructor order.
+;; id: Original effect number, masked to five bits on request.
+;; context: Request lane: foreground or interrupt.
+;; source: Event origin, used to identify the same-service shield promotion.
+;; slot: Projectile slot that caused the request, or #f for nonprojectile events.
+
+; make-sound-state : [#:enabled? boolean?] -> sound?
+;   Creates sound state for the supplied arguments.
+(define (make-sound-state #:enabled? [enabled? #f])
+  (sound enabled? #f #f 0 #f 0 0))
+
+;; Desktop mute transitions discard pending playback and delayed cries.
+
+; sound-set-enabled! : any/c boolean? -> any/c
+;   Desktop mute transitions discard pending playback and delayed cries.
+(define (sound-set-enabled! state enabled?)
+  (set-sound-enabled?! state enabled?)
+  (set-sound-foreground! state #f)
+  (set-sound-interrupt! state #f)
+  (set-sound-delay! state 0)
+  (set-sound-delayed-id! state #f))
+
+;; Trace payload is captured at the point of the state change.
+
+; note : any/c any/c any/c any/c -> void?
+;   Trace payload is captured at the point of the state change.
+(define (note trace state phase req)
+  (when trace
+    (trace phase (and req (request-id req)) (and req (request-context req))
+           (and req (request-source req)) (and req (request-slot req))
+           (sound-impact state) (sound-deflection state) (sound-delay state))))
+
+; sound-request! : any/c any/c any/c [#:source symbol?] [#:slot any/c] [#:trace any/c] -> any/c
+;   Applies sound request to the supplied mutable state.
+(define (sound-request! state context id #:source [source 'manual]
+                        #:slot [slot #f] #:trace [trace #f])
+  (define masked (bitwise-and id #x1f))
+  (define req (request masked context source slot))
+  (define-values (get-pending set-pending!)
+    (case context
+      [(foreground) (values sound-foreground set-sound-foreground!)]
+      [(interrupt) (values sound-interrupt set-sound-interrupt!)]
+      [else (raise-argument-error 'sound-request! "(or/c 'foreground 'interrupt)" context)]))
+  (cond [(or (not (sound-enabled? state)) (>= masked #x12))
+         (note trace state 'rejected req)]
+        [else
+         (define previous (get-pending state))
+         (when previous (note trace state 'overwritten previous))
+         (set-pending! state req)
+         (note trace state 'requested req)]))
+
+; sound-promote! : any/c [#:trace any/c] -> any/c
+;   Applies sound promote to the supplied mutable state.
+(define (sound-promote! state #:trace [trace #f])
+  (define promoted
+    (cond [(sound-foreground state)
+           => (lambda (req) (set-sound-foreground! state #f) req)]
+          [(sound-interrupt state)
+           => (lambda (req) (set-sound-interrupt! state #f) req)]
+          [else #f]))
+  (when promoted (note trace state 'promoted promoted))
+  promoted)
+
+;; After scanning every object, advance a surviving shield request without
+;; waiting for the next VBlank. Consuming the latch prevents a second hit
+;; sound from playing on the next tick.
+
+; sound-promote-shield! : any/c [#:trace any/c] -> any/c
+;   After scanning every object, advance a surviving shield request without waiting for the next
+;   VBlank.
+(define (sound-promote-shield! state #:trace [trace #f])
+  (define pending (sound-interrupt state))
+  (and pending (eq? (request-source pending) 'shield)
+       (begin
+         (set-sound-interrupt! state #f)
+         (note trace state 'promoted pending)
+         pending)))
+
+; sound-advance-services! : any/c [#:trace any/c] -> void?
+;   Applies sound advance services to the supplied mutable state.
+(define (sound-advance-services! state #:trace [trace #f])
+  (when (positive? (sound-impact state))
+    (set-sound-impact! state (sub1 (sound-impact state))))
+  (when (positive? (sound-deflection state))
+    (set-sound-deflection! state (sub1 (sound-deflection state))))
+  (when (positive? (sound-delay state))
+    (set-sound-delay! state (sub1 (sound-delay state)))
+    (when (zero? (sound-delay state))
+      (sound-request! state 'interrupt (sound-delayed-id state)
+                      #:source 'reaction #:trace trace))))
+
+; sound-note-shield! : any/c any/c any/c [#:trace any/c] -> any/c
+;   Applies sound note shield to the supplied mutable state.
+(define (sound-note-shield! state kind slot #:trace [trace #f])
+  (set-sound-deflection! state 30)
+  (sound-request! state 'interrupt (if (= kind 7) #x0b #x0f)
+                  #:source 'shield #:slot slot #:trace trace))
+
+; sound-note-first-hit! : any/c any/c [#:trace any/c] -> any/c
+;   Applies sound note first hit to the supplied mutable state.
+(define (sound-note-first-hit! state slot #:trace [trace #f])
+  (set-sound-impact! state 50)
+  (set-sound-deflection! state 50)
+  (sound-request! state 'interrupt #x11 #:source 'first-hit #:slot slot #:trace trace))
+
+; sound-note-later-hit! : any/c any/c [#:trace any/c] -> any/c
+;   Applies sound note later hit to the supplied mutable state.
+(define (sound-note-later-hit! state slot #:trace [trace #f])
+  (sound-request! state 'interrupt #x03 #:source 'later-hit #:slot slot #:trace trace))
+
+; sound-note-bomb-hit! : any/c any/c [#:trace any/c] -> any/c
+;   Bomb contact sets only the impact cooldown.
+(define (sound-note-bomb-hit! state slot #:trace [trace #f])
+  ;; Bomb contact sets only the impact cooldown. The delayed pair is shared
+  ;; with subsequent reaction requests and may be overwritten by them.
+  (set-sound-impact! state 50)
+  (sound-request! state 'interrupt #x11 #:source 'first-hit #:slot slot #:trace trace)
+  (sound-queue-delayed! state #x11 #:trace trace))
+
+; sound-note-floor! : any/c any/c any/c [#:trace any/c] -> any/c
+;   Applies sound note floor to the supplied mutable state.
+(define (sound-note-floor! state reflected-vy slot #:trace [trace #f])
+  (cond [(and (not (zero? reflected-vy))
+              (zero? (sound-deflection state)) (zero? (sound-impact state)))
+         (set-sound-impact! state 10)
+         (sound-request! state 'interrupt #x03 #:source 'floor #:slot slot #:trace trace)]
+        [trace (note trace state 'suppressed (request #x03 'interrupt 'floor slot))]))
+
+; sound-note-reaction-pose! : any/c any/c [#:trace any/c] -> void?
+;   Applies sound note reaction pose to the supplied mutable state.
+(define (sound-note-reaction-pose! state pose #:trace [trace #f])
+  (define id (case pose [(#x2e) #x0d] [(#x2a) #x0e] [else #f]))
+  (when id
+    (set-sound-delayed-id! state id)
+    (set-sound-delay! state 3)
+    (when trace (note trace state 'delayed (request id 'foreground 'reaction #f)))))
+
+; sound-queue-delayed! : any/c any/c [#:ticks exact-integer?] [#:trace any/c] -> void?
+;   Applies sound queue delayed to the supplied mutable state.
+(define (sound-queue-delayed! state id #:ticks [ticks 3] #:trace [trace #f])
+  (set-sound-delayed-id! state id)
+  (set-sound-delay! state ticks)
+  (when trace (note trace state 'delayed (request id 'interrupt 'reaction #f))))
+
+; sound-program : any/c any/c any/c any/c -> any/c
+;   Returns sound program for the supplied state or lookup arguments.
+(define (sound-program promoted spawned tick master-tick)
+  (and promoted (effect-intent tick (request-id promoted) spawned
+                               (effect-period spawned master-tick) 64)))

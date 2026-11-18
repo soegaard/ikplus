@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Input / Sdl3
+;; SDL3 FFI, discovery, polling and NES30 mapping loading.
+
 (require ffi/unsafe racket/format racket/list racket/runtime-path
          "controller.rkt" "profiles.rkt")
 (provide open-sdl-driver)
@@ -7,22 +10,58 @@
 ;; Bind only the input ABI, so opening the game needs no SDL Racket package,
 ;; video, audio, or foreign callbacks. See SDL_init.h, SDL_joystick.h,
 ;; SDL_guid.h and SDL_gamepad.h (SDL 3.2 or later).
-(define SDL_INIT_GAMEPAD #x2000)
-(define SDL_HINT_DEFAULT 0)
-(define SDL_HINT_OVERRIDE 2)
+
+; sdl-init-gamepad : exact-integer?
+;   Defines SDL INIT GAMEPAD in the representation used by this module.
+(define sdl-init-gamepad #x2000)
+
+; sdl-hint-default : exact-integer?
+;   Defines SDL HINT DEFAULT in the representation used by this module.
+(define sdl-hint-default 0)
+
+; sdl-hint-override : exact-integer?
+;   Defines SDL HINT OVERRIDE in the representation used by this module.
+(define sdl-hint-override 2)
+
+; _SDL_JoystickID : ctype?
+;   Keeps the SDL typedef spelling at the FFI boundary; values are unsigned 32-bit IDs.
 (define _SDL_JoystickID _uint32)
 (define-cstruct _SDL_GUID ([data (_array _uint8 16)]))
+;; Fields are listed in constructor order.
+;; data: Data retained by the  SDL GUID record.
 
 ;; SDL_GamepadButton values. The profile owns the meaning IK+ assigns to them.
+
+; sdl-controls : list?
+;   Holds sdl controls for the operations in this module.
 (define sdl-controls
   (for/list ([entry (in-list '((south . 0) (east . 1) (west . 2) (north . 3)
-                               (back . 4) (guide . 5) (start . 6)
-                               (up . 11) (down . 12) (left . 13) (right . 14)))])
+                                           (back . 4) (guide . 5) (start . 6)
+                                           (up . 11) (down . 12) (left . 13) (right . 14)))])
     (cons (pad-mask (car entry)) (cdr entry))))
-(define dpad-mask (pad-mask 'up 'down 'left 'right))
-(define-runtime-path nes30-mappings "mappings/nes30.txt")
-(struct device-handle (pad joy controls available connection mapping axes buttons hats) #:transparent)
 
+; dpad-mask : exact-nonnegative-integer?
+;   Holds dpad mask for the operations in this module.
+(define dpad-mask (pad-mask 'up 'down 'left 'right))
+
+; nes30-mappings : path?
+;   Anchors the nes30 mappings to this module, independent of the process working directory.
+(define-runtime-path nes30-mappings "mappings/nes30.txt")
+(struct device-handle (pad joy controls available connection mapping axes buttons hats)
+  #:transparent)
+;; Fields are listed in constructor order.
+;; pad: Pad retained by the device handle record.
+;; joy: Joy retained by the device handle record.
+;; controls: Controls retained by the device handle record.
+;; available: Available retained by the device handle record.
+;; connection: Connection retained by the device handle record.
+;; mapping: Mapping retained by the device handle record.
+;; axes: Axes retained by the device handle record.
+;; buttons: Buttons retained by the device handle record.
+;; hats: Hats retained by the device handle record.
+
+; load-sdl-library : -> any/c
+;   Loads sdl library for the supplied arguments.
 (define (load-sdl-library)
   (define override (getenv "IKPLUS_SDL3_LIBRARY"))
   (define candidates
@@ -37,6 +76,8 @@
     [else (or (for/or ([name (in-list candidates)]) (ffi-lib name #:fail (lambda () #f)))
               (error 'SDL3 "native SDL3 library was not found (see CONTROLLERS.md)"))]))
 
+; open-sdl-driver : any/c -> controller-driver?
+;   Returns open sdl driver for the supplied state or lookup arguments.
 (define (open-sdl-driver mappings)
   (define lib (load-sdl-library))
   (define-syntax-rule (bind name type)
@@ -99,19 +140,19 @@
     (define-values (ids count) (SDL_GetJoysticks))
     (unless ids (sdl-error "enumerating joysticks"))
     (dynamic-wind
-      void
-      (lambda ()
-        (for/list ([i (in-range count)])
-          (define id (ptr-ref ids _SDL_JoystickID i))
-          (controller-device id
-                             (string->immutable-string
-                              (or (SDL_GetJoystickNameForID id) "Unknown joystick"))
-                             (SDL_GUIDToString (SDL_GetJoystickGUIDForID id))
-                             (SDL_GetJoystickVendorForID id)
-                             (SDL_GetJoystickProductForID id)
-                             (SDL_GetJoystickProductVersionForID id)
-                             (SDL_IsGamepad id))))
-      (lambda () (SDL_free ids))))
+     void
+     (lambda ()
+       (for/list ([i (in-range count)])
+         (define id (ptr-ref ids _SDL_JoystickID i))
+         (controller-device id
+                            (string->immutable-string
+                             (or (SDL_GetJoystickNameForID id) "Unknown joystick"))
+                            (SDL_GUIDToString (SDL_GetJoystickGUIDForID id))
+                            (SDL_GetJoystickVendorForID id)
+                            (SDL_GetJoystickProductForID id)
+                            (SDL_GetJoystickProductVersionForID id)
+                            (SDL_IsGamepad id))))
+     (lambda () (SDL_free ids))))
   (define (mapping-string pad)
     (define p (SDL_GetGamepadMapping pad))
     (and p (dynamic-wind void
@@ -131,7 +172,8 @@
        (with-handlers ([exn:fail? (lambda (e) (release) (raise e))])
          (define controls
            (if pad (filter (lambda (b) (SDL_GamepadHasButton pad (cdr b))) sdl-controls) '()))
-         (define available (for/fold ([mask 0]) ([b (in-list controls)]) (bitwise-ior mask (car b))))
+         (define available (for/fold ([mask 0]) ([b (in-list controls)]) (bitwise-ior mask
+                                                                                      (car b))))
          (cond
            [(and (not inspect?) (not (= (bitwise-and available dpad-mask) dpad-mask)))
             (release)
@@ -178,11 +220,11 @@
   ;; directions and omits Select. Use SDL's IOKit driver by default on Mac;
   ;; other controllers can still opt in via SDL_JOYSTICK_MFI=1.
   (when (eq? (system-type 'os) 'macosx)
-    (SDL_SetHintWithPriority "SDL_JOYSTICK_MFI" "0" SDL_HINT_DEFAULT))
+    (SDL_SetHintWithPriority "SDL_JOYSTICK_MFI" "0" sdl-hint-default))
   ;; Racket, not SDL, owns the window. The GUI gates collected input on
   ;; activation and re-arms only after an observed physical neutral state.
-  (SDL_SetHintWithPriority "SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS" "1" SDL_HINT_OVERRIDE)
-  (unless (SDL_Init SDL_INIT_GAMEPAD)
+  (SDL_SetHintWithPriority "SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS" "1" sdl-hint-override)
+  (unless (SDL_Init sdl-init-gamepad)
     (define message (SDL_GetError))
     (close!)
     (error 'SDL3 "initializing gamepads: ~a" message))

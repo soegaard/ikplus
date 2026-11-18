@@ -1,7 +1,10 @@
 #lang racket/base
 
+;;; Title / Model
+;; Title-stage timing and model state.
+
 (require "bank.rkt" "planar.rkt" "palette.rkt" "panels.rkt" "particles.rkt" "puzzle.rkt"
-         "random.rkt" "fighter-preview.rkt" "replicas.rkt")
+         "../game/random.rkt" "fighter-preview.rkt" "replicas.rkt")
 
 (provide make-title-state title-reset! title-step! title-vblank! title-preview-visit!
          title-finished? title-write-rgba! title-frame-revision title-snapshot
@@ -11,6 +14,9 @@
 
 ;; The first preview silhouettes in the retail recording change about every
 ;; 100 ms. Pace the whole foreground visit, including the replica history.
+
+; preview-interval-ticks : exact-integer?
+;   Defines preview interval ticks in the representation used by this module.
 (define preview-interval-ticks 5)
 
 (struct title-state
@@ -20,7 +26,35 @@
         [next-preview-service #:mutable] [preview-frame #:mutable] [exit-visits #:mutable]
         [raster #:mutable] [ramp-cursor #:mutable] [revision #:mutable])
   #:transparent)
+;; Fields are listed in constructor order.
+;; bank: Bank retained by the title state record.
+;; layout: Layout retained by the title state record.
+;; start: Start retained by the title state record.
+;; rng: Rng retained by the title state record.
+;; screen: Screen retained by the title state record.
+;; palette: Palette retained by the title state record.
+;; particles: Particles retained by the title state record.
+;; puzzle: Puzzle retained by the title state record.
+;; preview: Preview retained by the title state record.
+;; history: History retained by the title state record.
+;; startup: Startup retained by the title state record.
+;; master: Master retained by the title state record.
+;; service-count: Service count retained by the title state record.
+;; stage: Stage retained by the title state record.
+;; tick: Tick in this model’s service ticks.
+;; advance?: Whether advance; updated only when the owning model changes it.
+;; script-finished?: Whether script finished; updated only when the owning model changes it.
+;; next-preview-service: Next preview service retained by the title state record.
+;; preview-frame: Preview frame retained by the title state record.
+;; exit-visits: Exit visits retained by the title state record.
+;; raster: Raster retained by the title state record.
+;; ramp-cursor: Ramp cursor retained by the title state record.
+;; revision: Revision identifying the current state/publication.
+;; Mutable fields belong to the component that created the record.
 
+; make-title-state : any/c [#:seed exact-integer?] [#:layout symbol?] [#:particle-start
+;     exact-integer?] [#:random-words any/c] -> any/c
+;   Creates title state for the supplied arguments.
 (define (make-title-state bank #:seed [seed #x1988] #:layout [layout 'A]
                           #:particle-start [start 0] #:random-words [supply #f])
   (unless (memq layout '(A B)) (raise-argument-error 'make-title-state "'A or 'B" layout))
@@ -35,14 +69,33 @@
   (title-reset! state)
   state)
 
+; data : any/c any/c -> any/c
+;   Returns data for the supplied state or lookup arguments.
 (define (data state name) (title-bank-data (title-state-bank state) name))
+
+; words : any/c any/c -> any/c
+;   Returns words for the supplied state or lookup arguments.
 (define (words state name) (title-bank-words (title-state-bank state) name))
+
+; screen : any/c -> any/c
+;   Returns screen for the supplied state or lookup arguments.
 (define (screen state) (title-state-screen state))
+
+; palette : any/c -> any/c
+;   Returns palette for the supplied state or lookup arguments.
 (define (palette state) (title-state-palette state))
+
+; advance! : any/c -> any/c
+;   Applies advance to the supplied mutable state.
 (define (advance! state) (set-title-state-advance?! state #t))
+
+; dirty! : any/c -> any/c
+;   Applies dirty to the supplied mutable state.
 (define (dirty! state)
   (set-title-state-revision! state (add1 (title-state-revision state))))
 
+; title-reset! : any/c [#:master exact-integer?] -> any/c
+;   Applies title reset to the supplied mutable state.
 (define (title-reset! state #:master [master 0])
   (set-title-state-startup! state 2)
   (set-title-state-master! state (bitwise-and master #xff))
@@ -65,6 +118,8 @@
   (puzzle-reset! (title-state-puzzle state) 7)
   (dirty! state))
 
+; prepare-title! : any/c -> any/c
+;   Applies prepare title to the supplied mutable state.
 (define (prepare-title! state)
   (particles-reset! (title-state-particles state) (title-state-bank state)
                     (title-state-rng state) (title-state-start state))
@@ -73,16 +128,22 @@
   (advance! state)
   (dirty! state))
 
+; initialize-points! : any/c -> any/c
+;   Applies initialize points to the supplied mutable state.
 (define (initialize-points! state)
   (set-title-state-raster! state #x23)
   (set-title-state-ramp-cursor! state 0)
   (advance! state))
 
+; paint-points! : any/c -> any/c
+;   Paints points in the supplied mutable state.
 (define (paint-points! state)
   (particles-step! (title-state-particles state) (title-state-bank state)
                    (screen state) (title-state-tick state))
   (dirty! state))
 
+; animate-points! : any/c -> any/c
+;   Applies animate points to the supplied mutable state.
 (define (animate-points! state)
   (define tick (s16 (title-state-tick state)))
   (define raster (title-state-raster state))
@@ -111,51 +172,76 @@
         (define offset (if (>= tick 390) 8 0))
         (for ([i (in-range 8)]) (palette-direct! p (+ i 8) (vector-ref late (+ offset i))))])]))
 
+; fade! : any/c any/c any/c -> void?
+;   Applies fade to the supplied mutable state.
 (define (fade! state target interval)
   (when (palette-fade! (palette state) (words state target) interval) (advance! state)))
 
+; point-fade : any/c any/c -> procedure?
+;   Returns point fade for the supplied state or lookup arguments.
 (define ((point-fade target interval) state)
   (fade! state target interval)
   (paint-points! state))
 
+; color-fade : any/c any/c -> procedure?
+;   Returns color fade for the supplied state or lookup arguments.
 (define ((color-fade target interval) state) (fade! state target interval))
 
+; hold : any/c -> procedure?
+;   Returns hold for the supplied state or lookup arguments.
 (define ((hold n) state)
   (when (>= (s16 (title-state-tick state)) n) (advance! state)))
 
+; draw-panel : any/c -> procedure?
+;   Draws panel for the supplied arguments.
 (define ((draw-panel paint) state)
   (paint (screen state) (data state 'TitleArt))
   (dirty! state)
   (advance! state))
 
+; release-preview! : any/c -> void?
+;   Applies release preview to the supplied mutable state.
 (define (release-preview! state)
   (fade! state 'TitlePreviewReadyPalette 2)
   (when (title-state-advance? state)
     (fighter-preview-release! (title-state-preview state))
     (set-title-state-next-preview-service! state (title-state-service-count state))))
 
+; isolate-credits! : any/c -> any/c
+;   Applies isolate credits to the supplied mutable state.
 (define (isolate-credits! state)
-  (title-isolated-credits! (screen state) (data state 'TitleArt)
-    (lambda () (palette-install! (palette state) (words state 'TitleIsolatedCreditPalette))))
+  (title-isolated-credits!
+   (screen state) (data state 'TitleArt)
+   (lambda ()
+     (palette-install! (palette state) (words state 'TitleIsolatedCreditPalette))))
   (dirty! state)
   (advance! state))
 
+; clear-center! : any/c -> any/c
+;   Clears center in the supplied mutable state.
 (define (clear-center! state)
   (title-center! (screen state) (data state 'TitleBlackPalette))
   (palette-install! (palette state) (words state 'TitleBlackPalette) 0 8 8)
   (dirty! state)
   (advance! state))
 
+; init-puzzle! : any/c -> any/c
+;   Applies init puzzle to the supplied mutable state.
 (define (init-puzzle! state)
   (define selector (bitwise-and (random-byte! (title-state-rng state)) 6))
-  (define stride (vector-ref (words state 'TitlePuzzleStrideChoices) (arithmetic-shift selector -1)))
+  (define stride (vector-ref (words state 'TitlePuzzleStrideChoices) (arithmetic-shift
+                                                                      selector -1)))
   (puzzle-reset! (title-state-puzzle state) stride)
   (palette-install! (palette state) (words state 'TitlePuzzlePalette))
   (advance! state))
 
+; cycle-puzzle! : any/c -> any/c
+;   Applies cycle puzzle to the supplied mutable state.
 (define (cycle-puzzle! state)
   (palette-cycle-puzzle! (palette state) (title-state-master state)))
 
+; reveal-puzzle! : any/c -> any/c
+;   Applies reveal puzzle to the supplied mutable state.
 (define (reveal-puzzle! state)
   (cycle-puzzle! state)
   (when (puzzle-reveal! (title-state-puzzle state) (screen state) (title-state-bank state)
@@ -163,12 +249,16 @@
     (advance! state))
   (dirty! state))
 
+; slide-puzzle! : any/c -> any/c
+;   Applies slide puzzle to the supplied mutable state.
 (define (slide-puzzle! state)
   (cycle-puzzle! state)
   (when (puzzle-slide! (title-state-puzzle state) (screen state) (title-state-layout state))
     (advance! state))
   (dirty! state))
 
+; split-puzzle! : any/c -> any/c
+;   Applies split puzzle to the supplied mutable state.
 (define (split-puzzle! state)
   (cycle-puzzle! state)
   (when (puzzle-split! (title-state-puzzle state) (screen state) (title-state-master state))
@@ -176,6 +266,9 @@
   (dirty! state))
 
 ;; The handler index is the position in the R66 table at $2B02.
+
+; stages : vector?
+;   Holds stages for the operations in this module.
 (define stages
   (vector
    void
@@ -215,21 +308,39 @@
                                (words s 'TitleHelpColorStream))
        (advance! s)))))
 
+; stage-names : vector?
+;   Holds stage names for the operations in this module.
 (define stage-names
   '#("Setup" "Particle setup" "Particle wipe" "Final points" "Point colors" "Fade to black"
-     "Clear display" "Logo" "Upper credits" "Lower credits"
-     "Logo yellow" "Logo cyan" "Logo colors" "Preview colors" "Fighter preview"
-     "Red credits" "Hide credits" "Full credits" "Hold credits" "Fade credits"
-     "Clear center" "Hold center" "Puzzle setup" "Reveal puzzle" "Slide tiles"
-     "Puzzle colors" "Split setup" "Split card" "Clear card" "Help setup"
-     "Controls panel" "Help colors" "Final preview"))
+             "Clear display" "Logo" "Upper credits" "Lower credits"
+             "Logo yellow" "Logo cyan" "Logo colors" "Preview colors" "Fighter preview"
+             "Red credits" "Hide credits" "Full credits" "Hold credits" "Fade credits"
+             "Clear center" "Hold center" "Puzzle setup" "Reveal puzzle" "Slide tiles"
+             "Puzzle colors" "Split setup" "Split card" "Clear card" "Help setup"
+             "Controls panel" "Help colors" "Final preview"))
 
+; title-stage-name : any/c -> any/c
+;   Returns title stage name for the supplied state or lookup arguments.
 (define (title-stage-name state) (vector-ref stage-names (title-state-stage state)))
+
+; title-finished? : any/c -> boolean?
+;   Tests whether title finished holds for the supplied state.
 (define (title-finished? state) (= (title-state-exit-visits state) 19))
+
+; title-frame-revision : any/c -> any/c
+;   Returns title frame revision for the supplied state or lookup arguments.
 (define (title-frame-revision state) (title-state-revision state))
+
+; title-frame-bytes : any/c -> bytes?
+;   Returns title frame bytes for the supplied state or lookup arguments.
 (define (title-frame-bytes state) (bytes->immutable-bytes (screen state)))
+
+; title-visible-words : any/c -> list?
+;   Returns title visible words for the supplied state or lookup arguments.
 (define (title-visible-words state) (vector->list (title-palette-visible (palette state))))
 
+; title-vblank! : any/c [#:frozen? boolean?] -> void?
+;   Applies title vblank to the supplied mutable state.
 (define (title-vblank! state #:frozen? [frozen? #f])
   (set-title-state-service-count! state (add1 (title-state-service-count state)))
   (set-title-state-master! state (u8 (add1 (title-state-master state))))
@@ -237,7 +348,7 @@
   (define old-stage (title-state-stage state))
   (define p (palette state))
   (when (palette-publish! p (if (zero? old-stage) (words state 'TitleBlackPalette)
-                               (title-palette-current p)))
+                                (title-palette-current p)))
     (dirty! state))
   (unless (and (title-state-advance? state) (title-state-script-finished? state))
     (when (title-state-advance? state)
@@ -249,15 +360,19 @@
         (set-title-state-script-finished?! state #t)
         (unless frozen? ((vector-ref stages stage) state)))))
 
+; title-preview-visit! : any/c -> void?
+;   Applies title preview visit to the supplied mutable state.
 (define (title-preview-visit! state)
   (define next (title-state-next-preview-service state))
   (when (and next (>= (title-state-service-count state) next) (not (title-finished? state)))
     (set-title-state-next-preview-service! state
-                                          (+ (title-state-service-count state) preview-interval-ticks))
+                                           (+ (title-state-service-count state)
+                                              preview-interval-ticks))
     (define frame (title-state-preview-frame state))
     (define done? (title-state-script-finished? state))
     (define preview (title-state-preview state))
-    (fighter-preview-step! preview (title-state-rng state) (title-state-master state) frame (not done?))
+    (fighter-preview-step! preview (title-state-rng state) (title-state-master state) frame
+                           (not done?))
     (when done? (set-title-state-exit-visits! state (add1 (title-state-exit-visits state))))
     (unless (title-finished? state)
       (define history (title-state-history state))
@@ -266,6 +381,8 @@
       (set-title-state-preview-frame! state (u16 (add1 frame)))
       (dirty! state))))
 
+; title-step! : any/c -> void?
+;   Applies title step to the supplied mutable state.
 (define (title-step! state)
   (unless (title-finished? state)
     (title-vblank! state)
@@ -276,9 +393,13 @@
        (when (zero? remaining) (prepare-title! state))]
       [else (title-preview-visit! state)])))
 
+; title-write-rgba! : any/c any/c -> any/c
+;   Applies title write rgba to the supplied mutable state.
 (define (title-write-rgba! state pixels)
   (palette-write-rgba! (palette state) (screen state) pixels))
 
+; title-snapshot : any/c -> hash?
+;   Returns title snapshot for the supplied state or lookup arguments.
 (define (title-snapshot state)
   (define p (palette state))
   (define puzzle (title-state-puzzle state))
@@ -287,7 +408,8 @@
           'master_tick (title-state-master state) 'advance (title-state-advance? state)
           'script_finished (title-state-script-finished? state)
           'preview_ready (and (title-state-next-preview-service state) #t)
-          'preview_frame (title-state-preview-frame state) 'exit_visits (title-state-exit-visits state)
+          'preview_frame (title-state-preview-frame state) 'exit_visits
+          (title-state-exit-visits state)
           'tiles (puzzle-tiles puzzle) 'move_index (puzzle-move-index puzzle)
           'move_pixel (puzzle-move-pixels puzzle) 'split_passes (puzzle-split-passes puzzle)
           'split_ticks_left (puzzle-split-left puzzle)

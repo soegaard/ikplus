@@ -1,18 +1,25 @@
 #lang racket/base
 
+;;; Campaign / Tests / Progression Tests
+;; Fight qualification and automatic bonus transitions.
+
+(require "../../input/scene-actions.rkt")
+
 (require racket/vector rackunit "fixtures.rkt" "../session.rkt" "../../audio/protocol.rkt"
-         "../../fight/session.rkt" "../../fight/state.rkt" "../../title/scene-control.rkt"
-         "../../physics/ikplus-ball-core.rkt" "../../physics/ikplus-bonus-score.rkt"
-         "../../physics/ikplus-bonus-session.rkt" "../../physics/ikplus-shield.rkt"
-         "../../bomb/session.rkt")
+         "../../fight/session.rkt" "../../fight/state.rkt" "../../input/keyboard.rkt"
+         "../../bonus/ball/world.rkt" "../../bonus/ball/score.rkt"
+         "../../bonus/ball/session.rkt" "../../bonus/ball/shield.rkt"
+         "../../bonus/bomb/session.rkt")
 
 (test-case "Round selection alternates ball and bomb bonuses through round 9"
   (define c (make-campaign-session bank #f #:sound? #f))
   (define f (campaign-fight c))
   (define r (fight-state-round f))
   (for ([expected (in-list '((1 1 fight 0 #f) (2 2 fight 0 #f) (3 0 ball 1 0)
-                             (4 1 fight 1 #f) (5 2 fight 1 #f) (6 0 bomb 2 0)
-                             (7 1 fight 2 #f) (8 2 fight 2 #f) (9 0 ball 3 1)))])
+                                              (4 1 fight 1 #f) (5 2 fight 1 #f) (6
+                                                                                 0 bomb 2 0)
+                                              (7 1 fight 2 #f) (8 2 fight 2 #f) (9
+                                                                                 0 ball 3 1)))])
     (define handoff (fight-bonus-pending f))
     (check-equal? (list (fight-round-number r) (fight-round-bonus-counter r)
                         (fight-round-destination r) (fight-round-difficulty r)
@@ -27,7 +34,8 @@
             (when (eq? (campaign-bonus-kind c) 'ball)
               (step! c 100)
               (set-world-hit?! (bonus-world c) #t))
-            (let ([elapsed (run-until! c (lambda () (eq? (campaign-phase c) 'fight)) 5000)])
+            (let ([elapsed (run-until! c (lambda () (eq? (campaign-phase c)
+                                                         'fight)) 5000)])
               (when (eq? (fight-bonus-handoff-kind handoff) 'ball)
                 (check-equal? elapsed 42)))
             (check-eq? (bonus-summary-played-kind (campaign-last-bonus c))
@@ -76,7 +84,8 @@
     (if red-qualifies?
         (begin (check-eq? (campaign-phase c) 'bonus-intro)
                (check-equal? (campaign-participant c) 1)
-               (check-equal? (totals c) '(0 #x3000 0) "time score is already in the handoff"))
+               (check-equal? (totals c) '(0 #x3000 0)
+                             "time score is already in the handoff"))
         (begin (check-eq? (campaign-phase c) 'finished)
                (check-false (fight-bonus-pending f))
                (check-equal? (fight-round-bonus-counter r) 2))))
@@ -98,7 +107,9 @@
   (define f (campaign-fight c))
   (fight-set-speed! f 4)
   (define scenery-ticks 0)
-  (define (service!) (campaign-step! c neutral #:scenery-step! (lambda () (set! scenery-ticks (add1 scenery-ticks)))))
+  (define (service!)
+    (campaign-step! c neutral
+                    #:scenery-step! (lambda () (set! scenery-ticks (add1 scenery-ticks)))))
   (enter-fixture-bonus! c)
   (define w (bonus-world c))
   (check-equal? (fight-picture-message (fight-display-picture (campaign-view c))) #x16)
@@ -118,7 +129,8 @@
   (set-world-stopped?! w #t)
   (service!)
   (check-eq? (campaign-phase c) 'bonus-success)
-  (check-equal? (fight-picture-message-number (fight-display-picture (campaign-view c))) #x50)
+  (check-equal? (fight-picture-message-number (fight-display-picture
+                                               (campaign-view c))) #x50)
   (check-equal? (totals c) '(#x5000 0 0))
   (for ([_ (in-range 99)]) (service!))
   (check-eq? (campaign-phase c) 'bonus-success)
@@ -179,10 +191,12 @@
     (check-equal? (campaign-ball-difficulty c) 0)
     (step! c 41)
     (check-equal? (campaign-ball-difficulty c) 1)
-    (check-equal? (totals c) (list (if white-success? #x5000 0) (if red-success? #x5000 0) 0))
+    (check-equal? (totals c) (list (if white-success? #x5000 0) (if red-success?
+                                                                    #x5000 0) 0))
     (check-equal? (map turn-summary-outcome (bonus-summary-turns (campaign-last-bonus c)))
                   (list (if red-success? 'success 'hit) (if white-success? 'success 'hit)))
-    (check-equal? (map turn-summary-slot (bonus-summary-turns (campaign-last-bonus c))) '(1 0))
+    (check-equal? (map turn-summary-slot (bonus-summary-turns (campaign-last-bonus
+                                                               c))) '(1 0))
     (check-equal? (fight-hud-humans (fight-display-hud (campaign-view c))) '(1 1 0))))
 
 (test-case "All shield awards land even if only one sound is promoted; a hit keeps prior points"
@@ -198,7 +212,8 @@
   (check-equal? (effect-intent-id intent) #x0f)
   (check-equal? (effect-intent-tick intent) (campaign-tick c))
   (check-equal? (totals c) '(#x10153 0 0))
-  (check-not-equal? (car (fight-hud-belts (fight-display-hud (campaign-view c)))) previous-belt)
+  (check-not-equal? (car (fight-hud-belts (fight-display-hud (campaign-view c))))
+                    previous-belt)
   (check-equal? (fighter-points (fighter-at (campaign-fight c) 0)) 0)
   (check-equal? (bonus-take-awards! (campaign-bonus-session c)) '())
   (step! c 1)
@@ -251,7 +266,8 @@
   (check-equal? (campaign-participant c) 0)
   (check-eq? (campaign-phase c) 'bonus-intro)
   (define intents
-    (filter values (for/list ([_ (in-range 3)]) (campaign-service-intent (campaign-step! c neutral)))))
+    (filter values (for/list ([_ (in-range 3)]) (campaign-service-intent (campaign-step! c
+                                                                                         neutral)))))
   (check-equal? (map effect-intent-id intents) '(#x0e))
   (check-equal? (world-frame (bonus-world c)) 0)
   (check-equal? (totals c) '(0 0 0)))
@@ -277,7 +293,10 @@
       (step! c 1)
       (when (> (world-spawned w) previous)
         (define slot (for/first ([b (in-vector (world-balls w))] [old (in-vector last)]
-                                 [j (in-naturals)] #:when (and b (not (eq? b old)))) j))
+                                                                 [j (in-naturals)]
+                                                                 #:when (and b
+                                                                             (not (eq? b
+                                                                                       old)))) j))
         (define ball (vector-ref (world-balls w) slot))
         (check-equal? (= (ball-flags ball) #x31) (>= slot threshold))
         (when (and (not first-cap-ball) (= (abs (ball-vx ball)) cap))
@@ -299,7 +318,8 @@
 
 (test-case "Restart and abort invalidate the handoff from every timed bonus phase"
   (for* ([action '(restart abort)]
-         [phase '(bonus-intro bonus-play bonus-success bonus-success-clear bonus-exit bonus-cleanup)])
+         [phase '(bonus-intro bonus-play bonus-success bonus-success-clear bonus-exit
+                              bonus-cleanup)])
     (define c (make-campaign-session bank #f #:seed 49 #:speed 1))
     (enter-fixture-bonus! c)
     (define f (campaign-fight c))

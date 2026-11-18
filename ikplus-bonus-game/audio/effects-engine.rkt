@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Audio / Effects Engine
+;; Application-side audio worker lifecycle, generations and requests.
+
 (require racket/match racket/place racket/runtime-path
          "protocol.rkt")
 
@@ -9,14 +12,39 @@
          effects-trace! effects-close!
          effects-engine-status effects-engine-generation effects-engine-worker)
 
+; worker-path : path?
+;   Anchors the worker path to this module, independent of the process working directory.
 (define-runtime-path worker-path "effects-worker.rkt")
+
+; restart-prefill-timeout-ms : exact-integer?
+;   Defines restart prefill timeout ms in the representation used by this module.
 (define restart-prefill-timeout-ms 100)
 
 (struct effects-engine (start-worker report desired wake
                                      status worker closed? generation sequence gain tracing?
                                      music? music-gain paused? christmas?)
   #:mutable)
+;; Fields are listed in constructor order.
+;; start-worker: Factory for the audio place; tests may supply a fake worker.
+;; report: Callback receiving worker status and optional trace observations.
+;; desired: Latest complete playback-state; unsent updates coalesce here.
+;; wake: Semaphore notifying the supervisor of a new desired state.
+;; status: Current worker lifecycle state, including idle, starting and ready.
+;; worker: Supervisor thread, or #f before first startup.
+;; closed?: Whether the engine has been retired and must not start another worker.
+;; generation: Restart generation shared with playback-state and effect requests.
+;; sequence: Monotonic identifier assigned to each submitted effect.
+;; gain: Master real gain from 0 to 1.
+;; tracing?: Whether the desired state requests worker timing observations.
+;; music?: Whether the independent music voices are enabled.
+;; music-gain: Music-only real gain from 0 to 1.
+;; paused?: Whether playback holds the musical timeline.
+;; christmas?: Whether the desired music source is the seasonal playlist.
+;; Mutable fields belong to the component that created the record.
 
+; make-effects-engine : [#:start-worker procedure?] [#:report any/c] [#:gain real?] [#:music?
+;     boolean?] [#:music-gain real?] [#:christmas? boolean?] -> effects-engine?
+;   Creates effects engine for the supplied arguments.
 (define (make-effects-engine #:start-worker [start-worker
                                              (lambda ()
                                                (unless (place-enabled?)
@@ -34,11 +62,16 @@
 
 ;; Only the GUI (or a headless client) publishes desired state. Coalesce
 ;; changes here and allow only one unacknowledged message to the place.
+
+; wake! : any/c -> void?
+;   Only the GUI (or a headless client) publishes desired state.
 (define (wake! engine)
   (define signal (effects-engine-wake engine))
   (unless (sync/timeout 0 (semaphore-peek-evt signal))
     (semaphore-post signal)))
 
+; publish! : any/c any/c [any/c] -> any/c
+;   Applies publish to the supplied mutable state.
 (define (publish! engine play [prefill #f])
   (set-effects-engine-desired!
    engine (playback-state (effects-engine-generation engine)
@@ -50,6 +83,8 @@
                           (effects-engine-christmas? engine)))
   (wake! engine))
 
+; effects-start! : any/c -> void?
+;   Applies effects start to the supplied mutable state.
 (define (effects-start! engine)
   (when (and (not (effects-engine-closed? engine))
              (let ([worker (effects-engine-worker engine)])
@@ -57,6 +92,8 @@
     (set-effects-engine-status! engine 'starting)
     (set-effects-engine-worker! engine (thread (lambda () (supervise engine))))))
 
+; effects-reset! : any/c [#:before-gc? boolean?] -> any/c
+;   Starts a new audio generation and optionally waits for pre-GC silence to be queued.
 (define (effects-reset! engine #:before-gc? [before-gc? #f])
   (set-effects-engine-generation! engine (add1 (effects-engine-generation engine)))
   (cond
@@ -84,6 +121,8 @@
         #f])]
     [else (publish! engine #f) #f]))
 
+; effects-submit! : any/c any/c any/c -> void?
+;   Submits an effect intent with its due time to the current worker generation.
 (define (effects-submit! engine intent due-ms)
   (when (eq? (effects-engine-status engine) 'ready)
     (define sequence (add1 (effects-engine-sequence engine)))
@@ -91,10 +130,14 @@
     (publish! engine
               (play-effect (effects-engine-generation engine) sequence intent due-ms))))
 
+; effects-trace! : any/c boolean? -> any/c
+;   Applies effects trace to the supplied mutable state.
 (define (effects-trace! engine tracing?)
   (set-effects-engine-tracing?! engine tracing?)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
+; effects-configure-music! : any/c boolean? [any/c] -> any/c
+;   Applies effects configure music to the supplied mutable state.
 (define (effects-configure-music! engine enabled? [gain (effects-engine-music-gain engine)])
   (unless (and (real? gain) (<= 0 gain 1))
     (raise-argument-error 'effects-configure-music! "gain in 0..1" gain))
@@ -102,27 +145,37 @@
   (set-effects-engine-music-gain! engine gain)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
+; effects-set-christmas! : any/c boolean? -> any/c
+;   Applies effects set christmas to the supplied mutable state.
 (define (effects-set-christmas! engine enabled?)
   (set-effects-engine-christmas?! engine enabled?)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
+; effects-pause! : any/c boolean? -> any/c
+;   Publishes the desired playback pause state without blocking the GUI audio path.
 (define (effects-pause! engine paused?)
   (set-effects-engine-paused?! engine paused?)
   (when paused? (set-effects-engine-generation! engine (add1 (effects-engine-generation engine))))
   (publish! engine (if paused? #f (playback-state-play (effects-engine-desired engine)))))
 
+; effects-set-gain! : any/c any/c -> any/c
+;   Applies effects set gain to the supplied mutable state.
 (define (effects-set-gain! engine gain)
   (unless (and (real? gain) (<= 0 gain 1))
     (raise-argument-error 'effects-set-gain! "gain in 0..1" gain))
   (set-effects-engine-gain! engine gain)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
+; effects-close! : any/c -> void?
+;   Retires the audio worker and prevents further playback from the old generation.
 (define (effects-close! engine)
   (unless (effects-engine-closed? engine)
     (set-effects-engine-closed?! engine #t)
     (set-effects-engine-status! engine 'stopped)
     (effects-reset! engine)))
 
+; supervise : any/c -> any/c
+;   Returns supervise for the supplied state or lookup arguments.
 (define (supervise engine)
   (define report (effects-engine-report engine))
   (define (unavailable! reason)
@@ -163,36 +216,36 @@
            (report 'event event))]
         [_ (error 'effects-engine "unexpected worker message ~e" message)]))
     (dynamic-wind
-      void
-      (lambda ()
-        (let loop ()
-          (define desired (effects-engine-desired engine))
-          (cond
-            [(effects-engine-closed? engine)
-             (unless deadline
-               (set! deadline (+ 1500 (current-inexact-monotonic-milliseconds)))
-               (place-channel-put worker 'shutdown))]
-            [(and ready? acknowledged? (not (eq? sent desired)))
-             (set! sent desired)
-             (set! acknowledged? #f)
-             (place-channel-put worker desired)])
-          (define next
-            (sync (handle-evt worker (lambda (message) (cons 'message message)))
-                  (handle-evt dead (lambda (_) 'dead))
-                  (handle-evt wake (lambda (_) 'wake))
-                  (if deadline
-                      (handle-evt (alarm-evt deadline #t) (lambda (_) 'timeout))
-                      never-evt)))
-          (match next
-            [(cons 'message message) (receive! message) (loop)]
-            ['wake (loop)]
-            ['dead
-             ;; A failed place can send its explanation before it exits.
-             (let drain ()
-               (define message (sync/timeout 0 worker))
-               (when message (receive! message) (drain)))
-             (unavailable! "audio worker stopped")]
-            ['timeout (report 'shutdown-timeout #f)])))
-      (lambda ()
-        (unless (sync/timeout 0 dead)
-          (place-kill worker))))))
+     void
+     (lambda ()
+       (let loop ()
+         (define desired (effects-engine-desired engine))
+         (cond
+           [(effects-engine-closed? engine)
+            (unless deadline
+              (set! deadline (+ 1500 (current-inexact-monotonic-milliseconds)))
+              (place-channel-put worker 'shutdown))]
+           [(and ready? acknowledged? (not (eq? sent desired)))
+            (set! sent desired)
+            (set! acknowledged? #f)
+            (place-channel-put worker desired)])
+         (define next
+           (sync (handle-evt worker (lambda (message) (cons 'message message)))
+                 (handle-evt dead (lambda (_) 'dead))
+                 (handle-evt wake (lambda (_) 'wake))
+                 (if deadline
+                     (handle-evt (alarm-evt deadline #t) (lambda (_) 'timeout))
+                     never-evt)))
+         (match next
+           [(cons 'message message) (receive! message) (loop)]
+           ['wake (loop)]
+           ['dead
+            ;; A failed place can send its explanation before it exits.
+            (let drain ()
+              (define message (sync/timeout 0 worker))
+              (when message (receive! message) (drain)))
+            (unavailable! "audio worker stopped")]
+           ['timeout (report 'shutdown-timeout #f)])))
+     (lambda ()
+       (unless (sync/timeout 0 dead)
+         (place-kill worker))))))

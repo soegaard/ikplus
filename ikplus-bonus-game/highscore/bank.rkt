@@ -1,26 +1,43 @@
 #lang racket/base
 
+;;; Highscore / Bank
+;; Load original high-score tables and border artwork.
+
 (require json racket/file racket/runtime-path)
 
 (provide load-highscore-bank (struct-out highscore-bank))
 
+; asset-directory : path?
+;   Anchors the asset directory to this module, independent of the process working directory.
 (define-runtime-path asset-directory "../assets/highscore")
+
+; reference : string?
+;   Holds reference for the operations in this module.
 (define reference "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d")
 
 (struct highscore-bank (seed initials-cells headings border) #:transparent)
+;; Fields are listed in constructor order.
+;; seed: Seed retained by the highscore bank record.
+;; initials-cells: Initials cells retained by the highscore bank record.
+;; headings: Headings retained by the highscore bank record.
+;; border: Border retained by the highscore bank record.
 
+; digest : any/c -> any/c
+;   Returns digest for the supplied state or lookup arguments.
 (define (digest data)
   (define digits "0123456789abcdef")
   (list->string (for*/list ([byte (in-bytes (sha256-bytes data))]
-                           [nibble (in-list (list (arithmetic-shift byte -4)
-                                                  (bitwise-and byte 15)))])
+                            [nibble (in-list (list (arithmetic-shift byte -4)
+                                                   (bitwise-and byte 15)))])
                   (string-ref digits nibble))))
 
+; load-highscore-bank : [any/c] -> any/c
+;   Loads highscore bank for the supplied arguments.
 (define (load-highscore-bank [directory asset-directory])
   (define manifest (call-with-input-file (build-path directory "manifest.json") read-json))
   (define blob (file->bytes (build-path directory "data.bin")))
   (define expected '(("seed" #x16f2 153) ("initials-cells" #xa6de 12)
-                     ("headings" #xab32 28) ("border" #x22a9c 384)))
+                                         ("headings" #xab32 28) ("border" #x22a9c 384)))
   (define sections (hash-ref manifest 'sections))
   (unless (and (equal? (hash-ref manifest 'schema) "ikplus.retail-highscores.v1")
                (equal? (hash-ref manifest 'reference_image_sha256) reference)

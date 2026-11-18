@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Christmas / Render
+;; Draw snow, lights and seasonal visual replacements.
+
 (require racket/match skia skia/gpu
          "assets.rkt" "hats.rkt" "state.rkt")
 
@@ -8,30 +11,87 @@
          christmas-bauble-image draw-christmas-hat! draw-christmas-tree! draw-christmas-snow!)
 
 (struct holiday-images (decorations baubles) #:transparent)
+;; Fields are listed in constructor order.
+;; decorations: Decorations retained by the holiday images record.
+;; baubles: Baubles retained by the holiday images record.
 (struct christmas-renderer (art cpu [gpu #:mutable] [context #:mutable]))
+;; Fields are listed in constructor order.
+;; art: Art retained by the christmas renderer record.
+;; cpu: Cpu retained by the christmas renderer record.
+;; gpu: Gpu retained by the christmas renderer record.
+;; context: Context retained by the christmas renderer record.
+;; Mutable fields belong to the component that created the record.
 
 ;; One small texture holds the static scenery trim, hat patches and stamps.
+
+; hat-columns : exact-integer?
+;   Defines hat columns in the representation used by this module.
 (define hat-columns 16)
+
+; sheet-width : number?
+;   Holds sheet width for the operations in this module.
 (define sheet-width (* hat-columns hat-cell-size))
+
+; hats-y : exact-integer?
+;   Defines hats y in the representation used by this module.
 (define hats-y 200)
+
+; stamps-y : number?
+;   Holds stamps y for the operations in this module.
 (define stamps-y (+ hats-y (* 6 hat-cell-size)))
+
+; bulbs-y : number?
+;   Holds bulbs y for the operations in this module.
 (define bulbs-y (+ stamps-y 2))
+
+; tree-left : exact-integer?
+;   Defines tree left in the representation used by this module.
 (define tree-left 227)
+
+; tree-top : exact-integer?
+;   Defines tree top in the representation used by this module.
 (define tree-top 16)
+
+; tree-width : number?
+;   Holds tree width for the operations in this module.
 (define tree-width (- 320 tree-left))
+
+; tree-height : exact-integer?
+;   Defines tree height in the representation used by this module.
 (define tree-height 75)
+
+; sheet-height : number?
+;   Holds sheet height for the operations in this module.
 (define sheet-height (+ bulbs-y tree-height))
 
+; hat-source : any/c -> (values number? number?)
+;   Returns hat source for the supplied state or lookup arguments.
 (define (hat-source pose)
   (values (* (modulo pose hat-columns) hat-cell-size)
           (+ hats-y (* (quotient pose hat-columns) hat-cell-size))))
 
+; hues : symbol?
+;   Holds hues for the operations in this module.
 (define hues '#hash((red . 0) (amber . 1) (green . 2) (white . 3)))
+
+; dim-light-colours : vector?
+;   Holds dim light colours for the operations in this module.
 (define dim-light-colours '#(#xb25 #xb74 #x297 #x99a))
+
+; bright-light-colours : vector?
+;   Holds bright light colours for the operations in this module.
 (define bright-light-colours '#(#xf45 #xfda #x7fd #xfff))
+
+; snow-src : list?
+;   Holds snow src for the operations in this module.
 (define snow-src (list 0 stamps-y 1 1))
+
+; near-snow-src : list?
+;   Holds near snow src for the operations in this module.
 (define near-snow-src (list 1 stamps-y 2 2))
 
+; make-decorations : any/c -> any/c
+;   Creates decorations for the supplied arguments.
 (define (make-decorations art)
   (define bytes (make-bytes (* sheet-width sheet-height 4)))
   (define (put! x y rgb)
@@ -82,6 +142,8 @@
     (put! (add1 x) (+ y 3) (vector-ref dim-light-colours hue)))
   (rgba-bytes->image sheet-width sheet-height bytes #:premultiplied? #t))
 
+; make-christmas-renderer : [any/c] -> christmas-renderer?
+;   Creates christmas renderer for the supplied arguments.
 (define (make-christmas-renderer [art (load-christmas-art)])
   (define decorations (make-decorations art))
   (with-handlers ([exn:fail? (lambda (e) (skia-close! decorations) (raise e))])
@@ -91,23 +153,33 @@
       (error 'make-christmas-renderer "expected a 144x88 bauble atlas"))
     (christmas-renderer art (holiday-images decorations baubles) #f #f)))
 
+; christmas-renderer-hats : any/c -> any/c
+;   Returns christmas renderer hats for the supplied state or lookup arguments.
 (define (christmas-renderer-hats renderer)
   (christmas-art-hats (christmas-renderer-art renderer)))
 
+; close-images! : any/c -> any/c
+;   Closes images in the supplied mutable state.
 (define (close-images! images)
   (skia-close! (holiday-images-baubles images))
   (skia-close! (holiday-images-decorations images)))
 
+; christmas-renderer-close-gpu! : any/c -> void?
+;   Applies christmas renderer close gpu to the supplied mutable state.
 (define (christmas-renderer-close-gpu! renderer)
   (when (christmas-renderer-gpu renderer)
     (close-images! (christmas-renderer-gpu renderer))
     (set-christmas-renderer-gpu! renderer #f)
     (set-christmas-renderer-context! renderer #f)))
 
+; christmas-renderer-close! : any/c -> any/c
+;   Applies christmas renderer close to the supplied mutable state.
 (define (christmas-renderer-close! renderer)
   (christmas-renderer-close-gpu! renderer)
   (close-images! (christmas-renderer-cpu renderer)))
 
+; images-for : any/c any/c -> any/c
+;   Returns images for for the supplied state or lookup arguments.
 (define (images-for renderer context)
   (define cpu (christmas-renderer-cpu renderer))
   (cond
@@ -122,9 +194,13 @@
          (set-christmas-renderer-context! renderer context)))
      (christmas-renderer-gpu renderer)]))
 
+; christmas-bauble-image : any/c [any/c] -> any/c
+;   Returns christmas bauble image for the supplied state or lookup arguments.
 (define (christmas-bauble-image renderer [context #f])
   (holiday-images-baubles (images-for renderer context)))
 
+; draw-christmas-hat! : any/c any/c any/c any/c any/c boolean? [any/c] -> void?
+;   Draws christmas hat in the supplied mutable state.
 (define (draw-christmas-hat! canvas renderer pose x y mirrored? [context #f])
   (define patch (vector-ref (christmas-renderer-hats renderer) pose))
   (when patch
@@ -140,6 +216,8 @@
           (draw-image-subrect canvas im sx sy w h 0 0 w h #:sampling 'nearest))
         (draw-image-subrect canvas im sx sy w h dx dy w h #:sampling 'nearest))))
 
+; draw-christmas-tree! : any/c any/c any/c [any/c] -> any/c
+;   Draws christmas tree in the supplied mutable state.
 (define (draw-christmas-tree! canvas renderer tick [context #f])
   (define im (holiday-images-decorations (images-for renderer context)))
   (draw-image-subrect canvas im 0 0 320 200 0 0 320 200 #:sampling 'nearest)
@@ -147,6 +225,8 @@
   (draw-image-subrect canvas im (* phase tree-width) bulbs-y tree-width tree-height
                       tree-left tree-top tree-width tree-height #:sampling 'nearest))
 
+; draw-christmas-snow! : any/c any/c any/c [any/c] [#:background? boolean?] -> void?
+;   Draws christmas snow in the supplied mutable state.
 (define (draw-christmas-snow! canvas renderer tick [context #f] #:background? [background? #f])
   (define-values (transforms sources)
     (for/fold ([transforms '()] [sources '()]) ([flake (in-list (christmas-snowfall tick))])

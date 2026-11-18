@@ -1,9 +1,14 @@
 #lang racket/base
 
-(require rackunit "../session.rkt" "../../game/service-context.rkt"
-         "../../ambient-animations.rkt" "../../background-animations.rkt"
-         "../../water-animations.rkt" "../../foam-animations.rkt")
+;;; Scenery / Tests / Scheduler Tests
+;; Scenery priority, gates, random draw order and active-event lifetime.
 
+(require rackunit "../session.rkt" "../../game/service-context.rkt"
+         "../ambient.rkt" "../background.rkt"
+         "../water.rkt" "../foam.rkt")
+
+; world : [list?] -> world?
+;   Exercises world using the explicit fixtures or arguments supplied by this check.
 (define (world [draws '(0 0 0 0)])
   (define left (box draws))
   (define (next)
@@ -11,6 +16,9 @@
     (begin0 (car (unbox left)) (set-box! left (cdr (unbox left)))))
   (make-scenery-world (make-background-world) (make-ambient-world)
                       #:random-source next))
+
+; service! : any/c any/c any/c [boolean?] -> any/c
+;   Exercises service using the explicit fixtures or arguments supplied by this check.
 (define (service! s master mode [border? #f])
   (scenery-service! s (service-context master mode border?)
                     (make-water-world) (make-foam-world)))
@@ -49,7 +57,8 @@
   (service! s 2 5)
   (check-equal? (scenery-world-draws s) 3)
   (check-false (vector-ref (scenery-world-requests s) 2))
-  (check-equal? (ambient-view-kind (ambient-current-view (scenery-world-ambient s))) 'fish))
+  (check-equal? (ambient-view-kind (ambient-current-view (scenery-world-ambient
+                                                          s))) 'fish))
 
 (test-case "A repeating fish has an invisible cycle-boundary visit"
   (define s (world '(0 0 #xc5))) ; period 3, site 5, repeats enabled
@@ -59,7 +68,8 @@
   (check-equal? (scenery-world-event s) 4)
   (check-false (ambient-current-view (scenery-world-ambient s)))
   (service! s 62 5)
-  (check-equal? (ambient-view-kind (ambient-current-view (scenery-world-ambient s))) 'fish))
+  (check-equal? (ambient-view-kind (ambient-current-view (scenery-world-ambient
+                                                          s))) 'fish))
 
 (test-case "Periscope location uses bits 1 through 3 after the script draw"
   (define s (world '(0 14)))

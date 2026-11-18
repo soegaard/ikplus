@@ -1,24 +1,64 @@
 #lang racket/base
 
+;;; Input / Tests / Native Tests
+;; Native SDL/mapping checks using the recorded NES30 fixture.
+
 (require ffi/unsafe json rackunit racket/file racket/list racket/runtime-path racket/string
          "../controller.rkt" "../profiles.rkt" "../sdl3.rkt")
 
+; recording-path : path?
+;   Anchors the recording path to this module, independent of the process working directory.
 (define-runtime-path recording-path "fixtures/nes30-usb.json")
+
+; mapping-path : path?
+;   Anchors the mapping path to this module, independent of the process working directory.
 (define-runtime-path mapping-path "../mappings/nes30.txt")
 
 ;; SDL_VirtualJoystickDesc from SDL_joystick.h (SDL 3.2). The test lets SDL
 ;; apply the actual mapping to the measured raw data, without physical hardware.
 (define-cstruct _virtual-desc
   ([version _uint32] [type _uint16] [padding _uint16]
-   [vendor _uint16] [product _uint16] [axes _uint16] [buttons _uint16]
-   [balls _uint16] [hats _uint16] [touchpads _uint16] [sensors _uint16]
-   [padding1 _uint16] [padding2 _uint16] [button-mask _uint32] [axis-mask _uint32]
-   [name _string/utf-8] [touchpad-desc _pointer] [sensor-desc _pointer] [user _pointer]
-   [update _pointer] [player _pointer] [rumble _pointer] [rumble-triggers _pointer]
-   [set-led _pointer] [send-effect _pointer] [set-sensors _pointer] [cleanup _pointer]))
+                     [vendor _uint16] [product _uint16] [axes _uint16] [buttons _uint16]
+                     [balls _uint16] [hats _uint16] [touchpads _uint16] [sensors _uint16]
+                     [padding1 _uint16] [padding2 _uint16] [button-mask _uint32] [axis-mask _uint32]
+                     [name _string/utf-8] [touchpad-desc _pointer] [sensor-desc _pointer]
+                     [user _pointer]
+                     [update _pointer] [player _pointer] [rumble _pointer] [rumble-triggers
+                                                                            _pointer]
+                     [set-led _pointer] [send-effect _pointer] [set-sensors _pointer]
+                     [cleanup _pointer]))
+;; Fields are listed in constructor order.
+;; version: Version retained by the  virtual desc record.
+;; type: Type retained by the  virtual desc record.
+;; padding: Padding retained by the  virtual desc record.
+;; vendor: Vendor retained by the  virtual desc record.
+;; product: Product retained by the  virtual desc record.
+;; axes: Axes retained by the  virtual desc record.
+;; buttons: Buttons retained by the  virtual desc record.
+;; balls: Balls retained by the  virtual desc record.
+;; hats: Hats retained by the  virtual desc record.
+;; touchpads: Touchpads retained by the  virtual desc record.
+;; sensors: Sensors retained by the  virtual desc record.
+;; padding1: Padding1 retained by the  virtual desc record.
+;; padding2: Padding2 retained by the  virtual desc record.
+;; button-mask: Button mask retained by the  virtual desc record.
+;; axis-mask: Axis mask retained by the  virtual desc record.
+;; name: Name retained by the  virtual desc record.
+;; touchpad-desc: Touchpad desc retained by the  virtual desc record.
+;; sensor-desc: Sensor desc retained by the  virtual desc record.
+;; user: User retained by the  virtual desc record.
+;; update: Update retained by the  virtual desc record.
+;; player: Player retained by the  virtual desc record.
+;; rumble: Rumble retained by the  virtual desc record.
+;; rumble-triggers: Rumble triggers retained by the  virtual desc record.
+;; set-led: Set led retained by the  virtual desc record.
+;; send-effect: Send effect retained by the  virtual desc record.
+;; set-sensors: Set sensors retained by the  virtual desc record.
+;; cleanup: Cleanup retained by the  virtual desc record.
 
 (when (equal? (getenv "IKPLUS_TEST_SDL3") "1")
-  (test-case "Native SDL3 maps NES30 reports, keeps three identical pads independent, and recovers hotplug"
+  (test-case
+    "Native SDL3 maps NES30 reports, keeps three identical pads independent, and recovers hotplug"
     (define native #f)
     (define ids '())
     (define writers (make-hasheqv))
@@ -29,10 +69,10 @@
        (lambda (mappings)
          (set! native (open-sdl-driver mappings))
          (struct-copy controller-driver native
-                      [list-devices
-                       (lambda ()
-                         (filter (lambda (d) (memv (controller-device-id d) ids))
-                                 ((controller-driver-list-devices native))))]))))
+           [list-devices
+            (lambda ()
+              (filter (lambda (d) (memv (controller-device-id d) ids))
+                      ((controller-driver-list-devices native))))]))))
     (define rt (controller-runtime-info c))
     (check-not-false rt (or (controller-error c) "SDL3 initialized"))
     (define lib (ffi-lib (controller-runtime-library rt)))
@@ -74,52 +114,54 @@
       (check-true (SDL_DetachVirtualJoystick id))
       (set! ids (remv id ids)))
     (dynamic-wind
-      void
-      (lambda ()
-        (check-true (controller-runtime-main-thread? rt))
-        (check-equal? (bitwise-and (controller-runtime-subsystems rt) #x30) 0) ; no SDL video/audio
-        (define first-id (attach!))
-        (define writer (hash-ref writers first-id))
-        (define (apply-observation row)
-          (for ([x (in-list (hash-ref row 'axes))] [i (in-naturals)])
-            (check-true (SDL_SetJoystickVirtualAxis writer i x)))
-          (for ([i (in-range (hash-ref fixture 'button_count))])
-            (check-true (SDL_SetJoystickVirtualButton writer i (and (memv i (hash-ref row 'pressed)) #t))))
-          (define s (controller-poll! c))
-          (check-not-false s)
-          (check-equal? (controller-raw-axes (controller-sample-raw s)) (hash-ref row 'axes))
-          (check-equal? (controller-raw-buttons (controller-sample-raw s)) (hash-ref row 'pressed))
-          (check-equal? (pad-buttons (controller-sample-buttons s))
-                        (map string->symbol (hash-ref row 'mapped)) (hash-ref row 'physical)))
-        (define rows (hash-ref fixture 'cases))
-        (for ([row (in-list rows)]) (apply-observation row) (apply-observation (car rows)))
-        ;; Test a directional Fire chord and unplug without releasing it.
-        (apply-observation
-         (hash-set* (list-ref rows 2) 'physical "Up+Right+A" 'pressed '(0)
-                    'mapped '("up" "right" "south")))
-        (check-false (SDL_HasEvents #x600 #x6ff))
-        (detach! first-id)
-        (check-false (controller-poll! c))
-        (check-eq? (controller-state c) 'disconnected)
-        (define second-id (attach!))
-        (define reconnected (controller-poll! c))
-        (check-equal? (controller-sample-generation reconnected) 2)
-        (check-not-equal? (controller-device-id (controller-sample-device reconnected)) first-id)
-        (define thirds (list second-id (attach!) (attach!)))
-        (for ([id (in-list thirds)] [mask '(0 1 2)])
-          (define handle (hash-ref writers id))
-          (check-true (SDL_SetJoystickVirtualAxis handle 0 (if (= mask 2) 32767 0)))
-          (check-true (SDL_SetJoystickVirtualAxis handle 1 (if (= mask 0) -32768 0)))
-          (check-true (SDL_SetJoystickVirtualButton handle 0 (= mask 1))))
-        (sleep 0.26) ; discovery is throttled
-        (define sampled (controller-poll-all! c))
-        (check-equal? (map controller-sample-id sampled) thirds)
-        (check-true (apply string=? (map (lambda (s) (controller-device-guid (controller-sample-device s)))
+     void
+     (lambda ()
+       (check-true (controller-runtime-main-thread? rt))
+       (check-equal? (bitwise-and (controller-runtime-subsystems rt) #x30) 0) ; no SDL video/audio
+       (define first-id (attach!))
+       (define writer (hash-ref writers first-id))
+       (define (apply-observation row)
+         (for ([x (in-list (hash-ref row 'axes))] [i (in-naturals)])
+           (check-true (SDL_SetJoystickVirtualAxis writer i x)))
+         (for ([i (in-range (hash-ref fixture 'button_count))])
+           (check-true (SDL_SetJoystickVirtualButton writer i (and (memv i (hash-ref row
+                                                                                     'pressed)) #t))))
+         (define s (controller-poll! c))
+         (check-not-false s)
+         (check-equal? (controller-raw-axes (controller-sample-raw s)) (hash-ref row 'axes))
+         (check-equal? (controller-raw-buttons (controller-sample-raw s)) (hash-ref row 'pressed))
+         (check-equal? (pad-buttons (controller-sample-buttons s))
+                       (map string->symbol (hash-ref row 'mapped)) (hash-ref row 'physical)))
+       (define rows (hash-ref fixture 'cases))
+       (for ([row (in-list rows)]) (apply-observation row) (apply-observation (car rows)))
+       ;; Test a directional Fire chord and unplug without releasing it.
+       (apply-observation
+        (hash-set* (list-ref rows 2) 'physical "Up+Right+A" 'pressed '(0)
+                   'mapped '("up" "right" "south")))
+       (check-false (SDL_HasEvents #x600 #x6ff))
+       (detach! first-id)
+       (check-false (controller-poll! c))
+       (check-eq? (controller-state c) 'disconnected)
+       (define second-id (attach!))
+       (define reconnected (controller-poll! c))
+       (check-equal? (controller-sample-generation reconnected) 2)
+       (check-not-equal? (controller-device-id (controller-sample-device reconnected)) first-id)
+       (define thirds (list second-id (attach!) (attach!)))
+       (for ([id (in-list thirds)] [mask '(0 1 2)])
+         (define handle (hash-ref writers id))
+         (check-true (SDL_SetJoystickVirtualAxis handle 0 (if (= mask 2) 32767 0)))
+         (check-true (SDL_SetJoystickVirtualAxis handle 1 (if (= mask 0) -32768 0)))
+         (check-true (SDL_SetJoystickVirtualButton handle 0 (= mask 1))))
+       (sleep 0.26) ; discovery is throttled
+       (define sampled (controller-poll-all! c))
+       (check-equal? (map controller-sample-id sampled) thirds)
+       (check-true (apply string=? (map (lambda (s) (controller-device-guid
+                                                     (controller-sample-device s)))
                                         sampled)))
-        (check-equal? (map controller-sample-buttons sampled) (list pad-up pad-south pad-right))
-        (detach! second-id)
-        (check-equal? (map controller-sample-id (controller-poll-all! c)) (cdr thirds))
-        (check-false (SDL_HasEvents #x600 #x6ff)))
-      (lambda ()
-        (for ([id (in-list ids)]) (detach! id))
-        (controller-close! c)))))
+       (check-equal? (map controller-sample-buttons sampled) (list pad-up pad-south pad-right))
+       (detach! second-id)
+       (check-equal? (map controller-sample-id (controller-poll-all! c)) (cdr thirds))
+       (check-false (SDL_HasEvents #x600 #x6ff)))
+     (lambda ()
+       (for ([id (in-list ids)]) (detach! id))
+       (controller-close! c)))))

@@ -1,16 +1,28 @@
 #lang racket/base
 
+;;; Title / Replicas
+;; Retain/draw title fighter replicas.
+
 (require "bank.rkt" "planar.rkt")
 
 (provide make-replica-history replica-history-reset! replicas-capture! replicas-draw!
          (struct-out replica-history))
 
 (struct replica-history (large small large-reflected small-reflected) #:transparent)
+;; Fields are listed in constructor order.
+;; large: Large retained by the replica history record.
+;; small: Small retained by the replica history record.
+;; large-reflected: Large reflected retained by the replica history record.
+;; small-reflected: Small reflected retained by the replica history record.
 
+; make-replica-history : -> replica-history?
+;   Creates replica history for the supplied arguments.
 (define (make-replica-history)
   (replica-history (make-bytes (* 16 800)) (make-bytes (* 16 200))
                    (make-bytes (* 16 800)) (make-bytes (* 16 200))))
 
+; replica-history-reset! : any/c -> any/c
+;   Applies replica history reset to the supplied mutable state.
 (define (replica-history-reset! h)
   (bytes-fill! (replica-history-large h) 0)
   (bytes-fill! (replica-history-small h) 0)
@@ -18,11 +30,16 @@
   (bytes-fill! (replica-history-small-reflected h) 0))
 
 ;; Select pixel positions 1,3,5,7 from each source byte in left-to-right order.
+
+; odd-columns : vector?
+;   Holds odd columns for the operations in this module.
 (define odd-columns
   (for/vector ([b (in-range 256)])
     (for/fold ([result 0]) ([bit (in-list '(6 4 2 0))])
       (+ (* result 2) (if (bitwise-bit-set? b bit) 1 0)))))
 
+; reduce-mask! : any/c any/c any/c any/c any/c any/c any/c -> void?
+;   Applies reduce mask to the supplied mutable state.
 (define (reduce-mask! source source-start normal reflected dest-start width height)
   (for ([row (in-range height)])
     (define from (+ source-start (* row width 4)))
@@ -34,6 +51,8 @@
       (bytes-set! normal (+ to x) packed)
       (bytes-set! reflected (+ to (- width 1 x)) (reverse-byte packed)))))
 
+; replicas-capture! : any/c any/c any/c -> any/c
+;   Applies replicas capture to the supplied mutable state.
 (define (replicas-capture! h mask frame)
   (define slot (bitwise-and frame 15))
   (define large (replica-history-large h))
@@ -42,6 +61,8 @@
   (reduce-mask! large large-start (replica-history-small h)
                 (replica-history-small-reflected h) (* slot 200) 10 20))
 
+; replicas-draw! : any/c any/c any/c any/c -> void?
+;   Applies replicas draw to the supplied mutable state.
 (define (replicas-draw! h replicas frame screen)
   (for ([r (in-vector replicas)])
     (define height (replica-height r))

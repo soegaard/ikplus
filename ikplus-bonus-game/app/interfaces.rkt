@@ -1,0 +1,234 @@
+#lang racket/base
+
+;;; App / Interfaces
+;; Declares the private application interfaces and each component’s owned state accessors.
+(require racket/unit)
+(provide configuration^ clock^ audio^ scores^ input^ pause^ lifecycle^ theme^ scenery^
+         timing^ trace^ periscope^ ambient^ captures^ diagnostics^ window^ presenter^
+         scenery-render^ ball-render^ service^ scenes^ startup^)
+
+; configuration^ : signature
+;   Declares the configuration operations required when linking an application instance.
+(define-signature configuration^
+  (renderer backend event-trace-path start-fullscreen?
+            auto-periscope-capture? initial-ambient
+            auto-ambient-capture? auto-bird-capture?
+            auto-pacman-capture? auto-leaf-capture?
+            audio-trace-path audio-gain initial-music?
+            music-gain sound? initial-christmas? skip-title?
+            direct-fight? direct-demo?
+            initial-fight-speed fight-seed
+            direct-highscores? score-file direct-bomb?
+            bomb-difficulty bomb-seed initial-player-count
+            controller-mode controller-guid
+            controller-mappings on-attract-event
+            inspect-frame trace-ms
+            open-game-controller start-score-store))
+
+; clock^ : signature
+;   Declares the clock operations required when linking an application instance.
+(define-signature clock^
+  (clock-revision-ref clock-revision-set! previous-ms-ref previous-ms-set! remainder-ms-ref
+                      remainder-ms-set! reset-clock!))
+
+; audio^ : signature
+;   Declares the audio operations required when linking an application instance.
+(define-signature audio^
+  (audio-status effects-ref effects-set! eventspace-ref eventspace-set! music?-ref
+                music?-set! sounds?-ref sounds?-set! sync-audio-pause! toggle-music!
+                toggle-sounds!))
+
+; scores^ : signature
+;   Declares the scores operations required when linking an application instance.
+(define-signature scores^
+  (ensure-score-store! enter-highscores! finalize-highscore! highscore-single-step!
+                       leave-highscores! score-assets-ref score-assets-set! score-closing?-ref
+                       score-closing?-set! score-displaced?-ref score-displaced?-set!
+                       score-error-ref
+                       score-error-set! score-handoff-ref score-handoff-set! score-origin-ref
+                       score-origin-set! score-serial-ref score-serial-set! score-session-ref
+                       score-session-set! score-source-ref score-source-set!
+                       score-store-ref score-store-set!))
+
+; input^ : signature
+;   Declares the input operations required when linking an application instance.
+(define-signature input^
+  (close-controller! consume-scene-input! controller-disconnected?-ref
+                     controller-disconnected?-set! ensure-controller-paused! input-ref input-set!
+                     input-source keyboard-action! match-sources-ref match-sources-set!
+                     missing-match-slots note-game-activation! open-game-input! pad-ref pad-sample
+                     pad-set! recovery-slot-ref recovery-slot-set! select-recovery-slot!
+                     select-solo-pad! service-controller! solo-pad-ref solo-pad-set!))
+
+; pause^ : signature
+;   Declares the pause operations required when linking an application instance.
+(define-signature pause^
+  (advance-one! cancel-fight-pause-request! change-pause! fight-pause-phase?-ref
+                fight-pause-phase?-set! fight-pause-start-ms-ref fight-pause-start-ms-set!
+                fight-pause-tick next-spawn! pause-control-ref pause-control-set! paused?-ref
+                paused?-set! reset-pause! reset-pause-hud! toggle-pause!))
+
+; lifecycle^ : signature
+;   Declares the lifecycle operations required when linking an application instance.
+(define-signature lifecycle^
+  (close-window! close-window-now! closed?-ref closed?-set! failed?-ref failed?-set!
+                 render-error scene-open?))
+
+; theme^ : signature
+;   Declares the theme operations required when linking an application instance.
+(define-signature theme^
+  (christmas-activation-ref christmas-activation-set! christmas-art-ref christmas-art-set!
+                            christmas-ref christmas-set! christmas-tick
+                            title-content-height toggle-christmas!
+                            visible-christmas))
+
+; scenery^ : signature
+;   Declares the scenery operations required when linking an application instance.
+(define-signature scenery^
+  (ambient-state-ref ambient-state-set! background-animations?-ref
+                     background-animations?-set! background-state-ref background-state-set!
+                     foam-state-ref
+                     foam-state-set! preview-retail-leaf-eater! preview-worm! reset-scenery!
+                     scenery-service-step! scenery-state-ref scenery-state-set! scenery?-ref
+                     scenery?-set! set-background-animations! water-state-ref water-state-set!))
+
+; timing^ : signature
+;   Declares the timing operations required when linking an application instance.
+(define-signature timing^
+  (callback-rate-ref callback-rate-set! catch-up-bursts-ref catch-up-bursts-set!
+                     extra-catch-up-ticks-ref extra-catch-up-ticks-set! format-milliseconds
+                     fps-start-ms-ref
+                     fps-start-ms-set! frame-count-ref frame-count-set! frame-gap-count-ref
+                     frame-gap-count-set! gc-baseline-ms-ref gc-baseline-ms-set!
+                     last-render-finished-ms-ref last-render-finished-ms-set! last-render-ms-ref
+                     last-render-ms-set! long-gaps-with-gc-ref long-gaps-with-gc-set!
+                     max-timer-gap-ms-ref max-timer-gap-ms-set! recent-frame-gap-stats
+                     record-render! reset-timing-diagnostics!))
+
+; trace^ : signature
+;   Declares the trace operations required when linking an application instance.
+(define-signature trace^
+  (audio-trace-state-ref audio-trace-state-set! record-attract! save-event-trace!
+                         start-event-trace-session! trace-bonus-sound!
+                         trace-campaign-event! trace-fight-event!
+                         trace-highscore! trace-input! trace-restart! trace-state-ref
+                         trace-state-set!
+                         trace-title-span!))
+
+; periscope^ : signature
+;   Declares the periscope operations required when linking an application instance.
+(define-signature periscope^
+  (begin-periscope-export! cancel-periscope-capture! periscope-capture-status-ref
+                           periscope-capture-status-set! periscope-export-timer-ref
+                           periscope-export-timer-set!
+                           periscope-recorded-count-ref periscope-recorded-count-set!
+                           periscope-recording-ref
+                           periscope-recording-set! periscope-showcase-state-ref
+                           periscope-showcase-state-set!
+                           preview-periscope!))
+
+; ambient^ : signature
+;   Declares the ambient operations required when linking an application instance.
+(define-signature ambient^
+  (ambient-capture-status-ref ambient-capture-status-set! ambient-capture-target-ref
+                              ambient-capture-target-set! ambient-export-timer-ref
+                              ambient-export-timer-set!
+                              ambient-panel-order-ref ambient-panel-order-set!
+                              ambient-recorded-count-ref
+                              ambient-recorded-count-set! ambient-recording-ref
+                              ambient-recording-set!
+                              ambient-showcase-state-ref ambient-showcase-state-set!
+                              begin-ambient-export!
+                              cancel-ambient-capture! leaf-panel-backgrounds-ref
+                              leaf-panel-backgrounds-set!
+                              preview-ambient!))
+
+; captures^ : signature
+;   Declares the captures operations required when linking an application instance.
+(define-signature captures^
+  (capture-active?))
+
+; diagnostics^ : signature
+;   Declares the diagnostics operations required when linking an application instance.
+(define-signature diagnostics^
+  (ambient-button-ref ambient-button-set! assigned-source-name
+                      background-animation-control-ref background-animation-control-set!
+                      bird-button-ref
+                      bird-button-set! controller-action-available? debug-window-ref
+                      debug-window-set!
+                      fps-control-ref fps-control-set! leaf-button-ref leaf-button-set!
+                      maybe-refresh-labels! open-diagnostics-window! pacman-button-ref
+                      pacman-button-set! pause-button-ref pause-button-set! periscope-button-ref
+                      periscope-button-set! refresh-labels! selection-box-control-ref
+                      selection-box-control-set! update-scene-controls!))
+
+; window^ : signature
+;   Declares the window operations required when linking an application instance.
+(define-signature window^
+  (open-game-window! view-ref view-set! window-ref window-set!))
+
+; presenter^ : signature
+;   Declares the presenter operations required when linking an application instance.
+(define-signature presenter^
+  (active-fps-visible? bomb-renderer-ref bomb-renderer-set! close-title-presentation!
+                       cpu-art-ref cpu-art-set! current-scale-ref current-scale-set!
+                       fight-fps-visible?-ref
+                       fight-fps-visible?-set! fight-renderer-ref fight-renderer-set!
+                       fps-visible?-ref
+                       fps-visible?-set! gpu-art-ref gpu-art-set! gpu-scene-ref
+                       gpu-scene-set! gpu?-ref
+                       gpu?-set! load-game-art! paint-raster paused-frame present-scene
+                       raster-present-ref raster-present-set! raster-scene-ref raster-scene-set!
+                       raster-title-ref raster-title-set! render-gpu request-frame! set-fps-visible!
+                       title-renderer-ref title-renderer-set! toggle-fps-visible!))
+
+; scenery-render^ : signature
+;   Declares the scenery render operations required when linking an application instance.
+(define-signature scenery-render^
+  (draw-ambient-location-numbers draw-ambient-views draw-courtyard! draw-leaf-parts
+                                 draw-periscope-location-numbers draw-periscope-views
+                                 draw-water-effects))
+
+; ball-render^ : signature
+;   Declares the ball render operations required when linking an application instance.
+(define-signature ball-render^
+  (draw-scene))
+
+; service^ : signature
+;   Declares the service operations required when linking an application instance.
+(define-signature service^
+  (make-game-timer! mark-fight-error! service-single-step! step-without-playback!
+                    ticker-ref ticker-set!))
+
+; scenes^ : signature
+;   Declares the scenes operations required when linking an application instance.
+(define-signature scenes^
+  (attract-active? attract-error-ref attract-error-set! attract-playback? attract-ref
+                   attract-set! bomb-current-ref bomb-current-set! bomb-practice-ref
+                   bomb-practice-set!
+                   bomb-scene? bonus-scene? campaign-ref campaign-set! cancel-attract!
+                   choose-player-count! collisions?-ref collisions?-set! deflect-selected!
+                   demo-scene?
+                   discard-campaign! ensure-fight-art! enter-bomb! enter-bonus! enter-demo!
+                   enter-title! fail-attract! fight-bank-ref fight-bank-set! fight-error-ref
+                   fight-error-set! fight-ref fight-scene? fight-set! fight-speed-choice-ref
+                   fight-speed-choice-set! finish-scene-change! highscore-scene?
+                   initialize-scenes! install-bonus-session! player-count-ref
+                   player-count-set! player-hit?-ref player-hit?-set! practice-bomb?
+                   practice-bonus? prepare-attract-assets! progress-ref progress-set!
+                   replace-setup! restart! restart-trace-pending?-ref
+                   restart-trace-pending?-set! restart-until-ms-ref
+                   restart-until-ms-set! scene-ref scene-set! selected-slot-ref
+                   selected-slot-set! selection-box?-ref selection-box?-set!
+                   session-ref session-set! set-selection-box! setup-action!
+                   setup-ref setup-set! simulation-ref simulation-set!
+                   start-selected-game! title-ref title-scene? title-set!
+                   title-start-ms-ref title-start-ms-set!
+                   title-unavailable?-ref title-unavailable?-set!
+                   toggle-collisions! toggle-player-hit!
+                   toggle-selection-box! window-title))
+
+; startup^ : signature
+;   Declares the startup operations required when linking an application instance.
+(define-signature startup^
+  (start-game!))

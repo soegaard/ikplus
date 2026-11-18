@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Fight / Render
+;; Cache composed fighter images and present raster/GPU resources.
+
 (require skia skia/gpu "composite.rkt" "state.rkt")
 
 (provide make-fight-renderer fight-renderer-image! fight-renderer-compose! fight-renderer-close!)
@@ -7,12 +10,26 @@
 (struct fight-renderer
   (bank indices rgba [palette #:mutable] [belts #:mutable]
         [key #:mutable] [context #:mutable] [image #:mutable]))
+;; Fields are listed in constructor order.
+;; bank: Bank retained by the fight renderer record.
+;; indices: Indices retained by the fight renderer record.
+;; rgba: Rgba retained by the fight renderer record.
+;; palette: Palette retained by the fight renderer record.
+;; belts: Belts retained by the fight renderer record.
+;; key: Key retained by the fight renderer record.
+;; context: Context retained by the fight renderer record.
+;; image: Image retained by the fight renderer record.
+;; Mutable fields belong to the component that created the record.
 
+; make-fight-renderer : any/c -> fight-renderer?
+;   Creates fight renderer for the supplied arguments.
 (define (make-fight-renderer bank)
   (define size (* fight-width fight-height))
   (fight-renderer bank (make-bytes size) (make-bytes (* 4 size))
                   #f #f #f #f #f))
 
+; fight-renderer-close! : any/c -> any/c
+;   Applies fight renderer close to the supplied mutable state.
 (define (fight-renderer-close! renderer)
   (when (fight-renderer-image renderer)
     (skia-close! (fight-renderer-image renderer))
@@ -20,14 +37,17 @@
   (set-fight-renderer-key! renderer #f)
   (set-fight-renderer-context! renderer #f))
 
+; fight-renderer-image! : any/c any/c boolean? [any/c] [#:hats any/c] -> any/c
+;   Applies fight renderer image to the supplied mutable state.
 (define (fight-renderer-image! renderer frame paused? [context #f] #:hats [hats #f])
   (define hud (fight-display-hud frame))
   (define display-paused? (or paused? (eq? (fight-hud-phase hud) 'pause)))
   (define key
     (list (fight-display-picture frame) (struct-copy fight-hud hud
-                                                    [master (if (and display-paused? (bitwise-bit-set?
-                                                                              (fight-hud-master hud) 4))
-                                                                16 0)])
+                                          [master (if (and display-paused?
+                                                           (bitwise-bit-set?
+                                                            (fight-hud-master hud) 4))
+                                                      16 0)])
           display-paused? hats))
   (fight-renderer-compose! renderer key (fight-hud-belts hud)
                            (lambda (bank pixels)
@@ -35,6 +55,8 @@
                                                      #:paused? display-paused? #:hats hats))
                            context))
 
+; fight-renderer-compose! : any/c any/c any/c any/c any/c -> any/c
+;   Applies fight renderer compose to the supplied mutable state.
 (define (fight-renderer-compose! renderer key belts paint! context)
   (unless (and (eq? context (fight-renderer-context renderer))
                (equal? key (fight-renderer-key renderer)))

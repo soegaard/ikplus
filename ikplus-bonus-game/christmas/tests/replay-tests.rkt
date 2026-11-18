@@ -1,26 +1,47 @@
 #lang racket/base
 
+;;; Christmas / Tests / Replay Tests
+;; Deterministic seasonal input and state replays.
+
 (require rackunit
          "../assets.rkt" "../state.rkt"
-         "../../ambient-animations.rkt" "../../background-animations.rkt"
-         "../../water-animations.rkt" "../../foam-animations.rkt" "../../scenery/session.rkt"
+         "../../scenery/ambient.rkt" "../../scenery/background.rkt"
+         "../../scenery/water.rkt" "../../scenery/foam.rkt" "../../scenery/session.rkt"
          "../../campaign/session.rkt" "../../fight/bank.rkt"
          "../../fight/composite.rkt" "../../fight/session.rkt"
-         "../../physics/ikplus-ball-core.rkt" "../../physics/ikplus-bonus-session.rkt"
-         "../../physics/ikplus-shield-collision.rkt" "../../bomb/session.rkt")
+         "../../bonus/ball/world.rkt" "../../bonus/ball/session.rkt"
+         "../../bonus/ball/collision.rkt" "../../bonus/bomb/session.rkt")
 
+; bank : any/c
+;   Provides the bank fixture used by the checks below.
 (define bank (load-fight-bank))
+
+; hats : any/c
+;   Provides the hats fixture used by the checks below.
 (define hats (christmas-art-hats (load-christmas-art)))
+
+; masks : any/c
+;   Provides the masks fixture used by the checks below.
 (define masks (load-visible-collision-masks))
 
 (struct run (campaign christmas scenery water foam) #:transparent)
+;; Fields are listed in constructor order.
+;; campaign: Campaign retained by the run record.
+;; christmas: Christmas retained by the run record.
+;; scenery: Scenery retained by the run record.
+;; water: Water retained by the run record.
+;; foam: Foam retained by the run record.
 
+; make-run : boolean? -> run?
+;   Exercises make run using the explicit fixtures or arguments supplied by this check.
 (define (make-run festive?)
   (run (make-campaign-session bank masks #:seed 49)
        (make-christmas-state festive?)
        (make-scenery-world (make-background-world) (make-ambient-world))
        (make-water-world) (make-foam-world)))
 
+; step! : any/c any/c -> any/c
+;   Exercises step using the explicit fixtures or arguments supplied by this check.
 (define (step! r codes)
   (christmas-step! (run-christmas r))
   (campaign-step! (run-campaign r) codes
@@ -28,6 +49,8 @@
                   (lambda (context)
                     (scenery-service! (run-scenery r) context (run-water r) (run-foam r)))))
 
+; model-view : any/c -> list?
+;   Exercises model view using the explicit fixtures or arguments supplied by this check.
 (define (model-view r)
   (define c (run-campaign r))
   (define s (run-scenery r))
@@ -39,15 +62,20 @@
           [(bomb) (list (bomb-session-phase session) (bomb-session-points session)
                         (bomb-session-revision session))]
           [else #f])
-        (scenery-world-tick s) (scenery-world-event s) (scenery-world-seed s) (scenery-world-draws s)))
+        (scenery-world-tick s) (scenery-world-event s) (scenery-world-seed s)
+        (scenery-world-draws s)))
 
 ;; Seed 49 and this input sequence play through both bonuses. The same
 ;; opening is used by the campaign's keyboard/controller replay.
+
+; fight-code : any/c -> exact-integer?
+;   Seed 49 and this input sequence play through both bonuses.
 (define (fight-code tick)
   (cond [(< tick 76) 15] [(< tick 190) 7]
         [(< (modulo tick 35) 23) 5] [else 15]))
 
-(test-case "Themed drawing leaves the original fight, ball, bomb, scenery, and sound replay unchanged"
+(test-case
+  "Themed drawing leaves the original fight, ball, bomb, scenery, and sound replay unchanged"
   (define regular (make-run #f))
   (define festive (make-run #t))
   (define c (run-campaign festive))

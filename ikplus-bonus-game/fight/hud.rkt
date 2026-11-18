@@ -1,18 +1,26 @@
 #lang racket/base
 
-(require "bank.rkt" "math.rkt" "messages.rkt" "palette-indices.rkt" "rules.rkt" "score.rkt" "state.rkt"
+;;; Fight / Hud
+;; Fight HUD, belt display, glyphs and scene messages.
+
+(require "bank.rkt" "../game/number.rkt" "messages.rkt" "palette-indices.rkt" "rules.rkt"
+         "score.rkt" "state.rkt"
          "../game/players.rkt")
 
 (provide draw-fight-hud! draw-scene-message! draw-belt-message! draw-glyph! local-ink-index)
 
 ;; put! writes one destination palette index. paint-sprite! draws indexed
 ;; masked artwork at logical screen coordinates.
+
+; draw-glyph! : any/c any/c any/c any/c any/c any/c any/c [#:replace? boolean?] [#:scale-y
+;     exact-integer?] [#:outline? boolean?] -> void?
+;   put! writes one destination palette index.
 (define (draw-glyph! put! font rows code x y color
                      #:replace? [replace? #f] #:scale-y [scale-y 1] #:outline? [outline? #f])
   (for ([row (in-range rows)])
     (define bits (bytes-ref font (+ (* rows code) row)))
     (define edge (bitwise-xor bits (bitwise-ior bits (arithmetic-shift bits 1)
-                                               (arithmetic-shift bits -1))))
+                                                (arithmetic-shift bits -1))))
     (for ([dx (in-range 8)])
       (define mask (arithmetic-shift #x80 (- dx)))
       (define ink
@@ -24,6 +32,8 @@
         (for ([dy (in-range scale-y)])
           (put! (+ x dx) (+ y (* row scale-y) dy) ink))))))
 
+; draw-fight-hud! : any/c any/c any/c any/c boolean? -> any/c
+;   Draws fight hud in the supplied mutable state.
 (define (draw-fight-hud! bank frame put! paint-sprite! paused?)
   (define h (fight-display-hud frame))
   (define p (fight-display-picture frame))
@@ -78,6 +88,8 @@
   (paint-sprite! 'fixed-badge 256 10)
   (paint-sprite! (string->symbol (format "speed-~a" (fight-hud-speed h))) 288 10))
 
+; draw-local-line! : any/c any/c any/c any/c -> void?
+;   Draws local line in the supplied mutable state.
 (define (draw-local-line! bank put! text y)
   (define width (* 8 (string-length text)))
   (define left (quotient (- 320 width) 2))
@@ -89,17 +101,21 @@
     (define code (if (char=? c #\space) #x0a (- (char->integer c) #x30)))
     (draw-glyph! put! font 8 code (+ left (* x 8)) y local-ink-index)))
 
+; draw-scene-message! : any/c any/c any/c any/c any/c -> any/c
+;   Draws scene message in the supplied mutable state.
 (define (draw-scene-message! bank picture put! paint-sprite! paint-speaker!)
   (define id (fight-picture-message picture))
   (cond
     [(local-result? id)
      (define leaders (local-result-leaders id))
      (draw-local-line! bank put! (if (null? (cdr leaders))
-                                    (string-append (player-color (car leaders)) " WINS")
-                                    "DRAW")
+                                     (string-append (player-color (car leaders)) " WINS")
+                                     "DRAW")
                        82)]
     [else (draw-retail-message! bank picture put! paint-sprite! paint-speaker!)]))
 
+; draw-retail-message! : any/c any/c any/c any/c any/c -> void?
+;   Draws retail message in the supplied mutable state.
 (define (draw-retail-message! bank picture put! paint-sprite! paint-speaker!)
   (define id (fight-picture-message picture))
   (define speaker (fight-picture-speaker picture))
@@ -169,6 +185,8 @@
       (define y (+ 140 (caddr mark)))
       (paint-sprite! (string->symbol (format "decoration-~a" phase)) x y))))
 
+; draw-belt-message! : any/c any/c any/c -> any/c
+;   Draws belt message in the supplied mutable state.
 (define (draw-belt-message! bank frame put!)
   (define id (fight-picture-aux-id (fight-display-picture frame)))
   (cond
@@ -180,6 +198,8 @@
                          (+ 38 (* slot 14))))]
     [else (draw-retail-belt-message! bank frame put! id)]))
 
+; draw-retail-belt-message! : any/c any/c any/c any/c -> void?
+;   Draws retail belt message in the supplied mutable state.
 (define (draw-retail-belt-message! bank frame put! id)
   (when id
     (define script (bank-bytes bank (string->symbol (format "aux-~a" id))))

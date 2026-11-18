@@ -1,22 +1,45 @@
 #lang racket/base
 
-(require rackunit "../../input/controller.rkt" "../bank.rkt" "../session.rkt" "../table.rkt"
-         "../../fight/bank.rkt" "../../fight/math.rkt" "../../fight/session.rkt" "../../fight/state.rkt"
-         "../../input/actions.rkt" "../../input/players.rkt" "../../input/profiles.rkt"
-         "../../input/tests/fixtures.rkt" "../../title/scene-control.rkt")
+;;; Highscore / Tests / Model Tests
+;; Table insertion, browser and joystick initials entry.
 
+(require "../../input/scene-actions.rkt")
+
+(require rackunit "../../input/controller.rkt" "../bank.rkt" "../session.rkt" "../table.rkt"
+         "../../fight/bank.rkt" "../../game/number.rkt" "../../fight/session.rkt"
+         "../../fight/state.rkt"
+         "../../input/actions.rkt" "../../input/players.rkt" "../../input/profiles.rkt"
+         "../../input/tests/fixtures.rkt" "../../input/keyboard.rkt")
+
+; defaults : any/c
+;   Provides the defaults fixture used by the checks below.
 (define defaults (make-default-highscore-table (load-highscore-bank)))
+
+; bank : any/c
+;   Provides the bank fixture used by the checks below.
 (define bank (load-fight-bank))
+
+; neutral : exact-integer?
+;   Provides the neutral fixture used by the checks below.
 (define neutral #x0f)
+
+; fire : exact-integer?
+;   Provides the fire fixture used by the checks below.
 (define fire #x1f)
 
+; fresh-entry : [exact-integer?] -> any/c
+;   Exercises fresh entry using the explicit fixtures or arguments supplied by this check.
 (define (fresh-entry [total #x8900])
   (make-highscore-entry defaults (make-fight-session bank) "candidate" 0 total))
 
+; advance! : any/c any/c [any/c] -> any/c
+;   Exercises advance using the explicit fixtures or arguments supplied by this check.
 (define (advance! s n [code neutral])
   (for/fold ([result #f]) ([_ (in-range n)])
     (or (highscore-step! s code) result)))
 
+; enter-initials! : any/c [any/c] -> any/c
+;   Exercises enter initials using the explicit fixtures or arguments supplied by this check.
 (define (enter-initials! s [code neutral])
   (advance! s 205 code)
   (check-eq? (highscore-session-phase s) 'initials))
@@ -26,7 +49,8 @@
     (check-equal? (* 100 (bcd->integer (score-row-score row))) points))
   (check-equal? (score-row-initials (vector-ref defaults 25)) #"\43\14\14")
   (for ([score '(#x0 #x50 #x51 #x52 #x89 #x100 #x6799)]
-        [outcome '(byte-sum-bypass rejected rejected qualified qualified qualified byte-sum-bypass)]
+        [outcome '(byte-sum-bypass rejected rejected qualified qualified qualified
+                                   byte-sum-bypass)]
         [row '(50 50 50 49 12 1 0)])
     (define candidate (prepare-highscore-candidate defaults "candidate" score))
     (check-eq? (score-candidate-outcome candidate) outcome)
@@ -58,7 +82,8 @@
       (or (highscore-step! s code) attempt)))
   (check-equal? submission (score-attempt "candidate" #x89 #"\21\25\50"))
   (check-equal? (highscore-rank (highscore-session-table s) "candidate") 13)
-  (check-equal? (score-row-initials (vector-ref (highscore-session-table s) 12)) #"\21\25\50")
+  (check-equal? (score-row-initials (vector-ref (highscore-session-table s) 12))
+                #"\21\25\50")
   (check-false (highscore-finalize! s))
   (highscore-step! s neutral)
   (check-eq? (highscore-session-phase s) 'acknowledge)
@@ -117,12 +142,14 @@
   (set-highscore-session-wraps! s 9)
   (check-equal? (highscore-step! s fire) (score-attempt "candidate" #x89 #"\21\14\14")))
 
-(test-case "Rejection shows both original messages and then browses, while zero bypasses the first message"
+(test-case
+  "Rejection shows both original messages and then browses, while zero bypasses the first message"
   (for ([total '(#x2000 0)])
     (define s (fresh-entry total))
     (unless (zero? total)
       (advance! s 5)
-      (check-equal? (fight-picture-message (fight-state-presented (highscore-session-fight s))) #x13)
+      (check-equal? (fight-picture-message (fight-state-presented (highscore-session-fight
+                                                                   s))) #x13)
       (advance! s 195))
     (check-eq? (highscore-session-phase s) 'practice-message)
     (advance! s 5)
@@ -133,7 +160,8 @@
     (check-equal? (highscore-session-displayed-row s) 49)
     (check-false (highscore-finalize! s))))
 
-(test-case "Browser pages publish independently of direction polling and stop at the source time limit"
+(test-case
+  "Browser pages publish independently of direction polling and stop at the source time limit"
   (define s (make-highscore-browser defaults (make-fight-session bank #:humans '(0 0 0))))
   (check-equal? (length (highscore-view-rows (highscore-presented-view s))) 1)
   (advance! s 11)
@@ -154,8 +182,9 @@
   (define (observe! owner-buttons other-buttons [generation 1])
     (set! seq (add1 seq))
     (player-input-observe! input
-      (list (nes30-sample seq owner-buttons #:generation generation)
-            (nes30-sample seq other-buttons #:device other #:generation (add1 generation)))))
+                           (list (nes30-sample seq owner-buttons #:generation generation)
+                                 (nes30-sample seq other-buttons #:device other
+                                               #:generation (add1 generation)))))
   (define (step! a b)
     (observe! a b)
     (highscore-step! s (controls-fight-code (player-input-controls input 'keyboard 1))))

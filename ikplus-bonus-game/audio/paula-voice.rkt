@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Audio / Paula Voice
+;; Software sample voice with Paula-style period and register behavior.
+
 (require "music-bank.rkt" "sample-bank.rkt")
 
 (provide make-paula-voice paula-write! paula-start! paula-stop!
@@ -12,10 +15,26 @@
                           [active? #:mutable] [cursor #:mutable]
                           [end #:mutable] [current #:mutable]
                           [countdown #:mutable]) #:transparent)
+;; Fields are listed in constructor order.
+;; bank: Immutable addressed sample bank.
+;; address: Even programmed byte address reloaded at the next span boundary.
+;; length: Programmed sample length in 16-bit words.
+;; period: Positive Paula clock period.
+;; volume: Paula volume from 0 through 64.
+;; active?: Whether DMA is running.
+;; cursor: Current byte address.
+;; end: Exclusive byte address of the current span.
+;; current: Held signed 8-bit sample.
+;; countdown: Remaining period multiplied by the output sample rate.
+;; Mutable fields belong to the component that created the record.
 
+; make-paula-voice : any/c -> paula-voice?
+;   Creates an inactive sample voice with period 428 and zero volume.
 (define (make-paula-voice bank)
   (paula-voice bank 0 0 428 0 #f 0 0 0 0))
 
+; paula-write! : any/c any/c any/c -> any/c
+;   Writes a Paula-style register, preserving phase for period and volume changes.
 (define (paula-write! ch register value)
   (case register
     [(address) (set-paula-voice-address! ch (bitwise-and value (bitwise-not 1)))]
@@ -25,6 +44,8 @@
                                               64 (bitwise-and value 63)))]
     [else (error 'paula-write! "unknown register ~a" register)]))
 
+; fetch! : any/c -> any/c
+;   Applies fetch to the supplied mutable state.
 (define (fetch! ch)
   (when (>= (paula-voice-cursor ch) (paula-voice-end ch))
     (define start (paula-voice-address ch))
@@ -37,6 +58,8 @@
   (set-paula-voice-cursor! ch (add1 (paula-voice-cursor ch)))
   (set-paula-voice-countdown! ch (* (paula-voice-period ch) output-rate)))
 
+; paula-start! : any/c -> void?
+;   Starts an inactive voice and fetches the first sample byte from its programmed span.
 (define (paula-start! ch)
   (unless (paula-voice-active? ch)
     (set-paula-voice-active?! ch #t)
@@ -44,11 +67,15 @@
     (set-paula-voice-end! ch 0)
     (fetch! ch)))
 
+; paula-stop! : any/c -> any/c
+;   Disables the voice and clears its held sample and countdown.
 (define (paula-stop! ch)
   (set-paula-voice-active?! ch #f)
   (set-paula-voice-current! ch 0)
   (set-paula-voice-countdown! ch 0))
 
+; paula-frame : any/c -> any/c
+;   Produces one output sample while advancing DMA even when the voice volume is zero.
 (define (paula-frame ch)
   (if (or (not (paula-voice-active? ch)) (zero? (paula-voice-volume ch)))
       (begin
@@ -56,6 +83,8 @@
         (if (paula-voice-active? ch) (advance-frame! ch #f) 0))
       (advance-frame! ch #t)))
 
+; advance-frame! : any/c boolean? -> any/c
+;   Integrates the held Paula sample over one output frame and advances source-byte boundaries.
 (define (advance-frame! ch audible?)
   (let loop ([remaining pal-clock] [area 0])
     (if (zero? remaining)

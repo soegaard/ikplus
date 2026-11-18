@@ -1,24 +1,55 @@
 #lang racket/base
 
+;;; Christmas / Assets
+;; Load seasonal art, hat patches and tree-light data.
+
 (require racket/list racket/match racket/math racket/runtime-path
          "hats.rkt")
 
 (provide (struct-out christmas-art) (struct-out tree-light)
          load-christmas-art christmas-bauble-path hat-cell-size)
 
+; art-path : path?
+;   Anchors the art path to this module, independent of the process working directory.
 (define-runtime-path art-path "../assets/christmas/art.rktd")
+
+; christmas-bauble-path : path?
+;   Anchors the christmas bauble path to this module, independent of the process working directory.
 (define-runtime-path christmas-bauble-path "../assets/christmas/baubles.png")
+
+; hat-cell-size : exact-integer?
+;   Defines hat cell size in the representation used by this module.
 (define hat-cell-size 24)
 
 (struct christmas-art (hats strands caps) #:transparent)
+;; Fields are listed in constructor order.
+;; hats: Hats retained by the christmas art record.
+;; strands: Strands retained by the christmas art record.
+;; caps: Caps retained by the christmas art record.
 (struct tree-light (x y hue group) #:transparent)
+;; Fields are listed in constructor order.
+;; x: X in the coordinate system of this record’s producer.
+;; y: Y in the coordinate system of this record’s producer.
+;; hue: Hue retained by the tree light record.
+;; group: Group retained by the tree light record.
 (struct template (width rows origin-x origin-y) #:transparent)
+;; Fields are listed in constructor order.
+;; width: Width in the coordinate system of this record’s producer.
+;; rows: Rows retained by the template record.
+;; origin-x: Origin x retained by the template record.
+;; origin-y: Origin y retained by the template record.
 
+; hat-inks : hash?
+;   Holds hat inks for the operations in this module.
 (define hat-inks (hash #\. 0 #\R 1 #\r 2 #\w 3 #\g 4))
 
+; require-art : any/c ... -> any/c
+;   Holds require art for the operations in this module.
 (define (require-art ok? message . args)
   (unless ok? (apply error 'load-christmas-art message args)))
 
+; decode-template : any/c -> (values any/c template?)
+;   Decodes template for the supplied arguments.
 (define (decode-template spec)
   (match-define (list name x y rows ...) spec)
   (define w (string-length (car rows)))
@@ -32,11 +63,15 @@
                        (for*/list ([row (in-list rows)] [ch (in-string row)])
                          (hash-ref hat-inks ch))) x y)))
 
+; in-clear-rect? : any/c any/c any/c -> any/c
+;   Tests whether in clear rect holds for the supplied state.
 (define (in-clear-rect? x y rectangles)
   (for/or ([r (in-list rectangles)])
     (match-define (list left top width height) r)
     (and (<= left x) (< x (+ left width)) (<= top y) (< y (+ top height)))))
 
+; position-hat : any/c any/c any/c any/c any/c -> hat-patch?
+;   Returns position hat for the supplied state or lookup arguments.
 (define (position-hat source brim-x brim-y degrees rectangles)
   (define w (template-width source))
   (define rows (template-rows source))
@@ -47,17 +82,19 @@
   ;; Sample the template in reverse so diagonal versions keep solid trim.
   (define pixels
     (for*/list ([dy (in-range -16 17)] [dx (in-range -16 17)]
-                #:do [(define sx (+ (template-origin-x source)
-                                    (inexact->exact (round (+ (* dx cosine) (* dy sine))))))
-                      (define sy (+ (template-origin-y source)
-                                    (inexact->exact (round (- (* dy cosine) (* dx sine))))))
-                      (define x (+ brim-x dx))
-                      (define y (+ brim-y dy))]
-                ;; The last eight scene rows belong to the floor shadows.
-                #:when (and (< -1 sx w) (< -1 sy h) (< y 96)
-                            (not (in-clear-rect? x y rectangles)))
-                #:do [(define ink (bytes-ref rows (+ sx (* sy w))))]
-                #:when (positive? ink))
+                                       #:do [(define sx (+ (template-origin-x source)
+                                                           (inexact->exact
+                                        (round (+ (* dx cosine) (* dy sine))))))
+                                             (define sy (+ (template-origin-y source)
+                                                           (inexact->exact
+                                        (round (- (* dy cosine) (* dx sine))))))
+                                             (define x (+ brim-x dx))
+                                             (define y (+ brim-y dy))]
+                                       ;; The last eight scene rows belong to the floor shadows.
+                                       #:when (and (< -1 sx w) (< -1 sy h) (< y 96)
+                                                   (not (in-clear-rect? x y rectangles)))
+                                       #:do [(define ink (bytes-ref rows (+ sx (* sy w))))]
+                                       #:when (positive? ink))
       (list x y ink)))
   (require-art (pair? pixels) "empty painted hat at (~a, ~a)" brim-x brim-y)
   (define left (apply min (map car pixels)))
@@ -73,6 +110,8 @@
     (bytes-set! inks (+ (- x left) (* (- y top) width)) ink))
   (hat-patch left top width height (bytes->immutable-bytes inks)))
 
+; load-christmas-art : [any/c] -> christmas-art?
+;   Loads christmas art for the supplied arguments.
 (define (load-christmas-art [path art-path])
   (match-define
     (list 'christmas-art 1 (list 'hats template-specs ...)

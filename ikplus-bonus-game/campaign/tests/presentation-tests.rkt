@@ -1,27 +1,41 @@
 #lang racket/base
 
+;;; Campaign / Tests / Presentation Tests
+;; Campaign bonus fighter/message/HUD presentation.
+
 (require json racket/format racket/runtime-path rackunit skia skia/gpu
          "fixtures.rkt" "../session.rkt"
          "../../fight/composite.rkt" "../../fight/render.rkt"
-         "../../fight/state.rkt" "../../physics/ikplus-ball-core.rkt")
+         "../../fight/state.rkt" "../../bonus/ball/world.rkt")
 
+; indices : any/c -> any/c
+;   Exercises indices using the explicit fixtures or arguments supplied by this check.
 (define (indices frame)
   (compose-fight-indices! bank frame (make-bytes (* 320 200))))
 
+; at : any/c any/c any/c -> byte?
+;   Exercises at using the explicit fixtures or arguments supplied by this check.
 (define (at pixels x y) (bytes-ref pixels (+ (* y 320) x)))
 
+; masks-file : path?
+;   Anchors the masks file to this module, independent of the process working directory.
 (define-runtime-path masks-file "../../assets/provisional_collision_masks.json")
+
+; fighter-masks : any/c
+;   Provides the fighter masks fixture used by the checks below.
 (define fighter-masks (hash-ref (call-with-input-file masks-file read-json) 'fighters))
 
 (test-case "Bonus intros use the original white and red pose masks, palette and HUD"
   (for* ([slot '(0 1)] [face '(left right)])
-    (define c (make-campaign-session bank masks #:humans (if (= slot 0) '(1 0 0) '(0 1 0))))
+    (define c (make-campaign-session bank masks #:humans (if (= slot 0) '(1 0 0)
+                                                             '(0 1 0))))
     (enter-fixture-bonus! c)
     (when (eq? face 'right) (campaign-step! c #(7 7)))
     (define frame (campaign-view c))
     (define before (campaign-diagnostics c))
     (define pixels (indices frame))
-    (check-equal? (fight-hud-humans (fight-display-hud frame)) (if (= slot 0) '(1 0 0) '(0 1 0)))
+    (check-equal? (fight-hud-humans (fight-display-hud frame)) (if (= slot 0) '(1
+                                                                                0 0) '(0 1 0)))
     (check-equal? (fight-picture-message (fight-display-picture frame)) #x16)
     ;; R66 pose 58, source pixel (17,46), or pose 35 at (19,46).
     ;; Both carry plane pattern 6, which maps to the selected belt index.
@@ -37,7 +51,8 @@
     (step! c (campaign-hold c))
     (define body (indices (campaign-view c)))
     (define pose (if (eq? face 'left) 58 35))
-    (define key (string->symbol (format "fighter_~a" (~r pose #:min-width 3 #:pad-string "0"))))
+    (define key (string->symbol (format "fighter_~a" (~r pose #:min-width 3
+                                                         #:pad-string "0"))))
     (define rows (hash-ref (hash-ref fighter-masks key) 'rows))
     (define origin (if (eq? face 'left) 112 144))
     (for ([row (in-list rows)] [y (in-naturals 96)])
@@ -67,7 +82,8 @@
   (check-equal? (fight-hud-round (fight-display-hud next)) 4)
   (check-equal? (fight-hud-time (fight-display-hud next)) #x30)
   (check-false (fight-picture-message (fight-display-picture next)))
-  (check-equal? (map fight-body-slot (fight-picture-bodies (fight-display-picture next))) '(2 1 0)))
+  (check-equal? (map fight-body-slot (fight-picture-bodies (fight-display-picture
+                                                            next))) '(2 1 0)))
 
 (test-case "Reaction pose and newly earned belt appear in the cached raster overlay"
   (define c (make-campaign-session bank masks))
@@ -88,7 +104,8 @@
   (put-ball! c 3 (make-ball #:x 104 #:y 53))
   (step! c 1)
   (check-true (world-hit? (bonus-world c)))
-  (check-not-equal? (map fight-body-pose (fight-picture-bodies (fight-display-picture (campaign-view c))))
+  (check-not-equal? (map fight-body-pose (fight-picture-bodies (fight-display-picture
+                                                                (campaign-view c))))
                     '(58))
   (fight-renderer-close! r))
 
@@ -104,17 +121,17 @@
       (draw-image-rect canvas (fight-renderer-image! r snapshot #f context) 0 0 320 200
                        #:sampling 'nearest))
     (dynamic-wind
-      void
-      (lambda ()
-        (define expect
-          (with-skia ([s (make-surface 320 200)])
-            (draw! (surface-canvas s))
-            (with-skia ([snap (surface-snapshot s)]) (image->rgba-bytes snap))))
-        (call-with-gpu-context
-         gpu
-         (lambda ()
-           (with-skia ([s (make-gpu-surface gpu 320 200)])
-             (draw! (surface-canvas s) gpu)
-             (check-equal? (gpu-surface->rgba-bytes s) expect)
-             (fight-renderer-close! r)))))
-      (lambda () (fight-renderer-close! r) (gpu-context-close! gpu)))))
+     void
+     (lambda ()
+       (define expect
+         (with-skia ([s (make-surface 320 200)])
+           (draw! (surface-canvas s))
+           (with-skia ([snap (surface-snapshot s)]) (image->rgba-bytes snap))))
+       (call-with-gpu-context
+        gpu
+        (lambda ()
+          (with-skia ([s (make-gpu-surface gpu 320 200)])
+            (draw! (surface-canvas s) gpu)
+            (check-equal? (gpu-surface->rgba-bytes s) expect)
+            (fight-renderer-close! r)))))
+     (lambda () (fight-renderer-close! r) (gpu-context-close! gpu)))))

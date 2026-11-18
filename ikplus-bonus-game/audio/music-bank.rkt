@@ -1,18 +1,29 @@
 #lang racket/base
 
+;;; Audio / Music Bank
+;; Load and access the packaged original IK+ music image.
+
 (require json racket/file racket/runtime-path)
 
 (provide (struct-out music-bank) load-music-bank music-byte music-word music-long)
 
+; music-assets : path?
+;   Anchors the music assets to this module, independent of the process working directory.
 (define-runtime-path music-assets "../assets/music")
 (struct music-bank (memory) #:transparent)
+;; Fields are listed in constructor order.
+;; memory: Memory retained by the music bank record.
 
+; hex : any/c -> any/c
+;   Returns hex for the supplied state or lookup arguments.
 (define (hex bs)
   (define digits "0123456789abcdef")
   (list->string
    (for*/list ([b (in-bytes bs)] [v (in-list (list (quotient b 16) (remainder b 16)))])
      (string-ref digits v))))
 
+; load-music-bank : [any/c] -> any/c
+;   Loads music bank for the supplied arguments.
 (define (load-music-bank [directory music-assets])
   (define manifest (call-with-input-file (build-path directory "manifest.json") read-json))
   (unless (= (hash-ref manifest 'schema_version 0) 1)
@@ -74,6 +85,8 @@
       (music-byte bank (+ start size -1))))
   bank)
 
+; music-byte : any/c any/c -> any/c
+;   Returns music byte for the supplied state or lookup arguments.
 (define (music-byte bank address)
   (define memory (music-bank-memory bank))
   (unless (and (exact-integer? address) (<= 0 address) (< address (vector-length memory))
@@ -81,8 +94,12 @@
     (error 'music-byte "no music data at $~x" address))
   (vector-ref memory address))
 
+; music-word : any/c any/c -> number?
+;   Returns music word for the supplied state or lookup arguments.
 (define (music-word bank address)
   (+ (* 256 (music-byte bank address)) (music-byte bank (+ address 1))))
 
+; music-long : any/c any/c -> number?
+;   Returns music long for the supplied state or lookup arguments.
 (define (music-long bank address)
   (+ (* 65536 (music-word bank address)) (music-word bank (+ address 2))))

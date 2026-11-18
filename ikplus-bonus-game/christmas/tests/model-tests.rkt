@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Christmas / Tests / Model Tests
+;; XMAS activation and seasonal model behavior.
+
 (require rackunit "../activation.rkt" "../state.rkt")
 
 (test-case "XMAS takes fresh letters, allows Shift, and releases M for normal use"
@@ -36,7 +39,8 @@
   (for ([i (in-range 100)]) (christmas-step! state #:weather? #f))
   (check-equal? (christmas-snapshot state) (christmas-view #t 1 0 #f))
   (for ([i (in-range 25)]) (christmas-step! state))
-  (check-equal? (christmas-light-phase (christmas-view-weather-tick (christmas-snapshot state))) 1)
+  (check-equal? (christmas-light-phase (christmas-view-weather-tick
+                                        (christmas-snapshot state))) 1)
   (define changed (christmas-snowfall 25))
   (check-not-equal? changed (christmas-snowfall 0))
   (check-equal? (christmas-snowfall 25) changed)

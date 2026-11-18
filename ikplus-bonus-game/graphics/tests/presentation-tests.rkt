@@ -1,0 +1,29 @@
+#lang racket/base
+
+;;; Graphics / Tests / Presentation Tests
+;; Checks the extracted font painter against atlas pixels and verifies viewport geometry.
+
+;;; Retail Glyph and Viewport Checks
+;; Compares the extracted font painter with the packaged tile pixels.
+(require rackunit racket/runtime-path skia "../font.rkt" "../viewport.rkt")
+
+; font-path : path?
+;   Anchors the font path to this module, independent of the process working directory.
+(define-runtime-path font-path "../../assets/font/font_atlas_128x32.png")
+(test-case "Retail text uses exact atlas tiles with nearest sampling"
+  (with-skia ([atlas (image-from-file font-path)] [surface (make-surface 80 8)])
+    (define canvas (surface-canvas surface))
+    (canvas-clear! canvas "#00000000")
+    (draw-retail-text canvas atlas "0123456789" 0 0)
+    (with-skia ([snapshot (surface-snapshot surface)])
+      (define actual (image->rgba-bytes snapshot))
+      (define expected (image->rgba-bytes atlas))
+      (for ([y (in-range 8)])
+        (check-equal? (subbytes actual (* y 80 4) (* (add1 y) 80 4))
+                      (subbytes expected (* y 128 4) (+ (* y 128 4) (* 80 4))))))))
+(test-case "Glyph rejection and title-height viewport behavior are preserved"
+  (check-equal? (retail-character-index #\a) (retail-character-index #\A))
+  (check-exn exn:fail? (lambda () (retail-character-index #\@)))
+  (check-equal? (call-with-values (lambda () (viewport 640 480)) list) '(2 0 40))
+  (check-equal? (call-with-values (lambda () (viewport 320 200 256)) list)
+                '(25/32 35 0)))

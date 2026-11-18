@@ -1,29 +1,51 @@
 #lang racket/base
 
+;;; Christmas / Tests / Presentation Tests
+;; Hat/bauble/light/snow placement and rendered output.
+
 (require rackunit racket/runtime-path skia skia/gpu
          "../assets.rkt" "../hats.rkt" "../render.rkt"
          "../../fight/bank.rkt" "../../fight/composite.rkt" "../../fight/render.rkt"
          "../../fight/palette-indices.rkt" "../../fight/session.rkt" "../../fight/state.rkt"
-         "../../physics/ikplus-ball-core.rkt" "../../physics/ikplus-shield.rkt"
-         "../../physics/ikplus-shield-collision.rkt")
+         "../../bonus/ball/world.rkt" "../../bonus/ball/shield.rkt"
+         "../../bonus/ball/collision.rkt")
 
+; courtyard : path?
+;   Anchors the courtyard to this module, independent of the process working directory.
 (define-runtime-path courtyard "../../assets/game_background.png")
+
+; bank : any/c
+;   Provides the bank fixture used by the checks below.
 (define bank (load-fight-bank))
+
+; hats : any/c
+;   Provides the hats fixture used by the checks below.
 (define hats (christmas-art-hats (load-christmas-art)))
 
+; body : any/c any/c any/c any/c -> fight-body?
+;   Exercises body using the explicit fixtures or arguments supplied by this check.
 (define (body slot x facing pose)
   (fight-body slot x facing pose 0 0 0 0 0 0 0 #f 0))
 
+; frame-with : any/c -> any/c
+;   Exercises frame with using the explicit fixtures or arguments supplied by this check.
 (define (frame-with bodies)
   (define base (fight-presented-frame (make-fight-session bank)))
   (struct-copy fight-display base
-               [picture (struct-copy fight-picture (fight-display-picture base)
-                                     [message #f] [speaker #f] [bodies bodies])]))
+    [picture (struct-copy fight-picture (fight-display-picture base)
+               [message #f] [speaker #f] [bodies bodies])]))
 
+; indexed : any/c [any/c] -> any/c
+;   Exercises indexed using the explicit fixtures or arguments supplied by this check.
 (define (indexed frame [costume hats])
   (compose-fight-indices! bank frame (make-bytes (* 320 200)) #:hats costume))
 
+; at : any/c any/c any/c -> byte?
+;   Exercises at using the explicit fixtures or arguments supplied by this check.
 (define (at pixels x y) (bytes-ref pixels (+ x (* y 320))))
+
+; ink? : any/c -> boolean?
+;   Exercises ink using the explicit fixtures or arguments supplied by this check.
 (define (ink? value) (<= hat-first-index value (sub1 palette-width)))
 
 (test-case "The same white trim pixel appears at the full-width mirror coordinate"
@@ -62,11 +84,13 @@
                 (define dx (- x (ball-screen-x top-ball)))
                 (define dy (- y (ball-screen-y top-ball)))
                 (when (and (<= 0 dx 15) (<= 0 dy 10)
-                           (positive? (bytes-ref atlas (+ 3 (* 4 (+ dx (* 144 (+ 11 dy))))))))
+                           (positive? (bytes-ref atlas (+ 3 (* 4 (+ dx (* 144 (+
+                                                                               11 dy))))))))
                   (set! hat-overlap? #t))))
   (check-true hat-overlap?)
   (define masks (load-visible-collision-masks))
-  (define (collision b) (call-with-values (lambda () (retail-collision-bits b defender masks)) list))
+  (define (collision b) (call-with-values (lambda () (retail-collision-bits b defender
+                                                                            masks)) list))
   (check-equal? (collision top-ball) '(0 0))
   (check-true (positive? (car (collision (make-ball #:x 98 #:y 40 #:sprite 1))))))
 
@@ -83,6 +107,8 @@
      (check-equal? (image->rgba-bytes (fight-renderer-image! r frame #t)) original))
    (lambda () (fight-renderer-close! r))))
 
+; paint : any/c any/c any/c any/c [any/c] -> any/c
+;   Exercises paint using the explicit fixtures or arguments supplied by this check.
 (define (paint canvas holiday frame-renderer frame [context #f])
   (with-skia ([background (image-from-file courtyard)])
     (define image (if context (gpu-upload-image context background) background))

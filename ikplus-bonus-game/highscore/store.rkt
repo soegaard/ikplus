@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Highscore / Store
+;; Asynchronous high-score persistence and completion messages.
+
 (require json racket/async-channel racket/file racket/path racket/random "table.rkt")
 
 (provide default-highscore-path make-score-id
@@ -7,16 +10,40 @@
          (struct-out highscore-update))
 
 (struct saved-scores (revision table) #:transparent)
+;; Fields are listed in constructor order.
+;; revision: Revision identifying the current state/publication.
+;; table: Table retained by the saved scores record.
 (struct exn:fail:score-version exn:fail () #:transparent)
+;; Inherits exn:fail fields; additional fields are listed in constructor order.
 (struct highscore-update (serial table id rank error closing?) #:transparent)
+;; Fields are listed in constructor order.
+;; serial: Serial identifying the current state/publication.
+;; table: Table retained by the highscore update record.
+;; id: Id retained by the highscore update record.
+;; rank: Rank retained by the highscore update record.
+;; error: Error retained by the highscore update record.
+;; closing?: Whether closing; updated only when the owning model changes it.
 (struct store-command (serial attempt closing?) #:transparent)
+;; Fields are listed in constructor order.
+;; serial: Serial identifying the current state/publication.
+;; attempt: Attempt retained by the store command record.
+;; closing?: Whether closing; updated only when the owning model changes it.
 
+; schema : string?
+;   Holds schema for the operations in this module.
 (define schema "ikplus.top50.v1")
+
+; max-file-size : number?
+;   Holds max file size for the operations in this module.
 (define max-file-size (* 64 1024))
 
+; default-highscore-path : -> path?
+;   Returns default highscore path for the current module state.
 (define (default-highscore-path)
   (build-path (find-system-path 'pref-dir) "ikplus" "top50-v1.json"))
 
+; make-score-id : -> any/c
+;   Creates score id for the supplied arguments.
 (define (make-score-id)
   (define digits "0123456789abcdef")
   (string->immutable-string
@@ -25,8 +52,12 @@
                 [shift (in-list '(4 0))])
       (string-ref digits (bitwise-and 15 (arithmetic-shift byte (- shift))))))))
 
+; backup-path : any/c -> any/c
+;   Returns backup path for the supplied state or lookup arguments.
 (define (backup-path path) (path-add-extension path #".bak" #"."))
 
+; read-scores : any/c -> saved-scores?
+;   Reads scores for the supplied arguments.
 (define (read-scores path)
   (unless (<= (file-size path) max-file-size)
     (error 'highscores "file exceeds ~a bytes" max-file-size))
@@ -41,7 +72,7 @@
   (when (and (string? version) (regexp-match? #rx"^ikplus[.]top50[.]v" version)
              (not (equal? version schema)))
     (raise (exn:fail:score-version (format "unsupported high-score format ~a" version)
-                                  (current-continuation-marks))))
+                                   (current-continuation-marks))))
   (define rev (and (hash? document) (hash-ref document 'revision #f)))
   (define rows (and (hash? document) (hash-ref document 'rows #f)))
   (unless (and (equal? version schema) (exact-nonnegative-integer? rev)
@@ -67,12 +98,16 @@
     (error 'highscores "scores are out of order"))
   (saved-scores rev (vector->immutable-vector table)))
 
+; try-read : any/c -> any/c
+;   Returns try read for the supplied state or lookup arguments.
 (define (try-read path)
   (and (or (file-exists? path) (directory-exists? path))
        (with-handlers ([exn:fail:score-version? raise]
                        [exn:fail? values])
          (read-scores path))))
 
+; load-scores : any/c any/c -> (or/c (values any/c any/c any/c) (values any/c any/c boolean?))
+;   Loads scores for the supplied arguments.
 (define (load-scores path defaults)
   (define primary (try-read path))
   (cond [(saved-scores? primary) (values primary primary #f)]
@@ -88,6 +123,8 @@
                        [backup detail]
                        [else #f]))]))
 
+; write-scores! : any/c any/c -> any/c
+;   Writes scores in the supplied mutable state.
 (define (write-scores! path scores)
   (call-with-atomic-output-file
    path
@@ -102,10 +139,14 @@
       out)
      (newline out))))
 
+; apply-attempts : any/c any/c -> any/c
+;   Applies attempts for the supplied arguments.
 (define (apply-attempts table attempts)
   (for/fold ([current table]) ([attempt (in-list attempts)])
     (apply-highscore-attempt current attempt)))
 
+; commit-scores! : any/c any/c any/c -> any/c
+;   Applies commit scores to the supplied mutable state.
 (define (commit-scores! path defaults attempts)
   (define dir (path-only path))
   (make-directory* dir)
@@ -127,6 +168,9 @@
 
 ;; The worker owns pending writes. Report callbacks are marshalled to the
 ;; eventspace by the caller. Only immutable score tables cross this boundary.
+
+; start-highscore-store : any/c any/c any/c -> any/c
+;   The worker owns pending writes.
 (define (start-highscore-store file defaults report!)
   (define path (path->complete-path file))
   (define inbox (make-async-channel))
@@ -171,11 +215,17 @@
                      (and attempt (not (exn:fail:score-version? outcome)) #t)))])]))))
   inbox)
 
+; highscore-store-submit! : any/c any/c any/c -> any/c
+;   Applies highscore store submit to the supplied mutable state.
 (define (highscore-store-submit! store serial attempt)
   (async-channel-put store (store-command serial attempt #f)))
 
+; highscore-store-retry! : any/c any/c -> any/c
+;   Applies highscore store retry to the supplied mutable state.
 (define (highscore-store-retry! store serial)
   (async-channel-put store (store-command serial #f #f)))
 
+; highscore-store-close! : any/c any/c -> any/c
+;   Applies highscore store close to the supplied mutable state.
 (define (highscore-store-close! store serial)
   (async-channel-put store (store-command serial #f #t)))

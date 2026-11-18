@@ -1,17 +1,25 @@
 #lang racket/base
 
+;;; Campaign / Tests / Replay Tests
+;; Recorded/reproducible campaign service sequences.
+
 (require rackunit "fixtures.rkt" "../session.rkt" "../../fight/state.rkt"
-         "../../bomb/session.rkt"
+         "../../bonus/bomb/session.rkt"
          "../../input/actions.rkt" "../../input/profiles.rkt" "../../input/state.rkt"
          "../../input/tests/fixtures.rkt")
 
 ;; Seed 49, speed NORMAL, white fighter. Open with a bow, walk forward,
 ;; then make repeated down-right shin-kick requests. This is an input-only
 ;; replay: no round, score, time, collision, or ball state is injected.
+
+; fight-buttons : any/c -> any/c
+;   Seed 49, speed NORMAL, white fighter.
 (define (fight-buttons tick)
   (cond [(< tick 76) 0] [(< tick 190) pad-right]
         [(< (modulo tick 35) 23) (bitwise-ior pad-down pad-right)] [else 0]))
 
+; replay : any/c any/c boolean? -> (values list? list? any/c)
+;   Exercises replay using the explicit fixtures or arguments supplied by this check.
 (define (replay source batch-size read-views?)
   (define c (make-campaign-session bank masks #:seed 49))
   (define input (make-game-input))
@@ -56,7 +64,8 @@
   (check-equal? (visit 3) '(3 enter-bonus 3420 (#x2700 0 #x1300) #f))
   (check-equal? (visit 4)
                 (list 4 'resume-fight 4314 '(#x3100 0 #x1300)
-                      (bonus-summary 3 'ball 'ball 0 (list (turn-summary 0 'hit 6 4 400 #f)))))
+                      (bonus-summary 3 'ball 'ball 0 (list (turn-summary 0 'hit 6
+                                                                         4 400 #f)))))
   (check-equal? (visit 6) '(6 enter-bonus 7544 (#x6500 #x0800 #x2700) #f))
   (check-equal? (visit 7)
                 (list 7 'resume-fight 8949 '(#x6500 #x0800 #x2700)

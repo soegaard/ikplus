@@ -1,13 +1,19 @@
 #lang racket/base
 
+;;; Fight / Composite
+;; Compose fighter frames and build their raster-dependent palette.
+
 (require "bank.rkt" "hud.rkt" "painter.rkt" "palette-indices.rkt" "state.rkt"
          "../christmas/hats.rkt")
 
 (provide compose-fight-indices! fight-indices->rgba! make-fight-palette
          fight-width fight-height transparent-index)
 
+; compose-fight-indices! : any/c any/c any/c [#:paused? boolean?] [#:bonus-shadows? boolean?]
+;     [#:hats any/c] -> any/c
+;   Applies compose fight indices to the supplied mutable state.
 (define (compose-fight-indices! bank frame dest #:paused? [paused? #f]
-                               #:bonus-shadows? [bonus-shadows? #f] #:hats [hats #f])
+                                #:bonus-shadows? [bonus-shadows? #f] #:hats [hats #f])
   (define-values (put! sprite! body! filter-shadows!)
     (make-fight-painters! bank frame dest #:bonus-shadows? bonus-shadows? #:hats hats))
   (define picture (fight-display-picture frame))
@@ -19,6 +25,8 @@
   (draw-fight-hud! bank frame put! sprite! paused?)
   dest)
 
+; make-fight-palette : any/c any/c [#:bomb? boolean?] -> any/c
+;   Creates fight palette for the supplied arguments.
 (define (make-fight-palette bank belts #:bomb? [bomb? #f])
   (define colors (bank-bytes bank 'palette))
   (define blue-belt (and (pair? (cddr belts)) (caddr belts)))
@@ -42,9 +50,11 @@
             [else (retail-color y index)]))
     (for ([component (in-range 3)] [shift '(-8 -4 0)])
       (bytes-set! rgba (+ (* 4 i) component)
-                   (* 17 (bitwise-and (arithmetic-shift rgb12 shift) 15)))))
+                  (* 17 (bitwise-and (arithmetic-shift rgb12 shift) 15)))))
   rgba)
 
+; fight-indices->rgba! : any/c any/c any/c -> any/c
+;   Converts fight indices to rgba for this subsystem.
 (define (fight-indices->rgba! pixels palette rgba)
   (for ([y (in-range fight-height)])
     (define start (* y fight-width))

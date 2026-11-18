@@ -1,9 +1,12 @@
 #lang racket/base
 
+;;; Input / Tests / Replay Tests
+;; Controller replay behavior and action routing.
+
 (require rackunit racket/list
          "fixtures.rkt" "../actions.rkt" "../profiles.rkt" "../state.rkt"
-         "../../bomb/bank.rkt" "../../bomb/session.rkt" "../../fight/bank.rkt"
-         "../../physics/ikplus-bonus-session.rkt" "../../physics/ikplus-shield.rkt")
+         "../../bonus/bomb/bank.rkt" "../../bonus/bomb/session.rkt" "../../fight/bank.rkt"
+         "../../bonus/ball/session.rkt" "../../bonus/ball/shield.rkt")
 
 (test-case "D-pad diagonals drive the same ball shield poses as the keyboard"
   (define (play source)
@@ -11,7 +14,7 @@
     (define feed (make-input-feed input source))
     (define session (make-bonus-session #f))
     (for/list ([direction '((up left) () (left) (down left) (up)
-                             (up right) () (right) (down right) (down))])
+                                      (up right) () (right) (down right) (down))])
       (feed (apply pad-mask direction))
       (bonus-step! session (controls-shield-nibble (game-input-controls input)))
       (shield-state (bonus-session-defender session))))

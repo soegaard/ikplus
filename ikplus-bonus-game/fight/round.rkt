@@ -1,15 +1,23 @@
 #lang racket/base
 
-(require "ai.rkt" "animation.rkt" "bank.rkt" "math.rkt" "random.rkt" "rules.rkt" "score.rkt" "state.rkt")
+;;; Fight / Round
+;; Round clock, phase changes, results and continuation rules.
+
+(require "ai.rkt" "animation.rkt" "bank.rkt" "../game/number.rkt" "random.rkt" "rules.rkt"
+         "score.rkt" "state.rkt")
 
 (provide make-round advance-round! fight-continues? advance-fight-clock!
          rank-fighters result-index begin-results! hold-round-phase!
          idle-participant! apply-retention! prepare-time-award!)
 
+; make-round : -> fight-round?
+;   Creates round for the supplied arguments.
 (define (make-round)
   (fight-round 0 #x30 25 0 0 0 0 0 0 #f 'fight 'fight 0
-               '(0 1 2) 0 0 #f #f 0 #f #xff 0 0))
+               '(0 1 2) 0 0 #f #f 0 #f #xff 0 0 #f))
 
+; advance-round! : any/c -> any/c
+;   Advances round in the supplied mutable state.
 (define (advance-round! state)
   (define r (fight-state-round state))
   (define fighters (fight-state-fighters state))
@@ -61,6 +69,9 @@
 
 ;; $6394 is reached only on the ordinary-fight branch of AdvanceRoundCycle.
 ;; In particular a bonus must not consume these three starting-position draws.
+
+; initialize-fighters! : any/c -> any/c
+;   $6394 is reached only on the ordinary-fight branch of AdvanceRoundCycle.
 (define (initialize-fighters! state)
   (define r (fight-state-round state))
   (define bank (fight-state-bank state))
@@ -75,18 +86,22 @@
     ;; Cursor setup clears its own animation latches. The source retains
     ;; secondary wait, old threat and mark phase through round initialization.
     (set-fighter-x! f (+ (bank-u8 bank 'starts (+ #x63ae i))
-                        (bitwise-and (random-byte! (fight-state-random state)) 3)))
+                         (bitwise-and (random-byte! (fight-state-random state)) 3)))
     (set-fighter-facing! f (bank-u8 bank 'starts (+ (if (>= human-count 2) #x63b4 #x63b1) i)))
     (set-fighter-marker-ticks! f (if (or (< i 2) (positive? (fighter-human f))) 30 0))
     (force-move! state f #x1c))
   (set-fight-state-foreground! state 0)
   (set-fight-round-first-attack! r #xff))
 
+; fight-continues? : any/c -> any/c
+;   Tests whether fight continues holds for the supplied state.
 (define (fight-continues? state)
   (define r (fight-state-round state))
   (and (not (and (zero? (fight-round-time r)) (< (s8 (fight-round-divider r)) 20)))
        (for/and ([f (in-vector (fight-state-fighters state))]) (< (s8 (fighter-points f)) 6))))
 
+; advance-fight-clock! : any/c -> void?
+;   Advances fight clock in the supplied mutable state.
 (define (advance-fight-clock! r)
   (define divider (u8 (sub1 (fight-round-divider r))))
   (set-fight-round-divider! r divider)
@@ -94,13 +109,19 @@
     (set-fight-round-time! r (bcd-sub1 (fight-round-time r)))
     (set-fight-round-divider! r 50)))
 
+; standing-key : any/c -> number?
+;   Compare the unsigned round point byte, then the two unsigned BCD bytes.
 (define (standing-key f)
   ;; Compare the unsigned round point byte, then the two unsigned BCD bytes.
   (+ (arithmetic-shift (fighter-points f) 16) (fighter-round-score f)))
 
+; rank-fighters : any/c -> any/c
+;   Returns rank fighters for the supplied state or lookup arguments.
 (define (rank-fighters state)
   (rank-by-score (lambda (i) (standing-key (fighter-at state i)))))
 
+; result-index : any/c any/c -> (values number? any/c)
+;   Returns result index for the supplied state or lookup arguments.
 (define (result-index state standings)
   (define (key i) (standing-key (fighter-at state i)))
   (define first-tie? (= (key (car standings)) (key (cadr standings))))
@@ -110,14 +131,19 @@
       (+ (* 2 mask) (fighter-human (fighter-at state slot)))))
   (values (+ (if first-tie? 14 0) (if last-tie? 7 0) ranked-mask) ranked-mask))
 
+; hold-round-phase! : any/c any/c any/c any/c -> void?
+;   Applies hold round phase to the supplied mutable state.
 (define (hold-round-phase! state phase ticks message)
   (define r (fight-state-round state))
   (set-fight-round-phase! r phase)
   (set-fight-round-hold! r ticks)
   (set-fight-round-message! r message)
+  (set-fight-round-trousers-request?! r #f)
   (define sink (fight-state-event-sink state))
   (when sink (sink 'round-phase (list phase (fight-round-number r) ticks message))))
 
+; begin-results! : any/c -> any/c
+;   Starts results in the supplied mutable state.
 (define (begin-results! state)
   (define bank (fight-state-bank state))
   (define r (fight-state-round state))
@@ -125,7 +151,8 @@
   (set-fight-round-standings! r standings)
   (cond
     [(eq? (fight-state-rules state) 'local)
-     (define result (resolve-local-result standings (lambda (i) (standing-key (fighter-at state i)))))
+     (define result (resolve-local-result standings (lambda (i) (standing-key (fighter-at
+                                                                               state i)))))
      (set-fight-round-outcome! r result)
      (set-fight-round-result-message! r result)]
     [else
@@ -135,7 +162,8 @@
      (set-fight-round-outcome! r index)
      (set-fight-round-result-message!
       r (if (zero? ranked)
-            (bank-u8 bank 'result (+ #x5cec (bitwise-and (random-byte! (fight-state-random state)) 31)))
+            (bank-u8 bank 'result (+ #x5cec (bitwise-and (random-byte! (fight-state-random
+                                                                        state)) 31)))
             (arithmetic-shift outcome -4)))])
   (for ([slot (in-range 2 -1 -1)])
     (define f (fighter-at state slot))
@@ -149,6 +177,8 @@
    r (eqv? (fight-sound-state-delayed-id (fight-state-sound state)) 6))
   (hold-round-phase! state 'recover 100 #f))
 
+; idle-participant! : any/c -> any/c
+;   Applies idle participant to the supplied mutable state.
 (define (idle-participant! state)
   (define r (fight-state-round state))
   (and
@@ -169,9 +199,13 @@
                (< (s16 (arithmetic-shift (fighter-total-score f) -8)) #x50)
                (begin (set-fighter-human! f 0) (fighter-slot f))))]))))
 
+; apply-retention! : any/c -> any/c
+;   Applies retention in the supplied mutable state.
 (define (apply-retention! state)
   (if (eq? (fight-state-rules state) 'local) 'fight (apply-retail-retention! state)))
 
+; apply-retail-retention! : any/c -> symbol?
+;   Applies retail retention in the supplied mutable state.
 (define (apply-retail-retention! state)
   (define r (fight-state-round state))
   (define mask
@@ -187,6 +221,8 @@
          'fight
          'match-over)]))
 
+; prepare-time-award! : any/c -> boolean?
+;   Applies prepare time award to the supplied mutable state.
 (define (prepare-time-award! state)
   (define r (fight-state-round state))
   (set-fight-state-pending-score! state 1)

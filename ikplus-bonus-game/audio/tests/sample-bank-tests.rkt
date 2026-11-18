@@ -1,0 +1,47 @@
+#lang racket/base
+
+;;; Audio / Tests / Sample Bank Tests
+;; Effect bank validation, resampling and backend fixtures.
+
+(require rackunit "../sample-bank.rkt" "../pcm-backend.rkt")
+
+(test-case "the bank contains the six programmed hardware ranges"
+  (define bank (read-sample-bank))
+  (check-equal? (sort (hash-keys bank) <) effect-ids)
+  (check-equal? (map (lambda (id) (bytes-length (hash-ref bank id))) effect-ids)
+                '(3864 2716 6064 5148 6032 2256)))
+
+; signed-samples : any/c -> list?
+;   Exercises signed samples using the explicit fixtures or arguments supplied by this check.
+(define (signed-samples data)
+  (for/list ([i (in-range 0 (bytes-length data) 2)])
+    (integer-bytes->integer data #t (system-big-endian?) i (+ i 2))))
+
+(test-case "signed expansion and a final stereo block with separate gain"
+  (define data (signed8->signed16 (bytes 128 255 0 1 127)))
+  (check-equal? (signed-samples data) '(-32768 -256 0 256 32512))
+  (check-equal? (signed-samples (scale-pcm-block data 3 4 2 1/4))
+                '(64 64 8128 8128))
+  (check-equal? (signed-samples (scale-pcm-block data 3 4 2 1/4 #:pad? #t))
+                '(64 64 8128 8128 0 0 0 0)))
+
+;; Device-free by default. The native smoke suite enables this separately.
+(when (getenv "IKPLUS_TEST_NATIVE_AUDIO")
+  (test-case "fractional Paula rates and drained soxr durations"
+    (define resample (dynamic-require 'racket-audio/resampler 'resample-bytes))
+    (define impulse (make-bytes 400))
+    (integer->integer-bytes 16384 2 #t (system-big-endian?) impulse 200)
+    (define ratio (/ output-rate (/ pal-clock 423)))
+    (define rendered (signed-samples (resample-pcm resample impulse (/ pal-clock 423))))
+    (define maximum (apply max rendered))
+    (define peak (for/first ([s (in-list rendered)] [i (in-naturals)] #:when (= s
+                                                                                maximum)) i))
+    (check-true (> maximum 9000))
+    (check-true (<= (abs (- peak (round (* 100 ratio)))) 1))
+    (define bank (read-sample-bank))
+    (define prepared (prepare-effect-bank))
+    (check-equal? (hash-count prepared) (* 6 136))
+    (for* ([id (in-list effect-ids)] [period (in-range 292 428)])
+      (define expected (round (/ (* (bytes-length (hash-ref bank id)) output-rate period)
+                                 pal-clock)))
+      (check-equal? (bytes-length (hash-ref prepared (cons id period))) (* 2 expected)))))

@@ -1,17 +1,35 @@
 #lang racket/base
 
+;;; Fight / Pause
+;; Original animated pause script, saved positions and six-body presentation.
+
 ;; $5B30..$5CC8: the pause routine borrows the live animation interpreter.
-(require "animation.rkt" "math.rkt" "random.rkt" "state.rkt" "../scenery/bank.rkt")
+(require "animation.rkt" "../game/number.rkt" "random.rkt" "state.rkt" "../game/control-tables.rkt")
 
 (provide (struct-out pause-display) enter-pause! advance-pause! pause-picture!
          leave-pause! toggle-pause-effects!)
 
 (struct pause-display (saved cursors effects?) #:mutable #:transparent)
+;; Fields are listed in constructor order.
+;; saved: Saved retained by the pause display record.
+;; cursors: Cursors retained by the pause display record.
+;; effects?: Whether effects; updated only when the owning model changes it.
+;; Mutable fields belong to the component that created the record.
 
+; anchors : any/c
+;   Holds anchors for the operations in this module.
 (define anchors (scenery-table 'PauseStartPositions))
+
+; script : any/c
+;   Holds script for the operations in this module.
 (define script (scenery-table 'PauseMoveSequence))
+
+; copy-offsets : vector?
+;   Holds copy offsets for the operations in this module.
 (define copy-offsets '#(30 68 104))
 
+; enter-pause! : any/c -> any/c
+;   Enters pause in the supplied mutable state.
 (define (enter-pause! state)
   (define saved (make-vector 3))
   (for ([slot '(2 1 0)])
@@ -30,6 +48,8 @@
     (update-animation! state (fighter-at state 1)))
   pause)
 
+; advance-pause! : any/c -> void?
+;   Advances pause in the supplied mutable state.
 (define (advance-pause! state)
   (define pause (fight-state-pause state))
   (for ([slot '(2 1 0)])
@@ -43,6 +63,8 @@
       (vector-set! (pause-display-cursors pause) slot (modulo (add1 cursor) 13))))
   (for ([slot '(2 1 0)]) (update-animation! state (fighter-at state slot))))
 
+; pause-picture! : any/c -> fight-picture?
+;   Applies pause picture to the supplied mutable state.
 (define (pause-picture! state)
   (define bodies
     (for*/list ([slot '(2 1 0)] [copy '(0 1)])
@@ -60,6 +82,8 @@
                  (fight-round-number (fight-state-round state))
                  (fight-round-time (fight-state-round state))))
 
+; leave-pause! : any/c -> void?
+;   Leaves pause in the supplied mutable state.
 (define (leave-pause! state)
   (define pause (fight-state-pause state))
   (when pause
@@ -71,6 +95,8 @@
       (set-fighter-facing! f (cdr (vector-ref (pause-display-saved pause) slot))))
     (set-fight-state-pause! state #f)))
 
+; toggle-pause-effects! : any/c -> void?
+;   Toggles pause effects in the supplied mutable state.
 (define (toggle-pause-effects! state)
   (define pause (fight-state-pause state))
   (when pause

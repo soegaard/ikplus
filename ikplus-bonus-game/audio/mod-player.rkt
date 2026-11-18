@@ -1,27 +1,75 @@
 #lang racket/base
 
+;;; Audio / Mod Player
+;; MOD parsing, tracker sequencing and sample playback state.
+
 (require racket/file racket/format racket/match
          "music-bank.rkt" "paula-voice.rkt" "sample-bank.rkt")
 
 (provide load-mod make-mod-player mod-next-frame! mod-player-frame mod-player-finished?
          make-mod-playlist mod-playlist-next-frame! mod-playlist-frame)
 
+; channels : exact-integer?
+;   Defines channels in the representation used by this module.
 (define channels 4)
+
+; rows-per-pattern : exact-integer?
+;   Defines rows per pattern in the representation used by this module.
 (define rows-per-pattern 64)
+
+; cells-per-pattern : number?
+;   Holds cells per pattern for the operations in this module.
 (define cells-per-pattern (* rows-per-pattern channels))
+
+; pattern-bytes : number?
+;   Holds pattern bytes for the operations in this module.
 (define pattern-bytes (* 4 cells-per-pattern))
+
+; header-bytes : exact-integer?
+;   Defines header bytes in the representation used by this module.
 (define header-bytes 1084)
+
+; sample-count : exact-integer?
+;   Defines sample count in the representation used by this module.
 (define sample-count 31)
 
 (struct mod-score (orders restart cells instruments bank) #:transparent)
+;; Fields are listed in constructor order.
+;; orders: Pattern numbers in song order.
+;; restart: Restart order index.
+;; cells: Decoded pattern cells in channel order.
+;; instruments: Decoded sample/instrument headers.
+;; bank: Addressed sample bytes shared by its voices.
 (struct mod-instrument (address attack-words loop-address loop-words volume finetune)
   #:transparent)
+;; Fields are listed in constructor order.
+;; address: Sample attack byte address.
+;; attack-words: Attack span in 16-bit words.
+;; loop-address: Repeat byte address.
+;; loop-words: Repeat span in 16-bit words.
+;; volume: Tracker volume from 0 through 64.
+;; finetune: Signed tracker finetune nibble.
 (struct mod-cell (instrument period effect parameter) #:transparent)
+;; Fields are listed in constructor order.
+;; instrument: Tracker instrument number, zero meaning no change.
+;; period: Tracker note period, zero meaning no note.
+;; effect: Four-bit effect command.
+;; parameter: Eight-bit effect parameter.
 (struct instrument-header (words repeat repeat-words volume finetune) #:transparent)
+;; Fields are listed in constructor order.
+;; words: Words retained by the instrument header record.
+;; repeat: Repeat retained by the instrument header record.
+;; repeat-words: Repeat words retained by the instrument header record.
+;; volume: Volume retained by the instrument header record.
+;; finetune: Finetune retained by the instrument header record.
 
 ;; The reader accepts 31-instrument, four-channel MODs with note playback
 ;; and the Bxx, Cxx, Dxx and Fxx effects. E0x is the Amiga's analogue
 ;; filter switch. It is accepted as a hardware marker in the digital mix.
+
+; load-mod : any/c -> mod-score?
+;   The reader accepts 31-instrument, four-channel MODs with note playback and the Bxx, Cxx, Dxx and
+;   Fxx effects.
 (define (load-mod path)
   (define file (file->bytes path))
   (define (invalid fmt . args) (error 'load-mod "~a: ~a" path (apply format fmt args)))
@@ -47,7 +95,8 @@
       (instrument-header words repeat repeat-words volume (if (< tune 8) tune (- tune 16)))))
   (define pcm-bytes (* 2 (for/sum ([sample (in-list headers)]) (instrument-header-words sample))))
   (define sample-offset (- (bytes-length file) pcm-bytes))
-  (define-values (patterns excess) (quotient/remainder (- sample-offset header-bytes) pattern-bytes))
+  (define-values (patterns excess) (quotient/remainder (- sample-offset header-bytes)
+                                                       pattern-bytes))
   (unless (and (zero? excess) (<= 1 patterns 128)
                (for/and ([order (in-bytes orders)]) (< order patterns)))
     (invalid "pattern or sample data does not match the header"))
@@ -91,27 +140,55 @@
   (mod-score orders (if (< restart length) restart 0) cells instruments (music-bank memory)))
 
 (struct mod-voice (paula [instrument #:mutable]) #:transparent)
+;; Fields are listed in constructor order.
+;; paula: Paula retained by the mod voice record.
+;; instrument: Instrument retained by the mod voice record.
+;; Mutable fields belong to the component that created the record.
 
 (struct mod-player (score voices visited [frame #:mutable]
                           [order #:mutable] [row #:mutable] [ticks-left #:mutable]
                           [speed #:mutable] [tick-duration #:mutable]
                           [tick-position #:mutable] [next-tick #:mutable]
                           [finished? #:mutable]) #:transparent)
+;; Fields are listed in constructor order.
+;; score: Score retained by the mod player record.
+;; voices: Voices retained by the mod player record.
+;; visited: Visited retained by the mod player record.
+;; frame: Frame retained by the mod player record.
+;; order: Order retained by the mod player record.
+;; row: Row retained by the mod player record.
+;; ticks-left: Ticks left retained by the mod player record.
+;; speed: Speed retained by the mod player record.
+;; tick-duration: Tick duration retained by the mod player record.
+;; tick-position: Tick position retained by the mod player record.
+;; next-tick: Next tick retained by the mod player record.
+;; finished?: Whether finished; updated only when the owning model changes it.
+;; Mutable fields belong to the component that created the record.
 
 ;; MOD tempo is expressed in beats per minute with 2.5 / BPM seconds per tick.
+
+; tick-duration : any/c -> number?
+;   MOD tempo is expressed in beats per minute with 2.5 / BPM seconds per tick.
 (define (tick-duration bpm) (/ (* 5 output-rate) (* 2 bpm)))
 
+; make-mod-player : any/c [#:loop? boolean?] -> mod-player?
+;   Creates mod player for the supplied arguments.
 (define (make-mod-player score #:loop? [loop? #t])
   (mod-player score
               (for/vector ([_ (in-range channels)])
                 (mod-voice (make-paula-voice (mod-score-bank score)) #f))
-              (and (not loop?) (make-bytes (* rows-per-pattern (bytes-length (mod-score-orders score)))))
+              (and (not loop?) (make-bytes (* rows-per-pattern (bytes-length
+                                                                (mod-score-orders score)))))
               0 0 0 0 6 (tick-duration 125) 0 0 #f))
 
+; set-loop! : any/c any/c -> any/c
+;   Updates loop in the supplied mutable state.
 (define (set-loop! voice instrument)
   (paula-write! voice 'address (mod-instrument-loop-address instrument))
   (paula-write! voice 'length (mod-instrument-loop-words instrument)))
 
+; start-note! : any/c any/c any/c -> any/c
+;   Starts note in the supplied mutable state.
 (define (start-note! voice instrument period)
   (define finetune (mod-instrument-finetune instrument))
   (define tuned-period
@@ -124,6 +201,8 @@
   (paula-start! voice)
   (set-loop! voice instrument))
 
+; play-row! : any/c -> any/c
+;   Applies play row to the supplied mutable state.
 (define (play-row! player)
   (define score (mod-player-score player))
   (define orders (mod-score-orders score))
@@ -133,7 +212,8 @@
   (define jump #f)
   (define break-row 0)
   (for ([voice (in-vector (mod-player-voices player))] [index (in-naturals offset)])
-    (match-define (mod-cell slot period effect parameter) (vector-ref (mod-score-cells score) index))
+    (match-define (mod-cell slot period effect parameter) (vector-ref (mod-score-cells
+                                                                       score) index))
     (define paula (mod-voice-paula voice))
     (when (positive? slot)
       (define instrument (vector-ref (mod-score-instruments score) slot))
@@ -164,6 +244,8 @@
     [else (set-mod-player-row! player (add1 row))])
   (set-mod-player-ticks-left! player (sub1 (mod-player-speed player))))
 
+; advance-tick! : any/c -> any/c
+;   Advances tick in the supplied mutable state.
 (define (advance-tick! player)
   (cond
     [(positive? (mod-player-ticks-left player))
@@ -186,6 +268,9 @@
   (set-mod-player-tick-position! player next)
   (set-mod-player-next-tick! player (ceiling next)))
 
+; mod-next-frame! : any/c -> (or/c (values any/c any/c any/c any/c) (values exact-integer?
+;     exact-integer? exact-integer? exact-integer?))
+;   Applies mod next frame to the supplied mutable state.
 (define (mod-next-frame! player)
   (define position (mod-player-frame player))
   (when (and (not (mod-player-finished? player)) (= position (mod-player-next-tick player)))
@@ -202,16 +287,28 @@
 
 (struct mod-playlist (scores [index #:mutable] [player #:mutable] [completed-frames #:mutable])
   #:transparent)
+;; Fields are listed in constructor order.
+;; scores: Scores retained by the mod playlist record.
+;; index: Index retained by the mod playlist record.
+;; player: Player retained by the mod playlist record.
+;; completed-frames: Completed frames retained by the mod playlist record.
+;; Mutable fields belong to the component that created the record.
 
+; make-mod-playlist : any/c -> mod-playlist?
+;   Creates mod playlist for the supplied arguments.
 (define (make-mod-playlist scores)
   (unless (pair? scores)
     (raise-argument-error 'make-mod-playlist "nonempty list of MOD scores" scores))
   (mod-playlist (list->vector scores) 0 (make-mod-player (car scores) #:loop? #f) 0))
 
+; mod-playlist-frame : any/c -> number?
+;   Returns mod playlist frame for the supplied state or lookup arguments.
 (define (mod-playlist-frame playlist)
   (define player (mod-playlist-player playlist))
   (+ (mod-playlist-completed-frames playlist) (if player (mod-player-frame player) 0)))
 
+; mod-playlist-next-frame! : any/c -> any/c
+;   Applies mod playlist next frame to the supplied mutable state.
 (define (mod-playlist-next-frame! playlist)
   (define scores (mod-playlist-scores playlist))
   (define count (vector-length scores))
@@ -232,6 +329,6 @@
           (set-mod-playlist-completed-frames! playlist (mod-playlist-frame playlist))
           (set-mod-playlist-index! playlist index)
           (set-mod-playlist-player! playlist
-                                   (make-mod-player (vector-ref scores index) #:loop? #f))
+                                    (make-mod-player (vector-ref scores index) #:loop? #f))
           ;; Start the next tune at this output frame, including mid-block.
           (next (sub1 remaining))])])))

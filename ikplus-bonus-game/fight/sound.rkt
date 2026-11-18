@@ -1,10 +1,16 @@
 #lang racket/base
 
-(require "../audio/protocol.rkt" "bank.rkt" "math.rkt" "random.rkt" "state.rkt")
+;;; Fight / Sound
+;; Fight sound requests, priority and promotion.
+
+(require "../audio/protocol.rkt" "bank.rkt" "../game/number.rkt" "random.rkt" "state.rkt")
 
 (provide make-fight-sound fight-sound-request! fight-promote-sound!
          fight-delay-step! dispatch-pose-sounds! pose-sound-selection)
 
+; pose-sound-selection : any/c any/c any/c any/c boolean? -> (or/c (values any/c any/c any/c)
+;     (values boolean? boolean? boolean?))
+;   Returns pose sound selection for the supplied state or lookup arguments.
 (define (pose-sound-selection bank pose flags hit hit-this-pass?)
   (define matrix (bank-bytes bank 'pose-sound))
   (define (column n row) (bytes-ref matrix (+ (* 17 n) row)))
@@ -21,10 +27,19 @@
       (values #f #f #f)))
 
 (struct request (id lane source slot) #:transparent)
+;; Fields are listed in constructor order.
+;; id: Id retained by the request record.
+;; lane: Lane retained by the request record.
+;; source: Source retained by the request record.
+;; slot: Slot retained by the request record.
 
+; make-fight-sound : [boolean?] -> fight-sound-state?
+;   Creates fight sound for the supplied arguments.
 (define (make-fight-sound [enabled? #t])
   (fight-sound-state enabled? (make-vector 3 0) #f #f 0 #f))
 
+; sound-event : any/c any/c any/c -> void?
+;   Returns sound event for the supplied state or lookup arguments.
 (define (sound-event state phase req)
   (define sink (fight-state-event-sink state))
   (when sink
@@ -32,6 +47,8 @@
                        (request-source req) (request-slot req)
                        (fight-sound-state-delay (fight-state-sound state))))))
 
+; fight-sound-request! : any/c any/c any/c any/c [any/c] -> void?
+;   Applies fight sound request to the supplied mutable state.
 (define (fight-sound-request! state lane id source [slot #f])
   (define snd (fight-state-sound state))
   (define masked (bitwise-and id 31))
@@ -44,6 +61,8 @@
     ((if foreground? set-fight-sound-state-foreground! set-fight-sound-state-service!) snd req)
     (sound-event state 'requested req)))
 
+; fight-promote-sound! : any/c -> any/c
+;   Applies fight promote sound to the supplied mutable state.
 (define (fight-promote-sound! state)
   (define snd (fight-state-sound state))
   (define foreground (fight-sound-state-foreground snd))
@@ -55,9 +74,11 @@
          ;; One virtual programming pass per promoted request. The device and
          ;; render callback cannot change the fight's random draw order.
          (define period (+ 314 (bitwise-and (random-byte! rng) 63)
-                              (bitwise-and (random-byte! rng) 15)))
+                           (bitwise-and (random-byte! rng) 15)))
          (effect-intent (fight-state-tick state) (request-id req) 0 period 64))))
 
+; fight-delay-step! : any/c -> void?
+;   Applies fight delay step to the supplied mutable state.
 (define (fight-delay-step! state)
   (define snd (fight-state-sound state))
   (when (positive? (fight-sound-state-delay snd))
@@ -66,6 +87,8 @@
     (when (zero? delay)
       (fight-sound-request! state 'service (fight-sound-state-delayed-id snd) 'delayed))))
 
+; dispatch-pose-sounds! : any/c -> void?
+;   Applies dispatch pose sounds to the supplied mutable state.
 (define (dispatch-pose-sounds! state)
   (define snd (fight-state-sound state))
   (when (fight-sound-state-enabled? snd)

@@ -1,17 +1,30 @@
 #lang racket/base
 
+;;; Title / Render
+;; Title image presentation and the current help/Christmas credit overlays.
+
 (require skia skia/gpu
          "model.rkt" "planar.rkt")
 
 (provide make-title-renderer title-renderer-image! title-renderer-close!
-         title-renderer-empty-background?)
+         title-renderer-empty-background? draw-title-help!)
 
 (struct title-renderer (pixels [revision #:mutable] [context #:mutable] [image #:mutable])
   #:transparent)
+;; Fields are listed in constructor order.
+;; pixels: Pixels retained by the title renderer record.
+;; revision: Revision identifying the current state/publication.
+;; context: Context retained by the title renderer record.
+;; image: Image retained by the title renderer record.
+;; Mutable fields belong to the component that created the record.
 
+; make-title-renderer : -> title-renderer?
+;   Creates title renderer for the supplied arguments.
 (define (make-title-renderer)
   (title-renderer (make-bytes (* raster-width raster-height 4)) #f #f #f))
 
+; title-renderer-close! : any/c -> any/c
+;   Applies title renderer close to the supplied mutable state.
 (define (title-renderer-close! cache)
   (when (title-renderer-image cache)
     (skia-close! (title-renderer-image cache))
@@ -19,6 +32,8 @@
   (set-title-renderer-context! cache #f)
   (set-title-renderer-revision! cache #f))
 
+; title-renderer-image! : any/c any/c [any/c] [#:trace any/c] -> any/c
+;   Applies title renderer image to the supplied mutable state.
 (define (title-renderer-image! cache state [context #f] #:trace [trace #f])
   (define revision (title-frame-revision state))
   (unless (and (eq? context (title-renderer-context cache))
@@ -47,6 +62,9 @@
 
 ;; Check the decoded CPU frame at the few points snow can touch. A margin
 ;; around the two-pixel stamp keeps flakes out of glyph holes and edges.
+
+; title-renderer-empty-background? : any/c any/c any/c -> any/c
+;   Check the decoded CPU frame at the few points snow can touch.
 (define (title-renderer-empty-background? cache x y)
   (and (title-renderer-image cache)
        (<= 2 x (- raster-width 4)) (<= 2 y (- raster-height 4))
@@ -57,3 +75,48 @@
            (and (zero? (bytes-ref pixels i))
                 (zero? (bytes-ref pixels (+ i 1)))
                 (zero? (bytes-ref pixels (+ i 2))))))))
+
+; help-sections : list?
+;   Holds help sections for the operations in this module.
+(define help-sections
+  '(("TITLE"
+     "LEFT/RIGHT  PLAYER COUNT"
+     "ENTER/SPACE/START  PLAY"
+     "H TOP 50  B BALLS  O BOMBS")
+    ("FIGHT AND BONUSES"
+     "ARROWS/D-PAD  MOVE/SHIELD"
+     "SPACE/PAD A OR B  FIRE"
+     "F6-F10 SPEED   B BELT"
+     "T TROUSERS ROUNDS 1-4")
+    ("SHORTCUTS"
+     "P/START PAUSE   N STEP"
+     "R RESTART   ESC BACK/QUIT"
+     "M SOUND   F3 MUSIC"
+     "F1 DIAGNOSTICS   F FPS")))
+
+; draw-title-help! : any/c any/c any/c [#:show? boolean?] -> void?
+;   Stage 30 copies the Amiga help bitmap.
+(define (draw-title-help! canvas state draw-text #:show? [show? #t])
+  ;; Stage 30 copies the Amiga help bitmap. Its palette in slots 8–15
+  ;; supplies the fade timing for this card in the following stage.
+  (when (>= (title-state-stage state) 30)
+    (define light
+      (for*/fold ([light 0]) ([word (in-list (list-tail (title-visible-words state) 8))]
+                              [shift (in-list '(0 -4 -8))])
+        (max light (bitwise-and #xf (arithmetic-shift word shift)))))
+    (when (positive? light)
+      (with-skia ([black (make-paint #:color 'black)])
+        (draw-rect canvas 80 40 160 120 black))
+      (when show?
+        (define alpha (* light 17))
+        (with-skia ([text-paint (make-paint #:color (rgba 255 255 255 alpha))]
+                    [rule (make-paint #:color (rgba 255 204 80 alpha))])
+          (draw-rect canvas 52 40 216 1 rule)
+          (draw-rect canvas 52 159 216 1 rule)
+          (for/fold ([y 43]) ([section (in-list help-sections)])
+            (define heading (car section))
+            (draw-text heading (- 160 (* 4 (string-length heading))) y text-paint)
+            (for ([line (in-list (cdr section))] [row (in-naturals 1)])
+              (draw-text line 56 (+ y (* 8 row)) text-paint))
+            (+ y (* 8 (length section)) 1))))))
+  (void))

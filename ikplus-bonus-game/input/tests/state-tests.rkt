@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Input / Tests / State Tests
+;; Held/consumed controls, fresh edges, focus and release gates.
+
 (require json rackunit racket/file racket/list racket/runtime-path
          "fixtures.rkt" "../actions.rkt" "../controller.rkt" "../profiles.rkt" "../state.rkt")
 
@@ -104,7 +107,8 @@
   (check-false (observe 9 0))
   (check-false (game-input-pad-connected? input))
   (define (reconnected seq buttons)
-    (game-input-observe! input (nes30-sample seq buttons #:device new-device #:generation 2)))
+    (game-input-observe! input (nes30-sample seq buttons #:device new-device
+                                             #:generation 2)))
   (check-true (pad-observation-changed? (reconnected 10 held)))
   (check-false (game-input-pad-ready? input))
   (reconnected 11 0)
@@ -112,7 +116,12 @@
   (check-equal? (controls-fight-code (game-input-controls input)) #xf)
   (check-eq? (controller-scene-action (reconnected 13 held) 'fight #t) 'pause))
 
+; nes30-record : path?
+;   Anchors the nes30 record to this module, independent of the process working directory.
 (define-runtime-path nes30-record "fixtures/nes30-usb.json")
+
+; wired-observations : any/c
+;   Provides the wired observations fixture used by the checks below.
 (define wired-observations (call-with-input-file nes30-record read-json))
 (test-case "Recorded NES30 controls produce the expected held bits and menu actions"
   (define input (make-game-input))
@@ -122,7 +131,8 @@
     (feed 0)
     (define pressed (apply pad-mask (map string->symbol (hash-ref row 'mapped))))
     (define event (feed pressed))
-    (check-equal? (controls-fight-code (game-input-controls input)) code (hash-ref row 'physical))
+    (check-equal? (controls-fight-code (game-input-controls input)) code (hash-ref
+                                                                          row 'physical))
     (check-eq? (controller-scene-action event 'fight #t)
                (case (string->symbol (hash-ref row 'physical))
-                 [(Start) 'pause] [(Select) 'title] [else #f]))))
+                 [(Start) 'pause] [(Select) 'title] [(A B) 'pause-fire] [else #f]))))

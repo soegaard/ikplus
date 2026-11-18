@@ -1,18 +1,32 @@
 #lang racket/base
 
+;;; Game / Players
+;; Player-count rules, roster/color definitions and input-code validation.
+
 (provide player-count? player-roster player-rules player-color validate-player-options
          normalize-roster normalize-player-codes)
 
+; player-count? : any/c -> any/c
+;   Tests whether player count holds for the supplied state.
 (define (player-count? n) (and (exact-integer? n) (<= 1 n 3)))
 
+; player-roster : any/c -> any/c
+;   Returns player roster for the supplied state or lookup arguments.
 (define (player-roster count)
   (case count
     [(1) '#(1 0 0)] [(2) '#(1 1 0)] [(3) '#(1 1 1)]
     [else (raise-argument-error 'player-roster "player count from 1 to 3" count)]))
 
+; player-rules : any/c -> symbol?
+;   Returns player rules for the supplied state or lookup arguments.
 (define (player-rules count) (if (= count 1) 'retail 'local))
+
+; player-color : any/c -> any/c
+;   Returns player color for the supplied state or lookup arguments.
 (define (player-color slot) (vector-ref '#("WHITE" "RED" "BLUE") slot))
 
+; validate-player-options : any/c any/c boolean? -> void?
+;   Validates player options for the supplied arguments.
 (define (validate-player-options count controller-mode practice-or-capture?)
   (unless (player-count? count)
     (raise-user-error 'ikplus "--players must be 1, 2, or 3"))
@@ -22,6 +36,8 @@
     (when (eq? controller-mode 'off)
       (raise-user-error 'ikplus "local multiplayer needs --controller auto"))))
 
+; normalize-roster : any/c any/c -> vector?
+;   Returns normalize roster for the supplied state or lookup arguments.
 (define (normalize-roster humans rules)
   (define allowed
     (case rules
@@ -34,6 +50,8 @@
                            "rules" rules "humans" humans))
   (vector->immutable-vector flags))
 
+; normalize-player-codes : any/c any/c boolean? -> any/c
+;   Returns normalize player codes for the supplied state or lookup arguments.
 (define (normalize-player-codes who codes blue-human?)
   (unless (and (vector? codes)
                (or (= (vector-length codes) 3)

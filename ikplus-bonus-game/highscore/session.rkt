@@ -1,6 +1,9 @@
 #lang racket/base
 
-(require "fighters.rkt" "table.rkt" "../fight/bank.rkt" "../fight/math.rkt"
+;;; Highscore / Session
+;; Browser scrolling, initials input, timeout and finalization.
+
+(require "fighters.rkt" "table.rkt" "../fight/bank.rkt" "../game/number.rkt"
          "../fight/session.rkt" "../fight/state.rkt" "../game/service-context.rkt")
 
 (provide make-highscore-browser make-highscore-entry highscore-step! highscore-finalize!
@@ -9,22 +12,68 @@
 
 (struct initials-entry (id score slot outcome index glyph position accepted fire-down? finalized?)
   #:mutable #:transparent)
+;; Fields are listed in constructor order.
+;; id: Id retained by the initials entry record.
+;; score: Score retained by the initials entry record.
+;; slot: Slot retained by the initials entry record.
+;; outcome: Outcome retained by the initials entry record.
+;; index: Index retained by the initials entry record.
+;; glyph: Glyph retained by the initials entry record.
+;; position: Position retained by the initials entry record.
+;; accepted: Accepted retained by the initials entry record.
+;; fire-down?: Whether fire down; updated only when the owning model changes it.
+;; finalized?: Whether finalized; updated only when the owning model changes it.
+;; Mutable fields belong to the component that created the record.
 (struct highscore-session (fight table entry phase hold tick master wraps frame-wait repeat
-                                first-row displayed-row cursor-line blue-over? border-ticks)
+                                 first-row displayed-row cursor-line blue-over? border-ticks)
   #:mutable #:transparent)
+;; Fields are listed in constructor order.
+;; fight: Fight retained by the highscore session record.
+;; table: Table retained by the highscore session record.
+;; entry: Entry retained by the highscore session record.
+;; phase: Phase retained by the highscore session record.
+;; hold: Hold in this model’s service ticks.
+;; tick: Tick in this model’s service ticks.
+;; master: Master retained by the highscore session record.
+;; wraps: Wraps retained by the highscore session record.
+;; frame-wait: Frame wait retained by the highscore session record.
+;; repeat: Repeat retained by the highscore session record.
+;; first-row: First row retained by the highscore session record.
+;; displayed-row: Displayed row retained by the highscore session record.
+;; cursor-line: Cursor line retained by the highscore session record.
+;; blue-over?: Whether blue over; updated only when the owning model changes it.
+;; border-ticks: Border ticks retained by the highscore session record.
+;; Mutable fields belong to the component that created the record.
 (struct highscore-view (frame rows first-row blue-over? border-ticks cursor-line
-                             position glyph color accepted)
+                              position glyph color accepted)
   #:transparent)
+;; Fields are listed in constructor order.
+;; frame: Frame retained by the highscore view record.
+;; rows: Rows retained by the highscore view record.
+;; first-row: First row retained by the highscore view record.
+;; blue-over?: Whether blue over; updated only when the owning model changes it.
+;; border-ticks: Border ticks retained by the highscore view record.
+;; cursor-line: Cursor line retained by the highscore view record.
+;; position: Position retained by the highscore view record.
+;; glyph: Glyph retained by the highscore view record.
+;; color: Color retained by the highscore view record.
+;; accepted: Accepted retained by the highscore view record.
 
+; new-session : any/c any/c [any/c] -> highscore-session?
+;   Returns new session for the supplied state or lookup arguments.
 (define (new-session fight table [entry #f])
   (highscore-session fight table entry #f 0 0 (fight-state-master fight) 0 0 0
                      0 0 #f #f #f))
 
+; make-highscore-browser : any/c any/c -> any/c
+;   Creates highscore browser for the supplied arguments.
 (define (make-highscore-browser table fight)
   (define session (new-session fight table))
   (begin-browsing! session)
   session)
 
+; make-highscore-entry : any/c any/c any/c any/c any/c -> any/c
+;   Creates highscore entry for the supplied arguments.
 (define (make-highscore-entry table fight id slot total)
   (define score (arithmetic-shift total -8))
   (define candidate (prepare-highscore-candidate table id score))
@@ -41,26 +90,38 @@
     [else (begin-practice-message! session)])
   session)
 
+; hold-phase! : any/c any/c any/c -> any/c
+;   Applies hold phase to the supplied mutable state.
 (define (hold-phase! s phase ticks)
   (set-highscore-session-phase! s phase)
   (set-highscore-session-hold! s ticks))
 
+; begin-practice-message! : any/c -> any/c
+;   Starts practice message in the supplied mutable state.
 (define (begin-practice-message! s)
   (define state (highscore-session-fight s))
   (for ([slot (in-range 2)])
     (deactivate-score-fighter! state slot))
   (hold-phase! s 'practice-message 150))
 
+; highscore-browsing? : any/c -> any/c
+;   Tests whether highscore browsing holds for the supplied state.
 (define (highscore-browsing? s)
   (and s (memq (highscore-session-phase s) '(browse-auto browse-manual)) #t))
 
+; highscore-refresh-table! : any/c any/c -> void?
+;   Applies highscore refresh table to the supplied mutable state.
 (define (highscore-refresh-table! s table)
   (when (highscore-browsing? s) (set-highscore-session-table! s table)))
 
+; restart-display-clock! : any/c -> any/c
+;   Applies restart display clock to the supplied mutable state.
 (define (restart-display-clock! s)
   (set-highscore-session-wraps! s 0)
   (set-highscore-session-master! s (bitwise-and (highscore-session-master s) 15)))
 
+; begin-browsing! : any/c -> any/c
+;   Starts browsing in the supplied mutable state.
 (define (begin-browsing! s)
   (define state (highscore-session-fight s))
   (set-highscore-session-blue-over?! s (prepare-score-browser! state))
@@ -72,6 +133,8 @@
   (set-highscore-session-frame-wait! s 6)
   (hold-phase! s 'browse-auto 0))
 
+; begin-initials! : any/c -> any/c
+;   Starts initials in the supplied mutable state.
 (define (begin-initials! s)
   (define entry (highscore-session-entry s))
   (define-values (first line) (highscore-candidate-viewport (initials-entry-index entry)))
@@ -83,10 +146,14 @@
   (restart-display-clock! s)
   (hold-phase! s 'initials-setup 0))
 
+; highscore-disarm! : any/c -> void?
+;   Applies highscore disarm to the supplied mutable state.
 (define (highscore-disarm! s)
   (when (and s (highscore-session-entry s))
     (set-initials-entry-fire-down?! (highscore-session-entry s) #t)))
 
+; highscore-finalize! : any/c -> any/c
+;   Applies highscore finalize to the supplied mutable state.
 (define (highscore-finalize! s)
   (define entry (and s (highscore-session-entry s)))
   (and entry (not (initials-entry-finalized? entry))
@@ -99,6 +166,8 @@
                                       (initials-entry-index entry) accepted)))
          (score-attempt (initials-entry-id entry) (initials-entry-score entry) accepted))))
 
+; acknowledge! : any/c any/c -> any/c
+;   Applies acknowledge to the supplied mutable state.
 (define (acknowledge! s entry)
   (define attempt (highscore-finalize! s))
   (place-initials-fighter! (highscore-session-fight s) (initials-entry-slot entry) #x31)
@@ -106,8 +175,12 @@
   (hold-phase! s 'acknowledge-setup 0)
   attempt)
 
+; fire-down? : any/c -> any/c
+;   Tests whether fire down holds for the supplied state.
 (define (fire-down? code) (bitwise-bit-set? code 4))
 
+; poll-initials! : any/c any/c boolean? -> any/c
+;   Applies poll initials to the supplied mutable state.
 (define (poll-initials! s code armed?)
   (define entry (highscore-session-entry s))
   (cond
@@ -142,6 +215,8 @@
         entry (+ #x10 (modulo (+ (- (initials-entry-glyph entry) #x10) delta) 27))))
      #f]))
 
+; frame-due? : any/c -> boolean?
+;   Tests whether frame due holds for the supplied state.
 (define (frame-due? s)
   (define state (highscore-session-fight s))
   (define threshold (bank-u8 (fight-state-bank state) 'speed (+ #x65a0 (fight-speed state))))
@@ -150,10 +225,14 @@
          #t]
         [else #f]))
 
+; finish-scene! : any/c -> symbol?
+;   Completes scene in the supplied mutable state.
 (define (finish-scene! s)
   (hold-phase! s 'done 0)
   'title)
 
+; browse-step! : any/c any/c -> any/c
+;   Applies browse step to the supplied mutable state.
 (define (browse-step! s direction)
   (set-highscore-session-displayed-row! s (highscore-session-first-row s))
   (publish-score-fighters! (highscore-session-fight s) #f #:animate? #t)
@@ -171,6 +250,9 @@
       s (case direction [(up) (max 0 (sub1 row))] [(down) (min 49 (add1 row))] [else row]))
      (and (>= wraps 5) (finish-scene! s))]))
 
+; highscore-step! : any/c any/c [#:scroll any/c] [#:armed? boolean?] [#:scenery-step! any/c] ->
+;     any/c
+;   Applies highscore step to the supplied mutable state.
 (define (highscore-step! s code #:scroll [direction #f] #:armed? [armed? #t]
                          #:scenery-step! [scenery-step! void])
   (define state (highscore-session-fight s))
@@ -237,6 +319,8 @@
     [(browse-auto browse-manual) (and (frame-due? s) (browse-step! s direction))]
     [else #f]))
 
+; highscore-presented-view : any/c -> highscore-view?
+;   Returns highscore presented view for the supplied state or lookup arguments.
 (define (highscore-presented-view s)
   (define state (highscore-session-fight s))
   (define entry (highscore-session-entry s))

@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Game / Tests / Pause Control Tests
+;; Full-freeze reasons and explicit resume gating.
+
 (require rackunit "../pause-control.rkt")
 
 (test-case "A recovery freeze suspends animation until explicit resume"

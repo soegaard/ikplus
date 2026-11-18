@@ -1,24 +1,49 @@
 #lang racket/base
 
-(require "bank.rkt" "math.rkt" "palette-indices.rkt" "state.rkt"
+;;; Fight / Painter
+;; Indexed fighter/sprite drawing and combined floor-shadow filtering.
+
+(require "bank.rkt" "../game/number.rkt" "palette-indices.rkt" "state.rkt"
          "../christmas/hats.rkt")
 
 (provide fight-width fight-height transparent-index floor-top blue-gi-index blue-belt-index
          make-fight-painters! paint-fight-body!)
 
+; fight-width : exact-integer?
+;   Defines fight width in the representation used by this module.
 (define fight-width 320)
+
+; fight-height : exact-integer?
+;   Defines fight height in the representation used by this module.
 (define fight-height 200)
+
+; transparent-index : exact-integer?
+;   Defines transparent index in the representation used by this module.
 (define transparent-index #xff)
+
+; floor-top : exact-integer?
+;   Defines floor top in the representation used by this module.
 (define floor-top 192)
 ;; Extra indices carry the blue player's colours through the same painter
 ;; order as the retail colours. A later draw replaces the entire index.
+
+; body-indices : vector?
+;   Holds body indices for the operations in this module.
 (define body-indices '#(#(0 2 4 6 8 10 12 14)
-                       #(0 2 5 7 8 10 13 15)
-                       #(0 2 1 3 8 10 9 11)))
+                        #(0 2 5 7 8 10 13 15)
+                        #(0 2 1 3 8 10 9 11)))
+
+; blue-human-indices : vector?
+;   Holds blue human indices for the operations in this module.
 (define blue-human-indices (vector 0 2 blue-gi-index 3 8 10 blue-belt-index 11))
 
+; coarse->pixel : any/c -> number?
+;   Converts coarse to pixel for this subsystem.
 (define (coarse->pixel x) (- (* 2 (u8 x)) 32))
 
+; make-fight-painters! : any/c any/c any/c [#:bonus-shadows? boolean?] [#:hats any/c] -> (values
+;     any/c any/c any/c any/c)
+;   Creates fight painters in the supplied mutable state.
 (define (make-fight-painters! bank frame dest #:bonus-shadows? [bonus-shadows? #f]
                               #:hats [hats #f])
   (bytes-fill! dest transparent-index)
@@ -31,7 +56,7 @@
   (define floor (bank-bytes bank 'floor))
   (define floor-start (* floor-top fight-width))
   (for ([pixel (in-bytes floor)] [i (in-naturals floor-start)]
-        #:unless (and bonus? (not bonus-shadows?)))
+                                 #:unless (and bonus? (not bonus-shadows?)))
     (bytes-set! dest i (bitwise-and pixel 14)))
   (define (put! x y index)
     (when (and (<= 0 x 319) (<= 0 y 199)) (bytes-set! dest (+ x (* y fight-width)) index)))
@@ -82,12 +107,14 @@
       (define (copy-bit! x from)
         (define pos (+ i x))
         (bytes-set! dest pos (bitwise-ior (bitwise-and (bytes-ref dest pos) 14)
-                                         (bitwise-and (bytes-ref dest (+ i from)) 1))))
+                                          (bitwise-and (bytes-ref dest (+ i from)) 1))))
       (for ([width (in-list widths)])
         (for ([x (in-range (sub1 width))]) (copy-bit! x (add1 x)))
         (for ([x (in-range 319 (- 320 width) -1)]) (copy-bit! x (sub1 x))))))
   (values put! sprite! body! filter-shadows!))
 
+; paint-fight-body! : any/c any/c any/c any/c -> void?
+;   Paints fight body in the supplied mutable state.
 (define (paint-fight-body! bank f body! sprite!)
   (define pose (fight-body-pose f))
   (define x (fight-body-x f))
@@ -95,7 +122,8 @@
   (body! (fight-body-slot f) pose x facing (not (fight-prop? f)))
   (when (<= #x24 pose #x2f)
     (when (positive? (fight-body-award-ticks f))
-      (sprite! (string->symbol (format "award-~a-~a" (fight-body-award-slot f) (fight-body-award-id f)))
+      (sprite! (string->symbol (format "award-~a-~a" (fight-body-award-slot f)
+                                       (fight-body-award-id f)))
                (coarse->pixel (fight-body-award-x f)) (fight-body-award-y f)))
     (when (and (positive? (fight-body-hit-ticks f)) (memv pose '(#x27 #x2b #x2f)))
       (define side (+ (quotient (- pose #x27) 4) (* 3 facing)))

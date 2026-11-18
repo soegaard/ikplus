@@ -1,19 +1,30 @@
 #lang racket/base
 
-(require rackunit "fixtures.rkt" "../actions.rkt" "../controller.rkt" "../players.rkt"
-         "../profiles.rkt" "../../title/player-setup.rkt" "../../title/scene-control.rkt")
+;;; Input / Tests / Multiplayer Tests
+;; Device-to-player ownership and recovery/reassignment.
 
+(require "../scene-actions.rkt")
+
+(require rackunit "fixtures.rkt" "../actions.rkt" "../controller.rkt" "../players.rkt"
+         "../profiles.rkt" "../../title/player-setup.rkt" "../keyboard.rkt")
+
+; sample : any/c any/c [exact-integer?] -> any/c
+;   These devices share a GUID, but each has its own state.
 (define (sample id sequence [mask 0])
   ;; These devices share a GUID, but each has its own state.
   (nes30-sample sequence mask #:device (struct-copy controller-device nes30 [id id])
                 #:generation id))
 
+; input-fixture : -> any/c
+;   Exercises input fixture using the explicit fixtures or arguments supplied by this check.
 (define (input-fixture)
   (define input (make-player-input))
   (player-input-focus! input #t)
   (player-input-observe! input (for/list ([id '(1 2 3)]) (sample id 1)))
   input)
 
+; codes : any/c any/c -> vector?
+;   Exercises codes using the explicit fixtures or arguments supplied by this check.
 (define (codes input sources)
   (for/vector ([source (in-vector sources)])
     (controls-fight-code (player-input-controls input source))))
@@ -23,13 +34,16 @@
   (define sources '#(1 keyboard 2))
   (define right+fire (pad-mask 'right 'south))
   (player-input-press-key! input 'left)
-  (player-input-observe! input (list (sample 1 2 right+fire) (sample 2 2 pad-up) (sample 3 2 pad-down)))
+  (player-input-observe! input (list (sample 1 2 right+fire) (sample 2 2 pad-up) (sample 3
+                                                                                         2 pad-down)))
   (check-equal? (codes input sources) '#(23 11 14))
-  (player-input-observe! input (list (sample 1 3) (sample 2 3 pad-up) (sample 3 3 pad-down)))
+  (player-input-observe! input (list (sample 1 3) (sample 2 3 pad-up) (sample 3 3
+                                                                              pad-down)))
   (check-equal? (codes input sources) '#(15 11 14))
   (player-input-consume! input)
   (check-equal? (codes input sources) '#(15 15 15))
-  (player-input-observe! input (list (sample 1 4 right+fire) (sample 2 2 pad-down) (sample 3 4 pad-up)))
+  (player-input-observe! input (list (sample 1 4 right+fire) (sample 2 2 pad-down) (sample
+                                                                                    3 4 pad-up)))
   (check-equal? (codes input sources) '#(23 15 15) "a stale release cannot unblock P3")
   (player-input-observe! input (list (sample 1 5) (sample 2 5) (sample 3 5)))
   (player-input-observe! input (list (sample 1 6) (sample 2 6 pad-up) (sample 3 6)))
@@ -41,15 +55,19 @@
   (define (command batch paused?)
     (controller-action-for-players (input-batch-edges batch) sources 'fight paused?))
   (define first
-    (player-input-observe! input (list (sample 1 2 pad-start) (sample 2 2 pad-back) (sample 3 2 pad-start))))
+    (player-input-observe! input (list (sample 1 2 pad-start) (sample 2 2 pad-back) (sample
+                                                                                     3 2 pad-start))))
   (check-equal? (command first #f) '(pause . 1))
   (check-equal? (command first #t) '(title . 2))
   (player-input-observe! input (list (sample 1 3) (sample 2 3) (sample 3 3)))
   (define both
-    (player-input-observe! input (list (sample 1 4 pad-start) (sample 2 4 pad-start) (sample 3 4 pad-back))))
+    (player-input-observe! input (list (sample 1 4 pad-start) (sample 2 4 pad-start)
+                                       (sample 3 4 pad-back))))
   (check-equal? (command both #t) '(pause . 1))
   (player-input-consume! input)
-  (check-false (command (player-input-observe! input (list (sample 1 5 pad-start) (sample 2 5 pad-start))) #f)))
+  (check-false
+   (command (player-input-observe! input (list (sample 1 5 pad-start) (sample 2 5 pad-start)))
+            #f)))
 
 (test-case "Lost input cannot rejoin until a new connection is neutral and presses Start"
   (define input (input-fixture))
@@ -60,17 +78,19 @@
   (check-exn exn:fail:contract? (lambda () (set-player-source missing 2 'keyboard)))
   (define reconnect
     (player-input-observe! input (list (sample 1 4 pad-start) (sample 3 4)
-                                      (sample 4 4 pad-start) (sample 5 4 pad-start))))
+                                       (sample 4 4 pad-start) (sample 5 4 pad-start))))
   (check-equal? (input-batch-edges reconnect) '())
   ;; Two identical controllers can reclaim their seats in either arrival order.
   (define rebound (set-player-source (set-player-source missing 2 4) 0 5))
   (player-input-observe! input (list (sample 3 5) (sample 4 5) (sample 5 5)))
-  (player-input-observe! input (list (sample 3 6 pad-up) (sample 4 6 pad-right) (sample 5 6 pad-left)))
+  (player-input-observe! input (list (sample 3 6 pad-up) (sample 4 6 pad-right) (sample 5 6
+                                                                                        pad-left)))
   (check-equal? (codes input rebound) '#(11 15 7))
   (player-input-focus! input #f)
   (check-equal? (codes input rebound) '#(15 15 15))
   (player-input-focus! input #t)
-  (define still-held (player-input-observe! input (list (sample 3 7) (sample 4 7) (sample 5 7 pad-start))))
+  (define still-held
+    (player-input-observe! input (list (sample 3 7) (sample 4 7) (sample 5 7 pad-start))))
   (check-equal? (input-batch-edges still-held) '()))
 
 (test-case "The final join and a fresh start are separate actions"
@@ -104,17 +124,18 @@
                 '(title . 3))
   (player-input-consume! input)
   (check-false (command (player-input-observe! input (list (sample 1 3 pad-start)
-                                                            (sample 2 3 pad-start)
-                                                            (sample 3 3 pad-back)))))
+                                                           (sample 2 3 pad-start)
+                                                           (sample 3 3 pad-back)))))
   (player-input-observe! input (list (sample 1 4) (sample 2 4) (sample 3 4)))
   (check-equal? (command (player-input-observe! input (list (sample 1 5 pad-south)
                                                             (sample 2 5 pad-east)
                                                             (sample 3 5))))
                 '(play . 1))
   (player-input-consume! input)
-  (check-false (command (player-input-observe! input (list (sample 1 6 (pad-mask 'south 'east))
-                                                            (sample 2 6 pad-east)
-                                                            (sample 3 6)))))
+  (check-false (command (player-input-observe! input (list (sample 1 6 (pad-mask
+                                                                        'south 'east))
+                                                           (sample 2 6 pad-east)
+                                                           (sample 3 6)))))
   (player-input-press-key! input #\return)
   (player-input-focus! input #f #:consume-keys? #t)
   (player-input-focus! input #t)

@@ -1,11 +1,16 @@
 #lang racket/base
 
+;;; Highscore / Composite
+;; Compose the Top 50 and its moving colored border.
+
 (require "bank.rkt" "session.rkt" "table.rkt"
          "../fight/bank.rkt" "../fight/composite.rkt" "../fight/hud.rkt"
          "../fight/painter.rkt" "../fight/score.rkt" "../fight/state.rkt")
 
 (provide compose-highscore-indices!)
 
+; draw-table! : any/c any/c any/c any/c -> void?
+;   Draws table in the supplied mutable state.
 (define (draw-table! bank assets view put!)
   (define font (bank-bytes bank 'scene_font))
   (define (cell! code index color)
@@ -18,7 +23,7 @@
       (cell! (if blank? #x10 code) (+ cell i) 9)
       blank?))
   (for ([byte (in-bytes (highscore-bank-headings assets) 0 27)] [i (in-naturals #x28a)]
-        #:unless (= byte #x40))
+                                                                #:unless (= byte #x40))
     (cell! (- byte #x30) i 4))
   (define cursor-line (highscore-view-cursor-line view))
   (for ([row (in-list (highscore-view-rows view))] [line (in-naturals)])
@@ -43,6 +48,8 @@
       (cell! (- byte #x30) (+ cell i) 9))
     (number! total 6 (+ cell 21))))
 
+; draw-border! : any/c any/c any/c -> void?
+;   Draws border in the supplied mutable state.
 (define (draw-border! assets ticks put!)
   (define phase (modulo (* ticks 2) 64))
   (define pattern (modulo (- (quotient ticks 32)) 8))
@@ -60,6 +67,8 @@
   (for ([i (in-range 4)]) (piece! (+ 6 i) (- 336 phase (* 64 i)) 184))
   (for ([i (in-range 2)]) (piece! (+ 10 i) 80 (- 184 half (* 32 i)))))
 
+; compose-highscore-indices! : any/c any/c any/c any/c [#:paused? boolean?] [#:hats any/c] -> any/c
+;   Applies compose highscore indices to the supplied mutable state.
 (define (compose-highscore-indices! bank assets view dest #:paused? [paused? #f] #:hats [hats #f])
   (define frame (highscore-view-frame view))
   (define ticks (highscore-view-border-ticks view))
@@ -69,7 +78,8 @@
        (make-fight-painters! bank frame dest #:hats hats))
      (define bodies (fight-picture-bodies (fight-display-picture frame)))
      (define (draw-slot! slot)
-       (define body (for/first ([body (in-list bodies)] #:when (= (fight-body-slot body) slot)) body))
+       (define body (for/first ([body (in-list bodies)] #:when (= (fight-body-slot body)
+                                                                  slot)) body))
        (paint-fight-body! bank body body! sprite!))
      (draw-slot! 1)
      (draw-slot! 0)

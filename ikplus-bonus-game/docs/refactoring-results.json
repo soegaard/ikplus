@@ -1,0 +1,759 @@
+{
+  "status": "complete",
+  "date": "2026-11-18",
+  "baseline_commit": "c3420e4edb91a24f581253cdbb050d6973a6aded",
+  "baseline": "Current working tree, including the uncommitted trousers/help/style changes.",
+  "environment": {
+    "os": "macOS",
+    "racket": "9.3.0.8-2026-09-23-f50aa3eeb3 CS",
+    "collections": "Local Skia and racket-audio checkouts, same PLTCOLLECTS setup as launcher",
+    "python": "Bundled Python with Pillow for image/reference checks"
+  },
+  "inventory": {
+    "original_files": 302,
+    "original_racket_files": 151,
+    "original_python_files": 31,
+    "racket_files": 199,
+    "python_files": 49,
+    "maintained_directories": 72,
+    "main_lines": 12
+  },
+  "checks": {
+    "compile": {
+      "status": "passed",
+      "modules": 199
+    },
+    "house_style": {
+      "status": "passed",
+      "modules": 199,
+      "issues": 0,
+      "checker_fixture_cases": 4
+    },
+    "layout_and_readmes": {
+      "status": "passed",
+      "maintenance_fixture_cases": 3
+    },
+    "racket_model": {
+      "status": "passed",
+      "checks": 723
+    },
+    "racket_presentation": {
+      "status": "passed",
+      "checks": 20
+    },
+    "native": {
+      "idle_loop_cases": 7,
+      "bomb_fps_cases": 1,
+      "sdl_virtual_controller_cases": 1,
+      "startup_rollback_cases": 1,
+      "raster_pause": "passed",
+      "metal_pause": "passed"
+    },
+    "python_asset_validation": "passed; includes 20,000 arithmetic cases, 108,864 packed intersections and 16,128 reaction intersections",
+    "python_import_audit": {
+      "modules": 49,
+      "writes_and_subprocesses": "forbidden; all imports passed"
+    },
+    "reference_extraction": [
+      {
+        "command": "test-retail-fight",
+        "cwd": "game directory",
+        "exit": 0
+      },
+      {
+        "command": "test-retail-bomb",
+        "cwd": "repository root",
+        "exit": 0
+      },
+      {
+        "command": "test-retail-music",
+        "cwd": "unrelated temporary directory",
+        "exit": 0
+      },
+      {
+        "command": "test-retail-title",
+        "cwd": "game directory",
+        "exit": 0
+      },
+      {
+        "command": "test-retail-highscores",
+        "cwd": "repository root",
+        "exit": 0
+      },
+      {
+        "command": "verify-math",
+        "cwd": "unrelated temporary directory",
+        "exit": 0,
+        "note": "Retested after replacing the old delimiter counter with actual Racket reader/compiler checks."
+      }
+    ],
+    "launcher": "Shared tools/run-racket.sh compiled main from an unrelated working directory with explicit local dependency overrides",
+    "captures": {
+      "periscopes": {
+        "pngs": 512,
+        "csv_rows": 4096
+      },
+      "ambient": {
+        "pngs": 1024,
+        "csv_rows": 49152
+      },
+      "birds": {
+        "pngs": 1024,
+        "csv_rows": 32768
+      },
+      "pacman": {
+        "pngs": 256,
+        "csv_rows": 4096
+      },
+      "leaf_eater": {
+        "pngs": 768,
+        "csv_rows": 3072
+      },
+      "validation": "All 3,584 PNGs decoded; complete numbered frame coverage, CSV data and copied viewer links checked."
+    },
+    "formatting": {
+      "unchanged_reader_datums": 193,
+      "intentional_nonformat_changes": {
+        "bonus/ball/world.rkt": "Styled pal-hz binding with public PAL-HZ compatibility alias.",
+        "input/sdl3.rkt": "Internal SDL numeric constants renamed to kebab case; ABI typedef names retained.",
+        "tools/racket/check-house-style.rkt": "Checker recognizes curried definitions and enforces descriptions and blank lines."
+      }
+    }
+  },
+  "pacing": {
+    "workload": "Five-second windowed fight, seed #x1988, speed 2, hidden Diagnostics, sound off, controllers off; R creates and automatically saves a trace.",
+    "metrics_source": "Completed event CSVs. Temporary probe summary serialization failed after successful saves; metrics were calculated directly from the preserved CSVs.",
+    "results": {
+      "baseline-metal": {
+        "timer-notify": {
+          "duration": {
+            "n": 272,
+            "mean_ms": 0.058,
+            "p95_ms": 0.091,
+            "max_ms": 0.107
+          },
+          "interval": {
+            "n": 271,
+            "mean_ms": 18.426,
+            "p95_ms": 20.155,
+            "max_ms": 25.473
+          }
+        },
+        "render-gpu": {
+          "duration": {
+            "n": 249,
+            "mean_ms": 0.565,
+            "p95_ms": 1.276,
+            "max_ms": 1.386
+          },
+          "interval": {
+            "n": 248,
+            "mean_ms": 20.131,
+            "p95_ms": 36.466,
+            "max_ms": 38.551
+          }
+        }
+      },
+      "baseline-raster": {
+        "timer-notify": {
+          "duration": {
+            "n": 276,
+            "mean_ms": 0.069,
+            "p95_ms": 0.102,
+            "max_ms": 0.276
+          },
+          "interval": {
+            "n": 275,
+            "mean_ms": 18.108,
+            "p95_ms": 20.201,
+            "max_ms": 20.349
+          }
+        },
+        "render-raster": {
+          "duration": {
+            "n": 244,
+            "mean_ms": 4.351,
+            "p95_ms": 5.212,
+            "max_ms": 5.885
+          },
+          "interval": {
+            "n": 243,
+            "mean_ms": 20.415,
+            "p95_ms": 38.447,
+            "max_ms": 39.291
+          }
+        }
+      },
+      "refactored-metal": {
+        "timer-notify": {
+          "duration": {
+            "n": 270,
+            "mean_ms": 0.051,
+            "p95_ms": 0.076,
+            "max_ms": 0.104
+          },
+          "interval": {
+            "n": 269,
+            "mean_ms": 18.513,
+            "p95_ms": 20.095,
+            "max_ms": 20.239
+          }
+        },
+        "render-gpu": {
+          "duration": {
+            "n": 250,
+            "mean_ms": 0.509,
+            "p95_ms": 1.122,
+            "max_ms": 2.465
+          },
+          "interval": {
+            "n": 249,
+            "mean_ms": 20.07,
+            "p95_ms": 34.594,
+            "max_ms": 37.562
+          }
+        }
+      },
+      "refactored-raster": {
+        "timer-notify": {
+          "duration": {
+            "n": 278,
+            "mean_ms": 0.076,
+            "p95_ms": 0.112,
+            "max_ms": 0.145
+          },
+          "interval": {
+            "n": 277,
+            "mean_ms": 18.024,
+            "p95_ms": 19.166,
+            "max_ms": 20.381
+          }
+        },
+        "render-raster": {
+          "duration": {
+            "n": 249,
+            "mean_ms": 3.635,
+            "p95_ms": 4.33,
+            "max_ms": 5.404
+          },
+          "interval": {
+            "n": 248,
+            "mean_ms": 20.088,
+            "p95_ms": 37.196,
+            "max_ms": 38.829
+          }
+        }
+      }
+    },
+    "interpretation": "No sustained regression observed in these short matched runs. These measurements do not establish a speed improvement."
+  },
+  "audio_restart": {
+    "baseline": {
+      "live_reserves": 5,
+      "maximum_prepare_ms": 0.815,
+      "maximum_gc_ms": 47.787
+    },
+    "refactored": {
+      "live_reserves": 5,
+      "maximum_prepare_ms": 1.735,
+      "maximum_gc_ms": 60.634
+    },
+    "gain": 0,
+    "result": "All reservations acknowledged and audio workers remained ready through GC and closed successfully.",
+    "limitation": "The smoke tool does not expose a native underrun counter."
+  },
+  "known_baseline_failures": [
+    "One stale input assertion expected no Fire action during animated pause; now expects the existing pause-fire action.",
+    "Legacy Python validator asserted exact source whitespace/adjacency; replaced with behavior and evaluated-table checks.",
+    "Four saved native idle-loop assertions used P as full freeze after animated pause had been added; updated with a test-only freeze callback and explicit synthetic-window activation."
+  ],
+  "limits": [
+    "No new physical NES30 trial; recorded fixtures and the real SDL virtual-device test passed.",
+    "Native tests ran on macOS, not Windows/Linux."
+  ],
+  "assets": {
+    "unchanged_count": 95,
+    "files": [
+      {
+        "original": "ambient-preview-2x.png",
+        "path": "docs/reference/previews/ambient-preview-2x.png",
+        "sha256": "3fc8b06b5a660e7d0c8d54b11cb8379150f4090a16f429e5756692b7148a363d"
+      },
+      {
+        "original": "assets/background_effects.png",
+        "path": "assets/background_effects.png",
+        "sha256": "fbaa690801337915c406c708da2038b6aa3a23e9fd7af2a3925e7f248e66c0c2"
+      },
+      {
+        "original": "assets/background_effects_manifest.json",
+        "path": "assets/background_effects_manifest.json",
+        "sha256": "e25a16f9c31dd457a4761e80a39b5902b4b6718f6a009d20a4a8cceb829a378b"
+      },
+      {
+        "original": "assets/background_effects_stage18.png",
+        "path": "assets/background_effects_stage18.png",
+        "sha256": "dd381fbf5c7942ee2d4cfdc1b20fe7c1c59bee36cd11f3c5e92e21d02f7c00d7"
+      },
+      {
+        "original": "assets/balls_and_head_atlas.png",
+        "path": "assets/balls_and_head_atlas.png",
+        "sha256": "6a484a0b1ca6c4888fa0bf24466b51f8459cd6b181bd3a12c096ac03c5890d87"
+      },
+      {
+        "original": "assets/bomb/contact-sheet.svg",
+        "path": "assets/bomb/contact-sheet.svg",
+        "sha256": "cd256bbff957a18fdbbe5a94b098ebfbb593b22908384959e5d9364d6a74238d"
+      },
+      {
+        "original": "assets/bomb/data.bin",
+        "path": "assets/bomb/data.bin",
+        "sha256": "0f4b9540ef45ee2b22026f8fb62cf75d4527d4bf1450d926f381e1558c1dcc52"
+      },
+      {
+        "original": "assets/bomb/manifest.json",
+        "path": "assets/bomb/manifest.json",
+        "sha256": "c817021e2650d70238c8ddf40e11b30e80542868b78e87c0a1949f924acbcd33"
+      },
+      {
+        "original": "assets/christmas/art.rktd",
+        "path": "assets/christmas/art.rktd",
+        "sha256": "1d5c80f3386335f842fb93122b30d0687d480bda2c67505095a169779d471eb4"
+      },
+      {
+        "original": "assets/christmas/baubles.png",
+        "path": "assets/christmas/baubles.png",
+        "sha256": "266563398d306c0cf1c5f73139a20711c84d9b4a5f60fdf170af2bccc9f0e648"
+      },
+      {
+        "original": "assets/christmas/manifest.json",
+        "path": "assets/christmas/manifest.json",
+        "sha256": "1e5e5fd145ef2ce48e0b3cd3f1f57a1fa0bd16f2487564b6912ee8d8441ad9db"
+      },
+      {
+        "original": "assets/fight/data.bin",
+        "path": "assets/fight/data.bin",
+        "sha256": "eb4ddba0fb99d85ca1083eba0552482410dc7ea0d71b39b4a727ee950d34fbe7"
+      },
+      {
+        "original": "assets/fight/manifest.json",
+        "path": "assets/fight/manifest.json",
+        "sha256": "997ef019b7df8433978b595897e2d0c0256aa9d125d3b74ae4aa0c230e7a4097"
+      },
+      {
+        "original": "assets/fighters/fighter_024.png",
+        "path": "assets/fighters/fighter_024.png",
+        "sha256": "f0ab1852cb5ed79bd4392b87dbc33328ed6a53d33d65c1a5c1ebe1345c8a52c7"
+      },
+      {
+        "original": "assets/fighters/fighter_034.png",
+        "path": "assets/fighters/fighter_034.png",
+        "sha256": "916d76c2888e4b80a4bd3f9fbba503109a864f8938ac09fffa97039c4a785673"
+      },
+      {
+        "original": "assets/fighters/fighter_035.png",
+        "path": "assets/fighters/fighter_035.png",
+        "sha256": "47dad1ecf65778ac4942d8e1a314d6bd32b4c06b5f0ee128871eeebb7120e48f"
+      },
+      {
+        "original": "assets/fighters/fighter_040.png",
+        "path": "assets/fighters/fighter_040.png",
+        "sha256": "a8050a671938c86a67b83500022e45ddaef08666ecc3d6582c4f838e211c2a30"
+      },
+      {
+        "original": "assets/fighters/fighter_041.png",
+        "path": "assets/fighters/fighter_041.png",
+        "sha256": "c60f07c42c903e9bbe3ff29352fe0221627199921a444ba6c10d703429a9495c"
+      },
+      {
+        "original": "assets/fighters/fighter_042.png",
+        "path": "assets/fighters/fighter_042.png",
+        "sha256": "9af8e844d22044ad5b10d6c9e89880d8300ebc84c287ff4098f579902b767602"
+      },
+      {
+        "original": "assets/fighters/fighter_043.png",
+        "path": "assets/fighters/fighter_043.png",
+        "sha256": "1bb63ae0355dc96878b1c0d237b8c25a4819eed60023ea295d4acff201dd16ca"
+      },
+      {
+        "original": "assets/fighters/fighter_044.png",
+        "path": "assets/fighters/fighter_044.png",
+        "sha256": "fdfe02022309ff79cf645a94b57d0482c4b538164460c568f379ebe27c8cddc6"
+      },
+      {
+        "original": "assets/fighters/fighter_045.png",
+        "path": "assets/fighters/fighter_045.png",
+        "sha256": "6e4e509f6b2d91f12ca1e279b8d5339065c5784f8274444eab005c91e35bdc52"
+      },
+      {
+        "original": "assets/fighters/fighter_046.png",
+        "path": "assets/fighters/fighter_046.png",
+        "sha256": "b356bbc920b968275cc1cee8d2c9e89e131e6342d6281cf8a4589e9b195fffe7"
+      },
+      {
+        "original": "assets/fighters/fighter_047.png",
+        "path": "assets/fighters/fighter_047.png",
+        "sha256": "e5f168e65481ff8a50b9aa752e8a7efe499972852d9bef5575a9f68540afc921"
+      },
+      {
+        "original": "assets/fighters/fighter_058.png",
+        "path": "assets/fighters/fighter_058.png",
+        "sha256": "b3c3986903136aea87ca861c8d2bd4fe27db79174c88f52881d69c08a3e3ee1f"
+      },
+      {
+        "original": "assets/fighters/reactions.json",
+        "path": "assets/fighters/reactions.json",
+        "sha256": "4297ad8bd5e478b9be3225298fc087009d627cbd9ac729235088eec674467eae"
+      },
+      {
+        "original": "assets/font/font_atlas_128x32.png",
+        "path": "assets/font/font_atlas_128x32.png",
+        "sha256": "bb7ecf33a2a93c0e385af6d18314565a1a6dbc2134b2f61402fbe50943a774d6"
+      },
+      {
+        "original": "assets/font/font_manifest.json",
+        "path": "assets/font/font_manifest.json",
+        "sha256": "193f1e5a6e7f7227328a9f062a629218063da1132ad67b1f5d443f092b901911"
+      },
+      {
+        "original": "assets/font/ikplus_font_8x8.bin",
+        "path": "assets/font/ikplus_font_8x8.bin",
+        "sha256": "55e066b31273196d3e91b4c4ba1be02a86f551c53cdd1a8b9b9ff5bde9f19d0e"
+      },
+      {
+        "original": "assets/game_background.png",
+        "path": "assets/game_background.png",
+        "sha256": "25345391cfe8c5a8674e7162efead4164bf698bb0146901b8732fe7e3edac172"
+      },
+      {
+        "original": "assets/game_background_indexed.png",
+        "path": "assets/game_background_indexed.png",
+        "sha256": "717a07c958476005790c6aff003b7447a318b54cfa8463bb8a6adc44c3b8a20a"
+      },
+      {
+        "original": "assets/good-king-wenceslas.mod",
+        "path": "assets/good-king-wenceslas.mod",
+        "sha256": "c1096617e4cf8c70b78420fa8a3c8858fcacf284b59c0e3fa8742f9b281bddff"
+      },
+      {
+        "original": "assets/highscore/data.bin",
+        "path": "assets/highscore/data.bin",
+        "sha256": "84b4304282253049968fbf71a99912d42e103eaaa94477f0edb71858ad1c3afe"
+      },
+      {
+        "original": "assets/highscore/manifest.json",
+        "path": "assets/highscore/manifest.json",
+        "sha256": "3dc03c9789b81162d37f4b2d467e4d1a0eeec9ee1183423e1dfb4c1f57e85b92"
+      },
+      {
+        "original": "assets/jingle-bells.mod",
+        "path": "assets/jingle-bells.mod",
+        "sha256": "a6442bdea5d8b40bdc27e8dedbed94b2e145b96ffc66b0285642643b8bf4dd34"
+      },
+      {
+        "original": "assets/music/manifest.json",
+        "path": "assets/music/manifest.json",
+        "sha256": "ae3412127e48bcec17feeb528087024ac576d5cb624cfe79d75c1b9e50e495d8"
+      },
+      {
+        "original": "assets/music/music.bin",
+        "path": "assets/music/music.bin",
+        "sha256": "53437072d9aa46c4e837424833a8d930142937d32b87dc3b34a8e55c9332e1ac"
+      },
+      {
+        "original": "assets/provisional_collision_masks.json",
+        "path": "assets/provisional_collision_masks.json",
+        "sha256": "bc5f739cba5478ebdd47ace240972bffc5e30514f888a9ac350aa2d2a1c66fc3"
+      },
+      {
+        "original": "assets/retail_ambient_atlas.png",
+        "path": "assets/retail_ambient_atlas.png",
+        "sha256": "2d2040690a022cb580e7ffcb3b0848963d926ba1d7ced5069e1a0bdb0773d628"
+      },
+      {
+        "original": "assets/retail_ambient_manifest.json",
+        "path": "assets/retail_ambient_manifest.json",
+        "sha256": "03829c45e215c4d9df79d6d3700db0e15d36f3ac6297000239ebe23c1941c2d8"
+      },
+      {
+        "original": "assets/retail_copper_palette.json",
+        "path": "assets/retail_copper_palette.json",
+        "sha256": "86843836e38cf33d0a2db1554661edae7b45c79170cff04962ebb7a26d457bb9"
+      },
+      {
+        "original": "assets/retail_effects_indexed.png",
+        "path": "assets/retail_effects_indexed.png",
+        "sha256": "0df7009c66473fa332a0c4ab5fd8cdff868e1952bf46df362baf2bb5d17645ec"
+      },
+      {
+        "original": "assets/retail_foam_background_indices.bin",
+        "path": "assets/retail_foam_background_indices.bin",
+        "sha256": "dc8de7a0a20a81edb0ca286ac7cfc4f20bae421446f9c7a57f18da407f88eb0a"
+      },
+      {
+        "original": "assets/retail_foam_palette.png",
+        "path": "assets/retail_foam_palette.png",
+        "sha256": "a6645254b4a803bc8764173db877050f0d6f4c5984c11e742d6a137f75b3d9c5"
+      },
+      {
+        "original": "assets/retail_foam_tables.json",
+        "path": "assets/retail_foam_tables.json",
+        "sha256": "1271671438032f72dcbb74c88184ed339b852e1cde8da4035c4d5aec14ea9797"
+      },
+      {
+        "original": "assets/retail_periscope_mask.bin",
+        "path": "assets/retail_periscope_mask.bin",
+        "sha256": "192235f720a9e9f1380b93dc608f8d4026f459911b35eb484e0abbeade944e8c"
+      },
+      {
+        "original": "assets/retail_water_atlas.png",
+        "path": "assets/retail_water_atlas.png",
+        "sha256": "ab00962465ab96fc1093d04f56c2a89724fd43b34b56ae614bd606b7cfb6ca78"
+      },
+      {
+        "original": "assets/retail_water_tables.json",
+        "path": "assets/retail_water_tables.json",
+        "sha256": "93852f8fc1e6a0681dbf01e09b2181ed7c77647553f0d34ceba37a7088b4b4e4"
+      },
+      {
+        "original": "assets/rudolph.mod",
+        "path": "assets/rudolph.mod",
+        "sha256": "9c66724643c6faab94b4eaa8401f602bbe9b4f6c6f339939697cf024775c3735"
+      },
+      {
+        "original": "assets/scenery/manifest.json",
+        "path": "assets/scenery/manifest.json",
+        "sha256": "47f181bb30de78ff4b59717b1aa378b7de9b5e4a4fc8dff00d110805ca71731b"
+      },
+      {
+        "original": "assets/shields/front_large_logo.png",
+        "path": "assets/shields/front_large_logo.png",
+        "sha256": "d111523aadc7a373b8532b40eaf2ef158d34a825c015e6c5ddbcdfe2325fedd2"
+      },
+      {
+        "original": "assets/shields/front_small_logo.png",
+        "path": "assets/shields/front_small_logo.png",
+        "sha256": "199f3493734a4604162cf155dd926838dfdf3c5764ed108a3945beb3c351d072"
+      },
+      {
+        "original": "assets/shields/side_left.png",
+        "path": "assets/shields/side_left.png",
+        "sha256": "5af91af92c6fd259f8b455ed2c4115de5f2afcaf8b8705b86931d30767614470"
+      },
+      {
+        "original": "assets/shields/side_right.png",
+        "path": "assets/shields/side_right.png",
+        "sha256": "93f4875de4045cc6cb4894c63b94f915e645eda46121f045b0d5acaa2ad9b39d"
+      },
+      {
+        "original": "assets/sounds/deflect_tier0.wav",
+        "path": "assets/sounds/deflect_tier0.wav",
+        "sha256": "e1cc31b8a121b38d6ce0e4fccc56f283afc65d87a95a74c1a0e3c5ddc04c7bb8"
+      },
+      {
+        "original": "assets/sounds/deflect_tier1.wav",
+        "path": "assets/sounds/deflect_tier1.wav",
+        "sha256": "18eaeff0f9eff676f95b96fb1d7af8fe83023b9132ff952a8d6b4c40f3293ee6"
+      },
+      {
+        "original": "assets/sounds/deflect_tier2.wav",
+        "path": "assets/sounds/deflect_tier2.wav",
+        "sha256": "c38f23678179d9640ec50302c39ebfd3cae7e7dac6391c993151f9dc56a0fccc"
+      },
+      {
+        "original": "assets/sounds/deflect_tier3.wav",
+        "path": "assets/sounds/deflect_tier3.wav",
+        "sha256": "4c2d373b539211904f7e7bdbfb81decbeca8eb1edb838e89dc3b522596c8f264"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/00.pcm",
+        "path": "assets/sounds/fight-pcm/00.pcm",
+        "sha256": "f51e47d22188d95b6cd5117cede7de043835ab02ff0f79b62d57aa6555677fc8"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/01.pcm",
+        "path": "assets/sounds/fight-pcm/01.pcm",
+        "sha256": "8f51cb77fc19cadeceb467cdea1730c2f53eefd73af147dfbc823f9578c179e0"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/02.pcm",
+        "path": "assets/sounds/fight-pcm/02.pcm",
+        "sha256": "39ec1846acf00d667b2a561a029b09f58b1ea95d235885fef35bc39970ca708d"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/04.pcm",
+        "path": "assets/sounds/fight-pcm/04.pcm",
+        "sha256": "894d9b967c1c20c4f781509c625fe1d68e0319b7764c7cd2a7665e2345d872e3"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/05.pcm",
+        "path": "assets/sounds/fight-pcm/05.pcm",
+        "sha256": "83fde20be0b6fac40b7e0d0b237ebcd26fa16c141371d89e5811aea05297734f"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/06.pcm",
+        "path": "assets/sounds/fight-pcm/06.pcm",
+        "sha256": "b6a913bce00fb77a6a15308ae37f3c05c60541d7c503434ac45bd8fb23ee14f3"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/07.pcm",
+        "path": "assets/sounds/fight-pcm/07.pcm",
+        "sha256": "b3c372911bc239ce2c3be8e28dbbbb8ed5a6fd8f59980b2500af30331d5efa57"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/08.pcm",
+        "path": "assets/sounds/fight-pcm/08.pcm",
+        "sha256": "63d3173e00a2b1b0dd9241efec0e5ed5434144633da2e40d3c1fb6a6e1127af3"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/09.pcm",
+        "path": "assets/sounds/fight-pcm/09.pcm",
+        "sha256": "2b4f8bc58bfaa9d9cfdb5897d13d9b970c44d9c299bdd5773e53df59220c7f57"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/0a.pcm",
+        "path": "assets/sounds/fight-pcm/0a.pcm",
+        "sha256": "c1a8a3ea21d1d548373e901619b349087c730044a391b65b9bc5b0345a3b429b"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/0c.pcm",
+        "path": "assets/sounds/fight-pcm/0c.pcm",
+        "sha256": "3955bf2fd0fba0d58c7def488fd8eea38128b313354cca60aa4efa56987d9ca2"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/10.pcm",
+        "path": "assets/sounds/fight-pcm/10.pcm",
+        "sha256": "0c75988ec8b3b36dc007c8d5e6355686759f7c98fbbe37296ec04bfc26820fb9"
+      },
+      {
+        "original": "assets/sounds/fight-pcm/manifest.json",
+        "path": "assets/sounds/fight-pcm/manifest.json",
+        "sha256": "0330998e1c32d8505a6140f1b98fce8a318579636fc801c9dd144f167f67bb4f"
+      },
+      {
+        "original": "assets/sounds/head_tier0.wav",
+        "path": "assets/sounds/head_tier0.wav",
+        "sha256": "ebfecad0dca27bd3d1ce2f3da51e0d81543866a82455ac2532ef8745ebadf768"
+      },
+      {
+        "original": "assets/sounds/head_tier1.wav",
+        "path": "assets/sounds/head_tier1.wav",
+        "sha256": "381701cc5ed23691bc19f6c9dfc05ff649788720d88cb07d529974ed6e010d86"
+      },
+      {
+        "original": "assets/sounds/head_tier2.wav",
+        "path": "assets/sounds/head_tier2.wav",
+        "sha256": "0011d5f7effa6335c2910d8342948e0e832d21f7bfd7abfe30ead986ec359022"
+      },
+      {
+        "original": "assets/sounds/head_tier3.wav",
+        "path": "assets/sounds/head_tier3.wav",
+        "sha256": "2a994cb9eacc5cd55e1b749b232d77416209dc7eacad285b697b79ed1f6ec61b"
+      },
+      {
+        "original": "assets/sounds/hit_tier0.wav",
+        "path": "assets/sounds/hit_tier0.wav",
+        "sha256": "ad8dd4924e6eac2bf6c2fe9abd85e7af0383d987965c7398ea5e94738e19b892"
+      },
+      {
+        "original": "assets/sounds/hit_tier1.wav",
+        "path": "assets/sounds/hit_tier1.wav",
+        "sha256": "3aea0ad13cc90d9630ff210f796b551992445077f88b47463d56d2542403e2fc"
+      },
+      {
+        "original": "assets/sounds/hit_tier2.wav",
+        "path": "assets/sounds/hit_tier2.wav",
+        "sha256": "f220362527e2794862b07c79a33bfd3e6565bf4de045e026ebb57c1f56e4e350"
+      },
+      {
+        "original": "assets/sounds/hit_tier3.wav",
+        "path": "assets/sounds/hit_tier3.wav",
+        "sha256": "87a09ab63a00fd413e05f701b932e8d25d8630b92224baa76718606b27496807"
+      },
+      {
+        "original": "assets/sounds/manifest.json",
+        "path": "assets/sounds/manifest.json",
+        "sha256": "b58a822a117f7c95e2375f82685239e88df44ce1ba2d22cdf12007bc2fabaf51"
+      },
+      {
+        "original": "assets/sounds/pcm/03.pcm",
+        "path": "assets/sounds/pcm/03.pcm",
+        "sha256": "436b984c261fe07f3719725c65dcc8d5c0f0d181f650a566450aa311038cf1cf"
+      },
+      {
+        "original": "assets/sounds/pcm/0b.pcm",
+        "path": "assets/sounds/pcm/0b.pcm",
+        "sha256": "8c2f83235d38aa3013384d074bbf5c3fc5c17cc2396e5570feee3037c939a923"
+      },
+      {
+        "original": "assets/sounds/pcm/0d.pcm",
+        "path": "assets/sounds/pcm/0d.pcm",
+        "sha256": "d50362ce8216008b9ddfac84ef7196d7fa8ff05b202b37ef8cb0c6ed8407f239"
+      },
+      {
+        "original": "assets/sounds/pcm/0e.pcm",
+        "path": "assets/sounds/pcm/0e.pcm",
+        "sha256": "b228981689770a22db619bb9c07fd188cbc6ce292fa6267eba6b1e95ace9a7da"
+      },
+      {
+        "original": "assets/sounds/pcm/0f.pcm",
+        "path": "assets/sounds/pcm/0f.pcm",
+        "sha256": "adfa96cca0bd152c3c3d6106325a8c0a24d70c45262a01afea3e95789b9bcf07"
+      },
+      {
+        "original": "assets/sounds/pcm/11.pcm",
+        "path": "assets/sounds/pcm/11.pcm",
+        "sha256": "5971160c3ae137054924352a33ea462fcad91d0039bd8c36e653677fa9013c82"
+      },
+      {
+        "original": "assets/sounds/pcm/manifest.json",
+        "path": "assets/sounds/pcm/manifest.json",
+        "sha256": "ea546f59f59d75a7d5464b0d90eac3df969f257e8b0ac21f2731700a4339b329"
+      },
+      {
+        "original": "assets/title/data.bin",
+        "path": "assets/title/data.bin",
+        "sha256": "161df7836d26ea0818b2ac0abf64e4971044f0a6d8f539ecc476f2b4bc8d2420"
+      },
+      {
+        "original": "assets/title/manifest.json",
+        "path": "assets/title/manifest.json",
+        "sha256": "391cdd1f079f103ef5307ff4a37d523d002a1ebb92264baf413211dd6fa7ffa0"
+      },
+      {
+        "original": "fish-pillar-mask-comparison.png",
+        "path": "docs/reference/previews/fish-pillar-mask-comparison.png",
+        "sha256": "0bed1c342ceadeecdb35da31c8ac491f9dd53fd0ab0673d4d0b111705b5c3aef"
+      },
+      {
+        "original": "pacman-preview-2x.png",
+        "path": "docs/reference/previews/pacman-preview-2x.png",
+        "sha256": "cadf8739ff0aabf636142ee41b8488675dde49dadf8972af0083dfc55ddeefdc"
+      },
+      {
+        "original": "periscope-mask-comparison.png",
+        "path": "docs/reference/previews/periscope-mask-comparison.png",
+        "sha256": "4c12a177d52f3428bdadf38af5cf17a4b5cfc0d45ef871a2e39025d2192a5c97"
+      },
+      {
+        "original": "periscope-stage18-vs-stage19.png",
+        "path": "docs/reference/previews/periscope-stage18-vs-stage19.png",
+        "sha256": "234ef1aa5b8fab1a92fc2cf4b01b4819b3cf2881d9137456b7ee5432c594d6aa"
+      },
+      {
+        "original": "physics/retail-ball-masks.json",
+        "path": "assets/bonus/ball/retail-ball-masks.json",
+        "sha256": "8d6c6dd5a6dabd9d46db75e3922981bd74fb569b8461c44c2fe2668a50499294"
+      },
+      {
+        "original": "scenery-preview-3x.png",
+        "path": "docs/reference/previews/scenery-preview-3x.png",
+        "sha256": "da4c08e0cf84c335def812f2fbdb5e55e9fdf1a96967c95ee423228e234aeea9"
+      }
+    ]
+  },
+  "deviations": [
+    "Application composition uses standard Racket units/signatures with private component state and explicit owner callbacks.",
+    "Existing suites were extended or reused instead of duplicating extraction checks into all suggested new filenames.",
+    "The original long guide is preserved as historical reference; current commands are in the new short guides."
+  ]
+}

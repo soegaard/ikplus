@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Title / Puzzle
+;; Production-card puzzle reveal and tile movement.
+
 (require "bank.rkt" "planar.rkt")
 
 (provide make-puzzle puzzle-reset! puzzle-reveal! puzzle-slide!
@@ -7,14 +10,39 @@
          puzzle-tiles puzzle-move-index puzzle-move-pixels
          puzzle-split-left puzzle-split-passes)
 
+; card-x : exact-integer?
+;   Defines card x in the representation used by this module.
 (define card-x 10) ; byte column of x=80
+
+; card-y : exact-integer?
+;   Defines card y in the representation used by this module.
 (define card-y 61)
+
+; zero-row : bytes?
+;   Holds zero row for the operations in this module.
 (define zero-row (make-bytes 20))
 (struct puzzle (moves [tiles #:mutable] [destination #:mutable] [stride #:mutable]
                       [move-index #:mutable] [move-pixels #:mutable]
                       [split-left #:mutable] [split-passes #:mutable]) #:transparent)
+;; Fields are listed in constructor order.
+;; moves: Moves retained by the puzzle record.
+;; tiles: Tiles retained by the puzzle record.
+;; destination: Destination retained by the puzzle record.
+;; stride: Stride retained by the puzzle record.
+;; move-index: Move index retained by the puzzle record.
+;; move-pixels: Move pixels retained by the puzzle record.
+;; split-left: Split left retained by the puzzle record.
+;; split-passes: Split passes retained by the puzzle record.
+;; Mutable fields belong to the component that created the record.
 (struct move (column row length direction) #:transparent)
+;; Fields are listed in constructor order.
+;; column: Column retained by the move record.
+;; row: Row retained by the move record.
+;; length: Length retained by the move record.
+;; direction: Direction retained by the move record.
 
+; make-puzzle : any/c -> puzzle?
+;   Creates puzzle for the supplied arguments.
 (define (make-puzzle bank)
   (define schedules
     (for/hasheq ([layout (in-list '(A B))])
@@ -28,6 +56,8 @@
                 (move x y length dir)))))
   (puzzle schedules 0 0 7 0 0 80 2))
 
+; puzzle-reset! : any/c any/c -> any/c
+;   Applies puzzle reset to the supplied mutable state.
 (define (puzzle-reset! p stride)
   (set-puzzle-tiles! p 0)
   (set-puzzle-destination! p 0)
@@ -36,10 +66,12 @@
   (set-puzzle-move-pixels! p 0)
   (puzzle-start-split! p))
 
+; puzzle-reveal! : any/c any/c any/c any/c -> boolean?
+;   Applies puzzle reveal to the supplied mutable state.
 (define (puzzle-reveal! p screen bank layout)
   (define dst (puzzle-destination p))
   (define src (bytes-ref (title-bank-data bank (if (eq? layout 'A)
-                                                  'TitlePuzzleTileMapA 'TitlePuzzleTileMapB)) dst))
+                                                   'TitlePuzzleTileMapA 'TitlePuzzleTileMapB)) dst))
   (planar-rect-copy! screen (+ card-x (* 2 (remainder dst 10))) (+ card-y (* 13 (quotient dst 10)))
                      (title-bank-data bank 'TitleArt)
                      (+ 20 (* 2 (remainder src 10))) (+ 120 (* 13 (quotient src 10)))
@@ -50,6 +82,9 @@
 
 ;; A horizontal carry starts at the exposed edge and continues through
 ;; the receiving tile. Each row and plane gets its own zero carry.
+
+; shift-row! : any/c any/c any/c boolean? -> any/c
+;   A horizontal carry starts at the exposed edge and continues through the receiving tile.
 (define (shift-row! screen start width right?)
   (define step (if right? 1 -1))
   (define first (if right? start (+ start (sub1 width))))
@@ -62,6 +97,8 @@
       [else (bytes-set! screen i (bitwise-ior carry (u8 (arithmetic-shift byte 1))))
             (arithmetic-shift byte -7)])))
 
+; slide-move! : any/c any/c -> any/c
+;   Applies slide move to the supplied mutable state.
 (define (slide-move! screen m)
   (define x (+ card-x (* 2 (move-column m))))
   (define y (+ card-y (* 13 (move-row m))))
@@ -70,7 +107,8 @@
     [(0 2)
      (define right? (zero? (move-direction m)))
      (for* ([row (in-range y (+ y 13))] [plane (in-range 4)])
-       (shift-row! screen (planar-offset row plane (if right? x (- x 2))) (* 2 (add1 length)) right?))
+       (shift-row! screen (planar-offset row plane (if right? x (- x 2))) (* 2 (add1
+                                                                                length)) right?))
      16]
     [(1)
      (for ([plane (in-range 4)])
@@ -91,6 +129,8 @@
      13]
     [else (error 'puzzle-slide! "invalid strip direction")]))
 
+; puzzle-slide! : any/c any/c any/c -> boolean?
+;   Applies puzzle slide to the supplied mutable state.
 (define (puzzle-slide! p screen layout)
   (define moves (hash-ref (puzzle-moves p) layout))
   (define i (puzzle-move-index p))
@@ -104,10 +144,14 @@
          (set-puzzle-move-pixels! p count))
      #f]))
 
+; puzzle-start-split! : any/c -> any/c
+;   Applies puzzle start split to the supplied mutable state.
 (define (puzzle-start-split! p)
   (set-puzzle-split-left! p 80)
   (set-puzzle-split-passes! p 2))
 
+; split-vertical! : any/c boolean? -> any/c
+;   Applies split vertical to the supplied mutable state.
 (define (split-vertical! screen inward?)
   (define plane (if inward? 2 0))
   (define first (if inward? 39 0))
@@ -123,6 +167,8 @@
   (when inward? (bytes-copy! screen (at 0) zero-row))
   (bytes-copy! screen (at 39) zero-row))
 
+; puzzle-split! : any/c any/c any/c -> boolean?
+;   Applies puzzle split to the supplied mutable state.
 (define (puzzle-split! p screen master-tick)
   (define inward? (= (puzzle-split-passes p) 1))
   (define plane (if inward? 3 1))

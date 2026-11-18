@@ -1,16 +1,34 @@
 #lang racket/base
 
+;;; Audio / Pcm Backend
+;; Open/write/prime/close the racket-audio PCM device backend.
+
 (require racket/file "sample-bank.rkt")
 
 (provide (struct-out pcm-backend) open-pcm-backend pcm-block-frames
          pcm-block-ms scale-pcm-block)
 
 (struct pcm-backend (write! close! driver channels prime-ms) #:transparent)
+;; Fields are listed in constructor order.
+;; write!: Write retained by the pcm backend record.
+;; close!: Close retained by the pcm backend record.
+;; driver: Driver retained by the pcm backend record.
+;; channels: Channels retained by the pcm backend record.
+;; prime-ms: Prime ms retained by the pcm backend record.
+
+; pcm-block-ms : exact-integer?
+;   Defines pcm block ms in the representation used by this module.
 (define pcm-block-ms 10)
+
+; pcm-block-frames : integer?
+;   Holds pcm block frames for the operations in this module.
 (define pcm-block-frames (quotient (* output-rate pcm-block-ms) 1000))
 
 ;; libao's file sink leaves a maximum-length WAV header on this host.
 ;; The PCM is complete, so set the actual RIFF/data lengths after close.
+
+; finish-wave-file! : any/c -> void?
+;   libao's file sink leaves a maximum-length WAV header on this host.
 (define (finish-wave-file! path)
   (define length (file-size path))
   (define data-start
@@ -42,6 +60,8 @@
         (file-position out (- data-start 4))
         (write-bytes (integer->integer-bytes (- length data-start) 4 #f #f) out)))))
 
+; open-pcm-backend : [#:file any/c] [#:buffer-ms exact-integer?] -> pcm-backend?
+;   Returns open pcm backend for the supplied state or lookup arguments.
 (define (open-pcm-backend #:file [file #f] #:buffer-ms [buffer-ms 100])
   (define open (dynamic-require 'racket-audio/libao 'ao-open-pcm))
   (define write! (dynamic-require 'racket-audio/libao 'ao-write-pcm!))
@@ -60,6 +80,9 @@
 
 ;; Copy up to one mono block, applying gain and duplicating frames for stereo.
 ;; Playback counts complete frames. The live stream can pad its final block.
+
+; scale-pcm-block : any/c any/c any/c any/c any/c [#:pad? boolean?] -> any/c
+;   Copy up to one mono block, applying gain and duplicating frames for stereo.
 (define (scale-pcm-block source start frames channels gain #:pad? [pad? #f])
   (define actual (min frames (- (quotient (bytes-length source) 2) start)))
   (define data (make-bytes (* 2 channels (if pad? frames actual))))

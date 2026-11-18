@@ -1,26 +1,35 @@
 #lang racket/base
 
+;;; Campaign / Tests / Multiplayer Tests
+;; All-human continuation, bonus participant order and score ownership.
+
 (require rackunit racket/list "fixtures.rkt" "../session.rkt"
          "../../game/players.rkt" "../../fight/session.rkt" "../../fight/state.rkt"
-         "../../physics/ikplus-ball-core.rkt" "../../physics/ikplus-bonus-session.rkt"
-         "../../physics/ikplus-shield.rkt" "../../bomb/actor.rkt" "../../bomb/session.rkt"
-         (only-in (submod "../../bomb/session.rkt" test-support) set-bomb-session-spawned!)
-         (only-in "../../fight/math.rkt" bcd->integer))
+         "../../bonus/ball/world.rkt" "../../bonus/ball/session.rkt"
+         "../../bonus/ball/shield.rkt" "../../bonus/bomb/actor.rkt" "../../bonus/bomb/session.rkt"
+         (only-in (submod "../../bonus/bomb/session.rkt" test-support) set-bomb-session-spawned!)
+         (only-in "../../game/number.rkt" bcd->integer))
 
+; neutral3 : vector?
+;   Provides the neutral3 fixture used by the checks below.
 (define neutral3 '#(15 15 15))
 
+; run-until3! : any/c boolean? [exact-integer?] -> any/c
+;   Exercises run until3 using the explicit fixtures or arguments supplied by this check.
 (define (run-until3! c done? [limit 1800])
   (run-until! c done? limit (lambda (_) neutral3)))
 
 (test-case "Every local player gets separate ball and bomb turns through round 9"
   (for ([count '(2 3)])
     (define humans (player-roster count))
-    (define c (make-campaign-session bank masks #:rules 'local #:humans humans #:sound? #f))
+    (define c (make-campaign-session bank masks #:rules 'local #:humans humans
+                                     #:sound? #f))
     (define f (campaign-fight c))
     (define expected-slots (range count))
     (define r (fight-state-round f))
     (define scores (make-vector 3 0))
-    (for ([round (in-range 1 10)] [kind '(fight fight ball fight fight bomb fight fight ball)])
+    (for ([round (in-range 1 10)] [kind '(fight fight ball fight fight bomb fight
+                                                fight ball)])
       (check-equal? (campaign-round-number c) round)
       (cond
         [(eq? kind 'fight)
@@ -55,7 +64,8 @@
               (for ([_ (in-range 12)]) (campaign-step! c input))
               (define actor (bomb-actor-fighter (bomb-session-actor session)))
               (check-equal? (fighter-slot actor) slot)
-              (check-equal? (fighter-last-request actor) 5 "only the active player's Down is used")
+              (check-equal? (fighter-last-request actor) 5
+                            "only the active player's Down is used")
               (set-bomb-session-spawned! session 32)])
            (unless (and (eq? kind 'ball) (= slot 1))
              (vector-set! scores slot (+ 5000 (vector-ref scores slot))))
@@ -64,10 +74,13 @@
          (check-equal? (map (if (eq? kind 'ball) turn-summary-slot bomb-turn-summary-slot)
                             (bonus-summary-turns (campaign-last-bonus c)))
                        expected-slots)
-         (check-equal? ((if (eq? kind 'ball) campaign-ball-difficulty campaign-bomb-difficulty) c)
+         (check-equal? ((if (eq? kind 'ball) campaign-ball-difficulty
+                            campaign-bomb-difficulty) c)
                        (add1 difficulty))
-         (check-false (fight-accept-bonus-award! f (fight-bonus-handoff-token pending) 0 1 #x50))])
-      (check-equal? (for/vector ([a (in-vector (fight-state-fighters f))]) (fighter-human a)) humans))
+         (check-false (fight-accept-bonus-award! f (fight-bonus-handoff-token
+                                                    pending) 0 1 #x50))])
+      (check-equal? (for/vector ([a (in-vector (fight-state-fighters f))]) (fighter-human
+                                                                            a)) humans))
     (check-equal? (campaign-round-number c) #x10)))
 
 (test-case "Blue awards ignore duplicates and cannot cross a campaign restart"

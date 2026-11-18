@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Attract / Tests / Flow Tests
+;; Idle-loop phase, timeout and interruption tests.
+
 (require rackunit "../session.rkt")
 
 (test-case "Only the current phase and generation can advance the idle loop"

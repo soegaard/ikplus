@@ -1,8 +1,13 @@
 #lang racket/base
 
-(require rackunit "fixtures.rkt" "../session.rkt" "../../bomb/session.rkt"
+;;; Campaign / Tests / Bomb Tests
+;; Bomb difficulty, campaign scheduling and score handoff.
+
+(require rackunit "fixtures.rkt" "../session.rkt" "../../bonus/bomb/session.rkt"
          "../../fight/state.rkt")
 
+; enter-bomb! : any/c -> any/c
+;   Exercises enter bomb using the explicit fixtures or arguments supplied by this check.
 (define (enter-bomb! c)
   (define f (campaign-fight c))
   (define r (fight-state-round f))
@@ -30,7 +35,8 @@
   (check-eq? (bonus-summary-played-kind (campaign-last-bonus c)) 'bomb)
   (check-equal? (bomb-turn-summary-kicks
                  (car (bonus-summary-turns (campaign-last-bonus c)))) 3)
-  (check-equal? (fighter-total-score (vector-ref (fight-state-fighters prior-fight) 0)) #x0300)
+  (check-equal? (fighter-total-score (vector-ref (fight-state-fighters
+                                                  prior-fight) 0)) #x0300)
   (check-equal? (campaign-ball-difficulty c) 0)
   (check-equal? (campaign-bomb-difficulty c) 1))
 

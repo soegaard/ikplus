@@ -1,12 +1,18 @@
 #lang racket/base
 
+;;; Highscore / Tests / Campaign Tests
+;; Solo campaign completion and high-score eligibility handoff.
+
 (require rackunit "../bank.rkt" "../session.rkt" "../table.rkt"
          "../../campaign/session.rkt" "../../campaign/tests/fixtures.rkt"
          "../../fight/state.rkt" "../../fight/session.rkt")
 
+; defaults : any/c
+;   Provides the defaults fixture used by the checks below.
 (define defaults (make-default-highscore-table (load-highscore-bank)))
 
-(test-case "An ordinary solo campaign accumulates fight and bonus points and qualifies once on elimination"
+(test-case
+  "An ordinary solo campaign accumulates fight and bonus points and qualifies once on elimination"
   (define c (make-campaign-session bank masks #:seed 49 #:sound? #f))
   (define f (campaign-fight c))
   (define round (fight-state-round f))

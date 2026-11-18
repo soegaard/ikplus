@@ -1,12 +1,21 @@
 #lang racket/base
 
-(require rackunit racket/list "../session.rkt" "../scenes.rkt" "../../tools/attract-smoke.rkt"
+;;; Attract / Tests / Integration Tests
+;; Idle-loop integration with title/fight/high-score models.
+
+(require rackunit racket/list "../session.rkt" "../scenes.rkt"
+         "../../tools/racket/attract-smoke.rkt"
          "../../title/bank.rkt" "../../title/model.rkt"
          "../../fight/bank.rkt" "../../fight/session.rkt" "../../fight/state.rkt"
          "../../fight/random.rkt" "../../audio/protocol.rkt"
          "../../highscore/bank.rkt" "../../highscore/session.rkt" "../../highscore/table.rkt")
 
+; fight-bank : any/c
+;   Provides the fight bank fixture used by the checks below.
 (define fight-bank (load-fight-bank))
+
+; table : any/c
+;   Provides the table fixture used by the checks below.
 (define table (make-default-highscore-table (load-highscore-bank)))
 
 (test-case "The title serves all 19 exit visits and waits if setup owns the screen"
@@ -32,17 +41,20 @@
   (define scenery-ticks 0)
   (define (scenery!) (set! scenery-ticks (add1 scenery-ticks)))
   (define (step!)
-    (define-values (_ transition) (attract-fight-step! attr fight #:scenery-step! scenery!))
+    (define-values (_ transition) (attract-fight-step! attr fight #:scenery-step!
+                                                       scenery!))
     transition)
-  (check-equal? (fight-hud-humans (fight-display-hud (fight-presented-frame fight))) '(0 0 0))
+  (check-equal? (fight-hud-humans (fight-display-hud (fight-presented-frame
+                                                      fight))) '(0 0 0))
   (check-equal? (fight-round-number round) 1)
   (check-equal? (fight-round-difficulty round) 1)
   (define phases
     (for/list ([_ (in-range 1880)] #:do [(define before (fight-round-phase round))
-                                        (check-false (step!))]
-              #:unless (eq? before (fight-round-phase round)))
+                                         (check-false (step!))]
+                                   #:unless (eq? before (fight-round-phase round)))
       (list (fight-round-phase round) (fight-state-tick fight))))
-  (check-equal? phases '((recover 1580) (announce 1680) (final-hold 1830) (demo-exit 1880)))
+  (check-equal? phases '((recover 1580) (announce 1680) (final-hold 1830)
+                                        (demo-exit 1880)))
   (check-equal? (fight-round-hold round) 20)
   (check-equal? (fight-round-aux-ticks round) 15)
   (check-equal? (fight-round-aux-id round) 0)
@@ -62,13 +74,17 @@
   (define browse-fight (highscore-session-fight browser))
   (check-not-eq? browse-fight fight)
   (check-equal? (fight-speed browse-fight) (fight-speed fight))
-  (check-equal? (highscore-session-master browser) (bitwise-and (fight-state-master fight) 15))
+  (check-equal? (highscore-session-master browser) (bitwise-and
+                                                    (fight-state-master fight) 15))
   (define rng (make-fight-random ending-seed))
   (void (random-byte! rng)) ; browser layer selection
   (check-equal? (random-state (fight-state-random browse-fight)) (random-state rng))
   (for ([slot '(1 2)])
-    (check-equal? (fighter-x (fighter-at browse-fight slot)) (fighter-x (fighter-at fight slot)))
-    (check-equal? (fighter-facing (fighter-at browse-fight slot)) (fighter-facing (fighter-at fight slot))))
+    (check-equal? (fighter-x (fighter-at browse-fight slot)) (fighter-x
+                                                              (fighter-at fight slot)))
+    (check-equal? (fighter-facing (fighter-at browse-fight slot)) (fighter-facing
+                                                                   (fighter-at
+                                                                    fight slot))))
   (check-equal? (fighter-pose (fighter-at browse-fight 0)) #x3f)
   (check-false (highscore-session-entry browser))
   (check-false (highscore-view-border-ticks (highscore-presented-view browser)))
@@ -80,7 +96,8 @@
   (check-false (highscore-finalize! browser))
   (check-equal? (fight-session-diagnostics fight) original)
   (check-equal? (random-state (fight-state-random fight)) ending-seed)
-  (check-equal? (attract-session-seed attr) (random-state (fight-state-random browse-fight)))
+  (check-equal? (attract-session-seed attr) (random-state (fight-state-random
+                                                           browse-fight)))
   (check-false (make-attract-browser attr pending table))
   (check-false (attract-browser-step! attr browser #f)))
 
@@ -105,7 +122,8 @@
   (check-false intent)
   (check-false transition)
   (define human (make-fight-session fight-bank))
-  (check-equal? (effect-intent-id (fight-step-intent (fight-service-step! human '#(15 15 15)))) #x0f)
+  (check-equal? (effect-intent-id (fight-step-intent (fight-service-step! human '#(15 15
+                                                                                      15)))) #x0f)
   (fight-set-sound! fight #f)
   (check-false (fight-sound-state-enabled? (fight-state-sound fight)))
   (fight-set-sound! fight #t)

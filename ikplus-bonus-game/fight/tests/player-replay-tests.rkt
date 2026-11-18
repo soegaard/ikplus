@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Fight / Tests / Player Replay Tests
+;; Deterministic multi-player control and fight replays.
+
 (require rackunit racket/list
          "../bank.rkt" "../contact.rkt" "../session.rkt" "../state.rkt")
 
@@ -20,7 +23,7 @@
                                      (set! hits (cons value hits))))))
   (check-eq? (fight-round-phase r) 'recover)
   (check-equal? (map (lambda (h) (list (fight-contact-attacker h) (fight-contact-target h)
-                                      (fight-contact-class h)))
+                                       (fight-contact-class h)))
                      (reverse hits))
                 '((2 0 2) (0 2 2) (0 2 2) (0 1 2)))
   (check-equal? (fight-round-standings r) '(0 2 1))

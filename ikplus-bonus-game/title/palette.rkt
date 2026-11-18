@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Title / Palette
+;; Title palette streams and publication.
+
 (require "bank.rkt" "planar.rkt")
 
 (provide make-title-palette palette-reset! palette-publish! palette-install!
@@ -14,7 +17,22 @@
            [wipe #:mutable] [fade-counter #:mutable] [help-cursor #:mutable]
            [help-cycles #:mutable] [help-steps #:mutable] [help-delay #:mutable])
   #:transparent)
+;; Fields are listed in constructor order.
+;; current: Current retained by the title palette record.
+;; visible: Visible retained by the title palette record.
+;; colors: Colors retained by the title palette record.
+;; bands: Bands retained by the title palette record.
+;; first-band-row: First band row retained by the title palette record.
+;; wipe: Wipe retained by the title palette record.
+;; fade-counter: Fade counter retained by the title palette record.
+;; help-cursor: Help cursor retained by the title palette record.
+;; help-cycles: Help cycles retained by the title palette record.
+;; help-steps: Help steps retained by the title palette record.
+;; help-delay: Help delay retained by the title palette record.
+;; Mutable fields belong to the component that created the record.
 
+; make-title-palette : any/c -> title-palette?
+;   Creates title palette for the supplied arguments.
 (define (make-title-palette bank)
   (define copper (title-bank-data bank 'TitleWipeCopper))
   (define start-line (bytes-ref copper 38)) ; DIWSTRT high byte
@@ -25,6 +43,8 @@
   (title-palette (make-vector 16 0) (make-vector 16 0) (make-bytes 64)
                  bands (- (bytes-ref copper 44) start-line) #f 0 0 0 0 0))
 
+; palette-reset! : any/c any/c -> any/c
+;   Applies palette reset to the supplied mutable state.
 (define (palette-reset! p black)
   (vector-copy! (title-palette-current p) 0 black)
   (vector-copy! (title-palette-visible p) 0 black)
@@ -33,6 +53,8 @@
   (set-title-palette-help-delay! p 0)
   (palette-start-help! p))
 
+; palette-publish! : any/c any/c -> any/c
+;   Applies palette publish to the supplied mutable state.
 (define (palette-publish! p words)
   (define visible (title-palette-visible p))
   (define changed? (or (title-palette-wipe p) (not (equal? words visible))))
@@ -41,17 +63,27 @@
   (vector-copy! visible 0 words)
   changed?)
 
+; palette-install! : any/c any/c [exact-integer?] [exact-nonnegative-integer?] [exact-integer?] ->
+;     any/c
+;   Applies palette install to the supplied mutable state.
 (define (palette-install! p words [start 0] [end (vector-length words)] [dest 0])
   (vector-copy! (title-palette-current p) dest words start end))
 
+; palette-direct! : any/c any/c any/c -> any/c
+;   Applies palette direct to the supplied mutable state.
 (define (palette-direct! p index word)
   (vector-set! (title-palette-visible p) index word)
   (vector-set! (title-palette-current p) index word))
 
+; palette-set-wipe! : any/c any/c -> any/c
+;   Applies palette set wipe to the supplied mutable state.
 (define (palette-set-wipe! p offset)
   (set-title-palette-wipe! p (+ offset (title-palette-first-band-row p))))
 
 ;; Return true on the admitted visit that finds no differing RGB components.
+
+; palette-fade! : any/c any/c any/c -> any/c
+;   Return true on the admitted visit that finds no differing RGB components.
 (define (palette-fade! p target interval)
   (define counter (bitwise-and (add1 (title-palette-fade-counter p)) #xf))
   (set-title-palette-fade-counter! p counter)
@@ -71,6 +103,8 @@
            (vector-set! current i word))
          (not changed?))))
 
+; palette-cycle-puzzle! : any/c any/c -> void?
+;   Applies palette cycle puzzle to the supplied mutable state.
 (define (palette-cycle-puzzle! p master-tick)
   (when (zero? (bitwise-and master-tick 3))
     (define words (title-palette-current p))
@@ -78,11 +112,15 @@
     (for ([i (in-range 15 9 -1)]) (vector-set! words i (vector-ref words (sub1 i))))
     (vector-set! words 9 last)))
 
+; palette-start-help! : any/c -> any/c
+;   Applies palette start help to the supplied mutable state.
 (define (palette-start-help! p)
   (set-title-palette-help-cursor! p 0)
   (set-title-palette-help-cycles! p 0)
   (set-title-palette-help-steps! p 0))
 
+; palette-step-help! : any/c any/c any/c -> any/c
+;   Applies palette step help to the supplied mutable state.
 (define (palette-step-help! p prefix stream)
   (define delay (u16 (sub1 (bitwise-and (title-palette-help-delay p) #xf))))
   (set-title-palette-help-delay! p delay)
@@ -114,6 +152,8 @@
               (set-title-palette-help-steps! p 8))
             #f]))))
 
+; write-colors! : any/c any/c -> void?
+;   Writes colors in the supplied mutable state.
 (define (write-colors! rgba words)
   (for ([word (in-vector words)] [i (in-range 0 (* 4 (vector-length words)) 4)])
     (bytes-set! rgba i (* 17 (bitwise-and #xf (arithmetic-shift word -8))))
@@ -121,6 +161,8 @@
     (bytes-set! rgba (+ i 2) (* 17 (bitwise-and #xf word)))
     (bytes-set! rgba (+ i 3) 255)))
 
+; palette-write-rgba! : any/c any/c any/c -> any/c
+;   Applies palette write rgba to the supplied mutable state.
 (define (palette-write-rgba! p screen dst)
   (define colors (title-palette-colors p))
   (define first-row (title-palette-wipe p))

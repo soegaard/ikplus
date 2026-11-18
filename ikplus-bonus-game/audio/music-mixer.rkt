@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Audio / Music Mixer
+;; Combine the original/MOD music players with the effects voice.
+
 (require "mod-player.rkt" "music-bank.rkt" "music-sequencer.rkt" "paula-voice.rkt"
          "sample-bank.rkt")
 
@@ -14,22 +17,51 @@
                           [effect #:mutable] [effect-cursor #:mutable]
                           [effect-volume #:mutable] [music-gain #:mutable]
                           [paused? #:mutable] solo trace) #:transparent)
+;; Fields are listed in constructor order.
+;; bank: Bank retained by the music mixer record.
+;; player: Player retained by the music mixer record.
+;; voices: Voices retained by the music mixer record.
+;; music-frame: Music frame retained by the music mixer record.
+;; next-service: Next service retained by the music mixer record.
+;; christmas-mods: Christmas mods retained by the music mixer record.
+;; christmas-playlist: Christmas playlist retained by the music mixer record.
+;; effect: Effect retained by the music mixer record.
+;; effect-cursor: Effect cursor retained by the music mixer record.
+;; effect-volume: Effect volume retained by the music mixer record.
+;; music-gain: Music gain retained by the music mixer record.
+;; paused?: Whether paused; updated only when the owning model changes it.
+;; solo: Solo retained by the music mixer record.
+;; trace: Trace retained by the music mixer record.
+;; Mutable fields belong to the component that created the record.
 
+; make-music-mixer : any/c [#:solo any/c] [#:trace any/c] [#:christmas-mods list?] -> music-mixer?
+;   Creates music mixer for the supplied arguments.
 (define (make-music-mixer bank #:solo [solo #f] #:trace [trace #f]
-                         #:christmas-mods [christmas-mods '()])
+                          #:christmas-mods [christmas-mods '()])
   (unless (or (not solo) (memv solo '(0 1 2 3 4)))
     (raise-argument-error 'make-music-mixer "#f or voice number 0..4" solo))
   (music-mixer bank (make-music-player bank)
                (for/vector ([_ (in-range 4)]) (make-paula-voice bank))
                0 0 christmas-mods #f #f 0 64 1 #f solo trace))
 
+; mixer-set-music-enabled! : any/c boolean? -> any/c
+;   Applies mixer set music enabled to the supplied mutable state.
 (define (mixer-set-music-enabled! mixer enabled?)
   (unless enabled?
     (for ([voice (in-range 4)])
       (paula-stop! (vector-ref (music-mixer-voices mixer) voice))))
   (music-player-set-enabled! (music-mixer-player mixer) enabled?))
+
+; mixer-set-music-gain! : any/c any/c -> any/c
+;   Applies mixer set music gain to the supplied mutable state.
 (define (mixer-set-music-gain! mixer gain) (set-music-mixer-music-gain! mixer gain))
+
+; mixer-set-paused! : any/c boolean? -> any/c
+;   Applies mixer set paused to the supplied mutable state.
 (define (mixer-set-paused! mixer paused?) (set-music-mixer-paused?! mixer paused?))
+
+; mixer-set-christmas! : any/c boolean? -> any/c
+;   Applies mixer set christmas to the supplied mutable state.
 (define (mixer-set-christmas! mixer enabled?)
   (define scores (music-mixer-christmas-mods mixer))
   (cond
@@ -38,17 +70,29 @@
        (set-music-mixer-christmas-playlist! mixer (make-mod-playlist scores)))]
     [else (set-music-mixer-christmas-playlist! mixer #f)]))
 
+; mixer-music-frame : any/c -> any/c
+;   Returns mixer music frame for the supplied state or lookup arguments.
 (define (mixer-music-frame mixer)
   (define holiday (music-mixer-christmas-playlist mixer))
   (if holiday (mod-playlist-frame holiday) (music-mixer-music-frame mixer)))
+
+; mixer-effect-active? : any/c -> any/c
+;   Tests whether mixer effect active holds for the supplied state.
 (define (mixer-effect-active? mixer) (and (music-mixer-effect mixer) #t))
+
+; mixer-current-effect-cursor : any/c -> any/c
+;   Returns mixer current effect cursor for the supplied state or lookup arguments.
 (define (mixer-current-effect-cursor mixer) (music-mixer-effect-cursor mixer))
 
+; mixer-clear-effect! : any/c -> void?
+;   Applies mixer clear effect to the supplied mutable state.
 (define (mixer-clear-effect! mixer)
   (when (mixer-effect-active? mixer)
     (set-music-mixer-effect! mixer #f)
     (set-music-mixer-effect-cursor! mixer 0)))
 
+; mixer-start-effect! : any/c any/c [exact-integer?] [exact-integer?] -> void?
+;   Applies mixer start effect to the supplied mutable state.
 (define (mixer-start-effect! mixer pcm [start-frame 0] [volume 64])
   (mixer-clear-effect! mixer)
   (when (< (* start-frame 2) (bytes-length pcm))
@@ -56,6 +100,8 @@
     (set-music-mixer-effect-cursor! mixer start-frame)
     (set-music-mixer-effect-volume! mixer volume)))
 
+; apply-music-write : any/c any/c any/c any/c -> any/c
+;   Applies music write for the supplied arguments.
 (define (apply-music-write mixer voice register value)
   (when (music-mixer-trace mixer)
     ((music-mixer-trace mixer) (music-mixer-music-frame mixer) voice register value))
@@ -66,14 +112,21 @@
      (paula-stop! (vector-ref (music-mixer-voices mixer) voice))]
     [else (paula-write! (vector-ref (music-mixer-voices mixer) voice) register value)]))
 
+; pcm-sample : any/c any/c -> any/c
+;   Returns pcm sample for the supplied state or lookup arguments.
 (define (pcm-sample pcm frame)
   (integer-bytes->integer pcm #t (system-big-endian?) (* 2 frame) (+ 2 (* 2 frame))))
 
+; bounded16 : any/c -> number?
+;   Returns bounded16 for the supplied state or lookup arguments.
 (define (bounded16 n)
   (min 32767 (max -32768 (inexact->exact (round n)))))
 
 ;; Output chunks can have arbitrary frame counts. The music service belongs
 ;; to the first sample of each 960-frame eligible interval.
+
+; mixer-render : any/c any/c any/c any/c -> any/c
+;   Output chunks can have arbitrary frame counts.
 (define (mixer-render mixer frames channels master-gain)
   (define output (make-bytes (* frames channels 2)))
   (define voices (music-mixer-voices mixer))

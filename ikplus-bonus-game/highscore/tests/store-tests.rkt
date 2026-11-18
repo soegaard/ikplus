@@ -1,25 +1,38 @@
 #lang racket/base
 
+;;; Highscore / Tests / Store Tests
+;; Persistence, invalid data and asynchronous save/close behavior.
+
 (require json racket/async-channel racket/file rackunit
          "../bank.rkt" "../store.rkt" "../table.rkt")
 
+; defaults : any/c
+;   Provides the defaults fixture used by the checks below.
 (define defaults (make-default-highscore-table (load-highscore-bank)))
 
+; in-temp-table : any/c -> any/c
+;   Exercises in temp table using the explicit fixtures or arguments supplied by this check.
 (define (in-temp-table test)
   (define directory (make-temporary-file "ikplus-top50-test-~a" 'directory))
   (dynamic-wind void (lambda () (test (build-path directory "scores.json")))
                 (lambda () (delete-directory/files directory))))
 
+; next-update : any/c -> any/c
+;   Exercises next update using the explicit fixtures or arguments supplied by this check.
 (define (next-update inbox)
   (define update (sync/timeout 5 inbox))
   (unless update (fail-check "the Top 50 worker did not respond"))
   update)
 
+; open-store : any/c -> (values any/c any/c any/c)
+;   Exercises open store using the explicit fixtures or arguments supplied by this check.
 (define (open-store path)
   (define inbox (make-async-channel))
   (values (start-highscore-store path defaults (lambda (update) (async-channel-put inbox update)))
           inbox (next-update inbox)))
 
+; close-store! : any/c any/c any/c -> any/c
+;   Exercises close store using the explicit fixtures or arguments supplied by this check.
 (define (close-store! worker inbox serial)
   (highscore-store-close! worker serial)
   (let loop ()
@@ -79,10 +92,12 @@
      (define future "{\"schema\":\"ikplus.top50.v9\",\"revision\":0,\"rows\":[]}")
      (display-to-file future path)
      (define-values (worker inbox opened) (open-store path))
-     (check-regexp-match #rx"unsupported high-score format" (highscore-update-error opened))
+     (check-regexp-match #rx"unsupported high-score format"
+                         (highscore-update-error opened))
      (highscore-store-submit! worker 1 (score-attempt "candidate" #x110 #"\21\14\14"))
      (define result (next-update inbox))
-     (check-regexp-match #rx"unsupported high-score format" (highscore-update-error result))
+     (check-regexp-match #rx"unsupported high-score format"
+                         (highscore-update-error result))
      (check-equal? (highscore-update-rank result) 1)
      (close-store! worker inbox 1)
      (check-equal? (file->string path) future))))
@@ -95,7 +110,8 @@
       path 'exclusive
       (lambda ()
         (highscore-store-submit! worker 1 (score-attempt "after-lock" #x112 #"\23\14\14"))
-        (check-regexp-match #rx"lock is busy" (highscore-update-error (next-update inbox))))
+        (check-regexp-match #rx"lock is busy" (highscore-update-error (next-update
+                                                                       inbox))))
       (lambda () (fail-check "test failed to acquire the score lock")))
      (check-false (highscore-update-error (close-store! worker inbox 1)))
      (define-values (read-worker read-inbox loaded) (open-store path))

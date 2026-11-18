@@ -1,0 +1,114 @@
+#lang racket/base
+
+;;; Tools / Racket / Check House Style
+;; Reads Racket source locations and reports missing documentation or formatting violations.
+
+(require racket/file racket/list racket/path racket/port racket/runtime-path racket/string)
+(provide check-source check-file maintained-racket-files)
+
+; game-root : path?
+;   Anchors the game root to this module, independent of the process working directory.
+(define-runtime-path game-root "../..")
+
+; ignored-directories : list?
+;   Holds ignored directories for the operations in this module.
+(define ignored-directories '("compiled" "__pycache__" ".git"))
+
+; maintained-racket-files : path-string? -> (listof path?)
+;   Lists maintained Racket modules while excluding compiled files and tool caches.
+(define (maintained-racket-files root)
+  (sort
+   (for/list ([path (in-directory root
+                                  (lambda (path)
+                                    (not (member (path->string (file-name-from-path path))
+                                                 ignored-directories))))]
+              #:when (equal? (path-get-extension path) #".rkt")) path)
+   path<?))
+
+; definition-forms : any/c -> any/c
+;   Finds module, submodule and unit definitions without treating local expressions as APIs.
+(define (definition-forms stx)
+  (define elements (syntax->list stx))
+  (cond
+    [(or (not elements) (null? elements)) '()]
+    [else
+     (define tag (syntax-e (car elements)))
+     (case tag
+       [(module) (append-map definition-forms (cdddr elements))]
+       [(module+) (append-map definition-forms (cddr elements))]
+       [(begin #%module-begin) (append-map definition-forms (cdr elements))]
+       [(define-unit)
+        (cons stx (append-map definition-forms (cddr elements)))]
+       [else
+        (if (memq tag '(define define-values define-runtime-path define-runtime-path-list
+                         define-syntax define-syntax-rule define-cstruct struct
+                         define-signature define-state-link))
+            (list stx) '())])]))
+
+; binding-name : any/c -> any/c
+;   Returns the documented binding name for a variable, function or grouped definition.
+(define (binding-name stx)
+  (define value (syntax->datum stx))
+  (define id (cadr value))
+  (let loop ([id id]) (if (pair? id) (loop (car id)) id)))
+
+; check-source : string? [any/c] -> (listof string?)
+;   Checks reader-visible definitions, module descriptions, blank lines and source formatting
+;   without evaluating code.
+(define (check-source text [source 'source])
+  (define failures '())
+  (define (report line detail)
+    (set! failures (cons (format "~a:~a: ~a" source line detail) failures)))
+  (define lines (string-split text "\n" #:trim? #f))
+  (for ([line (in-list lines)] [number (in-naturals 1)])
+    (when (regexp-match? #rx"\t" line) (report number "tab character"))
+    (when (> (string-length line) 102) (report number "line exceeds 102 characters")))
+  (unless (regexp-match? #px"(?m:^;;; [^\n]+)" text)
+    (report 1 "missing module heading"))
+  (define heading (regexp-match-positions #px"(?m:^;;; [^\n]+)" text))
+  (define imports (regexp-match-positions #px"(?m:^\\(require\\s)" text))
+  (when (and heading imports (> (caar heading) (caar imports)))
+    (report 1 "module heading must precede imports"))
+  (define introduction (substring text 0 (if imports (caar imports) (string-length text))))
+  (unless (regexp-match? #px"(?m:^;; [^\n]+)" introduction)
+    (report 1 "missing module description before imports"))
+  (with-handlers ([exn:fail:read? (lambda (e) (report 1 (exn-message e)))])
+    (define in (open-input-string text))
+    (port-count-lines! in)
+    (define syntax (parameterize ([read-accept-reader #t]) (read-syntax source in)))
+    (for ([form (in-list (definition-forms syntax))])
+      (define start (sub1 (syntax-position form)))
+      (define end (+ start (syntax-span form)))
+      (define name (binding-name form))
+      (define tag (car (syntax->datum form)))
+      (define prefix (substring text 0 start))
+      (define contract-pattern
+        (pregexp (string-append "(?s:\n[ ]*\n[ ]*; " (regexp-quote (format "~a" name))
+                                " : [^\n]+\n(?:[ ]*;[^\n]*\n)*[ ]*;   [^\n]+"
+                                "(?:\n[ ]*;[^\n]*)*\n[ ]*)$")))
+      (cond
+        [(memq tag '(struct define-cstruct))
+         (unless (regexp-match? #px"^\n[ ]*;; [^\n]+" (substring text end))
+           (report (syntax-line form) (format
+                                       "~a needs field descriptions after its definition" name)))]
+        [else
+         (unless (regexp-match? contract-pattern prefix)
+           (report (syntax-line form)
+                   (format "~a needs a contract and purpose preceded by a blank line" name)))])))
+  (reverse failures))
+
+; check-file : path-string? -> (listof string?)
+;   Reads a source file and returns violations with file and line locations.
+(define (check-file path) (check-source (file->string path) path))
+(module+ main
+
+  ; paths : any/c
+  ;   Holds paths for the operations in this module.
+  (define paths (maintained-racket-files game-root))
+
+  ; failures : any/c
+  ;   Holds failures for the operations in this module.
+  (define failures (append-map check-file paths))
+  (for-each displayln failures)
+  (printf "House style: ~a Racket files, ~a issues.\n" (length paths) (length failures))
+  (exit (if (null? failures) 0 1)))

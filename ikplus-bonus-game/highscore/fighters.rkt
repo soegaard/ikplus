@@ -1,22 +1,31 @@
 #lang racket/base
 
-(require "../fight/ai.rkt" "../fight/animation.rkt" "../fight/math.rkt"
+;;; Highscore / Fighters
+;; Fighter placement/animation for browsing and initials entry.
+
+(require "../fight/ai.rkt" "../fight/animation.rkt" "../game/number.rkt"
          "../fight/random.rkt" "../fight/score.rkt" "../fight/session.rkt" "../fight/state.rkt")
 
 (provide prepare-score-browser! place-initials-fighter! publish-score-fighters!
          deactivate-score-fighter!)
 
+; deactivate-score-fighter! : any/c any/c -> any/c
+;   Applies deactivate score fighter to the supplied mutable state.
 (define (deactivate-score-fighter! state slot)
   (define f (fighter-at state slot))
   (set-fighter-human! f 0)
   (set-fighter-marker-ticks! f 0)
   (refresh-belts! state))
 
+; refresh-belts! : any/c -> any/c
+;   Applies refresh belts to the supplied mutable state.
 (define (refresh-belts! state)
   (set-fight-state-belts!
    state (for/list ([slot (in-range 2)])
            (belt-color (fight-state-bank state) (fighter-at state slot)))))
 
+; prepare-score-browser! : any/c -> any/c
+;   Applies prepare score browser to the supplied mutable state.
 (define (prepare-score-browser! state)
   (define r (fight-state-round state))
   (for ([slot (in-range 2 -1 -1)])
@@ -39,6 +48,8 @@
   (refresh-belts! state)
   (odd? (random-byte! (fight-state-random state))))
 
+; place-initials-fighter! : any/c any/c any/c -> any/c
+;   Applies place initials fighter to the supplied mutable state.
 (define (place-initials-fighter! state slot pose)
   (for ([f (in-vector (fight-state-fighters state))])
     (set-fighter-pose! f (if (= (fighter-slot f) slot) pose #x57)))
@@ -46,6 +57,8 @@
   (set-fighter-facing! candidate 0)
   (set-fighter-x! candidate 20))
 
+; publish-score-fighters! : any/c any/c [#:animate? boolean?] -> any/c
+;   Publishes score fighters in the supplied mutable state.
 (define (publish-score-fighters! state message #:animate? [animate? #f])
   (define r (fight-state-round state))
   (set-fight-round-message! r message)

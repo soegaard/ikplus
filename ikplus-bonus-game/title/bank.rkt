@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Title / Bank
+;; Original title art, tables, poses and integrity metadata.
+
 (require json racket/file racket/runtime-path
          "planar.rkt")
 
@@ -7,57 +10,98 @@
          title-bank-replicas title-bank-poses
          (struct-out replica) (struct-out strip))
 
+; default-assets : path?
+;   Anchors the default assets to this module, independent of the process working directory.
 (define-runtime-path default-assets "../assets/title")
 (struct title-bank (tables words-table replicas poses fingerprint) #:transparent)
+;; Fields are listed in constructor order.
+;; tables: Tables retained by the title bank record.
+;; words-table: Words table retained by the title bank record.
+;; replicas: Replicas retained by the title bank record.
+;; poses: Poses retained by the title bank record.
+;; fingerprint: Fingerprint retained by the title bank record.
 (struct replica (phase mirrored? height destination) #:transparent)
+;; Fields are listed in constructor order.
+;; phase: Phase retained by the replica record.
+;; mirrored?: Whether mirrored; updated only when the owning model changes it.
+;; height: Height in the coordinate system of this record’s producer.
+;; destination: Destination retained by the replica record.
 (struct strip (offset rows) #:transparent)
+;; Fields are listed in constructor order.
+;; offset: Offset retained by the strip record.
+;; rows: Rows retained by the strip record.
 
+; invalid : any/c ... -> any/c
+;   Holds invalid for the operations in this module.
 (define (invalid format-string . args)
   (apply error 'load-title-bank format-string args))
 
+; hex : any/c -> any/c
+;   Returns hex for the supplied state or lookup arguments.
 (define (hex bs)
   (define digits "0123456789abcdef")
   (list->string
    (for*/list ([byte (in-bytes bs)] [shift (in-list '(4 0))])
      (string-ref digits (bitwise-and 15 (arithmetic-shift byte (- shift)))))))
 
+; title-bank-data : any/c any/c -> any/c
+;   Returns title bank data for the supplied state or lookup arguments.
 (define (title-bank-data bank name) (hash-ref (title-bank-tables bank) name))
+
+; title-bank-words : any/c any/c -> any/c
+;   Returns title bank words for the supplied state or lookup arguments.
 (define (title-bank-words bank name) (hash-ref (title-bank-words-table bank) name))
 ;; Symbols in this table follow the names in the R66 listing.
+
+; palette-tables : list?
+;   Holds palette tables for the operations in this module.
 (define palette-tables
   '(TitleBlackPalette TitleParticleBasePalette TitleCurrentPalette
-    TitleParticleAccentPalette TitleParticleBlackTarget TitleLogoPalette1 TitleLogoPalette2
-    TitleLogoPalette3 TitlePreviewReadyPalette TitleRedCreditPalette TitleHiddenCreditPalette
-    TitleIsolatedCreditPalette TitlePuzzlePalette))
+                      TitleParticleAccentPalette TitleParticleBlackTarget TitleLogoPalette1
+                      TitleLogoPalette2
+                      TitleLogoPalette3 TitlePreviewReadyPalette TitleRedCreditPalette
+                      TitleHiddenCreditPalette
+                      TitleIsolatedCreditPalette TitlePuzzlePalette))
 
+; required-sizes : list?
+;   Holds required sizes for the operations in this module.
 (define required-sizes
   (append (map (lambda (name) (cons name 32)) palette-tables)
           '((TitleArt . 32160) (TitleStageHandlers . 132)
-            (TitleWipeCopper . 340) (TitleParticleLatePalettes . 32)
-            (TitleParticleColorRamp . 68) (TitleParticleStartPatterns . 48)
-            (TitleParticleStartPatternPointers . 16) (TitleParticleDirectionSetA . 16)
-            (TitleParticleDirectionSetB . 16) (TitleParticleBitMasks . 32)
-            (TitlePuzzleStrideChoices . 8) (TitlePuzzleTileMapA . 60)
-            (TitlePuzzleTileMapB . 60)
-            (TitlePuzzleMoveColumnsA . 28) (TitlePuzzleMoveRowsA . 28)
-            (TitlePuzzleMoveLengthsA . 28) (TitlePuzzleMoveDirectionsA . 28)
-            (TitlePuzzleMoveColumnsB . 30) (TitlePuzzleMoveRowsB . 30)
-            (TitlePuzzleMoveLengthsB . 30) (TitlePuzzleMoveDirectionsB . 30)
-            (TitleHelpColorLeadIn . 16) (TitleHelpColorStream . 324)
-            (TitleReplicaPhaseOffsets . 22) (TitleReplicaMirrorFlags . 22)
-            (TitleReplicaHeights . 22) (TitleReplicaDestinations . 88)
-            (FighterStart . 6) (FighterOpponents . 6) (FighterEdgeSpans . 80)
-            (FighterMoveStreams . #x312) (FighterAI . #x185))))
+                               (TitleWipeCopper . 340) (TitleParticleLatePalettes . 32)
+                               (TitleParticleColorRamp . 68) (TitleParticleStartPatterns . 48)
+                               (TitleParticleStartPatternPointers . 16)
+                               (TitleParticleDirectionSetA . 16)
+                               (TitleParticleDirectionSetB . 16) (TitleParticleBitMasks . 32)
+                               (TitlePuzzleStrideChoices . 8) (TitlePuzzleTileMapA . 60)
+                               (TitlePuzzleTileMapB . 60)
+                               (TitlePuzzleMoveColumnsA . 28) (TitlePuzzleMoveRowsA . 28)
+                               (TitlePuzzleMoveLengthsA . 28) (TitlePuzzleMoveDirectionsA . 28)
+                               (TitlePuzzleMoveColumnsB . 30) (TitlePuzzleMoveRowsB . 30)
+                               (TitlePuzzleMoveLengthsB . 30) (TitlePuzzleMoveDirectionsB . 30)
+                               (TitleHelpColorLeadIn . 16) (TitleHelpColorStream . 324)
+                               (TitleReplicaPhaseOffsets . 22) (TitleReplicaMirrorFlags . 22)
+                               (TitleReplicaHeights . 22) (TitleReplicaDestinations . 88)
+                               (FighterStart . 6) (FighterOpponents . 6) (FighterEdgeSpans . 80)
+                               (FighterMoveStreams . #x312) (FighterAI . #x185))))
 
+; word-tables : list?
+;   Holds word tables for the operations in this module.
 (define word-tables
   (append palette-tables
           '(TitleParticleLatePalettes TitleParticleColorRamp TitleParticleDirectionSetA
-            TitleParticleDirectionSetB TitleParticleBitMasks TitlePuzzleStrideChoices
-            TitlePuzzleMoveColumnsA TitlePuzzleMoveRowsA TitlePuzzleMoveLengthsA
-            TitlePuzzleMoveDirectionsA TitlePuzzleMoveColumnsB TitlePuzzleMoveRowsB
-            TitlePuzzleMoveLengthsB TitlePuzzleMoveDirectionsB TitleHelpColorLeadIn
-            TitleHelpColorStream)))
+                                      TitleParticleDirectionSetB TitleParticleBitMasks
+                                      TitlePuzzleStrideChoices
+                                      TitlePuzzleMoveColumnsA TitlePuzzleMoveRowsA
+                                      TitlePuzzleMoveLengthsA
+                                      TitlePuzzleMoveDirectionsA TitlePuzzleMoveColumnsB
+                                      TitlePuzzleMoveRowsB
+                                      TitlePuzzleMoveLengthsB TitlePuzzleMoveDirectionsB
+                                      TitleHelpColorLeadIn
+                                      TitleHelpColorStream)))
 
+; load-strips : any/c any/c any/c -> any/c
+;   Loads strips for the supplied arguments.
 (define (load-strips data start end)
   (let loop ([cursor start] [normal '()] [mirrored '()])
     (cond
@@ -79,6 +123,8 @@
        (loop after (cons (strip offset (subbytes data first after)) normal)
              (cons (strip (+ (* y 160) (- 8 x)) reflection) mirrored))])))
 
+; load-title-bank : [any/c] -> title-bank?
+;   Loads title bank for the supplied arguments.
 (define (load-title-bank [directory default-assets])
   (define manifest (call-with-input-file (build-path directory "manifest.json") read-json))
   (unless (and (equal? (hash-ref manifest 'schema #f) "ikplus.retail-title.v1")
@@ -121,7 +167,8 @@
     (for/vector ([row (in-list replica-rows)] [i (in-naturals)])
       (define address (- (be32 (hash-ref tables 'TitleReplicaDestinations) (* i 4)) #x70000))
       (define phase (bytes-ref (hash-ref tables 'TitleReplicaPhaseOffsets) i))
-      (define reflected (bitwise-bit-set? (bytes-ref (hash-ref tables 'TitleReplicaMirrorFlags) i) 7))
+      (define reflected (bitwise-bit-set? (bytes-ref (hash-ref tables
+                                                               'TitleReplicaMirrorFlags) i) 7))
       (define height (bytes-ref (hash-ref tables 'TitleReplicaHeights) i))
       (define y (quotient address screen-row-bytes))
       (define line (remainder address screen-row-bytes))

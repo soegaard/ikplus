@@ -1,5 +1,8 @@
 #lang racket/base
 
+;;; Audio / Music Sequencer
+;; Interpret the original IK+ score and its 50 Hz service commands.
+
 (require "music-bank.rkt")
 
 (provide make-music-player music-service! music-player-state-bytes
@@ -7,15 +10,39 @@
 
 (struct music-player (bank states [enabled? #:mutable] [volume-scale #:mutable]
                            [timing-adjustment #:mutable] [skip #:mutable]) #:transparent)
+;; Fields are listed in constructor order.
+;; bank: Bank retained by the music player record.
+;; states: States retained by the music player record.
+;; enabled?: Whether enabled; updated only when the owning model changes it.
+;; volume-scale: Volume scale retained by the music player record.
+;; timing-adjustment: Timing adjustment retained by the music player record.
+;; skip: Skip retained by the music player record.
+;; Mutable fields belong to the component that created the record.
 
+; u16 : any/c -> exact-integer?
+;   Returns u16 for the supplied state or lookup arguments.
 (define (u16 n) (bitwise-and n #xffff))
+
+; read-word : any/c any/c -> any/c
+;   Reads word for the supplied arguments.
 (define (read-word s offset) (integer-bytes->integer s #f #t offset (+ offset 2)))
+
+; read-long : any/c any/c -> any/c
+;   Reads long for the supplied arguments.
 (define (read-long s offset) (integer-bytes->integer s #f #t offset (+ offset 4)))
+
+; put-word! : any/c any/c any/c -> any/c
+;   Applies put word to the supplied mutable state.
 (define (put-word! s offset value)
   (integer->integer-bytes (u16 value) 2 #f #t s offset))
+
+; put-long! : any/c any/c any/c -> any/c
+;   Applies put long to the supplied mutable state.
 (define (put-long! s offset value)
   (integer->integer-bytes value 4 #f #t s offset))
 
+; make-music-player : any/c -> music-player?
+;   Creates music player for the supplied arguments.
 (define (make-music-player bank)
   (music-player bank
                 (for/vector ([voice (in-range 4)])
@@ -25,15 +52,26 @@
                   state)
                 #t 15 0 0))
 
+; music-player-state-bytes : any/c any/c -> any/c
+;   Returns music player state bytes for the supplied state or lookup arguments.
 (define (music-player-state-bytes player voice)
   (bytes-copy (vector-ref (music-player-states player) voice)))
+
+; music-player-set-enabled! : any/c any/c -> any/c
+;   Applies music player set enabled to the supplied mutable state.
 (define (music-player-set-enabled! player value)
   (set-music-player-enabled?! player value))
+
+; music-player-set-volume-scale! : any/c any/c -> any/c
+;   Applies music player set volume scale to the supplied mutable state.
 (define (music-player-set-volume-scale! player value)
   (set-music-player-volume-scale! player value))
 
 ;; The sink accepts a channel, register symbol and value. Borrowed AUD3
 ;; register writes are sent with a 'dummy- prefix; its DMA bits are omitted.
+
+; music-service! : any/c any/c [#:borrowed-3? boolean?] -> void?
+;   The sink accepts a channel, register symbol and value.
 (define (music-service! player sink #:borrowed-3? [borrowed? #f])
   (define skip?
     (and (not (zero? (music-player-timing-adjustment player)))
@@ -60,7 +98,8 @@
         (define value (if (= next 255) (music-word bank (- cursor 2)) next))
         (unless (= next 255) (put-long! state 18 (+ cursor 2)))
         (emit 'volume (bitwise-and (arithmetic-shift
-                                    (bitwise-and (* value (music-player-volume-scale player)) #xffff)
+                                    (bitwise-and (* value (music-player-volume-scale
+                                                           player)) #xffff)
                                     -4) #x7f)))
       (define (pitch-and-envelope!)
         (define period (read-word state 6))
