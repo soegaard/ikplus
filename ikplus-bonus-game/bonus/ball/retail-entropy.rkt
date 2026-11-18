@@ -19,17 +19,24 @@
 (struct retail-entropy (memory counter word-a word-b word-c
                                byte-18869 byte-1886c byte-1886f byte-8e8)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; memory: Memory retained by the retail entropy record.
-;; counter: Counter retained by the retail entropy record.
-;; word-a: Word a retained by the retail entropy record.
-;; word-b: Word b retained by the retail entropy record.
-;; word-c: Word c retained by the retail entropy record.
-;; byte-18869: Byte 18869 retained by the retail entropy record.
-;; byte-1886c: Byte 1886c retained by the retail entropy record.
-;; byte-1886f: Byte 1886f retained by the retail entropy record.
-;; byte-8e8: Byte 8e8 retained by the retail entropy record.
-;; Mutable fields belong to the component that created the record.
+;; memory : bytes?
+;;   Memory retained by the retail entropy record.
+;; counter : exact-integer?
+;;   Counter retained by the retail entropy record.
+;; word-a : exact-integer?
+;;   Word a retained by the retail entropy record.
+;; word-b : exact-integer?
+;;   Word b retained by the retail entropy record.
+;; word-c : exact-integer?
+;;   Word c retained by the retail entropy record.
+;; byte-18869 : exact-integer?
+;;   Byte 18869 retained by the retail entropy record.
+;; byte-1886c : exact-integer?
+;;   Byte 1886c retained by the retail entropy record.
+;; byte-1886f : exact-integer?
+;;   Byte 1886f retained by the retail entropy record.
+;; byte-8e8 : exact-integer?
+;;   Byte 8e8 retained by the retail entropy record.
 
 ; u8 : any/c -> exact-integer?
 ;   Returns u8 for the supplied state or lookup arguments.

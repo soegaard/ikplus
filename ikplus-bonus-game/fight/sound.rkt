@@ -27,11 +27,14 @@
       (values #f #f #f)))
 
 (struct request (id lane source slot) #:transparent)
-;; Fields are listed in constructor order.
-;; id: Id retained by the request record.
-;; lane: Lane retained by the request record.
-;; source: Source retained by the request record.
-;; slot: Slot retained by the request record.
+;; id : exact-nonnegative-integer?
+;;   Id retained by the request record.
+;; lane : symbol?
+;;   Lane retained by the request record.
+;; source : symbol?
+;;   Source retained by the request record.
+;; slot : (or/c #f exact-nonnegative-integer?)
+;;   Slot retained by the request record.
 
 ; make-fight-sound : [boolean?] -> fight-sound-state?
 ;   Creates fight sound for the supplied arguments.

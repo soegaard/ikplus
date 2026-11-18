@@ -82,16 +82,22 @@
 ;; counter: original $1884E, era: $1884F, seed-shift: $1884D.
 (struct water-world (tick phases frames low high counter era seed-shift)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; tick: Tick in this model’s service ticks.
-;; phases: Phases retained by the water world record.
-;; frames: Frames retained by the water world record.
-;; low: Low retained by the water world record.
-;; high: High retained by the water world record.
-;; counter: Counter retained by the water world record.
-;; era: Era retained by the water world record.
-;; seed-shift: Seed shift retained by the water world record.
-;; Mutable fields belong to the component that created the record.
+;; tick : exact-integer?
+;;   Tick in this model’s service ticks.
+;; phases : (vectorof exact-integer?)
+;;   Phases retained by the water world record.
+;; frames : (vectorof exact-integer?)
+;;   Frames retained by the water world record.
+;; low : (vectorof exact-nonnegative-integer?)
+;;   Low retained by the water world record.
+;; high : (vectorof exact-nonnegative-integer?)
+;;   High retained by the water world record.
+;; counter : exact-integer?
+;;   Counter retained by the water world record.
+;; era : exact-integer?
+;;   Era retained by the water world record.
+;; seed-shift : exact-integer?
+;;   Seed shift retained by the water world record.
 
 ; make-water-world : -> water-world?
 ;   Creates water world for the supplied arguments.

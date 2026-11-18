@@ -30,58 +30,78 @@
          (struct-out grounded-leaf))
 
 (struct flying-leaf (x y age sway speed) #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; age: Age retained by the flying leaf record.
-;; sway: Sway retained by the flying leaf record.
-;; speed: Speed retained by the flying leaf record.
-;; Mutable fields belong to the component that created the record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; age : exact-integer?
+;;   Age retained by the flying leaf record.
+;; sway : exact-integer?
+;;   Sway retained by the flying leaf record.
+;; speed : exact-integer?
+;;   Speed retained by the flying leaf record.
 ;; `mask` records surviving pixels in the leaf's two 16-pixel source rows.
 ;; The retail sprite eraser restores the unmodified backdrop, so a crawler
 ;; that crosses a landed leaf permanently removes the pixels it covered.
 (struct grounded-leaf (x y mask) #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; mask: Mask retained by the grounded leaf record.
-;; Mutable fields belong to the component that created the record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; mask : exact-integer?
+;;   Mask retained by the grounded leaf record.
 (struct periscope (x y location-index script index hold frame wake wake-delay)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; location-index: Location index retained by the periscope record.
-;; script: Script retained by the periscope record.
-;; index: Index retained by the periscope record.
-;; hold: Hold in this model’s service ticks.
-;; frame: Frame retained by the periscope record.
-;; wake: Wake retained by the periscope record.
-;; wake-delay: Wake delay retained by the periscope record.
-;; Mutable fields belong to the component that created the record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; location-index : exact-integer?
+;;   Location index retained by the periscope record.
+;; script : (vectorof exact-nonnegative-integer?)
+;;   Script retained by the periscope record.
+;; index : exact-integer?
+;;   Index retained by the periscope record.
+;; hold : exact-integer?
+;;   Hold in this model’s service ticks.
+;; frame : exact-integer?
+;;   Frame retained by the periscope record.
+;; wake : exact-integer?
+;;   Wake retained by the periscope record.
+;; wake-delay : exact-integer?
+;;   Wake delay retained by the periscope record.
 (struct periscope-view (location-index x y frame wake) #:transparent)
-;; Fields are listed in constructor order.
-;; location-index: Location index retained by the periscope view record.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; frame: Frame retained by the periscope view record.
-;; wake: Wake retained by the periscope view record.
+;; location-index : exact-integer?
+;;   Location index retained by the periscope view record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; frame : exact-integer?
+;;   Frame retained by the periscope view record.
+;; wake : exact-integer?
+;;   Wake retained by the periscope view record.
 (struct periscope-showcase (tick sprites) #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; tick: Tick in this model’s service ticks.
-;; sprites: Sprites retained by the periscope showcase record.
-;; Mutable fields belong to the component that created the record.
+;; tick : exact-nonnegative-integer?
+;;   Tick in this model’s service ticks.
+;; sprites : (vectorof (or/c #f periscope?))
+;;   Sprites retained by the periscope showcase record.
 (struct background-world (tick seed flying grounded worm-x worm-age periscope)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; tick: Tick in this model’s service ticks.
-;; seed: Seed retained by the background world record.
-;; flying: Flying retained by the background world record.
-;; grounded: Grounded retained by the background world record.
-;; worm-x: Worm x retained by the background world record.
-;; worm-age: Worm age retained by the background world record.
-;; periscope: Periscope retained by the background world record.
-;; Mutable fields belong to the component that created the record.
+;; tick : exact-integer?
+;;   Tick in this model’s service ticks.
+;; seed : exact-integer?
+;;   Seed retained by the background world record.
+;; flying : (listof flying-leaf?)
+;;   Flying retained by the background world record.
+;; grounded : (listof grounded-leaf?)
+;;   Grounded retained by the background world record.
+;; worm-x : (or/c #f exact-integer?)
+;;   Worm x retained by the background world record.
+;; worm-age : exact-integer?
+;;   Worm age retained by the background world record.
+;; periscope : (or/c #f periscope?)
+;;   Periscope retained by the background world record.
 
 ; make-background-world : [#:seed exact-integer?] -> background-world?
 ;   Creates background world for the supplied arguments.

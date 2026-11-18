@@ -52,18 +52,23 @@
 ;; Foam uses the supplied master byte and live water phases. The last two
 ;; initial displacement words are 32, as written by InitializeWaterTables.
 (struct foam-world (tick seed positions render-positions bytes) #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; tick: Tick in this model’s service ticks.
-;; seed: Seed retained by the foam world record.
-;; positions: Positions retained by the foam world record.
-;; render-positions: Render positions retained by the foam world record.
-;; bytes: Bytes retained by the foam world record.
-;; Mutable fields belong to the component that created the record.
+;; tick : exact-integer?
+;;   Tick in this model’s service ticks.
+;; seed : exact-integer?
+;;   Seed retained by the foam world record.
+;; positions : (vectorof exact-integer?)
+;;   Positions retained by the foam world record.
+;; render-positions : (vectorof exact-integer?)
+;;   Render positions retained by the foam world record.
+;; bytes : (vectorof exact-nonnegative-integer?)
+;;   Bytes retained by the foam world record.
 (struct foam-patch (x y value) #:transparent)
-;; Fields are listed in constructor order.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; value: Value retained by the foam patch record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; value : exact-integer?
+;;   Value retained by the foam patch record.
 
 ; make-foam-world : [#:seed exact-integer?] -> foam-world?
 ;   Foam uses the supplied master byte and live water phases.

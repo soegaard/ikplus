@@ -13,34 +13,47 @@
          (struct-out controls) (struct-out pad-observation))
 
 (struct controls (up? down? left? right? fire?) #:transparent)
-;; Fields are listed in constructor order.
-;; up?: Whether up; updated only when the owning model changes it.
-;; down?: Whether down; updated only when the owning model changes it.
-;; left?: Whether left; updated only when the owning model changes it.
-;; right?: Whether right; updated only when the owning model changes it.
-;; fire?: Whether fire; updated only when the owning model changes it.
+;; up? : boolean?
+;;   Whether up.
+;; down? : boolean?
+;;   Whether down.
+;; left? : boolean?
+;;   Whether left.
+;; right? : boolean?
+;;   Whether right.
+;; fire? : boolean?
+;;   Whether fire.
 (struct pad-observation (pressed profile lost? changed?) #:transparent)
-;; Fields are listed in constructor order.
-;; pressed: Pressed retained by the pad observation record.
-;; profile: Profile retained by the pad observation record.
-;; lost?: Whether lost; updated only when the owning model changes it.
-;; changed?: Whether changed; updated only when the owning model changes it.
+;; pressed : exact-nonnegative-integer?
+;;   Pressed retained by the pad observation record.
+;; profile : (or/c #f pad-profile?)
+;;   Profile retained by the pad observation record.
+;; lost? : boolean?
+;;   Whether lost.
+;; changed? : boolean?
+;;   Whether changed.
 
 ; gameplay-keys : list?
 ;   Holds gameplay keys for the operations in this module.
 (define gameplay-keys '(up down left right #\space))
 
 (struct pad-input (focused? device-id generation sequence profile ready? raw blocked) #:mutable)
-;; Fields are listed in constructor order.
-;; focused?: Whether focused; updated only when the owning model changes it.
-;; device-id: Device id retained by the pad input record.
-;; generation: Generation identifying the current state/publication.
-;; sequence: Sequence retained by the pad input record.
-;; profile: Profile retained by the pad input record.
-;; ready?: Whether ready; updated only when the owning model changes it.
-;; raw: Raw retained by the pad input record.
-;; blocked: Blocked retained by the pad input record.
-;; Mutable fields belong to the component that created the record.
+;; focused? : boolean?
+;;   Whether focused.
+;; device-id : (or/c #f exact-nonnegative-integer?)
+;;   Device id retained by the pad input record.
+;; generation : exact-nonnegative-integer?
+;;   Generation identifying the current state/publication.
+;; sequence : exact-nonnegative-integer?
+;;   Sequence retained by the pad input record.
+;; profile : (or/c #f pad-profile?)
+;;   Profile retained by the pad input record.
+;; ready? : boolean?
+;;   Whether ready.
+;; raw : exact-nonnegative-integer?
+;;   Raw retained by the pad input record.
+;; blocked : exact-nonnegative-integer?
+;;   Blocked retained by the pad input record.
 
 ; make-pad-input : [boolean?] -> pad-input?
 ;   Creates pad input for the supplied arguments.
@@ -140,9 +153,10 @@
 
 ;; The original single-player input interface is also used by replay fixtures.
 (struct game-input (keys pad))
-;; Fields are listed in constructor order.
-;; keys: Keys retained by the game input record.
-;; pad: Pad retained by the game input record.
+;; keys : (hash/c (or/c char? symbol?) boolean?)
+;;   Keys retained by the game input record.
+;; pad : pad-input?
+;;   Pad retained by the game input record.
 
 ; make-game-input : -> game-input?
 ;   The original single-player input interface is also used by replay fixtures.

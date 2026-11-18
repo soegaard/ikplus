@@ -7,7 +7,9 @@
 
 ;; The master byte is the value *after* the owner's 50 Hz increment.
 (struct service-context (master mode border-enabled?) #:transparent)
-;; Fields are listed in constructor order.
-;; master: Master retained by the service context record.
-;; mode: Mode retained by the service context record.
-;; border-enabled?: Whether border enabled; updated only when the owning model changes it.
+;; master : byte?
+;;   Master retained by the service context record.
+;; mode : exact-nonnegative-integer?
+;;   Mode retained by the service context record.
+;; border-enabled? : boolean?
+;;   Whether border enabled.

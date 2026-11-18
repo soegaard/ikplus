@@ -10,24 +10,32 @@
          (struct-out highscore-update))
 
 (struct saved-scores (revision table) #:transparent)
-;; Fields are listed in constructor order.
-;; revision: Revision identifying the current state/publication.
-;; table: Table retained by the saved scores record.
+;; revision : exact-nonnegative-integer?
+;;   Revision identifying the current state/publication.
+;; table : (vectorof score-row?)
+;;   Table retained by the saved scores record.
 (struct exn:fail:score-version exn:fail () #:transparent)
-;; Inherits exn:fail fields; additional fields are listed in constructor order.
+;; Inherits message (string?) and continuation-marks (continuation-mark-set?) from exn:fail.
 (struct highscore-update (serial table id rank error closing?) #:transparent)
-;; Fields are listed in constructor order.
-;; serial: Serial identifying the current state/publication.
-;; table: Table retained by the highscore update record.
-;; id: Id retained by the highscore update record.
-;; rank: Rank retained by the highscore update record.
-;; error: Error retained by the highscore update record.
-;; closing?: Whether closing; updated only when the owning model changes it.
+;; serial : exact-nonnegative-integer?
+;;   Serial identifying the current state/publication.
+;; table : (vectorof score-row?)
+;;   Table retained by the highscore update record.
+;; id : (or/c #f string?)
+;;   Id retained by the highscore update record.
+;; rank : (or/c #f exact-nonnegative-integer?)
+;;   Rank retained by the highscore update record.
+;; error : (or/c #f string?)
+;;   Error retained by the highscore update record.
+;; closing? : boolean?
+;;   Whether closing.
 (struct store-command (serial attempt closing?) #:transparent)
-;; Fields are listed in constructor order.
-;; serial: Serial identifying the current state/publication.
-;; attempt: Attempt retained by the store command record.
-;; closing?: Whether closing; updated only when the owning model changes it.
+;; serial : exact-nonnegative-integer?
+;;   Serial identifying the current state/publication.
+;; attempt : (or/c #f score-attempt?)
+;;   Attempt retained by the store command record.
+;; closing? : boolean?
+;;   Whether closing.
 
 ; schema : string?
 ;   Holds schema for the operations in this module.

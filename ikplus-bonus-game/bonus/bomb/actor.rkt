@@ -12,9 +12,10 @@
          bomb-actor-pose bomb-actor-x bomb-actor-facing bomb-actor-hold)
 
 (struct bomb-actor (state fighter) #:transparent)
-;; Fields are listed in constructor order.
-;; state: State retained by the bomb actor record.
-;; fighter: Fighter retained by the bomb actor record.
+;; state : fight-state?
+;;   State retained by the bomb actor record.
+;; fighter : fighter?
+;;   Fighter retained by the bomb actor record.
 
 ; make-bomb-actor : any/c any/c any/c [#:random any/c] -> bomb-actor?
 ;   Build only the animation context.

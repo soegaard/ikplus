@@ -16,85 +16,132 @@
          (struct-out controller-driver))
 
 (struct controller-device (id name guid vendor product version mapped?) #:transparent)
-;; Fields are listed in constructor order.
-;; id: Id retained by the controller device record.
-;; name: Name retained by the controller device record.
-;; guid: Guid retained by the controller device record.
-;; vendor: Vendor retained by the controller device record.
-;; product: Product retained by the controller device record.
-;; version: Version retained by the controller device record.
-;; mapped?: Whether mapped; updated only when the owning model changes it.
+;; id : exact-nonnegative-integer?
+;;   SDL instance ID for this device connection.
+;; name : string?
+;;   Device name reported by SDL.
+;; guid : string?
+;;   Hexadecimal SDL GUID used for mappings and device selection.
+;; vendor : exact-nonnegative-integer?
+;;   USB vendor ID, or zero when unavailable.
+;; product : exact-nonnegative-integer?
+;;   USB product ID, or zero when unavailable.
+;; version : exact-nonnegative-integer?
+;;   Device product version reported by SDL.
+;; mapped? : boolean?
+;;   Whether SDL recognizes a gamepad mapping for this device.
 (struct controller-runtime (version revision library main-thread? subsystems) #:transparent)
-;; Fields are listed in constructor order.
-;; version: Version retained by the controller runtime record.
-;; revision: Revision identifying the current state/publication.
-;; library: Library retained by the controller runtime record.
-;; main-thread?: Whether main thread; updated only when the owning model changes it.
-;; subsystems: Subsystems retained by the controller runtime record.
+;; version : string?
+;;   SDL version formatted as major.minor.patch.
+;; revision : string?
+;;   SDL build revision string.
+;; library : (or/c #f path-string? bytes?)
+;;   Loaded native library filename; #f for test drivers without a native library.
+;; main-thread? : boolean?
+;;   Whether initialization ran on SDL's native main thread.
+;; subsystems : exact-nonnegative-integer?
+;;   Bit mask of initialized SDL subsystems.
 (struct controller-sample (generation device sequence time-ms profile buttons available
                                       raw) #:transparent)
-;; Fields are listed in constructor order.
-;; generation: Generation identifying the current state/publication.
-;; device: Device retained by the controller sample record.
-;; sequence: Sequence retained by the controller sample record.
-;; time-ms: Time ms retained by the controller sample record.
-;; profile: Profile retained by the controller sample record.
-;; buttons: Buttons retained by the controller sample record.
-;; available: Available retained by the controller sample record.
-;; raw: Raw retained by the controller sample record.
+;; generation : exact-nonnegative-integer?
+;;   Generation identifying the current state/publication.
+;; device : controller-device?
+;;   Identity of the device that produced this observation.
+;; sequence : exact-nonnegative-integer?
+;;   Monotonic observation number used to discard duplicate or older samples.
+;; time-ms : real?
+;;   Observation time in monotonic milliseconds.
+;; profile : pad-profile?
+;;   Button masks mapping this device to game actions.
+;; buttons : exact-nonnegative-integer?
+;;   Bit mask of currently pressed logical buttons.
+;; available : exact-nonnegative-integer?
+;;   Bit mask of logical buttons supported by this device.
+;; raw : (or/c #f controller-raw?)
+;;   Raw joystick observation; #f when inspection is disabled or unavailable.
 
 ; controller-sample-id : any/c -> any/c
 ;   Returns controller sample id for the supplied state or lookup arguments.
 (define (controller-sample-id sample) (controller-device-id (controller-sample-device sample)))
 (struct controller-raw (connection mapping axes button-count buttons hats) #:transparent)
-;; Fields are listed in constructor order.
-;; connection: Connection retained by the controller raw record.
-;; mapping: Mapping retained by the controller raw record.
-;; axes: Axes retained by the controller raw record.
-;; button-count: Button count retained by the controller raw record.
-;; buttons: Buttons retained by the controller raw record.
-;; hats: Hats retained by the controller raw record.
+;; connection : (or/c #f symbol?)
+;;   Wired, wireless or unknown connection kind; #f when unavailable.
+;; mapping : (or/c #f string?)
+;;   SDL gamepad mapping string, or #f without a mapped gamepad.
+;; axes : (listof exact-integer?)
+;;   Signed 16-bit axis readings in native axis order.
+;; button-count : exact-nonnegative-integer?
+;;   Total number of raw joystick buttons.
+;; buttons : (listof exact-nonnegative-integer?)
+;;   Indices of pressed raw buttons.
+;; hats : (listof exact-nonnegative-integer?)
+;;   SDL direction bit masks in native hat order.
 ;; A driver owns all native resources. Only the facade holds its opaque handles.
 (struct controller-driver (info update! list-devices open-device connected?
                                 read-buttons read-raw close-device! close!) #:transparent)
-;; Fields are listed in constructor order.
-;; info: Info retained by the controller driver record.
-;; update!: Update retained by the controller driver record.
-;; list-devices: List devices retained by the controller driver record.
-;; open-device: Open device retained by the controller driver record.
-;; connected?: Whether connected; updated only when the owning model changes it.
-;; read-buttons: Read buttons retained by the controller driver record.
-;; read-raw: Read raw retained by the controller driver record.
-;; close-device!: Close device retained by the controller driver record.
-;; close!: Close retained by the controller driver record.
+;; info : controller-runtime?
+;;   Native runtime details reported by this driver.
+;; update! : procedure?
+;;   No-argument callback that refreshes native device state.
+;; list-devices : procedure?
+;;   No-argument callback returning a list of controller-device records.
+;; open-device : procedure?
+;;   Opens a device with an inspection flag; returns an opaque handle or #f on failure.
+;; connected? : procedure?
+;;   Tests whether the device identified by an opaque handle is still connected.
+;; read-buttons : procedure?
+;;   Returns pressed and available logical button masks for an opaque handle.
+;; read-raw : procedure?
+;;   Returns a controller-raw observation for an opaque handle, or #f when unavailable.
+;; close-device! : procedure?
+;;   Releases the native resources held by an opaque device handle.
+;; close! : procedure?
+;;   No-argument callback that shuts down the driver.
 (struct connection (handle device profile generation) #:transparent)
-;; Fields are listed in constructor order.
-;; handle: Handle retained by the connection record.
-;; device: Device retained by the connection record.
-;; profile: Profile retained by the connection record.
-;; generation: Generation identifying the current state/publication.
+;; handle : any/c
+;;   Opaque value returned by the driver open-device callback; device-handle for SDL3.
+;; device : controller-device?
+;;   Identity and capabilities of the opened controller.
+;; profile : pad-profile?
+;;   Button masks used to interpret this device.
+;; generation : exact-nonnegative-integer?
+;;   Connection generation used to reject samples from a previous connection.
 (struct controller (driver-ref state error guid inspect? all? clock
                                connections inventory next-discovery
                                preferred-guid generation sequence samples poll-ms discovery-ms)
   #:mutable)
-;; Fields are listed in constructor order.
-;; driver-ref: Driver ref retained by the controller record.
-;; state: State retained by the controller record.
-;; error: Error retained by the controller record.
-;; guid: Guid retained by the controller record.
-;; inspect?: Whether inspect; updated only when the owning model changes it.
-;; all?: Whether all; updated only when the owning model changes it.
-;; clock: Clock retained by the controller record.
-;; connections: Connections retained by the controller record.
-;; inventory: Inventory retained by the controller record.
-;; next-discovery: Next discovery retained by the controller record.
-;; preferred-guid: Preferred guid retained by the controller record.
-;; generation: Generation identifying the current state/publication.
-;; sequence: Sequence retained by the controller record.
-;; samples: Samples retained by the controller record.
-;; poll-ms: Poll ms retained by the controller record.
-;; discovery-ms: Discovery ms retained by the controller record.
-;; Mutable fields belong to the component that created the record.
+;; driver-ref : (or/c #f controller-driver?)
+;;   Driver ref retained by the controller record.
+;; state : symbol?
+;;   State retained by the controller record.
+;; error : (or/c #f string?)
+;;   Error retained by the controller record.
+;; guid : (or/c #f string?)
+;;   Guid retained by the controller record.
+;; inspect? : boolean?
+;;   Whether inspect.
+;; all? : boolean?
+;;   Whether all.
+;; clock : (-> real?)
+;;   Clock retained by the controller record.
+;; connections : (hash/c exact-integer? connection?)
+;;   Connections retained by the controller record.
+;; inventory : (listof controller-device?)
+;;   Inventory retained by the controller record.
+;; next-discovery : real?
+;;   Next discovery retained by the controller record.
+;; preferred-guid : (or/c #f string?)
+;;   Preferred guid retained by the controller record.
+;; generation : exact-nonnegative-integer?
+;;   Generation identifying the current state/publication.
+;; sequence : exact-nonnegative-integer?
+;;   Sequence retained by the controller record.
+;; samples : (listof controller-sample?)
+;;   Samples retained by the controller record.
+;; poll-ms : real?
+;;   Poll ms retained by the controller record.
+;; discovery-ms : (or/c #f real?)
+;;   Discovery ms retained by the controller record.
 
 ; sdl-driver-path : path?
 ;   Anchors the sdl driver path to this module, independent of the process working directory.

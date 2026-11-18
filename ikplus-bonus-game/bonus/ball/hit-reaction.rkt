@@ -42,14 +42,18 @@
 
 (struct reaction (move facing [x #:mutable] [pose #:mutable] [cursor #:mutable]
                        [finished? #:mutable]) #:transparent)
-;; Fields are listed in constructor order.
-;; move: Move retained by the reaction record.
-;; facing: Facing retained by the reaction record.
-;; x: X in the coordinate system of this record’s producer.
-;; pose: Pose retained by the reaction record.
-;; cursor: Cursor retained by the reaction record.
-;; finished?: Whether finished; updated only when the owning model changes it.
-;; Mutable fields belong to the component that created the record.
+;; move : exact-integer?
+;;   Retail reaction move number, $11 or $12.
+;; facing : exact-integer?
+;;   Retail facing bit: zero for normal artwork, one for mirrored artwork.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; pose : exact-integer?
+;;   Current fighter pose number.
+;; cursor : exact-integer?
+;;   Index of the next entry in the reaction move stream.
+;; finished? : boolean?
+;;   Whether finished.
 
 ; make-hit-reaction : any/c any/c -> reaction?
 ;   Creates hit reaction for the supplied arguments.

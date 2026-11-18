@@ -12,8 +12,8 @@
 ;   Anchors the default directory to this module, independent of the process working directory.
 (define-runtime-path default-directory "../../assets/bomb")
 (struct bomb-bank (segments) #:transparent)
-;; Fields are listed in constructor order.
-;; segments: Segments retained by the bomb bank record.
+;; segments : hash?
+;;   Segments retained by the bomb bank record.
 
 ; hex-digest : any/c -> any/c
 ;   Returns hex digest for the supplied state or lookup arguments.

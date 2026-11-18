@@ -24,22 +24,31 @@
 (struct puzzle (moves [tiles #:mutable] [destination #:mutable] [stride #:mutable]
                       [move-index #:mutable] [move-pixels #:mutable]
                       [split-left #:mutable] [split-passes #:mutable]) #:transparent)
-;; Fields are listed in constructor order.
-;; moves: Moves retained by the puzzle record.
-;; tiles: Tiles retained by the puzzle record.
-;; destination: Destination retained by the puzzle record.
-;; stride: Stride retained by the puzzle record.
-;; move-index: Move index retained by the puzzle record.
-;; move-pixels: Move pixels retained by the puzzle record.
-;; split-left: Split left retained by the puzzle record.
-;; split-passes: Split passes retained by the puzzle record.
-;; Mutable fields belong to the component that created the record.
+;; moves : (hash/c symbol? (vectorof move?))
+;;   Moves retained by the puzzle record.
+;; tiles : exact-integer?
+;;   Tiles retained by the puzzle record.
+;; destination : exact-integer?
+;;   Destination retained by the puzzle record.
+;; stride : exact-integer?
+;;   Stride retained by the puzzle record.
+;; move-index : exact-integer?
+;;   Move index retained by the puzzle record.
+;; move-pixels : exact-integer?
+;;   Move pixels retained by the puzzle record.
+;; split-left : exact-integer?
+;;   Split left retained by the puzzle record.
+;; split-passes : exact-integer?
+;;   Split passes retained by the puzzle record.
 (struct move (column row length direction) #:transparent)
-;; Fields are listed in constructor order.
-;; column: Column retained by the move record.
-;; row: Row retained by the move record.
-;; length: Length retained by the move record.
-;; direction: Direction retained by the move record.
+;; column : exact-integer?
+;;   Column retained by the move record.
+;; row : exact-integer?
+;;   Row retained by the move record.
+;; length : exact-integer?
+;;   Length retained by the move record.
+;; direction : exact-integer?
+;;   Direction retained by the move record.
 
 ; make-puzzle : any/c -> puzzle?
 ;   Creates puzzle for the supplied arguments.

@@ -23,20 +23,24 @@
          fighter-coarse-xs fighter-poses side-bits)
 
 (struct shield (state) #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; state: State retained by the shield record.
-;; Mutable fields belong to the component that created the record.
+;; state : (integer-in 0 6)
+;;   Current row of the seven-state retail shield transition table.
 (struct fighter-placement (pose x y mirrored?) #:transparent)
-;; Fields are listed in constructor order.
-;; pose: Pose retained by the fighter placement record.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; mirrored?: Whether mirrored; updated only when the owning model changes it.
+;; pose : exact-integer?
+;;   Pose retained by the fighter placement record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; mirrored? : boolean?
+;;   Whether mirrored.
 (struct shield-placement (view x y) #:transparent)
-;; Fields are listed in constructor order.
-;; view: View retained by the shield placement record.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
+;; view : (integer-in 0 2)
+;;   View retained by the shield placement record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
 
 ; shield-table-state-count : exact-integer?
 ;   Defines shield table state count in the representation used by this module.

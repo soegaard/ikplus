@@ -14,15 +14,20 @@
 (struct bomb-renderer (indices rgba [palette #:mutable] [belts #:mutable]
                                [key #:mutable] [context #:mutable] [image #:mutable])
   #:transparent)
-;; Fields are listed in constructor order.
-;; indices: Indices retained by the bomb renderer record.
-;; rgba: Rgba retained by the bomb renderer record.
-;; palette: Palette retained by the bomb renderer record.
-;; belts: Belts retained by the bomb renderer record.
-;; key: Key retained by the bomb renderer record.
-;; context: Context retained by the bomb renderer record.
-;; image: Image retained by the bomb renderer record.
-;; Mutable fields belong to the component that created the record.
+;; indices : bytes?
+;;   Indices retained by the bomb renderer record.
+;; rgba : bytes?
+;;   Rgba retained by the bomb renderer record.
+;; palette : (or/c #f bytes?)
+;;   Palette retained by the bomb renderer record.
+;; belts : (or/c #f (listof exact-nonnegative-integer?))
+;;   Belts retained by the bomb renderer record.
+;; key : (or/c #f list?)
+;;   Key retained by the bomb renderer record.
+;; context : (or/c #f gpu-context?)
+;;   Context retained by the bomb renderer record.
+;; image : (or/c #f image?)
+;;   Image retained by the bomb renderer record.
 
 ; make-bomb-renderer : -> bomb-renderer?
 ;   Creates bomb renderer for the supplied arguments.

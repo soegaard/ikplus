@@ -9,9 +9,10 @@
          next-player-count (struct-out player-setup))
 
 (struct player-setup (count sources) #:transparent)
-;; Fields are listed in constructor order.
-;; count: Count retained by the player setup record.
-;; sources: Sources retained by the player setup record.
+;; count : (integer-in 1 3)
+;;   Count retained by the player setup record.
+;; sources : (vectorof (or/c #f 'keyboard exact-nonnegative-integer?))
+;;   Sources retained by the player setup record.
 
 ; make-player-setup : any/c [any/c] -> player-setup?
 ;   Creates player setup for the supplied arguments.

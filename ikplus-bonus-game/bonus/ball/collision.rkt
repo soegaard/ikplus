@@ -30,26 +30,33 @@
 (define-runtime-path saved-masks "../../assets/provisional_collision_masks.json")
 
 (struct coverage (width height rows) #:transparent)
-;; Fields are listed in constructor order.
-;; width: Width in the coordinate system of this record’s producer.
-;; height: Height in the coordinate system of this record’s producer.
-;; rows: Rows retained by the coverage record.
+;; width : exact-nonnegative-integer?
+;;   Mask width in pixels.
+;; height : exact-nonnegative-integer?
+;;   Mask height in pixels.
+;; rows : (vectorof exact-nonnegative-integer?)
+;;   One integer bit mask per row, with the leftmost pixel in bit width - 1.
 (struct collision-planes (fighter shield) #:transparent)
-;; Fields are listed in constructor order.
-;; fighter: Fighter retained by the collision planes record.
-;; shield: Shield retained by the collision planes record.
+;; fighter : bytes?
+;;   320 by 200 fighter-coverage bitplane, with 40 bytes per scanline.
+;; shield : bytes?
+;;   320 by 200 shield-coverage bitplane, with 40 bytes per scanline.
 (struct masks (balls shields fighters planes) #:transparent)
-;; Fields are listed in constructor order.
-;; balls: Balls retained by the masks record.
-;; shields: Shields retained by the masks record.
-;; fighters: Fighters retained by the masks record.
-;; planes: Planes retained by the masks record.
+;; balls : (vectorof (vectorof coverage?))
+;;   Ball coverage indexed by design, then animation phase.
+;; shields : (vectorof coverage?)
+;;   Shield coverage indexed by left-side, front and right-side view.
+;; fighters : (hash/c exact-integer? coverage?)
+;;   Fighter pose number mapped to its coverage mask.
+;; planes : (vectorof collision-planes?)
+;;   Precomputed fighter/shield bitplanes indexed by shield state.
 (struct collision-targets (planes [fighter #:mutable] [shield #:mutable]))
-;; Fields are listed in constructor order.
-;; planes: Planes retained by the collision targets record.
-;; fighter: Fighter retained by the collision targets record.
-;; shield: Shield retained by the collision targets record.
-;; Mutable fields belong to the component that created the record.
+;; planes : collision-planes?
+;;   Mutable bitplanes reused when the fighter or shield placement changes.
+;; fighter : (or/c #f fighter-placement?)
+;;   Last fighter placement drawn into the bitplanes; #f before drawing or when absent.
+;; shield : (or/c #f shield-placement?)
+;;   Last shield placement drawn into the bitplanes; #f before drawing or when absent.
 
 ; screen-width : exact-integer?
 ;   Defines screen width in the representation used by this module.

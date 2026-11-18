@@ -9,14 +9,18 @@
          (struct-out particle))
 
 (struct particle (x y dx dy mask offset) #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; dx: Dx retained by the particle record.
-;; dy: Dy retained by the particle record.
-;; mask: Mask retained by the particle record.
-;; offset: Offset retained by the particle record.
-;; Mutable fields belong to the component that created the record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; dx : exact-integer?
+;;   Dx retained by the particle record.
+;; dy : exact-integer?
+;;   Dy retained by the particle record.
+;; mask : exact-integer?
+;;   Mask retained by the particle record.
+;; offset : exact-integer?
+;;   Offset retained by the particle record.
 
 ; make-particles : -> any/c
 ;   Creates particles for the supplied arguments.

@@ -11,12 +11,16 @@
 ;   Holds hat rgb12 for the operations in this module.
 (define hat-rgb12 '#(#xd12 #x813 #xfff #xabc))
 (struct hat-patch (x y width height inks) #:transparent)
-;; Fields are listed in constructor order.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; width: Width in the coordinate system of this record’s producer.
-;; height: Height in the coordinate system of this record’s producer.
-;; inks: Inks retained by the hat patch record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; width : exact-integer?
+;;   Width in the coordinate system of this record’s producer.
+;; height : exact-integer?
+;;   Height in the coordinate system of this record’s producer.
+;; inks : bytes?
+;;   Inks retained by the hat patch record.
 
 ; hat-draw-origin : any/c any/c any/c boolean? -> (values number? number?)
 ;   Returns hat draw origin for the supplied state or lookup arguments.

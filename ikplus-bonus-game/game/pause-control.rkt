@@ -9,11 +9,12 @@
          pause-control-reset! pause-control-mode (struct-out pause-control))
 
 (struct pause-control (frozen? reason revision) #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; frozen?: Whether frozen; updated only when the owning model changes it.
-;; reason: Reason retained by the pause control record.
-;; revision: Revision identifying the current state/publication.
-;; Mutable fields belong to the component that created the record.
+;; frozen? : boolean?
+;;   Whether frozen.
+;; reason : (or/c #f symbol?)
+;;   Reason retained by the pause control record.
+;; revision : exact-nonnegative-integer?
+;;   Revision identifying the current state/publication.
 
 ; make-pause-control : -> pause-control?
 ;   Creates pause control for the supplied arguments.

@@ -24,23 +24,36 @@
                                      status worker closed? generation sequence gain tracing?
                                      music? music-gain paused? christmas?)
   #:mutable)
-;; Fields are listed in constructor order.
-;; start-worker: Factory for the audio place; tests may supply a fake worker.
-;; report: Callback receiving worker status and optional trace observations.
-;; desired: Latest complete playback-state; unsent updates coalesce here.
-;; wake: Semaphore notifying the supervisor of a new desired state.
-;; status: Current worker lifecycle state, including idle, starting and ready.
-;; worker: Supervisor thread, or #f before first startup.
-;; closed?: Whether the engine has been retired and must not start another worker.
-;; generation: Restart generation shared with playback-state and effect requests.
-;; sequence: Monotonic identifier assigned to each submitted effect.
-;; gain: Master real gain from 0 to 1.
-;; tracing?: Whether the desired state requests worker timing observations.
-;; music?: Whether the independent music voices are enabled.
-;; music-gain: Music-only real gain from 0 to 1.
-;; paused?: Whether playback holds the musical timeline.
-;; christmas?: Whether the desired music source is the seasonal playlist.
-;; Mutable fields belong to the component that created the record.
+;; start-worker : procedure?
+;;   Factory for the audio place; tests may supply a fake worker.
+;; report : procedure?
+;;   Callback receiving worker status and optional trace observations.
+;; desired : playback-state?
+;;   Latest complete playback-state; unsent updates coalesce here.
+;; wake : semaphore?
+;;   Semaphore notifying the supervisor of a new desired state.
+;; status : symbol?
+;;   Current worker lifecycle state, including idle, starting and ready.
+;; worker : (or/c #f thread?)
+;;   Supervisor thread, or #f before first startup.
+;; closed? : boolean?
+;;   Whether the engine has been retired and must not start another worker.
+;; generation : exact-nonnegative-integer?
+;;   Restart generation shared with playback-state and effect requests.
+;; sequence : exact-nonnegative-integer?
+;;   Monotonic identifier assigned to each submitted effect.
+;; gain : real?
+;;   Master real gain from 0 to 1.
+;; tracing? : boolean?
+;;   Whether the desired state requests worker timing observations.
+;; music? : boolean?
+;;   Whether the independent music voices are enabled.
+;; music-gain : real?
+;;   Music-only real gain from 0 to 1.
+;; paused? : boolean?
+;;   Whether playback holds the musical timeline.
+;; christmas? : boolean?
+;;   Whether the desired music source is the seasonal playlist.
 
 ; make-effects-engine : [#:start-worker procedure?] [#:report any/c] [#:gain real?] [#:music?
 ;     boolean?] [#:music-gain real?] [#:christmas? boolean?] -> effects-engine?

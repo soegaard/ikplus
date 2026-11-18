@@ -11,23 +11,33 @@
 
 (struct fighter (x facing pose active cursor next idle flags threat recovery?)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; x: X retained by the fighter record.
-;; facing: Facing retained by the fighter record.
-;; pose: Pose retained by the fighter record.
-;; active: Active retained by the fighter record.
-;; cursor: Cursor retained by the fighter record.
-;; next: Next retained by the fighter record.
-;; idle: Idle retained by the fighter record.
-;; flags: Flags retained by the fighter record.
-;; threat: Threat retained by the fighter record.
-;; recovery?: Whether recovery; updated only when the owning model changes it.
-;; Mutable fields belong to the component that created the record.
+;; x : exact-integer?
+;;   X retained by the fighter record.
+;; facing : exact-integer?
+;;   Facing retained by the fighter record.
+;; pose : exact-integer?
+;;   Pose retained by the fighter record.
+;; active : exact-integer?
+;;   Active retained by the fighter record.
+;; cursor : exact-integer?
+;;   Cursor retained by the fighter record.
+;; next : exact-integer?
+;;   Next retained by the fighter record.
+;; idle : exact-integer?
+;;   Idle retained by the fighter record.
+;; flags : exact-integer?
+;;   Flags retained by the fighter record.
+;; threat : exact-integer?
+;;   Threat retained by the fighter record.
+;; recovery? : boolean?
+;;   Whether recovery.
 (struct preview (fighters bank mask) #:transparent)
-;; Fields are listed in constructor order.
-;; fighters: Fighters retained by the preview record.
-;; bank: Bank retained by the preview record.
-;; mask: Mask retained by the preview record.
+;; fighters : (vectorof fighter?)
+;;   Fighters retained by the preview record.
+;; bank : title-bank?
+;;   Bank retained by the preview record.
+;; mask : bytes?
+;;   Mask retained by the preview record.
 
 ; capture-row-bytes : exact-integer?
 ;   Defines capture row bytes in the representation used by this module.

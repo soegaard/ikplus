@@ -17,11 +17,12 @@
 
 (struct bonus-score (points deflections survival-awarded?)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; points: Points retained by the bonus score record.
-;; deflections: Deflections retained by the bonus score record.
-;; survival-awarded?: Whether survival awarded; updated only when the owning model changes it.
-;; Mutable fields belong to the component that created the record.
+;; points : exact-nonnegative-integer?
+;;   Points retained by the bonus score record.
+;; deflections : exact-nonnegative-integer?
+;;   Deflections retained by the bonus score record.
+;; survival-awarded? : boolean?
+;;   Whether survival awarded.
 
 ; make-bonus-score : -> bonus-score?
 ;   Creates bonus score for the supplied arguments.

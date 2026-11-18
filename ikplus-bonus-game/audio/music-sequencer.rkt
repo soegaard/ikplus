@@ -10,14 +10,18 @@
 
 (struct music-player (bank states [enabled? #:mutable] [volume-scale #:mutable]
                            [timing-adjustment #:mutable] [skip #:mutable]) #:transparent)
-;; Fields are listed in constructor order.
-;; bank: Bank retained by the music player record.
-;; states: States retained by the music player record.
-;; enabled?: Whether enabled; updated only when the owning model changes it.
-;; volume-scale: Volume scale retained by the music player record.
-;; timing-adjustment: Timing adjustment retained by the music player record.
-;; skip: Skip retained by the music player record.
-;; Mutable fields belong to the component that created the record.
+;; bank : music-bank?
+;;   Addressed score, instrument and sample data used by the original sequencer.
+;; states : (vectorof bytes?)
+;;   Four 62-byte channel-state records in the original Amiga layout.
+;; enabled? : boolean?
+;;   Whether the sequencer advances and emits register writes.
+;; volume-scale : exact-integer?
+;;   Integer multiplier used when converting score volumes to Paula register values.
+;; timing-adjustment : exact-integer?
+;;   Zero for the normal service rate; a nonzero value enables periodic service skipping.
+;; skip : exact-integer?
+;;   Byte counter used by the timing-adjustment service-skipping rule.
 
 ; u16 : any/c -> exact-integer?
 ;   Returns u16 for the supplied state or lookup arguments.

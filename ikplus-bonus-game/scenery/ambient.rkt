@@ -31,47 +31,71 @@
          (struct-out ambient-view))
 
 (struct ambient-world (tick seed event fish-tick) #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; tick: Tick in this model’s service ticks.
-;; seed: Seed retained by the ambient world record.
-;; event: Event retained by the ambient world record.
-;; fish-tick: Fish tick retained by the ambient world record.
-;; Mutable fields belong to the component that created the record.
+;; tick : exact-integer?
+;;   Tick in this model’s service ticks.
+;; seed : exact-integer?
+;;   Seed retained by the ambient world record.
+;; event : (or/c #f ambient-event?)
+;;   Event retained by the ambient world record.
+;; fish-tick : exact-integer?
+;;   Fish tick retained by the ambient world record.
 (struct ambient-event (kind location frame substep delay cycle direction x y
                             repeats descending? paint? source-timed?)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; kind: Kind retained by the ambient event record.
-;; location: Location retained by the ambient event record.
-;; frame: Frame retained by the ambient event record.
-;; substep: Substep retained by the ambient event record.
-;; delay: Delay in this model’s service ticks.
-;; cycle: Cycle retained by the ambient event record.
-;; direction: Direction retained by the ambient event record.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; repeats: Repeats retained by the ambient event record.
-;; descending?: Whether descending; updated only when the owning model changes it.
-;; paint?: Whether paint; updated only when the owning model changes it.
-;; source-timed?: Whether source timed; updated only when the owning model changes it.
-;; Mutable fields belong to the component that created the record.
+;; kind : symbol?
+;;   Kind retained by the ambient event record.
+;; location : exact-integer?
+;;   Location retained by the ambient event record.
+;; frame : exact-integer?
+;;   Frame retained by the ambient event record.
+;; substep : exact-integer?
+;;   Substep retained by the ambient event record.
+;; delay : exact-integer?
+;;   Delay in this model’s service ticks.
+;; cycle : exact-integer?
+;;   Cycle retained by the ambient event record.
+;; direction : exact-integer?
+;;   Direction retained by the ambient event record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; repeats : exact-integer?
+;;   Repeats retained by the ambient event record.
+;; descending? : boolean?
+;;   Whether descending.
+;; paint? : boolean?
+;;   Whether paint.
+;; source-timed? : boolean?
+;;   Whether source timed.
 (struct ambient-view (kind location frame cycle direction x y) #:transparent)
-;; Fields are listed in constructor order.
-;; kind: Kind retained by the ambient view record.
-;; location: Location retained by the ambient view record.
-;; frame: Frame retained by the ambient view record.
-;; cycle: Cycle retained by the ambient view record.
-;; direction: Direction retained by the ambient view record.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
+;; kind : symbol?
+;;   Kind retained by the ambient view record.
+;; location : exact-integer?
+;;   Location retained by the ambient view record.
+;; frame : exact-integer?
+;;   Frame retained by the ambient view record.
+;; cycle : exact-integer?
+;;   Cycle retained by the ambient view record.
+;; direction : exact-integer?
+;;   Direction retained by the ambient view record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
 (struct ambient-showcase (fish-left fish-right spiders crawlers birds pacmans) #:transparent)
-;; Fields are listed in constructor order.
-;; fish-left: Fish left retained by the ambient showcase record.
-;; fish-right: Fish right retained by the ambient showcase record.
-;; spiders: Spiders retained by the ambient showcase record.
-;; crawlers: Crawlers retained by the ambient showcase record.
-;; birds: Birds retained by the ambient showcase record.
-;; pacmans: Pacmans retained by the ambient showcase record.
+;; fish-left : (vectorof ambient-world?)
+;;   Fish left retained by the ambient showcase record.
+;; fish-right : (vectorof ambient-world?)
+;;   Fish right retained by the ambient showcase record.
+;; spiders : (vectorof ambient-world?)
+;;   Spiders retained by the ambient showcase record.
+;; crawlers : (vectorof ambient-world?)
+;;   Crawlers retained by the ambient showcase record.
+;; birds : (vectorof (vectorof ambient-world?))
+;;   Birds retained by the ambient showcase record.
+;; pacmans : (vectorof (vectorof ambient-world?))
+;;   Pacmans retained by the ambient showcase record.
 
 ;; $199D4, $199E4, $199F4.
 

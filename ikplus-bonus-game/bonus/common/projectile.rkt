@@ -40,18 +40,26 @@
 ;; y is in screen pixels (with +96 display offset, cf. $C2C6).
 (struct ball (x y vx vy gravity floor flags sprite phase bounces)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; x: Unsigned wrapped 8.8 position in half-width units; drawing subtracts 32 screen pixels.
-;; y: Unsigned wrapped 8.8 position; drawing adds 96 screen pixels.
-;; vx: Signed 8.8 horizontal velocity per 50 Hz service tick.
-;; vy: Signed 8.8 vertical velocity per 50 Hz service tick.
-;; gravity: Raw 8.8 vertical acceleration added each tick.
-;; floor: Coarse Y byte of the bounce plane, before the 96-pixel display offset.
-;; flags: Original bit flags; collision and deflection retain their bit meanings.
-;; sprite: Ball artwork variant index, normally 0 through 7.
-;; phase: Animation phase index.
-;; bounces: Count of floor reflections with nonzero reflected vertical velocity.
-;; Mutable fields belong to the component that created the record.
+;; x : exact-integer?
+;;   Unsigned wrapped 8.8 position in half-width units; drawing subtracts 32 screen pixels.
+;; y : exact-integer?
+;;   Unsigned wrapped 8.8 position; drawing adds 96 screen pixels.
+;; vx : exact-integer?
+;;   Signed 8.8 horizontal velocity per 50 Hz service tick.
+;; vy : exact-integer?
+;;   Signed 8.8 vertical velocity per 50 Hz service tick.
+;; gravity : exact-integer?
+;;   Raw 8.8 vertical acceleration added each tick.
+;; floor : exact-integer?
+;;   Coarse Y byte of the bounce plane, before the 96-pixel display offset.
+;; flags : exact-integer?
+;;   Original bit flags; collision and deflection retain their bit meanings.
+;; sprite : exact-integer?
+;;   Ball artwork variant index, normally 0 through 7.
+;; phase : exact-integer?
+;;   Animation phase index.
+;; bounces : exact-integer?
+;;   Count of floor reflections with nonzero reflected vertical velocity.
 
 ; make-ball : [#:x exact-integer?] [#:y exact-integer?] [#:vx-raw exact-integer?] [#:vy-raw
 ;     exact-integer?] [#:gravity exact-integer?] [#:floor exact-integer?] [#:flags exact-integer?]

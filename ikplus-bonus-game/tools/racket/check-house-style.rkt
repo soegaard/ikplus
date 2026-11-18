@@ -52,6 +52,42 @@
   (define id (cadr value))
   (let loop ([id id]) (if (pair? id) (loop (car id)) id)))
 
+; structure-forms : syntax? -> (listof syntax?)
+;   Finds structures, including local test fixtures, without inspecting quoted data.
+(define (structure-forms stx)
+  (define elements (syntax->list stx))
+  (cond
+    [(or (not elements) (null? elements)) '()]
+    [else
+     (case (syntax-e (car elements))
+       [(quote quasiquote syntax quasisyntax) '()]
+       [(struct define-cstruct)
+        (if (and (>= (length elements) 3)
+                 (identifier? (cadr elements))
+                 (or (syntax->list (caddr elements))
+                     (and (>= (length elements) 4)
+                          (identifier? (caddr elements))
+                          (syntax->list (cadddr elements)))))
+            (list stx) '())]
+       [else (append-map structure-forms elements)])]))
+
+; structure-fields : syntax? -> (listof symbol?)
+;   Extracts own fields, allowing inheritance, per-field options and FFI declarations.
+(define (structure-fields stx)
+  (define form (syntax->datum stx))
+  (define fields (if (symbol? (caddr form)) (cadddr form) (caddr form)))
+  (map (lambda (field) (if (pair? field) (car field) field)) fields))
+
+; field-description? : string? symbol? -> boolean?
+;   Requires a named type followed by a purpose; five-space continuations wrap long types.
+(define (field-description? comments field)
+  (regexp-match?
+   (pregexp
+    (string-append "(?m:^[ ]*;; " (regexp-quote (symbol->string field))
+                   " : [^ \n][^\n]*\n(?:[ ]*;;     [^\n]+\n)*"
+                   "[ ]*;;   [^ \n][^\n]*)"))
+   comments))
+
 ; check-source : string? [any/c] -> (listof string?)
 ;   Checks reader-visible definitions, module descriptions, blank lines and source formatting
 ;   without evaluating code.
@@ -78,7 +114,6 @@
     (define syntax (parameterize ([read-accept-reader #t]) (read-syntax source in)))
     (for ([form (in-list (definition-forms syntax))])
       (define start (sub1 (syntax-position form)))
-      (define end (+ start (syntax-span form)))
       (define name (binding-name form))
       (define tag (car (syntax->datum form)))
       (define prefix (substring text 0 start))
@@ -86,15 +121,25 @@
         (pregexp (string-append "(?s:\n[ ]*\n[ ]*; " (regexp-quote (format "~a" name))
                                 " : [^\n]+\n(?:[ ]*;[^\n]*\n)*[ ]*;   [^\n]+"
                                 "(?:\n[ ]*;[^\n]*)*\n[ ]*)$")))
+      (unless (memq tag '(struct define-cstruct))
+        (unless (regexp-match? contract-pattern prefix)
+          (report (syntax-line form)
+                  (format "~a needs a contract and purpose preceded by a blank line" name)))))
+    (for ([form (in-list (structure-forms syntax))])
+      (define end (+ (sub1 (syntax-position form)) (syntax-span form)))
+      (define name (binding-name form))
+      (define comments (car (regexp-match #px"^(?:\n[ ]*;;[^\n]*)*" (substring text end))))
+      (define fields (structure-fields form))
       (cond
-        [(memq tag '(struct define-cstruct))
-         (unless (regexp-match? #px"^\n[ ]*;; [^\n]+" (substring text end))
-           (report (syntax-line form) (format
-                                       "~a needs field descriptions after its definition" name)))]
+        [(null? fields)
+         (unless (regexp-match? #px"\n[ ]*;; [^ \n]" comments)
+           (report (syntax-line form) (format "~a needs a description after its definition" name)))]
         [else
-         (unless (regexp-match? contract-pattern prefix)
-           (report (syntax-line form)
-                   (format "~a needs a contract and purpose preceded by a blank line" name)))])))
+         (for ([field (in-list fields)])
+           (unless (field-description? comments field)
+             (report (syntax-line form)
+                     (format "~a.~a needs a field type and purpose after its definition"
+                             name field))))])))
   (reverse failures))
 
 ; check-file : path-string? -> (listof string?)

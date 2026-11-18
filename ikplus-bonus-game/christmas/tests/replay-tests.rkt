@@ -25,12 +25,16 @@
 (define masks (load-visible-collision-masks))
 
 (struct run (campaign christmas scenery water foam) #:transparent)
-;; Fields are listed in constructor order.
-;; campaign: Campaign retained by the run record.
-;; christmas: Christmas retained by the run record.
-;; scenery: Scenery retained by the run record.
-;; water: Water retained by the run record.
-;; foam: Foam retained by the run record.
+;; campaign : campaign?
+;;   Campaign retained by the run record.
+;; christmas : christmas-state?
+;;   Christmas retained by the run record.
+;; scenery : scenery-world?
+;;   Scenery retained by the run record.
+;; water : water-world?
+;;   Water retained by the run record.
+;; foam : foam-world?
+;;   Foam retained by the run record.
 
 ; make-run : boolean? -> run?
 ;   Exercises make run using the explicit fixtures or arguments supplied by this check.

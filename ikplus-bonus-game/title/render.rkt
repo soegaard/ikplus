@@ -11,12 +11,14 @@
 
 (struct title-renderer (pixels [revision #:mutable] [context #:mutable] [image #:mutable])
   #:transparent)
-;; Fields are listed in constructor order.
-;; pixels: Pixels retained by the title renderer record.
-;; revision: Revision identifying the current state/publication.
-;; context: Context retained by the title renderer record.
-;; image: Image retained by the title renderer record.
-;; Mutable fields belong to the component that created the record.
+;; pixels : bytes?
+;;   Pixels retained by the title renderer record.
+;; revision : (or/c #f exact-nonnegative-integer?)
+;;   Revision identifying the current state/publication.
+;; context : (or/c #f gpu-context?)
+;;   Context retained by the title renderer record.
+;; image : (or/c #f image?)
+;;   Image retained by the title renderer record.
 
 ; make-title-renderer : -> title-renderer?
 ;   Creates title renderer for the supplied arguments.

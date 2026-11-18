@@ -6,11 +6,12 @@
 (provide make-title-random random-reset! random-word! random-byte! random-state)
 
 (struct title-random (seed [value #:mutable] supply) #:transparent)
-;; Fields are listed in constructor order.
-;; seed: Seed retained by the title random record.
-;; value: Value retained by the title random record.
-;; supply: Supply retained by the title random record.
-;; Mutable fields belong to the component that created the record.
+;; seed : exact-integer?
+;;   Seed retained by the title random record.
+;; value : exact-integer?
+;;   Value retained by the title random record.
+;; supply : (or/c #f (-> exact-integer?))
+;;   Supply retained by the title random record.
 
 ; make-title-random : any/c [any/c] -> title-random?
 ;   Creates title random for the supplied arguments.

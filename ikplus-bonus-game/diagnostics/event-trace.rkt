@@ -16,10 +16,12 @@
 ;; The GUI reports this prefab payload through Racket's logging system.
 ;; Defining the same prefab key lets us recognize the documented data type.
 (struct gui-event (start end name) #:prefab)
-;; Fields are listed in constructor order.
-;; start: Epoch milliseconds at callback entry.
-;; end: Epoch milliseconds at completion; #f denotes a begin-only event.
-;; name: Handler name or structured game metadata payload.
+;; start : real?
+;;   Epoch milliseconds at callback entry.
+;; end : (or/c #f real?)
+;;   Epoch milliseconds at completion; #f denotes a begin-only event.
+;; name : (or/c symbol? list?)
+;;   Handler name or structured game metadata payload.
 
 ; capacity : exact-integer?
 ;   Defines capacity in the representation used by this module.
@@ -27,18 +29,26 @@
 (struct tracer (path receiver events next count worker metadata fight-metadata campaign-metadata
                      input-metadata)
   #:mutable)
-;; Fields are listed in constructor order.
-;; path: Path retained by the tracer record.
-;; receiver: Receiver retained by the tracer record.
-;; events: Events retained by the tracer record.
-;; next: Next retained by the tracer record.
-;; count: Count retained by the tracer record.
-;; worker: Worker retained by the tracer record.
-;; metadata: Metadata retained by the tracer record.
-;; fight-metadata: Fight metadata retained by the tracer record.
-;; campaign-metadata: Campaign metadata retained by the tracer record.
-;; input-metadata: Input metadata retained by the tracer record.
-;; Mutable fields belong to the component that created the record.
+;; path : path-string?
+;;   Path retained by the tracer record.
+;; receiver : log-receiver?
+;;   Receiver retained by the tracer record.
+;; events : (vectorof (or/c #f vector?))
+;;   Ring of eight-element event-row vectors; #f marks an unused slot.
+;; next : exact-nonnegative-integer?
+;;   Next retained by the tracer record.
+;; count : exact-nonnegative-integer?
+;;   Count retained by the tracer record.
+;; worker : (or/c #f thread?)
+;;   Worker retained by the tracer record.
+;; metadata : boolean?
+;;   Metadata retained by the tracer record.
+;; fight-metadata : boolean?
+;;   Fight metadata retained by the tracer record.
+;; campaign-metadata : boolean?
+;;   Campaign metadata retained by the tracer record.
+;; input-metadata : boolean?
+;;   Input metadata retained by the tracer record.
 
 ; remember-event! : any/c any/c -> void?
 ;   Stores a completed span and its metadata, replacing the oldest ring entry when full.

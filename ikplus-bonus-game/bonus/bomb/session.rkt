@@ -26,35 +26,49 @@
 ;; Slot records are persistent across turns; the parent and fragment writers
 ;; deliberately touch different fields.
 (struct bomb-drawing (x y kind phase) #:transparent)
-;; Fields are listed in constructor order.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; kind: Kind retained by the bomb drawing record.
-;; phase: Phase retained by the bomb drawing record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; kind : exact-integer?
+;;   Kind retained by the bomb drawing record.
+;; phase : exact-integer?
+;;   Phase retained by the bomb drawing record.
 (struct bomb-blast (x pose) #:transparent)
-;; Fields are listed in constructor order.
-;; x: X in the coordinate system of this record’s producer.
-;; pose: Pose retained by the bomb blast record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; pose : exact-integer?
+;;   Pose retained by the bomb blast record.
 (struct bomb-slot (motion [state #:mutable] [fuse #:mutable] [wait #:mutable]
                           [cursor #:mutable] [kind #:mutable] [drawing #:mutable])
   #:transparent)
-;; Fields are listed in constructor order.
-;; motion: Motion retained by the bomb slot record.
-;; state: State retained by the bomb slot record.
-;; fuse: Fuse retained by the bomb slot record.
-;; wait: Wait retained by the bomb slot record.
-;; cursor: Cursor retained by the bomb slot record.
-;; kind: Kind retained by the bomb slot record.
-;; drawing: Drawing retained by the bomb slot record.
-;; Mutable fields belong to the component that created the record.
+;; motion : ball?
+;;   Motion retained by the bomb slot record.
+;; state : exact-integer?
+;;   State retained by the bomb slot record.
+;; fuse : exact-integer?
+;;   Fuse retained by the bomb slot record.
+;; wait : exact-integer?
+;;   Wait retained by the bomb slot record.
+;; cursor : exact-integer?
+;;   Cursor retained by the bomb slot record.
+;; kind : exact-integer?
+;;   Kind retained by the bomb slot record.
+;; drawing : (or/c #f bomb-drawing?)
+;;   Drawing retained by the bomb slot record.
 (struct bomb-turn-summary (slot outcome spawned kicks points completion?) #:transparent)
-;; Fields are listed in constructor order.
-;; slot: Slot retained by the bomb turn summary record.
-;; outcome: Outcome retained by the bomb turn summary record.
-;; spawned: Spawned retained by the bomb turn summary record.
-;; kicks: Kicks retained by the bomb turn summary record.
-;; points: Points retained by the bomb turn summary record.
-;; completion?: Whether completion; updated only when the owning model changes it.
+;; slot : exact-nonnegative-integer?
+;;   Slot retained by the bomb turn summary record.
+;; outcome : symbol?
+;;   Outcome retained by the bomb turn summary record.
+;; spawned : exact-nonnegative-integer?
+;;   Spawned retained by the bomb turn summary record.
+;; kicks : exact-nonnegative-integer?
+;;   Kicks retained by the bomb turn summary record.
+;; points : exact-nonnegative-integer?
+;;   Points retained by the bomb turn summary record.
+;; completion? : boolean?
+;;   Whether completion.
 (struct bomb-session
   (bank fight-bank actor contacts slots sound random seed difficulty participant
         [tick #:mutable] [master #:mutable] [phase #:mutable] [hold #:mutable]
@@ -68,45 +82,80 @@
         [previous-pose #:mutable]
         [award-sequence #:mutable] [awards #:mutable] [result #:mutable])
   #:transparent)
-;; Fields are listed in constructor order.
-;; bank: Bank retained by the bomb session record.
-;; fight-bank: Fight bank retained by the bomb session record.
-;; actor: Actor retained by the bomb session record.
-;; contacts: Contacts retained by the bomb session record.
-;; slots: Slots retained by the bomb session record.
-;; sound: Sound retained by the bomb session record.
-;; random: Random retained by the bomb session record.
-;; seed: Seed retained by the bomb session record.
-;; difficulty: Difficulty retained by the bomb session record.
-;; participant: Participant retained by the bomb session record.
-;; tick: Tick in this model’s service ticks.
-;; master: Master retained by the bomb session record.
-;; phase: Phase retained by the bomb session record.
-;; hold: Hold in this model’s service ticks.
-;; spawned: Spawned retained by the bomb session record.
-;; active-count: Active count retained by the bomb session record.
-;; complete?: Whether complete; updated only when the owning model changes it.
-;; hit?: Whether hit; updated only when the owning model changes it.
-;; kicks: Kicks retained by the bomb session record.
-;; points: Points retained by the bomb session record.
-;; interval: Interval retained by the bomb session record.
-;; countdown: Countdown in this model’s service ticks.
-;; wait-base: Wait base retained by the bomb session record.
-;; published-pose: Published pose retained by the bomb session record.
-;; published-x: Published x retained by the bomb session record.
-;; published-facing: Published facing retained by the bomb session record.
-;; prepared-pose: Prepared pose retained by the bomb session record.
-;; prepared-x: Prepared x retained by the bomb session record.
-;; prepared-facing: Prepared facing retained by the bomb session record.
-;; prepared-blasts: Prepared blasts retained by the bomb session record.
-;; foreground-wait: Foreground wait retained by the bomb session record.
-;; blasts: Blasts retained by the bomb session record.
-;; revision: Revision identifying the current state/publication.
-;; previous-pose: Previous pose retained by the bomb session record.
-;; award-sequence: Award sequence retained by the bomb session record.
-;; awards: Awards retained by the bomb session record.
-;; result: Result retained by the bomb session record.
-;; Mutable fields belong to the component that created the record.
+;; bank : bomb-bank?
+;;   Bank retained by the bomb session record.
+;; fight-bank : fight-bank?
+;;   Fight bank retained by the bomb session record.
+;; actor : bomb-actor?
+;;   Actor retained by the bomb session record.
+;; contacts : bomb-contacts?
+;;   Contacts retained by the bomb session record.
+;; slots : (vectorof bomb-slot?)
+;;   Slots retained by the bomb session record.
+;; sound : bonus-sound-state?
+;;   Sound retained by the bomb session record.
+;; random : title-random?
+;;   Random retained by the bomb session record.
+;; seed : exact-integer?
+;;   Seed retained by the bomb session record.
+;; difficulty : exact-integer?
+;;   Difficulty retained by the bomb session record.
+;; participant : exact-integer?
+;;   Participant retained by the bomb session record.
+;; tick : exact-integer?
+;;   Tick in this model’s service ticks.
+;; master : exact-integer?
+;;   Master retained by the bomb session record.
+;; phase : symbol?
+;;   Phase retained by the bomb session record.
+;; hold : exact-integer?
+;;   Hold in this model’s service ticks.
+;; spawned : exact-integer?
+;;   Spawned retained by the bomb session record.
+;; active-count : exact-integer?
+;;   Active count retained by the bomb session record.
+;; complete? : boolean?
+;;   Whether complete.
+;; hit? : boolean?
+;;   Whether hit.
+;; kicks : exact-integer?
+;;   Kicks retained by the bomb session record.
+;; points : exact-integer?
+;;   Points retained by the bomb session record.
+;; interval : exact-integer?
+;;   Interval retained by the bomb session record.
+;; countdown : exact-integer?
+;;   Countdown in this model’s service ticks.
+;; wait-base : exact-integer?
+;;   Wait base retained by the bomb session record.
+;; published-pose : exact-integer?
+;;   Published pose retained by the bomb session record.
+;; published-x : exact-integer?
+;;   Published x retained by the bomb session record.
+;; published-facing : exact-integer?
+;;   Published facing retained by the bomb session record.
+;; prepared-pose : exact-integer?
+;;   Prepared pose retained by the bomb session record.
+;; prepared-x : exact-integer?
+;;   Prepared x retained by the bomb session record.
+;; prepared-facing : exact-integer?
+;;   Prepared facing retained by the bomb session record.
+;; prepared-blasts : (listof bomb-blast?)
+;;   Prepared blasts retained by the bomb session record.
+;; foreground-wait : exact-integer?
+;;   Foreground wait retained by the bomb session record.
+;; blasts : (listof bomb-blast?)
+;;   Blasts retained by the bomb session record.
+;; revision : exact-integer?
+;;   Revision identifying the current state/publication.
+;; previous-pose : exact-integer?
+;;   Previous pose retained by the bomb session record.
+;; award-sequence : exact-integer?
+;;   Award sequence retained by the bomb session record.
+;; awards : (listof bonus-award?)
+;;   Awards retained by the bomb session record.
+;; result : (or/c #f bomb-turn-summary?)
+;;   Result retained by the bomb session record.
 
 ; u8 : any/c -> exact-integer?
 ;   Returns u8 for the supplied state or lookup arguments.

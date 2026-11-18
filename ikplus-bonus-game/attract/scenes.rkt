@@ -10,9 +10,10 @@
          capture-attract-score make-attract-browser attract-browser-step!)
 
 (struct attract-score (generation presentation))
-;; Fields are listed in constructor order.
-;; generation: Generation identifying the current state/publication.
-;; presentation: Presentation retained by the attract score record.
+;; generation : exact-nonnegative-integer?
+;;   Generation identifying the current state/publication.
+;; presentation : fight-state?
+;;   Independent fight-state copy used to present Top 50 after the demo.
 
 ; attract-title-step! : any/c any/c -> any/c
 ;   Applies attract title step to the supplied mutable state.

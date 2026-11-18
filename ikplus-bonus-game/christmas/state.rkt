@@ -10,31 +10,43 @@
 
 (struct christmas-state ([enabled? #:mutable] [revision #:mutable]
                                               [weather-tick #:mutable] [notice-left #:mutable]))
-;; Fields are listed in constructor order.
-;; enabled?: Whether enabled; updated only when the owning model changes it.
-;; revision: Revision identifying the current state/publication.
-;; weather-tick: Weather tick retained by the christmas state record.
-;; notice-left: Notice left retained by the christmas state record.
-;; Mutable fields belong to the component that created the record.
+;; enabled? : boolean?
+;;   Whether enabled.
+;; revision : exact-nonnegative-integer?
+;;   Revision identifying the current state/publication.
+;; weather-tick : exact-nonnegative-integer?
+;;   Weather tick retained by the christmas state record.
+;; notice-left : exact-nonnegative-integer?
+;;   Notice left retained by the christmas state record.
 (struct christmas-view (enabled? revision weather-tick notice) #:transparent)
-;; Fields are listed in constructor order.
-;; enabled?: Whether enabled; updated only when the owning model changes it.
-;; revision: Revision identifying the current state/publication.
-;; weather-tick: Weather tick retained by the christmas view record.
-;; notice: Notice retained by the christmas view record.
+;; enabled? : boolean?
+;;   Whether enabled.
+;; revision : exact-nonnegative-integer?
+;;   Revision identifying the current state/publication.
+;; weather-tick : exact-nonnegative-integer?
+;;   Weather tick retained by the christmas view record.
+;; notice : (or/c #f string?)
+;;   Notice retained by the christmas view record.
 (struct snowflake (start-x start-y drift fall phase near?) #:transparent)
-;; Fields are listed in constructor order.
-;; start-x: Start x retained by the snowflake record.
-;; start-y: Start y retained by the snowflake record.
-;; drift: Drift retained by the snowflake record.
-;; fall: Fall retained by the snowflake record.
-;; phase: Phase retained by the snowflake record.
-;; near?: Whether near; updated only when the owning model changes it.
+;; start-x : exact-integer?
+;;   Start x retained by the snowflake record.
+;; start-y : exact-integer?
+;;   Start y retained by the snowflake record.
+;; drift : exact-integer?
+;;   Drift retained by the snowflake record.
+;; fall : exact-integer?
+;;   Fall retained by the snowflake record.
+;; phase : exact-integer?
+;;   Phase retained by the snowflake record.
+;; near? : boolean?
+;;   Whether near.
 (struct snow-pixel (x y near?) #:transparent)
-;; Fields are listed in constructor order.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; near?: Whether near; updated only when the owning model changes it.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; near? : boolean?
+;;   Whether near.
 
 ; make-christmas-state : [boolean?] -> any/c
 ;   Creates christmas state for the supplied arguments.

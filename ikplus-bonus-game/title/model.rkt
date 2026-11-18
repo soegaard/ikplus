@@ -26,31 +26,52 @@
         [next-preview-service #:mutable] [preview-frame #:mutable] [exit-visits #:mutable]
         [raster #:mutable] [ramp-cursor #:mutable] [revision #:mutable])
   #:transparent)
-;; Fields are listed in constructor order.
-;; bank: Bank retained by the title state record.
-;; layout: Layout retained by the title state record.
-;; start: Start retained by the title state record.
-;; rng: Rng retained by the title state record.
-;; screen: Screen retained by the title state record.
-;; palette: Palette retained by the title state record.
-;; particles: Particles retained by the title state record.
-;; puzzle: Puzzle retained by the title state record.
-;; preview: Preview retained by the title state record.
-;; history: History retained by the title state record.
-;; startup: Startup retained by the title state record.
-;; master: Master retained by the title state record.
-;; service-count: Service count retained by the title state record.
-;; stage: Stage retained by the title state record.
-;; tick: Tick in this model’s service ticks.
-;; advance?: Whether advance; updated only when the owning model changes it.
-;; script-finished?: Whether script finished; updated only when the owning model changes it.
-;; next-preview-service: Next preview service retained by the title state record.
-;; preview-frame: Preview frame retained by the title state record.
-;; exit-visits: Exit visits retained by the title state record.
-;; raster: Raster retained by the title state record.
-;; ramp-cursor: Ramp cursor retained by the title state record.
-;; revision: Revision identifying the current state/publication.
-;; Mutable fields belong to the component that created the record.
+;; bank : title-bank?
+;;   Bank retained by the title state record.
+;; layout : (or/c 'A 'B)
+;;   Layout retained by the title state record.
+;; start : exact-integer?
+;;   Start retained by the title state record.
+;; rng : title-random?
+;;   Rng retained by the title state record.
+;; screen : bytes?
+;;   Screen retained by the title state record.
+;; palette : title-palette?
+;;   Palette retained by the title state record.
+;; particles : (vectorof particle?)
+;;   Particles retained by the title state record.
+;; puzzle : puzzle?
+;;   Puzzle retained by the title state record.
+;; preview : preview?
+;;   Preview retained by the title state record.
+;; history : replica-history?
+;;   History retained by the title state record.
+;; startup : exact-integer?
+;;   Startup retained by the title state record.
+;; master : exact-integer?
+;;   Master retained by the title state record.
+;; service-count : exact-integer?
+;;   Service count retained by the title state record.
+;; stage : exact-integer?
+;;   Stage retained by the title state record.
+;; tick : exact-integer?
+;;   Tick in this model’s service ticks.
+;; advance? : boolean?
+;;   Whether advance.
+;; script-finished? : boolean?
+;;   Whether script finished.
+;; next-preview-service : (or/c #f exact-nonnegative-integer?)
+;;   Next preview service retained by the title state record.
+;; preview-frame : exact-integer?
+;;   Preview frame retained by the title state record.
+;; exit-visits : exact-integer?
+;;   Exit visits retained by the title state record.
+;; raster : exact-integer?
+;;   Raster retained by the title state record.
+;; ramp-cursor : exact-integer?
+;;   Ramp cursor retained by the title state record.
+;; revision : exact-integer?
+;;   Revision identifying the current state/publication.
 
 ; make-title-state : any/c [#:seed exact-integer?] [#:layout symbol?] [#:particle-start
 ;     exact-integer?] [#:random-words any/c] -> any/c

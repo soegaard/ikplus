@@ -10,16 +10,22 @@
 (struct fight-renderer
   (bank indices rgba [palette #:mutable] [belts #:mutable]
         [key #:mutable] [context #:mutable] [image #:mutable]))
-;; Fields are listed in constructor order.
-;; bank: Bank retained by the fight renderer record.
-;; indices: Indices retained by the fight renderer record.
-;; rgba: Rgba retained by the fight renderer record.
-;; palette: Palette retained by the fight renderer record.
-;; belts: Belts retained by the fight renderer record.
-;; key: Key retained by the fight renderer record.
-;; context: Context retained by the fight renderer record.
-;; image: Image retained by the fight renderer record.
-;; Mutable fields belong to the component that created the record.
+;; bank : fight-bank?
+;;   Bank retained by the fight renderer record.
+;; indices : bytes?
+;;   Indices retained by the fight renderer record.
+;; rgba : bytes?
+;;   Rgba retained by the fight renderer record.
+;; palette : (or/c #f bytes?)
+;;   Palette retained by the fight renderer record.
+;; belts : (or/c #f (listof exact-nonnegative-integer?))
+;;   Belts retained by the fight renderer record.
+;; key : (or/c #f list?)
+;;   Key retained by the fight renderer record.
+;; context : (or/c #f gpu-context?)
+;;   Context retained by the fight renderer record.
+;; image : (or/c #f image?)
+;;   Image retained by the fight renderer record.
 
 ; make-fight-renderer : any/c -> fight-renderer?
 ;   Creates fight renderer for the supplied arguments.

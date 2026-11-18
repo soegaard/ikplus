@@ -12,52 +12,82 @@
 
 (struct initials-entry (id score slot outcome index glyph position accepted fire-down? finalized?)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; id: Id retained by the initials entry record.
-;; score: Score retained by the initials entry record.
-;; slot: Slot retained by the initials entry record.
-;; outcome: Outcome retained by the initials entry record.
-;; index: Index retained by the initials entry record.
-;; glyph: Glyph retained by the initials entry record.
-;; position: Position retained by the initials entry record.
-;; accepted: Accepted retained by the initials entry record.
-;; fire-down?: Whether fire down; updated only when the owning model changes it.
-;; finalized?: Whether finalized; updated only when the owning model changes it.
-;; Mutable fields belong to the component that created the record.
+;; id : string?
+;;   Id retained by the initials entry record.
+;; score : exact-nonnegative-integer?
+;;   Score retained by the initials entry record.
+;; slot : exact-nonnegative-integer?
+;;   Slot retained by the initials entry record.
+;; outcome : symbol?
+;;   Outcome retained by the initials entry record.
+;; index : exact-nonnegative-integer?
+;;   Index retained by the initials entry record.
+;; glyph : exact-nonnegative-integer?
+;;   Glyph retained by the initials entry record.
+;; position : exact-nonnegative-integer?
+;;   Position retained by the initials entry record.
+;; accepted : bytes?
+;;   Accepted retained by the initials entry record.
+;; fire-down? : boolean?
+;;   Whether fire down.
+;; finalized? : boolean?
+;;   Whether finalized.
 (struct highscore-session (fight table entry phase hold tick master wraps frame-wait repeat
                                  first-row displayed-row cursor-line blue-over? border-ticks)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; fight: Fight retained by the highscore session record.
-;; table: Table retained by the highscore session record.
-;; entry: Entry retained by the highscore session record.
-;; phase: Phase retained by the highscore session record.
-;; hold: Hold in this model’s service ticks.
-;; tick: Tick in this model’s service ticks.
-;; master: Master retained by the highscore session record.
-;; wraps: Wraps retained by the highscore session record.
-;; frame-wait: Frame wait retained by the highscore session record.
-;; repeat: Repeat retained by the highscore session record.
-;; first-row: First row retained by the highscore session record.
-;; displayed-row: Displayed row retained by the highscore session record.
-;; cursor-line: Cursor line retained by the highscore session record.
-;; blue-over?: Whether blue over; updated only when the owning model changes it.
-;; border-ticks: Border ticks retained by the highscore session record.
-;; Mutable fields belong to the component that created the record.
+;; fight : fight-state?
+;;   Fight retained by the highscore session record.
+;; table : (vectorof score-row?)
+;;   Table retained by the highscore session record.
+;; entry : (or/c #f initials-entry?)
+;;   Entry retained by the highscore session record.
+;; phase : (or/c #f symbol?)
+;;   Phase retained by the highscore session record.
+;; hold : exact-integer?
+;;   Hold in this model’s service ticks.
+;; tick : exact-integer?
+;;   Tick in this model’s service ticks.
+;; master : exact-integer?
+;;   Master retained by the highscore session record.
+;; wraps : exact-integer?
+;;   Wraps retained by the highscore session record.
+;; frame-wait : exact-integer?
+;;   Frame wait retained by the highscore session record.
+;; repeat : exact-integer?
+;;   Repeat retained by the highscore session record.
+;; first-row : exact-integer?
+;;   First row retained by the highscore session record.
+;; displayed-row : exact-integer?
+;;   Displayed row retained by the highscore session record.
+;; cursor-line : (or/c #f exact-integer?)
+;;   Cursor line retained by the highscore session record.
+;; blue-over? : boolean?
+;;   Whether blue over.
+;; border-ticks : (or/c #f exact-integer?)
+;;   Border ticks retained by the highscore session record.
 (struct highscore-view (frame rows first-row blue-over? border-ticks cursor-line
                               position glyph color accepted)
   #:transparent)
-;; Fields are listed in constructor order.
-;; frame: Frame retained by the highscore view record.
-;; rows: Rows retained by the highscore view record.
-;; first-row: First row retained by the highscore view record.
-;; blue-over?: Whether blue over; updated only when the owning model changes it.
-;; border-ticks: Border ticks retained by the highscore view record.
-;; cursor-line: Cursor line retained by the highscore view record.
-;; position: Position retained by the highscore view record.
-;; glyph: Glyph retained by the highscore view record.
-;; color: Color retained by the highscore view record.
-;; accepted: Accepted retained by the highscore view record.
+;; frame : fight-display?
+;;   Frame retained by the highscore view record.
+;; rows : (or/c #f (listof score-row?))
+;;   Rows retained by the highscore view record.
+;; first-row : exact-integer?
+;;   First row retained by the highscore view record.
+;; blue-over? : boolean?
+;;   Whether blue over.
+;; border-ticks : (or/c #f exact-integer?)
+;;   Border ticks retained by the highscore view record.
+;; cursor-line : (or/c #f exact-integer?)
+;;   Cursor line retained by the highscore view record.
+;; position : (or/c #f exact-integer?)
+;;   Position retained by the highscore view record.
+;; glyph : (or/c #f exact-integer?)
+;;   Glyph retained by the highscore view record.
+;; color : exact-nonnegative-integer?
+;;   Color retained by the highscore view record.
+;; accepted : (or/c #f bytes?)
+;;   Accepted retained by the highscore view record.
 
 ; new-session : any/c any/c [any/c] -> highscore-session?
 ;   Returns new session for the supplied state or lookup arguments.

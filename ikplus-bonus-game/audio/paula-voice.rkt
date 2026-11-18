@@ -15,18 +15,26 @@
                           [active? #:mutable] [cursor #:mutable]
                           [end #:mutable] [current #:mutable]
                           [countdown #:mutable]) #:transparent)
-;; Fields are listed in constructor order.
-;; bank: Immutable addressed sample bank.
-;; address: Even programmed byte address reloaded at the next span boundary.
-;; length: Programmed sample length in 16-bit words.
-;; period: Positive Paula clock period.
-;; volume: Paula volume from 0 through 64.
-;; active?: Whether DMA is running.
-;; cursor: Current byte address.
-;; end: Exclusive byte address of the current span.
-;; current: Held signed 8-bit sample.
-;; countdown: Remaining period multiplied by the output sample rate.
-;; Mutable fields belong to the component that created the record.
+;; bank : music-bank?
+;;   Addressed sample memory read by this emulated audio channel.
+;; address : exact-integer?
+;;   Word-aligned reload address in bytes.
+;; length : exact-integer?
+;;   Reload length in 16-bit words.
+;; period : exact-integer?
+;;   Paula period register; controls the playback rate.
+;; volume : exact-integer?
+;;   Paula volume, from 0 through 64.
+;; active? : boolean?
+;;   Whether DMA playback is running.
+;; cursor : exact-integer?
+;;   Address of the next byte to fetch.
+;; end : exact-integer?
+;;   Exclusive end address of the currently playing sample span.
+;; current : exact-integer?
+;;   Current signed 8-bit sample value, from -128 through 127.
+;; countdown : exact-integer?
+;;   Remaining sample duration in clock/output-rate units.
 
 ; make-paula-voice : any/c -> paula-voice?
 ;   Creates an inactive sample voice with period 428 and zero volume.

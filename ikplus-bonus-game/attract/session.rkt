@@ -10,23 +10,33 @@
 
 (struct attract-session (initial-seed [phase #:mutable] [generation #:mutable]
                                       [cycles #:mutable] [seed #:mutable]))
-;; Fields are listed in constructor order.
-;; initial-seed: Initial seed retained by the attract session record.
-;; phase: Phase retained by the attract session record.
-;; generation: Generation identifying the current state/publication.
-;; cycles: Cycles retained by the attract session record.
-;; seed: Seed retained by the attract session record.
-;; Mutable fields belong to the component that created the record.
+;; initial-seed : exact-nonnegative-integer?
+;;   Initial seed retained by the attract session record.
+;; phase : symbol?
+;;   Phase retained by the attract session record.
+;; generation : exact-nonnegative-integer?
+;;   Generation identifying the current state/publication.
+;; cycles : exact-nonnegative-integer?
+;;   Cycles retained by the attract session record.
+;; seed : exact-nonnegative-integer?
+;;   Seed retained by the attract session record.
 (struct attract-event (kind phase generation cycles scene tick seed detail) #:transparent)
-;; Fields are listed in constructor order.
-;; kind: Kind retained by the attract event record.
-;; phase: Phase retained by the attract event record.
-;; generation: Generation identifying the current state/publication.
-;; cycles: Cycles retained by the attract event record.
-;; scene: Scene retained by the attract event record.
-;; tick: Tick in this model’s service ticks.
-;; seed: Seed retained by the attract event record.
-;; detail: Detail retained by the attract event record.
+;; kind : symbol?
+;;   Kind retained by the attract event record.
+;; phase : symbol?
+;;   Phase retained by the attract event record.
+;; generation : exact-nonnegative-integer?
+;;   Generation identifying the current state/publication.
+;; cycles : exact-nonnegative-integer?
+;;   Cycles retained by the attract event record.
+;; scene : (or/c #f symbol?)
+;;   Scene retained by the attract event record.
+;; tick : (or/c #f exact-nonnegative-integer?)
+;;   Tick in this model’s service ticks.
+;; seed : exact-nonnegative-integer?
+;;   Seed retained by the attract event record.
+;; detail : (or/c #f (or/c symbol? string? exact-integer? list?))
+;;   Detail retained by the attract event record.
 
 ; make-attract-session : any/c -> attract-session?
 ;   Creates attract session for the supplied arguments.

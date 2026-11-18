@@ -14,21 +14,26 @@
          (struct-out source-edge) (struct-out input-batch))
 
 (struct player-input (keys pads focused? generation) #:mutable)
-;; Fields are listed in constructor order.
-;; keys: Keys retained by the player input record.
-;; pads: Pads retained by the player input record.
-;; focused?: Whether focused; updated only when the owning model changes it.
-;; generation: Generation identifying the current state/publication.
-;; Mutable fields belong to the component that created the record.
+;; keys : (hash/c (or/c char? symbol?) boolean?)
+;;   Keys retained by the player input record.
+;; pads : (hash/c exact-integer? pad-input?)
+;;   Pads retained by the player input record.
+;; focused? : boolean?
+;;   Whether focused.
+;; generation : exact-nonnegative-integer?
+;;   Generation identifying the current state/publication.
 (struct source-edge (id observation) #:transparent)
-;; Fields are listed in constructor order.
-;; id: Id retained by the source edge record.
-;; observation: Observation retained by the source edge record.
+;; id : exact-nonnegative-integer?
+;;   Id retained by the source edge record.
+;; observation : pad-observation?
+;;   Observation retained by the source edge record.
 (struct input-batch (edges lost changed?) #:transparent)
-;; Fields are listed in constructor order.
-;; edges: Edges retained by the input batch record.
-;; lost: Lost retained by the input batch record.
-;; changed?: Whether changed; updated only when the owning model changes it.
+;; edges : (listof source-edge?)
+;;   Edges retained by the input batch record.
+;; lost : (listof exact-nonnegative-integer?)
+;;   Lost retained by the input batch record.
+;; changed? : boolean?
+;;   Whether changed.
 
 ; make-player-input : -> player-input?
 ;   Creates player input for the supplied arguments.

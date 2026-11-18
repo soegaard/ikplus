@@ -37,8 +37,27 @@ purpose sentence. Leave a blank line above the contract and keep the
 contract, purpose, and definition together. Use one semicolon on every
 comment line in the block, with three spaces before the purpose text.
 
-Explain a structure's fields immediately after its definition. Include
-expected values, significant ordering, and invariants where they matter.
+Explain each structure field immediately after its definition. Write
+`;; field : type`, followed by a `;;   ` purpose sentence. Use actual Racket
+predicates or contract notation, including collection element types and
+alternatives such as `(or/c #f mod-instrument?)`. These are documentation,
+not enforced runtime contracts; a predicate may belong to another module.
+Use five spaces after `;;` to continue a type that needs another line.
+
+Describe what the value represents, its units, and the meaning of special
+values such as `#f`. Mention ownership or lifetime only when it explains a
+specific constraint. Omit boilerplate about constructor order or generic
+ownership of mutable fields. For a structure with no own fields, explain
+its purpose or the parent whose documented fields it inherits.
+
+```racket
+(struct mod-voice (paula [instrument #:mutable]) #:transparent)
+;; paula : paula-voice?
+;;   Emulated Paula channel state: sample cursor, DMA reload range, period and volume.
+;; instrument : (or/c #f mod-instrument?)
+;;   Selected MOD instrument, including sample/loop addresses and finetune; #f until selected.
+```
+
 Use explanatory comments to record reasons, constraints, and assumptions.
 
 ```racket

@@ -13,20 +13,26 @@
 
 ;; Scores have four packed BCD digits, in units of 100 points.
 (struct score-row (id score initials) #:transparent)
-;; Fields are listed in constructor order.
-;; id: Id retained by the score row record.
-;; score: Score retained by the score row record.
-;; initials: Initials retained by the score row record.
+;; id : string?
+;;   Id retained by the score row record.
+;; score : exact-nonnegative-integer?
+;;   Score retained by the score row record.
+;; initials : bytes?
+;;   Initials retained by the score row record.
 (struct score-attempt (id score initials) #:transparent)
-;; Fields are listed in constructor order.
-;; id: Id retained by the score attempt record.
-;; score: Score retained by the score attempt record.
-;; initials: Initials retained by the score attempt record.
+;; id : string?
+;;   Id retained by the score attempt record.
+;; score : exact-nonnegative-integer?
+;;   Score retained by the score attempt record.
+;; initials : (or/c #f bytes?)
+;;   Initials retained by the score attempt record.
 (struct score-candidate (table index outcome) #:transparent)
-;; Fields are listed in constructor order.
-;; table: Table retained by the score candidate record.
-;; index: Index retained by the score candidate record.
-;; outcome: Outcome retained by the score candidate record.
+;; table : (vectorof score-row?)
+;;   Table retained by the score candidate record.
+;; index : exact-nonnegative-integer?
+;;   Index retained by the score candidate record.
+;; outcome : symbol?
+;;   Outcome retained by the score candidate record.
 
 ; dot-initials : bytes?
 ;   Holds dot initials for the operations in this module.

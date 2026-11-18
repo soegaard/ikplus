@@ -27,34 +27,60 @@
                                                                             _pointer]
                      [set-led _pointer] [send-effect _pointer] [set-sensors _pointer]
                      [cleanup _pointer]))
-;; Fields are listed in constructor order.
-;; version: Version retained by the  virtual desc record.
-;; type: Type retained by the  virtual desc record.
-;; padding: Padding retained by the  virtual desc record.
-;; vendor: Vendor retained by the  virtual desc record.
-;; product: Product retained by the  virtual desc record.
-;; axes: Axes retained by the  virtual desc record.
-;; buttons: Buttons retained by the  virtual desc record.
-;; balls: Balls retained by the  virtual desc record.
-;; hats: Hats retained by the  virtual desc record.
-;; touchpads: Touchpads retained by the  virtual desc record.
-;; sensors: Sensors retained by the  virtual desc record.
-;; padding1: Padding1 retained by the  virtual desc record.
-;; padding2: Padding2 retained by the  virtual desc record.
-;; button-mask: Button mask retained by the  virtual desc record.
-;; axis-mask: Axis mask retained by the  virtual desc record.
-;; name: Name retained by the  virtual desc record.
-;; touchpad-desc: Touchpad desc retained by the  virtual desc record.
-;; sensor-desc: Sensor desc retained by the  virtual desc record.
-;; user: User retained by the  virtual desc record.
-;; update: Update retained by the  virtual desc record.
-;; player: Player retained by the  virtual desc record.
-;; rumble: Rumble retained by the  virtual desc record.
-;; rumble-triggers: Rumble triggers retained by the  virtual desc record.
-;; set-led: Set led retained by the  virtual desc record.
-;; send-effect: Send effect retained by the  virtual desc record.
-;; set-sensors: Set sensors retained by the  virtual desc record.
-;; cleanup: Cleanup retained by the  virtual desc record.
+;; version : exact-nonnegative-integer?
+;;   Version retained by the  virtual desc record.
+;; type : exact-nonnegative-integer?
+;;   Type retained by the  virtual desc record.
+;; padding : exact-nonnegative-integer?
+;;   Padding retained by the  virtual desc record.
+;; vendor : exact-nonnegative-integer?
+;;   Vendor retained by the  virtual desc record.
+;; product : exact-nonnegative-integer?
+;;   Product retained by the  virtual desc record.
+;; axes : exact-nonnegative-integer?
+;;   Axes retained by the  virtual desc record.
+;; buttons : exact-nonnegative-integer?
+;;   Buttons retained by the  virtual desc record.
+;; balls : exact-nonnegative-integer?
+;;   Balls retained by the  virtual desc record.
+;; hats : exact-nonnegative-integer?
+;;   Hats retained by the  virtual desc record.
+;; touchpads : exact-nonnegative-integer?
+;;   Touchpads retained by the  virtual desc record.
+;; sensors : exact-nonnegative-integer?
+;;   Sensors retained by the  virtual desc record.
+;; padding1 : exact-nonnegative-integer?
+;;   Padding1 retained by the  virtual desc record.
+;; padding2 : exact-nonnegative-integer?
+;;   Padding2 retained by the  virtual desc record.
+;; button-mask : exact-nonnegative-integer?
+;;   Button mask retained by the  virtual desc record.
+;; axis-mask : exact-nonnegative-integer?
+;;   Axis mask retained by the  virtual desc record.
+;; name : string?
+;;   Name retained by the  virtual desc record.
+;; touchpad-desc : (or/c #f cpointer?)
+;;   Touchpad desc retained by the  virtual desc record.
+;; sensor-desc : (or/c #f cpointer?)
+;;   Sensor desc retained by the  virtual desc record.
+;; user : (or/c #f cpointer?)
+;;   User retained by the  virtual desc record.
+;; update : (or/c #f cpointer?)
+;;   Update retained by the  virtual desc record.
+;; player : (or/c #f cpointer?)
+;;   Player retained by the  virtual desc record.
+;; rumble : (or/c #f cpointer?)
+;;   Rumble retained by the  virtual desc record.
+;; rumble-triggers : (or/c #f cpointer?)
+;;   Rumble triggers retained by the  virtual desc record.
+;; set-led : (or/c #f cpointer?)
+;;   Set led retained by the  virtual desc record.
+;; send-effect : (or/c #f cpointer?)
+;;   Send effect retained by the  virtual desc record.
+;; set-sensors : (or/c #f cpointer?)
+;;   Set sensors retained by the  virtual desc record.
+;; cleanup : (or/c #f cpointer?)
+;;   Cleanup retained by the  virtual desc record.
 
 (when (equal? (getenv "IKPLUS_TEST_SDL3") "1")
   (test-case

@@ -96,14 +96,19 @@
 (define leaf-ambient-sites '(3 6 4 7))
 
 (struct captured-periscope-frame (views reflection shore) #:transparent)
-;; Fields are listed in constructor order.
-;; views: Frozen periscope views for this service tick.
-;; reflection: Frozen sun-reflection variants.
-;; shore: Frozen shoreline mask phases.
+;; views : (listof periscope-view?)
+;;   Frozen periscope views for this service tick.
+;; reflection : (vectorof exact-nonnegative-integer?)
+;;   Frozen sun-reflection variants.
+;; shore : (vectorof exact-nonnegative-integer?)
+;;   Frozen shoreline mask phases.
 
 (struct captured-ambient-frame (panels reflection shore leaf-parts) #:transparent)
-;; Fields are listed in constructor order.
-;; panels: Frozen views in the selected panel order.
-;; reflection: Frozen sun-reflection variants.
-;; shore: Frozen shoreline mask phases.
-;; leaf-parts: Visible grounded-leaf runs per panel, or #f when unused.
+;; panels : (listof (listof ambient-view?))
+;;   Frozen views in the selected panel order.
+;; reflection : (vectorof exact-nonnegative-integer?)
+;;   Frozen sun-reflection variants.
+;; shore : (vectorof exact-nonnegative-integer?)
+;;   Frozen shoreline mask phases.
+;; leaf-parts : (or/c #f (listof list?))
+;;   Visible grounded-leaf runs per panel, or #f when unused.

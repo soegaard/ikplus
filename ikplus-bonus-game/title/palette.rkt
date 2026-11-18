@@ -17,19 +17,28 @@
            [wipe #:mutable] [fade-counter #:mutable] [help-cursor #:mutable]
            [help-cycles #:mutable] [help-steps #:mutable] [help-delay #:mutable])
   #:transparent)
-;; Fields are listed in constructor order.
-;; current: Current retained by the title palette record.
-;; visible: Visible retained by the title palette record.
-;; colors: Colors retained by the title palette record.
-;; bands: Bands retained by the title palette record.
-;; first-band-row: First band row retained by the title palette record.
-;; wipe: Wipe retained by the title palette record.
-;; fade-counter: Fade counter retained by the title palette record.
-;; help-cursor: Help cursor retained by the title palette record.
-;; help-cycles: Help cycles retained by the title palette record.
-;; help-steps: Help steps retained by the title palette record.
-;; help-delay: Help delay retained by the title palette record.
-;; Mutable fields belong to the component that created the record.
+;; current : (vectorof exact-nonnegative-integer?)
+;;   Current retained by the title palette record.
+;; visible : (vectorof exact-nonnegative-integer?)
+;;   Visible retained by the title palette record.
+;; colors : bytes?
+;;   Colors retained by the title palette record.
+;; bands : (vectorof (vectorof exact-nonnegative-integer?))
+;;   Bands retained by the title palette record.
+;; first-band-row : exact-integer?
+;;   First band row retained by the title palette record.
+;; wipe : (or/c #f exact-integer?)
+;;   Wipe retained by the title palette record.
+;; fade-counter : exact-integer?
+;;   Fade counter retained by the title palette record.
+;; help-cursor : exact-integer?
+;;   Help cursor retained by the title palette record.
+;; help-cycles : exact-integer?
+;;   Help cycles retained by the title palette record.
+;; help-steps : exact-integer?
+;;   Help steps retained by the title palette record.
+;; help-delay : exact-integer?
+;;   Help delay retained by the title palette record.
 
 ; make-title-palette : any/c -> title-palette?
 ;   Creates title palette for the supplied arguments.

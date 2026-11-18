@@ -6,8 +6,8 @@
 (provide rank-by-score resolve-local-result (struct-out local-result))
 
 (struct local-result (leaders) #:transparent)
-;; Fields are listed in constructor order.
-;; leaders: Leaders retained by the local result record.
+;; leaders : (listof (integer-in 0 2))
+;;   Leaders retained by the local result record.
 
 ; rank-by-score : any/c -> any/c
 ;   Returns rank by score for the supplied state or lookup arguments.

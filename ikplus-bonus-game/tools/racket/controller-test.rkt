@@ -98,16 +98,22 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
 ;   Defines record limit in the representation used by this module.
 (define record-limit 2048)
 (struct recording (path began runtime events count last total truncated?) #:mutable)
-;; Fields are listed in constructor order.
-;; path: Path retained by the recording record.
-;; began: Began retained by the recording record.
-;; runtime: Runtime retained by the recording record.
-;; events: Events retained by the recording record.
-;; count: Count retained by the recording record.
-;; last: Last retained by the recording record.
-;; total: Total retained by the recording record.
-;; truncated?: Whether truncated; updated only when the owning model changes it.
-;; Mutable fields belong to the component that created the record.
+;; path : path-string?
+;;   Path retained by the recording record.
+;; began : real?
+;;   Began retained by the recording record.
+;; runtime : (or/c #f hash?)
+;;   Runtime retained by the recording record.
+;; events : (listof hash?)
+;;   Events retained by the recording record.
+;; count : exact-nonnegative-integer?
+;;   Count retained by the recording record.
+;; last : (or/c #f list?)
+;;   Last retained by the recording record.
+;; total : exact-nonnegative-integer?
+;;   Total retained by the recording record.
+;; truncated? : boolean?
+;;   Whether truncated.
 
 ; make-recording : any/c any/c -> any/c
 ;   Exercises make recording using the explicit fixtures or arguments supplied by this check.

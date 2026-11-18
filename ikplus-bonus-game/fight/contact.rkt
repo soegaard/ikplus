@@ -10,20 +10,32 @@
 (struct fight-contact (attacker target attack-index shape lane geometry delta width
                                 class score award recovery descriptor)
   #:transparent)
-;; Fields are listed in constructor order.
-;; attacker: Attacker retained by the fight contact record.
-;; target: Target retained by the fight contact record.
-;; attack-index: Attack index retained by the fight contact record.
-;; shape: Shape retained by the fight contact record.
-;; lane: Lane retained by the fight contact record.
-;; geometry: Geometry retained by the fight contact record.
-;; delta: Delta retained by the fight contact record.
-;; width: Width in the coordinate system of this record’s producer.
-;; class: Class retained by the fight contact record.
-;; score: Score retained by the fight contact record.
-;; award: Award retained by the fight contact record.
-;; recovery: Recovery retained by the fight contact record.
-;; descriptor: Descriptor retained by the fight contact record.
+;; attacker : exact-integer?
+;;   Attacker retained by the fight contact record.
+;; target : exact-integer?
+;;   Target retained by the fight contact record.
+;; attack-index : exact-integer?
+;;   Attack index retained by the fight contact record.
+;; shape : exact-integer?
+;;   Shape retained by the fight contact record.
+;; lane : exact-integer?
+;;   Lane retained by the fight contact record.
+;; geometry : exact-integer?
+;;   Geometry retained by the fight contact record.
+;; delta : exact-integer?
+;;   Delta retained by the fight contact record.
+;; width : exact-integer?
+;;   Width in the coordinate system of this record’s producer.
+;; class : exact-integer?
+;;   Class retained by the fight contact record.
+;; score : exact-integer?
+;;   Score retained by the fight contact record.
+;; award : exact-integer?
+;;   Award retained by the fight contact record.
+;; recovery : exact-integer?
+;;   Recovery retained by the fight contact record.
+;; descriptor : exact-integer?
+;;   Descriptor retained by the fight contact record.
 
 ; contact-byte : any/c any/c [exact-integer?] -> any/c
 ;   Returns contact byte for the supplied state or lookup arguments.

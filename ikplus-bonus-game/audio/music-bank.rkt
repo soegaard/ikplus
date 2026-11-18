@@ -11,8 +11,8 @@
 ;   Anchors the music assets to this module, independent of the process working directory.
 (define-runtime-path music-assets "../assets/music")
 (struct music-bank (memory) #:transparent)
-;; Fields are listed in constructor order.
-;; memory: Memory retained by the music bank record.
+;; memory : (vectorof (or/c #f byte?))
+;;   Address-indexed sample/score bytes; #f marks an unmapped address.
 
 ; hex : any/c -> any/c
 ;   Returns hex for the supplied state or lookup arguments.

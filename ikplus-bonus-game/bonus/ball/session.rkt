@@ -23,21 +23,32 @@
                              [tick #:mutable] [phase #:mutable] [active-count #:mutable]
                              [reaction #:mutable] [loose-shield #:mutable]
                              [award-sequence #:mutable] [awards #:mutable]))
-;; Fields are listed in constructor order.
-;; world: World retained by the bonus session record.
-;; defender: Defender retained by the bonus session record.
-;; score: Score retained by the bonus session record.
-;; sound: Sound retained by the bonus session record.
-;; masks: Masks retained by the bonus session record.
-;; targets: Targets retained by the bonus session record.
-;; tick: Tick in this model’s service ticks.
-;; phase: Phase retained by the bonus session record.
-;; active-count: Active count retained by the bonus session record.
-;; reaction: Reaction retained by the bonus session record.
-;; loose-shield: Loose shield retained by the bonus session record.
-;; award-sequence: Award sequence retained by the bonus session record.
-;; awards: Awards retained by the bonus session record.
-;; Mutable fields belong to the component that created the record.
+;; world : world?
+;;   World retained by the bonus session record.
+;; defender : shield?
+;;   Defender retained by the bonus session record.
+;; score : bonus-score?
+;;   Score retained by the bonus session record.
+;; sound : bonus-sound-state?
+;;   Sound retained by the bonus session record.
+;; masks : (or/c #f masks?)
+;;   Masks retained by the bonus session record.
+;; targets : (or/c #f collision-targets?)
+;;   Targets retained by the bonus session record.
+;; tick : exact-nonnegative-integer?
+;;   Tick in this model’s service ticks.
+;; phase : symbol?
+;;   Phase retained by the bonus session record.
+;; active-count : exact-nonnegative-integer?
+;;   Active count retained by the bonus session record.
+;; reaction : (or/c #f reaction?)
+;;   Reaction retained by the bonus session record.
+;; loose-shield : (or/c #f ball?)
+;;   Loose shield retained by the bonus session record.
+;; award-sequence : exact-nonnegative-integer?
+;;   Award sequence retained by the bonus session record.
+;; awards : (listof bonus-award?)
+;;   Awards retained by the bonus session record.
 
 ; make-bonus-session : any/c [#:seed exact-integer?] [#:sound? boolean?] [#:sound-state any/c]
 ;     [#:difficulty any/c] [#:spawn-distance exact-integer?] -> bonus-session?

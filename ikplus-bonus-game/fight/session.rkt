@@ -22,26 +22,36 @@
 (struct fight-bonus-handoff
   (token kind human-slots scores round difficulty bonus-counter next-bonus-kind sound-enabled?)
   #:transparent)
-;; Fields are listed in constructor order.
-;; token: Token retained by the fight bonus handoff record.
-;; kind: Kind retained by the fight bonus handoff record.
-;; human-slots: Human slots retained by the fight bonus handoff record.
-;; scores: Scores retained by the fight bonus handoff record.
-;; round: Round retained by the fight bonus handoff record.
-;; difficulty: Difficulty retained by the fight bonus handoff record.
-;; bonus-counter: Bonus counter retained by the fight bonus handoff record.
-;; next-bonus-kind: Next bonus kind retained by the fight bonus handoff record.
-;; sound-enabled?: Whether sound enabled; updated only when the owning model changes it.
+;; token : symbol?
+;;   Token retained by the fight bonus handoff record.
+;; kind : symbol?
+;;   Kind retained by the fight bonus handoff record.
+;; human-slots : (listof exact-nonnegative-integer?)
+;;   Human slots retained by the fight bonus handoff record.
+;; scores : (listof exact-nonnegative-integer?)
+;;   Scores retained by the fight bonus handoff record.
+;; round : exact-nonnegative-integer?
+;;   Round retained by the fight bonus handoff record.
+;; difficulty : exact-nonnegative-integer?
+;;   Difficulty retained by the fight bonus handoff record.
+;; bonus-counter : exact-nonnegative-integer?
+;;   Bonus counter retained by the fight bonus handoff record.
+;; next-bonus-kind : symbol?
+;;   Next bonus kind retained by the fight bonus handoff record.
+;; sound-enabled? : boolean?
+;;   Whether sound enabled.
 (struct bonus-gate (handoff sequences) #:transparent)
-;; Fields are listed in constructor order.
-;; handoff: Handoff retained by the bonus gate record.
-;; sequences: Sequences retained by the bonus gate record.
+;; handoff : fight-bonus-handoff?
+;;   Handoff retained by the bonus gate record.
+;; sequences : (vectorof exact-nonnegative-integer?)
+;;   Sequences retained by the bonus gate record.
 (struct fight-match-over (slot total) #:transparent)
-;; Fields are listed in constructor order.
-;; slot: Slot retained by the fight match over record.
-;; total: Total retained by the fight match over record.
+;; slot : exact-nonnegative-integer?
+;;   Slot retained by the fight match over record.
+;; total : exact-nonnegative-integer?
+;;   Total retained by the fight match over record.
 (struct fight-demo-finished () #:transparent)
-;; Fields are listed in constructor order.
+;; Marker emitted when the computer demonstration finishes; it carries no fields.
 
 ; fight-bonus-pending : any/c -> any/c
 ;   Returns fight bonus pending for the supplied state or lookup arguments.

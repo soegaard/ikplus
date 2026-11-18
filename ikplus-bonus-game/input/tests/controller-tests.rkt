@@ -6,14 +6,18 @@
 (require rackunit racket/file racket/list "fixtures.rkt" "../controller.rkt" "../profiles.rkt")
 
 (struct rig (devices refused read-fails? buttons time events) #:mutable)
-;; Fields are listed in constructor order.
-;; devices: Devices retained by the rig record.
-;; refused: Refused retained by the rig record.
-;; read-fails?: Whether read fails; updated only when the owning model changes it.
-;; buttons: Buttons retained by the rig record.
-;; time: Time retained by the rig record.
-;; events: Events retained by the rig record.
-;; Mutable fields belong to the component that created the record.
+;; devices : (listof controller-device?)
+;;   Devices retained by the rig record.
+;; refused : (listof exact-nonnegative-integer?)
+;;   Refused retained by the rig record.
+;; read-fails? : boolean?
+;;   Whether read fails.
+;; buttons : (or/c exact-nonnegative-integer? hash?)
+;;   Buttons retained by the rig record.
+;; time : real?
+;;   Time retained by the rig record.
+;; events : list?
+;;   Events retained by the rig record.
 
 ; make-rig : -> rig?
 ;   Exercises make rig using the explicit fixtures or arguments supplied by this check.

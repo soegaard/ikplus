@@ -11,16 +11,19 @@
          christmas-bauble-image draw-christmas-hat! draw-christmas-tree! draw-christmas-snow!)
 
 (struct holiday-images (decorations baubles) #:transparent)
-;; Fields are listed in constructor order.
-;; decorations: Decorations retained by the holiday images record.
-;; baubles: Baubles retained by the holiday images record.
+;; decorations : image?
+;;   Decorations retained by the holiday images record.
+;; baubles : image?
+;;   Baubles retained by the holiday images record.
 (struct christmas-renderer (art cpu [gpu #:mutable] [context #:mutable]))
-;; Fields are listed in constructor order.
-;; art: Art retained by the christmas renderer record.
-;; cpu: Cpu retained by the christmas renderer record.
-;; gpu: Gpu retained by the christmas renderer record.
-;; context: Context retained by the christmas renderer record.
-;; Mutable fields belong to the component that created the record.
+;; art : christmas-art?
+;;   Art retained by the christmas renderer record.
+;; cpu : holiday-images?
+;;   Cpu retained by the christmas renderer record.
+;; gpu : (or/c #f holiday-images?)
+;;   Gpu retained by the christmas renderer record.
+;; context : (or/c #f gpu-context?)
+;;   Context retained by the christmas renderer record.
 
 ;; One small texture holds the static scenery trim, hat patches and stamps.
 

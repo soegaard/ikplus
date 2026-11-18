@@ -51,16 +51,24 @@
 (define-runtime-path fighter-directory "../assets/fighters")
 
 (struct art-set (atlas background effects water shields fighters font ambient foam))
-;; Fields are listed in constructor order.
-;; atlas: CPU or GPU projectile atlas.
-;; background: Full courtyard image.
-;; effects: Leaf/periscope atlas.
-;; water: Sun/shoreline wave atlas.
-;; shields: Shield images in left/front/right order.
-;; fighters: Hash from retail pose number to image.
-;; font: Retail 8x8 glyph atlas.
-;; ambient: Fish/bird/crawler atlas.
-;; foam: Copper-indexed foam palette.
+;; atlas : image?
+;;   CPU or GPU projectile atlas.
+;; background : image?
+;;   Full courtyard image.
+;; effects : image?
+;;   Leaf/periscope atlas.
+;; water : image?
+;;   Sun/shoreline wave atlas.
+;; shields : (vectorof image?)
+;;   Shield images in left/front/right order.
+;; fighters : (hash/c exact-integer? image?)
+;;   Hash from retail pose number to image.
+;; font : image?
+;;   Retail 8x8 glyph atlas.
+;; ambient : image?
+;;   Fish/bird/crawler atlas.
+;; foam : image?
+;;   Copper-indexed foam palette.
 
 ; close-art-set! : any/c -> void?
 ;   Closes every image in a loaded art set; accepts #f before a successful load.

@@ -39,19 +39,28 @@
 ;; There is an additional scratch/index-4 position in the processing loop.
 (struct world (frame balls speed gravity clock spawned rng entropy stopped? hit? difficulty)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; frame: Count of 50 Hz services; incremented before slots run.
-;; balls: Four mutable slots containing ball records or #f; serviced from 3 down to 0.
-;; speed: Unsigned 8.8 speed assigned to the next spawned ball.
-;; gravity: Raw vertical acceleration assigned to the next spawned ball.
-;; clock: Unsigned 16-bit distance accumulator used to schedule the next spawn.
-;; spawned: Number of projectiles emitted, capped at 64 before draining.
-;; rng: Unsigned 32-bit state of the demonstration LCG.
-;; entropy: A retail-entropy record, or #f to select the independent demonstration LCG.
-;; stopped?: Whether the spawn limit has been reached; existing balls still drain.
-;; hit?: Whether a player collision has stopped spawning.
-;; difficulty: Optional 0..7 difficulty gate override; #f keeps the entropy-derived gate.
-;; Mutable fields belong to the component that created the record.
+;; frame : exact-integer?
+;;   Count of 50 Hz services; incremented before slots run.
+;; balls : (vectorof (or/c #f ball?))
+;;   Four mutable slots containing ball records or #f; serviced from 3 down to 0.
+;; speed : exact-integer?
+;;   Unsigned 8.8 speed assigned to the next spawned ball.
+;; gravity : exact-integer?
+;;   Raw vertical acceleration assigned to the next spawned ball.
+;; clock : exact-integer?
+;;   Unsigned 16-bit distance accumulator used to schedule the next spawn.
+;; spawned : exact-integer?
+;;   Number of projectiles emitted, capped at 64 before draining.
+;; rng : exact-integer?
+;;   Unsigned 32-bit state of the demonstration LCG.
+;; entropy : (or/c #f retail-entropy?)
+;;   A retail-entropy record, or #f to select the independent demonstration LCG.
+;; stopped? : boolean?
+;;   Whether the spawn limit has been reached; existing balls still drain.
+;; hit? : boolean?
+;;   Whether a player collision has stopped spawning.
+;; difficulty : (or/c #f (integer-in 0 7))
+;;   Optional 0..7 difficulty gate override; #f keeps the entropy-derived gate.
 
 ; make-world : [#:seed exact-integer?] [#:initial-frame exact-integer?] [#:difficulty any/c]
 ;     [#:spawn-distance exact-integer?] [#:retail-entropy any/c] -> world?

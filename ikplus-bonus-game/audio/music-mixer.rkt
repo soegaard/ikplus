@@ -17,22 +17,34 @@
                           [effect #:mutable] [effect-cursor #:mutable]
                           [effect-volume #:mutable] [music-gain #:mutable]
                           [paused? #:mutable] solo trace) #:transparent)
-;; Fields are listed in constructor order.
-;; bank: Bank retained by the music mixer record.
-;; player: Player retained by the music mixer record.
-;; voices: Voices retained by the music mixer record.
-;; music-frame: Music frame retained by the music mixer record.
-;; next-service: Next service retained by the music mixer record.
-;; christmas-mods: Christmas mods retained by the music mixer record.
-;; christmas-playlist: Christmas playlist retained by the music mixer record.
-;; effect: Effect retained by the music mixer record.
-;; effect-cursor: Effect cursor retained by the music mixer record.
-;; effect-volume: Effect volume retained by the music mixer record.
-;; music-gain: Music gain retained by the music mixer record.
-;; paused?: Whether paused; updated only when the owning model changes it.
-;; solo: Solo retained by the music mixer record.
-;; trace: Trace retained by the music mixer record.
-;; Mutable fields belong to the component that created the record.
+;; bank : music-bank?
+;;   Addressed sample and score data for the original IK+ soundtrack.
+;; player : music-player?
+;;   Original IK+ score sequencer, also holding the music-enabled setting.
+;; voices : (vectorof paula-voice?)
+;;   Four emulated Paula channels for the original soundtrack.
+;; music-frame : exact-nonnegative-integer?
+;;   Original soundtrack position in output PCM frames.
+;; next-service : exact-nonnegative-integer?
+;;   Output PCM frame at which the next 50 Hz score service is due.
+;; christmas-mods : (listof mod-score?)
+;;   Parsed seasonal tunes in playback order; empty when no playlist is loaded.
+;; christmas-playlist : (or/c #f mod-playlist?)
+;;   Active seasonal player; #f while the original soundtrack is selected.
+;; effect : (or/c #f bytes?)
+;;   Mono signed 16-bit native-endian effect PCM; #f when no effect is playing.
+;; effect-cursor : exact-nonnegative-integer?
+;;   Index of the next effect PCM frame, with two bytes per frame.
+;; effect-volume : exact-nonnegative-integer?
+;;   Effect volume on Paula's 0 through 64 scale, before application gain.
+;; music-gain : real?
+;;   Multiplier applied to music separately from the effect and master gains.
+;; paused? : boolean?
+;;   Whether rendering emits silence without advancing music or effects.
+;; solo : (or/c #f (integer-in 0 4))
+;;   Isolated voice: 0 through 3 for music, 4 for effects, or #f for the complete mix.
+;; trace : (or/c #f procedure?)
+;;   Callback accepting PCM frame, voice, register and value; #f disables register tracing.
 
 ; make-music-mixer : any/c [#:solo any/c] [#:trace any/c] [#:christmas-mods list?] -> music-mixer?
 ;   Creates music mixer for the supplied arguments.

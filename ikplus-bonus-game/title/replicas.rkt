@@ -9,11 +9,14 @@
          (struct-out replica-history))
 
 (struct replica-history (large small large-reflected small-reflected) #:transparent)
-;; Fields are listed in constructor order.
-;; large: Large retained by the replica history record.
-;; small: Small retained by the replica history record.
-;; large-reflected: Large reflected retained by the replica history record.
-;; small-reflected: Small reflected retained by the replica history record.
+;; large : bytes?
+;;   Large retained by the replica history record.
+;; small : bytes?
+;;   Small retained by the replica history record.
+;; large-reflected : bytes?
+;;   Large reflected retained by the replica history record.
+;; small-reflected : bytes?
+;;   Small reflected retained by the replica history record.
 
 ; make-replica-history : -> replica-history?
 ;   Creates replica history for the supplied arguments.

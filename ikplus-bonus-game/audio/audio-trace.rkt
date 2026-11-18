@@ -9,13 +9,16 @@
          audio-trace-output! save-audio-trace! set-audio-trace-scene!)
 
 (struct audio-trace (rows [next #:mutable] [count #:mutable] [ordinal #:mutable] [scene #:mutable]))
-;; Fields are listed in constructor order.
-;; rows: Rows retained by the audio trace record.
-;; next: Next retained by the audio trace record.
-;; count: Count retained by the audio trace record.
-;; ordinal: Ordinal retained by the audio trace record.
-;; scene: Scene retained by the audio trace record.
-;; Mutable fields belong to the component that created the record.
+;; rows : (vectorof (or/c #f list?))
+;;   Ring of heterogeneous CSV row values; #f marks an unused slot.
+;; next : exact-nonnegative-integer?
+;;   Ring index at which the next event will be recorded.
+;; count : exact-nonnegative-integer?
+;;   Number of populated ring slots, capped at the ring capacity.
+;; ordinal : exact-nonnegative-integer?
+;;   Event sequence number, including events overwritten when the ring wraps.
+;; scene : symbol?
+;;   Scene label appended to each recorded event.
 
 ; make-audio-trace : [#:scene symbol?] -> audio-trace?
 ;   Creates audio trace for the supplied arguments.

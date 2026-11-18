@@ -10,11 +10,12 @@
          leave-pause! toggle-pause-effects!)
 
 (struct pause-display (saved cursors effects?) #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; saved: Saved retained by the pause display record.
-;; cursors: Cursors retained by the pause display record.
-;; effects?: Whether effects; updated only when the owning model changes it.
-;; Mutable fields belong to the component that created the record.
+;; saved : (vectorof (cons/c exact-integer? exact-integer?))
+;;   Saved retained by the pause display record.
+;; cursors : (vectorof exact-nonnegative-integer?)
+;;   Cursors retained by the pause display record.
+;; effects? : boolean?
+;;   Whether effects.
 
 ; anchors : any/c
 ;   Holds anchors for the operations in this module.

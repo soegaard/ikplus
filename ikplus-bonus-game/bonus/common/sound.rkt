@@ -15,21 +15,29 @@
 
 (struct sound (enabled? foreground interrupt delay delayed-id impact deflection)
   #:mutable)
-;; Fields are listed in constructor order.
-;; enabled?: Whether new sound requests may be accepted.
-;; foreground: Pending foreground request, or #f; promotion checks this lane first.
-;; interrupt: Pending interrupt-lane request, or #f.
-;; delay: Service ticks remaining before the delayed reaction sound is requested.
-;; delayed-id: Effect number to request when delay reaches zero.
-;; impact: Remaining impact cooldown in 50 Hz service ticks.
-;; deflection: Remaining shield-deflection cooldown in service ticks.
-;; Mutable fields belong to the component that created the record.
+;; enabled? : boolean?
+;;   Whether new sound requests may be accepted.
+;; foreground : (or/c #f request?)
+;;   Pending foreground request, or #f; promotion checks this lane first.
+;; interrupt : (or/c #f request?)
+;;   Pending interrupt-lane request, or #f.
+;; delay : exact-nonnegative-integer?
+;;   Service ticks remaining before the delayed reaction sound is requested.
+;; delayed-id : (or/c #f exact-nonnegative-integer?)
+;;   Effect number to request when delay reaches zero.
+;; impact : exact-nonnegative-integer?
+;;   Remaining impact cooldown in 50 Hz service ticks.
+;; deflection : exact-nonnegative-integer?
+;;   Remaining shield-deflection cooldown in service ticks.
 (struct request (id context source slot) #:transparent)
-;; Fields are listed in constructor order.
-;; id: Original effect number, masked to five bits on request.
-;; context: Request lane: foreground or interrupt.
-;; source: Event origin, used to identify the same-service shield promotion.
-;; slot: Projectile slot that caused the request, or #f for nonprojectile events.
+;; id : exact-nonnegative-integer?
+;;   Original effect number, masked to five bits on request.
+;; context : symbol?
+;;   Request lane: foreground or interrupt.
+;; source : symbol?
+;;   Event origin, used to identify the same-service shield promotion.
+;; slot : (or/c #f exact-nonnegative-integer?)
+;;   Projectile slot that caused the request, or #f for nonprojectile events.
 
 ; make-sound-state : [#:enabled? boolean?] -> sound?
 ;   Creates sound state for the supplied arguments.

@@ -22,22 +22,30 @@
 (define hat-cell-size 24)
 
 (struct christmas-art (hats strands caps) #:transparent)
-;; Fields are listed in constructor order.
-;; hats: Hats retained by the christmas art record.
-;; strands: Strands retained by the christmas art record.
-;; caps: Caps retained by the christmas art record.
+;; hats : (vectorof (or/c #f hat-patch?))
+;;   Hats retained by the christmas art record.
+;; strands : (listof (listof tree-light?))
+;;   Strands retained by the christmas art record.
+;; caps : (listof (list/c exact-integer? exact-integer? exact-positive-integer?))
+;;   Caps retained by the christmas art record.
 (struct tree-light (x y hue group) #:transparent)
-;; Fields are listed in constructor order.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
-;; hue: Hue retained by the tree light record.
-;; group: Group retained by the tree light record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
+;; hue : symbol?
+;;   Hue retained by the tree light record.
+;; group : exact-integer?
+;;   Group retained by the tree light record.
 (struct template (width rows origin-x origin-y) #:transparent)
-;; Fields are listed in constructor order.
-;; width: Width in the coordinate system of this record’s producer.
-;; rows: Rows retained by the template record.
-;; origin-x: Origin x retained by the template record.
-;; origin-y: Origin y retained by the template record.
+;; width : exact-integer?
+;;   Width in the coordinate system of this record’s producer.
+;; rows : bytes?
+;;   Rows retained by the template record.
+;; origin-x : exact-integer?
+;;   Origin x retained by the template record.
+;; origin-y : exact-integer?
+;;   Origin y retained by the template record.
 
 ; hat-inks : hash?
 ;   Holds hat inks for the operations in this module.

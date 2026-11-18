@@ -18,23 +18,36 @@
                                   location bank crawler-cursor visitor-path requests hidden-leaves
                                   blocked-reported?)
   #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; background: Background retained by the scenery world record.
-;; ambient: Ambient retained by the scenery world record.
-;; tick: Tick in this model’s service ticks.
-;; seed: Seed retained by the scenery world record.
-;; supplied: Supplied retained by the scenery world record.
-;; draws: Draws retained by the scenery world record.
-;; event: Event retained by the scenery world record.
-;; initialized?: Whether initialized; updated only when the owning model changes it.
-;; location: Location retained by the scenery world record.
-;; bank: Bank retained by the scenery world record.
-;; crawler-cursor: Crawler cursor retained by the scenery world record.
-;; visitor-path: Visitor path retained by the scenery world record.
-;; requests: Requests retained by the scenery world record.
-;; hidden-leaves: Hidden leaves retained by the scenery world record.
-;; blocked-reported?: Whether blocked reported; updated only when the owning model changes it.
-;; Mutable fields belong to the component that created the record.
+;; background : background-world?
+;;   Background retained by the scenery world record.
+;; ambient : ambient-world?
+;;   Ambient retained by the scenery world record.
+;; tick : exact-integer?
+;;   Tick in this model’s service ticks.
+;; seed : exact-integer?
+;;   Seed retained by the scenery world record.
+;; supplied : (or/c #f (-> exact-integer?))
+;;   Supplied retained by the scenery world record.
+;; draws : exact-integer?
+;;   Draws retained by the scenery world record.
+;; event : exact-integer?
+;;   Event retained by the scenery world record.
+;; initialized? : boolean?
+;;   Whether initialized.
+;; location : exact-integer?
+;;   Location retained by the scenery world record.
+;; bank : exact-integer?
+;;   Bank retained by the scenery world record.
+;; crawler-cursor : exact-integer?
+;;   Crawler cursor retained by the scenery world record.
+;; visitor-path : exact-integer?
+;;   Visitor path retained by the scenery world record.
+;; requests : (vectorof boolean?)
+;;   Requests retained by the scenery world record.
+;; hidden-leaves : (hash/c grounded-leaf? boolean?)
+;;   Hidden leaves retained by the scenery world record.
+;; blocked-reported? : boolean?
+;;   Whether blocked reported.
 
 ; extended : any/c
 ;   Holds extended for the operations in this module.

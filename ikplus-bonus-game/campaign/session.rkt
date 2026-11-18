@@ -29,82 +29,128 @@
 (struct campaign (fight masks seed sound? generation revision tick master ball-difficulty
                         rng distance message-rng run last-bonus aborted?
                         bomb-bank bomb-difficulty bomb-rng bomb-slots) #:mutable)
-;; Fields are listed in constructor order.
-;; fight: Fight session retained across bonus turns.
-;; masks: Prepared ball/shield collision masks shared by ball turns.
-;; seed: Initial campaign seed used for deterministic resets.
-;; sound?: Whether sound; updated only when the owning model changes it.
-;; generation: Generation identifying the current state/publication.
-;; revision: Revision identifying the current state/publication.
-;; tick: Tick in this model’s service ticks.
-;; master: Wrapped master service byte shared with scenery scheduling.
-;; ball-difficulty: Current 0..7 ball bonus difficulty.
-;; rng: Ball bonus random stream, independent of fight and scenery.
-;; distance: Ball spawn distance carried according to the campaign handoff rules.
-;; message-rng: Independent random source for bonus messages/speakers.
-;; run: Active ball-run or bomb-run, or #f during a fight.
-;; last-bonus: Immutable summary of the most recently completed bonus.
-;; aborted?: Whether aborted; updated only when the owning model changes it.
-;; bomb-bank: Prepared bomb data shared by bomb turns.
-;; bomb-difficulty: Current 0..7 bomb bonus difficulty.
-;; bomb-rng: Random stream retained for bomb scheduling.
-;; bomb-slots: Persistent bomb/fragment slots carried between turns.
-;; Mutable fields belong to the component that created the record.
+;; fight : fight-state?
+;;   Fight session retained across bonus turns.
+;; masks : (or/c #f masks?)
+;;   Prepared ball/shield collision masks shared by ball turns.
+;; seed : exact-nonnegative-integer?
+;;   Initial campaign seed used for deterministic resets.
+;; sound? : boolean?
+;;   Whether sound.
+;; generation : exact-nonnegative-integer?
+;;   Generation identifying the current state/publication.
+;; revision : exact-nonnegative-integer?
+;;   Revision identifying the current state/publication.
+;; tick : exact-nonnegative-integer?
+;;   Tick in this model’s service ticks.
+;; master : exact-nonnegative-integer?
+;;   Wrapped master service byte shared with scenery scheduling.
+;; ball-difficulty : exact-nonnegative-integer?
+;;   Current 0..7 ball bonus difficulty.
+;; rng : exact-nonnegative-integer?
+;;   Ball bonus random stream, independent of fight and scenery.
+;; distance : exact-nonnegative-integer?
+;;   Ball spawn distance carried according to the campaign handoff rules.
+;; message-rng : title-random?
+;;   Independent random source for bonus messages/speakers.
+;; run : (or/c #f (or/c ball-run? bomb-run?))
+;;   Active ball-run or bomb-run, or #f during a fight.
+;; last-bonus : (or/c #f bonus-summary?)
+;;   Immutable summary of the most recently completed bonus.
+;; aborted? : boolean?
+;;   Whether aborted.
+;; bomb-bank : (or/c #f bomb-bank?)
+;;   Prepared bomb data shared by bomb turns.
+;; bomb-difficulty : exact-nonnegative-integer?
+;;   Current 0..7 bomb bonus difficulty.
+;; bomb-rng : exact-nonnegative-integer?
+;;   Random stream retained for bomb scheduling.
+;; bomb-slots : (or/c #f (vectorof bomb-slot?))
+;;   Persistent bomb/fragment slots carried between turns.
 (struct ball-run (handoff difficulty sound remaining turn phase hold speaker speaker-view results)
   #:mutable)
-;; Fields are listed in constructor order.
-;; handoff: Immutable fight bonus handoff that authorized this run.
-;; difficulty: Difficulty frozen for every human turn in this bonus run.
-;; sound: Shared bonus sound-latch state for the run.
-;; remaining: Human fighter slots still awaiting a bonus turn.
-;; turn: Current participant’s turn record, or #f between turns.
-;; phase: Run phase used for introduction, active play and result holds.
-;; hold: Hold in this model’s service ticks.
-;; speaker: Mutable message-speaker state used between ball turns.
-;; speaker-view: Published speaker view for rendering.
-;; results: Completed turn summaries in the run’s accumulation order.
-;; Mutable fields belong to the component that created the record.
+;; handoff : fight-bonus-handoff?
+;;   Immutable fight bonus handoff that authorized this run.
+;; difficulty : exact-nonnegative-integer?
+;;   Difficulty frozen for every human turn in this bonus run.
+;; sound : bonus-sound-state?
+;;   Shared bonus sound-latch state for the run.
+;; remaining : (listof exact-nonnegative-integer?)
+;;   Human fighter slots still awaiting a bonus turn.
+;; turn : (or/c #f turn?)
+;;   Current participant’s turn record, or #f between turns.
+;; phase : (or/c #f symbol?)
+;;   Run phase used for introduction, active play and result holds.
+;; hold : exact-nonnegative-integer?
+;;   Hold in this model’s service ticks.
+;; speaker : (or/c #f message-speaker?)
+;;   Mutable message-speaker state used between ball turns.
+;; speaker-view : (or/c #f speaker-view?)
+;;   Published speaker view for rendering.
+;; results : (listof turn-summary?)
+;;   Completed turn summaries in the run’s accumulation order.
 (struct bomb-run (handoff difficulty remaining turn phase hold results) #:mutable)
-;; Fields are listed in constructor order.
-;; handoff: Immutable fight bonus handoff that authorized this run.
-;; difficulty: Difficulty frozen for every human turn in this bonus run.
-;; remaining: Human fighter slots still awaiting a bonus turn.
-;; turn: Current participant’s turn record, or #f between turns.
-;; phase: Run phase used for introduction, active play and result holds.
-;; hold: Hold in this model’s service ticks.
-;; results: Completed turn summaries in the run’s accumulation order.
-;; Mutable fields belong to the component that created the record.
+;; handoff : fight-bonus-handoff?
+;;   Immutable fight bonus handoff that authorized this run.
+;; difficulty : exact-nonnegative-integer?
+;;   Difficulty frozen for every human turn in this bonus run.
+;; remaining : (listof exact-nonnegative-integer?)
+;;   Human fighter slots still awaiting a bonus turn.
+;; turn : (or/c #f turn?)
+;;   Current participant’s turn record, or #f between turns.
+;; phase : (or/c #f symbol?)
+;;   Run phase used for introduction, active play and result holds.
+;; hold : exact-nonnegative-integer?
+;;   Hold in this model’s service ticks.
+;; results : (listof bomb-turn-summary?)
+;;   Completed turn summaries in the run’s accumulation order.
 (struct turn (slot serial started-tick session) #:transparent)
-;; Fields are listed in constructor order.
-;; slot: Participant’s white/red/blue fighter slot.
-;; serial: Serial identifying the current state/publication.
-;; started-tick: Started tick in this model’s service ticks.
-;; session: Concrete ball or bomb session for this participant.
+;; slot : exact-nonnegative-integer?
+;;   Participant’s white/red/blue fighter slot.
+;; serial : exact-nonnegative-integer?
+;;   Serial identifying the current state/publication.
+;; started-tick : exact-nonnegative-integer?
+;;   Started tick in this model’s service ticks.
+;; session : (or/c bonus-session? bomb-session?)
+;;   Concrete ball or bomb session for this participant.
 (struct turn-summary (slot outcome spawned deflections points completion?) #:transparent)
-;; Fields are listed in constructor order.
-;; slot: Participant’s white/red/blue fighter slot.
-;; outcome: Turn result, such as completion or a player hit.
-;; spawned: Number of objects spawned during the turn.
-;; deflections: Number of accepted shield contacts.
-;; points: Ordinary integer score earned in the turn, before BCD transfer.
-;; completion?: Whether completion; updated only when the owning model changes it.
+;; slot : exact-nonnegative-integer?
+;;   Participant’s white/red/blue fighter slot.
+;; outcome : symbol?
+;;   Turn result, such as completion or a player hit.
+;; spawned : exact-nonnegative-integer?
+;;   Number of objects spawned during the turn.
+;; deflections : exact-nonnegative-integer?
+;;   Number of accepted shield contacts.
+;; points : exact-nonnegative-integer?
+;;   Ordinary integer score earned in the turn, before BCD transfer.
+;; completion? : boolean?
+;;   Whether completion.
 (struct bonus-summary (round nominal-kind played-kind difficulty turns) #:transparent)
-;; Fields are listed in constructor order.
-;; round: Fight round associated with this completed bonus.
-;; nominal-kind: Bonus kind requested by the original round schedule.
-;; played-kind: Concrete bonus kind actually serviced.
-;; difficulty: Difficulty frozen for every human turn in this bonus run.
-;; turns: Immutable per-participant result summaries.
+;; round : exact-nonnegative-integer?
+;;   Fight round associated with this completed bonus.
+;; nominal-kind : symbol?
+;;   Bonus kind requested by the original round schedule.
+;; played-kind : symbol?
+;;   Concrete bonus kind actually serviced.
+;; difficulty : exact-nonnegative-integer?
+;;   Difficulty frozen for every human turn in this bonus run.
+;; turns : (listof (or/c turn-summary? bomb-turn-summary?))
+;;   Immutable per-participant result summaries.
 (struct campaign-service (intent transition) #:transparent)
-;; Fields are listed in constructor order.
-;; intent: Sound intent selected during this campaign service, or #f.
-;; transition: Scene/progression change produced by this service, or #f.
+;; intent : (or/c #f effect-intent?)
+;;   Sound intent selected during this campaign service, or #f.
+;; transition : (or/c #f (or/c symbol? campaign-match-over? fight-demo-finished?))
+;;   Scene/progression change produced by this service, or #f.
 (struct campaign-match-over (generation slot total presentation) #:transparent)
-;; Fields are listed in constructor order.
-;; generation: Campaign identity used to reject stale submissions.
-;; slot: Participant’s white/red/blue fighter slot.
-;; total: Final solo score forwarded to high-score qualification.
-;; presentation: Immutable completed-fight presentation used during the handoff.
+;; generation : exact-nonnegative-integer?
+;;   Campaign identity used to reject stale submissions.
+;; slot : exact-nonnegative-integer?
+;;   Participant’s white/red/blue fighter slot.
+;; total : exact-nonnegative-integer?
+;;   Final solo score forwarded to high-score qualification.
+;; presentation : fight-state?
+;;   Independent copy of the completed fight state used during the high-score handoff.
 
 ; bonus-seed : any/c -> exact-integer?
 ;   Returns bonus seed for the supplied state or lookup arguments.

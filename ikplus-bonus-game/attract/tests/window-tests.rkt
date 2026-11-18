@@ -95,12 +95,14 @@
 
   (struct pad-rig (device buttons last-sample [before-poll #:auto])
     #:mutable #:auto-value void)
-  ;; Fields are listed in constructor order.
-  ;; device: Device retained by the pad rig record.
-  ;; buttons: Buttons retained by the pad rig record.
-  ;; last-sample: Last sample retained by the pad rig record.
-  ;; before-poll: Before poll retained by the pad rig record.
-  ;; Mutable fields belong to the component that created the record.
+  ;; device : (or/c #f controller-device?)
+  ;;   Device retained by the pad rig record.
+  ;; buttons : exact-nonnegative-integer?
+  ;;   Buttons retained by the pad rig record.
+  ;; last-sample : (or/c #f (cons/c exact-integer? exact-nonnegative-integer?))
+  ;;   Last observed device ID and button mask; #f before the driver is polled.
+  ;; before-poll : procedure?
+  ;;   Before poll retained by the pad rig record.
 
   ; opener : any/c -> procedure?
   ;   Exercises opener using the explicit fixtures or arguments supplied by this check.

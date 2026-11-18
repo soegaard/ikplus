@@ -16,11 +16,14 @@
 (define reference "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d")
 
 (struct highscore-bank (seed initials-cells headings border) #:transparent)
-;; Fields are listed in constructor order.
-;; seed: Seed retained by the highscore bank record.
-;; initials-cells: Initials cells retained by the highscore bank record.
-;; headings: Headings retained by the highscore bank record.
-;; border: Border retained by the highscore bank record.
+;; seed : bytes?
+;;   Seed retained by the highscore bank record.
+;; initials-cells : bytes?
+;;   Initials cells retained by the highscore bank record.
+;; headings : bytes?
+;;   Headings retained by the highscore bank record.
+;; border : bytes?
+;;   Border retained by the highscore bank record.
 
 ; digest : any/c -> any/c
 ;   Returns digest for the supplied state or lookup arguments.

@@ -27,8 +27,8 @@
 ;   Keeps the SDL typedef spelling at the FFI boundary; values are unsigned 32-bit IDs.
 (define _SDL_JoystickID _uint32)
 (define-cstruct _SDL_GUID ([data (_array _uint8 16)]))
-;; Fields are listed in constructor order.
-;; data: Data retained by the  SDL GUID record.
+;; data : array?
+;;   FFI array of sixteen unsigned 8-bit bytes forming the SDL joystick GUID.
 
 ;; SDL_GamepadButton values. The profile owns the meaning IK+ assigns to them.
 
@@ -49,16 +49,24 @@
 (define-runtime-path nes30-mappings "mappings/nes30.txt")
 (struct device-handle (pad joy controls available connection mapping axes buttons hats)
   #:transparent)
-;; Fields are listed in constructor order.
-;; pad: Pad retained by the device handle record.
-;; joy: Joy retained by the device handle record.
-;; controls: Controls retained by the device handle record.
-;; available: Available retained by the device handle record.
-;; connection: Connection retained by the device handle record.
-;; mapping: Mapping retained by the device handle record.
-;; axes: Axes retained by the device handle record.
-;; buttons: Buttons retained by the device handle record.
-;; hats: Hats retained by the device handle record.
+;; pad : (or/c #f cpointer?)
+;;   Pad retained by the device handle record.
+;; joy : (or/c #f cpointer?)
+;;   Joy retained by the device handle record.
+;; controls : (listof (cons/c exact-integer? exact-integer?))
+;;   Controls retained by the device handle record.
+;; available : exact-nonnegative-integer?
+;;   Available retained by the device handle record.
+;; connection : (or/c #f symbol?)
+;;   Connection retained by the device handle record.
+;; mapping : (or/c #f string?)
+;;   Mapping retained by the device handle record.
+;; axes : exact-nonnegative-integer?
+;;   Axes retained by the device handle record.
+;; buttons : exact-nonnegative-integer?
+;;   Buttons retained by the device handle record.
+;; hats : exact-nonnegative-integer?
+;;   Hats retained by the device handle record.
 
 ; load-sdl-library : -> any/c
 ;   Loads sdl library for the supplied arguments.

@@ -9,12 +9,16 @@
          pcm-block-ms scale-pcm-block)
 
 (struct pcm-backend (write! close! driver channels prime-ms) #:transparent)
-;; Fields are listed in constructor order.
-;; write!: Write retained by the pcm backend record.
-;; close!: Close retained by the pcm backend record.
-;; driver: Driver retained by the pcm backend record.
-;; channels: Channels retained by the pcm backend record.
-;; prime-ms: Prime ms retained by the pcm backend record.
+;; write! : (-> bytes? any/c)
+;;   Submits signed 16-bit PCM bytes to the output device.
+;; close! : (-> any/c)
+;;   Closes the device and finalizes any WAV output file.
+;; driver : symbol?
+;;   Selected libao driver, such as macosx, wav or default.
+;; channels : (or/c 1 2)
+;;   Number of interleaved PCM channels.
+;; prime-ms : real?
+;;   Device startup buffer duration in milliseconds; zero for unprimed output.
 
 ; pcm-block-ms : exact-integer?
 ;   Defines pcm block ms in the representation used by this module.

@@ -18,25 +18,33 @@
 (define reference-image "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d")
 
 (struct fight-bank (segments poses sprites shadow-filter-widths) #:transparent)
-;; Fields are listed in constructor order.
-;; segments: Segments retained by the fight bank record.
-;; poses: Poses retained by the fight bank record.
-;; sprites: Sprites retained by the fight bank record.
-;; shadow-filter-widths: Shadow filter widths retained by the fight bank record.
+;; segments : (hash/c symbol? segment?)
+;;   Segments retained by the fight bank record.
+;; poses : (vectorof pose-data?)
+;;   Poses retained by the fight bank record.
+;; sprites : (hash/c symbol? sprite-data?)
+;;   Sprites retained by the fight bank record.
+;; shadow-filter-widths : (listof (listof exact-nonnegative-integer?))
+;;   Shadow filter widths retained by the fight bank record.
 (struct segment (address bytes) #:transparent)
-;; Fields are listed in constructor order.
-;; address: Address retained by the segment record.
-;; bytes: Bytes retained by the segment record.
+;; address : exact-nonnegative-integer?
+;;   Address retained by the segment record.
+;; bytes : bytes?
+;;   Bytes retained by the segment record.
 (struct pose-data (state pixels bounds) #:transparent)
-;; Fields are listed in constructor order.
-;; state: State retained by the pose data record.
-;; pixels: Pixels retained by the pose data record.
-;; bounds: Bounds retained by the pose data record.
+;; state : symbol?
+;;   State retained by the pose data record.
+;; pixels : bytes?
+;;   Pixels retained by the pose data record.
+;; bounds : (or/c 'null (listof exact-nonnegative-integer?))
+;;   Bounds retained by the pose data record.
 (struct sprite-data (width height pixels) #:transparent)
-;; Fields are listed in constructor order.
-;; width: Width in the coordinate system of this record’s producer.
-;; height: Height in the coordinate system of this record’s producer.
-;; pixels: Pixels retained by the sprite data record.
+;; width : exact-nonnegative-integer?
+;;   Width in the coordinate system of this record’s producer.
+;; height : exact-nonnegative-integer?
+;;   Height in the coordinate system of this record’s producer.
+;; pixels : bytes?
+;;   Pixels retained by the sprite data record.
 
 ; digest-hex : any/c -> any/c
 ;   Returns digest hex for the supplied state or lookup arguments.

@@ -69,11 +69,14 @@
 (define pad-guide (pad-mask 'guide))
 
 (struct pad-profile (name fire start select) #:transparent)
-;; Fields are listed in constructor order.
-;; name: Name retained by the pad profile record.
-;; fire: Fire retained by the pad profile record.
-;; start: Start retained by the pad profile record.
-;; select: Select retained by the pad profile record.
+;; name : symbol?
+;;   Name retained by the pad profile record.
+;; fire : exact-nonnegative-integer?
+;;   Fire retained by the pad profile record.
+;; start : exact-nonnegative-integer?
+;;   Start retained by the pad profile record.
+;; select : exact-nonnegative-integer?
+;;   Select retained by the pad profile record.
 
 ; standard-profile : pad-profile?
 ;   Holds standard profile for the operations in this module.

@@ -14,22 +14,30 @@
 ;   Anchors the default assets to this module, independent of the process working directory.
 (define-runtime-path default-assets "../assets/title")
 (struct title-bank (tables words-table replicas poses fingerprint) #:transparent)
-;; Fields are listed in constructor order.
-;; tables: Tables retained by the title bank record.
-;; words-table: Words table retained by the title bank record.
-;; replicas: Replicas retained by the title bank record.
-;; poses: Poses retained by the title bank record.
-;; fingerprint: Fingerprint retained by the title bank record.
+;; tables : (hash/c symbol? bytes?)
+;;   Tables retained by the title bank record.
+;; words-table : (hash/c symbol? (vectorof exact-nonnegative-integer?))
+;;   Words table retained by the title bank record.
+;; replicas : (vectorof replica?)
+;;   Replicas retained by the title bank record.
+;; poses : (vectorof (cons/c (listof strip?) (listof strip?)))
+;;   Poses retained by the title bank record.
+;; fingerprint : string?
+;;   Fingerprint retained by the title bank record.
 (struct replica (phase mirrored? height destination) #:transparent)
-;; Fields are listed in constructor order.
-;; phase: Phase retained by the replica record.
-;; mirrored?: Whether mirrored; updated only when the owning model changes it.
-;; height: Height in the coordinate system of this record’s producer.
-;; destination: Destination retained by the replica record.
+;; phase : exact-integer?
+;;   Phase retained by the replica record.
+;; mirrored? : boolean?
+;;   Whether mirrored.
+;; height : exact-integer?
+;;   Height in the coordinate system of this record’s producer.
+;; destination : exact-integer?
+;;   Destination retained by the replica record.
 (struct strip (offset rows) #:transparent)
-;; Fields are listed in constructor order.
-;; offset: Offset retained by the strip record.
-;; rows: Rows retained by the strip record.
+;; offset : exact-integer?
+;;   Offset retained by the strip record.
+;; rows : bytes?
+;;   Rows retained by the strip record.
 
 ; invalid : any/c ... -> any/c
 ;   Holds invalid for the operations in this module.

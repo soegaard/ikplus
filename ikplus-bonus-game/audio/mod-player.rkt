@@ -34,34 +34,50 @@
 (define sample-count 31)
 
 (struct mod-score (orders restart cells instruments bank) #:transparent)
-;; Fields are listed in constructor order.
-;; orders: Pattern numbers in song order.
-;; restart: Restart order index.
-;; cells: Decoded pattern cells in channel order.
-;; instruments: Decoded sample/instrument headers.
-;; bank: Addressed sample bytes shared by its voices.
+;; orders : bytes?
+;;   Pattern numbers in playback order, one byte per order.
+;; restart : exact-nonnegative-integer?
+;;   Order index used when looping reaches the end of the order list.
+;; cells : (vectorof mod-cell?)
+;;   Decoded cells in pattern, row and channel order.
+;; instruments : (vectorof (or/c #f mod-instrument?))
+;;   32 slots indexed by MOD instrument number; slot zero is #f.
+;; bank : music-bank?
+;;   Addressed sample memory shared by the four Paula voices.
 (struct mod-instrument (address attack-words loop-address loop-words volume finetune)
   #:transparent)
-;; Fields are listed in constructor order.
-;; address: Sample attack byte address.
-;; attack-words: Attack span in 16-bit words.
-;; loop-address: Repeat byte address.
-;; loop-words: Repeat span in 16-bit words.
-;; volume: Tracker volume from 0 through 64.
-;; finetune: Signed tracker finetune nibble.
+;; address : exact-nonnegative-integer?
+;;   Sample attack byte address.
+;; attack-words : exact-nonnegative-integer?
+;;   Attack span in 16-bit words.
+;; loop-address : exact-nonnegative-integer?
+;;   Repeat byte address.
+;; loop-words : exact-nonnegative-integer?
+;;   Repeat span in 16-bit words.
+;; volume : exact-nonnegative-integer?
+;;   Tracker volume from 0 through 64.
+;; finetune : (integer-in -8 7)
+;;   Signed tracker finetune nibble.
 (struct mod-cell (instrument period effect parameter) #:transparent)
-;; Fields are listed in constructor order.
-;; instrument: Tracker instrument number, zero meaning no change.
-;; period: Tracker note period, zero meaning no note.
-;; effect: Four-bit effect command.
-;; parameter: Eight-bit effect parameter.
+;; instrument : exact-nonnegative-integer?
+;;   Tracker instrument number, zero meaning no change.
+;; period : exact-nonnegative-integer?
+;;   Tracker note period, zero meaning no note.
+;; effect : exact-nonnegative-integer?
+;;   Four-bit effect command.
+;; parameter : exact-nonnegative-integer?
+;;   Eight-bit effect parameter.
 (struct instrument-header (words repeat repeat-words volume finetune) #:transparent)
-;; Fields are listed in constructor order.
-;; words: Words retained by the instrument header record.
-;; repeat: Repeat retained by the instrument header record.
-;; repeat-words: Repeat words retained by the instrument header record.
-;; volume: Volume retained by the instrument header record.
-;; finetune: Finetune retained by the instrument header record.
+;; words : exact-nonnegative-integer?
+;;   Sample length in 16-bit words.
+;; repeat : exact-nonnegative-integer?
+;;   Loop start measured in words from the sample beginning.
+;; repeat-words : exact-nonnegative-integer?
+;;   Loop length in 16-bit words; 0 or 1 selects a one-shot sample.
+;; volume : exact-nonnegative-integer?
+;;   Initial tracker volume, from 0 through 64.
+;; finetune : (integer-in -8 7)
+;;   Signed finetune nibble, in eighths of a semitone.
 
 ;; The reader accepts 31-instrument, four-channel MODs with note playback
 ;; and the Bxx, Cxx, Dxx and Fxx effects. E0x is the Amiga's analogue
@@ -140,30 +156,40 @@
   (mod-score orders (if (< restart length) restart 0) cells instruments (music-bank memory)))
 
 (struct mod-voice (paula [instrument #:mutable]) #:transparent)
-;; Fields are listed in constructor order.
-;; paula: Paula retained by the mod voice record.
-;; instrument: Instrument retained by the mod voice record.
-;; Mutable fields belong to the component that created the record.
+;; paula : paula-voice?
+;;   Emulated Paula channel state: sample cursor, DMA reload range, period and volume.
+;; instrument : (or/c #f mod-instrument?)
+;;   Selected MOD instrument, including sample/loop addresses and finetune; #f until selected.
 
 (struct mod-player (score voices visited [frame #:mutable]
                           [order #:mutable] [row #:mutable] [ticks-left #:mutable]
                           [speed #:mutable] [tick-duration #:mutable]
                           [tick-position #:mutable] [next-tick #:mutable]
                           [finished? #:mutable]) #:transparent)
-;; Fields are listed in constructor order.
-;; score: Score retained by the mod player record.
-;; voices: Voices retained by the mod player record.
-;; visited: Visited retained by the mod player record.
-;; frame: Frame retained by the mod player record.
-;; order: Order retained by the mod player record.
-;; row: Row retained by the mod player record.
-;; ticks-left: Ticks left retained by the mod player record.
-;; speed: Speed retained by the mod player record.
-;; tick-duration: Tick duration retained by the mod player record.
-;; tick-position: Tick position retained by the mod player record.
-;; next-tick: Next tick retained by the mod player record.
-;; finished?: Whether finished; updated only when the owning model changes it.
-;; Mutable fields belong to the component that created the record.
+;; score : mod-score?
+;;   Parsed MOD data being played.
+;; voices : (vectorof mod-voice?)
+;;   Four MOD channels, each retaining its Paula state and selected instrument.
+;; visited : (or/c #f bytes?)
+;;   One byte per order-row to detect a completed pass; #f for unrestricted looping.
+;; frame : exact-nonnegative-integer?
+;;   Number of PCM frames generated at output-rate.
+;; order : exact-nonnegative-integer?
+;;   Next order-list position; may equal the order count when a nonlooping pass ends.
+;; row : exact-nonnegative-integer?
+;;   Next pattern row, from 0 through 63.
+;; ticks-left : exact-nonnegative-integer?
+;;   Remaining tracker ticks before reading the next row.
+;; speed : exact-nonnegative-integer?
+;;   Tracker ticks per row, initially six.
+;; tick-duration : (and/c rational? exact? positive?)
+;;   Exact number of output sample frames per tracker tick.
+;; tick-position : (and/c rational? exact? (>=/c 0))
+;;   Exact accumulated tick boundary in output sample frames.
+;; next-tick : exact-nonnegative-integer?
+;;   Ceiling of tick-position; the output frame at which the next tick is due.
+;; finished? : boolean?
+;;   Whether playback has stopped or completed its nonlooping pass.
 
 ;; MOD tempo is expressed in beats per minute with 2.5 / BPM seconds per tick.
 
@@ -287,12 +313,14 @@
 
 (struct mod-playlist (scores [index #:mutable] [player #:mutable] [completed-frames #:mutable])
   #:transparent)
-;; Fields are listed in constructor order.
-;; scores: Scores retained by the mod playlist record.
-;; index: Index retained by the mod playlist record.
-;; player: Player retained by the mod playlist record.
-;; completed-frames: Completed frames retained by the mod playlist record.
-;; Mutable fields belong to the component that created the record.
+;; scores : (vectorof mod-score?)
+;;   Nonempty vector of parsed MOD tunes in playlist order.
+;; index : exact-nonnegative-integer?
+;;   Index of the current tune.
+;; player : (or/c #f mod-player?)
+;;   Nonlooping player for that tune; #f if every tune stopped without producing a frame.
+;; completed-frames : exact-nonnegative-integer?
+;;   PCM frames already emitted by preceding tunes.
 
 ; make-mod-playlist : any/c -> mod-playlist?
 ;   Creates mod playlist for the supplied arguments.

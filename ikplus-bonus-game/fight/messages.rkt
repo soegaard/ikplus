@@ -8,16 +8,19 @@
 (provide make-speaker prepare-speaker-view! message-left-column)
 
 (struct message-speaker (column budget marks) #:mutable)
-;; Fields are listed in constructor order.
-;; column: Column retained by the message speaker record.
-;; budget: Budget retained by the message speaker record.
-;; marks: Marks retained by the message speaker record.
-;; Mutable fields belong to the component that created the record.
+;; column : (or/c #f exact-integer?)
+;;   Column retained by the message speaker record.
+;; budget : exact-nonnegative-integer?
+;;   Budget retained by the message speaker record.
+;; marks : (vectorof (or/c #f decoration?))
+;;   Marks retained by the message speaker record.
 (struct decoration (phase x y) #:transparent)
-;; Fields are listed in constructor order.
-;; phase: Phase retained by the decoration record.
-;; x: X in the coordinate system of this record’s producer.
-;; y: Y in the coordinate system of this record’s producer.
+;; phase : exact-integer?
+;;   Phase retained by the decoration record.
+;; x : exact-integer?
+;;   X in the coordinate system of this record’s producer.
+;; y : exact-integer?
+;;   Y in the coordinate system of this record’s producer.
 
 ; make-speaker : -> message-speaker?
 ;   Creates speaker for the supplied arguments.

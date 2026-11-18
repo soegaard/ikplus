@@ -6,10 +6,10 @@
 (provide make-christmas-activation christmas-reset-prefix! christmas-key!)
 
 (struct christmas-activation ([length #:mutable] [last-ms #:mutable]))
-;; Fields are listed in constructor order.
-;; length: Length retained by the christmas activation record.
-;; last-ms: Last ms retained by the christmas activation record.
-;; Mutable fields belong to the component that created the record.
+;; length : exact-nonnegative-integer?
+;;   Length retained by the christmas activation record.
+;; last-ms : (or/c #f real?)
+;;   Last ms retained by the christmas activation record.
 
 ; sequence : string?
 ;   Holds sequence for the operations in this module.

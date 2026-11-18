@@ -14,13 +14,16 @@
 ;   Converts bomb coarse to pixel for this subsystem.
 (define (bomb-coarse->pixel x) (- (* 2 (bitwise-and x #xff)) 32))
 (struct bomb-contacts (body kick work-body work-kick generation) #:mutable #:transparent)
-;; Fields are listed in constructor order.
-;; body: Body retained by the bomb contacts record.
-;; kick: Kick retained by the bomb contacts record.
-;; work-body: Work body retained by the bomb contacts record.
-;; work-kick: Work kick retained by the bomb contacts record.
-;; generation: Generation identifying the current state/publication.
-;; Mutable fields belong to the component that created the record.
+;; body : bytes?
+;;   Body retained by the bomb contacts record.
+;; kick : bytes?
+;;   Kick retained by the bomb contacts record.
+;; work-body : bytes?
+;;   Work body retained by the bomb contacts record.
+;; work-kick : bytes?
+;;   Work kick retained by the bomb contacts record.
+;; generation : exact-nonnegative-integer?
+;;   Generation identifying the current state/publication.
 
 ; make-bomb-contacts : -> bomb-contacts?
 ;   Creates bomb contacts for the supplied arguments.

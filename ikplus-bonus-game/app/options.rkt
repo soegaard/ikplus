@@ -26,10 +26,12 @@
 (provide parse-launch-command invoke-launch-command (struct-out launch-command))
 
 (struct launch-command (positional keywords arguments) #:transparent)
-;; Fields are listed in constructor order.
-;; positional: Launch arguments in positional order.
-;; keywords: Sorted launch keyword list.
-;; arguments: Values paired one-for-one with keywords.
+;; positional : list?
+;;   Launch arguments in positional order.
+;; keywords : (listof keyword?)
+;;   Sorted launch keyword list.
+;; arguments : list?
+;;   Values paired one-for-one with keywords.
 
 ; invoke-launch-command : procedure? launch-command? -> any/c
 ;   Applies the parsed positional arguments and sorted keyword/value pairs to a launcher.
