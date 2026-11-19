@@ -11,28 +11,28 @@
          bomb-overlap? bomb-mask-bit? bomb-coarse->pixel)
 
 ; bomb-coarse->pixel : any/c -> number?
-;   Converts bomb coarse to pixel for this subsystem.
+;   Wraps a coarse X anchor to a byte, doubles it and subtracts the original 32-pixel blitter offset.
 (define (bomb-coarse->pixel x) (- (* 2 (bitwise-and x #xff)) 32))
 (struct bomb-contacts (body kick work-body work-kick generation) #:mutable #:transparent)
 ;; body : bytes?
-;;   Body retained by the bomb contacts record.
+;;   Published one-bit fighter coverage sampled by bomb fragments; 40 bytes per row for 200 rows.
 ;; kick : bytes?
-;;   Kick retained by the bomb contacts record.
+;;   Published one-bit kick coverage sampled by intact bombs, with the same screen layout as body.
 ;; work-body : bytes?
-;;   Work body retained by the bomb contacts record.
+;;   Spare fighter-coverage buffer prepared for the next foreground publication.
 ;; work-kick : bytes?
-;;   Work kick retained by the bomb contacts record.
+;;   Spare kick-coverage buffer prepared for the next foreground publication.
 ;; generation : exact-nonnegative-integer?
-;;   Generation identifying the current state/publication.
+;;   Count of foreground buffer swaps, identifying which contact geometry is published.
 
 ; make-bomb-contacts : -> bomb-contacts?
-;   Creates bomb contacts for the supplied arguments.
+;   Allocates cleared published and work buffers for body and kick coverage.
 (define (make-bomb-contacts)
   (bomb-contacts (make-bytes 8000) (make-bytes 8000)
                  (make-bytes 8000) (make-bytes 8000) 0))
 
 ; mark! : any/c any/c any/c -> void?
-;   Applies mark to the supplied mutable state.
+;   Sets one pixel in a 320-by-200 one-bit mask, ignoring coordinates outside the screen.
 (define (mark! bits x y)
   (when (and (<= 0 x 319) (<= 0 y 199))
     (define offset (+ (* y 40) (quotient x 8)))
@@ -40,14 +40,14 @@
                                          (arithmetic-shift 1 (- 7 (remainder x 8)))))))
 
 ; bomb-mask-bit? : any/c any/c any/c -> any/c
-;   Tests whether bomb mask bit holds for the supplied state.
+;   Tests a screen pixel in a one-bit mask, returning #f outside the screen.
 (define (bomb-mask-bit? bits x y)
   (and (<= 0 x 319) (<= 0 y 199)
        (bitwise-bit-set? (bytes-ref bits (+ (* y 40) (quotient x 8)))
                          (- 7 (remainder x 8)))))
 
 ; bomb-contacts-prepare! : any/c any/c any/c any/c -> void?
-;   Applies bomb contacts prepare to the supplied mutable state.
+;   Paints the next fighter silhouette and any active kick strip into the spare contact buffers.
 (define (bomb-contacts-prepare! contacts fight-bank bomb-bank actor)
   (define body (bomb-contacts-work-body contacts))
   (define kick (bomb-contacts-work-kick contacts))
@@ -73,7 +73,7 @@
       (mark! kick (+ x0 x) 184))))
 
 ; bomb-contacts-publish! : any/c -> any/c
-;   Applies bomb contacts publish to the supplied mutable state.
+;   Swaps prepared contact masks into use and increments their publication generation.
 (define (bomb-contacts-publish! contacts)
   (define old-body (bomb-contacts-body contacts))
   (define old-kick (bomb-contacts-kick contacts))

@@ -6,48 +6,47 @@
 (provide (struct-out art-set) close-art-set! upload-art-set load-art-set)
 
 ; atlas-path : path?
-;   Anchors the atlas path to this module, independent of the process working directory.
+;   Original ball and special-head animation atlas.
 (define-runtime-path atlas-path "../assets/balls_and_head_atlas.png")
 
 ; background-path : path?
-;   Anchors the background path to this module, independent of the process working directory.
+;   Original courtyard background PNG.
 (define-runtime-path background-path "../assets/game_background.png")
 
 ; background-effects-path : path?
-;   Anchors the background effects path to this module, independent of the process working
-;   directory.
+;   Atlas containing leaves and periscope artwork.
 (define-runtime-path background-effects-path "../assets/background_effects.png")
 
 ; ambient-effects-path : path?
-;   Anchors the ambient effects path to this module, independent of the process working directory.
+;   Masked original fish, bird, spider, crawler and Pac-Man sprite atlas.
 (define-runtime-path ambient-effects-path "../assets/retail_ambient_atlas.png")
 
 ; foam-palette-path : path?
-;   Anchors the foam palette path to this module, independent of the process working directory.
+;   Scanline-dependent palette image used to color shoreline foam.
 (define-runtime-path foam-palette-path "../assets/retail_foam_palette.png")
 
 ; water-effects-path : path?
-;   Anchors the water effects path to this module, independent of the process working directory.
+;   Atlas for sun-reflection and shoreline wave variants.
 (define-runtime-path water-effects-path "../assets/retail_water_atlas.png")
 
 ; font-atlas-path : path?
-;   Anchors the font atlas path to this module, independent of the process working directory.
+;   Packaged 128-by-32 atlas of original eight-pixel HUD glyphs.
 (define-runtime-path font-atlas-path "../assets/font/font_atlas_128x32.png")
 
 ; shield-left-path : path?
-;   Anchors the shield left path to this module, independent of the process working directory.
+;   Left edge-on shield PNG used by held and dropped shield rendering.
 (define-runtime-path shield-left-path "../assets/shields/side_left.png")
 
 ; shield-front-path : path?
-;   Anchors the shield front path to this module, independent of the process working directory.
+;   Front-facing shield PNG with the small IK+ emblem.
 (define-runtime-path shield-front-path "../assets/shields/front_small_logo.png")
 
 ; shield-right-path : path?
-;   Anchors the shield right path to this module, independent of the process working directory.
+;   Right edge-on shield PNG used by held and dropped shield rendering.
 (define-runtime-path shield-right-path "../assets/shields/side_right.png")
 
 ; fighter-directory : path?
-;   Anchors the fighter directory to this module, independent of the process working directory.
+;   Packaged body-pose PNGs used by ball-bonus rendering.
 (define-runtime-path fighter-directory "../assets/fighters")
 
 (struct art-set (atlas background effects water shields fighters font ambient foam))

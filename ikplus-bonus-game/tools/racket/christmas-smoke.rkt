@@ -7,20 +7,21 @@
          skia "../../christmas/state.rkt")
 
 ; game : path?
-;   Anchors the game to this module, independent of the process working directory.
+;   Game entry module whose test-support launcher opens an isolated native smoke-test window.
 (define-runtime-path game "../../main.rkt")
 
 ; replay : path?
-;   Anchors the replay to this module, independent of the process working directory.
+;   Headless Christmas regression suite run before optional native checks.
 (define-runtime-path replay "../../christmas/tests/replay-tests.rkt")
 
 ; ensure : boolean? any/c -> void?
-;   Exercises ensure using the explicit fixtures or arguments supplied by this check.
+;   Raises a named smoke-test error when an expected condition is false.
 (define (ensure ok? message)
   (unless ok? (error 'christmas-smoke "~a" message)))
 
 ; verify-window : any/c any/c any/c any/c -> any/c
-;   Exercises verify window using the explicit fixtures or arguments supplied by this check.
+;   Exercises XMAS activation, stepping, sound shortcuts and scene transitions while checking
+;   weather-clock continuity.
 (define (verify-window tap await sample capture!)
   (define (scene) (vector-ref (sample) 0))
   (define (view) (vector-ref (sample) 1))
@@ -111,7 +112,8 @@
   (ensure (> (- (tick) before-cycle) 5000) "idle loop reset or skipped the weather clock"))
 
 ; run-native : any/c any/c boolean? boolean? -> void?
-;   Exercises run native using the explicit fixtures or arguments supplied by this check.
+;   Runs GUI Christmas checks with captures, or compares 30-second regular/Christmas timing traces on
+;   the requested renderer.
 (define (run-native kind directory benchmark? fullscreen?)
   (define gui 'racket/gui/base)
   (define sleep/yield (dynamic-require gui 'sleep/yield))
@@ -209,19 +211,20 @@
 (module+ main
 
   ; native : any/c
-  ;   Initializes native before this component begins servicing events.
+  ;   Native renderer selected for the GUI check or timing benchmark.
   (define native #f)
 
   ; out : any/c
-  ;   Initializes out before this component begins servicing events.
+  ;   Requested output directory for captures, traces and the isolated score file.
   (define out #f)
 
   ; benchmark? : any/c
-  ;   Initializes benchmark before this component begins servicing events.
+  ;   Whether to collect regular-versus-Christmas timing traces instead of running the interaction
+  ;   checks.
   (define benchmark? #f)
 
   ; fullscreen? : any/c
-  ;   Initializes fullscreen before this component begins servicing events.
+  ;   Whether the native test windows should start in fullscreen.
   (define fullscreen? #f)
   (command-line
    #:once-each

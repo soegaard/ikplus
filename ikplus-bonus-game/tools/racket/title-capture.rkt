@@ -8,14 +8,14 @@
          "../../title/bank.rkt" "../../title/model.rkt")
 
 ; digest : any/c -> any/c
-;   Exercises digest using the explicit fixtures or arguments supplied by this check.
+;   Formats a byte string's SHA-256 digest for capture manifests and frame comparisons.
 (define (digest data)
   (apply string-append
          (for/list ([b (in-bytes (sha256-bytes data))])
            (~r b #:base 16 #:min-width 2 #:pad-string "0"))))
 
 ; number-argument : any/c any/c any/c any/c -> any/c
-;   Exercises number argument using the explicit fixtures or arguments supplied by this check.
+;   Parses an integer command-line option and rejects values outside its inclusive limits.
 (define (number-argument who value low high)
   (define n (string->number value))
   (unless (and (exact-integer? n) (<= low n high))
@@ -23,7 +23,7 @@
   n)
 
 ; bitmap-from-rgba : any/c -> any/c
-;   Exercises bitmap from rgba using the explicit fixtures or arguments supplied by this check.
+;   Converts a logical 320-by-200 RGBA frame to an opaque Racket bitmap using ARGB byte order.
 (define (bitmap-from-rgba rgba)
   (define pixels (bytes-copy rgba))
   (for ([i (in-range 0 (bytes-length rgba) 4)])
@@ -36,13 +36,14 @@
   bitmap)
 
 ; save-png : any/c any/c -> void?
-;   Exercises save png using the explicit fixtures or arguments supplied by this check.
+;   Writes a bitmap as PNG and raises an error if the encoder cannot save it.
 (define (save-png bitmap file)
   (unless (send bitmap save-file file 'png)
     (error 'title-capture "could not write ~a" file)))
 
 ; checkpoint? : any/c any/c any/c any/c boolean? -> any/c
-;   Exercises checkpoint using the explicit fixtures or arguments supplied by this check.
+;   Selects script boundaries and known particle, puzzle, preview and help milestones for frame
+;   capture.
 (define (checkpoint? stage tick frame exit preview-advanced?)
   (or (zero? tick)
       (and (= stage 2) (memv tick '(100 200 299 300 389 390 450 451)))
@@ -54,7 +55,7 @@
       (= exit 19)))
 
 ; contact-frame? : any/c any/c -> any/c
-;   Exercises contact frame using the explicit fixtures or arguments supplied by this check.
+;   Selects representative title-stage ticks for the visual contact sheet.
 (define (contact-frame? stage tick)
   (or (and (= stage 2) (memv tick '(100 300 390)))
       (and (= stage 14) (= tick 95))
@@ -65,7 +66,7 @@
       (and (= stage 31) (memv tick '(60 210 440 720)))))
 
 ; write-contact-sheet : any/c any/c -> any/c
-;   Exercises write contact sheet using the explicit fixtures or arguments supplied by this check.
+;   Arranges captured frames and labels into a three-column PNG sheet.
 (define (write-contact-sheet entries path)
   (define columns 3)
   (define rows (ceiling (/ (length entries) columns)))
@@ -87,27 +88,27 @@
 (module+ main
 
   ; seed : any/c
-  ;   Defines seed in the representation used by this module.
+  ;   Command-line random seed used to reproduce the captured title sequence.
   (define seed #x1988)
 
   ; layout : any/c
-  ;   Holds layout for the operations in this module.
+  ;   Puzzle layout selector, A or B, for this capture.
   (define layout 'A)
 
   ; pattern : any/c
-  ;   Defines pattern in the representation used by this module.
+  ;   Opening particle launch-pattern selector from 0 through 3.
   (define pattern 0)
 
   ; limit : any/c
-  ;   Defines limit in the representation used by this module.
+  ;   Maximum number of 50 Hz title services before capture stops.
   (define limit 3200)
 
   ; all? : any/c
-  ;   Initializes all before this component begins servicing events.
+  ;   Whether to save every tick as a PNG instead of only selected checkpoints.
   (define all? #f)
 
   ; output : any/c
-  ;   Holds output for the operations in this module.
+  ;   Command-line destination directory for frame PNGs, metadata and the contact sheet.
   (define output
     (command-line
      #:program "title-capture"
@@ -128,27 +129,27 @@
      directory))
 
   ; bank : any/c
-  ;   Holds bank for the operations in this module.
+  ;   Validated original title assets used by the capture simulation.
   (define bank (load-title-bank))
 
   ; title : any/c
-  ;   Holds title for the operations in this module.
+  ;   Deterministic title simulation configured from the command-line options.
   (define title (make-title-state bank #:seed seed #:layout layout #:particle-start pattern))
 
   ; rgba : bytes?
-  ;   Holds rgba for the operations in this module.
+  ;   Reusable 320-by-200 RGBA buffer for rendered capture frames.
   (define rgba (make-bytes (* 320 200 4)))
 
   ; previous-preview-frame : any/c
-  ;   Defines previous preview frame in the representation used by this module.
+  ;   Previous miniature-fighter frame counter, used to detect a newly advanced preview.
   (define previous-preview-frame 0)
 
   ; frames : any/c
-  ;   Holds frames for the operations in this module.
+  ;   Captured frame metadata accumulated for the output manifest.
   (define frames '())
 
   ; contact-frames : any/c
-  ;   Holds contact frames for the operations in this module.
+  ;   Captured PNG paths and labels selected for the contact sheet.
   (define contact-frames '())
   (make-directory output)
   (call-with-output-file (build-path output "timeline.jsonl")

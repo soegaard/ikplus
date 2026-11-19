@@ -10,7 +10,8 @@
 ;; the aliases normally. No global storage or per-tick allocation is introduced.
 
 ; define-state-link : syntax
-;   Expands the documented helper form while preserving its lexical bindings.
+;   Defines a lexical variable alias whose reads call getter and whose set! forms call setter; local
+;   bindings can shadow it normally.
 (define-syntax-rule (define-state-link name getter setter)
   (define-syntax name
     (make-variable-like-transformer #'(getter) #'setter)))

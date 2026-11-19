@@ -9,14 +9,14 @@
          bomb-body bomb-kick-strip bomb-fuse bomb-fragment)
 
 ; default-directory : path?
-;   Anchors the default directory to this module, independent of the process working directory.
+;   Packaged bomb manifest and binary asset bank.
 (define-runtime-path default-directory "../../assets/bomb")
 (struct bomb-bank (segments) #:transparent)
 ;; segments : hash?
-;;   Segments retained by the bomb bank record.
+;;   Immutable asset byte strings indexed by names from the validated bomb manifest.
 
 ; hex-digest : any/c -> any/c
-;   Returns hex digest for the supplied state or lookup arguments.
+;   Encodes a byte string's SHA-256 digest as lowercase hexadecimal text.
 (define (hex-digest data)
   (define digits "0123456789abcdef")
   (list->string
@@ -25,7 +25,8 @@
      (string-ref digits n))))
 
 ; load-bomb-bank : [any/c] -> bomb-bank?
-;   Loads bomb bank for the supplied arguments.
+;   Loads bomb assets after validating schema, whole-file and segment hashes, layout and required
+;   sizes.
 (define (load-bomb-bank [directory default-directory])
   (define manifest (call-with-input-file (build-path directory "manifest.json") read-json))
   (define blob (file->bytes (build-path directory "data.bin")))
@@ -59,35 +60,35 @@
   (bomb-bank segments))
 
 ; bomb-bytes : any/c any/c -> any/c
-;   Returns bomb bytes for the supplied state or lookup arguments.
+;   Retrieves a named immutable asset segment from the bomb bank.
 (define (bomb-bytes bank name) (hash-ref (bomb-bank-segments bank) name))
 
 ; bomb-u8 : any/c any/c any/c -> byte?
-;   Returns bomb u8 for the supplied state or lookup arguments.
+;   Reads one unsigned byte at a segment-relative offset.
 (define (bomb-u8 bank name index) (bytes-ref (bomb-bytes bank name) index))
 
 ; bomb-s16 : any/c any/c any/c -> any/c
-;   Returns bomb s16 for the supplied state or lookup arguments.
+;   Reads a signed, big-endian 16-bit value at a segment-relative byte offset.
 (define (bomb-s16 bank name index)
   (define b (bomb-bytes bank name))
   (define raw (+ (arithmetic-shift (bytes-ref b index) 8) (bytes-ref b (add1 index))))
   (if (>= raw #x8000) (- raw #x10000) raw))
 
 ; bomb-body : any/c -> any/c
-;   Returns bomb body for the supplied state or lookup arguments.
+;   Returns the decoded 16-by-10-pixel monochrome bomb silhouette.
 (define (bomb-body bank) (bomb-bytes bank 'body))
 
 ; bomb-kick-strip : any/c -> any/c
-;   Returns bomb kick strip for the supplied state or lookup arguments.
+;   Returns the 16-pixel strip used to mark the fighter's bomb-kicking contact area.
 (define (bomb-kick-strip bank) (bomb-bytes bank 'kick-strip))
 
 ; bomb-fuse : any/c any/c -> any/c
-;   Returns bomb fuse for the supplied state or lookup arguments.
+;   Selects decoded fuse artwork using the phase's low six bits, clamped to frame 35.
 (define (bomb-fuse bank phase)
   (bomb-bytes bank (string->symbol (format "fuse-~a" (min 35 (bitwise-and phase 63))))))
 
 ; bomb-fragment : any/c any/c any/c -> any/c
-;   Returns bomb fragment for the supplied state or lookup arguments.
+;   Selects one of four fragment designs and eight spin frames using the low kind and phase bits.
 (define (bomb-fragment bank kind phase)
   (bomb-bytes bank (string->symbol (format "fragment-~a-~a" (bitwise-and kind 3)
                                            (bitwise-and phase 7)))))

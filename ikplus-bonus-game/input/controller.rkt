@@ -44,7 +44,8 @@
 (struct controller-sample (generation device sequence time-ms profile buttons available
                                       raw) #:transparent)
 ;; generation : exact-nonnegative-integer?
-;;   Generation identifying the current state/publication.
+;;   Connection serial assigned when this device was opened, distinguishing reconnects from stale
+;;   samples.
 ;; device : controller-device?
 ;;   Identity of the device that produced this observation.
 ;; sequence : exact-nonnegative-integer?
@@ -61,7 +62,7 @@
 ;;   Raw joystick observation; #f when inspection is disabled or unavailable.
 
 ; controller-sample-id : any/c -> any/c
-;   Returns controller sample id for the supplied state or lookup arguments.
+;   Reads the SDL instance ID from a sample's device descriptor.
 (define (controller-sample-id sample) (controller-device-id (controller-sample-device sample)))
 (struct controller-raw (connection mapping axes button-count buttons hats) #:transparent)
 ;; connection : (or/c #f symbol?)
@@ -111,48 +112,49 @@
                                preferred-guid generation sequence samples poll-ms discovery-ms)
   #:mutable)
 ;; driver-ref : (or/c #f controller-driver?)
-;;   Driver ref retained by the controller record.
+;;   Native or injected driver callbacks, or #f when controller support is disabled or released.
 ;; state : symbol?
-;;   State retained by the controller record.
+;;   Lifecycle status such as off, waiting, connected, disconnected, unavailable or closed.
 ;; error : (or/c #f string?)
-;;   Error retained by the controller record.
+;;   Last driver failure message, or #f if no failure has been recorded.
 ;; guid : (or/c #f string?)
-;;   Guid retained by the controller record.
+;;   Optional user-selected SDL GUID limiting which device model can be opened.
 ;; inspect? : boolean?
-;;   Whether inspect.
+;;   Enables raw joystick inspection and permits devices without a standardized gamepad mapping.
 ;; all? : boolean?
-;;   Whether all.
+;;   Opens every eligible controller when true; otherwise keeps a single selected device.
 ;; clock : (-> real?)
-;;   Clock retained by the controller record.
+;;   Procedure returning monotonic milliseconds for discovery deadlines and poll measurements.
 ;; connections : (hash/c exact-integer? connection?)
-;;   Connections retained by the controller record.
+;;   Hash from SDL instance IDs to open handles, profiles and connection generations.
 ;; inventory : (listof controller-device?)
-;;   Inventory retained by the controller record.
+;;   Device descriptors from the latest discovery pass, ordered by instance ID.
 ;; next-discovery : real?
-;;   Next discovery retained by the controller record.
+;;   Monotonic millisecond deadline for the next inventory scan.
 ;; preferred-guid : (or/c #f string?)
-;;   Preferred guid retained by the controller record.
+;;   Remembered model GUID for reconnecting the selected single-controller device.
 ;; generation : exact-nonnegative-integer?
-;;   Generation identifying the current state/publication.
+;;   Monotonically increasing serial assigned to newly opened connections.
 ;; sequence : exact-nonnegative-integer?
-;;   Sequence retained by the controller record.
+;;   Monotonically increasing serial assigned to individual samples across all devices.
 ;; samples : (listof controller-sample?)
-;;   Samples retained by the controller record.
+;;   Most recent samples from open devices, ordered by SDL instance ID.
 ;; poll-ms : real?
-;;   Poll ms retained by the controller record.
+;;   Duration of the latest input poll in milliseconds, excluding device discovery.
 ;; discovery-ms : (or/c #f real?)
-;;   Discovery ms retained by the controller record.
+;;   Duration of discovery during the latest poll, or #f if no scan ran.
 
 ; sdl-driver-path : path?
-;   Anchors the sdl driver path to this module, independent of the process working directory.
+;   SDL3 driver module loaded lazily when controller support is opened.
 (define-runtime-path sdl-driver-path "sdl3.rkt")
 
 ; discovery-interval-ms : real?
-;   Holds discovery interval ms for the operations in this module.
+;   Minimum interval between normal controller inventory scans, in milliseconds.
 (define discovery-interval-ms 250.0)
 
 ; normalize-controller-options : any/c any/c any/c [symbol?] -> (values any/c any/c)
-;   Returns normalize controller options for the supplied state or lookup arguments.
+;   Validates mode, optional GUID and mapping file, returning a lowercase selector and complete file
+;   path.
 (define (normalize-controller-options mode guid mappings [who 'ikplus])
   (unless (memq mode '(auto off))
     (raise-user-error who "--controller must be auto or off"))
@@ -166,13 +168,14 @@
   (values (and guid (string-downcase guid)) path))
 
 ; load-driver : any/c -> any/c
-;   Loads driver for the supplied arguments.
+;   Dynamically loads the SDL adapter so disabled controller support needs no native library.
 (define (load-driver mappings)
   ((dynamic-require sdl-driver-path 'open-sdl-driver) mappings))
 
 ; open-controller : [#:mode symbol?] [#:guid any/c] [#:mappings any/c] [#:inspect? boolean?] [#:all?
 ;     boolean?] [#:driver any/c] [#:clock any/c] -> any/c
-;   Returns open controller for the supplied state or lookup arguments.
+;   Creates a manager and optionally opens its driver, recording startup failures as unavailable
+;   instead of raising into gameplay.
 (define (open-controller #:mode [mode 'auto] #:guid [guid #f] #:mappings [mappings #f]
                          #:inspect? [inspect? #f] #:all? [all? #f] #:driver [make-driver
                                                                              load-driver]
@@ -189,25 +192,25 @@
   c)
 
 ; controller-runtime-info : any/c -> any/c
-;   Returns controller runtime info for the supplied state or lookup arguments.
+;   Returns native-driver version and platform diagnostics when a driver is open.
 (define (controller-runtime-info c)
   (and (controller-driver-ref c)
        (controller-driver-info (controller-driver-ref c))))
 
 ; controller-latest : any/c -> any/c
-;   Returns controller latest for the supplied state or lookup arguments.
+;   Returns the first sample from the latest poll, or #f when no device was sampled.
 (define (controller-latest c)
   (define samples (controller-samples c))
   (and (pair? samples) (car samples)))
 
 ; controller-assigned-device : any/c -> any/c
-;   Returns controller assigned device for the supplied state or lookup arguments.
+;   Returns the device descriptor of the current single-controller sample, or #f.
 (define (controller-assigned-device c)
   (define sample (controller-latest c))
   (and sample (controller-sample-device sample)))
 
 ; drop-device! : any/c any/c any/c -> any/c
-;   Applies drop device to the supplied mutable state.
+;   Removes a connection from the manager and closes its native device handle.
 (define (drop-device! c d id)
   (define owned (hash-ref (controller-connections c) id))
   (hash-remove! (controller-connections c) id)
@@ -230,14 +233,14 @@
   (when problem (raise problem)))
 
 ; controller-close! : any/c -> void?
-;   Applies controller close to the supplied mutable state.
+;   Marks the manager closed and releases all device and driver resources.
 (define (controller-close! c)
   (define d (controller-driver-ref c))
   (set-controller-state! c 'closed)
   (when d (release-driver! c d)))
 
 ; handle-failure! : any/c any/c any/c -> list?
-;   Applies handle failure to the supplied mutable state.
+;   Records a driver failure, releases resources best-effort and returns an empty sample list.
 (define (handle-failure! c d e)
   (set-controller-error! c (exn-message e))
   (set-controller-state! c 'unavailable)
@@ -246,14 +249,16 @@
   '())
 
 ; wanted? : any/c any/c -> any/c
-;   Tests whether wanted holds for the supplied state.
+;   Checks the GUID selection and mapping requirements, allowing unmapped devices only in inspection
+;   mode.
 (define (wanted? c dev)
   (define expected (or (controller-guid c) (controller-preferred-guid c)))
   (and (or (not expected) (equal? expected (controller-device-guid dev)))
        (or (controller-device-mapped? dev) (controller-inspect? c))))
 
 ; discover! : any/c any/c any/c -> void?
-;   Applies discover to the supplied mutable state.
+;   Refreshes inventory and opens eligible devices, preferring mapped gamepads and assigning each
+;   connection a new generation.
 (define (discover! c d began)
   (define inventory (sort ((controller-driver-list-devices d)) < #:key controller-device-id))
   (set-controller-inventory! c inventory)
@@ -282,13 +287,14 @@
         (set-controller-state! c 'connected)))))
 
 ; controller-poll! : any/c -> any/c
-;   Applies controller poll to the supplied mutable state.
+;   Polls every managed device and returns the first resulting sample for single-controller callers.
 (define (controller-poll! c)
   (controller-poll-all! c)
   (controller-latest c))
 
 ; controller-poll-all! : any/c -> any/c
-;   Applies controller poll all to the supplied mutable state.
+;   Updates SDL state, closes lost devices, performs due discovery and samples all connections with
+;   timing diagnostics.
 (define (controller-poll-all! c)
   (define d (controller-driver-ref c))
   (set-controller-discovery-ms! c #f)

@@ -8,7 +8,7 @@
 (provide award-score! award-points! belt-rank belt-color belt-name)
 
 ; award-score! : any/c any/c -> void?
-;   Applies award score to the supplied mutable state.
+;   Applies the pending packed-BCD hundreds to round and total scores once per cleared score latch.
 (define (award-score! state f)
   (when (zero? (fight-state-score-latch state))
     (define pending (fight-state-pending-score state))
@@ -20,13 +20,13 @@
           (bitwise-and total 255)))))
 
 ; award-points! : any/c any/c -> any/c
-;   Applies award points to the supplied mutable state.
+;   Adds pending round points to a fighter, capped at seven using the original byte arithmetic.
 (define (award-points! state f)
   (define points (u8 (+ (fighter-points f) (fight-state-pending-points state))))
   (set-fighter-points! f (if (>= (s8 points) 7) 7 points)))
 
 ; belt-rank : any/c any/c -> any/c
-;   Returns belt rank for the supplied state or lookup arguments.
+;   Finds the rank reached by the packed-BCD total against the original score thresholds.
 (define (belt-rank bank total)
   (define prefix (s16 (arithmetic-shift total -8)))
   (let search ([rank 0])
@@ -34,7 +34,8 @@
         (search (add1 rank)) rank)))
 
 ; belt-color : any/c any/c -> any/c
-;   Returns belt color for the supplied state or lookup arguments.
+;   Returns an Amiga RGB12 belt color from the fighter's score and slot, or the fixed computer-player
+;   color.
 (define (belt-color bank f)
   (define slot (fighter-slot f))
   (if (zero? (fighter-human f))
@@ -44,7 +45,7 @@
                                (* 2 (belt-rank bank (fighter-total-score f)))))))
 
 ; belt-name : any/c any/c -> bytes?
-;   Returns belt name for the supplied state or lookup arguments.
+;   Returns the eight-byte original belt label corresponding to a packed-BCD cumulative score.
 (define (belt-name bank total)
   (define offset (+ (- #xaa12 #xa9e4) (* 8 (belt-rank bank total))))
   (subbytes (bank-bytes bank 'belts) offset (+ offset 8)))

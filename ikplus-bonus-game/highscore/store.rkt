@@ -11,47 +11,50 @@
 
 (struct saved-scores (revision table) #:transparent)
 ;; revision : exact-nonnegative-integer?
-;;   Revision identifying the current state/publication.
+;;   On-disk revision incremented after a commit changes the table.
 ;; table : (vectorof score-row?)
-;;   Table retained by the saved scores record.
+;;   Validated immutable score rows, including the extra insertion workspace.
 (struct exn:fail:score-version exn:fail () #:transparent)
 ;; Inherits message (string?) and continuation-marks (continuation-mark-set?) from exn:fail.
 (struct highscore-update (serial table id rank error closing?) #:transparent)
 ;; serial : exact-nonnegative-integer?
-;;   Serial identifying the current state/publication.
+;;   Highest request serial processed by the worker, allowing callers to reject stale replies.
 ;; table : (vectorof score-row?)
-;;   Table retained by the highscore update record.
+;;   Latest table published by the storage worker after loading or attempting a save.
 ;; id : (or/c #f string?)
-;;   Id retained by the highscore update record.
+;;   Identifier of the submitted attempt associated with this reply, or #f for a load/retry.
 ;; rank : (or/c #f exact-nonnegative-integer?)
-;;   Rank retained by the highscore update record.
+;;   One-based Top 50 rank of the submitted attempt, or #f if it is absent or outside the visible
+;;   table.
 ;; error : (or/c #f string?)
-;;   Error retained by the highscore update record.
+;;   Storage failure or recovery message for display, or #f when the operation had no reported
+;;   problem.
 ;; closing? : boolean?
-;;   Whether closing.
+;;   Marks the worker's final reply so the application can finish closing its window.
 (struct store-command (serial attempt closing?) #:transparent)
 ;; serial : exact-nonnegative-integer?
-;;   Serial identifying the current state/publication.
+;;   Caller-assigned request serial carried through worker processing into the resulting update.
 ;; attempt : (or/c #f score-attempt?)
-;;   Attempt retained by the store command record.
+;;   New score to merge, or #f for a retry or shutdown request.
 ;; closing? : boolean?
-;;   Whether closing.
+;;   Requests a final save attempt followed by worker shutdown.
 
 ; schema : string?
-;   Holds schema for the operations in this module.
+;   Version tag written to and required from persistent Top 50 files.
 (define schema "ikplus.top50.v1")
 
 ; max-file-size : number?
-;   Holds max file size for the operations in this module.
+;   Largest score file accepted by the reader, in bytes.
 (define max-file-size (* 64 1024))
 
 ; default-highscore-path : -> path?
-;   Returns default highscore path for the current module state.
+;   Locates top50-v1.json in the user's IK+ preferences directory.
 (define (default-highscore-path)
   (build-path (find-system-path 'pref-dir) "ikplus" "top50-v1.json"))
 
 ; make-score-id : -> any/c
-;   Creates score id for the supplied arguments.
+;   Generates a 128-bit random attempt identifier encoded as thirty-two lowercase hexadecimal
+;   characters.
 (define (make-score-id)
   (define digits "0123456789abcdef")
   (string->immutable-string
@@ -61,11 +64,12 @@
       (string-ref digits (bitwise-and 15 (arithmetic-shift byte (- shift))))))))
 
 ; backup-path : any/c -> any/c
-;   Returns backup path for the supplied state or lookup arguments.
+;   Appends the backup extension to the primary score-file path.
 (define (backup-path path) (path-add-extension path #".bak" #"."))
 
 ; read-scores : any/c -> saved-scores?
-;   Reads scores for the supplied arguments.
+;   Parses one bounded JSON document and validates schema, revision, unique IDs, BCD scores, initials
+;   and descending order.
 (define (read-scores path)
   (unless (<= (file-size path) max-file-size)
     (error 'highscores "file exceeds ~a bytes" max-file-size))
@@ -107,7 +111,8 @@
   (saved-scores rev (vector->immutable-vector table)))
 
 ; try-read : any/c -> any/c
-;   Returns try read for the supplied state or lookup arguments.
+;   Returns validated scores, #f for a missing file or a recoverable exception; unsupported schema
+;   versions still raise.
 (define (try-read path)
   (and (or (file-exists? path) (directory-exists? path))
        (with-handlers ([exn:fail:score-version? raise]
@@ -115,7 +120,8 @@
          (read-scores path))))
 
 ; load-scores : any/c any/c -> (or/c (values any/c any/c any/c) (values any/c any/c boolean?))
-;   Loads scores for the supplied arguments.
+;   Loads the primary table, falling back to its backup or retail defaults and returning a recovery
+;   message when needed.
 (define (load-scores path defaults)
   (define primary (try-read path))
   (cond [(saved-scores? primary) (values primary primary #f)]
@@ -132,7 +138,7 @@
                        [else #f]))]))
 
 ; write-scores! : any/c any/c -> any/c
-;   Writes scores in the supplied mutable state.
+;   Atomically writes the revision and score rows as the versioned JSON format.
 (define (write-scores! path scores)
   (call-with-atomic-output-file
    path
@@ -148,13 +154,14 @@
      (newline out))))
 
 ; apply-attempts : any/c any/c -> any/c
-;   Applies attempts for the supplied arguments.
+;   Merges pending attempts in order, using stable IDs to avoid duplicate entries.
 (define (apply-attempts table attempts)
   (for/fold ([current table]) ([attempt (in-list attempts)])
     (apply-highscore-attempt current attempt)))
 
 ; commit-scores! : any/c any/c any/c -> any/c
-;   Applies commit scores to the supplied mutable state.
+;   Locks and reloads the table, merges attempts, preserves a backup or damaged copy, and atomically
+;   saves a changed revision.
 (define (commit-scores! path defaults attempts)
   (define dir (path-only path))
   (make-directory* dir)
@@ -224,16 +231,16 @@
   inbox)
 
 ; highscore-store-submit! : any/c any/c any/c -> any/c
-;   Applies highscore store submit to the supplied mutable state.
+;   Queues a score attempt with its request serial for the storage worker.
 (define (highscore-store-submit! store serial attempt)
   (async-channel-put store (store-command serial attempt #f)))
 
 ; highscore-store-retry! : any/c any/c -> any/c
-;   Applies highscore store retry to the supplied mutable state.
+;   Queues another load/save attempt without adding a new score.
 (define (highscore-store-retry! store serial)
   (async-channel-put store (store-command serial #f #f)))
 
 ; highscore-store-close! : any/c any/c -> any/c
-;   Applies highscore store close to the supplied mutable state.
+;   Queues a final persistence attempt and requests a closing reply.
 (define (highscore-store-close! store serial)
   (async-channel-put store (store-command serial #f #t)))

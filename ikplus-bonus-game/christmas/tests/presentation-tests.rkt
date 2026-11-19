@@ -11,24 +11,26 @@
          "../../bonus/ball/collision.rkt")
 
 ; courtyard : path?
-;   Anchors the courtyard to this module, independent of the process working directory.
+;   Original courtyard PNG used as the background for seasonal presentation checks.
 (define-runtime-path courtyard "../../assets/game_background.png")
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Original fighter artwork and tables used to compare normal and Christmas presentation.
 (define bank (load-fight-bank))
 
 ; hats : any/c
-;   Provides the hats fixture used by the checks below.
+;   Per-pose Santa-hat placements loaded from the packaged Christmas artwork.
 (define hats (christmas-art-hats (load-christmas-art)))
 
 ; body : any/c any/c any/c any/c -> fight-body?
-;   Exercises body using the explicit fixtures or arguments supplied by this check.
+;   Creates a fighter presentation record with the requested slot, position, facing and pose and no
+;   special overlays.
 (define (body slot x facing pose)
   (fight-body slot x facing pose 0 0 0 0 0 0 0 #f 0))
 
 ; frame-with : any/c -> any/c
-;   Exercises frame with using the explicit fixtures or arguments supplied by this check.
+;   Replaces the bodies in a fresh fight frame and removes messages and the speaker for isolated
+;   rendering checks.
 (define (frame-with bodies)
   (define base (fight-presented-frame (make-fight-session bank)))
   (struct-copy fight-display base
@@ -36,16 +38,16 @@
                [message #f] [speaker #f] [bodies bodies])]))
 
 ; indexed : any/c [any/c] -> any/c
-;   Exercises indexed using the explicit fixtures or arguments supplied by this check.
+;   Composes a fight into a fresh 320-by-200 palette-index buffer with optional hats.
 (define (indexed frame [costume hats])
   (compose-fight-indices! bank frame (make-bytes (* 320 200)) #:hats costume))
 
 ; at : any/c any/c any/c -> byte?
-;   Exercises at using the explicit fixtures or arguments supplied by this check.
+;   Reads one pixel from a row-major 320-pixel-wide index buffer.
 (define (at pixels x y) (bytes-ref pixels (+ x (* y 320))))
 
 ; ink? : any/c -> boolean?
-;   Exercises ink using the explicit fixtures or arguments supplied by this check.
+;   Reports whether a palette index belongs to the reserved hat-color range.
 (define (ink? value) (<= hat-first-index value (sub1 palette-width)))
 
 (test-case "The same white trim pixel appears at the full-width mirror coordinate"
@@ -108,7 +110,8 @@
    (lambda () (fight-renderer-close! r))))
 
 ; paint : any/c any/c any/c any/c [any/c] -> any/c
-;   Exercises paint using the explicit fixtures or arguments supplied by this check.
+;   Draws a fixed festive scene containing tree lights, snow, a mirrored hat and a bauble for
+;   raster/GPU comparisons.
 (define (paint canvas holiday frame-renderer frame [context #f])
   (with-skia ([background (image-from-file courtyard)])
     (define image (if context (gpu-upload-image context background) background))

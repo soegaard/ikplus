@@ -9,15 +9,15 @@
          "../../christmas/assets.rkt" "../../christmas/render.rkt" "../../fight/bank.rkt")
 
 ; original-atlas : path?
-;   Anchors the original atlas to this module, independent of the process working directory.
+;   Original ball atlas shown beside the generated Christmas baubles.
 (define-runtime-path original-atlas "../../assets/balls_and_head_atlas.png")
 
 ; pose-inks : vector?
-;   Holds pose inks for the operations in this module.
+;   RGB colors used to preview the eight original fighter body inks.
 (define pose-inks '#(#x000000 #xffbb99 #xdddddd #x999999 #x0e0e10 #xba6746 #xed202b #x747474))
 
 ; pose-image : any/c -> any/c
-;   Exercises pose image using the explicit fixtures or arguments supplied by this check.
+;   Converts an 80-by-96 indexed fighter pose to a transparent Skia RGBA image for comparison sheets.
 (define (pose-image pose)
   (define rgba (make-bytes (* 80 96 4)))
   (for ([ink (in-bytes (pose-data-pixels pose))] [i (in-range 0 (bytes-length rgba) 4)]
@@ -29,7 +29,7 @@
   (rgba-bytes->image 80 96 rgba #:premultiplied? #t))
 
 ; labelled-png : any/c any/c any/c -> void?
-;   Exercises labelled png using the explicit fixtures or arguments supplied by this check.
+;   Adds text labels to a rendered sheet through Racket's bitmap drawing API and saves it as PNG.
 (define (labelled-png surface labels path)
   (define bitmap (surface->bitmap surface))
   (define dc (new draw:bitmap-dc% [bitmap bitmap]))
@@ -41,7 +41,8 @@
     (error 'christmas-contact-sheet "could not write ~a" path)))
 
 ; write-hat-sheet : any/c any/c any/c any/c any/c any/c -> any/c
-;   Exercises write hat sheet using the explicit fixtures or arguments supplied by this check.
+;   Exports normal and mirrored fighter poses beside their Santa-hat versions for visual placement
+;   review.
 (define (write-hat-sheet renderer bank start count directory scale)
   (define columns 4)
   (define columns-per-pose 4)
@@ -79,7 +80,7 @@
     (labelled-png sheet labels (build-path directory (format "hats-from-~a.png" start)))))
 
 ; write-bauble-sheet : any/c any/c -> any/c
-;   Exercises write bauble sheet using the explicit fixtures or arguments supplied by this check.
+;   Exports original balls and Christmas baubles side by side across every design and animation frame.
 (define (write-bauble-sheet renderer directory)
   (define tile-width 18)
   (define tile-height 12)
@@ -99,11 +100,11 @@
 (module+ main
 
   ; scale : any/c
-  ;   Defines scale in the representation used by this module.
+  ;   Output scale for hat contact sheets, doubled by the --double option.
   (define scale 1)
 
   ; directory : any/c
-  ;   Holds directory for the operations in this module.
+  ;   Command-line destination for the hat and bauble comparison PNGs.
   (define directory
     (command-line
      #:once-each [("--double") "Export the hat sheets at double scale" (set! scale 2)]
@@ -111,11 +112,11 @@
   (make-directory* directory)
 
   ; bank : any/c
-  ;   Holds bank for the operations in this module.
+  ;   Original decoded fighter poses used in the hat comparison sheets.
   (define bank (load-fight-bank))
 
   ; renderer : any/c
-  ;   Holds renderer for the operations in this module.
+  ;   Christmas artwork cache supplying hats and the generated bauble atlas.
   (define renderer (make-christmas-renderer))
   (dynamic-wind
    void

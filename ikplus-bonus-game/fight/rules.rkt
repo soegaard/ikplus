@@ -7,15 +7,15 @@
 
 (struct local-result (leaders) #:transparent)
 ;; leaders : (listof (integer-in 0 2))
-;;   Leaders retained by the local result record.
+;;   Fighter slots tied for the best standing key; one entry represents an outright winner.
 
 ; rank-by-score : any/c -> any/c
-;   Returns rank by score for the supplied state or lookup arguments.
+;   Sorts slots 0, 1 and 2 by descending supplied score, preserving slot order for ties.
 (define (rank-by-score score)
   (sort '(0 1 2) > #:key score))
 
 ; resolve-local-result : any/c any/c -> local-result?
-;   Returns resolve local result for the supplied state or lookup arguments.
+;   Collects every fighter tied with the highest-ranked score for a local multiplayer result.
 (define (resolve-local-result standings score)
   (define best (score (car standings)))
   (local-result (filter (lambda (slot) (= (score slot) best)) standings)))

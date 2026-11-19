@@ -7,13 +7,13 @@
          "../effects-worker.rkt" "../mod-player.rkt" "../music-bank.rkt" "../music-mixer.rkt")
 
 ; assets : path?
-;   Anchors the assets to this module, independent of the process working directory.
+;   Packaged asset root supplying MOD fixtures for mixer tests.
 (define-runtime-path assets "../../assets")
 
 (module+ test
 
   ; bank : any/c
-  ;   Provides the bank fixture used by the checks below.
+  ;   Original addressed score and sample bank shared by the music test cases.
   (define bank (load-music-bank))
   (test-case "rendered music is independent of PCM block boundaries"
     (define whole (make-music-mixer bank))

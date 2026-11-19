@@ -11,41 +11,42 @@
          (struct-out replica) (struct-out strip))
 
 ; default-assets : path?
-;   Anchors the default assets to this module, independent of the process working directory.
+;   Packaged title artwork, scripts, palettes and miniature-fighter tables.
 (define-runtime-path default-assets "../assets/title")
 (struct title-bank (tables words-table replicas poses fingerprint) #:transparent)
 ;; tables : (hash/c symbol? bytes?)
-;;   Tables retained by the title bank record.
+;;   Immutable extracted byte strings keyed by original title/fighter table name.
 ;; words-table : (hash/c symbol? (vectorof exact-nonnegative-integer?))
-;;   Words table retained by the title bank record.
+;;   Cached vectors of big-endian sixteen-bit entries for palettes and animation control tables.
 ;; replicas : (vectorof replica?)
-;;   Replicas retained by the title bank record.
+;;   Twenty-two miniature-fighter placements decoded from the original title tables.
 ;; poses : (vectorof (cons/c (listof strip?) (listof strip?)))
-;;   Poses retained by the title bank record.
+;;   Pose-indexed pairs of normal and mirrored one-bit fighter strip lists.
 ;; fingerprint : string?
-;;   Fingerprint retained by the title bank record.
+;;   SHA-256 digest of the validated title data blob, encoded as lowercase hexadecimal.
 (struct replica (phase mirrored? height destination) #:transparent)
 ;; phase : exact-integer?
-;;   Phase retained by the replica record.
+;;   Byte offset selecting this miniature's phase in the preview animation ring.
 ;; mirrored? : boolean?
-;;   Whether mirrored.
+;;   Selects the reflected miniature image when composing this replica.
 ;; height : exact-integer?
-;;   Height in the coordinate system of this record’s producer.
+;;   Replica size in screen rows: twenty for the small copy or forty for the larger one.
 ;; destination : exact-integer?
-;;   Destination retained by the replica record.
+;;   Byte offset in the row-interleaved four-plane title screen at which the replica is stamped.
 (struct strip (offset rows) #:transparent)
 ;; offset : exact-integer?
-;;   Offset retained by the strip record.
+;;   Offset of a sixteen-pixel mask column in the original fighter layout, using a 160-byte row
+;;   stride.
 ;; rows : bytes?
-;;   Rows retained by the strip record.
+;;   Consecutive big-endian sixteen-bit mask rows for one fighter strip.
 
 ; invalid : any/c ... -> any/c
-;   Holds invalid for the operations in this module.
+;   Raises a title-bank loading error with a formatted asset-validation message.
 (define (invalid format-string . args)
   (apply error 'load-title-bank format-string args))
 
 ; hex : any/c -> any/c
-;   Returns hex for the supplied state or lookup arguments.
+;   Encodes bytes as lowercase hexadecimal for asset digest comparisons.
 (define (hex bs)
   (define digits "0123456789abcdef")
   (list->string
@@ -53,16 +54,16 @@
      (string-ref digits (bitwise-and 15 (arithmetic-shift byte (- shift)))))))
 
 ; title-bank-data : any/c any/c -> any/c
-;   Returns title bank data for the supplied state or lookup arguments.
+;   Retrieves an extracted byte table by its original source label.
 (define (title-bank-data bank name) (hash-ref (title-bank-tables bank) name))
 
 ; title-bank-words : any/c any/c -> any/c
-;   Returns title bank words for the supplied state or lookup arguments.
+;   Retrieves a predecoded sixteen-bit table by its original source label.
 (define (title-bank-words bank name) (hash-ref (title-bank-words-table bank) name))
 ;; Symbols in this table follow the names in the R66 listing.
 
 ; palette-tables : list?
-;   Holds palette tables for the operations in this module.
+;   Source labels of the sixteen-color palettes required by title animation stages.
 (define palette-tables
   '(TitleBlackPalette TitleParticleBasePalette TitleCurrentPalette
                       TitleParticleAccentPalette TitleParticleBlackTarget TitleLogoPalette1
@@ -72,7 +73,7 @@
                       TitleIsolatedCreditPalette TitlePuzzlePalette))
 
 ; required-sizes : list?
-;   Holds required sizes for the operations in this module.
+;   Expected byte counts for every required title and preview table.
 (define required-sizes
   (append (map (lambda (name) (cons name 32)) palette-tables)
           '((TitleArt . 32160) (TitleStageHandlers . 132)
@@ -94,7 +95,7 @@
                                (FighterMoveStreams . #x312) (FighterAI . #x185))))
 
 ; word-tables : list?
-;   Holds word tables for the operations in this module.
+;   Source tables decoded once into sixteen-bit vectors for repeated animation lookup.
 (define word-tables
   (append palette-tables
           '(TitleParticleLatePalettes TitleParticleColorRamp TitleParticleDirectionSetA
@@ -109,7 +110,7 @@
                                       TitleHelpColorStream)))
 
 ; load-strips : any/c any/c any/c -> any/c
-;   Loads strips for the supplied arguments.
+;   Validates packed fighter strips and builds normal and horizontally mirrored mask lists.
 (define (load-strips data start end)
   (let loop ([cursor start] [normal '()] [mirrored '()])
     (cond
@@ -132,7 +133,8 @@
              (cons (strip (+ (* y 160) (- 8 x)) reflection) mirrored))])))
 
 ; load-title-bank : [any/c] -> title-bank?
-;   Loads title bank for the supplied arguments.
+;   Verifies manifest layout, hashes and table sizes, then decodes palettes, miniature placements and
+;   all ninety-six fighter masks.
 (define (load-title-bank [directory default-assets])
   (define manifest (call-with-input-file (build-path directory "manifest.json") read-json))
   (unless (and (equal? (hash-ref manifest 'schema #f) "ikplus.retail-title.v1")

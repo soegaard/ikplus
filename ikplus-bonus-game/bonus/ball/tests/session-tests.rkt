@@ -9,12 +9,12 @@
          "../../../audio/protocol.rkt")
 
 ; put-ball! : any/c any/c any/c -> any/c
-;   Exercises put ball using the explicit fixtures or arguments supplied by this check.
+;   Installs a fixture projectile in a session's chosen ball slot.
 (define (put-ball! session slot b)
   (vector-set! (world-balls (bonus-session-world session)) slot b))
 
 ; id : any/c -> any/c
-;   Exercises id using the explicit fixtures or arguments supplied by this check.
+;   Extracts a returned sound command's effect ID, preserving #f when no command was emitted.
 (define (id command) (and command (effect-intent-id command)))
 
 (test-case "same-scan body collisions, contact flags, and continued motion"

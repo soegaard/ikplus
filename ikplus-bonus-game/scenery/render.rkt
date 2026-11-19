@@ -22,52 +22,50 @@
 (provide scenery-render@)
 
 ; scenery-render@ : unit?
-;   Owns scenery render state and callbacks for one application instance.
+;   Provides common courtyard, water and creature painters for gameplay and reference captures.
 (define-unit scenery-render@
   (import configuration^ ambient^ audio^ periscope^ scenery^ theme^ window^)
   (export scenery-render^)
 
   ; ambient-panel-order : syntax
-  ;   Reads and writes ambient panel order through its owning component; introduces no copied state.
+  ;   Shared access to the ordered panel names included in the ambient capture.
   (define-state-link ambient-panel-order ambient-panel-order-ref ambient-panel-order-set!)
 
   ; ambient-showcase-state : syntax
-  ;   Reads and writes ambient showcase state through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the independent creature animations used by ambient capture panels.
   (define-state-link ambient-showcase-state ambient-showcase-state-ref ambient-showcase-state-set!)
 
   ; ambient-state : syntax
-  ;   Reads and writes ambient state through its owning component; introduces no copied state.
+  ;   Shared access to the active bird, fish, spider, crawler or Pac-Man animation.
   (define-state-link ambient-state ambient-state-ref ambient-state-set!)
 
   ; background-state : syntax
-  ;   Reads and writes background state through its owning component; introduces no copied state.
+  ;   Shared access to the falling leaves, grounded leaves and periscope animation.
   (define-state-link background-state background-state-ref background-state-set!)
 
   ; effects : syntax
-  ;   Reads and writes effects through its owning component; introduces no copied state.
+  ;   Shared access to the audio engine that sends music and sound-effect commands to its worker.
   (define-state-link effects effects-ref effects-set!)
 
   ; foam-state : syntax
-  ;   Reads and writes foam state through its owning component; introduces no copied state.
+  ;   Shared access to the eight foam streams whose masks produce shoreline patches.
   (define-state-link foam-state foam-state-ref foam-state-set!)
 
   ; periscope-showcase-state : syntax
-  ;   Reads and writes periscope showcase state through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the independent periscope scripts shown together in capture mode.
   (define-state-link periscope-showcase-state periscope-showcase-state-ref
     periscope-showcase-state-set!)
 
   ; scenery-state : syntax
-  ;   Reads and writes scenery state through its owning component; introduces no copied state.
+  ;   Shared access to the scheduler selecting and advancing one original scenery event at a time.
   (define-state-link scenery-state scenery-state-ref scenery-state-set!)
 
   ; view : syntax
-  ;   Reads and writes view through its owning component; introduces no copied state.
+  ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
   ; water-state : syntax
-  ;   Reads and writes water state through its owning component; introduces no copied state.
+  ;   Shared access to the row phases and wave deltas used by the sun reflection and shoreline.
   (define-state-link water-state water-state-ref water-state-set!)
 
   ; draw-periscope-views : any/c any/c any/c -> void?
@@ -106,7 +104,7 @@
                         (- (periscope-view-y p) 12))))
 
   ; draw-leaf-parts : any/c any/c any/c -> void?
-  ;   Draws leaf parts for the supplied arguments.
+  ;   Draws the surviving leaf fragments from their destination coordinates and atlas rectangles.
   (define (draw-leaf-parts canvas effects parts)
     (unless (null? parts)
       (draw-atlas canvas effects
@@ -117,7 +115,8 @@
                   #:sampling 'nearest)))
 
   ; draw-background-effects : any/c any/c -> void?
-  ;   Draws background effects for the supplied arguments.
+  ;   Draws falling and surviving grounded leaves, periscopes with wakes, and the optional diagnostic
+  ;   worm.
   (define (draw-background-effects canvas art)
     (define effects (art-set-effects art))
     (define leaf-parts
@@ -194,7 +193,7 @@
                   #:sampling 'nearest)))
 
   ; draw-retail-ambient : any/c any/c -> any/c
-  ;   Draws retail ambient for the supplied arguments.
+  ;   Draws either the active creature or all creatures in the selected capture panels.
   (define (draw-retail-ambient canvas art)
     (define views
       (if ambient-showcase-state
@@ -206,7 +205,7 @@
     (draw-ambient-views canvas art views))
 
   ; draw-ambient-location-numbers : any/c any/c any/c -> void?
-  ;   Draws ambient location numbers for the supplied arguments.
+  ;   Labels capture sprites with their original scenery-site indices.
   (define (draw-ambient-location-numbers canvas font views)
     (for ([view (in-list views)])
       (draw-retail-text canvas font
@@ -215,21 +214,22 @@
                         (- (ambient-view-y view) 9))))
 
   ; recorded-water-reflection : any/c -> any/c
-  ;   Returns recorded water reflection for the supplied state or lookup arguments.
+  ;   Reads the saved reflection-row frames from either supported capture record type.
   (define (recorded-water-reflection frame)
     (if (captured-periscope-frame? frame)
         (captured-periscope-frame-reflection frame)
         (captured-ambient-frame-reflection frame)))
 
   ; recorded-water-shore : any/c -> any/c
-  ;   Returns recorded water shore for the supplied state or lookup arguments.
+  ;   Reads the saved shoreline frames from either supported capture record type.
   (define (recorded-water-shore frame)
     (if (captured-periscope-frame? frame)
         (captured-periscope-frame-shore frame)
         (captured-ambient-frame-shore frame)))
 
   ; draw-water-effects : any/c any/c [any/c] [#:shore? boolean?] [#:reflection? boolean?] -> void?
-  ;   Draws water effects for the supplied arguments.
+  ;   Draws the eighteen shoreline patches and twenty-one reflection rows from live or captured wave
+  ;   phases.
   (define (draw-water-effects canvas art [recorded-frame #f]
                               #:shore? [shore? #t] #:reflection? [reflection? #t])
     (define water (art-set-water art))
@@ -284,7 +284,8 @@
                 #:sampling 'nearest))
 
   ; draw-courtyard! : any/c any/c any/c any/c [#:animate? boolean?] -> void?
-  ;   Draws courtyard in the supplied mutable state.
+  ;   Composes the courtyard, water, scenery visitors and optional Christmas decorations in drawing
+  ;   order.
   (define (draw-courtyard! canvas art context holiday #:animate? [animate? #t])
     (define tick (and holiday (christmas-tick)))
     (draw-image-rect canvas (art-set-background art) 0 0 scene-width scene-height

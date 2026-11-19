@@ -7,11 +7,11 @@
 (provide check-source check-file maintained-racket-files)
 
 ; game-root : path?
-;   Anchors the game root to this module, independent of the process working directory.
+;   Game source root whose maintained Racket files are checked for house-style conformance.
 (define-runtime-path game-root "../..")
 
 ; ignored-directories : list?
-;   Holds ignored directories for the operations in this module.
+;   Generated or repository-metadata directories excluded from maintained Racket source discovery.
 (define ignored-directories '("compiled" "__pycache__" ".git"))
 
 ; maintained-racket-files : path-string? -> (listof path?)
@@ -148,11 +148,11 @@
 (module+ main
 
   ; paths : any/c
-  ;   Holds paths for the operations in this module.
+  ;   Maintained Racket source files selected for this house-style check.
   (define paths (maintained-racket-files game-root))
 
   ; failures : any/c
-  ;   Holds failures for the operations in this module.
+  ;   Style violations collected across all checked source files.
   (define failures (append-map check-file paths))
   (for-each displayln failures)
   (printf "House style: ~a Racket files, ~a issues.\n" (length paths) (length failures))

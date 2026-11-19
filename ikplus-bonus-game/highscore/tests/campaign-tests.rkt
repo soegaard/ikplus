@@ -8,7 +8,7 @@
          "../../fight/state.rkt" "../../fight/session.rkt")
 
 ; defaults : any/c
-;   Provides the defaults fixture used by the checks below.
+;   Original Top-50 table used as the baseline for qualification, entry or persistence checks.
 (define defaults (make-default-highscore-table (load-highscore-bank)))
 
 (test-case

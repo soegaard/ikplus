@@ -24,35 +24,38 @@
                              [reaction #:mutable] [loose-shield #:mutable]
                              [award-sequence #:mutable] [awards #:mutable]))
 ;; world : world?
-;;   World retained by the bonus session record.
+;;   Ball positions, velocities, spawn schedule and hit/completion state.
 ;; defender : shield?
-;;   Defender retained by the bonus session record.
+;;   Current pose of the player-controlled shield and its paired body sprite.
 ;; score : bonus-score?
-;;   Score retained by the bonus session record.
+;;   Decimal bonus points, deflection count and completion-award latch.
 ;; sound : bonus-sound-state?
-;;   Sound retained by the bonus session record.
+;;   Pending and delayed sound requests serviced alongside the ball simulation.
 ;; masks : (or/c #f masks?)
-;;   Masks retained by the bonus session record.
+;;   Loaded pixel coverage for balls, shield views and fighter poses, or #f without collision assets.
 ;; targets : (or/c #f collision-targets?)
-;;   Targets retained by the bonus session record.
+;;   Cached collision planes for changing post-hit fighter and loose-shield placements, or #f without
+;;   masks.
 ;; tick : exact-nonnegative-integer?
-;;   Tick in this model’s service ticks.
+;;   Number of 50 Hz audio/simulation services since this bonus session was created.
 ;; phase : symbol?
-;;   Phase retained by the bonus session record.
+;;   Turn lifecycle: playing, recovering from a hit, draining remaining balls, or finished.
 ;; active-count : exact-nonnegative-integer?
-;;   Active count retained by the bonus session record.
+;;   Number of occupied ball slots visited in the last object pass, before spawning a new ball.
 ;; reaction : (or/c #f reaction?)
-;;   Reaction retained by the bonus session record.
+;;   Knockdown animation after the first body hit, or #f while the player still holds the shield.
 ;; loose-shield : (or/c #f ball?)
-;;   Loose shield retained by the bonus session record.
+;;   Ball-physics object carrying the dropped shield after a hit, or #f before release or after
+;;   removal.
 ;; award-sequence : exact-nonnegative-integer?
-;;   Award sequence retained by the bonus session record.
+;;   Increasing ID assigned to each score award for campaign transfer.
 ;; awards : (listof bonus-award?)
-;;   Awards retained by the bonus session record.
+;;   Undrained score awards in reverse chronological order.
 
 ; make-bonus-session : any/c [#:seed exact-integer?] [#:sound? boolean?] [#:sound-state any/c]
 ;     [#:difficulty any/c] [#:spawn-distance exact-integer?] -> bonus-session?
-;   Creates bonus session for the supplied arguments.
+;   Creates a ball world, defender, score tally and optional collision cache with the requested seed
+;   and difficulty.
 (define (make-bonus-session masks #:seed [seed #x1988] #:sound? [sound? #f]
                             #:sound-state [sound (make-sound-state #:enabled? sound?)]
                             #:difficulty [difficulty #f] #:spawn-distance [distance 0])
@@ -64,7 +67,7 @@
                  defender (make-bonus-score) sound masks targets 0 'playing 0 #f #f 0 '()))
 
 ; note-award! : any/c any/c any/c -> any/c
-;   Applies note award to the supplied mutable state.
+;   Queues a campaign score award with a new sequence ID and an amount in packed-BCD hundreds.
 (define (note-award! session kind hundreds)
   (define sequence (add1 (bonus-session-award-sequence session)))
   (set-bonus-session-award-sequence! session sequence)
@@ -73,19 +76,19 @@
                                    (bonus-session-awards session))))
 
 ; bonus-take-awards! : any/c -> list?
-;   Applies bonus take awards to the supplied mutable state.
+;   Returns pending score awards in chronological order and clears the queue.
 (define (bonus-take-awards! session)
   (define awards (bonus-session-awards session))
   (set-bonus-session-awards! session '())
   (reverse awards))
 
 ; bonus-finished? : any/c -> boolean?
-;   Tests whether bonus finished holds for the supplied state.
+;   Reports whether the turn has drained its active balls and entered the finished phase.
 (define (bonus-finished? session)
   (eq? (bonus-session-phase session) 'finished))
 
 ; bonus-fighter : any/c -> any/c
-;   Returns bonus fighter for the supplied state or lookup arguments.
+;   Returns the current held-shield body placement or the active knockdown placement.
 (define (bonus-fighter session)
   (define reaction (bonus-session-reaction session))
   (if reaction
@@ -93,7 +96,8 @@
       (held-fighter-placement (bonus-session-defender session))))
 
 ; bonus-shield : any/c -> any/c
-;   Returns bonus shield for the supplied state or lookup arguments.
+;   Returns the held or falling shield's visible placement, or #f once the loose shield has
+;   disappeared.
 (define (bonus-shield session)
   (define defender (bonus-session-defender session))
   (cond [(not (world-hit? (bonus-session-world session))) (held-shield-placement defender)]
@@ -105,7 +109,7 @@
         [else #f]))
 
 ; begin-hit! : any/c any/c any/c any/c -> any/c
-;   Starts hit in the supplied mutable state.
+;   Starts the knockdown animation, releases a bouncing shield and queues the initial body-hit sound.
 (define (begin-hit! session slot b trace)
   (define defender (bonus-session-defender session))
   (define state (shield-state defender))
@@ -118,11 +122,11 @@
   (sound-note-first-hit! (bonus-session-sound session) slot #:trace trace))
 
 ; empty-contacts : vector?
-;   Holds empty contacts for the operations in this module.
+;   Four no-contact entries used when collision processing is disabled.
 (define empty-contacts '#(#f #f #f #f))
 
 ; step-objects! : any/c any/c boolean? boolean? any/c -> void?
-;   Advances objects in the supplied mutable state.
+;   Samples contacts, advances balls and the loose shield, records awards and detects turn completion.
 (define (step-objects! session overrides collisions? player-hit? trace)
   (define world (bonus-session-world session))
   (define sound (bonus-session-sound session))
@@ -178,7 +182,7 @@
       (note-award! session 'completion #x50))))
 
 ; foreground! : any/c any/c any/c -> any/c
-;   Applies foreground to the supplied mutable state.
+;   Advances the knockdown animation after a hit, otherwise applies the player's shield direction.
 (define (foreground! session nibble trace)
   (define reaction (bonus-session-reaction session))
   (cond [reaction
@@ -210,7 +214,7 @@
   (service-bonus! session preview-nibble #f #f #f #f trace))
 
 ; bonus-clear-presentation! : any/c -> any/c
-;   Applies bonus clear presentation to the supplied mutable state.
+;   Clears the cached fighter/shield collision planes and removes any loose shield at a scene handoff.
 (define (bonus-clear-presentation! session)
   (define targets (bonus-session-targets session))
   (when targets
@@ -218,7 +222,8 @@
   (set-bonus-session-loose-shield! session #f))
 
 ; service-bonus! : any/c any/c boolean? boolean? boolean? any/c any/c -> any/c
-;   Services bonus in the supplied mutable state.
+;   Services sound, optional ball motion and optional foreground input; shield-hit requests can be
+;   promoted on this same tick.
 (define (service-bonus! session nibble objects? collisions? player-hit? overrides trace)
   (define tick (add1 (bonus-session-tick session)))
   (set-bonus-session-tick! session tick)

@@ -24,121 +24,120 @@
 (provide ambient@)
 
 ; ambient@ : unit?
-;   Owns ambient state and callbacks for one application instance.
+;   Records ambient showcase panels and exports their frozen frames without advancing live animation.
 (define-unit ambient@
   (import configuration^ audio^ clock^ diagnostics^ lifecycle^ pause^ periscope^ presenter^
           scenery^ scenery-render^ scenes^ service^ window^)
   (export ambient^)
 
   ; ambient-button : syntax
-  ;   Reads and writes ambient button through its owning component; introduces no copied state.
+  ;   Shared access to the diagnostics button that starts the ambient-animation capture.
   (define-state-link ambient-button ambient-button-ref ambient-button-set!)
 
   ; bird-button : syntax
-  ;   Reads and writes bird button through its owning component; introduces no copied state.
+  ;   Shared access to the diagnostics button that starts the bird capture.
   (define-state-link bird-button bird-button-ref bird-button-set!)
 
   ; closed? : syntax
-  ;   Reads and writes closed through its owning component; introduces no copied state.
+  ;   Shared access to the flag preventing callbacks from using resources after window shutdown.
   (define-state-link closed? closed?-ref closed?-set!)
 
   ; cpu-art : syntax
-  ;   Reads and writes cpu art through its owning component; introduces no copied state.
+  ;   Shared access to the courtyard, font and sprite images loaded for raster rendering.
   (define-state-link cpu-art cpu-art-ref cpu-art-set!)
 
   ; effects : syntax
-  ;   Reads and writes effects through its owning component; introduces no copied state.
+  ;   Shared access to the audio engine that sends music and sound-effect commands to its worker.
   (define-state-link effects effects-ref effects-set!)
 
   ; leaf-button : syntax
-  ;   Reads and writes leaf button through its owning component; introduces no copied state.
+  ;   Shared access to the diagnostics button that starts the leaf-eater capture.
   (define-state-link leaf-button leaf-button-ref leaf-button-set!)
 
   ; pacman-button : syntax
-  ;   Reads and writes pacman button through its owning component; introduces no copied state.
+  ;   Shared access to the diagnostics button that starts the Pac-Man capture.
   (define-state-link pacman-button pacman-button-ref pacman-button-set!)
 
   ; paused? : syntax
-  ;   Reads and writes paused through its owning component; introduces no copied state.
+  ;   Shared access to the application freeze flag checked before simulation updates.
   (define-state-link paused? paused?-ref paused?-set!)
 
   ; periscope-button : syntax
-  ;   Reads and writes periscope button through its owning component; introduces no copied state.
+  ;   Shared access to the diagnostics button that starts the periscope capture.
   (define-state-link periscope-button periscope-button-ref periscope-button-set!)
 
   ; periscope-export-timer : syntax
-  ;   Reads and writes periscope export timer through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the GUI timer that exports recorded periscope frames incrementally.
   (define-state-link periscope-export-timer periscope-export-timer-ref periscope-export-timer-set!)
 
   ; periscope-recording : syntax
-  ;   Reads and writes periscope recording through its owning component; introduces no copied state.
+  ;   Shared access to the recorded periscope frames awaiting playback or PNG export.
   (define-state-link periscope-recording periscope-recording-ref periscope-recording-set!)
 
   ; scenery? : syntax
-  ;   Reads and writes scenery through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling the courtyard background image.
   (define-state-link scenery? scenery?-ref scenery?-set!)
 
   ; ticker : syntax
-  ;   Reads and writes ticker through its owning component; introduces no copied state.
+  ;   Shared access to the GUI timer driving input polling, simulation and frame requests.
   (define-state-link ticker ticker-ref ticker-set!)
 
   ; view : syntax
-  ;   Reads and writes view through its owning component; introduces no copied state.
+  ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
   ; ambient-showcase-state : any/c
-  ;   Initializes ambient showcase state before this component begins servicing events.
+  ;   The independent creature animations used by ambient capture panels.
   (define ambient-showcase-state #f)
 
   ; ambient-recording : any/c
-  ;   Initializes ambient recording before this component begins servicing events.
+  ;   The recorded ambient frames awaiting playback or PNG export.
   (define ambient-recording #f)
 
   ; ambient-capture-target : any/c
-  ;   Holds ambient capture target for the operations in this module.
+  ;   The number of frames requested for the current ambient capture.
   (define ambient-capture-target ambient-capture-length)
 
   ; ambient-recorded-count : any/c
-  ;   Defines ambient recorded count in the representation used by this module.
+  ;   The number of ambient frames recorded so far.
   (define ambient-recorded-count 0)
 
   ; ambient-export-directory : any/c
-  ;   Initializes ambient export directory before this component begins servicing events.
+  ;   Destination directory reserved for the current ambient recording and its exported files.
   (define ambient-export-directory #f)
 
   ; ambient-export-index : any/c
-  ;   Defines ambient export index in the representation used by this module.
+  ;   Zero-based index of the next recorded ambient frame to export as PNG.
   (define ambient-export-index 0)
 
   ; ambient-export-surface : any/c
-  ;   Initializes ambient export surface before this component begins servicing events.
+  ;   Reusable raster surface on which recorded ambient frames are composed for PNG export.
   (define ambient-export-surface #f)
 
   ; ambient-export-timer : any/c
-  ;   Initializes ambient export timer before this component begins servicing events.
+  ;   The GUI timer that exports recorded ambient frames incrementally.
   (define ambient-export-timer #f)
 
   ; ambient-capture-status : any/c
-  ;   Holds ambient capture status for the operations in this module.
+  ;   The progress text for recording and exporting ambient frames.
   (define ambient-capture-status "Ambient capture: idle")
 
   ; ambient-panel-order : any/c
-  ;   Holds ambient panel order for the operations in this module.
+  ;   The ordered panel names included in the ambient capture.
   (define ambient-panel-order standard-ambient-panels)
 
   ; leaf-panel-backgrounds : any/c
-  ;   Initializes leaf panel backgrounds before this component begins servicing events.
+  ;   The precomposited backgrounds used by the leaf-eater capture panels.
   (define leaf-panel-backgrounds #f)
 
   ; set-ambient-capture-status! : any/c -> any/c
-  ;   Updates ambient capture status in the supplied mutable state.
+  ;   Changes capture progress text and refreshes the diagnostics labels.
   (define (set-ambient-capture-status! message)
     (set! ambient-capture-status message)
     (refresh-labels!))
 
   ; stop-ambient-export! : -> void?
-  ;   Applies stop ambient export to the component-owned state.
+  ;   Stops the incremental export timer and releases its raster surface.
   (define (stop-ambient-export!)
     (when ambient-export-timer
       (send ambient-export-timer stop)
@@ -148,7 +147,8 @@
       (set! ambient-export-surface #f)))
 
   ; cancel-ambient-capture! : -> void?
-  ;   Cancels ambient capture in the component-owned state.
+  ;   Cancels recording/export, clears retained frames, reenables capture controls and resumes the
+  ;   game timer if export had stopped it.
   (define (cancel-ambient-capture!)
     (define busy? (or ambient-recording ambient-export-timer))
     (define exporting? (or ambient-export-timer ambient-export-surface))
@@ -171,7 +171,8 @@
       (set-ambient-capture-status! "Ambient capture: canceled")))
 
   ; next-ambient-output-directory : -> any/c
-  ;   Returns next ambient output directory for the supplied state or lookup arguments.
+  ;   Finds an unused numbered directory under the selected ambient capture root without overwriting
+  ;   an earlier recording.
   (define (next-ambient-output-directory)
     (define birds? (eq? (car ambient-panel-order) 'bird-0))
     (define pacman? (eq? (car ambient-panel-order) 'pacman-0))
@@ -195,7 +196,8 @@
           directory)))
 
   ; write-ambient-csv! : any/c -> any/c
-  ;   Writes ambient csv in the supplied mutable state.
+  ;   Writes per-frame creature positions, atlas poses and spider-thread coordinates for each capture
+  ;   panel.
   (define (write-ambient-csv! directory)
     (call-with-output-file (build-path directory "frames.csv")
       (lambda (out)
@@ -279,7 +281,8 @@ ead_x,thread_start_y,thread_end_y_exclusive"
                           4 2))))
 
   ; finish-ambient-export! : [any/c] -> any/c
-  ;   Completes ambient export in the supplied mutable state.
+  ;   Releases export resources and reports completion or failure, resuming interactive play or
+  ;   exiting an automatic capture run.
   (define (finish-ambient-export! [failure #f])
     (define destination ambient-export-directory)
     (stop-ambient-export!)
@@ -309,7 +312,8 @@ ead_x,thread_start_y,thread_end_y_exclusive"
         (request-frame!)))
 
   ; export-ambient-batch! : -> void?
-  ;   Applies export ambient batch to the component-owned state.
+  ;   Draws and saves a bounded batch of recorded PNG frames, updates progress and finishes when the
+  ;   target is reached.
   (define (export-ambient-batch!)
     (with-handlers ([exn:fail? (lambda (error)
                                  (finish-ambient-export! error))])
@@ -335,7 +339,8 @@ ead_x,thread_start_y,thread_end_y_exclusive"
         (finish-ambient-export!))))
 
   ; begin-ambient-export! : -> any/c
-  ;   Starts ambient export in the component-owned state.
+  ;   Stops simulation, writes capture metadata and viewer files, then starts incremental PNG export
+  ;   on a reusable four-panel surface.
   (define (begin-ambient-export!)
     (when ticker (send ticker stop))
     (with-handlers ([exn:fail? (lambda (error)
@@ -357,7 +362,8 @@ ead_x,thread_start_y,thread_end_y_exclusive"
       (send ambient-export-timer start 10)))
 
   ; preview-ambient! : [boolean?] [boolean?] [boolean?] -> void?
-  ;   Applies preview ambient to the supplied mutable state.
+  ;   Starts the selected creature, bird, Pac-Man or leaf-eater recording with independent panel
+  ;   models and disabled competing capture controls.
   (define (preview-ambient! [birds? #f] [pacman? #f] [leaf? #f])
     (unless (or (not (practice-bonus?)) ambient-recording ambient-export-timer
                 periscope-recording periscope-export-timer)
@@ -416,65 +422,65 @@ ead_x,thread_start_y,thread_end_y_exclusive"
         (request-frame!))))
 
   ; ambient-showcase-state-ref : -> any/c
-  ;   Reads the current ambient showcase state from this component.
+  ;   Returns the independent creature animations used by ambient capture panels.
   (define (ambient-showcase-state-ref) ambient-showcase-state)
 
   ; ambient-showcase-state-set! : any/c -> void?
-  ;   Replaces this component’s ambient showcase state with the supplied value.
+  ;   Replaces the independent creature animations used by ambient capture panels.
   (define (ambient-showcase-state-set! value) (set! ambient-showcase-state value))
 
   ; ambient-recording-ref : -> any/c
-  ;   Reads the current ambient recording from this component.
+  ;   Returns the recorded ambient frames awaiting playback or PNG export.
   (define (ambient-recording-ref) ambient-recording)
 
   ; ambient-recording-set! : any/c -> void?
-  ;   Replaces this component’s ambient recording with the supplied value.
+  ;   Replaces the recorded ambient frames awaiting playback or PNG export.
   (define (ambient-recording-set! value) (set! ambient-recording value))
 
   ; ambient-capture-target-ref : -> any/c
-  ;   Reads the current ambient capture target from this component.
+  ;   Returns the number of frames requested for the current ambient capture.
   (define (ambient-capture-target-ref) ambient-capture-target)
 
   ; ambient-capture-target-set! : any/c -> void?
-  ;   Replaces this component’s ambient capture target with the supplied value.
+  ;   Replaces the number of frames requested for the current ambient capture.
   (define (ambient-capture-target-set! value) (set! ambient-capture-target value))
 
   ; ambient-recorded-count-ref : -> any/c
-  ;   Reads the current ambient recorded count from this component.
+  ;   Returns the number of ambient frames recorded so far.
   (define (ambient-recorded-count-ref) ambient-recorded-count)
 
   ; ambient-recorded-count-set! : any/c -> void?
-  ;   Replaces this component’s ambient recorded count with the supplied value.
+  ;   Replaces the number of ambient frames recorded so far.
   (define (ambient-recorded-count-set! value) (set! ambient-recorded-count value))
 
   ; ambient-export-timer-ref : -> any/c
-  ;   Reads the current ambient export timer from this component.
+  ;   Returns the GUI timer that exports recorded ambient frames incrementally.
   (define (ambient-export-timer-ref) ambient-export-timer)
 
   ; ambient-export-timer-set! : any/c -> void?
-  ;   Replaces this component’s ambient export timer with the supplied value.
+  ;   Replaces the GUI timer that exports recorded ambient frames incrementally.
   (define (ambient-export-timer-set! value) (set! ambient-export-timer value))
 
   ; ambient-capture-status-ref : -> any/c
-  ;   Reads the current ambient capture status from this component.
+  ;   Returns the progress text for recording and exporting ambient frames.
   (define (ambient-capture-status-ref) ambient-capture-status)
 
   ; ambient-capture-status-set! : any/c -> void?
-  ;   Replaces this component’s ambient capture status with the supplied value.
+  ;   Replaces the progress text for recording and exporting ambient frames.
   (define (ambient-capture-status-set! value) (set! ambient-capture-status value))
 
   ; ambient-panel-order-ref : -> any/c
-  ;   Reads the current ambient panel order from this component.
+  ;   Returns the ordered panel names included in the ambient capture.
   (define (ambient-panel-order-ref) ambient-panel-order)
 
   ; ambient-panel-order-set! : any/c -> void?
-  ;   Replaces this component’s ambient panel order with the supplied value.
+  ;   Replaces the ordered panel names included in the ambient capture.
   (define (ambient-panel-order-set! value) (set! ambient-panel-order value))
 
   ; leaf-panel-backgrounds-ref : -> any/c
-  ;   Reads the current leaf panel backgrounds from this component.
+  ;   Returns the precomposited backgrounds used by the leaf-eater capture panels.
   (define (leaf-panel-backgrounds-ref) leaf-panel-backgrounds)
 
   ; leaf-panel-backgrounds-set! : any/c -> void?
-  ;   Replaces this component’s leaf panel backgrounds with the supplied value.
+  ;   Replaces the precomposited backgrounds used by the leaf-eater capture panels.
   (define (leaf-panel-backgrounds-set! value) (set! leaf-panel-backgrounds value)))

@@ -9,20 +9,20 @@
          "../../fight/state.rkt" "../../bonus/ball/world.rkt")
 
 ; indices : any/c -> any/c
-;   Exercises indices using the explicit fixtures or arguments supplied by this check.
+;   Composes a fight presentation into a fresh 320-by-200 palette-index buffer.
 (define (indices frame)
   (compose-fight-indices! bank frame (make-bytes (* 320 200))))
 
 ; at : any/c any/c any/c -> byte?
-;   Exercises at using the explicit fixtures or arguments supplied by this check.
+;   Reads the palette index at a screen coordinate in a 320-pixel-wide buffer.
 (define (at pixels x y) (bytes-ref pixels (+ (* y 320) x)))
 
 ; masks-file : path?
-;   Anchors the masks file to this module, independent of the process working directory.
+;   Packaged fighter coverage used to verify bonus body placement in presentation tests.
 (define-runtime-path masks-file "../../assets/provisional_collision_masks.json")
 
 ; fighter-masks : any/c
-;   Provides the fighter masks fixture used by the checks below.
+;   Decoded fighter coverage indexed by pose name for rendered-placement comparisons.
 (define fighter-masks (hash-ref (call-with-input-file masks-file read-json) 'fighters))
 
 (test-case "Bonus intros use the original white and red pose masks, palette and HUD"

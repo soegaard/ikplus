@@ -7,7 +7,8 @@
          "../../fight/state.rkt")
 
 ; enter-bomb! : any/c -> any/c
-;   Exercises enter bomb using the explicit fixtures or arguments supplied by this check.
+;   Positions a fight at the round-five continuation and verifies that its next service enters the
+;   round-six bomb bonus.
 (define (enter-bomb! c)
   (define f (campaign-fight c))
   (define r (fight-state-round f))

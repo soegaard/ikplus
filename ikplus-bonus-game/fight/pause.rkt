@@ -11,26 +11,27 @@
 
 (struct pause-display (saved cursors effects?) #:mutable #:transparent)
 ;; saved : (vectorof (cons/c exact-integer? exact-integer?))
-;;   Saved retained by the pause display record.
+;;   Original coarse X anchors and facing bits for all three fighters, restored when pause ends.
 ;; cursors : (vectorof exact-nonnegative-integer?)
-;;   Cursors retained by the pause display record.
+;;   Per-fighter indices into the repeating 13-move pause choreography.
 ;; effects? : boolean?
-;;   Whether effects.
+;;   Whether the pause animation is allowed to emit sound effects.
 
 ; anchors : any/c
-;   Holds anchors for the operations in this module.
+;   Original horizontal starting anchors for the three pause dancers, in two-pixel units.
 (define anchors (scenery-table 'PauseStartPositions))
 
 ; script : any/c
-;   Holds script for the operations in this module.
+;   Original repeating sequence of move IDs used by the animated pause screen.
 (define script (scenery-table 'PauseMoveSequence))
 
 ; copy-offsets : vector?
-;   Holds copy offsets for the operations in this module.
+;   Additional coarse X offsets for the second copy of each pause dancer.
 (define copy-offsets '#(30 68 104))
 
 ; enter-pause! : any/c -> any/c
-;   Enters pause in the supplied mutable state.
+;   Saves fighter placement, starts the pause choreography and applies the original random animation
+;   stagger.
 (define (enter-pause! state)
   (define saved (make-vector 3))
   (for ([slot '(2 1 0)])
@@ -50,7 +51,8 @@
   pause)
 
 ; advance-pause! : any/c -> void?
-;   Advances pause in the supplied mutable state.
+;   Selects each dancer's next scripted move at an interruptible frame and advances all three
+;   animations.
 (define (advance-pause! state)
   (define pause (fight-state-pause state))
   (for ([slot '(2 1 0)])
@@ -65,7 +67,8 @@
   (for ([slot '(2 1 0)]) (update-animation! state (fighter-at state slot))))
 
 ; pause-picture! : any/c -> fight-picture?
-;   Applies pause picture to the supplied mutable state.
+;   Builds the six-body pause display from two copies of each fighter and advances applicable
+;   hit-marker phases.
 (define (pause-picture! state)
   (define bodies
     (for*/list ([slot '(2 1 0)] [copy '(0 1)])
@@ -84,7 +87,7 @@
                  (fight-round-time (fight-state-round state))))
 
 ; leave-pause! : any/c -> void?
-;   Leaves pause in the supplied mutable state.
+;   Returns fighters to idle at their saved positions and facings, then clears the pause state.
 (define (leave-pause! state)
   (define pause (fight-state-pause state))
   (when pause
@@ -97,7 +100,7 @@
     (set-fight-state-pause! state #f)))
 
 ; toggle-pause-effects! : any/c -> void?
-;   Toggles pause effects in the supplied mutable state.
+;   Enables or disables sound effects for the currently active pause choreography.
 (define (toggle-pause-effects! state)
   (define pause (fight-state-pause state))
   (when pause

@@ -10,23 +10,23 @@
          "../../fight/render.rkt" "../../fight/session.rkt" "../../fight/state.rkt")
 
 ; assets : any/c
-;   Provides the assets fixture used by the checks below.
+;   Original Top-50 fonts, border sprites and initial score data.
 (define assets (load-highscore-bank))
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Original fighter data used to animate and compose the high-score presentation.
 (define bank (load-fight-bank))
 
 ; defaults : any/c
-;   Provides the defaults fixture used by the checks below.
+;   Original Top-50 table used as the baseline for qualification, entry or persistence checks.
 (define defaults (make-default-highscore-table assets))
 
 ; stage : path?
-;   Anchors the stage to this module, independent of the process working directory.
+;   Courtyard PNG beneath the high-score presentation fixtures.
 (define-runtime-path stage "../../assets/game_background.png")
 
 ; browser-view : -> any/c
-;   Exercises browser view using the explicit fixtures or arguments supplied by this check.
+;   Produces a reproducible all-computer score-browser frame after eighty updates.
 (define (browser-view)
   (define fight (make-fight-session bank #:humans '(0 0 0)))
   (define s (make-highscore-browser defaults fight))
@@ -34,7 +34,8 @@
   (highscore-presented-view s))
 
 ; initials-view : -> any/c
-;   Exercises initials view using the explicit fixtures or arguments supplied by this check.
+;   Produces a candidate-entry frame after confirming the first initial and moving the second
+;   selection.
 (define (initials-view)
   (define s (make-highscore-entry defaults (make-fight-session bank) "new" 0 #x8900))
   (for ([_ (in-range 205)]) (highscore-step! s #x0f))
@@ -43,7 +44,8 @@
   (highscore-presented-view s))
 
 ; put-blue-over-table : any/c -> any/c
-;   Exercises put blue over table using the explicit fixtures or arguments supplied by this check.
+;   Moves the blue fighter across the table area so drawing-order behavior is visible in pixel
+;   comparisons.
 (define (put-blue-over-table view)
   (define frame (highscore-view-frame view))
   (define picture (fight-display-picture frame))
@@ -101,7 +103,7 @@
      (= (bytes-ref comparison (+ x (* y 320))) (highscore-view-color v)))))
 
 ; paint : any/c any/c any/c -> any/c
-;   Exercises paint using the explicit fixtures or arguments supplied by this check.
+;   Draws the courtyard and transparent score-screen image at native resolution with nearest sampling.
 (define (paint canvas background image)
   (draw-image-rect canvas background 0 0 320 200 #:sampling 'nearest)
   (draw-image-rect canvas image 0 0 320 200 #:sampling 'nearest))
@@ -154,7 +156,7 @@
 ;; The PNGs use the same logical raster and assets as the application.
 
 ; preview-directory : any/c
-;   Provides the preview directory fixture used by the checks below.
+;   Optional directory from IKPLUS_TOP50_PREVIEWS for retaining rendered comparison images.
 (define preview-directory (getenv "IKPLUS_TOP50_PREVIEWS"))
 (when preview-directory
   (define r (make-fight-renderer bank))

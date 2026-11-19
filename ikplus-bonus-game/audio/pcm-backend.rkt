@@ -21,11 +21,11 @@
 ;;   Device startup buffer duration in milliseconds; zero for unprimed output.
 
 ; pcm-block-ms : exact-integer?
-;   Defines pcm block ms in the representation used by this module.
+;   Duration of one normal audio-worker output block in milliseconds.
 (define pcm-block-ms 10)
 
 ; pcm-block-frames : integer?
-;   Holds pcm block frames for the operations in this module.
+;   Number of PCM frames in a ten-millisecond block at the configured output rate.
 (define pcm-block-frames (quotient (* output-rate pcm-block-ms) 1000))
 
 ;; libao's file sink leaves a maximum-length WAV header on this host.
@@ -65,7 +65,8 @@
         (write-bytes (integer->integer-bytes (- length data-start) 4 #f #f) out)))))
 
 ; open-pcm-backend : [#:file any/c] [#:buffer-ms exact-integer?] -> pcm-backend?
-;   Returns open pcm backend for the supplied state or lookup arguments.
+;   Opens a racket-audio PCM sink, preferring stereo and falling back to mono, with callbacks for
+;   writing and closing it.
 (define (open-pcm-backend #:file [file #f] #:buffer-ms [buffer-ms 100])
   (define open (dynamic-require 'racket-audio/libao 'ao-open-pcm))
   (define write! (dynamic-require 'racket-audio/libao 'ao-write-pcm!))

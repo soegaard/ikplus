@@ -29,89 +29,90 @@
 (provide trace@)
 
 ; trace@ : unit?
-;   Owns trace state and callbacks for one application instance.
+;   Starts, annotates and saves bounded GUI/audio trace sessions for one game window.
 (define-unit trace@
   (import configuration^ audio^ input^ scenes^ scores^ theme^)
   (export trace^)
 
   ; attract : syntax
-  ;   Reads and writes attract through its owning component; introduces no copied state.
+  ;   Shared access to the idle-demo session controlling the title, computer fight and Top 50 cycle.
   (define-state-link attract attract-ref attract-set!)
 
   ; bomb-current : syntax
-  ;   Reads and writes bomb current through its owning component; introduces no copied state.
+  ;   Shared access to the bomb session currently presented, from practice or campaign progression.
   (define-state-link bomb-current bomb-current-ref bomb-current-set!)
 
   ; campaign : syntax
-  ;   Reads and writes campaign through its owning component; introduces no copied state.
+  ;   Shared access to the match progression state coordinating fights and bonus turns.
   (define-state-link campaign campaign-ref campaign-set!)
 
   ; christmas : syntax
-  ;   Reads and writes christmas through its owning component; introduces no copied state.
+  ;   Shared access to the Christmas-mode activation state and decorative animation clock.
   (define-state-link christmas christmas-ref christmas-set!)
 
   ; effects : syntax
-  ;   Reads and writes effects through its owning component; introduces no copied state.
+  ;   Shared access to the audio engine that sends music and sound-effect commands to its worker.
   (define-state-link effects effects-ref effects-set!)
 
   ; fight : syntax
-  ;   Reads and writes fight through its owning component; introduces no copied state.
+  ;   Shared access to the active fight simulation, or #f before a fight has been prepared.
   (define-state-link fight fight-ref fight-set!)
 
   ; input : syntax
-  ;   Reads and writes input through its owning component; introduces no copied state.
+  ;   Shared access to the held keyboard controls and input-edge state for the local player.
   (define-state-link input input-ref input-set!)
 
   ; match-sources : syntax
-  ;   Reads and writes match sources through its owning component; introduces no copied state.
+  ;   Shared access to the vector assigning each human fighter a keyboard or controller source.
   (define-state-link match-sources match-sources-ref match-sources-set!)
 
   ; scene : syntax
-  ;   Reads and writes scene through its owning component; introduces no copied state.
+  ;   Shared access to the active presentation selector, such as title, fight, bonus, bomb or
+  ;   highscores.
   (define-state-link scene scene-ref scene-set!)
 
   ; score-session : syntax
-  ;   Reads and writes score session through its owning component; introduces no copied state.
+  ;   Shared access to the Top 50 browsing and joystick initials-entry state.
   (define-state-link score-session score-session-ref score-session-set!)
 
   ; score-source : syntax
-  ;   Reads and writes score source through its owning component; introduces no copied state.
+  ;   Shared access to the input source allowed to control high-score browsing or initials entry.
   (define-state-link score-source score-source-ref score-source-set!)
 
   ; session : syntax
-  ;   Reads and writes session through its owning component; introduces no copied state.
+  ;   Shared access to the installed ball bonus session, from practice or campaign progression.
   (define-state-link session session-ref session-set!)
 
   ; setup : syntax
-  ;   Reads and writes setup through its owning component; introduces no copied state.
+  ;   Shared access to the pre-match assignment screen for joining human players.
   (define-state-link setup setup-ref setup-set!)
 
   ; solo-pad : syntax
-  ;   Reads and writes solo pad through its owning component; introduces no copied state.
+  ;   Shared access to the SDL instance ID of the controller selected for solo play, or #f.
   (define-state-link solo-pad solo-pad-ref solo-pad-set!)
 
   ; title : syntax
-  ;   Reads and writes title through its owning component; introduces no copied state.
+  ;   Shared access to the title animation model, or #f when its presentation is not active.
   (define-state-link title title-ref title-set!)
 
   ; trace-state : any/c
-  ;   Initializes trace state before this component begins servicing events.
+  ;   The active GUI event-timing recorder.
   (define trace-state #f)
 
   ; trace-output-path : any/c
-  ;   Initializes trace output path before this component begins servicing events.
+  ;   Actual output path chosen for the current recording without overwriting earlier trace files.
   (define trace-output-path #f)
 
   ; trace-auto-save-timer : any/c
-  ;   Initializes trace auto save timer before this component begins servicing events.
+  ;   Timer that ends and saves the bounded trace session after its configured duration.
   (define trace-auto-save-timer #f)
 
   ; audio-trace-state : any/c
-  ;   Initializes audio trace state before this component begins servicing events.
+  ;   The collector for audio timing and buffer-depth diagnostics.
   (define audio-trace-state #f)
 
   ; stop-trace-auto-save! : -> void?
-  ;   Applies stop trace auto save to the component-owned state.
+  ;   Cancels the pending automatic save callback and clears its timer reference.
   (define (stop-trace-auto-save!)
     (when trace-auto-save-timer
       (send trace-auto-save-timer stop)
@@ -170,7 +171,8 @@
 
   ; trace-input! : any/c any/c [any/c] [any/c] [#:code any/c] [#:codes any/c] [#:slot any/c]
   ;     [#:device any/c] -> void?
-  ;   Records input in the supplied mutable state.
+  ;   Records scene input with device identity, connection/sample serials, sample age and per-player
+  ;   assignments/codes.
   (define (trace-input! name detail [began #f] [finished #f]
                         #:code [code #f] #:codes [codes #f] #:slot [slot #f] #:device [id #f])
     (when trace-state
@@ -198,14 +200,16 @@
                                             (and s (controller-sample-generation s))))))))
 
   ; trace-title-span! : any/c any/c any/c -> any/c
-  ;   Records title span in the supplied mutable state.
+  ;   Records a timed title operation with its animation stage, tick, preview frame and publication
+  ;   revision.
   (define (trace-title-span! name start end)
     (trace-gui-span! trace-state name start end
                      (list 'title (title-state-stage title) (title-state-tick title)
                            (title-state-preview-frame title) (title-frame-revision title))))
 
   ; trace-bonus-sound! : any/c any/c any/c any/c any/c any/c any/c any/c -> any/c
-  ;   Records bonus sound in the supplied mutable state.
+  ;   Records a bonus sound request using the active campaign or practice tick and current audio
+  ;   generation.
   (define (trace-bonus-sound! phase id context source slot impact deflection delay)
     (audio-trace-model! audio-trace-state
                         (cond [campaign (campaign-tick campaign)]
@@ -215,7 +219,8 @@
                         phase id context source slot impact deflection delay))
 
   ; trace-campaign-event! : any/c any/c -> any/c
-  ;   Records campaign event in the supplied mutable state.
+  ;   Routes fight events to their specialized trace and formats progression events with decimal
+  ;   scores and bonus metadata.
   (define (trace-campaign-event! kind detail)
     (if (memq kind '(publication round-phase contact sound))
         (trace-fight-event! kind detail)
@@ -230,7 +235,8 @@
                                             ball-difficulty bomb-difficulty payload)))))
 
   ; trace-fight-event! : any/c any/c -> void?
-  ;   Records fight event in the supplied mutable state.
+  ;   Records fight publication, phase, contact and pause events, routing sound requests to the audio
+  ;   trace when enabled.
   (define (trace-fight-event! kind detail)
     (when trace-state
       (define at (current-inexact-milliseconds))
@@ -260,7 +266,8 @@
                           #f #f delay)))
 
   ; record-attract! : any/c [any/c] -> void?
-  ;   Records attract in the supplied mutable state.
+  ;   Records idle-loop phase, generation, cycle and seed, and forwards the same observation to an
+  ;   optional test callback.
   (define (record-attract! kind [detail #f])
     (when (or trace-state on-attract-event)
       (define phase (attract-session-phase attract))
@@ -279,7 +286,7 @@
         (on-attract-event (attract-event kind phase generation cycles scene tick seed detail)))))
 
   ; trace-highscore! : any/c any/c [any/c] -> void?
-  ;   Records highscore in the supplied mutable state.
+  ;   Records a score-screen event with its attempt ID, fighter slot and controlling device.
   (define (trace-highscore! event detail [id #f])
     (when trace-state
       (define entry (and score-session (highscore-session-entry score-session)))
@@ -288,7 +295,8 @@
                     #:device (and score-source (not (eq? score-source 'keyboard)) solo-pad))))
 
   ; trace-restart! : -> void?
-  ;   Records restart in the component-owned state.
+  ;   Starts a fresh bounded recording and writes the restart input boundary and current
+  ;   scene/progression state.
   (define (trace-restart!)
     (start-event-trace-session!)
     (trace-input! 'input-boundary 'restart)
@@ -318,17 +326,17 @@
         (finish-gui-event-tracer! active-trace))))
 
   ; trace-state-ref : -> any/c
-  ;   Reads the current trace state from this component.
+  ;   Returns the active GUI event-timing recorder.
   (define (trace-state-ref) trace-state)
 
   ; trace-state-set! : any/c -> void?
-  ;   Replaces this component’s trace state with the supplied value.
+  ;   Replaces the active GUI event-timing recorder.
   (define (trace-state-set! value) (set! trace-state value))
 
   ; audio-trace-state-ref : -> any/c
-  ;   Reads the current audio trace state from this component.
+  ;   Returns the collector for audio timing and buffer-depth diagnostics.
   (define (audio-trace-state-ref) audio-trace-state)
 
   ; audio-trace-state-set! : any/c -> void?
-  ;   Replaces this component’s audio trace state with the supplied value.
+  ;   Replaces the collector for audio timing and buffer-depth diagnostics.
   (define (audio-trace-state-set! value) (set! audio-trace-state value)))

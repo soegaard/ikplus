@@ -11,49 +11,50 @@
                                 class score award recovery descriptor)
   #:transparent)
 ;; attacker : exact-integer?
-;;   Attacker retained by the fight contact record.
+;;   Fighter slot whose attack produced this contact.
 ;; target : exact-integer?
-;;   Target retained by the fight contact record.
+;;   Fighter slot receiving the hit and its recovery animation.
 ;; attack-index : exact-integer?
-;;   Attack index retained by the fight contact record.
+;;   Entry in the original ten-pose attack table.
 ;; shape : exact-integer?
-;;   Shape retained by the fight contact record.
+;;   Target collision-shape index after special pose/attack substitutions.
 ;; lane : exact-integer?
-;;   Lane retained by the fight contact record.
+;;   First matching vertical contact lane among the six lanes tested by the original routine.
 ;; geometry : exact-integer?
-;;   Geometry retained by the fight contact record.
+;;   Orientation and relative-side code returned by pair-geometry.
 ;; delta : exact-integer?
-;;   Delta retained by the fight contact record.
+;;   Byte-wrapped separation used for the overlap test, in coarse horizontal units.
 ;; width : exact-integer?
-;;   Width in the coordinate system of this record’s producer.
+;;   Allowed attack reach in two-pixel horizontal units.
 ;; class : exact-integer?
-;;   Class retained by the fight contact record.
+;;   Hit class, 2 for facing fighters or 1 otherwise; also the awarded round-point count.
 ;; score : exact-integer?
-;;   Score retained by the fight contact record.
+;;   Packed-BCD hundreds selected from the attack's score table.
 ;; award : exact-integer?
-;;   Award retained by the fight contact record.
+;;   Score-marker sprite ID selected for the struck fighter.
 ;; recovery : exact-integer?
-;;   Recovery retained by the fight contact record.
+;;   Hit-delay ticks selected for this attack and facing relation.
 ;; descriptor : exact-integer?
-;;   Descriptor retained by the fight contact record.
+;;   Reaction move in the low seven bits, with bit 7 requesting an impact burst.
 
 ; contact-byte : any/c any/c [exact-integer?] -> any/c
-;   Returns contact byte for the supplied state or lookup arguments.
+;   Reads a byte from an original contact table by Amiga address and optional index.
 (define (contact-byte state address [index 0])
   (bank-u8 (fight-state-bank state) 'contact (+ address index)))
 
 ; attack-index : any/c any/c -> any/c
-;   Returns attack index for the supplied state or lookup arguments.
+;   Searches the attack-pose table from index nine downward, returning #f for a nonattacking pose.
 (define (attack-index state pose)
   (for/first ([i (in-range 9 -1 -1)] #:when (= (contact-byte state #x74b0 i) pose)) i))
 
 ; anchor : any/c any/c -> any/c
-;   Returns anchor for the supplied state or lookup arguments.
+;   Converts a pose-relative offset to a byte-wrapped world anchor using the fighter's facing.
 (define (anchor fighter offset)
   (u8 (+ (fighter-x fighter) (if (zero? (fighter-facing fighter)) offset (- 40 offset)))))
 
 ; resolve-contact : any/c any/c any/c any/c -> any/c
-;   Returns resolve contact for the supplied state or lookup arguments.
+;   Tests enabled attack lanes against the target shape and returns the first overlap's score and
+;   reaction data, or #f.
 (define (resolve-contact state a t index)
   (define raw (contact-byte state #x7544 (fighter-pose t)))
   (and
@@ -88,7 +89,8 @@
                 (contact-byte state #x751c (+ (* 4 index) pair))))))))))
 
 ; commit! : any/c any/c any/c any/c -> void?
-;   Applies commit to the supplied mutable state.
+;   Applies a resolved hit: awards points, starts recovery and knockdown, sets feedback markers and
+;   emits a contact event.
 (define (commit! state a t hit)
   (define slot (fighter-slot a))
   (define descriptor (fight-contact-descriptor hit))
@@ -119,7 +121,8 @@
   (when sink (sink 'contact hit)))
 
 ; check-contacts! : any/c -> void?
-;   Checks contacts in the supplied mutable state.
+;   Scans the original ordered fighter pairs, resolves eligible attacks and skips pairs according to
+;   the original post-hit table.
 (define (check-contacts! state)
   (define fighters (fight-state-fighters state))
   (define holds (vector-map fighter-hold fighters))

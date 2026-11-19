@@ -27,48 +27,48 @@
 ;; deliberately touch different fields.
 (struct bomb-drawing (x y kind phase) #:transparent)
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Left edge of the latched bomb or fragment image in logical screen pixels.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Top edge of the latched bomb or fragment image in logical screen pixels.
 ;; kind : exact-integer?
-;;   Kind retained by the bomb drawing record.
+;;   Fragment design index, 0 through 3; intact bombs use fixed body artwork.
 ;; phase : exact-integer?
-;;   Phase retained by the bomb drawing record.
+;;   Latched fragment spin frame, 0 through 7, used for drawing and contact sampling.
 (struct bomb-blast (x pose) #:transparent)
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Explosion body anchor in the fight compositor's two-pixel horizontal units.
 ;; pose : exact-integer?
-;;   Pose retained by the bomb blast record.
+;;   Explosion sprite ID from the nine-frame sequence starting at $49.
 (struct bomb-slot (motion [state #:mutable] [fuse #:mutable] [wait #:mutable]
                           [cursor #:mutable] [kind #:mutable] [drawing #:mutable])
   #:transparent)
 ;; motion : ball?
-;;   Motion retained by the bomb slot record.
+;;   Shared projectile record holding fixed-point position, velocity, gravity, floor and active flags.
 ;; state : exact-integer?
-;;   State retained by the bomb slot record.
+;;   Original object state: 0 inactive, 1/3 waiting, 2/4 burning, 5 blast, 6 fragment.
 ;; fuse : exact-integer?
-;;   Fuse retained by the bomb slot record.
+;;   Intact-bomb fuse frame or fragment spin phase, according to the slot state.
 ;; wait : exact-integer?
-;;   Wait retained by the bomb slot record.
+;;   Wrapping byte countdown for the pause before or during fuse burning.
 ;; cursor : exact-integer?
-;;   Cursor retained by the bomb slot record.
+;;   Next foreground explosion frame; reaches nine when the parent blast retires.
 ;; kind : exact-integer?
-;;   Kind retained by the bomb slot record.
+;;   Fragment design index assigned at explosion; parent bomb rendering does not use it.
 ;; drawing : (or/c #f bomb-drawing?)
-;;   Drawing retained by the bomb slot record.
+;;   Last positioned object image used for contact sampling, or #f when no image is present.
 (struct bomb-turn-summary (slot outcome spawned kicks points completion?) #:transparent)
 ;; slot : exact-nonnegative-integer?
-;;   Slot retained by the bomb turn summary record.
+;;   Campaign fighter slot whose bomb turn has ended.
 ;; outcome : symbol?
-;;   Outcome retained by the bomb turn summary record.
+;;   Completed turn outcome, either success or hit.
 ;; spawned : exact-nonnegative-integer?
-;;   Spawned retained by the bomb turn summary record.
+;;   Number of parent bombs spawned during the completed turn.
 ;; kicks : exact-nonnegative-integer?
-;;   Kicks retained by the bomb turn summary record.
+;;   Number of successful bomb kicks during the completed turn.
 ;; points : exact-nonnegative-integer?
-;;   Points retained by the bomb turn summary record.
+;;   Decimal points earned during the turn, including a completion award if successful.
 ;; completion? : boolean?
-;;   Whether completion.
+;;   Whether the turn survived all 32 bombs and earned its completion award.
 (struct bomb-session
   (bank fight-bank actor contacts slots sound random seed difficulty participant
         [tick #:mutable] [master #:mutable] [phase #:mutable] [hold #:mutable]
@@ -83,112 +83,114 @@
         [award-sequence #:mutable] [awards #:mutable] [result #:mutable])
   #:transparent)
 ;; bank : bomb-bank?
-;;   Bank retained by the bomb session record.
+;;   Validated bomb artwork, fuse tables and spawn/fragment parameters.
 ;; fight-bank : fight-bank?
-;;   Fight bank retained by the bomb session record.
+;;   Shared fighter poses, animation streams and sound-selection tables.
 ;; actor : bomb-actor?
-;;   Actor retained by the bomb session record.
+;;   Participating fighter driven through the shared fight animation machinery.
 ;; contacts : bomb-contacts?
-;;   Contacts retained by the bomb session record.
+;;   Double-buffered body and kick coverage for published foreground geometry.
 ;; slots : (vectorof bomb-slot?)
-;;   Slots retained by the bomb session record.
+;;   Ten persistent object slots: two parent bombs and four reserved fragments for each parent.
 ;; sound : bonus-sound-state?
-;;   Sound retained by the bomb session record.
+;;   Pending sound requests, delayed cries and impact-suppression timers.
 ;; random : title-random?
-;;   Random retained by the bomb session record.
+;;   Deterministic random source shared by fighter animation, bomb placement and fragment velocities.
 ;; seed : exact-integer?
-;;   Seed retained by the bomb session record.
+;;   Initial random seed retained for identifying or reproducing the turn.
 ;; difficulty : exact-integer?
-;;   Difficulty retained by the bomb session record.
+;;   Index from 0 through 7 selecting the initial spawn interval.
 ;; participant : exact-integer?
-;;   Participant retained by the bomb session record.
+;;   Campaign fighter slot controlling this turn and supplying its body colors.
 ;; tick : exact-integer?
-;;   Tick in this model’s service ticks.
+;;   Number of 50 Hz services elapsed during this turn, stopping when finished.
 ;; master : exact-integer?
-;;   Master retained by the bomb session record.
+;;   Wrapping eight-bit 50 Hz clock used for fuse progression and fragment spin.
 ;; phase : symbol?
-;;   Phase retained by the bomb session record.
+;;   Turn phase: intro, play, success, hit-hold or finished.
 ;; hold : exact-integer?
-;;   Hold in this model’s service ticks.
+;;   Remaining 50 Hz services for the intro or result-screen delay.
 ;; spawned : exact-integer?
-;;   Spawned retained by the bomb session record.
+;;   Count of parent bombs created, capped at 32 for a complete turn.
 ;; active-count : exact-integer?
-;;   Active count retained by the bomb session record.
+;;   Occupied object slots visited during the last object pass, before any new spawn.
 ;; complete? : boolean?
-;;   Whether complete.
+;;   Whether the spawning pass has reached its quota of 32 parent bombs.
 ;; hit? : boolean?
-;;   Whether hit.
+;;   Whether a fragment has hit the fighter; disables new input and further bomb spawning.
 ;; kicks : exact-integer?
-;;   Kicks retained by the bomb session record.
+;;   Successful intact-bomb contacts with the published kick mask.
 ;; points : exact-integer?
-;;   Points retained by the bomb session record.
+;;   Decimal score accumulated from kicks and the completion award.
 ;; interval : exact-integer?
-;;   Interval retained by the bomb session record.
+;;   Current spacing between spawn attempts in object-service ticks; decreases as the turn progresses.
 ;; countdown : exact-integer?
-;;   Countdown in this model’s service ticks.
+;;   Wrapping byte countdown until the next spawn attempt.
 ;; wait-base : exact-integer?
-;;   Wait base retained by the bomb session record.
+;;   Initial fuse waiting period assigned to bombs; shortened as more bombs spawn.
 ;; published-pose : exact-integer?
-;;   Published pose retained by the bomb session record.
+;;   Fighter sprite ID currently visible and represented by the published contact masks.
 ;; published-x : exact-integer?
-;;   Published x retained by the bomb session record.
+;;   Visible fighter's horizontal anchor in two-pixel units.
 ;; published-facing : exact-integer?
-;;   Published facing retained by the bomb session record.
+;;   Visible fighter's orientation, 0 normal or 1 mirrored.
 ;; prepared-pose : exact-integer?
-;;   Prepared pose retained by the bomb session record.
+;;   Fighter sprite ID prepared for the next foreground publication.
 ;; prepared-x : exact-integer?
-;;   Prepared x retained by the bomb session record.
+;;   Next published fighter anchor in two-pixel units.
 ;; prepared-facing : exact-integer?
-;;   Prepared facing retained by the bomb session record.
+;;   Next published fighter orientation, 0 normal or 1 mirrored.
 ;; prepared-blasts : (listof bomb-blast?)
-;;   Prepared blasts retained by the bomb session record.
+;;   Explosion images waiting for the next foreground publication.
 ;; foreground-wait : exact-integer?
-;;   Foreground wait retained by the bomb session record.
+;;   50 Hz services since the last foreground publication; threshold is four normally or five after a
+;;   hit.
 ;; blasts : (listof bomb-blast?)
-;;   Blasts retained by the bomb session record.
+;;   Published explosion images consumed by the renderer.
 ;; revision : exact-integer?
-;;   Revision identifying the current state/publication.
+;;   Frame-cache revision incremented by each unfinished turn service.
 ;; previous-pose : exact-integer?
-;;   Previous pose retained by the bomb session record.
+;;   Last published fighter sprite ID used to detect pose changes that trigger sound.
 ;; award-sequence : exact-integer?
-;;   Award sequence retained by the bomb session record.
+;;   Increasing ID assigned to each kick or completion score award.
 ;; awards : (listof bonus-award?)
-;;   Awards retained by the bomb session record.
+;;   Undrained campaign awards stored newest first.
 ;; result : (or/c #f bomb-turn-summary?)
-;;   Result retained by the bomb session record.
+;;   Final turn summary, or #f before the success or hit hold begins.
 
 ; u8 : any/c -> exact-integer?
-;   Returns u8 for the supplied state or lookup arguments.
+;   Wraps an integer to its low eight bits.
 (define (u8 n) (bitwise-and n #xff))
 
 ; hi : any/c -> exact-integer?
-;   Returns hi for the supplied state or lookup arguments.
+;   Extracts bits 8 through 15 of an integer.
 (define (hi n) (bitwise-and (arithmetic-shift n -8) #xff))
 
 ; lo : any/c -> exact-integer?
-;   Returns lo for the supplied state or lookup arguments.
+;   Extracts the low eight bits of an integer.
 (define (lo n) (bitwise-and n #xff))
 
 ; put-hi : any/c any/c -> exact-integer?
-;   Returns put hi for the supplied state or lookup arguments.
+;   Replaces bits 8 through 15 with a wrapped byte while preserving the low byte.
 (define (put-hi n value) (bitwise-ior (arithmetic-shift (u8 value) 8) (lo n)))
 
 ; active? : any/c -> boolean?
-;   Tests whether active holds for the supplied state.
+;   Reports whether the slot's projectile flags mark it as occupied.
 (define (active? slot) (positive? (ball-flags (bomb-slot-motion slot))))
 
 ; slot-x : any/c -> any/c
-;   Returns slot x for the supplied state or lookup arguments.
+;   Converts a slot's fixed-point projectile X to logical screen pixels.
 (define (slot-x slot) (ball-screen-x (bomb-slot-motion slot)))
 
 ; slot-y : any/c -> any/c
-;   Returns slot y for the supplied state or lookup arguments.
+;   Converts a slot's fixed-point projectile Y to logical screen pixels.
 (define (slot-y slot) (ball-screen-y (bomb-slot-motion slot)))
 
 ; make-bomb-session : any/c any/c [#:seed exact-integer?] [#:difficulty exact-integer?]
 ;     [#:participant exact-integer?] [#:master exact-integer?] [#:sound? boolean?] [#:slots any/c]
 ;     -> any/c
-;   Creates bomb session for the supplied arguments.
+;   Initializes a turn, optionally reusing persistent object slots, and publishes initial fighter
+;   contact geometry.
 (define (make-bomb-session bank fight-bank #:seed [seed #x1988]
                            #:difficulty [difficulty 0] #:participant [participant 0]
                            #:master [master 0] #:sound? [sound? #t]
@@ -231,11 +233,11 @@
   session)
 
 ; bomb-session-rng-state : any/c -> any/c
-;   Returns bomb session rng state for the supplied state or lookup arguments.
+;   Returns the random-source state for deterministic replay diagnostics.
 (define (bomb-session-rng-state s) (random-state (bomb-session-random s)))
 
 ; bomb-diagnostics : any/c -> list?
-;   Returns bomb diagnostics for the supplied state or lookup arguments.
+;   Collects turn clocks, spawn timing, outcomes, score and random state in a compact diagnostic list.
 (define (bomb-diagnostics s)
   (list (bomb-session-phase s) (bomb-session-tick s) (bomb-session-master s)
         (bomb-session-spawned s) (bomb-session-active-count s)
@@ -245,7 +247,7 @@
         (bomb-session-points s) (bomb-session-rng-state s)))
 
 ; bomb-abort! : any/c -> void?
-;   Applies bomb abort to the supplied mutable state.
+;   Ends the turn immediately, discards pending awards and removes all active object drawings.
 (define (bomb-abort! s)
   (set-bomb-session-phase! s 'finished)
   (set-bomb-session-awards! s '())
@@ -254,18 +256,19 @@
     (set-bomb-slot-drawing! slot #f)))
 
 ; bomb-take-awards! : any/c -> any/c
-;   Applies bomb take awards to the supplied mutable state.
+;   Returns pending campaign awards in chronological order and clears the queue.
 (define (bomb-take-awards! s)
   (define awards (reverse (bomb-session-awards s)))
   (set-bomb-session-awards! s '())
   awards)
 
 ; bomb-finished? : any/c -> boolean?
-;   Tests whether bomb finished holds for the supplied state.
+;   Reports whether all turn processing and result holds have ended.
 (define (bomb-finished? s) (eq? (bomb-session-phase s) 'finished))
 
 ; award! : any/c any/c any/c any/c -> any/c
-;   Applies award to the supplied mutable state.
+;   Adds decimal points and queues the corresponding packed-BCD campaign award with a unique sequence
+;   ID.
 (define (award! s kind bcd points)
   (set-bomb-session-award-sequence! s (add1 (bomb-session-award-sequence s)))
   (set-bomb-session-awards! s
@@ -274,7 +277,7 @@
   (set-bomb-session-points! s (+ (bomb-session-points s) points)))
 
 ; retire! : any/c -> any/c
-;   Applies retire to the supplied mutable state.
+;   Deactivates an object, clears its drawing and integer X byte, and returns its state to zero.
 (define (retire! slot)
   (define b (bomb-slot-motion slot))
   (set-ball-flags! b 0)
@@ -283,7 +286,8 @@
   (set-bomb-slot-drawing! slot #f))
 
 ; move! : any/c any/c any/c any/c -> void?
-;   Applies move to the supplied mutable state.
+;   Advances projectile motion, reports floor sounds, retires off-screen objects and latches surviving
+;   placements.
 (define (move! s index slot trace)
   (define b (bomb-slot-motion slot))
   (unless (ball-motion-step! b #:on-floor
@@ -297,13 +301,14 @@
                         (bomb-slot-kind slot) (bomb-slot-fuse slot)))))
 
 ; reserve-group-free? : any/c any/c -> any/c
-;   Tests whether reserve group free holds for the supplied state.
+;   Tests whether a parent slot and its four reserved fragment slots are all inactive.
 (define (reserve-group-free? slots parent)
   (for/and ([index (in-list (if (zero? parent) '(0 2 3 4 5) '(1 6 7 8 9)))])
     (not (active? (vector-ref slots index)))))
 
 ; spawn! : any/c boolean? -> any/c
-;   Applies spawn to the supplied mutable state.
+;   Counts down to a spawn attempt, selects a free parent group and initializes a bomb while
+;   accelerating later spawns.
 (define (spawn! s message?)
   (cond [(>= (bomb-session-spawned s) 32)
          (set-bomb-session-complete?! s #t)]
@@ -349,7 +354,8 @@
                     (set-bomb-session-wait-base! s (- (bomb-session-wait-base s) 2))])))]))
 
 ; kick-old! : any/c any/c any/c -> void?
-;   Applies kick old to the supplied mutable state.
+;   Tests the last drawn bomb against the published kick mask, launches it away from the fighter and
+;   awards 100 points once.
 (define (kick-old! s slot trace)
   (define drawing (bomb-slot-drawing slot))
   (define b (bomb-slot-motion slot))
@@ -365,13 +371,15 @@
     (award! s 'kick #x01 100)))
 
 ; add-bytewise : any/c any/c -> any/c
-;   Returns add bytewise for the supplied state or lookup arguments.
+;   Adds high and low bytes independently without carrying between them, then interprets the result as
+;   signed 16-bit.
 (define (add-bytewise a b)
   (s16 (bitwise-ior (arithmetic-shift (u8 (+ (hi a) (hi b))) 8)
                     (u8 (+ (lo a) (lo b))))))
 
 ; explode! : any/c any/c -> any/c
-;   Applies explode to the supplied mutable state.
+;   Converts a parent bomb into a blast and initializes three or four reserved fragments using the
+;   original offset and velocity tables.
 (define (explode! s parent-index)
   (define slots (bomb-session-slots s))
   (define parent (vector-ref slots parent-index))
@@ -410,7 +418,8 @@
   (set-bomb-slot-drawing! parent #f))
 
 ; wait-next! : any/c any/c any/c -> void?
-;   Applies wait next to the supplied mutable state.
+;   Decrements a fuse pause and enters the next object state when the byte reaches zero or wraps
+;   negative.
 (define (wait-next! slot next wait-base)
   (define n (u8 (sub1 (bomb-slot-wait slot))))
   (set-bomb-slot-wait! slot n)
@@ -419,7 +428,8 @@
     (set-bomb-slot-wait! slot wait-base)))
 
 ; fragment-hit! : any/c any/c any/c any/c -> void?
-;   Applies fragment hit to the supplied mutable state.
+;   Tests the last drawn fragment against published body coverage and starts the first knockdown,
+;   reversing the fragment's velocity.
 (define (fragment-hit! s index slot trace)
   (define drawing (bomb-slot-drawing slot))
   (when (and drawing (not (bomb-session-hit? s))
@@ -438,7 +448,7 @@
     (set-ball-vy! b (s16 (- (ball-vy b))))))
 
 ; service-slot! : any/c any/c any/c any/c -> void?
-;   Services slot in the supplied mutable state.
+;   Advances one bomb's waiting/burning states or one fragment's contact, motion and spin.
 (define (service-slot! s index slot trace)
   (define state (bitwise-and (bomb-slot-state slot) 7))
   (define b (bomb-slot-motion slot))
@@ -475,7 +485,8 @@
                              (bomb-slot-kind slot) (bomb-slot-fuse slot)))))]))
 
 ; service-objects! : any/c any/c -> void?
-;   Services objects in the supplied mutable state.
+;   Visits active objects in slot order, records their count and attempts spawning until the fighter
+;   is hit.
 (define (service-objects! s trace)
   (define active 0)
   (for ([slot (in-vector (bomb-session-slots s))] [index (in-naturals)])
@@ -486,7 +497,7 @@
   (unless (bomb-session-hit? s) (spawn! s #f)))
 
 ; prepare-foreground! : any/c any/c any/c -> any/c
-;   Applies prepare foreground to the supplied mutable state.
+;   Prepares the next fighter pose, contact masks and explosion images without publishing them yet.
 (define (prepare-foreground! s code trace)
   (define actor (bomb-session-actor s))
   (unless (bomb-session-hit? s) (bomb-actor-input! actor code))
@@ -515,7 +526,8 @@
   (set-bomb-session-prepared-blasts! s (filter values blasts)))
 
 ; publish-foreground! : any/c any/c -> void?
-;   Publishes foreground in the supplied mutable state.
+;   Publishes prepared fighter and blast geometry, swaps collision masks and queues sounds for newly
+;   visible poses.
 (define (publish-foreground! s trace)
   (bomb-contacts-publish! (bomb-session-contacts s))
   (set-bomb-session-published-pose! s (bomb-session-prepared-pose s))
@@ -541,7 +553,7 @@
     (sound-note-reaction-pose! (bomb-session-sound s) pose #:trace trace)))
 
 ; finish! : any/c any/c -> any/c
-;   Applies finish to the supplied mutable state.
+;   Captures a final turn summary and starts the success or hit result hold.
 (define (finish! s outcome)
   (set-bomb-session-result!
    s (bomb-turn-summary (bomb-session-participant s) outcome
@@ -554,19 +566,21 @@
 ;; holds/outcomes before preparing the next frame, which can retire a blast.
 
 ; foreground-ready? : any/c -> any/c
-;   ServiceBombBonusFrame returns only after publication.
+;   Counts services until the next foreground publication, using four ticks normally and five after a
+;   hit.
 (define (foreground-ready? s)
   (set-bomb-session-foreground-wait! s (add1 (bomb-session-foreground-wait s)))
   (and (>= (bomb-session-foreground-wait s) (if (bomb-session-hit? s) 5 4))
        (begin (set-bomb-session-foreground-wait! s 0) #t)))
 
 ; advance-hold! : any/c -> any/c
-;   Advances hold in the supplied mutable state.
+;   Decrements the intro/result delay without letting it become negative.
 (define (advance-hold! s)
   (set-bomb-session-hold! s (max 0 (sub1 (bomb-session-hold s)))))
 
 ; bomb-step! : any/c any/c [#:trace any/c] -> any/c
-;   Applies bomb step to the supplied mutable state.
+;   Performs one 50 Hz turn service, including sound promotion, object motion, foreground publication
+;   and phase transitions.
 (define (bomb-step! s code #:trace [trace #f])
   (unless (bomb-finished? s)
     (set-bomb-session-tick! s (add1 (bomb-session-tick s)))

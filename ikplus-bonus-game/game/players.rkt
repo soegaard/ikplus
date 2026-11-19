@@ -7,26 +7,28 @@
          normalize-roster normalize-player-codes)
 
 ; player-count? : any/c -> any/c
-;   Tests whether player count holds for the supplied state.
+;   Accepts exact integer human-player counts from one through three.
 (define (player-count? n) (and (exact-integer? n) (<= 1 n 3)))
 
 ; player-roster : any/c -> any/c
-;   Returns player roster for the supplied state or lookup arguments.
+;   Builds the white, red and blue human flags for the requested number of players.
 (define (player-roster count)
   (case count
     [(1) '#(1 0 0)] [(2) '#(1 1 0)] [(3) '#(1 1 1)]
     [else (raise-argument-error 'player-roster "player count from 1 to 3" count)]))
 
 ; player-rules : any/c -> symbol?
-;   Returns player rules for the supplied state or lookup arguments.
+;   Selects original elimination rules for solo play and persistent local-player rules for
+;   multiplayer.
 (define (player-rules count) (if (= count 1) 'retail 'local))
 
 ; player-color : any/c -> any/c
-;   Returns player color for the supplied state or lookup arguments.
+;   Returns the displayed gi color name for a fighter slot: white, red or blue.
 (define (player-color slot) (vector-ref '#("WHITE" "RED" "BLUE") slot))
 
 ; validate-player-options : any/c any/c boolean? -> void?
-;   Validates player options for the supplied arguments.
+;   Rejects invalid player counts and multiplayer combinations with practice, capture or disabled
+;   controllers.
 (define (validate-player-options count controller-mode practice-or-capture?)
   (unless (player-count? count)
     (raise-user-error 'ikplus "--players must be 1, 2, or 3"))
@@ -37,7 +39,7 @@
       (raise-user-error 'ikplus "local multiplayer needs --controller auto"))))
 
 ; normalize-roster : any/c any/c -> vector?
-;   Returns normalize roster for the supplied state or lookup arguments.
+;   Validates human flags against the selected rules and returns an immutable three-slot vector.
 (define (normalize-roster humans rules)
   (define allowed
     (case rules
@@ -51,7 +53,8 @@
   (vector->immutable-vector flags))
 
 ; normalize-player-codes : any/c any/c boolean? -> any/c
-;   Returns normalize player codes for the supplied state or lookup arguments.
+;   Validates five-bit controller codes and adds a neutral blue code when only two inputs are
+;   supplied.
 (define (normalize-player-codes who codes blue-human?)
   (unless (and (vector? codes)
                (or (= (vector-length codes) 3)

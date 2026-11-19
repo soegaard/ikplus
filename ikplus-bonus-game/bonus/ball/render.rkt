@@ -24,70 +24,70 @@
 (provide ball-render@)
 
 ; ball-render@ : unit?
-;   Owns ball render state and callbacks for one application instance.
+;   Composes the ball bonus at logical resolution using shared art, scenery and diagnostic settings.
 (define-unit ball-render@
   (import configuration^ pause^ presenter^ scenery^ scenery-render^ scenes^ theme^ timing^ window^)
   (export ball-render^)
 
   ; background-animations? : syntax
-  ;   Reads and writes background animations through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the flag enabling scenery animation updates.
   (define-state-link background-animations? background-animations?-ref background-animations?-set!)
 
   ; callback-rate : syntax
-  ;   Reads and writes callback rate through its owning component; introduces no copied state.
+  ;   Shared access to the measured rendering callbacks per second over the latest reporting interval.
   (define-state-link callback-rate callback-rate-ref callback-rate-set!)
 
   ; campaign : syntax
-  ;   Reads and writes campaign through its owning component; introduces no copied state.
+  ;   Shared access to the match progression state coordinating fights and bonus turns.
   (define-state-link campaign campaign-ref campaign-set!)
 
   ; fight-fps-visible? : syntax
-  ;   Reads and writes fight fps visible through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling the FPS overlay on fight scenes.
   (define-state-link fight-fps-visible? fight-fps-visible?-ref fight-fps-visible?-set!)
 
   ; fight-renderer : syntax
-  ;   Reads and writes fight renderer through its owning component; introduces no copied state.
+  ;   Shared access to the cached fighter drawing resources shared by fights and score presentations.
   (define-state-link fight-renderer fight-renderer-ref fight-renderer-set!)
 
   ; fps-visible? : syntax
-  ;   Reads and writes fps visible through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling the FPS overlay outside fight scenes.
   (define-state-link fps-visible? fps-visible?-ref fps-visible?-set!)
 
   ; paused? : syntax
-  ;   Reads and writes paused through its owning component; introduces no copied state.
+  ;   Shared access to the application freeze flag checked before simulation updates.
   (define-state-link paused? paused?-ref paused?-set!)
 
   ; progress : syntax
-  ;   Reads and writes progress through its owning component; introduces no copied state.
+  ;   Shared access to the ball bonus score model belonging to the installed bonus session.
   (define-state-link progress progress-ref progress-set!)
 
   ; scene : syntax
-  ;   Reads and writes scene through its owning component; introduces no copied state.
+  ;   Shared access to the active presentation selector, such as title, fight, bonus, bomb or
+  ;   highscores.
   (define-state-link scene scene-ref scene-set!)
 
   ; scenery? : syntax
-  ;   Reads and writes scenery through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling the courtyard background image.
   (define-state-link scenery? scenery?-ref scenery?-set!)
 
   ; selected-slot : syntax
-  ;   Reads and writes selected slot through its owning component; introduces no copied state.
+  ;   Shared access to the ball slot inspected by the diagnostics overlay.
   (define-state-link selected-slot selected-slot-ref selected-slot-set!)
 
   ; selection-box? : syntax
-  ;   Reads and writes selection box through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling an outline around the selected diagnostic ball.
   (define-state-link selection-box? selection-box?-ref selection-box?-set!)
 
   ; session : syntax
-  ;   Reads and writes session through its owning component; introduces no copied state.
+  ;   Shared access to the installed ball bonus session, from practice or campaign progression.
   (define-state-link session session-ref session-set!)
 
   ; simulation : syntax
-  ;   Reads and writes simulation through its owning component; introduces no copied state.
+  ;   Shared access to the ball physics world belonging to the installed bonus session.
   (define-state-link simulation simulation-ref simulation-set!)
 
   ; view : syntax
-  ;   Reads and writes view through its owning component; introduces no copied state.
+  ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
   ; draw-scene : any/c any/c [any/c] -> any/c

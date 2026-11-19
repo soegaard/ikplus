@@ -18,30 +18,30 @@
            [help-cycles #:mutable] [help-steps #:mutable] [help-delay #:mutable])
   #:transparent)
 ;; current : (vectorof exact-nonnegative-integer?)
-;;   Current retained by the title palette record.
+;;   Working sixteen-color palette modified by stage transitions, fades and color cycling.
 ;; visible : (vectorof exact-nonnegative-integer?)
-;;   Visible retained by the title palette record.
+;;   Published sixteen-color palette used when converting the current screen to RGBA.
 ;; colors : bytes?
-;;   Colors retained by the title palette record.
+;;   Reusable sixty-four-byte RGBA lookup buffer expanded from twelve-bit palette words.
 ;; bands : (vectorof (vectorof exact-nonnegative-integer?))
-;;   Bands retained by the title palette record.
+;;   Eight copper-derived palettes for the scanline wipe, each replacing the first eight colors.
 ;; first-band-row : exact-integer?
-;;   First band row retained by the title palette record.
+;;   Screen-relative row of the first copper color band before a wipe offset is applied.
 ;; wipe : (or/c #f exact-integer?)
-;;   Wipe retained by the title palette record.
+;;   Current first wipe-band row, or #f when the published palette applies uniformly.
 ;; fade-counter : exact-integer?
-;;   Fade counter retained by the title palette record.
+;;   Counter used to pace incremental movement of palette channels toward a fade target.
 ;; help-cursor : exact-integer?
-;;   Help cursor retained by the title palette record.
+;;   Next position in the help color stream, terminating at position 154.
 ;; help-cycles : exact-integer?
-;;   Help cycles retained by the title palette record.
+;;   Full eight-color rotations still requested by the current stream command.
 ;; help-steps : exact-integer?
-;;   Help steps retained by the title palette record.
+;;   Individual color shifts remaining in the current eight-step rotation.
 ;; help-delay : exact-integer?
-;;   Help delay retained by the title palette record.
+;;   Countdown controlling when the help stream advances or rotates its colors.
 
 ; make-title-palette : any/c -> title-palette?
-;   Creates title palette for the supplied arguments.
+;   Decodes copper wipe bands and allocates zeroed working, visible and RGBA palettes.
 (define (make-title-palette bank)
   (define copper (title-bank-data bank 'TitleWipeCopper))
   (define start-line (bytes-ref copper 38)) ; DIWSTRT high byte
@@ -53,7 +53,8 @@
                  bands (- (bytes-ref copper 44) start-line) #f 0 0 0 0 0))
 
 ; palette-reset! : any/c any/c -> any/c
-;   Applies palette reset to the supplied mutable state.
+;   Restores both palettes to the supplied black palette and clears wipe, fade and help-animation
+;   progress.
 (define (palette-reset! p black)
   (vector-copy! (title-palette-current p) 0 black)
   (vector-copy! (title-palette-visible p) 0 black)
@@ -63,7 +64,8 @@
   (palette-start-help! p))
 
 ; palette-publish! : any/c any/c -> any/c
-;   Applies palette publish to the supplied mutable state.
+;   Copies working colors into the visible palette, disables the wipe and reports whether presentation
+;   changed.
 (define (palette-publish! p words)
   (define visible (title-palette-visible p))
   (define changed? (or (title-palette-wipe p) (not (equal? words visible))))
@@ -74,18 +76,18 @@
 
 ; palette-install! : any/c any/c [exact-integer?] [exact-nonnegative-integer?] [exact-integer?] ->
 ;     any/c
-;   Applies palette install to the supplied mutable state.
+;   Copies a selected range of palette words into the working palette without publishing them.
 (define (palette-install! p words [start 0] [end (vector-length words)] [dest 0])
   (vector-copy! (title-palette-current p) dest words start end))
 
 ; palette-direct! : any/c any/c any/c -> any/c
-;   Applies palette direct to the supplied mutable state.
+;   Writes one color into both working and visible palettes immediately.
 (define (palette-direct! p index word)
   (vector-set! (title-palette-visible p) index word)
   (vector-set! (title-palette-current p) index word))
 
 ; palette-set-wipe! : any/c any/c -> any/c
-;   Applies palette set wipe to the supplied mutable state.
+;   Enables the scanline wipe at the copper-derived first row plus the requested offset.
 (define (palette-set-wipe! p offset)
   (set-title-palette-wipe! p (+ offset (title-palette-first-band-row p))))
 
@@ -113,7 +115,7 @@
          (not changed?))))
 
 ; palette-cycle-puzzle! : any/c any/c -> void?
-;   Applies palette cycle puzzle to the supplied mutable state.
+;   Rotates colors 9 through 15 once every four master ticks.
 (define (palette-cycle-puzzle! p master-tick)
   (when (zero? (bitwise-and master-tick 3))
     (define words (title-palette-current p))
@@ -122,14 +124,15 @@
     (vector-set! words 9 last)))
 
 ; palette-start-help! : any/c -> any/c
-;   Applies palette start help to the supplied mutable state.
+;   Rewinds the help color-stream cursor and clears pending rotations.
 (define (palette-start-help! p)
   (set-title-palette-help-cursor! p 0)
   (set-title-palette-help-cycles! p 0)
   (set-title-palette-help-steps! p 0))
 
 ; palette-step-help! : any/c any/c any/c -> any/c
-;   Applies palette step help to the supplied mutable state.
+;   Advances the delayed help color stream or its requested rotations, reporting completion at the end
+;   of the stream.
 (define (palette-step-help! p prefix stream)
   (define delay (u16 (sub1 (bitwise-and (title-palette-help-delay p) #xf))))
   (set-title-palette-help-delay! p delay)
@@ -162,7 +165,7 @@
             #f]))))
 
 ; write-colors! : any/c any/c -> void?
-;   Writes colors in the supplied mutable state.
+;   Expands twelve-bit RGB words to opaque eight-bit-per-channel RGBA entries.
 (define (write-colors! rgba words)
   (for ([word (in-vector words)] [i (in-range 0 (* 4 (vector-length words)) 4)])
     (bytes-set! rgba i (* 17 (bitwise-and #xf (arithmetic-shift word -8))))
@@ -171,7 +174,8 @@
     (bytes-set! rgba (+ i 3) 255)))
 
 ; palette-write-rgba! : any/c any/c any/c -> any/c
-;   Applies palette write rgba to the supplied mutable state.
+;   Converts a planar title frame using the visible colors and any scanline-dependent copper wipe
+;   bands.
 (define (palette-write-rgba! p screen dst)
   (define colors (title-palette-colors p))
   (define first-row (title-palette-wipe p))

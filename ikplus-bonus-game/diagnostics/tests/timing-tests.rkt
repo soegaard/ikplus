@@ -8,77 +8,79 @@
 (require rackunit racket/unit "../../app/interfaces.rkt" "../../app/clock.rkt" "../timing.rkt")
 
 ; pause-fixture@ : unit?
-;   Owns pause fixture state and callbacks for one application instance.
+;   Supplies a controllable paused flag and inert pause operations so timing tests can link without a
+;   GUI.
 (define-unit pause-fixture@
   (import)
   (export pause^)
 
   ; paused? : any/c
-  ;   Provides the paused fixture used by the checks below.
+  ;   Test-controlled freeze flag used to exclude paused frames from timing measurements.
   (define paused? #f)
 
   ; paused?-ref : -> any/c
-  ;   Reads the current paused from this component.
+  ;   Returns the fixture's freeze flag for the timing unit.
   (define (paused?-ref) paused?)
 
   ; paused?-set! : any/c -> void?
-  ;   Replaces this component’s paused with the supplied value.
+  ;   Changes the fixture's freeze flag without running any gameplay pause logic.
   (define (paused?-set! value) (set! paused? value))
 
   ; advance-one! : any/c
-  ;   Provides the advance one fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never single-step simulation.
   (define advance-one! void)
 
   ; cancel-fight-pause-request! : any/c
-  ;   Provides the cancel fight pause request fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never cancel an animated pause request.
   (define cancel-fight-pause-request! void)
 
   ; change-pause! : any/c
-  ;   Applies a pause request with its reason and synchronizes input, clock and audio gates.
+  ;   Inert pause-change callback required by the unit signature; timing checks do not exercise pause
+  ;   transitions.
   (define change-pause! void)
 
   ; fight-pause-phase?-ref : any/c
-  ;   Provides the fight pause phase? ref fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never read the pause blink phase.
   (define fight-pause-phase?-ref void)
 
   ; fight-pause-phase?-set! : any/c
-  ;   Provides the fight pause phase? set fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never update the pause blink phase.
   (define fight-pause-phase?-set! void)
 
   ; fight-pause-start-ms-ref : any/c
-  ;   Provides the fight pause start ms ref fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never read the pause blink timestamp.
   (define fight-pause-start-ms-ref void)
 
   ; fight-pause-start-ms-set! : any/c
-  ;   Provides the fight pause start ms set fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never update the pause blink timestamp.
   (define fight-pause-start-ms-set! void)
 
   ; fight-pause-tick : any/c
-  ;   Provides the fight pause tick fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never compute a pause display tick.
   (define fight-pause-tick void)
 
   ; next-spawn! : any/c
-  ;   Provides the next spawn fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never advance to a spawn.
   (define next-spawn! void)
 
   ; pause-control-ref : any/c
-  ;   Provides the pause control ref fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never read the pause controller.
   (define pause-control-ref void)
 
   ; pause-control-set! : any/c
-  ;   Provides the pause control set fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never replace the pause controller.
   (define pause-control-set! void)
 
   ; reset-pause! : any/c
-  ;   Provides the reset pause fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never reset pause state.
   (define reset-pause! void)
 
   ; reset-pause-hud! : any/c
-  ;   Provides the reset pause hud fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never reset the paused HUD.
   (define reset-pause-hud! void)
 
   ; toggle-pause! : any/c
-  ;   Provides the toggle pause fixture used by the checks below.
+  ;   No-op signature stub: these timing tests never toggle pause.
   (define toggle-pause! void)
   )
 

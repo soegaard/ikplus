@@ -12,69 +12,69 @@
 (provide timing@)
 
 ; timing@ : unit?
-;   Owns timing state and callbacks for one application instance.
+;   Collects bounded frame-gap and catch-up measurements for one game window.
 (define-unit timing@
   (import pause^)
   (export timing^)
 
   ; paused? : syntax
-  ;   Reads and writes paused through its owning component; introduces no copied state.
+  ;   Shared access to the application freeze flag checked before simulation updates.
   (define-state-link paused? paused?-ref paused?-set!)
 
   ; last-render-ms : any/c
-  ;   Holds last render ms for the operations in this module.
+  ;   The elapsed milliseconds spent rendering the most recent frame.
   (define last-render-ms 0.0)
 
   ; frame-count : any/c
-  ;   Defines frame count in the representation used by this module.
+  ;   The number of completed render callbacks in the current FPS interval.
   (define frame-count 0)
 
   ; fps-start-ms : any/c
-  ;   Holds fps start ms for the operations in this module.
+  ;   The monotonic start time of the current FPS measurement interval.
   (define fps-start-ms (current-inexact-monotonic-milliseconds))
 
   ; callback-rate : any/c
-  ;   Holds callback rate for the operations in this module.
+  ;   The measured rendering callbacks per second over the latest reporting interval.
   (define callback-rate 0.0)
 
   ; frame-gaps : vector?
-  ;   Holds frame gaps for the operations in this module.
+  ;   Ring of elapsed milliseconds between completed unpaused render callbacks.
   (define frame-gaps (make-vector frame-gap-capacity 0.0))
 
   ; frame-gap-count : any/c
-  ;   Defines frame gap count in the representation used by this module.
+  ;   The number of valid samples in the bounded render-gap history.
   (define frame-gap-count 0)
 
   ; frame-gap-next : any/c
-  ;   Defines frame gap next in the representation used by this module.
+  ;   Ring-buffer index at which the next render gap will be stored.
   (define frame-gap-next 0)
 
   ; last-render-finished-ms : any/c
-  ;   Initializes last render finished ms before this component begins servicing events.
+  ;   The previous running frame's monotonic completion time, or #f after a pause or reset.
   (define last-render-finished-ms #f)
 
   ; gc-baseline-ms : any/c
-  ;   Holds gc baseline ms for the operations in this module.
+  ;   The cumulative GC time at the most recent diagnostics reset.
   (define gc-baseline-ms (current-gc-milliseconds))
 
   ; last-render-gc-ms : any/c
-  ;   Holds last render gc ms for the operations in this module.
+  ;   Cumulative GC time at the previous render, used to correlate long frame gaps with GC activity.
   (define last-render-gc-ms gc-baseline-ms)
 
   ; long-gaps-with-gc : any/c
-  ;   Defines long gaps with gc in the representation used by this module.
+  ;   The count of render gaps over 30 milliseconds during which cumulative GC time increased.
   (define long-gaps-with-gc 0)
 
   ; max-timer-gap-ms : any/c
-  ;   Holds max timer gap ms for the operations in this module.
+  ;   The longest observed interval between game timer callbacks since diagnostics reset.
   (define max-timer-gap-ms 0.0)
 
   ; extra-catch-up-ticks : any/c
-  ;   Defines extra catch up ticks in the representation used by this module.
+  ;   The number of simulation ticks executed beyond the first tick of a timer callback.
   (define extra-catch-up-ticks 0)
 
   ; catch-up-bursts : any/c
-  ;   Defines catch up bursts in the representation used by this module.
+  ;   The count of timer callbacks that executed more than one simulation tick.
   (define catch-up-bursts 0)
 
   ; reset-timing-diagnostics! : -> void?
@@ -103,7 +103,7 @@
           (values (list-ref ordered p95-index) (last ordered)))))
 
   ; format-milliseconds : any/c -> any/c
-  ;   Returns format milliseconds for the supplied state or lookup arguments.
+  ;   Formats a present measurement to one decimal place, or n/a when it is unavailable.
   (define (format-milliseconds value)
     (if value (real->decimal-string value 1) "n/a"))
 
@@ -132,89 +132,90 @@
       (set! fps-start-ms finished)))
 
   ; last-render-ms-ref : -> any/c
-  ;   Reads the current last render ms from this component.
+  ;   Returns the elapsed milliseconds spent rendering the most recent frame.
   (define (last-render-ms-ref) last-render-ms)
 
   ; last-render-ms-set! : any/c -> void?
-  ;   Replaces this component’s last render ms with the supplied value.
+  ;   Replaces the elapsed milliseconds spent rendering the most recent frame.
   (define (last-render-ms-set! value) (set! last-render-ms value))
 
   ; frame-count-ref : -> any/c
-  ;   Reads the current frame count from this component.
+  ;   Returns the number of completed render callbacks in the current FPS interval.
   (define (frame-count-ref) frame-count)
 
   ; frame-count-set! : any/c -> void?
-  ;   Replaces this component’s frame count with the supplied value.
+  ;   Replaces the number of completed render callbacks in the current FPS interval.
   (define (frame-count-set! value) (set! frame-count value))
 
   ; fps-start-ms-ref : -> any/c
-  ;   Reads the current fps start ms from this component.
+  ;   Returns the monotonic start time of the current FPS measurement interval.
   (define (fps-start-ms-ref) fps-start-ms)
 
   ; fps-start-ms-set! : any/c -> void?
-  ;   Replaces this component’s fps start ms with the supplied value.
+  ;   Replaces the monotonic start time of the current FPS measurement interval.
   (define (fps-start-ms-set! value) (set! fps-start-ms value))
 
   ; callback-rate-ref : -> any/c
-  ;   Reads the current callback rate from this component.
+  ;   Returns the measured rendering callbacks per second over the latest reporting interval.
   (define (callback-rate-ref) callback-rate)
 
   ; callback-rate-set! : any/c -> void?
-  ;   Replaces this component’s callback rate with the supplied value.
+  ;   Replaces the measured rendering callbacks per second over the latest reporting interval.
   (define (callback-rate-set! value) (set! callback-rate value))
 
   ; frame-gap-count-ref : -> any/c
-  ;   Reads the current frame gap count from this component.
+  ;   Returns the number of valid samples in the bounded render-gap history.
   (define (frame-gap-count-ref) frame-gap-count)
 
   ; frame-gap-count-set! : any/c -> void?
-  ;   Replaces this component’s frame gap count with the supplied value.
+  ;   Replaces the number of valid samples in the bounded render-gap history.
   (define (frame-gap-count-set! value) (set! frame-gap-count value))
 
   ; last-render-finished-ms-ref : -> any/c
-  ;   Reads the current last render finished ms from this component.
+  ;   Returns the previous running frame's monotonic completion time, or #f after a pause or reset.
   (define (last-render-finished-ms-ref) last-render-finished-ms)
 
   ; last-render-finished-ms-set! : any/c -> void?
-  ;   Replaces this component’s last render finished ms with the supplied value.
+  ;   Replaces the previous running frame's monotonic completion time, or #f after a pause or reset.
   (define (last-render-finished-ms-set! value) (set! last-render-finished-ms value))
 
   ; gc-baseline-ms-ref : -> any/c
-  ;   Reads the current gc baseline ms from this component.
+  ;   Returns the cumulative GC time at the most recent diagnostics reset.
   (define (gc-baseline-ms-ref) gc-baseline-ms)
 
   ; gc-baseline-ms-set! : any/c -> void?
-  ;   Replaces this component’s gc baseline ms with the supplied value.
+  ;   Replaces the cumulative GC time at the most recent diagnostics reset.
   (define (gc-baseline-ms-set! value) (set! gc-baseline-ms value))
 
   ; long-gaps-with-gc-ref : -> any/c
-  ;   Reads the current long gaps with gc from this component.
+  ;   Returns the count of render gaps over 30 milliseconds during which cumulative GC time increased.
   (define (long-gaps-with-gc-ref) long-gaps-with-gc)
 
   ; long-gaps-with-gc-set! : any/c -> void?
-  ;   Replaces this component’s long gaps with gc with the supplied value.
+  ;   Replaces the count of render gaps over 30 milliseconds during which cumulative GC time
+  ;   increased.
   (define (long-gaps-with-gc-set! value) (set! long-gaps-with-gc value))
 
   ; max-timer-gap-ms-ref : -> any/c
-  ;   Reads the current max timer gap ms from this component.
+  ;   Returns the longest observed interval between game timer callbacks since diagnostics reset.
   (define (max-timer-gap-ms-ref) max-timer-gap-ms)
 
   ; max-timer-gap-ms-set! : any/c -> void?
-  ;   Replaces this component’s max timer gap ms with the supplied value.
+  ;   Replaces the longest observed interval between game timer callbacks since diagnostics reset.
   (define (max-timer-gap-ms-set! value) (set! max-timer-gap-ms value))
 
   ; extra-catch-up-ticks-ref : -> any/c
-  ;   Reads the current extra catch up ticks from this component.
+  ;   Returns the number of simulation ticks executed beyond the first tick of a timer callback.
   (define (extra-catch-up-ticks-ref) extra-catch-up-ticks)
 
   ; extra-catch-up-ticks-set! : any/c -> void?
-  ;   Replaces this component’s extra catch up ticks with the supplied value.
+  ;   Replaces the number of simulation ticks executed beyond the first tick of a timer callback.
   (define (extra-catch-up-ticks-set! value) (set! extra-catch-up-ticks value))
 
   ; catch-up-bursts-ref : -> any/c
-  ;   Reads the current catch up bursts from this component.
+  ;   Returns the count of timer callbacks that executed more than one simulation tick.
   (define (catch-up-bursts-ref) catch-up-bursts)
 
   ; catch-up-bursts-set! : any/c -> void?
-  ;   Replaces this component’s catch up bursts with the supplied value.
+  ;   Replaces the count of timer callbacks that executed more than one simulation tick.
   (define (catch-up-bursts-set! value) (set! catch-up-bursts value)))

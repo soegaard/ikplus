@@ -13,9 +13,9 @@
 
 (struct bomb-actor (state fighter) #:transparent)
 ;; state : fight-state?
-;;   State retained by the bomb actor record.
+;;   Fight simulation context reused for move lookup, animation and bounded fighter motion.
 ;; fighter : fighter?
-;;   Fighter retained by the bomb actor record.
+;;   The participating fighter whose moves and poses are driven by the bomb bonus.
 
 ; make-bomb-actor : any/c any/c any/c [#:random any/c] -> bomb-actor?
 ;   Build only the animation context.
@@ -36,7 +36,8 @@
   (bomb-actor state actor))
 
 ; bomb-actor-input! : any/c any/c -> void?
-;   Applies bomb actor input to the supplied mutable state.
+;   Converts a control code relative to the fighter's facing into a requested move, without Fire
+;   actions.
 (define (bomb-actor-input! a code)
   (define state (bomb-actor-state a))
   (define f (bomb-actor-fighter a))
@@ -47,14 +48,14 @@
   (unless (zero? move) (set-fighter-last-request! f move)))
 
 ; bomb-actor-advance! : any/c -> any/c
-;   Applies bomb actor advance to the supplied mutable state.
+;   Limits the idle variation counter and advances the fighter by one animation visit.
 (define (bomb-actor-advance! a)
   (define f (bomb-actor-fighter a))
   (set-fighter-idle! f (bitwise-and (fighter-idle f) #x0f))
   (update-animation! (bomb-actor-state a) f))
 
 ; bomb-actor-hit! : any/c any/c -> any/c
-;   Applies bomb actor hit to the supplied mutable state.
+;   Marks the fighter as hit and immediately forces the selected knockdown move.
 (define (bomb-actor-hit! a move)
   (define f (bomb-actor-fighter a))
   (set-fighter-recovery?! f #f)
@@ -64,17 +65,18 @@
   (force-move! (bomb-actor-state a) f move))
 
 ; bomb-actor-pose : any/c -> any/c
-;   Returns bomb actor pose for the supplied state or lookup arguments.
+;   Returns the participating fighter's current body sprite ID.
 (define (bomb-actor-pose a) (fighter-pose (bomb-actor-fighter a)))
 
 ; bomb-actor-x : any/c -> exact-integer?
-;   Returns bomb actor x for the supplied state or lookup arguments.
+;   Returns the participating fighter's horizontal anchor in two-pixel units.
 (define (bomb-actor-x a) (fighter-x (bomb-actor-fighter a)))
 
 ; bomb-actor-facing : any/c -> any/c
-;   Returns bomb actor facing for the supplied state or lookup arguments.
+;   Returns the body orientation: 0 normal, 1 horizontally mirrored.
 (define (bomb-actor-facing a) (fighter-facing (bomb-actor-fighter a)))
 
 ; bomb-actor-hold : any/c -> any/c
-;   Returns bomb actor hold for the supplied state or lookup arguments.
+;   Returns the number of animation visits spent holding the current pose, used to delimit kick
+;   contact.
 (define (bomb-actor-hold a) (fighter-hold (bomb-actor-fighter a)))

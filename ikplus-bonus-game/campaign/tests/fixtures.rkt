@@ -11,24 +11,25 @@
          bonus-world put-ball! clear-balls! totals)
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Original fighter data shared by deterministic campaign fixtures.
 (define bank (load-fight-bank))
 
 ; masks : any/c
-;   Provides the masks fixture used by the checks below.
+;   Visible ball/shield/fighter coverage shared by campaign bonus fixtures.
 (define masks (load-visible-collision-masks))
 
 ; neutral : vector?
-;   Provides the neutral fixture used by the checks below.
+;   Active-low neutral control codes for the original two input slots.
 (define neutral '#(15 15))
 
 ; step! : any/c any/c -> void?
-;   Exercises step using the explicit fixtures or arguments supplied by this check.
+;   Advances the campaign a fixed number of times with neutral player input.
 (define (step! c n)
   (for ([_ (in-range n)]) (campaign-step! c neutral)))
 
 ; run-until! : any/c any/c [exact-integer?] [procedure?] -> any/c
-;   Exercises run until using the explicit fixtures or arguments supplied by this check.
+;   Services scripted input until the predicate succeeds, failing with campaign diagnostics if the
+;   tick budget expires.
 (define (run-until! c pred [limit 2400] [input (lambda (_) neutral)])
   (let loop ([i 0])
     (cond [(pred) i]
@@ -50,7 +51,7 @@
   (set-fight-round-phase! r 'continuation))
 
 ; enter-fixture-bonus! : any/c -> any/c
-;   Exercises enter fixture bonus using the explicit fixtures or arguments supplied by this check.
+;   Positions the fight at round two's continuation and verifies the transition into a bonus.
 (define (enter-fixture-bonus! c)
   (define f (campaign-fight c))
   (set-fight-round-number! (fight-state-round f) 2)
@@ -59,17 +60,17 @@
   (check-eq? (campaign-service-transition (campaign-step! c neutral)) 'enter-bonus))
 
 ; bonus-world : any/c -> any/c
-;   Exercises bonus world using the explicit fixtures or arguments supplied by this check.
+;   Returns the ball physics world of the campaign's current bonus turn.
 (define (bonus-world c) (bonus-session-world (campaign-bonus-session c)))
 
 ; put-ball! : any/c any/c any/c -> any/c
-;   Exercises put ball using the explicit fixtures or arguments supplied by this check.
+;   Installs a supplied ball in a chosen physics slot for a controlled collision scenario.
 (define (put-ball! c slot b) (vector-set! (world-balls (bonus-world c)) slot b))
 
 ; clear-balls! : any/c -> any/c
-;   Exercises clear balls using the explicit fixtures or arguments supplied by this check.
+;   Empties every ball slot without changing the rest of the bonus session.
 (define (clear-balls! c) (vector-fill! (world-balls (bonus-world c)) #f))
 
 ; totals : any/c -> any/c
-;   Exercises totals using the explicit fixtures or arguments supplied by this check.
+;   Reads the three cumulative scores from the campaign's presented HUD.
 (define (totals c) (fight-hud-scores (fight-display-hud (campaign-view c))))

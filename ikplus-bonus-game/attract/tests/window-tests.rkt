@@ -12,31 +12,31 @@
            "../../input/controller.rkt" "../../input/profiles.rkt" "../../input/tests/fixtures.rkt")
 
   ; press : any/c any/c -> any/c
-  ;   Exercises press using the explicit fixtures or arguments supplied by this check.
+  ;   Activates the test window and delivers a synthetic key-down event to its canvas.
   (define (press canvas key)
     (send (send canvas get-top-level-window) on-activate #t)
     (send canvas on-char (new key-event% [key-code key])))
 
   ; release : any/c any/c -> any/c
-  ;   Exercises release using the explicit fixtures or arguments supplied by this check.
+  ;   Delivers a synthetic release event for the specified key.
   (define (release canvas key)
     (define event (new key-event% [key-code 'release]))
     (send event set-key-release-code key)
     (send canvas on-char event))
 
   ; tap : any/c any/c -> any/c
-  ;   Exercises tap using the explicit fixtures or arguments supplied by this check.
+  ;   Sends one key-down and key-up pair through the canvas event handler.
   (define (tap canvas key)
     (press canvas key)
     (release canvas key))
 
   ; in-scene? : any/c any/c -> any/c
-  ;   Exercises in scene using the explicit fixtures or arguments supplied by this check.
+  ;   Matches the window title against a scene-identifying regular expression.
   (define (in-scene? window text)
     (regexp-match? text (send window get-label)))
 
   ; await : any/c any/c [exact-integer?] -> void?
-  ;   Exercises await using the explicit fixtures or arguments supplied by this check.
+  ;   Yields to GUI events until a predicate succeeds or the deadline fails the test.
   (define (await predicate message [seconds 5])
     (define deadline (+ (current-inexact-monotonic-milliseconds) (* seconds 1000)))
     (let loop ()
@@ -46,7 +46,7 @@
         (loop))))
 
   ; step-through : any/c any/c any/c any/c -> any/c
-  ;   Exercises step through using the explicit fixtures or arguments supplied by this check.
+  ;   Sends bounded manual-step key taps and verifies the expected scene appears.
   (define (step-through window canvas scene limit)
     (for ([_ (in-range limit)] #:break (in-scene? window scene)) (tap canvas #\n))
     (check-true (in-scene? window scene) (format "Expected ~a" scene)))
@@ -62,7 +62,8 @@
 
   ; with-window : any/c [#:demo? boolean?] [#:players exact-integer?] [#:controller any/c] [#:store
   ;     any/c] [#:damaged-scores? boolean?] -> any/c
-  ;   Exercises with window using the explicit fixtures or arguments supplied by this check.
+  ;   Runs a test with an isolated score file, trace and configurable controller/store hooks, then
+  ;   closes the window and removes its files.
   (define (with-window run #:demo? [demo? #t] #:players [players 1]
             #:controller [open-pad #f] #:store [open-store start-highscore-store]
             #:damaged-scores? [damaged-scores? #f])
@@ -96,16 +97,17 @@
   (struct pad-rig (device buttons last-sample [before-poll #:auto])
     #:mutable #:auto-value void)
   ;; device : (or/c #f controller-device?)
-  ;;   Device retained by the pad rig record.
+  ;;   Simulated connected controller descriptor, or #f to represent unplugging it.
   ;; buttons : exact-nonnegative-integer?
-  ;;   Buttons retained by the pad rig record.
+  ;;   Button mask returned by the fake driver's next sample.
   ;; last-sample : (or/c #f (cons/c exact-integer? exact-nonnegative-integer?))
   ;;   Last observed device ID and button mask; #f before the driver is polled.
   ;; before-poll : procedure?
-  ;;   Before poll retained by the pad rig record.
+  ;;   Callback invoked before each fake device poll, allowing tests to inject timed connection
+  ;;   changes.
 
   ; opener : any/c -> procedure?
-  ;   Exercises opener using the explicit fixtures or arguments supplied by this check.
+  ;   Builds a controller-opening procedure backed by the mutable fake device and button state.
   (define (opener rig)
     (lambda (#:mode mode #:guid guid #:mappings mappings #:all? all?)
       (open-controller
@@ -126,7 +128,7 @@
           (lambda (_) #f) void void)))))
 
   ; set-pad! : any/c any/c -> any/c
-  ;   Exercises set pad using the explicit fixtures or arguments supplied by this check.
+  ;   Changes the fake button mask and waits until the game has sampled that exact device and mask.
   (define (set-pad! rig mask)
     (set-pad-rig-last-sample! rig #f)
     (set-pad-rig-buttons! rig mask)
@@ -136,12 +138,13 @@
            "Controller was not sampled"))
 
   ; start-event : any/c -> any/c
-  ;   Exercises start event using the explicit fixtures or arguments supplied by this check.
+  ;   Finds the first attract-start observation in the collected chronological event list.
   (define (start-event events)
     (findf (lambda (event) (eq? (attract-event-kind event) 'attract-start)) (events)))
 
   ; delay-store-load : any/c -> procedure?
-  ;   Exercises delay store load using the explicit fixtures or arguments supplied by this check.
+  ;   Wraps the score store so normal replies are queued as callbacks while shutdown replies pass
+  ;   through immediately.
   (define (delay-store-load pending)
     (lambda (path defaults report)
       (start-highscore-store path defaults
@@ -151,7 +154,8 @@
                                    (async-channel-put pending (lambda () (report update))))))))
 
   ; checks : any/c
-  ;   Provides the checks fixture used by the checks below.
+  ;   Checks native idle-loop interruption, multiplayer joining, asynchronous score loading and
+  ;   recovery after missing assets.
   (define checks
     (test-suite
       "IK+ idle loop window"
@@ -293,11 +297,11 @@
             (step-through window canvas #rx"Amiga Demo" 3000))))))
 
   ; done : semaphore?
-  ;   Provides the done fixture used by the checks below.
+  ;   Semaphore posted when the GUI-eventspace test run finishes.
   (define done (make-semaphore))
 
   ; failures : any/c
-  ;   Provides the failures fixture used by the checks below.
+  ;   Result of the GUI test-suite run, or #f before the queued callback completes.
   (define failures #f)
   (queue-callback
    (lambda ()

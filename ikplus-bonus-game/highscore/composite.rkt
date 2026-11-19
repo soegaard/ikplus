@@ -10,7 +10,8 @@
 (provide compose-highscore-indices!)
 
 ; draw-table! : any/c any/c any/c any/c -> void?
-;   Draws table in the supplied mutable state.
+;   Paints headings and up to six score rows, replacing the active initials cell with its flashing
+;   selection glyph.
 (define (draw-table! bank assets view put!)
   (define font (bank-bytes bank 'scene_font))
   (define (cell! code index color)
@@ -49,7 +50,7 @@
     (number! total 6 (+ cell 21))))
 
 ; draw-border! : any/c any/c any/c -> void?
-;   Draws border in the supplied mutable state.
+;   Paints twelve moving IK+ logos around the table using the original eight color patterns.
 (define (draw-border! assets ticks put!)
   (define phase (modulo (* ticks 2) 64))
   (define pattern (modulo (- (quotient ticks 32)) 8))
@@ -68,7 +69,8 @@
   (for ([i (in-range 2)]) (piece! (+ 10 i) 80 (- 184 half (* 32 i)))))
 
 ; compose-highscore-indices! : any/c any/c any/c any/c [#:paused? boolean?] [#:hats any/c] -> any/c
-;   Applies compose highscore indices to the supplied mutable state.
+;   Composes fighters, table, HUD and moving border into an index buffer, respecting the chosen
+;   blue-fighter overlap order.
 (define (compose-highscore-indices! bank assets view dest #:paused? [paused? #f] #:hats [hats #f])
   (define frame (highscore-view-frame view))
   (define ticks (highscore-view-border-ticks view))

@@ -20,65 +20,66 @@
 (provide audio@)
 
 ; audio@ : unit?
-;   Owns audio state and callbacks for one application instance.
+;   Connects application sound/music preferences and pause state to the audio engine.
 (define-unit audio@
   (import configuration^ captures^ diagnostics^ lifecycle^ pause^ scenes^ trace^)
   (export audio^)
 
   ; audio-trace-state : syntax
-  ;   Reads and writes audio trace state through its owning component; introduces no copied state.
+  ;   Shared access to the collector for audio timing and buffer-depth diagnostics.
   (define-state-link audio-trace-state audio-trace-state-ref audio-trace-state-set!)
 
   ; bomb-practice : syntax
-  ;   Reads and writes bomb practice through its owning component; introduces no copied state.
+  ;   Shared access to the standalone bomb session used outside campaign progression.
   (define-state-link bomb-practice bomb-practice-ref bomb-practice-set!)
 
   ; campaign : syntax
-  ;   Reads and writes campaign through its owning component; introduces no copied state.
+  ;   Shared access to the match progression state coordinating fights and bonus turns.
   (define-state-link campaign campaign-ref campaign-set!)
 
   ; closed? : syntax
-  ;   Reads and writes closed through its owning component; introduces no copied state.
+  ;   Shared access to the flag preventing callbacks from using resources after window shutdown.
   (define-state-link closed? closed?-ref closed?-set!)
 
   ; failed? : syntax
-  ;   Reads and writes failed through its owning component; introduces no copied state.
+  ;   Shared access to the flag that stops normal servicing after a fatal renderer error.
   (define-state-link failed? failed?-ref failed?-set!)
 
   ; fight : syntax
-  ;   Reads and writes fight through its owning component; introduces no copied state.
+  ;   Shared access to the active fight simulation, or #f before a fight has been prepared.
   (define-state-link fight fight-ref fight-set!)
 
   ; paused? : syntax
-  ;   Reads and writes paused through its owning component; introduces no copied state.
+  ;   Shared access to the application freeze flag checked before simulation updates.
   (define-state-link paused? paused?-ref paused?-set!)
 
   ; session : syntax
-  ;   Reads and writes session through its owning component; introduces no copied state.
+  ;   Shared access to the installed ball bonus session, from practice or campaign progression.
   (define-state-link session session-ref session-set!)
 
   ; title-start-ms : syntax
-  ;   Reads and writes title start ms through its owning component; introduces no copied state.
+  ;   Shared access to the monotonic deadline for starting the title animation in sync with audio.
   (define-state-link title-start-ms title-start-ms-ref title-start-ms-set!)
 
   ; sounds? : any/c
-  ;   Holds sounds for the operations in this module.
+  ;   The flag enabling audible sound effects.
   (define sounds? sound?)
 
   ; music? : any/c
-  ;   Holds music for the operations in this module.
+  ;   The flag enabling music playback independently of effect volume.
   (define music? initial-music?)
 
   ; music-available? : any/c
-  ;   Initializes music available before this component begins servicing events.
+  ;   Tracks whether music initialization succeeded, so diagnostics can distinguish effects-only
+  ;   playback.
   (define music-available? #t)
 
   ; eventspace : any/c
-  ;   Holds eventspace for the operations in this module.
+  ;   The GUI eventspace to which asynchronous audio reports are delivered.
   (define eventspace (current-eventspace))
 
   ; effects : any/c
-  ;   Holds effects for the operations in this module.
+  ;   The audio engine that sends music and sound-effect commands to its worker.
   (define effects
     (make-effects-engine
      #:gain (if sounds? audio-gain 0)
@@ -118,11 +119,11 @@
           #f)))))
 
   ; audio-paused? : any/c
-  ;   Initializes audio paused before this component begins servicing events.
+  ;   Last pause state sent to the worker, used to avoid redundant pause publications.
   (define audio-paused? #f)
 
   ; audio-status : -> any/c
-  ;   Returns audio status for the supplied state or lookup arguments.
+  ;   Formats the current mute, capture, startup or playback condition for the diagnostics window.
   (define (audio-status)
     (cond [(not sounds?) "OFF"]
           [(capture-active?) "muted for capture"]
@@ -133,7 +134,7 @@
                   [else "starting"])]))
 
   ; toggle-sounds! : -> void?
-  ;   Toggles sounds in the component-owned state.
+  ;   Toggles effect generation and output gain, clears stale playback and starts audio when needed.
   (define (toggle-sounds!)
     (unless (or closed? failed?)
       (set! sounds? (not sounds?))
@@ -147,7 +148,7 @@
       (refresh-labels!)))
 
   ; toggle-music! : -> any/c
-  ;   Toggles music in the component-owned state.
+  ;   Toggles independent music playback and refreshes its diagnostics label.
   (define (toggle-music!)
     (set! music? (not music?))
     (effects-configure-music! effects music? music-gain)
@@ -155,7 +156,8 @@
     (refresh-labels!))
 
   ; sync-audio-pause! : -> void?
-  ;   Applies sync audio pause to the component-owned state.
+  ;   Publishes a pause change only when application freeze or capture mode changes the desired audio
+  ;   state.
   (define (sync-audio-pause!)
     (define wanted (or paused? (capture-active?)))
     (unless (eq? wanted audio-paused?)
@@ -163,33 +165,33 @@
       (effects-pause! effects wanted)))
 
   ; sounds?-ref : -> any/c
-  ;   Reads the current sounds from this component.
+  ;   Returns the flag enabling audible sound effects.
   (define (sounds?-ref) sounds?)
 
   ; sounds?-set! : any/c -> void?
-  ;   Replaces this component’s sounds with the supplied value.
+  ;   Replaces the flag enabling audible sound effects.
   (define (sounds?-set! value) (set! sounds? value))
 
   ; music?-ref : -> any/c
-  ;   Reads the current music from this component.
+  ;   Returns the flag enabling music playback independently of effect volume.
   (define (music?-ref) music?)
 
   ; music?-set! : any/c -> void?
-  ;   Replaces this component’s music with the supplied value.
+  ;   Replaces the flag enabling music playback independently of effect volume.
   (define (music?-set! value) (set! music? value))
 
   ; effects-ref : -> any/c
-  ;   Reads the current effects from this component.
+  ;   Returns the audio engine that sends music and sound-effect commands to its worker.
   (define (effects-ref) effects)
 
   ; effects-set! : any/c -> void?
-  ;   Replaces this component’s effects with the supplied value.
+  ;   Replaces the audio engine that sends music and sound-effect commands to its worker.
   (define (effects-set! value) (set! effects value))
 
   ; eventspace-ref : -> any/c
-  ;   Reads the current eventspace from this component.
+  ;   Returns the GUI eventspace to which asynchronous audio reports are delivered.
   (define (eventspace-ref) eventspace)
 
   ; eventspace-set! : any/c -> void?
-  ;   Replaces this component’s eventspace with the supplied value.
+  ;   Replaces the GUI eventspace to which asynchronous audio reports are delivered.
   (define (eventspace-set! value) (set! eventspace value)))

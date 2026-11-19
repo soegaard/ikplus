@@ -33,230 +33,227 @@
 (provide service@)
 
 ; service@ : unit?
-;   Owns service state and callbacks for one application instance.
+;   Runs the 50 Hz timer/catch-up loop and dispatches services to the active scene.
 (define-unit service@
   (import configuration^ ambient^ audio^ captures^ clock^ diagnostics^ input^ lifecycle^
           pause^ periscope^ presenter^ scenery^ scenes^ scores^ theme^ timing^ trace^ window^)
   (export service^)
 
   ; ambient-capture-target : syntax
-  ;   Reads and writes ambient capture target through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the number of frames requested for the current ambient capture.
   (define-state-link ambient-capture-target ambient-capture-target-ref ambient-capture-target-set!)
 
   ; ambient-panel-order : syntax
-  ;   Reads and writes ambient panel order through its owning component; introduces no copied state.
+  ;   Shared access to the ordered panel names included in the ambient capture.
   (define-state-link ambient-panel-order ambient-panel-order-ref ambient-panel-order-set!)
 
   ; ambient-recorded-count : syntax
-  ;   Reads and writes ambient recorded count through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the number of ambient frames recorded so far.
   (define-state-link ambient-recorded-count ambient-recorded-count-ref ambient-recorded-count-set!)
 
   ; ambient-recording : syntax
-  ;   Reads and writes ambient recording through its owning component; introduces no copied state.
+  ;   Shared access to the recorded ambient frames awaiting playback or PNG export.
   (define-state-link ambient-recording ambient-recording-ref ambient-recording-set!)
 
   ; ambient-showcase-state : syntax
-  ;   Reads and writes ambient showcase state through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the independent creature animations used by ambient capture panels.
   (define-state-link ambient-showcase-state ambient-showcase-state-ref ambient-showcase-state-set!)
 
   ; attract : syntax
-  ;   Reads and writes attract through its owning component; introduces no copied state.
+  ;   Shared access to the idle-demo session controlling the title, computer fight and Top 50 cycle.
   (define-state-link attract attract-ref attract-set!)
 
   ; audio-trace-state : syntax
-  ;   Reads and writes audio trace state through its owning component; introduces no copied state.
+  ;   Shared access to the collector for audio timing and buffer-depth diagnostics.
   (define-state-link audio-trace-state audio-trace-state-ref audio-trace-state-set!)
 
   ; background-animations? : syntax
-  ;   Reads and writes background animations through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the flag enabling scenery animation updates.
   (define-state-link background-animations? background-animations?-ref background-animations?-set!)
 
   ; bomb-current : syntax
-  ;   Reads and writes bomb current through its owning component; introduces no copied state.
+  ;   Shared access to the bomb session currently presented, from practice or campaign progression.
   (define-state-link bomb-current bomb-current-ref bomb-current-set!)
 
   ; bomb-practice : syntax
-  ;   Reads and writes bomb practice through its owning component; introduces no copied state.
+  ;   Shared access to the standalone bomb session used outside campaign progression.
   (define-state-link bomb-practice bomb-practice-ref bomb-practice-set!)
 
   ; bomb-renderer : syntax
-  ;   Reads and writes bomb renderer through its owning component; introduces no copied state.
+  ;   Shared access to the cached bomb sprites and drawing resources.
   (define-state-link bomb-renderer bomb-renderer-ref bomb-renderer-set!)
 
   ; campaign : syntax
-  ;   Reads and writes campaign through its owning component; introduces no copied state.
+  ;   Shared access to the match progression state coordinating fights and bonus turns.
   (define-state-link campaign campaign-ref campaign-set!)
 
   ; catch-up-bursts : syntax
-  ;   Reads and writes catch up bursts through its owning component; introduces no copied state.
+  ;   Shared access to the count of timer callbacks that executed more than one simulation tick.
   (define-state-link catch-up-bursts catch-up-bursts-ref catch-up-bursts-set!)
 
   ; christmas : syntax
-  ;   Reads and writes christmas through its owning component; introduces no copied state.
+  ;   Shared access to the Christmas-mode activation state and decorative animation clock.
   (define-state-link christmas christmas-ref christmas-set!)
 
   ; clock-revision : syntax
-  ;   Reads and writes clock revision through its owning component; introduces no copied state.
+  ;   Shared access to the counter incremented on clock reset so a callback can detect a scene
+  ;   transition.
   (define-state-link clock-revision clock-revision-ref clock-revision-set!)
 
   ; closed? : syntax
-  ;   Reads and writes closed through its owning component; introduces no copied state.
+  ;   Shared access to the flag preventing callbacks from using resources after window shutdown.
   (define-state-link closed? closed?-ref closed?-set!)
 
   ; collisions? : syntax
-  ;   Reads and writes collisions through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling pixel-mask shield collision tests in the ball bonus.
   (define-state-link collisions? collisions?-ref collisions?-set!)
 
   ; effects : syntax
-  ;   Reads and writes effects through its owning component; introduces no copied state.
+  ;   Shared access to the audio engine that sends music and sound-effect commands to its worker.
   (define-state-link effects effects-ref effects-set!)
 
   ; extra-catch-up-ticks : syntax
-  ;   Reads and writes extra catch up ticks through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the number of simulation ticks executed beyond the first tick of a timer
+  ;   callback.
   (define-state-link extra-catch-up-ticks extra-catch-up-ticks-ref extra-catch-up-ticks-set!)
 
   ; failed? : syntax
-  ;   Reads and writes failed through its owning component; introduces no copied state.
+  ;   Shared access to the flag that stops normal servicing after a fatal renderer error.
   (define-state-link failed? failed?-ref failed?-set!)
 
   ; fight : syntax
-  ;   Reads and writes fight through its owning component; introduces no copied state.
+  ;   Shared access to the active fight simulation, or #f before a fight has been prepared.
   (define-state-link fight fight-ref fight-set!)
 
   ; fight-error : syntax
-  ;   Reads and writes fight error through its owning component; introduces no copied state.
+  ;   Shared access to the error text shown when fight resources or initialization fail.
   (define-state-link fight-error fight-error-ref fight-error-set!)
 
   ; fight-pause-phase? : syntax
-  ;   Reads and writes fight pause phase through its owning component; introduces no copied state.
+  ;   Shared access to the latched bit-4 phase used for paused HUD blinking.
   (define-state-link fight-pause-phase? fight-pause-phase?-ref fight-pause-phase?-set!)
 
   ; fight-pause-start-ms : syntax
-  ;   Reads and writes fight pause start ms through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the monotonic reference time used for paused HUD blinking.
   (define-state-link fight-pause-start-ms fight-pause-start-ms-ref fight-pause-start-ms-set!)
 
   ; input : syntax
-  ;   Reads and writes input through its owning component; introduces no copied state.
+  ;   Shared access to the held keyboard controls and input-edge state for the local player.
   (define-state-link input input-ref input-set!)
 
   ; leaf-panel-backgrounds : syntax
-  ;   Reads and writes leaf panel backgrounds through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the precomposited backgrounds used by the leaf-eater capture panels.
   (define-state-link leaf-panel-backgrounds leaf-panel-backgrounds-ref leaf-panel-backgrounds-set!)
 
   ; match-sources : syntax
-  ;   Reads and writes match sources through its owning component; introduces no copied state.
+  ;   Shared access to the vector assigning each human fighter a keyboard or controller source.
   (define-state-link match-sources match-sources-ref match-sources-set!)
 
   ; max-timer-gap-ms : syntax
-  ;   Reads and writes max timer gap ms through its owning component; introduces no copied state.
+  ;   Shared access to the longest observed interval between game timer callbacks since diagnostics
+  ;   reset.
   (define-state-link max-timer-gap-ms max-timer-gap-ms-ref max-timer-gap-ms-set!)
 
   ; music? : syntax
-  ;   Reads and writes music through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling music playback independently of effect volume.
   (define-state-link music? music?-ref music?-set!)
 
   ; pause-control : syntax
-  ;   Reads and writes pause control through its owning component; introduces no copied state.
+  ;   Shared access to the controller for manual pause, animated fight pause and forced freezes.
   (define-state-link pause-control pause-control-ref pause-control-set!)
 
   ; paused? : syntax
-  ;   Reads and writes paused through its owning component; introduces no copied state.
+  ;   Shared access to the application freeze flag checked before simulation updates.
   (define-state-link paused? paused?-ref paused?-set!)
 
   ; periscope-recorded-count : syntax
-  ;   Reads and writes periscope recorded count through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the number of periscope frames recorded so far.
   (define-state-link periscope-recorded-count periscope-recorded-count-ref
     periscope-recorded-count-set!)
 
   ; periscope-recording : syntax
-  ;   Reads and writes periscope recording through its owning component; introduces no copied state.
+  ;   Shared access to the recorded periscope frames awaiting playback or PNG export.
   (define-state-link periscope-recording periscope-recording-ref periscope-recording-set!)
 
   ; periscope-showcase-state : syntax
-  ;   Reads and writes periscope showcase state through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the independent periscope scripts shown together in capture mode.
   (define-state-link periscope-showcase-state periscope-showcase-state-ref
     periscope-showcase-state-set!)
 
   ; player-hit? : syntax
-  ;   Reads and writes player hit through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling fighter-body hit detection in the ball bonus.
   (define-state-link player-hit? player-hit?-ref player-hit?-set!)
 
   ; previous-ms : syntax
-  ;   Reads and writes previous ms through its owning component; introduces no copied state.
+  ;   Shared access to the monotonic timestamp from which the next simulation interval is measured.
   (define-state-link previous-ms previous-ms-ref previous-ms-set!)
 
   ; remainder-ms : syntax
-  ;   Reads and writes remainder ms through its owning component; introduces no copied state.
+  ;   Shared access to the elapsed time left over after complete simulation ticks have been serviced.
   (define-state-link remainder-ms remainder-ms-ref remainder-ms-set!)
 
   ; restart-trace-pending? : syntax
-  ;   Reads and writes restart trace pending through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the flag deferring trace recording until the restart audio reserve has drained.
   (define-state-link restart-trace-pending? restart-trace-pending?-ref restart-trace-pending?-set!)
 
   ; restart-until-ms : syntax
-  ;   Reads and writes restart until ms through its owning component; introduces no copied state.
+  ;   Shared access to the monotonic deadline for the temporary audio reserve delay after restart.
   (define-state-link restart-until-ms restart-until-ms-ref restart-until-ms-set!)
 
   ; scene : syntax
-  ;   Reads and writes scene through its owning component; introduces no copied state.
+  ;   Shared access to the active presentation selector, such as title, fight, bonus, bomb or
+  ;   highscores.
   (define-state-link scene scene-ref scene-set!)
 
   ; score-closing? : syntax
-  ;   Reads and writes score closing through its owning component; introduces no copied state.
+  ;   Shared access to the flag holding window shutdown until the high-score store has finished
+  ;   saving.
   (define-state-link score-closing? score-closing?-ref score-closing?-set!)
 
   ; session : syntax
-  ;   Reads and writes session through its owning component; introduces no copied state.
+  ;   Shared access to the installed ball bonus session, from practice or campaign progression.
   (define-state-link session session-ref session-set!)
 
   ; solo-pad : syntax
-  ;   Reads and writes solo pad through its owning component; introduces no copied state.
+  ;   Shared access to the SDL instance ID of the controller selected for solo play, or #f.
   (define-state-link solo-pad solo-pad-ref solo-pad-set!)
 
   ; sounds? : syntax
-  ;   Reads and writes sounds through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling audible sound effects.
   (define-state-link sounds? sounds?-ref sounds?-set!)
 
   ; title : syntax
-  ;   Reads and writes title through its owning component; introduces no copied state.
+  ;   Shared access to the title animation model, or #f when its presentation is not active.
   (define-state-link title title-ref title-set!)
 
   ; title-start-ms : syntax
-  ;   Reads and writes title start ms through its owning component; introduces no copied state.
+  ;   Shared access to the monotonic deadline for starting the title animation in sync with audio.
   (define-state-link title-start-ms title-start-ms-ref title-start-ms-set!)
 
   ; title-unavailable? : syntax
-  ;   Reads and writes title unavailable through its owning component; introduces no copied state.
+  ;   Shared access to the flag preventing repeated initialization attempts after a title resource
+  ;   failure.
   (define-state-link title-unavailable? title-unavailable?-ref title-unavailable?-set!)
 
   ; trace-state : syntax
-  ;   Reads and writes trace state through its owning component; introduces no copied state.
+  ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
   ; view : syntax
-  ;   Reads and writes view through its owning component; introduces no copied state.
+  ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
   ; water-state : syntax
-  ;   Reads and writes water state through its owning component; introduces no copied state.
+  ;   Shared access to the row phases and wave deltas used by the sun reflection and shoreline.
   (define-state-link water-state water-state-ref water-state-set!)
 
   ; ticker : any/c
-  ;   Initializes ticker before this component begins servicing events.
+  ;   The GUI timer driving input polling, simulation and frame requests.
   (define ticker #f)
 
   ; bonus-single-step! : any/c -> void?
-  ;   Applies bonus single step to the supplied mutable state.
+  ;   Advances practice scenery/captures and ball physics, discards practice awards and returns the
+  ;   tick's sound intent.
   (define (bonus-single-step! code)
     (unless (or failed? closed?)
       (scenery-service-step!)
@@ -313,7 +310,8 @@
       intent))
 
   ; title-single-step! : -> void?
-  ;   Applies title single step to the component-owned state.
+  ;   Advances title animation and its idle-loop transition, falling back to ball practice if title
+  ;   service fails.
   (define (title-single-step!)
     (with-handlers ([exn:fail?
                      (lambda (e)
@@ -330,7 +328,8 @@
         (enter-demo!))))
 
   ; mark-fight-error! : any/c -> void?
-  ;   Applies mark fight error to the supplied mutable state.
+  ;   Records the first campaign failure, clears pending audio and refreshes the recoverable error
+  ;   screen.
   (define (mark-fight-error! e)
     (unless fight-error
       (set! fight-error (exn-message e))
@@ -340,7 +339,8 @@
       (request-frame!)))
 
   ; campaign-single-step! : any/c -> any/c
-  ;   Applies campaign single step to the supplied mutable state.
+  ;   Services progression and installs each fight, bonus or initials-entry transition, returning the
+  ;   tick's sound intent.
   (define (campaign-single-step! codes)
     (and (not fight-error) campaign
          (with-handlers ([exn:fail? (lambda (e) (mark-fight-error! e) #f)])
@@ -379,7 +379,8 @@
            (campaign-service-intent result))))
 
   ; demo-single-step! : -> any/c
-  ;   Applies demo single step to the component-owned state.
+  ;   Advances the all-computer fight and transfers its presentation to automatic score browsing when
+  ;   finished.
   (define (demo-single-step!)
     (with-handlers ([exn:fail? (lambda (e) (fail-attract! 'demo e) #f)])
       (when fight-error (error 'demo "~a" fight-error))
@@ -394,7 +395,8 @@
             [else intent])))
 
   ; game-single-step! : -> any/c
-  ;   Applies game single step to the component-owned state.
+  ;   Routes each player's assigned controls to the active campaign or practice model and services one
+  ;   simulation tick.
   (define (game-single-step!)
     (cond
       [(highscore-scene?) (highscore-single-step!) #f]
@@ -573,9 +575,9 @@
                                             (current-inexact-milliseconds))))])))
 
   ; ticker-ref : -> any/c
-  ;   Reads the current ticker from this component.
+  ;   Returns the GUI timer driving input polling, simulation and frame requests.
   (define (ticker-ref) ticker)
 
   ; ticker-set! : any/c -> void?
-  ;   Replaces this component’s ticker with the supplied value.
+  ;   Replaces the GUI timer driving input polling, simulation and frame requests.
   (define (ticker-set! value) (set! ticker value)))

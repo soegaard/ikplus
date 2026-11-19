@@ -10,11 +10,11 @@
          "../../audio/sample-bank.rkt")
 
 ; now : -> real?
-;   Exercises now using the explicit fixtures or arguments supplied by this check.
+;   Returns monotonic milliseconds for startup, submission and reset latency measurements.
 (define (now) (current-inexact-monotonic-milliseconds))
 
 ; wav-probe : any/c -> any/c
-;   Exercises wav probe using the explicit fixtures or arguments supplied by this check.
+;   Writes a full PCM block and a short tail to verify WAV output and backend closure.
 (define (wav-probe path)
   (define backend (open-pcm-backend #:file path))
   (define write! (pcm-backend-write! backend))
@@ -28,7 +28,8 @@
   (printf "WAV probe wrote 480 frames and a 97-frame tail to ~a\n" path))
 
 ; live-probe : any/c -> any/c
-;   Exercises live probe using the explicit fixtures or arguments supplied by this check.
+;   Auditions all effects, checks voice replacement and shutdown, and reports
+;   command-to-native-submission latency.
 (define (live-probe gain)
   (define ready (make-async-channel))
   (define events (make-async-channel))
@@ -88,15 +89,15 @@
 (module+ main
 
   ; live? : any/c
-  ;   Initializes live before this component begins servicing events.
+  ;   Whether to run the audible native-output probe.
   (define live? #f)
 
   ; gain : any/c
-  ;   Holds gain for the operations in this module.
+  ;   Linear master gain for the live effect audition, defaulting to one quarter.
   (define gain 1/4)
 
   ; wav : any/c
-  ;   Initializes wav before this component begins servicing events.
+  ;   Optional destination path for the PCM backend's WAV probe.
   (define wav #f)
   (command-line
    #:once-each

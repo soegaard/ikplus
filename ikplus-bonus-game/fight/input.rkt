@@ -10,18 +10,18 @@
 (provide fight-controller-code translate-human-controls! translate-fighter-controls! input-move)
 
 ; input-move : any/c any/c any/c boolean? -> any/c
-;   Returns input move for the supplied state or lookup arguments.
+;   Maps a five-bit control code to a move using facing and the normal or close-threat control table.
 (define (input-move bank code facing context?)
   (unless (and (exact-integer? code) (<= 0 code 31))
     (raise-argument-error 'input-move "integer in [0,31]" code))
   (bank-u8 bank 'controls (+ #x6e6c code (* facing 32) (if context? 64 0))))
 
 ; ordered-opponents : vector?
-;   Holds ordered opponents for the operations in this module.
+;   The two other fighter slots, in the order used by close-threat input lookup.
 (define ordered-opponents '#(#(1 2) #(0 2) #(0 1)))
 
 ; context-map? : any/c any/c -> any/c
-;   Tests whether context map holds for the supplied state.
+;   Reports whether a nearby facing opponent's threat should select the alternate human control table.
 (define (context-map? state f)
   (define opponents (vector-ref ordered-opponents (fighter-slot f)))
   (define other (fighter-at state (vector-ref opponents 0)))
@@ -33,7 +33,8 @@
                (and (fighters-facing? g) (< q 8)))))))
 
 ; translate-human-controls! : any/c any/c [#:results? boolean?] -> any/c
-;   Applies translate human controls to the supplied mutable state.
+;   Normalizes controller codes into fighter slots and translates them into move requests for play or
+;   results.
 (define (translate-human-controls! state controller-codes #:results? [results? #f])
   (translate-fighter-controls! state
                                (normalize-player-codes 'translate-human-controls! controller-codes

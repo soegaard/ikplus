@@ -8,25 +8,25 @@
 (provide load-highscore-bank (struct-out highscore-bank))
 
 ; asset-directory : path?
-;   Anchors the asset directory to this module, independent of the process working directory.
+;   Packaged Top-50 fonts, border sprites, defaults and original tables.
 (define-runtime-path asset-directory "../assets/highscore")
 
 ; reference : string?
-;   Holds reference for the operations in this module.
+;   Expected SHA-256 digest of the retail image used to extract the Top 50 assets.
 (define reference "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d")
 
 (struct highscore-bank (seed initials-cells headings border) #:transparent)
 ;; seed : bytes?
-;;   Seed retained by the highscore bank record.
+;;   Original initials text for fifty score rows plus the extra insertion workspace row.
 ;; initials-cells : bytes?
-;;   Initials cells retained by the highscore bank record.
+;;   Six big-endian text-cell addresses locating the editable initials on each visible row.
 ;; headings : bytes?
-;;   Headings retained by the highscore bank record.
+;;   Original character bytes for the position, name, belt and score column headings.
 ;; border : bytes?
-;;   Border retained by the highscore bank record.
+;;   Eight 16-by-3 logo patterns stored as palette indices for the moving border.
 
 ; digest : any/c -> any/c
-;   Returns digest for the supplied state or lookup arguments.
+;   Returns the lowercase hexadecimal SHA-256 digest of asset bytes.
 (define (digest data)
   (define digits "0123456789abcdef")
   (list->string (for*/list ([byte (in-bytes (sha256-bytes data))]
@@ -35,7 +35,7 @@
                   (string-ref digits nibble))))
 
 ; load-highscore-bank : [any/c] -> any/c
-;   Loads highscore bank for the supplied arguments.
+;   Verifies the retail reference, section layout and hashes before splitting the Top 50 asset blob.
 (define (load-highscore-bank [directory asset-directory])
   (define manifest (call-with-input-file (build-path directory "manifest.json") read-json))
   (define blob (file->bytes (build-path directory "data.bin")))

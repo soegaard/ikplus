@@ -59,6 +59,11 @@ its purpose or the parent whose documented fields it inherits.
 ```
 
 Use explanatory comments to record reasons, constraints, and assumptions.
+Do not merely repeat an identifier in prose, such as "Sway retained by the
+flying leaf record" or "Updates state for this component." Explain what the
+value means or what the operation does. For unused fields, say that they are
+unused; do not invent a purpose from the name. Describe test fixtures by the
+scenario or invariant they exercise.
 
 ```racket
 #lang racket/base

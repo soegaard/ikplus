@@ -11,31 +11,31 @@
   (bank indices rgba [palette #:mutable] [belts #:mutable]
         [key #:mutable] [context #:mutable] [image #:mutable]))
 ;; bank : fight-bank?
-;;   Bank retained by the fight renderer record.
+;;   Validated original poses, sprites, fonts and palettes used for composition.
 ;; indices : bytes?
-;;   Indices retained by the fight renderer record.
+;;   Reusable 320-by-200 palette-index overlay buffer.
 ;; rgba : bytes?
-;;   Rgba retained by the fight renderer record.
+;;   Reusable RGBA bytes converted from the overlay and per-row palettes.
 ;; palette : (or/c #f bytes?)
-;;   Palette retained by the fight renderer record.
+;;   Cached scanline RGBA palettes, or #f before the first composition.
 ;; belts : (or/c #f (listof exact-nonnegative-integer?))
-;;   Belts retained by the fight renderer record.
+;;   Belt colors used to build the cached palette, or #f before initialization.
 ;; key : (or/c #f list?)
-;;   Key retained by the fight renderer record.
+;;   Inputs identifying the cached composed frame, or #f when invalidated.
 ;; context : (or/c #f gpu-context?)
-;;   Context retained by the fight renderer record.
+;;   GPU context owning the cached image, or #f for CPU rendering or an empty cache.
 ;; image : (or/c #f image?)
-;;   Image retained by the fight renderer record.
+;;   Cached composed Skia image, or #f when no image has been allocated.
 
 ; make-fight-renderer : any/c -> fight-renderer?
-;   Creates fight renderer for the supplied arguments.
+;   Allocates reusable overlay buffers and an empty palette/image cache for the supplied fight bank.
 (define (make-fight-renderer bank)
   (define size (* fight-width fight-height))
   (fight-renderer bank (make-bytes size) (make-bytes (* 4 size))
                   #f #f #f #f #f))
 
 ; fight-renderer-close! : any/c -> any/c
-;   Applies fight renderer close to the supplied mutable state.
+;   Releases the cached Skia image and clears its frame key and GPU context.
 (define (fight-renderer-close! renderer)
   (when (fight-renderer-image renderer)
     (skia-close! (fight-renderer-image renderer))
@@ -44,7 +44,8 @@
   (set-fight-renderer-context! renderer #f))
 
 ; fight-renderer-image! : any/c any/c boolean? [any/c] [#:hats any/c] -> any/c
-;   Applies fight renderer image to the supplied mutable state.
+;   Builds a cache key from the visible fight state, pause blink phase and hats, then returns the
+;   composed image.
 (define (fight-renderer-image! renderer frame paused? [context #f] #:hats [hats #f])
   (define hud (fight-display-hud frame))
   (define display-paused? (or paused? (eq? (fight-hud-phase hud) 'pause)))
@@ -62,7 +63,8 @@
                            context))
 
 ; fight-renderer-compose! : any/c any/c any/c any/c any/c -> any/c
-;   Applies fight renderer compose to the supplied mutable state.
+;   Reuses a matching image or invokes the painter, refreshes belt colors and creates a CPU or GPU
+;   image from the result.
 (define (fight-renderer-compose! renderer key belts paint! context)
   (unless (and (eq? context (fight-renderer-context renderer))
                (equal? key (fight-renderer-key renderer)))

@@ -9,11 +9,12 @@
 (require json racket/runtime-path)
 
 ; game-root : path?
-;   Anchors the game root to this module, independent of the process working directory.
+;   Root used to locate model modules whose lookup tables are exported.
 (define-runtime-path game-root "../..")
 
 ; table-modules : list?
-;   Holds table modules for the operations in this module.
+;   Export specification pairing table groups with their Racket modules and binding names for
+;   validation tools.
 (define table-modules
   '((shield "bonus/ball/shield.rkt"
             input-codes transitions views coarse-xs fighter-coarse-xs coarse-ys

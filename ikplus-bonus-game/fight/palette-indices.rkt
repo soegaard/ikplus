@@ -11,21 +11,21 @@
 ;; 0..15 are the original scanline palette.
 
 ; blue-gi-index : exact-integer?
-;   Defines blue gi index in the representation used by this module.
+;   Extra palette entry keeping the human blue fighter's clothing independent of scenery colors.
 (define blue-gi-index 16)
 
 ; blue-belt-index : exact-integer?
-;   Defines blue belt index in the representation used by this module.
+;   Extra palette entry for the third human player's score-dependent belt color.
 (define blue-belt-index 17)
 
 ; local-ink-index : exact-integer?
-;   Defines local ink index in the representation used by this module.
+;   Extra palette entry for light-colored local multiplayer messages.
 (define local-ink-index 18)
 
 ; hat-first-index : exact-integer?
-;   Defines hat first index in the representation used by this module.
+;   First extra palette entry reserved for Santa-hat artwork.
 (define hat-first-index 19)
 
 ; palette-width : number?
-;   Holds palette width for the operations in this module.
+;   Entries per scanline palette, including original colors and all local cosmetic extensions.
 (define palette-width (+ hat-first-index (vector-length hat-rgb12)))

@@ -12,15 +12,15 @@
 ;; SDL_guid.h and SDL_gamepad.h (SDL 3.2 or later).
 
 ; sdl-init-gamepad : exact-integer?
-;   Defines SDL INIT GAMEPAD in the representation used by this module.
+;   SDL subsystem flag used to initialize gamepad support.
 (define sdl-init-gamepad #x2000)
 
 ; sdl-hint-default : exact-integer?
-;   Defines SDL HINT DEFAULT in the representation used by this module.
+;   SDL hint priority that allows an existing user setting to take precedence.
 (define sdl-hint-default 0)
 
 ; sdl-hint-override : exact-integer?
-;   Defines SDL HINT OVERRIDE in the representation used by this module.
+;   SDL hint priority used when the adapter must enforce its polling configuration.
 (define sdl-hint-override 2)
 
 ; _SDL_JoystickID : ctype?
@@ -33,7 +33,7 @@
 ;; SDL_GamepadButton values. The profile owns the meaning IK+ assigns to them.
 
 ; sdl-controls : list?
-;   Holds sdl controls for the operations in this module.
+;   Pairs of internal button masks and SDL gamepad-button enum values.
 (define sdl-controls
   (for/list ([entry (in-list '((south . 0) (east . 1) (west . 2) (north . 3)
                                            (back . 4) (guide . 5) (start . 6)
@@ -41,35 +41,36 @@
     (cons (pad-mask (car entry)) (cdr entry))))
 
 ; dpad-mask : exact-nonnegative-integer?
-;   Holds dpad mask for the operations in this module.
+;   Required four-direction mask used to reject incomplete gameplay mappings.
 (define dpad-mask (pad-mask 'up 'down 'left 'right))
 
 ; nes30-mappings : path?
-;   Anchors the nes30 mappings to this module, independent of the process working directory.
+;   Packaged SDL3 mappings for supported NES30 USB identities.
 (define-runtime-path nes30-mappings "mappings/nes30.txt")
 (struct device-handle (pad joy controls available connection mapping axes buttons hats)
   #:transparent)
 ;; pad : (or/c #f cpointer?)
-;;   Pad retained by the device handle record.
+;;   Open SDL gamepad pointer, or #f for a raw joystick inspected without a mapping.
 ;; joy : (or/c #f cpointer?)
-;;   Joy retained by the device handle record.
+;;   Joystick pointer used for raw inspection; borrowed from the gamepad when one is open.
 ;; controls : (listof (cons/c exact-integer? exact-integer?))
-;;   Controls retained by the device handle record.
+;;   Supported internal-mask/SDL-button pairs to query during each poll.
 ;; available : exact-nonnegative-integer?
-;;   Available retained by the device handle record.
+;;   Combined mask of all standardized buttons supported by the device.
 ;; connection : (or/c #f symbol?)
-;;   Connection retained by the device handle record.
+;;   Wired, wireless or unknown connection classification when raw inspection is enabled.
 ;; mapping : (or/c #f string?)
-;;   Mapping retained by the device handle record.
+;;   SDL mapping string retained for diagnostics, or #f when not requested or unavailable.
 ;; axes : exact-nonnegative-integer?
-;;   Axes retained by the device handle record.
+;;   Number of raw joystick axes to inspect.
 ;; buttons : exact-nonnegative-integer?
-;;   Buttons retained by the device handle record.
+;;   Number of raw joystick buttons to inspect.
 ;; hats : exact-nonnegative-integer?
-;;   Hats retained by the device handle record.
+;;   Number of raw joystick hats to inspect.
 
 ; load-sdl-library : -> any/c
-;   Loads sdl library for the supplied arguments.
+;   Loads the explicit IKPLUS_SDL3_LIBRARY override or searches platform-specific SDL3 library
+;   locations.
 (define (load-sdl-library)
   (define override (getenv "IKPLUS_SDL3_LIBRARY"))
   (define candidates
@@ -85,7 +86,8 @@
               (error 'SDL3 "native SDL3 library was not found (see CONTROLLERS.md)"))]))
 
 ; open-sdl-driver : any/c -> controller-driver?
-;   Returns open sdl driver for the supplied state or lookup arguments.
+;   Binds SDL3, configures main-thread polling and mappings, and returns callbacks that own device
+;   enumeration and cleanup.
 (define (open-sdl-driver mappings)
   (define lib (load-sdl-library))
   (define-syntax-rule (bind name type)

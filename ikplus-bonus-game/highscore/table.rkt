@@ -14,44 +14,44 @@
 ;; Scores have four packed BCD digits, in units of 100 points.
 (struct score-row (id score initials) #:transparent)
 ;; id : string?
-;;   Id retained by the score row record.
+;;   Stable unique identifier used to locate a row and avoid inserting the same attempt twice.
 ;; score : exact-nonnegative-integer?
-;;   Score retained by the score row record.
+;;   Packed BCD score in hundreds; display restores the two trailing zeros.
 ;; initials : bytes?
-;;   Initials retained by the score row record.
+;;   Three original-font glyph codes for the player's name.
 (struct score-attempt (id score initials) #:transparent)
 ;; id : string?
-;;   Id retained by the score attempt record.
+;;   Unique identifier retained across retries so a save cannot duplicate this result.
 ;; score : exact-nonnegative-integer?
-;;   Score retained by the score attempt record.
+;;   Completed solo score in packed BCD hundreds.
 ;; initials : (or/c #f bytes?)
-;;   Initials retained by the score attempt record.
+;;   Three accepted glyph codes, or #f when the result did not produce a qualifying name entry.
 (struct score-candidate (table index outcome) #:transparent)
 ;; table : (vectorof score-row?)
-;;   Table retained by the score candidate record.
+;;   Sorted fifty-one-row table after replacing the workspace row with the candidate.
 ;; index : exact-nonnegative-integer?
-;;   Index retained by the score candidate record.
+;;   Candidate's zero-based position after sorting, including index 50 for a rejected score.
 ;; outcome : symbol?
-;;   Outcome retained by the score candidate record.
+;;   qualified, rejected or byte-sum-bypass, preserving the original score-byte special case.
 
 ; dot-initials : bytes?
-;   Holds dot initials for the operations in this module.
+;   Three dot glyphs used as placeholders before initials are confirmed.
 (define dot-initials #"\14\14\14")
 
 ; valid-score? : any/c -> any/c
-;   Tests whether valid score holds for the supplied state.
+;   Accepts a sixteen-bit packed BCD value whose four nibbles are decimal digits.
 (define (valid-score? score)
   (and (exact-integer? score) (<= 0 score #xffff)
        (for/and ([shift (in-range 0 16 4)])
          (<= (bitwise-and (arithmetic-shift score (- shift)) 15) 9))))
 
 ; initial-glyph? : any/c -> any/c
-;   Tests whether initial glyph holds for the supplied state.
+;   Accepts the dot placeholder, space and A-Z glyph codes used by initials entry.
 (define (initial-glyph? code)
   (and (exact-integer? code) (or (= code #x0c) (<= #x10 code #x2a))))
 
 ; make-default-highscore-table : any/c -> vector?
-;   Creates default highscore table for the supplied arguments.
+;   Builds the original fifty ranked scores plus workspace row from the extracted initials text.
 (define (make-default-highscore-table bank)
   (define seed (highscore-bank-seed bank))
   (define-values (rows _)
@@ -67,20 +67,21 @@
   (vector->immutable-vector (list->vector (reverse rows))))
 
 ; find-row : any/c any/c -> any/c
-;   Returns find row for the supplied state or lookup arguments.
+;   Finds a row's zero-based index by stable ID, or returns #f if absent.
 (define (find-row table id)
   (for/first ([row (in-vector table)] [index (in-naturals)]
                                       #:when (equal? id (score-row-id row)))
     index))
 
 ; highscore-rank : any/c any/c -> any/c
-;   Returns highscore rank for the supplied state or lookup arguments.
+;   Returns a one-based rank only for IDs in the visible Top 50.
 (define (highscore-rank table id)
   (define index (find-row table id))
   (and index (< index 50) (add1 index)))
 
 ; prepare-highscore-candidate : any/c any/c any/c -> score-candidate?
-;   Returns prepare highscore candidate for the supplied state or lookup arguments.
+;   Inserts and stably sorts a candidate, preserving the original byte-sum bypass and determining
+;   qualification.
 (define (prepare-highscore-candidate table id score)
   (define workspace (vector-ref table 50))
   (define zero-sum? (zero? (u8 (+ (arithmetic-shift score -8) (u8 score)))))
@@ -97,7 +98,8 @@
                          [else 'rejected])))
 
 ; apply-highscore-attempt : any/c any/c -> any/c
-;   Applies highscore attempt for the supplied arguments.
+;   Inserts an unseen attempt and applies its initials if it qualifies; an already-present ID leaves
+;   the table unchanged.
 (define (apply-highscore-attempt table attempt)
   (define id (score-attempt-id attempt))
   (cond
@@ -111,20 +113,20 @@
          sorted)]))
 
 ; set-highscore-initials : any/c any/c any/c -> vector?
-;   Updates highscore initials for the supplied arguments.
+;   Returns an immutable table copy with one row's initials replaced.
 (define (set-highscore-initials table index initials)
   (define copy (vector-copy table))
   (vector-set! copy index (struct-copy score-row (vector-ref copy index) [initials initials]))
   (vector->immutable-vector copy))
 
 ; highscore-visible-rows : any/c any/c -> list?
-;   Returns highscore visible rows for the supplied state or lookup arguments.
+;   Returns up to six rows from the requested index, excluding the workspace row.
 (define (highscore-visible-rows table first-row)
   (for/list ([index (in-range first-row (min 50 (+ first-row 6)))])
     (vector-ref table index)))
 
 ; highscore-candidate-viewport : any/c -> (values any/c number?)
-;   Returns highscore candidate viewport for the supplied state or lookup arguments.
+;   Chooses the initial scroll position and cursor line that keep a qualifying candidate visible.
 (define (highscore-candidate-viewport index)
   (define first (cond [(< index 6) 0] [(< index 45) index] [else 45]))
   (values first (- index first)))

@@ -8,12 +8,13 @@
 (provide configure-ai! select-opponent choose-ai-move update-ai!)
 
 ; ai-byte : any/c any/c [exact-integer?] -> any/c
-;   Returns ai byte for the supplied state or lookup arguments.
+;   Reads an original AI-table byte at an Amiga address plus an optional index.
 (define (ai-byte state address [index 0])
   (bank-u8 (fight-state-bank state) 'ai (+ address index)))
 
 ; configure-ai! : any/c -> any/c
-;   Applies configure ai to the supplied mutable state.
+;   Selects response, initiative and target-bias settings from the round's repeating eight-entry
+;   tables.
 (define (configure-ai! state)
   (define r (fight-state-round state))
   (define bank (fight-state-bank state))
@@ -26,7 +27,8 @@
   (set-fight-round-target-bias! r (bank-u8 bank 'controls (+ #x6efc index))))
 
 ; select-opponent : any/c any/c -> any/c
-;   Selects opponent for the supplied arguments.
+;   Chooses an opponent using human count, scores, target bias and whether the preferred target is
+;   already hit.
 (define (select-opponent state slot)
   (define r (fight-state-round state))
   (define bank (fight-state-bank state))
@@ -48,7 +50,8 @@
      (if (hit? target) (bank-u8 bank 'ai-targets (+ #x6fe4 offset)) target)]))
 
 ; proactive-move : any/c any/c any/c any/c -> any/c
-;   Returns proactive move for the supplied state or lookup arguments.
+;   Chooses an approach or attack from original tables using distance, orientation, difficulty and
+;   target hit state.
 (define (proactive-move state target geometry q)
   (define rng (fight-state-random state))
   (cond
@@ -65,7 +68,8 @@
      (ai-byte state #x7367 (+ (ai-byte state #x73d3 q) (bounded-choice! rng count)))]))
 
 ; response-move : any/c any/c any/c any/c any/c -> any/c
-;   Returns response move for the supplied state or lookup arguments.
+;   Tries the original probabilistic counter-move tables using response level, incoming move class and
+;   orientation.
 (define (response-move state level move class geometry)
   (define rng (fight-state-random state))
   (define folded (if (< geometry 4) geometry (- 7 geometry)))
@@ -78,7 +82,8 @@
       (try #x72a8 7)))
 
 ; choose-ai-move : any/c any/c -> any/c
-;   Chooses ai move for the supplied arguments.
+;   Selects a counterattack or proactive move when the fighter's current animation permits a new
+;   decision.
 (define (choose-ai-move state f)
   (define r (fight-state-round state))
   (define target (fighter-at state (select-opponent state (fighter-slot f))))
@@ -101,7 +106,7 @@
     [else (initiative)]))
 
 ; update-ai! : any/c any/c -> void?
-;   Updates ai in the supplied mutable state.
+;   Applies a selected move to a computer fighter and clears the temporary request afterward.
 (define (update-ai! state f)
   (when (zero? (fighter-human f))
     (define move (choose-ai-move state f))

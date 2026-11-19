@@ -10,7 +10,7 @@
          deactivate-score-fighter!)
 
 ; deactivate-score-fighter! : any/c any/c -> any/c
-;   Applies deactivate score fighter to the supplied mutable state.
+;   Clears a fighter's human flag and marker, then refreshes the belt colors.
 (define (deactivate-score-fighter! state slot)
   (define f (fighter-at state slot))
   (set-fighter-human! f 0)
@@ -18,14 +18,15 @@
   (refresh-belts! state))
 
 ; refresh-belts! : any/c -> any/c
-;   Applies refresh belts to the supplied mutable state.
+;   Recomputes the white and red fighters' belt colors from their current scores and flags.
 (define (refresh-belts! state)
   (set-fight-state-belts!
    state (for/list ([slot (in-range 2)])
            (belt-color (fight-state-bank state) (fighter-at state slot)))))
 
 ; prepare-score-browser! : any/c -> any/c
-;   Applies prepare score browser to the supplied mutable state.
+;   Arranges the score-screen fighters, sets their animation/AI parameters and chooses whether blue
+;   overlaps the table.
 (define (prepare-score-browser! state)
   (define r (fight-state-round state))
   (for ([slot (in-range 2 -1 -1)])
@@ -49,7 +50,7 @@
   (odd? (random-byte! (fight-state-random state))))
 
 ; place-initials-fighter! : any/c any/c any/c -> any/c
-;   Applies place initials fighter to the supplied mutable state.
+;   Hides the other fighter poses and places the candidate at the left edge facing right.
 (define (place-initials-fighter! state slot pose)
   (for ([f (in-vector (fight-state-fighters state))])
     (set-fighter-pose! f (if (= (fighter-slot f) slot) pose #x57)))
@@ -58,7 +59,8 @@
   (set-fighter-x! candidate 20))
 
 ; publish-score-fighters! : any/c any/c [#:animate? boolean?] -> any/c
-;   Publishes score fighters in the supplied mutable state.
+;   Sets the score-screen message, optionally advances red and blue animation, then publishes a new
+;   fight picture.
 (define (publish-score-fighters! state message #:animate? [animate? #f])
   (define r (fight-state-round state))
   (set-fight-round-message! r message)

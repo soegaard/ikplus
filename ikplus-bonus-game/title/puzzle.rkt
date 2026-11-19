@@ -11,47 +11,49 @@
          puzzle-split-left puzzle-split-passes)
 
 ; card-x : exact-integer?
-;   Defines card x in the representation used by this module.
+;   Horizontal byte column of the puzzle card in each bitplane, equivalent to screen X 80.
 (define card-x 10) ; byte column of x=80
 
 ; card-y : exact-integer?
-;   Defines card y in the representation used by this module.
+;   Top screen row of the sliding-tile puzzle card.
 (define card-y 61)
 
 ; zero-row : bytes?
-;   Holds zero row for the operations in this module.
+;   Blank twenty-byte row used to clear a puzzle-card bitplane strip.
 (define zero-row (make-bytes 20))
 (struct puzzle (moves [tiles #:mutable] [destination #:mutable] [stride #:mutable]
                       [move-index #:mutable] [move-pixels #:mutable]
                       [split-left #:mutable] [split-passes #:mutable]) #:transparent)
 ;; moves : (hash/c symbol? (vectorof move?))
-;;   Moves retained by the puzzle record.
+;;   Original move schedules keyed by puzzle layout A or B.
 ;; tiles : exact-integer?
-;;   Tiles retained by the puzzle record.
+;;   Number of tiles revealed so far, completing at sixty.
 ;; destination : exact-integer?
-;;   Destination retained by the puzzle record.
+;;   Next destination tile index in the ten-column, six-row card.
 ;; stride : exact-integer?
-;;   Stride retained by the puzzle record.
+;;   Modular step between destination tile indices during reveal.
 ;; move-index : exact-integer?
-;;   Move index retained by the puzzle record.
+;;   Index of the current scheduled slide in the selected layout's move vector.
 ;; move-pixels : exact-integer?
-;;   Move pixels retained by the puzzle record.
+;;   Pixel steps already performed in the current slide; resets after sixteen horizontal or thirteen
+;;   vertical steps.
 ;; split-left : exact-integer?
-;;   Split left retained by the puzzle record.
+;;   Updates remaining in the current eighty-step bitplane separation pass.
 ;; split-passes : exact-integer?
-;;   Split passes retained by the puzzle record.
+;;   Separation passes remaining: two starts the outward pass, one selects the inward pass.
 (struct move (column row length direction) #:transparent)
 ;; column : exact-integer?
-;;   Column retained by the move record.
+;;   Zero-based tile column at which the original sliding-strip operation starts.
 ;; row : exact-integer?
-;;   Row retained by the move record.
+;;   Zero-based tile row at which the original sliding-strip operation starts.
 ;; length : exact-integer?
-;;   Length retained by the move record.
+;;   Original strip-length parameter; the shifted region includes one extra tile span for the blank
+;;   space.
 ;; direction : exact-integer?
-;;   Direction retained by the move record.
+;;   Slide direction code: 0 right, 1 down, 2 left, 3 up.
 
 ; make-puzzle : any/c -> puzzle?
-;   Creates puzzle for the supplied arguments.
+;   Decodes both original move schedules and initializes reveal, slide and split counters.
 (define (make-puzzle bank)
   (define schedules
     (for/hasheq ([layout (in-list '(A B))])
@@ -66,7 +68,8 @@
   (puzzle schedules 0 0 7 0 0 80 2))
 
 ; puzzle-reset! : any/c any/c -> any/c
-;   Applies puzzle reset to the supplied mutable state.
+;   Restarts reveal and slide progress with the selected modular tile stride and two fresh split
+;   passes.
 (define (puzzle-reset! p stride)
   (set-puzzle-tiles! p 0)
   (set-puzzle-destination! p 0)
@@ -76,7 +79,8 @@
   (puzzle-start-split! p))
 
 ; puzzle-reveal! : any/c any/c any/c any/c -> boolean?
-;   Applies puzzle reveal to the supplied mutable state.
+;   Copies one mapped tile into the card, advances the modular destination and reports completion
+;   after sixty tiles.
 (define (puzzle-reveal! p screen bank layout)
   (define dst (puzzle-destination p))
   (define src (bytes-ref (title-bank-data bank (if (eq? layout 'A)
@@ -107,7 +111,8 @@
             (arithmetic-shift byte -7)])))
 
 ; slide-move! : any/c any/c -> any/c
-;   Applies slide move to the supplied mutable state.
+;   Shifts the selected tile strip by one pixel and returns the pixel count needed to finish that
+;   move.
 (define (slide-move! screen m)
   (define x (+ card-x (* 2 (move-column m))))
   (define y (+ card-y (* 13 (move-row m))))
@@ -139,7 +144,7 @@
     [else (error 'puzzle-slide! "invalid strip direction")]))
 
 ; puzzle-slide! : any/c any/c any/c -> boolean?
-;   Applies puzzle slide to the supplied mutable state.
+;   Advances one pixel of the scheduled slide, moving to the next command at a full tile displacement.
 (define (puzzle-slide! p screen layout)
   (define moves (hash-ref (puzzle-moves p) layout))
   (define i (puzzle-move-index p))
@@ -154,13 +159,14 @@
      #f]))
 
 ; puzzle-start-split! : any/c -> any/c
-;   Applies puzzle start split to the supplied mutable state.
+;   Resets the two eighty-update outward/inward separation passes.
 (define (puzzle-start-split! p)
   (set-puzzle-split-left! p 80)
   (set-puzzle-split-passes! p 2))
 
 ; split-vertical! : any/c boolean? -> any/c
-;   Applies split vertical to the supplied mutable state.
+;   Moves the selected bitplane's upper and lower card halves one row apart or together, clearing
+;   exposed rows.
 (define (split-vertical! screen inward?)
   (define plane (if inward? 2 0))
   (define first (if inward? 39 0))
@@ -177,7 +183,8 @@
   (bytes-copy! screen (at 39) zero-row))
 
 ; puzzle-split! : any/c any/c any/c -> boolean?
-;   Applies puzzle split to the supplied mutable state.
+;   Shifts horizontal card halves each update and vertical halves on odd ticks, reporting completion
+;   after both passes.
 (define (puzzle-split! p screen master-tick)
   (define inward? (= (puzzle-split-passes p) 1))
   (define plane (if inward? 3 1))

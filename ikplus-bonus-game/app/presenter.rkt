@@ -38,197 +38,201 @@
 (provide presenter@)
 
 ; presenter@ : unit?
-;   Owns presenter state and callbacks for one application instance.
+;   Owns CPU/GPU drawing resources and presents logical scenes in the game canvas.
 (define-unit presenter@
   (import configuration^ audio^ ball-render^ diagnostics^ input^ lifecycle^ pause^
           scenery-render^ scenes^ scores^ service^ theme^ timing^ trace^ window^)
   (export presenter^)
 
   ; attract : syntax
-  ;   Reads and writes attract through its owning component; introduces no copied state.
+  ;   Shared access to the idle-demo session controlling the title, computer fight and Top 50 cycle.
   (define-state-link attract attract-ref attract-set!)
 
   ; bomb-current : syntax
-  ;   Reads and writes bomb current through its owning component; introduces no copied state.
+  ;   Shared access to the bomb session currently presented, from practice or campaign progression.
   (define-state-link bomb-current bomb-current-ref bomb-current-set!)
 
   ; callback-rate : syntax
-  ;   Reads and writes callback rate through its owning component; introduces no copied state.
+  ;   Shared access to the measured rendering callbacks per second over the latest reporting interval.
   (define-state-link callback-rate callback-rate-ref callback-rate-set!)
 
   ; campaign : syntax
-  ;   Reads and writes campaign through its owning component; introduces no copied state.
+  ;   Shared access to the match progression state coordinating fights and bonus turns.
   (define-state-link campaign campaign-ref campaign-set!)
 
   ; christmas : syntax
-  ;   Reads and writes christmas through its owning component; introduces no copied state.
+  ;   Shared access to the Christmas-mode activation state and decorative animation clock.
   (define-state-link christmas christmas-ref christmas-set!)
 
   ; christmas-art : syntax
-  ;   Reads and writes christmas art through its owning component; introduces no copied state.
+  ;   Shared access to the optional cached snow, Santa-hat, tree-light and bauble drawing resources.
   (define-state-link christmas-art christmas-art-ref christmas-art-set!)
 
   ; closed? : syntax
-  ;   Reads and writes closed through its owning component; introduces no copied state.
+  ;   Shared access to the flag preventing callbacks from using resources after window shutdown.
   (define-state-link closed? closed?-ref closed?-set!)
 
   ; controller-disconnected? : syntax
-  ;   Reads and writes controller disconnected through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the flag recording a controller loss that requires play to pause.
   (define-state-link controller-disconnected? controller-disconnected?-ref
     controller-disconnected?-set!)
 
   ; failed? : syntax
-  ;   Reads and writes failed through its owning component; introduces no copied state.
+  ;   Shared access to the flag that stops normal servicing after a fatal renderer error.
   (define-state-link failed? failed?-ref failed?-set!)
 
   ; fight : syntax
-  ;   Reads and writes fight through its owning component; introduces no copied state.
+  ;   Shared access to the active fight simulation, or #f before a fight has been prepared.
   (define-state-link fight fight-ref fight-set!)
 
   ; fight-error : syntax
-  ;   Reads and writes fight error through its owning component; introduces no copied state.
+  ;   Shared access to the error text shown when fight resources or initialization fail.
   (define-state-link fight-error fight-error-ref fight-error-set!)
 
   ; fight-pause-phase? : syntax
-  ;   Reads and writes fight pause phase through its owning component; introduces no copied state.
+  ;   Shared access to the latched bit-4 phase used for paused HUD blinking.
   (define-state-link fight-pause-phase? fight-pause-phase?-ref fight-pause-phase?-set!)
 
   ; fps-control : syntax
-  ;   Reads and writes fps control through its owning component; introduces no copied state.
+  ;   Shared access to the diagnostics checkbox for the FPS overlay.
   (define-state-link fps-control fps-control-ref fps-control-set!)
 
   ; match-sources : syntax
-  ;   Reads and writes match sources through its owning component; introduces no copied state.
+  ;   Shared access to the vector assigning each human fighter a keyboard or controller source.
   (define-state-link match-sources match-sources-ref match-sources-set!)
 
   ; pad : syntax
-  ;   Reads and writes pad through its owning component; introduces no copied state.
+  ;   Shared access to the controller manager responsible for polling SDL devices and tracking
+  ;   connections.
   (define-state-link pad pad-ref pad-set!)
 
   ; paused? : syntax
-  ;   Reads and writes paused through its owning component; introduces no copied state.
+  ;   Shared access to the application freeze flag checked before simulation updates.
   (define-state-link paused? paused?-ref paused?-set!)
 
   ; player-count : syntax
-  ;   Reads and writes player count through its owning component; introduces no copied state.
+  ;   Shared access to the selected number of human fighters, from one to three.
   (define-state-link player-count player-count-ref player-count-set!)
 
   ; recovery-slot : syntax
-  ;   Reads and writes recovery slot through its owning component; introduces no copied state.
+  ;   Shared access to the human fighter slot waiting for a replacement input device, or #f.
   (define-state-link recovery-slot recovery-slot-ref recovery-slot-set!)
 
   ; scene : syntax
-  ;   Reads and writes scene through its owning component; introduces no copied state.
+  ;   Shared access to the active presentation selector, such as title, fight, bonus, bomb or
+  ;   highscores.
   (define-state-link scene scene-ref scene-set!)
 
   ; score-assets : syntax
-  ;   Reads and writes score assets through its owning component; introduces no copied state.
+  ;   Shared access to the decoded Top 50 font, border and presentation assets.
   (define-state-link score-assets score-assets-ref score-assets-set!)
 
   ; score-displaced? : syntax
-  ;   Reads and writes score displaced through its owning component; introduces no copied state.
+  ;   Shared access to the flag indicating that a submitted entry fell outside the Top 50 during the
+  ;   store update.
   (define-state-link score-displaced? score-displaced?-ref score-displaced?-set!)
 
   ; score-error : syntax
-  ;   Reads and writes score error through its owning component; introduces no copied state.
+  ;   Shared access to the latest high-score loading, saving or presentation error.
   (define-state-link score-error score-error-ref score-error-set!)
 
   ; score-origin : syntax
-  ;   Reads and writes score origin through its owning component; introduces no copied state.
+  ;   Shared access to the reason for showing the Top 50: manual browsing, campaign completion or
+  ;   attract mode.
   (define-state-link score-origin score-origin-ref score-origin-set!)
 
   ; score-session : syntax
-  ;   Reads and writes score session through its owning component; introduces no copied state.
+  ;   Shared access to the Top 50 browsing and joystick initials-entry state.
   (define-state-link score-session score-session-ref score-session-set!)
 
   ; setup : syntax
-  ;   Reads and writes setup through its owning component; introduces no copied state.
+  ;   Shared access to the pre-match assignment screen for joining human players.
   (define-state-link setup setup-ref setup-set!)
 
   ; sounds? : syntax
-  ;   Reads and writes sounds through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling audible sound effects.
   (define-state-link sounds? sounds?-ref sounds?-set!)
 
   ; title : syntax
-  ;   Reads and writes title through its owning component; introduces no copied state.
+  ;   Shared access to the title animation model, or #f when its presentation is not active.
   (define-state-link title title-ref title-set!)
 
   ; title-start-ms : syntax
-  ;   Reads and writes title start ms through its owning component; introduces no copied state.
+  ;   Shared access to the monotonic deadline for starting the title animation in sync with audio.
   (define-state-link title-start-ms title-start-ms-ref title-start-ms-set!)
 
   ; trace-state : syntax
-  ;   Reads and writes trace state through its owning component; introduces no copied state.
+  ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
   ; view : syntax
-  ;   Reads and writes view through its owning component; introduces no copied state.
+  ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
   ; gpu? : any/c
-  ;   Holds gpu for the operations in this module.
+  ;   The flag selecting GPU presentation instead of raster presentation.
   (define gpu? (if (eq? renderer 'auto) (eq? (system-type 'os) 'macosx)
                    (eq? renderer 'gpu)))
 
   ; cpu-art : any/c
-  ;   Initializes cpu art before this component begins servicing events.
+  ;   The courtyard, font and sprite images loaded for raster rendering.
   (define cpu-art #f)
 
   ; gpu-art : any/c
-  ;   Initializes gpu art before this component begins servicing events.
+  ;   The courtyard, font and sprite images loaded for GPU rendering.
   (define gpu-art #f)
 
   ; gpu-scene : any/c
-  ;   Initializes gpu scene before this component begins servicing events.
+  ;   The offscreen GPU surface holding the native-resolution scene.
   (define gpu-scene #f)
 
   ; raster-scene : any/c
-  ;   Initializes raster scene before this component begins servicing events.
+  ;   The native-resolution raster surface used to compose the courtyard scene.
   (define raster-scene #f)
 
   ; raster-title : any/c
-  ;   Initializes raster title before this component begins servicing events.
+  ;   The raster surface used to compose the title presentation.
   (define raster-title #f)
 
   ; raster-present : any/c
-  ;   Initializes raster present before this component begins servicing events.
+  ;   The window-sized raster surface used to scale the finished scene.
   (define raster-present #f)
 
   ; raster-present-size : any/c
-  ;   Initializes raster present size before this component begins servicing events.
+  ;   Width/height pair of the current scaled raster surface, or #f before allocation.
   (define raster-present-size #f)
 
   ; title-renderer : any/c
-  ;   Initializes title renderer before this component begins servicing events.
+  ;   The cached logo, particle and title-panel drawing resources.
   (define title-renderer #f)
 
   ; fight-renderer : any/c
-  ;   Initializes fight renderer before this component begins servicing events.
+  ;   The cached fighter drawing resources shared by fights and score presentations.
   (define fight-renderer #f)
 
   ; bomb-renderer : any/c
-  ;   Initializes bomb renderer before this component begins servicing events.
+  ;   The cached bomb sprites and drawing resources.
   (define bomb-renderer #f)
 
   ; fight-fps-visible? : any/c
-  ;   Initializes fight fps visible before this component begins servicing events.
+  ;   The flag enabling the FPS overlay on fight scenes.
   (define fight-fps-visible? #f)
 
   ; fps-visible? : any/c
-  ;   Initializes fps visible before this component begins servicing events.
+  ;   The flag enabling the FPS overlay outside fight scenes.
   (define fps-visible? #t)
 
   ; title-fps-visible? : any/c
-  ;   Initializes title fps visible before this component begins servicing events.
+  ;   Enables the optional FPS overlay on the title presentation.
   (define title-fps-visible? #f)
 
   ; current-scale : any/c
-  ;   Defines current scale in the representation used by this module.
+  ;   Most recently computed ratio of window pixels to native scene pixels.
   (define current-scale 1)
 
   ; request-frame! : -> void?
-  ;   Applies request frame to the component-owned state.
+  ;   Requests a GPU render or raster refresh when the canvas is live, optionally tracing the request
+  ;   timestamp.
   (define (request-frame!)
     (when (and view (not closed?) (not failed?))
       (when trace-state
@@ -237,7 +241,7 @@
       (if gpu? (send view request-gpu-render) (send view refresh))))
 
   ; close-title-presentation! : -> void?
-  ;   Closes title presentation in the component-owned state.
+  ;   Cancels title-start timing and releases title drawing resources and its raster surface.
   (define (close-title-presentation!)
     (set! title-start-ms #f)
     (when title-renderer (title-renderer-close! title-renderer))
@@ -264,7 +268,7 @@
     (request-frame!))
 
   ; toggle-fps-visible! : -> any/c
-  ;   Toggles fps visible in the component-owned state.
+  ;   Toggles the FPS overlay for whichever scene is currently active.
   (define (toggle-fps-visible!)
     (set-fps-visible! (not (active-fps-visible?))))
 
@@ -284,7 +288,8 @@
                      #:sampling 'nearest))
 
   ; draw-title-scene : any/c any/c [any/c] -> void?
-  ;   Draws title scene for the supplied arguments.
+  ;   Draws the animated title, help or player setup, optional snow and music credits, and the
+  ;   selected overlays.
   (define (draw-title-scene canvas font [context #f])
     (define im
       (title-renderer-image! title-renderer title context
@@ -332,7 +337,8 @@
         frame))
 
   ; draw-highscores-scene : any/c any/c any/c -> any/c
-  ;   Draws highscores scene for the supplied arguments.
+  ;   Draws the courtyard and score presentation, including storage-status messages, seasonal hats and
+  ;   optional FPS.
   (define (draw-highscores-scene canvas art context)
     (define font (art-set-font art))
     (define holiday (visible-christmas))
@@ -362,7 +368,7 @@
                           (format "~a FPS" (inexact->exact (round callback-rate))) 4 18))))
 
   ; draw-fight-scene : any/c any/c [any/c] -> any/c
-  ;   Draws fight scene for the supplied arguments.
+  ;   Draws the courtyard and current fight snapshot, or a recoverable campaign-error message.
   (define (draw-fight-scene canvas art [context #f])
     (define font (art-set-font art))
     (define holiday (visible-christmas))
@@ -397,7 +403,7 @@
               (quotient remaining 10))))
 
   ; draw-bomb-scene : any/c any/c [any/c] -> any/c
-  ;   Draws bomb scene for the supplied arguments.
+  ;   Draws the bomb session with campaign or practice scores and any practice result message.
   (define (draw-bomb-scene canvas art [context #f])
     (define s bomb-current)
     (define holiday (visible-christmas))
@@ -431,7 +437,8 @@
                              (format "~a FPS" (inexact->exact (round callback-rate))) 4 18))])))
 
   ; present-title-gpu : any/c any/c any/c any/c any/c any/c any/c -> any/c
-  ;   Returns present title gpu for the supplied state or lookup arguments.
+  ;   Fits and centers the title in the window, applying backing-pixel scale before drawing it on the
+  ;   GPU canvas.
   (define (present-title-gpu canvas font width height backing-x backing-y context)
     (define-values (scale ox oy) (viewport width height (title-content-height)))
     (set! current-scale scale)
@@ -453,7 +460,8 @@
     (present-logical-bitmap dc (surface->bitmap raster-title) width height content-height))
 
   ; present-logical-bitmap : any/c any/c any/c any/c any/c -> any/c
-  ;   Returns present logical bitmap for the supplied state or lookup arguments.
+  ;   Fits a native-resolution bitmap into the window with nearest scaling, restoring the drawing
+  ;   context afterward.
   (define (present-logical-bitmap dc bitmap width height content-height)
     (define-values (scale ox oy) (viewport width height content-height))
     (set! current-scale scale)
@@ -475,7 +483,8 @@
        (send dc set-background background))))
 
   ; draw-live-scene : any/c any/c [any/c] -> any/c
-  ;   Draws live scene for the supplied arguments.
+  ;   Dispatches the active courtyard scene and adds multiplayer turn or disconnected-device recovery
+  ;   overlays.
   (define (draw-live-scene canvas art [context #f])
     (cond
       [(highscore-scene?) (draw-highscores-scene canvas art context)]
@@ -526,7 +535,8 @@
                      (and fight (fight-pause-active? fight)) read-pixels)))
 
   ; paint-raster : any/c any/c -> void?
-  ;   Paints raster for the supplied arguments.
+  ;   Renders the active scene to raster surfaces, presents it at window size and records frame timing
+  ;   and optional inspection data.
   (define (paint-raster widget dc)
     (with-handlers ([exn:fail? render-error])
       (unless (or closed? failed?)
@@ -595,111 +605,112 @@
       (inspect-current-frame! context)))
 
   ; load-game-art! : -> void?
-  ;   Loads game art in the component-owned state.
+  ;   Loads courtyard/font/effect art and allocates the native scene surface when raster rendering is
+  ;   selected.
   (define (load-game-art!)
     (set! cpu-art (load-art-set (append '(24 34 35 58) reaction-pose-ids)))
     (set! raster-scene (and (not gpu?) (make-surface scene-width scene-height))))
 
   ; gpu?-ref : -> any/c
-  ;   Reads the current gpu from this component.
+  ;   Returns the flag selecting GPU presentation instead of raster presentation.
   (define (gpu?-ref) gpu?)
 
   ; gpu?-set! : any/c -> void?
-  ;   Replaces this component’s gpu with the supplied value.
+  ;   Replaces the flag selecting GPU presentation instead of raster presentation.
   (define (gpu?-set! value) (set! gpu? value))
 
   ; cpu-art-ref : -> any/c
-  ;   Reads the current cpu art from this component.
+  ;   Returns the courtyard, font and sprite images loaded for raster rendering.
   (define (cpu-art-ref) cpu-art)
 
   ; cpu-art-set! : any/c -> void?
-  ;   Replaces this component’s cpu art with the supplied value.
+  ;   Replaces the courtyard, font and sprite images loaded for raster rendering.
   (define (cpu-art-set! value) (set! cpu-art value))
 
   ; gpu-art-ref : -> any/c
-  ;   Reads the current gpu art from this component.
+  ;   Returns the courtyard, font and sprite images loaded for GPU rendering.
   (define (gpu-art-ref) gpu-art)
 
   ; gpu-art-set! : any/c -> void?
-  ;   Replaces this component’s gpu art with the supplied value.
+  ;   Replaces the courtyard, font and sprite images loaded for GPU rendering.
   (define (gpu-art-set! value) (set! gpu-art value))
 
   ; gpu-scene-ref : -> any/c
-  ;   Reads the current gpu scene from this component.
+  ;   Returns the offscreen GPU surface holding the native-resolution scene.
   (define (gpu-scene-ref) gpu-scene)
 
   ; gpu-scene-set! : any/c -> void?
-  ;   Replaces this component’s gpu scene with the supplied value.
+  ;   Replaces the offscreen GPU surface holding the native-resolution scene.
   (define (gpu-scene-set! value) (set! gpu-scene value))
 
   ; raster-scene-ref : -> any/c
-  ;   Reads the current raster scene from this component.
+  ;   Returns the native-resolution raster surface used to compose the courtyard scene.
   (define (raster-scene-ref) raster-scene)
 
   ; raster-scene-set! : any/c -> void?
-  ;   Replaces this component’s raster scene with the supplied value.
+  ;   Replaces the native-resolution raster surface used to compose the courtyard scene.
   (define (raster-scene-set! value) (set! raster-scene value))
 
   ; raster-title-ref : -> any/c
-  ;   Reads the current raster title from this component.
+  ;   Returns the raster surface used to compose the title presentation.
   (define (raster-title-ref) raster-title)
 
   ; raster-title-set! : any/c -> void?
-  ;   Replaces this component’s raster title with the supplied value.
+  ;   Replaces the raster surface used to compose the title presentation.
   (define (raster-title-set! value) (set! raster-title value))
 
   ; raster-present-ref : -> any/c
-  ;   Reads the current raster present from this component.
+  ;   Returns the window-sized raster surface used to scale the finished scene.
   (define (raster-present-ref) raster-present)
 
   ; raster-present-set! : any/c -> void?
-  ;   Replaces this component’s raster present with the supplied value.
+  ;   Replaces the window-sized raster surface used to scale the finished scene.
   (define (raster-present-set! value) (set! raster-present value))
 
   ; current-scale-ref : -> any/c
-  ;   Reads the current current scale from this component.
+  ;   Returns the current logical-scene-to-window scale used by presentation diagnostics.
   (define (current-scale-ref) current-scale)
 
   ; current-scale-set! : any/c -> void?
-  ;   Replaces this component’s current scale with the supplied value.
+  ;   Records the logical-scene-to-window scale calculated during presentation.
   (define (current-scale-set! value) (set! current-scale value))
 
   ; title-renderer-ref : -> any/c
-  ;   Reads the current title renderer from this component.
+  ;   Returns the cached logo, particle and title-panel drawing resources.
   (define (title-renderer-ref) title-renderer)
 
   ; title-renderer-set! : any/c -> void?
-  ;   Replaces this component’s title renderer with the supplied value.
+  ;   Replaces the cached logo, particle and title-panel drawing resources.
   (define (title-renderer-set! value) (set! title-renderer value))
 
   ; fight-renderer-ref : -> any/c
-  ;   Reads the current fight renderer from this component.
+  ;   Returns the cached fighter drawing resources shared by fights and score presentations.
   (define (fight-renderer-ref) fight-renderer)
 
   ; fight-renderer-set! : any/c -> void?
-  ;   Replaces this component’s fight renderer with the supplied value.
+  ;   Replaces the cached fighter drawing resources shared by fights and score presentations.
   (define (fight-renderer-set! value) (set! fight-renderer value))
 
   ; bomb-renderer-ref : -> any/c
-  ;   Reads the current bomb renderer from this component.
+  ;   Returns the cached bomb sprites and drawing resources.
   (define (bomb-renderer-ref) bomb-renderer)
 
   ; bomb-renderer-set! : any/c -> void?
-  ;   Replaces this component’s bomb renderer with the supplied value.
+  ;   Replaces the cached bomb sprites and drawing resources.
   (define (bomb-renderer-set! value) (set! bomb-renderer value))
 
   ; fight-fps-visible?-ref : -> any/c
-  ;   Reads the current fight fps visible from this component.
+  ;   Returns the flag enabling the FPS overlay on fight scenes.
   (define (fight-fps-visible?-ref) fight-fps-visible?)
 
   ; fight-fps-visible?-set! : any/c -> void?
-  ;   Replaces this component’s fight fps visible with the supplied value.
+  ;   Replaces the flag enabling the FPS overlay on fight scenes.
   (define (fight-fps-visible?-set! value) (set! fight-fps-visible? value))
 
   ; fps-visible?-ref : -> any/c
-  ;   Reads the current fps visible from this component.
+  ;   Returns the flag enabling the FPS overlay outside fight scenes.
   (define (fps-visible?-ref) fps-visible?)
 
   ; fps-visible?-set! : any/c -> void?
-  ;   Replaces this component’s fps visible with the supplied value.
+  ;   Replaces the flag enabling the FPS overlay outside fight scenes.
   (define (fps-visible?-set! value) (set! fps-visible? value)))

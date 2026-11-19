@@ -15,62 +15,62 @@
 (provide startup@)
 
 ; startup@ : unit?
-;   Owns startup state and callbacks for one application instance.
+;   Loads initial resources and opens the selected scene before starting the game timer.
 (define-unit startup@
   (import configuration^ ambient^ audio^ captures^ clock^ diagnostics^ input^ lifecycle^
           periscope^ presenter^ scenery^ scenes^ scores^ service^ trace^ window^)
   (export startup^)
 
   ; ambient-state : syntax
-  ;   Reads and writes ambient state through its owning component; introduces no copied state.
+  ;   Shared access to the active bird, fish, spider, crawler or Pac-Man animation.
   (define-state-link ambient-state ambient-state-ref ambient-state-set!)
 
   ; attract : syntax
-  ;   Reads and writes attract through its owning component; introduces no copied state.
+  ;   Shared access to the idle-demo session controlling the title, computer fight and Top 50 cycle.
   (define-state-link attract attract-ref attract-set!)
 
   ; closed? : syntax
-  ;   Reads and writes closed through its owning component; introduces no copied state.
+  ;   Shared access to the flag preventing callbacks from using resources after window shutdown.
   (define-state-link closed? closed?-ref closed?-set!)
 
   ; debug-window : syntax
-  ;   Reads and writes debug window through its owning component; introduces no copied state.
+  ;   Shared access to the optional diagnostics window, separate from the game window.
   (define-state-link debug-window debug-window-ref debug-window-set!)
 
   ; effects : syntax
-  ;   Reads and writes effects through its owning component; introduces no copied state.
+  ;   Shared access to the audio engine that sends music and sound-effect commands to its worker.
   (define-state-link effects effects-ref effects-set!)
 
   ; failed? : syntax
-  ;   Reads and writes failed through its owning component; introduces no copied state.
+  ;   Shared access to the flag that stops normal servicing after a fatal renderer error.
   (define-state-link failed? failed?-ref failed?-set!)
 
   ; music? : syntax
-  ;   Reads and writes music through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling music playback independently of effect volume.
   (define-state-link music? music?-ref music?-set!)
 
   ; setup : syntax
-  ;   Reads and writes setup through its owning component; introduces no copied state.
+  ;   Shared access to the pre-match assignment screen for joining human players.
   (define-state-link setup setup-ref setup-set!)
 
   ; sounds? : syntax
-  ;   Reads and writes sounds through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling audible sound effects.
   (define-state-link sounds? sounds?-ref sounds?-set!)
 
   ; ticker : syntax
-  ;   Reads and writes ticker through its owning component; introduces no copied state.
+  ;   Shared access to the GUI timer driving input polling, simulation and frame requests.
   (define-state-link ticker ticker-ref ticker-set!)
 
   ; title-start-ms : syntax
-  ;   Reads and writes title start ms through its owning component; introduces no copied state.
+  ;   Shared access to the monotonic deadline for starting the title animation in sync with audio.
   (define-state-link title-start-ms title-start-ms-ref title-start-ms-set!)
 
   ; view : syntax
-  ;   Reads and writes view through its owning component; introduces no copied state.
+  ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
   ; window : syntax
-  ;   Reads and writes window through its owning component; introduces no copied state.
+  ;   Shared access to the top-level game frame.
   (define-state-link window window-ref window-set!)
 
   ; start-game! : -> any/c

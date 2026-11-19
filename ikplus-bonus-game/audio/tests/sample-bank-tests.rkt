@@ -12,7 +12,7 @@
                 '(3864 2716 6064 5148 6032 2256)))
 
 ; signed-samples : any/c -> list?
-;   Exercises signed samples using the explicit fixtures or arguments supplied by this check.
+;   Decodes native-endian sixteen-bit PCM into a list of signed sample values.
 (define (signed-samples data)
   (for/list ([i (in-range 0 (bytes-length data) 2)])
     (integer-bytes->integer data #t (system-big-endian?) i (+ i 2))))

@@ -9,31 +9,31 @@
          reaction-finished? reaction-placement reaction-pose-ids reaction-shadow-rows)
 
 ; reaction-data : path?
-;   Anchors the reaction data to this module, independent of the process working directory.
+;   Packaged knockdown move streams, pose spans and shadow masks.
 (define-runtime-path reaction-data "../../assets/fighters/reactions.json")
 
 ; data : any/c
-;   Holds data for the operations in this module.
+;   Decoded JSON containing original knockdown poses, shadow masks and animation streams.
 (define data (call-with-input-file reaction-data read-json))
 
 ; poses : hash?
-;   Holds poses for the operations in this module.
+;   Pose specifications indexed by body sprite ID, including boundary spans and shadow rows.
 (define poses
   (for/hash ([row (in-list (hash-ref data 'poses))])
     (values (hash-ref row 'id) row)))
 
 ; reaction-pose-ids : any/c
-;   Holds reaction pose ids for the operations in this module.
+;   Sorted body sprite IDs needed to render the original hit reactions.
 (define reaction-pose-ids (sort (hash-keys poses) <))
 
 ; reaction-shadow-rows : any/c -> any/c
-;   Returns reaction shadow rows for the supplied state or lookup arguments.
+;   Returns a pose's shadow row bitsets, or #f when no reaction pose has that ID.
 (define (reaction-shadow-rows pose)
   (define spec (hash-ref poses pose #f))
   (and spec (list->vector (hash-ref spec 'shadow))))
 
 ; streams : hash?
-;   Holds streams for the operations in this module.
+;   Move IDs mapped to vectors of pose, displacement and flag triples for each reaction frame.
 (define streams
   (for/hash ([row (in-list (hash-ref data 'moves))])
     (values (hash-ref row 'id)
@@ -47,16 +47,17 @@
 ;; facing : exact-integer?
 ;;   Retail facing bit: zero for normal artwork, one for mirrored artwork.
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Horizontal body anchor in two-pixel units, before the 32-pixel screen adjustment.
 ;; pose : exact-integer?
 ;;   Current fighter pose number.
 ;; cursor : exact-integer?
 ;;   Index of the next entry in the reaction move stream.
 ;; finished? : boolean?
-;;   Whether finished.
+;;   Whether the animation has reached a frame carrying the terminal recovery flag.
 
 ; make-hit-reaction : any/c any/c -> reaction?
-;   Creates hit reaction for the supplied arguments.
+;   Chooses a knockdown move from the defender's facing and incoming ball direction, preserving its
+;   initial placement.
 (define (make-hit-reaction defender incoming-vx)
   (define state (shield-state defender))
   (define facing (vector-ref side-bits state))
@@ -66,7 +67,7 @@
             (shield-fighter-frame defender) 0 #f))
 
 ; u8 : any/c -> exact-integer?
-;   Returns u8 for the supplied state or lookup arguments.
+;   Wraps an integer to its low eight bits, matching Amiga byte arithmetic.
 (define (u8 n) (bitwise-and n #xff))
 
 ; move-anchor : any/c any/c any/c any/c -> any/c
@@ -84,7 +85,7 @@
   (if (>= corrected 208) 16 corrected))
 
 ; reaction-step! : any/c -> void?
-;   Applies reaction step to the supplied mutable state.
+;   Advances one knockdown frame, applies bounded body displacement and latches the terminal flag.
 (define (reaction-step! state)
   (unless (reaction-finished? state)
     (define index (reaction-cursor state))
@@ -99,7 +100,7 @@
     (when (bitwise-bit-set? flags 5) (set-reaction-finished?! state #t))))
 
 ; reaction-placement : any/c -> fighter-placement?
-;   Returns reaction placement for the supplied state or lookup arguments.
+;   Converts the reaction's coarse anchor and facing into a screen-space fighter placement.
 (define (reaction-placement state)
   (fighter-placement (reaction-pose state) (- (* 2 (reaction-x state)) 32) 96
                      (= (reaction-facing state) 1)))

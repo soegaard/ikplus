@@ -24,110 +24,112 @@
 (provide scores@)
 
 ; scores@ : unit?
-;   Owns scores state and callbacks for one application instance.
+;   Connects the Top-50 presentation and initials entry to the asynchronous persistent store.
 (define-unit scores@
   (import configuration^ audio^ clock^ diagnostics^ input^ lifecycle^ pause^ presenter^
           scenery^ scenes^ trace^)
   (export scores^)
 
   ; attract : syntax
-  ;   Reads and writes attract through its owning component; introduces no copied state.
+  ;   Shared access to the idle-demo session controlling the title, computer fight and Top 50 cycle.
   (define-state-link attract attract-ref attract-set!)
 
   ; campaign : syntax
-  ;   Reads and writes campaign through its owning component; introduces no copied state.
+  ;   Shared access to the match progression state coordinating fights and bonus turns.
   (define-state-link campaign campaign-ref campaign-set!)
 
   ; closed? : syntax
-  ;   Reads and writes closed through its owning component; introduces no copied state.
+  ;   Shared access to the flag preventing callbacks from using resources after window shutdown.
   (define-state-link closed? closed?-ref closed?-set!)
 
   ; effects : syntax
-  ;   Reads and writes effects through its owning component; introduces no copied state.
+  ;   Shared access to the audio engine that sends music and sound-effect commands to its worker.
   (define-state-link effects effects-ref effects-set!)
 
   ; eventspace : syntax
-  ;   Reads and writes eventspace through its owning component; introduces no copied state.
+  ;   Shared access to the GUI eventspace to which asynchronous audio reports are delivered.
   (define-state-link eventspace eventspace-ref eventspace-set!)
 
   ; fight-bank : syntax
-  ;   Reads and writes fight bank through its owning component; introduces no copied state.
+  ;   Shared access to the decoded original fighter animation and control tables.
   (define-state-link fight-bank fight-bank-ref fight-bank-set!)
 
   ; fight-renderer : syntax
-  ;   Reads and writes fight renderer through its owning component; introduces no copied state.
+  ;   Shared access to the cached fighter drawing resources shared by fights and score presentations.
   (define-state-link fight-renderer fight-renderer-ref fight-renderer-set!)
 
   ; fight-speed-choice : syntax
-  ;   Reads and writes fight speed choice through its owning component; introduces no copied state.
+  ;   Shared access to the selected fight speed used when preparing a new fight.
   (define-state-link fight-speed-choice fight-speed-choice-ref fight-speed-choice-set!)
 
   ; input : syntax
-  ;   Reads and writes input through its owning component; introduces no copied state.
+  ;   Shared access to the held keyboard controls and input-edge state for the local player.
   (define-state-link input input-ref input-set!)
 
   ; pad : syntax
-  ;   Reads and writes pad through its owning component; introduces no copied state.
+  ;   Shared access to the controller manager responsible for polling SDL devices and tracking
+  ;   connections.
   (define-state-link pad pad-ref pad-set!)
 
   ; solo-pad : syntax
-  ;   Reads and writes solo pad through its owning component; introduces no copied state.
+  ;   Shared access to the SDL instance ID of the controller selected for solo play, or #f.
   (define-state-link solo-pad solo-pad-ref solo-pad-set!)
 
   ; title : syntax
-  ;   Reads and writes title through its owning component; introduces no copied state.
+  ;   Shared access to the title animation model, or #f when its presentation is not active.
   (define-state-link title title-ref title-set!)
 
   ; trace-state : syntax
-  ;   Reads and writes trace state through its owning component; introduces no copied state.
+  ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
   ; score-assets : any/c
-  ;   Initializes score assets before this component begins servicing events.
+  ;   The decoded Top 50 font, border and presentation assets.
   (define score-assets #f)
 
   ; score-store : any/c
-  ;   Initializes score store before this component begins servicing events.
+  ;   The asynchronous service that loads and persists the Top 50 table.
   (define score-store #f)
 
   ; score-table : any/c
-  ;   Initializes score table before this component begins servicing events.
+  ;   Most recent table loaded or merged by the storage service, or #f before its first reply.
   (define score-table #f)
 
   ; score-session : any/c
-  ;   Initializes score session before this component begins servicing events.
+  ;   The Top 50 browsing and joystick initials-entry state.
   (define score-session #f)
 
   ; score-handoff : any/c
-  ;   Initializes score handoff before this component begins servicing events.
+  ;   The campaign or attract-demo result waiting for the high-score screen to initialize.
   (define score-handoff #f)
 
   ; score-origin : any/c
-  ;   Holds score origin for the operations in this module.
+  ;   The reason for showing the Top 50: manual browsing, campaign completion or attract mode.
   (define score-origin 'manual)
 
   ; score-source : any/c
-  ;   Holds score source for the operations in this module.
+  ;   The input source allowed to control high-score browsing or initials entry.
   (define score-source 'solo)
 
   ; score-serial : any/c
-  ;   Defines score serial in the representation used by this module.
+  ;   The latest high-score store request serial used to reject stale replies.
   (define score-serial 0)
 
   ; score-error : any/c
-  ;   Initializes score error before this component begins servicing events.
+  ;   The latest high-score loading, saving or presentation error.
   (define score-error #f)
 
   ; score-displaced? : any/c
-  ;   Initializes score displaced before this component begins servicing events.
+  ;   The flag indicating that a submitted entry fell outside the Top 50 during the store update.
   (define score-displaced? #f)
 
   ; score-closing? : any/c
-  ;   Initializes score closing before this component begins servicing events.
+  ;   The flag holding window shutdown until the high-score store has finished saving.
   (define score-closing? #f)
 
   ; receive-score-update! : any/c -> void?
-  ;   Applies receive score update to the supplied mutable state.
+  ;   Accepts nonstale store replies, updates browsing/errors and completes a pending window close on
+  ;   the final reply.
   (define (receive-score-update! update)
     (when (and (not closed?) (>= (highscore-update-serial update) score-serial))
       (define error (highscore-update-error update))
@@ -149,7 +151,8 @@
     (when (highscore-update-closing? update) (close-window-now!)))
 
   ; ensure-score-store! : -> any/c
-  ;   Ensures score store in the component-owned state.
+  ;   Loads score assets and starts the persistent-table worker once, routing its replies back to the
+  ;   GUI eventspace.
   (define (ensure-score-store!)
     (unless score-store
       (with-handlers ([exn:fail? (lambda (e)
@@ -165,7 +168,8 @@
     score-store)
 
   ; initialize-highscore-session! : -> any/c
-  ;   Applies initialize highscore session to the component-owned state.
+  ;   Builds a manual browser, campaign initials entry or generation-checked attract browser once the
+  ;   table is available.
   (define (initialize-highscore-session!)
     (or (not score-table)
         (with-handlers ([exn:fail? (lambda (e)
@@ -203,7 +207,8 @@
                 [else #f]))))
 
   ; enter-highscores! : [symbol?] [#:origin symbol?] [#:handoff any/c] -> void?
-  ;   Enters highscores in the supplied mutable state.
+  ;   Selects the score-screen input source and origin, prepares persistence and switches presentation
+  ;   after preserving any handoff.
   (define (enter-highscores! [source 'keyboard] #:origin [origin 'manual] #:handoff [handoff #f])
     (when (scene-open?)
       (unless (eq? origin 'attract) (cancel-attract! 'manual-scores))
@@ -229,7 +234,7 @@
             [else (finish-scene-change! 'highscores)])))
 
   ; submit-highscore! : any/c -> any/c
-  ;   Applies submit highscore to the supplied mutable state.
+  ;   Merges an attempt into the local table and queues persistence under a new request serial.
   (define (submit-highscore! attempt)
     (set! score-serial (add1 score-serial))
     (set! score-table (apply-highscore-attempt score-table attempt))
@@ -239,13 +244,13 @@
     (reset-clock!))
 
   ; finalize-highscore! : -> void?
-  ;   Applies finalize highscore to the component-owned state.
+  ;   Submits the current entry once if the model has an unfinalized result.
   (define (finalize-highscore!)
     (define attempt (highscore-finalize! score-session))
     (when attempt (submit-highscore! attempt)))
 
   ; leave-highscores! : -> void?
-  ;   Leaves highscores in the component-owned state.
+  ;   Finalizes any entry and releases score presentation state before another scene starts.
   (define (leave-highscores!)
     (when (highscore-scene?)
       (finalize-highscore!)
@@ -257,12 +262,12 @@
     (set! score-origin 'manual))
 
   ; browse-direction : any/c -> (or/c boolean? symbol?)
-  ;   Returns browse direction for the supplied state or lookup arguments.
+  ;   Converts normalized Up/Down controls to a table-scroll direction, or #f when neutral.
   (define (browse-direction controls)
     (cond [(controls-up? controls) 'up] [(controls-down? controls) 'down] [else #f]))
 
   ; attract-browse-direction : -> any/c
-  ;   Returns attract browse direction for the supplied state or lookup arguments.
+  ;   Allows a focused keyboard or any sampled controller to scroll the idle score browser.
   (define (attract-browse-direction)
     (and (player-input-focused? input)
          (or (browse-direction (player-input-controls input 'keyboard))
@@ -270,7 +275,8 @@
                (browse-direction (player-input-controls input (controller-sample-id sample)))))))
 
   ; highscore-single-step! : -> void?
-  ;   Applies highscore single step to the component-owned state.
+  ;   Routes the selected input to the score model, traces changes and handles submission or
+  ;   return-to-title results.
   (define (highscore-single-step!)
     (when score-session
       (define old-phase (highscore-session-phase score-session))
@@ -307,81 +313,84 @@
             [(score-attempt? outcome) (submit-highscore! outcome)])))
 
   ; score-assets-ref : -> any/c
-  ;   Reads the current score assets from this component.
+  ;   Returns the decoded Top 50 font, border and presentation assets.
   (define (score-assets-ref) score-assets)
 
   ; score-assets-set! : any/c -> void?
-  ;   Replaces this component’s score assets with the supplied value.
+  ;   Replaces the decoded Top 50 font, border and presentation assets.
   (define (score-assets-set! value) (set! score-assets value))
 
   ; score-store-ref : -> any/c
-  ;   Reads the current score store from this component.
+  ;   Returns the asynchronous service that loads and persists the Top 50 table.
   (define (score-store-ref) score-store)
 
   ; score-store-set! : any/c -> void?
-  ;   Replaces this component’s score store with the supplied value.
+  ;   Replaces the asynchronous service that loads and persists the Top 50 table.
   (define (score-store-set! value) (set! score-store value))
 
   ; score-session-ref : -> any/c
-  ;   Reads the current score session from this component.
+  ;   Returns the Top 50 browsing and joystick initials-entry state.
   (define (score-session-ref) score-session)
 
   ; score-session-set! : any/c -> void?
-  ;   Replaces this component’s score session with the supplied value.
+  ;   Replaces the Top 50 browsing and joystick initials-entry state.
   (define (score-session-set! value) (set! score-session value))
 
   ; score-handoff-ref : -> any/c
-  ;   Reads the current score handoff from this component.
+  ;   Returns the campaign or attract-demo result waiting for the high-score screen to initialize.
   (define (score-handoff-ref) score-handoff)
 
   ; score-handoff-set! : any/c -> void?
-  ;   Replaces this component’s score handoff with the supplied value.
+  ;   Replaces the campaign or attract-demo result waiting for the high-score screen to initialize.
   (define (score-handoff-set! value) (set! score-handoff value))
 
   ; score-origin-ref : -> any/c
-  ;   Reads the current score origin from this component.
+  ;   Returns the reason for showing the Top 50: manual browsing, campaign completion or attract mode.
   (define (score-origin-ref) score-origin)
 
   ; score-origin-set! : any/c -> void?
-  ;   Replaces this component’s score origin with the supplied value.
+  ;   Replaces the reason for showing the Top 50: manual browsing, campaign completion or attract
+  ;   mode.
   (define (score-origin-set! value) (set! score-origin value))
 
   ; score-source-ref : -> any/c
-  ;   Reads the current score source from this component.
+  ;   Returns the input source allowed to control high-score browsing or initials entry.
   (define (score-source-ref) score-source)
 
   ; score-source-set! : any/c -> void?
-  ;   Replaces this component’s score source with the supplied value.
+  ;   Replaces the input source allowed to control high-score browsing or initials entry.
   (define (score-source-set! value) (set! score-source value))
 
   ; score-serial-ref : -> any/c
-  ;   Reads the current score serial from this component.
+  ;   Returns the latest high-score store request serial used to reject stale replies.
   (define (score-serial-ref) score-serial)
 
   ; score-serial-set! : any/c -> void?
-  ;   Replaces this component’s score serial with the supplied value.
+  ;   Replaces the latest high-score store request serial used to reject stale replies.
   (define (score-serial-set! value) (set! score-serial value))
 
   ; score-error-ref : -> any/c
-  ;   Reads the current score error from this component.
+  ;   Returns the latest high-score loading, saving or presentation error.
   (define (score-error-ref) score-error)
 
   ; score-error-set! : any/c -> void?
-  ;   Replaces this component’s score error with the supplied value.
+  ;   Replaces the latest high-score loading, saving or presentation error.
   (define (score-error-set! value) (set! score-error value))
 
   ; score-displaced?-ref : -> any/c
-  ;   Reads the current score displaced from this component.
+  ;   Returns the flag indicating that a submitted entry fell outside the Top 50 during the store
+  ;   update.
   (define (score-displaced?-ref) score-displaced?)
 
   ; score-displaced?-set! : any/c -> void?
-  ;   Replaces this component’s score displaced with the supplied value.
+  ;   Replaces the flag indicating that a submitted entry fell outside the Top 50 during the store
+  ;   update.
   (define (score-displaced?-set! value) (set! score-displaced? value))
 
   ; score-closing?-ref : -> any/c
-  ;   Reads the current score closing from this component.
+  ;   Returns the flag holding window shutdown until the high-score store has finished saving.
   (define (score-closing?-ref) score-closing?)
 
   ; score-closing?-set! : any/c -> void?
-  ;   Replaces this component’s score closing with the supplied value.
+  ;   Replaces the flag holding window shutdown until the high-score store has finished saving.
   (define (score-closing?-set! value) (set! score-closing? value)))

@@ -9,11 +9,11 @@
 ;; silent while exercising the music renderer and Core Audio writes.
 
 ; count : any/c
-;   Defines count in the representation used by this module.
+;   Number of restart/collection cycles requested for the audio stress test.
 (define count 20)
 
 ; gain : any/c
-;   Defines gain in the representation used by this module.
+;   Linear output gain; zero keeps the restart stress test silent while still exercising audio output.
 (define gain 0)
 (command-line
  #:program "music-restart-smoke.rkt"
@@ -26,18 +26,18 @@
   (error 'music-restart-smoke "use positive --count and --gain in 0..1"))
 
 ; reports : async-channel?
-;   Holds reports for the operations in this module.
+;   Asynchronous queue carrying audio readiness, event and diagnostic reports to the test driver.
 (define reports (make-async-channel))
 
 ; engine : any/c
-;   Holds engine for the operations in this module.
+;   Audio engine running music during repeated restart and garbage-collection checks.
 (define engine
   (make-effects-engine #:gain gain #:music? #t
                        #:report (lambda (kind value)
                                   (async-channel-put reports (cons kind value)))))
 
 ; now : -> real?
-;   Exercises now using the explicit fixtures or arguments supplied by this check.
+;   Returns monotonic milliseconds for bounded waits and restart timing.
 (define (now) (current-inexact-monotonic-milliseconds))
 (dynamic-wind
  void

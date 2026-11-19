@@ -7,25 +7,26 @@
 
 (struct christmas-activation ([length #:mutable] [last-ms #:mutable]))
 ;; length : exact-nonnegative-integer?
-;;   Length retained by the christmas activation record.
+;;   Number of consecutive characters already matched in the XMAS activation sequence.
 ;; last-ms : (or/c #f real?)
-;;   Last ms retained by the christmas activation record.
+;;   Timestamp of the last matched character, or #f before a sequence starts; used to expire a partial
+;;   match.
 
 ; sequence : string?
-;   Holds sequence for the operations in this module.
+;   Case-normalized characters that toggle the Christmas easter egg.
 (define sequence "xmas")
 
 ; max-gap-ms : exact-integer?
-;   Defines max gap ms in the representation used by this module.
+;   Maximum milliseconds allowed between characters before a partial activation expires.
 (define max-gap-ms 2000)
 
 ; make-christmas-activation : -> christmas-activation?
-;   Creates christmas activation for the supplied arguments.
+;   Creates an empty keyboard-sequence matcher with no previous key timestamp.
 (define (make-christmas-activation)
   (christmas-activation 0 #f))
 
 ; christmas-reset-prefix! : any/c -> any/c
-;   Applies christmas reset prefix to the supplied mutable state.
+;   Discards a partial XMAS match and its timing reference.
 (define (christmas-reset-prefix! activation)
   (set-christmas-activation-length! activation 0)
   (set-christmas-activation-last-ms! activation #f))

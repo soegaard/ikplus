@@ -24,31 +24,31 @@
 ;;   Handler name or structured game metadata payload.
 
 ; capacity : exact-integer?
-;   Defines capacity in the representation used by this module.
+;   Maximum completed GUI spans retained before the trace ring overwrites its oldest entry.
 (define capacity 16384)
 (struct tracer (path receiver events next count worker metadata fight-metadata campaign-metadata
                      input-metadata)
   #:mutable)
 ;; path : path-string?
-;;   Path retained by the tracer record.
+;;   Destination CSV path used when the recording is finished.
 ;; receiver : log-receiver?
-;;   Receiver retained by the tracer record.
+;;   Logger subscription receiving both Racket GUI timings and IK+ spans.
 ;; events : (vectorof (or/c #f vector?))
 ;;   Ring of eight-element event-row vectors; #f marks an unused slot.
 ;; next : exact-nonnegative-integer?
-;;   Next retained by the tracer record.
+;;   Ring-buffer slot that will receive the next completed event.
 ;; count : exact-nonnegative-integer?
-;;   Count retained by the tracer record.
+;;   Number of valid retained events, capped at the ring capacity.
 ;; worker : (or/c #f thread?)
-;;   Worker retained by the tracer record.
+;;   Background thread consuming log packets into the ring; stopped before the final drain and write.
 ;; metadata : boolean?
-;;   Metadata retained by the tracer record.
+;;   #t once any event includes scene/title metadata, enabling those CSV columns.
 ;; fight-metadata : boolean?
-;;   Fight metadata retained by the tracer record.
+;;   #t once a fight event includes publication, phase or contact fields.
 ;; campaign-metadata : boolean?
-;;   Campaign metadata retained by the tracer record.
+;;   #t once a campaign event includes progression and bonus fields.
 ;; input-metadata : boolean?
-;;   Input metadata retained by the tracer record.
+;;   #t once an input event includes source assignment and controller sampling fields.
 
 ; remember-event! : any/c any/c -> void?
 ;   Stores a completed span and its metadata, replacing the oldest ring entry when full.

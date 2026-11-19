@@ -16,12 +16,13 @@
 (provide replay-idle-loop)
 
 ; game : path?
-;   Anchors the game to this module, independent of the process working directory.
+;   Game entry module whose test-support launcher opens an isolated native smoke-test window.
 (define-runtime-path game "../../main.rkt")
 
 ; replay-idle-loop : any/c [#:seed exact-integer?] [#:speed exact-integer?] [#:sound? boolean?]
 ;     [#:observe any/c] [#:sample-frames? boolean?] -> list?
-;   Exercises replay idle loop using the explicit fixtures or arguments supplied by this check.
+;   Runs deterministic title/demo/Top-50 cycles headlessly, returning transition events and optionally
+;   sampling presentation reads.
 (define (replay-idle-loop cycles #:seed [seed #x1988] #:speed [speed 2] #:sound? [sound? #f]
                           #:observe [observe void] #:sample-frames? [sample-frames? #f])
   (define title (make-title-state (load-title-bank)))
@@ -80,7 +81,8 @@
   (reverse events))
 
 ; print-event : any/c -> any/c
-;   Exercises print event using the explicit fixtures or arguments supplied by this check.
+;   Prints one attract-loop transition with its generation, cycle, clock and seed, then flushes the
+;   output.
 (define (print-event event)
   (printf "~a ~a / ~a  generation ~a  cycle ~a  tick ~a  seed $~x  ~a\n"
           (attract-event-kind event) (attract-event-scene event) (attract-event-phase event)
@@ -90,7 +92,8 @@
   (flush-output))
 
 ; seed-score-file! : any/c -> void?
-;   Exercises seed score file using the explicit fixtures or arguments supplied by this check.
+;   Creates a saved high-score fixture and waits for its asynchronous store to finish writing and
+;   close.
 (define (seed-score-file! path)
   (define updates (make-async-channel))
   (define store (start-highscore-store path (make-default-highscore-table (load-highscore-bank))
@@ -105,7 +108,8 @@
     (unless (highscore-update-closing? update) (loop))))
 
 ; run-native! : any/c any/c boolean? any/c any/c boolean? -> any/c
-;   Exercises run native using the explicit fixtures or arguments supplied by this check.
+;   Launches the requested native renderer, verifies idle-scene order over complete cycles and checks
+;   that saved scores remain unchanged.
 (define (run-native! kind cycles fullscreen? seed speed sound?)
   (define sleep/yield (dynamic-require 'racket/gui/base 'sleep/yield))
   (define queue (dynamic-require 'racket/gui/base 'queue-callback))
@@ -171,27 +175,27 @@
 (module+ main
 
   ; cycles : any/c
-  ;   Defines cycles in the representation used by this module.
+  ;   Requested number of complete title-to-demo-to-scores idle cycles.
   (define cycles 1)
 
   ; native : any/c
-  ;   Initializes native before this component begins servicing events.
+  ;   Optional native renderer selection; #f chooses the headless replay.
   (define native #f)
 
   ; fullscreen? : any/c
-  ;   Initializes fullscreen before this component begins servicing events.
+  ;   Whether a native smoke-test window should start in fullscreen.
   (define fullscreen? #f)
 
   ; sound? : any/c
-  ;   Initializes sound before this component begins servicing events.
+  ;   Whether the idle-loop smoke test enables sound effects.
   (define sound? #f)
 
   ; seed : any/c
-  ;   Defines seed in the representation used by this module.
+  ;   Initial random seed for deterministic demo-fight selection.
   (define seed #x1988)
 
   ; speed : any/c
-  ;   Defines speed in the representation used by this module.
+  ;   Fight speed-table index used during the demo portion of the test.
   (define speed 2)
   (command-line
    #:once-each

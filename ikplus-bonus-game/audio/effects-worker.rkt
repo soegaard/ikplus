@@ -18,22 +18,22 @@
 ;; while filling the silence reserve.
 
 ; restart-lookahead-ms : exact-integer?
-;   Defines restart lookahead ms in the representation used by this module.
+;   Temporary silence reserve, in milliseconds, requested before restart garbage collection.
 (define restart-lookahead-ms 160)
 
 ; device-buffer-ms : number?
-;   Holds device buffer ms for the operations in this module.
+;   Device buffer capacity covering the restart reserve plus two normal PCM blocks.
 (define device-buffer-ms (+ restart-lookahead-ms (* 2 pcm-block-ms)))
 
 ; christmas-mod-paths : (listof path?)
-;   Anchors the christmas mod paths to this module, independent of the process working directory.
+;   Packaged Rudolph, Jingle Bells and Good King Wenceslas MOD paths in playlist order.
 (define-runtime-path-list christmas-mod-paths
   '("../assets/rudolph.mod"
     "../assets/jingle-bells.mod"
     "../assets/good-king-wenceslas.mod"))
 
 ; load-christmas-mods : [any/c] -> list?
-;   Loads christmas mods for the supplied arguments.
+;   Loads the seasonal scores in playlist order, reporting and skipping any score that fails to load.
 (define (load-christmas-mods [on-error raise])
   (for/list ([path (in-list christmas-mod-paths)]
              #:do [(define score
@@ -43,7 +43,8 @@
     score))
 
 ; start-effects-worker : any/c -> any/c
-;   Starts effects worker for the supplied arguments.
+;   Prepares samples and music, opens and primes the audio device, then runs the worker with
+;   guaranteed device cleanup.
 (define (start-effects-worker channel)
   (with-handlers ([exn:fail?
                    (lambda (e)

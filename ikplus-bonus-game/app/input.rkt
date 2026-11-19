@@ -21,119 +21,121 @@
 (provide input@)
 
 ; input@ : unit?
-;   Owns input state and callbacks for one application instance.
+;   Routes keyboard/controller input to assigned players and manages device-loss recovery.
 (define-unit input@
   (import configuration^ audio^ captures^ diagnostics^ lifecycle^ pause^ presenter^
           scenery^ scenes^ scores^ theme^ trace^)
   (export input^)
 
   ; campaign : syntax
-  ;   Reads and writes campaign through its owning component; introduces no copied state.
+  ;   Shared access to the match progression state coordinating fights and bonus turns.
   (define-state-link campaign campaign-ref campaign-set!)
 
   ; christmas-activation : syntax
-  ;   Reads and writes christmas activation through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the keyboard sequence matcher for the XMAS easter egg.
   (define-state-link christmas-activation christmas-activation-ref christmas-activation-set!)
 
   ; closed? : syntax
-  ;   Reads and writes closed through its owning component; introduces no copied state.
+  ;   Shared access to the flag preventing callbacks from using resources after window shutdown.
   (define-state-link closed? closed?-ref closed?-set!)
 
   ; debug-window : syntax
-  ;   Reads and writes debug window through its owning component; introduces no copied state.
+  ;   Shared access to the optional diagnostics window, separate from the game window.
   (define-state-link debug-window debug-window-ref debug-window-set!)
 
   ; failed? : syntax
-  ;   Reads and writes failed through its owning component; introduces no copied state.
+  ;   Shared access to the flag that stops normal servicing after a fatal renderer error.
   (define-state-link failed? failed?-ref failed?-set!)
 
   ; fight : syntax
-  ;   Reads and writes fight through its owning component; introduces no copied state.
+  ;   Shared access to the active fight simulation, or #f before a fight has been prepared.
   (define-state-link fight fight-ref fight-set!)
 
   ; fight-speed-choice : syntax
-  ;   Reads and writes fight speed choice through its owning component; introduces no copied state.
+  ;   Shared access to the selected fight speed used when preparing a new fight.
   (define-state-link fight-speed-choice fight-speed-choice-ref fight-speed-choice-set!)
 
   ; pause-control : syntax
-  ;   Reads and writes pause control through its owning component; introduces no copied state.
+  ;   Shared access to the controller for manual pause, animated fight pause and forced freezes.
   (define-state-link pause-control pause-control-ref pause-control-set!)
 
   ; paused? : syntax
-  ;   Reads and writes paused through its owning component; introduces no copied state.
+  ;   Shared access to the application freeze flag checked before simulation updates.
   (define-state-link paused? paused?-ref paused?-set!)
 
   ; player-count : syntax
-  ;   Reads and writes player count through its owning component; introduces no copied state.
+  ;   Shared access to the selected number of human fighters, from one to three.
   (define-state-link player-count player-count-ref player-count-set!)
 
   ; scene : syntax
-  ;   Reads and writes scene through its owning component; introduces no copied state.
+  ;   Shared access to the active presentation selector, such as title, fight, bonus, bomb or
+  ;   highscores.
   (define-state-link scene scene-ref scene-set!)
 
   ; scenery? : syntax
-  ;   Reads and writes scenery through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling the courtyard background image.
   (define-state-link scenery? scenery?-ref scenery?-set!)
 
   ; score-closing? : syntax
-  ;   Reads and writes score closing through its owning component; introduces no copied state.
+  ;   Shared access to the flag holding window shutdown until the high-score store has finished
+  ;   saving.
   (define-state-link score-closing? score-closing?-ref score-closing?-set!)
 
   ; score-session : syntax
-  ;   Reads and writes score session through its owning component; introduces no copied state.
+  ;   Shared access to the Top 50 browsing and joystick initials-entry state.
   (define-state-link score-session score-session-ref score-session-set!)
 
   ; score-source : syntax
-  ;   Reads and writes score source through its owning component; introduces no copied state.
+  ;   Shared access to the input source allowed to control high-score browsing or initials entry.
   (define-state-link score-source score-source-ref score-source-set!)
 
   ; selected-slot : syntax
-  ;   Reads and writes selected slot through its owning component; introduces no copied state.
+  ;   Shared access to the ball slot inspected by the diagnostics overlay.
   (define-state-link selected-slot selected-slot-ref selected-slot-set!)
 
   ; setup : syntax
-  ;   Reads and writes setup through its owning component; introduces no copied state.
+  ;   Shared access to the pre-match assignment screen for joining human players.
   (define-state-link setup setup-ref setup-set!)
 
   ; title : syntax
-  ;   Reads and writes title through its owning component; introduces no copied state.
+  ;   Shared access to the title animation model, or #f when its presentation is not active.
   (define-state-link title title-ref title-set!)
 
   ; trace-state : syntax
-  ;   Reads and writes trace state through its owning component; introduces no copied state.
+  ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
   ; match-sources : any/c
-  ;   Initializes match sources before this component begins servicing events.
+  ;   The vector assigning each human fighter a keyboard or controller source.
   (define match-sources #f)
 
   ; recovery-slot : any/c
-  ;   Initializes recovery slot before this component begins servicing events.
+  ;   The human fighter slot waiting for a replacement input device, or #f.
   (define recovery-slot #f)
 
   ; input : any/c
-  ;   Holds input for the operations in this module.
+  ;   The held keyboard controls and input-edge state for the local player.
   (define input (make-player-input))
 
   ; pad : any/c
-  ;   Initializes pad before this component begins servicing events.
+  ;   The controller manager responsible for polling SDL devices and tracking connections.
   (define pad #f)
 
   ; solo-pad : any/c
-  ;   Initializes solo pad before this component begins servicing events.
+  ;   The SDL instance ID of the controller selected for solo play, or #f.
   (define solo-pad #f)
 
   ; solo-pad-guid : any/c
-  ;   Initializes solo pad guid before this component begins servicing events.
+  ;   Remembers the solo controller's model GUID so reconnection prefers the same device type.
   (define solo-pad-guid #f)
 
   ; controller-disconnected? : any/c
-  ;   Initializes controller disconnected before this component begins servicing events.
+  ;   The flag recording a controller loss that requires play to pause.
   (define controller-disconnected? #f)
 
   ; input-source : any/c -> any/c
-  ;   Returns input source for the supplied state or lookup arguments.
+  ;   Resolves a fighter slot to its match/setup assignment, no input during attract playback, or the
+  ;   solo fallback.
   (define (input-source slot)
     (cond [match-sources (vector-ref match-sources slot)]
           [setup (vector-ref (player-setup-sources setup) slot)]
@@ -141,12 +143,13 @@
           [else (and (= slot 0) (or solo-pad 'keyboard))]))
 
   ; pad-sample : any/c -> any/c
-  ;   Returns pad sample for the supplied state or lookup arguments.
+  ;   Finds the latest sample for a particular SDL instance ID, or returns #f.
   (define (pad-sample id)
     (and pad id (findf (lambda (s) (eqv? (controller-sample-id s) id)) (controller-samples pad))))
 
   ; ensure-controller-paused! : boolean? -> void?
-  ;   Ensures controller paused in the supplied mutable state.
+  ;   Freezes active human play on focus or controller loss while leaving titles, demos and captures
+  ;   alone.
   (define (ensure-controller-paused! disconnected?)
     (unless (or (attract-active?) (title-scene?) (capture-active?) (not (scene-open?)))
       (when disconnected? (set! controller-disconnected? #t))
@@ -171,13 +174,14 @@
       (trace-input! 'controller-focus (if active? 'active 'inactive))))
 
   ; select-solo-pad! : any/c -> void?
-  ;   Selects solo pad in the supplied mutable state.
+  ;   Remembers the selected controller's instance ID and model GUID.
   (define (select-solo-pad! sample)
     (set! solo-pad (controller-sample-id sample))
     (set! solo-pad-guid (controller-device-guid (controller-sample-device sample))))
 
   ; update-solo-pad! : any/c any/c -> boolean?
-  ;   Updates solo pad in the supplied mutable state.
+  ;   Detects loss of the solo device and selects an eligible replacement, preserving the remembered
+  ;   model preference.
   (define (update-solo-pad! samples lost)
     (cond [(and solo-pad (memv solo-pad lost))
            (set! solo-pad #f)
@@ -193,12 +197,12 @@
           [else #f]))
 
   ; missing-match-slots : -> any/c
-  ;   Returns missing match slots for the supplied state or lookup arguments.
+  ;   Lists human fighter slots whose input device assignment is missing.
   (define (missing-match-slots)
     (if match-sources (missing-source-slots player-count match-sources) '()))
 
   ; select-recovery-slot! : any/c -> void?
-  ;   Selects recovery slot in the supplied mutable state.
+  ;   Chooses an unassigned human slot for the next device-rejoin action and refreshes the display.
   (define (select-recovery-slot! slot)
     (when (memv slot (missing-match-slots))
       (set! recovery-slot slot)
@@ -219,13 +223,14 @@
            #t)))
 
   ; first-missing-match-slot : -> any/c
-  ;   Returns first missing match slot for the supplied state or lookup arguments.
+  ;   Returns the first human slot needing a replacement input source, or #f.
   (define (first-missing-match-slot)
     (define missing (missing-match-slots))
     (and (pair? missing) (car missing)))
 
   ; service-match-controllers! : any/c any/c boolean? -> any/c
-  ;   Services match controllers in the supplied mutable state.
+  ;   Handles lost assignments, rejoin requests and assigned players' scene commands without sharing
+  ;   gameplay input between slots.
   (define (service-match-controllers! edges lost solo-lost?)
     (define before match-sources)
     (when match-sources (set! match-sources (remove-player-sources match-sources lost)))
@@ -254,7 +259,8 @@
               (dispatch-scene-action! (car command))])]))
 
   ; service-score-controller! : any/c boolean? -> void?
-  ;   Services score controller in the supplied mutable state.
+  ;   Routes score-screen commands from its selected controller and freezes entry when that device
+  ;   disappears.
   (define (service-score-controller! edges solo-lost?)
     (unless (eq? score-source 'keyboard)
       (cond [solo-lost? (ensure-controller-paused! #t)]
@@ -270,7 +276,7 @@
                       #t)))])))
 
   ; service-attract-controller! : any/c -> void?
-  ;   Services attract controller in the supplied mutable state.
+  ;   Routes controller Start/Fire to human play and Select to the title during the idle loop.
   (define (service-attract-controller! edges)
     (define command (controller-action-for-attract edges))
     (when command
@@ -325,7 +331,8 @@
     (trace-input! 'input-boundary reason))
 
   ; service-title-controllers! : any/c any/c -> any/c
-  ;   Services title controllers in the supplied mutable state.
+  ;   Handles joining and confirming assignments, or title actions such as play, scores and
+  ;   player-count selection.
   (define (service-title-controllers! edges lost)
     (cond
       [setup
@@ -350,7 +357,8 @@
          #t)]))
 
   ; dispatch-scene-action! : any/c [any/c] -> any/c
-  ;   Applies dispatch scene action to the supplied mutable state.
+  ;   Executes a normalized scene command, updating the corresponding model, diagnostics or window
+  ;   state.
   (define (dispatch-scene-action! action [key #f])
     (case action
       [(play) (start-selected-game! 'keyboard)]
@@ -421,7 +429,8 @@
                                                  #:attract? (attract-playback?)) key)]))
 
   ; open-game-input! : -> void?
-  ;   Applies open game input to the component-owned state.
+  ;   Opens the configured controller manager, disabling it for automatic captures and reporting
+  ;   startup errors.
   (define (open-game-input!)
     (set! pad
           (if (or auto-periscope-capture? auto-ambient-capture?)
@@ -432,49 +441,49 @@
       (eprintf "IK+ controller: ~a\n" (controller-error pad))))
 
   ; input-ref : -> any/c
-  ;   Reads the current input from this component.
+  ;   Returns the held keyboard controls and input-edge state for the local player.
   (define (input-ref) input)
 
   ; input-set! : any/c -> void?
-  ;   Replaces this component’s input with the supplied value.
+  ;   Replaces the held keyboard controls and input-edge state for the local player.
   (define (input-set! value) (set! input value))
 
   ; pad-ref : -> any/c
-  ;   Reads the current pad from this component.
+  ;   Returns the controller manager responsible for polling SDL devices and tracking connections.
   (define (pad-ref) pad)
 
   ; pad-set! : any/c -> void?
-  ;   Replaces this component’s pad with the supplied value.
+  ;   Replaces the controller manager responsible for polling SDL devices and tracking connections.
   (define (pad-set! value) (set! pad value))
 
   ; solo-pad-ref : -> any/c
-  ;   Reads the current solo pad from this component.
+  ;   Returns the SDL instance ID of the controller selected for solo play, or #f.
   (define (solo-pad-ref) solo-pad)
 
   ; solo-pad-set! : any/c -> void?
-  ;   Replaces this component’s solo pad with the supplied value.
+  ;   Replaces the SDL instance ID of the controller selected for solo play, or #f.
   (define (solo-pad-set! value) (set! solo-pad value))
 
   ; controller-disconnected?-ref : -> any/c
-  ;   Reads the current controller disconnected from this component.
+  ;   Returns the flag recording a controller loss that requires play to pause.
   (define (controller-disconnected?-ref) controller-disconnected?)
 
   ; controller-disconnected?-set! : any/c -> void?
-  ;   Replaces this component’s controller disconnected with the supplied value.
+  ;   Replaces the flag recording a controller loss that requires play to pause.
   (define (controller-disconnected?-set! value) (set! controller-disconnected? value))
 
   ; recovery-slot-ref : -> any/c
-  ;   Reads the current recovery slot from this component.
+  ;   Returns the human fighter slot waiting for a replacement input device, or #f.
   (define (recovery-slot-ref) recovery-slot)
 
   ; recovery-slot-set! : any/c -> void?
-  ;   Replaces this component’s recovery slot with the supplied value.
+  ;   Replaces the human fighter slot waiting for a replacement input device, or #f.
   (define (recovery-slot-set! value) (set! recovery-slot value))
 
   ; match-sources-ref : -> any/c
-  ;   Reads the current match sources from this component.
+  ;   Returns the vector assigning each human fighter a keyboard or controller source.
   (define (match-sources-ref) match-sources)
 
   ; match-sources-set! : any/c -> void?
-  ;   Replaces this component’s match sources with the supplied value.
+  ;   Replaces the vector assigning each human fighter a keyboard or controller source.
   (define (match-sources-set! value) (set! match-sources value)))

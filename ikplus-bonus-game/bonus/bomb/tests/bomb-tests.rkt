@@ -11,15 +11,15 @@
          "../../../game/random.rkt")
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Validated original bomb artwork and motion tables shared by the test fixtures.
 (define bank (load-bomb-bank))
 
 ; fight-bank : any/c
-;   Provides the fight bank fixture used by the checks below.
+;   Original fighter poses and animation streams used by the bomb-turn actor fixtures.
 (define fight-bank (load-fight-bank))
 
 ; hex-digest : any/c -> any/c
-;   Exercises hex digest using the explicit fixtures or arguments supplied by this check.
+;   Formats a byte string's SHA-256 digest for comparison with recorded fixture hashes.
 (define (hex-digest data)
   (define digits "0123456789abcdef")
   (list->string

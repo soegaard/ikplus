@@ -9,11 +9,11 @@
 (provide run-group)
 
 ; game-root : path?
-;   Anchors the game root to this module, independent of the process working directory.
+;   Root used to resolve registered test-suite paths.
 (define-runtime-path game-root "../..")
 
 ; suite-path : path?
-;   Anchors the suite path to this module, independent of the process working directory.
+;   JSON registry grouping model, presentation and native test entry points.
 (define-runtime-path suite-path "../../tests/suites.json")
 
 ; run-group : (or/c "model" "presentation" "native") -> boolean?
@@ -41,7 +41,8 @@
 (module+ main
 
   ; group : any/c
-  ;   Initializes group before this component begins servicing events.
+  ;   Required test-group selector; #f means no --model, --presentation or --native option was
+  ;   supplied.
   (define group #f)
   (command-line #:once-any
                 [("--model") "Run deterministic models, stores and worker fakes" (set!

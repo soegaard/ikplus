@@ -6,15 +6,15 @@
 (require rackunit "../bank.rkt" "../session.rkt" "../state.rkt")
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Original fighter poses and tables shared by the deterministic fight fixtures.
 (define bank (load-fight-bank))
 
 ; neutral : any/c
-;   Provides the neutral fixture used by the checks below.
+;   Active-low neutral control codes for the original two human input slots.
 (define neutral #(#x0f #x0f))
 
 ; step! : any/c -> any/c
-;   Exercises step using the explicit fixtures or arguments supplied by this check.
+;   Advances one 50 Hz fight service with neutral input for every player.
 (define (step! s) (fight-service-step! s neutral))
 
 (test-case "Pause enters after publication, draws six bodies, and retains fight time"

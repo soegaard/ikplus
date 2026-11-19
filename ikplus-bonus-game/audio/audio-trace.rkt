@@ -21,13 +21,13 @@
 ;;   Scene label appended to each recorded event.
 
 ; make-audio-trace : [#:scene symbol?] -> audio-trace?
-;   Creates audio trace for the supplied arguments.
+;   Allocates a 4,096-row ring buffer tagged with the scene being measured.
 (define (make-audio-trace #:scene [scene 'bonus])
   (audio-trace (make-vector 4096 #f) 0 0 0 scene))
 
 ; record! : any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c
 ;     any/c any/c any/c -> any/c
-;   Applies record to the supplied mutable state.
+;   Appends a numbered timing row, overwriting the oldest row once the ring is full.
 (define (record! state tick generation phase id context source slot impact deflection
                  delay spawned period sequence due time detail)
   (define ordinal (add1 (audio-trace-ordinal state)))
@@ -40,21 +40,22 @@
   (set-audio-trace-count! state (min capacity (add1 (audio-trace-count state)))))
 
 ; audio-trace-model! : any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c -> any/c
-;   Applies audio trace model to the supplied mutable state.
+;   Records a model-side sound request with its collision context and current monotonic timestamp.
 (define (audio-trace-model! state tick generation phase id context source slot impact
                             deflection delay)
   (record! state tick generation phase id context source slot impact deflection delay
            #f #f #f #f (current-inexact-monotonic-milliseconds) #f))
 
 ; audio-trace-program! : any/c any/c any/c any/c any/c -> any/c
-;   Applies audio trace program to the supplied mutable state.
+;   Records a scheduled sound intent with its pitch period and playback deadline.
 (define (audio-trace-program! state generation intent phase due)
   (record! state (effect-intent-tick intent) generation phase (effect-intent-id intent)
            #f #f #f #f #f #f (trace-spawn-count state intent) (effect-intent-period intent)
            #f due (current-inexact-monotonic-milliseconds) #f))
 
 ; audio-trace-output! : any/c any/c -> any/c
-;   Applies audio trace output to the supplied mutable state.
+;   Records the worker's playback observation, including command sequence, generation and measured
+;   output time.
 (define (audio-trace-output! state event)
   (define play (audio-output-event-play event))
   (define intent (play-effect-intent play))
@@ -65,13 +66,13 @@
            (audio-output-event-time-ms event) (audio-output-event-detail event)))
 
 ; trace-spawn-count : any/c any/c -> any/c
-;   Records spawn count for the supplied arguments.
+;   Returns the intent's spawn count for ball or bomb traces; other scenes have no spawn column.
 (define (trace-spawn-count state intent)
   (and (memq (audio-trace-scene state) '(bonus bomb))
        (effect-intent-spawn-count intent)))
 
 ; csv-value : any/c -> any/c
-;   Returns csv value for the supplied state or lookup arguments.
+;   Formats missing values as empty cells and inexact numbers to three decimal places.
 (define (csv-value value)
   (cond [(not value) ""]
         [(and (real? value) (inexact? value)) (real->decimal-string value 3)]

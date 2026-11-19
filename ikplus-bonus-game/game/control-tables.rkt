@@ -8,21 +8,21 @@
 (provide scenery-table scenery-table-ref scenery-reference-sha256)
 
 ; manifest-path : path?
-;   Anchors the manifest path to this module, independent of the process working directory.
+;   Scenery manifest containing extracted original animation and scheduling tables.
 (define-runtime-path manifest-path "../assets/scenery/manifest.json")
 
 ; scenery-reference-sha256 : string?
-;   Holds scenery reference sha256 for the operations in this module.
+;   Expected digest of the retail image from which the scenery tables were extracted.
 (define scenery-reference-sha256
   "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d")
 
 ; listing-sha256 : string?
-;   Holds listing sha256 for the operations in this module.
+;   Expected digest of the reconstructed R66 source listing recorded in the manifest.
 (define listing-sha256
   "0c5ffe2b9b9e9338105b836083e682f9dc2b8a12a07f75623a4ca1e574ef667f")
 
 ; manifest : any/c
-;   Holds manifest for the operations in this module.
+;   Decoded scenery metadata, checked against the expected schema and source digests before use.
 (define manifest (call-with-input-file manifest-path read-json))
 (unless (and (equal? (hash-ref manifest 'schema #f) "ikplus.retail-scenery.v1")
              (equal? (hash-ref manifest 'reference_image_sha256 #f) scenery-reference-sha256)
@@ -30,11 +30,11 @@
   (error 'scenery-bank "unexpected or damaged R66 scenery manifest"))
 
 ; tables : any/c
-;   Holds tables for the operations in this module.
+;   Map from original source-table names to their extracted unsigned integer entries.
 (define tables (hash-ref manifest 'tables))
 
 ; scenery-table : any/c -> vector?
-;   Returns scenery table for the supplied state or lookup arguments.
+;   Returns a fresh vector of the named table's entries, rejecting missing or malformed data.
 (define (scenery-table name)
   (define values (hash-ref tables name (lambda () (error 'scenery-bank
                                                          "missing R66 table ~a" name))))
@@ -44,11 +44,11 @@
   (list->vector values))
 
 ; scenery-table-ref : any/c any/c -> any/c
-;   Returns scenery table ref for the supplied state or lookup arguments.
+;   Reads one indexed entry of a validated original scenery table.
 (define (scenery-table-ref name index) (vector-ref (scenery-table name) index))
 
 ; required-lengths : symbol?
-;   Holds required lengths for the operations in this module.
+;   Expected entry counts used to reject incomplete scenery and pause tables at load time.
 (define required-lengths
   '#hash((PauseStartPositions . 3) (PauseMoveSequence . 13)
                                    (ExtendedSceneryChoiceTable . 16)

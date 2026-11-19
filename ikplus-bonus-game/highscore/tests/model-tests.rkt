@@ -12,34 +12,35 @@
          "../../input/tests/fixtures.rkt" "../../input/keyboard.rkt")
 
 ; defaults : any/c
-;   Provides the defaults fixture used by the checks below.
+;   Original Top-50 table used as the baseline for qualification, entry or persistence checks.
 (define defaults (make-default-highscore-table (load-highscore-bank)))
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Original fighter data used to animate and compose the high-score presentation.
 (define bank (load-fight-bank))
 
 ; neutral : exact-integer?
-;   Provides the neutral fixture used by the checks below.
+;   Control byte with no directions or Fire pressed.
 (define neutral #x0f)
 
 ; fire : exact-integer?
-;   Provides the fire fixture used by the checks below.
+;   Control byte with Fire pressed and all directions released.
 (define fire #x1f)
 
 ; fresh-entry : [exact-integer?] -> any/c
-;   Exercises fresh entry using the explicit fixtures or arguments supplied by this check.
+;   Creates a white-player initials attempt against the retail default table with a configurable total
+;   score.
 (define (fresh-entry [total #x8900])
   (make-highscore-entry defaults (make-fight-session bank) "candidate" 0 total))
 
 ; advance! : any/c any/c [any/c] -> any/c
-;   Exercises advance using the explicit fixtures or arguments supplied by this check.
+;   Runs a fixed number of score-screen services, retaining the latest non-false result.
 (define (advance! s n [code neutral])
   (for/fold ([result #f]) ([_ (in-range n)])
     (or (highscore-step! s code) result)))
 
 ; enter-initials! : any/c [any/c] -> any/c
-;   Exercises enter initials using the explicit fixtures or arguments supplied by this check.
+;   Advances through qualification and verifies that the initials editor is active.
 (define (enter-initials! s [code neutral])
   (advance! s 205 code)
   (check-eq? (highscore-session-phase s) 'initials))

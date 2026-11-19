@@ -15,28 +15,28 @@
                                [key #:mutable] [context #:mutable] [image #:mutable])
   #:transparent)
 ;; indices : bytes?
-;;   Indices retained by the bomb renderer record.
+;;   Reusable 320-by-200 buffer of palette indices for scene composition.
 ;; rgba : bytes?
-;;   Rgba retained by the bomb renderer record.
+;;   Reusable RGBA bytes produced from the composed palette-index buffer.
 ;; palette : (or/c #f bytes?)
-;;   Palette retained by the bomb renderer record.
+;;   Cached bomb-scene RGBA palette, or #f before the first composition.
 ;; belts : (or/c #f (listof exact-nonnegative-integer?))
-;;   Belts retained by the bomb renderer record.
+;;   Belt colors used to build the cached palette, or #f before initialization.
 ;; key : (or/c #f list?)
-;;   Key retained by the bomb renderer record.
+;;   Inputs identifying the cached frame, including session revision, HUD and cosmetic options.
 ;; context : (or/c #f gpu-context?)
-;;   Context retained by the bomb renderer record.
+;;   GPU context owning the cached image, or #f for a CPU image or empty cache.
 ;; image : (or/c #f image?)
-;;   Image retained by the bomb renderer record.
+;;   Cached Skia image of the composed frame, or #f when no image is allocated.
 
 ; make-bomb-renderer : -> bomb-renderer?
-;   Creates bomb renderer for the supplied arguments.
+;   Allocates reusable index and RGBA buffers with an empty image and palette cache.
 (define (make-bomb-renderer)
   (bomb-renderer (make-bytes (* 320 200)) (make-bytes (* 320 200 4))
                  #f #f #f #f #f))
 
 ; bomb-renderer-close! : any/c -> any/c
-;   Applies bomb renderer close to the supplied mutable state.
+;   Releases the cached Skia image and clears its frame key and GPU context.
 (define (bomb-renderer-close! r)
   (when (bomb-renderer-image r)
     (skia-close! (bomb-renderer-image r))
@@ -45,7 +45,8 @@
   (set-bomb-renderer-context! r #f))
 
 ; make-display : any/c any/c any/c -> fight-display?
-;   Creates display for the supplied arguments.
+;   Adapts the published bomb actor, blasts and turn message to the shared fight compositor's display
+;   model.
 (define (make-display s hud round)
   (define slot (bomb-session-participant s))
   (define body
@@ -70,27 +71,28 @@
      [markers '(0 0 0)])))
 
 ; put! : any/c any/c any/c any/c -> void?
-;   Applies put to the supplied mutable state.
+;   Writes a palette index at a logical screen coordinate, ignoring pixels outside the display.
 (define (put! dest x y index)
   (when (and (<= 0 x 319) (<= 0 y 199))
     (bytes-set! dest (+ x (* y 320)) index)))
 
 ; blit-monochrome! : any/c any/c any/c any/c any/c -> void?
-;   Applies blit monochrome to the supplied mutable state.
+;   Draws nonzero pixels from a 16-pixel-wide silhouette as palette index zero.
 (define (blit-monochrome! dest pixels x y height)
   (for* ([dy (in-range height)] [dx (in-range 16)]
                                 #:when (positive? (bytes-ref pixels (+ (* dy 16) dx))))
     (put! dest (+ x dx) (+ y dy) 0)))
 
 ; blit-fuse! : any/c any/c any/c any/c -> void?
-;   Applies blit fuse to the supplied mutable state.
+;   Copies nontransparent pixels from a 16-by-13 fuse frame into the scene.
 (define (blit-fuse! dest pixels x y)
   (for* ([dy (in-range 13)] [dx (in-range 16)])
     (define value (bytes-ref pixels (+ (* dy 16) dx)))
     (when (positive? value) (put! dest (+ x dx) (+ y dy) value))))
 
 ; paint-objects! : any/c any/c -> void?
-;   Paints objects in the supplied mutable state.
+;   Composes intact bombs, their floor shadows and fuses, or spinning fragments over the shared
+;   scenery.
 (define (paint-objects! dest s)
   (define bank (bomb-session-bank s))
   (for ([slot (in-vector (bomb-session-slots s))])
@@ -118,7 +120,8 @@
                            x y 9)]))))
 
 ; bomb-renderer-image! : any/c any/c any/c any/c boolean? [any/c] [#:hats any/c] -> any/c
-;   Applies bomb renderer image to the supplied mutable state.
+;   Reuses a matching cached frame or recomposes the bomb scene, updates belt colors and uploads it
+;   when a GPU context is supplied.
 (define (bomb-renderer-image! r s hud round paused? [context #f] #:hats [hats #f])
   (define key (list (bomb-session-participant s) (bomb-session-revision s) hud round paused? hats))
   (unless (and (eq? context (bomb-renderer-context r))

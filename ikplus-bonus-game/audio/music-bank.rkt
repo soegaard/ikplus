@@ -8,14 +8,14 @@
 (provide (struct-out music-bank) load-music-bank music-byte music-word music-long)
 
 ; music-assets : path?
-;   Anchors the music assets to this module, independent of the process working directory.
+;   Packaged original IK+ score, instruments and addressed sample data.
 (define-runtime-path music-assets "../assets/music")
 (struct music-bank (memory) #:transparent)
 ;; memory : (vectorof (or/c #f byte?))
 ;;   Address-indexed sample/score bytes; #f marks an unmapped address.
 
 ; hex : any/c -> any/c
-;   Returns hex for the supplied state or lookup arguments.
+;   Encodes bytes as lowercase hexadecimal for comparison with manifest digests.
 (define (hex bs)
   (define digits "0123456789abcdef")
   (list->string
@@ -23,7 +23,8 @@
      (string-ref digits v))))
 
 ; load-music-bank : [any/c] -> any/c
-;   Loads music bank for the supplied arguments.
+;   Validates manifest hashes, segment coverage, pattern lists and sample descriptors, then
+;   reconstructs the original addressed music memory.
 (define (load-music-bank [directory music-assets])
   (define manifest (call-with-input-file (build-path directory "manifest.json") read-json))
   (unless (= (hash-ref manifest 'schema_version 0) 1)
@@ -86,7 +87,7 @@
   bank)
 
 ; music-byte : any/c any/c -> any/c
-;   Returns music byte for the supplied state or lookup arguments.
+;   Reads one mapped music byte, rejecting out-of-range or unmapped addresses.
 (define (music-byte bank address)
   (define memory (music-bank-memory bank))
   (unless (and (exact-integer? address) (<= 0 address) (< address (vector-length memory))
@@ -95,11 +96,11 @@
   (vector-ref memory address))
 
 ; music-word : any/c any/c -> number?
-;   Returns music word for the supplied state or lookup arguments.
+;   Reads an unsigned big-endian sixteen-bit value from the reconstructed music memory.
 (define (music-word bank address)
   (+ (* 256 (music-byte bank address)) (music-byte bank (+ address 1))))
 
 ; music-long : any/c any/c -> number?
-;   Returns music long for the supplied state or lookup arguments.
+;   Reads an unsigned big-endian thirty-two-bit value from the reconstructed music memory.
 (define (music-long bank address)
   (+ (* 65536 (music-word bank address)) (music-word bank (+ address 2))))

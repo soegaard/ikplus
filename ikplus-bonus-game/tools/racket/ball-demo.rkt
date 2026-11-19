@@ -9,23 +9,23 @@
 ;; All x/y output values are reconstructed original display pixel positions.
 
 ; argv : any/c
-;   Holds argv for the operations in this module.
+;   Positional command-line arguments specifying tick limit and optional random seed.
 (define argv (current-command-line-arguments))
 
 ; ticks : any/c
-;   Holds ticks for the operations in this module.
+;   Number of ball-world services to simulate, defaulting to 800.
 (define ticks (if (positive? (vector-length argv))
                   (or (string->number (vector-ref argv 0)) 800)
                   800))
 
 ; seed : any/c
-;   Holds seed for the operations in this module.
+;   Deterministic spawn seed from the second argument, defaulting to $1988.
 (define seed (if (> (vector-length argv) 1)
                  (or (string->number (vector-ref argv 1)) #x1988)
                  #x1988))
 
 ; w : any/c
-;   Holds w for the operations in this module.
+;   Ball simulation whose spawns and motion are printed by this command-line demo.
 (define w (make-world #:seed seed))
 (displayln "tick,time_seconds,slot,x,y,vx_raw,vy_raw,sprite,phase,flags,bounces")
 (for ([n (in-range ticks)] #:break (world-finished? w))

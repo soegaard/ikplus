@@ -23,7 +23,7 @@
 ;; human : exact-integer?
 ;;   Original human-control flag; zero selects AI.
 ;; x : exact-integer?
-;;   Horizontal fighter origin in logical screen pixels.
+;;   Horizontal body anchor in two-pixel units; rendering doubles it and subtracts 32 screen pixels.
 ;; facing : exact-integer?
 ;;   Original facing bit, 0 or 1; geometry and sprite mirroring use the same value.
 ;; pose : exact-integer?
@@ -63,7 +63,8 @@
 ;; hit-ticks : exact-integer?
 ;;   Hit-marker timer copied into published fighter pictures.
 ;; wait-ticks : exact-integer?
-;;   Wait counter used by fighter service scheduling.
+;;   Recovery wait counted down after hit-ticks reaches zero; human input or AI difficulty may end the
+;;   wait early.
 ;; award-ticks : exact-integer?
 ;;   Duration counter for the floating score award.
 ;; award-id : exact-integer?
@@ -71,15 +72,15 @@
 ;; award-slot : exact-integer?
 ;;   Scoring slot associated with the floating award.
 ;; award-x : exact-integer?
-;;   Logical X placement of the floating award.
+;;   Floating award's horizontal anchor in two-pixel units, before the screen offset.
 ;; award-y : exact-integer?
-;;   Logical Y placement of the floating award.
+;;   Floating award's vertical position in logical screen pixels.
 ;; mark-phase : exact-integer?
 ;;   Animation phase of the hit/award marker.
 ;; burst? : boolean?
 ;;   Whether the impact burst is included in the published picture.
 ;; burst-x : exact-integer?
-;;   Logical X placement of the impact burst.
+;;   Impact-burst horizontal anchor in two-pixel units, before the screen offset.
 ;; last-request : exact-integer?
 ;;   Previous requested move used for activity and round-end rules.
 ;; points : exact-integer?
@@ -98,7 +99,7 @@
           suppress-recovery-sound? first-attack aux-id aux-ticks trousers-request?)
   #:mutable #:transparent)
 ;; number : exact-integer?
-;;   Round number displayed and used by progression.
+;;   Packed-BCD level number displayed in the HUD and advanced by campaign progression.
 ;; time : exact-integer?
 ;;   Remaining round time in the original packed-BCD representation.
 ;; divider : exact-integer?
@@ -120,13 +121,13 @@
 ;; destination : symbol?
 ;;   Pending progression destination selected at round end.
 ;; phase : symbol?
-;;   Current round/HUD phase; the round owner controls its transitions.
+;;   Round lifecycle stage, such as fight, recover, announce, time-award or await-bonus.
 ;; hold : exact-integer?
-;;   Number of animation services spent holding the current frame.
+;;   Remaining 50 Hz services before the current result or transition phase may advance.
 ;; standings : (listof exact-nonnegative-integer?)
 ;;   Fighter slots ordered by the round ranking rules.
 ;; ranked-humans : exact-integer?
-;;   Human participants retained by the ranking pass.
+;;   Three-bit human-control mask in standings order, used to select the original result-table entry.
 ;; outcome : (or/c exact-integer? local-result?)
 ;;   Completed round result used for progression.
 ;; result-message : (or/c #f (or/c exact-integer? local-result?))
@@ -153,7 +154,7 @@
 ;; previous-poses : (vectorof exact-integer?)
 ;;   Last observed pose per fighter, used to detect sound-triggering changes.
 ;; foreground : (or/c #f request?)
-;;   Foreground fighter/sound selection used by its owning record.
+;;   Pending animation sound request, promoted before the service-lane request, or #f when empty.
 ;; service : (or/c #f request?)
 ;;   Pending sound request serviced on the next sound update.
 ;; delay : exact-integer?
@@ -181,7 +182,7 @@
 ;; fighters : (or/c #f (vectorof fighter?))
 ;;   Three mutable fighter records in white/red/blue slot order.
 ;; round : (or/c #f fight-round?)
-;;   Round state or its published round number, according to the containing record.
+;;   Mutable round clock, rankings and progression state for this fight session.
 ;; sound : (or/c #f fight-sound-state?)
 ;;   Mutable fight sound arbitration state.
 ;; tick : exact-integer?
@@ -189,21 +190,22 @@
 ;; master : exact-integer?
 ;;   Wrapped original master service byte, distinct from published frame count.
 ;; active-service-count : exact-integer?
-;;   Services that advanced active fight work after speed/pause gates.
+;;   Wrapping byte count incremented on each fight service, including animated pause.
 ;; frame-counter : exact-integer?
 ;;   Count of fighter picture publications.
 ;; wait-count : exact-integer?
-;;   Remaining speed-gate wait before foreground work.
+;;   Elapsed services since the previous foreground publication, compared against the selected speed
+;;   threshold.
 ;; foreground : exact-integer?
-;;   Foreground fighter/sound selection used by its owning record.
+;;   Slot 0 or 1 to paint in front of the other; the blue fighter is painted behind both.
 ;; prepared : (or/c #f fight-picture?)
 ;;   Next immutable picture, waiting for the original publication boundary.
 ;; presented : (or/c #f fight-picture?)
 ;;   Current immutable picture visible to renderers.
 ;; pending-score : exact-integer?
-;;   Per-slot score changes waiting for the score publication boundary.
+;;   Packed-BCD hundreds to credit to the next score recipient when the score latch is clear.
 ;; pending-points : exact-integer?
-;;   Per-slot bout point changes waiting for publication.
+;;   Round-point increment applied to the attacking fighter after a resolved hit.
 ;; score-latch : exact-integer?
 ;;   Score update latch used by the original phased publication order.
 ;; belts : (or/c #f (listof exact-nonnegative-integer?))
@@ -211,7 +213,7 @@
 ;; pending-belts : (or/c #f (listof exact-nonnegative-integer?))
 ;;   Per-slot belt changes waiting for publication.
 ;; speaker : (or/c #f message-speaker?)
-;;   Message-speaker state or its published immutable view.
+;;   Mutable speaker-placement and decoration state used when preparing message pictures.
 ;; event-sink : (or/c #f procedure?)
 ;;   Optional callback for deterministic model events and diagnostics.
 ;; scene-request : (or/c #f (or/c symbol? fight-bonus-handoff? fight-match-over?
@@ -237,7 +239,7 @@
 ;; slot : exact-integer?
 ;;   Fighter index in white/red/blue order, 0 through 2.
 ;; x : exact-integer?
-;;   Horizontal fighter origin in logical screen pixels.
+;;   Published horizontal body anchor in two-pixel units, before the 32-pixel screen adjustment.
 ;; facing : exact-integer?
 ;;   Original facing bit, 0 or 1; geometry and sprite mirroring use the same value.
 ;; pose : exact-integer?
@@ -253,22 +255,23 @@
 ;; award-slot : exact-integer?
 ;;   Scoring slot associated with the floating award.
 ;; award-x : exact-integer?
-;;   Logical X placement of the floating award.
+;;   Published award anchor in two-pixel horizontal units.
 ;; award-y : exact-integer?
-;;   Logical Y placement of the floating award.
+;;   Published award position in logical screen rows.
 ;; burst? : boolean?
 ;;   Whether the impact burst is included in the published picture.
 ;; burst-x : exact-integer?
-;;   Logical X placement of the impact burst.
+;;   Published impact-burst anchor in two-pixel horizontal units.
 (struct fight-prop fight-body () #:transparent)
 ;; Inherits the documented fields and types from fight-body; identifies a decorative prop.
 (struct speaker-view (column pose decorations) #:transparent)
 ;; column : exact-integer?
-;;   Column used to place the speaking/message figure.
+;;   Eight-pixel screen column chosen for the speaker and its message box.
 ;; pose : exact-integer?
 ;;   Current retail pose index.
 ;; decorations : (listof (list/c exact-integer? exact-integer? exact-integer?))
-;;   Decoration phase, x and y triples already placed for this displayed frame.
+;;   Published decoration triples: sprite phase, coarse horizontal offset and vertical pixel offset
+;;   relative to the speaker.
 (struct fight-picture (counter bodies message message-number standings speaker aux-id round time)
   #:transparent)
 ;; counter : exact-integer?
@@ -282,22 +285,22 @@
 ;; standings : (or/c #f (listof exact-nonnegative-integer?))
 ;;   Fighter slots ordered by the round ranking rules.
 ;; speaker : (or/c #f speaker-view?)
-;;   Message-speaker state or its published immutable view.
+;;   Published speaker pose, placement and decoration drawings, or #f when no speaker is visible.
 ;; aux-id : (or/c #f exact-integer?)
 ;;   Auxiliary animation/message identifier.
 ;; round : exact-integer?
-;;   Round state or its published round number, according to the containing record.
+;;   Packed-BCD level number latched when this foreground picture was published.
 ;; time : exact-integer?
 ;;   Remaining round time in the original packed-BCD representation.
 (struct fight-hud (phase master speed round time humans points scores markers belts) #:transparent)
 ;; phase : symbol?
-;;   Current round/HUD phase; the round owner controls its transitions.
+;;   Display mode selecting TIME, DEMO, BONUS or PAUSE status text and related HUD behavior.
 ;; master : exact-integer?
 ;;   Wrapped original master service byte, distinct from published frame count.
 ;; speed : exact-integer?
 ;;   Selected speed tier controlling the service/publication cadence.
 ;; round : exact-integer?
-;;   Round state or its published round number, according to the containing record.
+;;   Packed-BCD level number shown beside the LV label.
 ;; time : exact-integer?
 ;;   Remaining round time in the original packed-BCD representation.
 ;; humans : (listof exact-nonnegative-integer?)
@@ -323,19 +326,21 @@
 ;;   Pending transition result, or #f.
 
 ; make-fighter : any/c any/c -> fighter?
-;   Creates fighter for the supplied arguments.
+;   Creates a fighter with the specified slot and human flag and cleared animation, score and
+;   hit-feedback state.
 (define (make-fighter slot human)
   (fighter slot human 0 0 0 0 0 0 0 #f 0 #f #f
            0 0 0 0 0 #f 0 #f 0 0 0 0 0 0 0
            0 #f 0 0 0 0 0 0))
 
 ; fighter-at : any/c any/c -> any/c
-;   Returns fighter at for the supplied state or lookup arguments.
+;   Returns the mutable fighter record occupying a numbered slot in the session.
 (define (fighter-at state slot)
   (vector-ref (fight-state-fighters state) slot))
 
 ; pair-geometry : any/c any/c -> (values number? integer?)
-;   Returns pair geometry for the supplied state or lookup arguments.
+;   Returns a facing/relative-side code and facing-anchor distance divided by four, using byte-wrapped
+;   separation.
 (define (pair-geometry actor target)
   (define facing-a (fighter-facing actor))
   (define facing-t (fighter-facing target))
@@ -346,5 +351,5 @@
           (quotient (abs signed) 4)))
 
 ; fighters-facing? : any/c -> any/c
-;   Tests whether fighters facing holds for the supplied state.
+;   Recognizes orientation codes 1 and 6, where the two fighters face each other.
 (define (fighters-facing? geometry) (or (= geometry 1) (= geometry 6)))

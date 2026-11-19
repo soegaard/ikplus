@@ -9,19 +9,19 @@
          setup-clear-at recovery-seat-at draw-bonus-participant!)
 
 ; center : any/c any/c any/c -> any/c
-;   Returns center for the supplied state or lookup arguments.
+;   Draws fixed-width eight-pixel text centered within the 320-pixel screen.
 (define (center draw text y)
   (draw text (quotient (- 320 (* 8 (string-length text))) 2) y))
 
 ; panel : any/c any/c any/c any/c -> any/c
-;   Returns panel for the supplied state or lookup arguments.
+;   Paints a dark inset panel and invokes its content-drawing callback.
 (define (panel canvas y height draw)
   (with-skia ([background (make-paint #:color "#111822")])
     (draw-rect canvas 12 y 296 height background)
     (draw)))
 
 ; draw-player-selector! : any/c any/c boolean? [boolean?] -> any/c
-;   Draws player selector in the supplied mutable state.
+;   Shows the selected human count and available keyboard/controller shortcuts below the title.
 (define (draw-player-selector! draw count pad-start? [pad-select? #f])
   (center draw (format "LEFT/RIGHT   ~a   ~a"
                        (if (= count 1) "1 PLAYER" (format "~a PLAYERS" count))
@@ -31,22 +31,22 @@
                    "H TOP 50   B BALLS   O BOMBS") 208))
 
 ; player-label : any/c -> string?
-;   Returns player label for the supplied state or lookup arguments.
+;   Combines a one-based player number with its white, red or blue fighter label.
 (define (player-label slot)
   (format "P~a ~a" (add1 slot) (player-color slot)))
 
 ; row-top : any/c -> number?
-;   Returns row top for the supplied state or lookup arguments.
+;   Returns the screen Y coordinate of a player's assignment or recovery row.
 (define (row-top slot) (+ 76 (* slot 17)))
 
 ; setup-clear-at : any/c any/c -> any/c
-;   Returns setup clear at for the supplied state or lookup arguments.
+;   Hit-tests a native screen coordinate against the three assignment Clear buttons.
 (define (setup-clear-at x y)
   (and (<= 249 x 298)
        (for/first ([slot (in-range 3)] #:when (<= (row-top slot) y (+ (row-top slot) 14))) slot)))
 
 ; draw-player-setup! : any/c any/c any/c any/c any/c -> any/c
-;   Draws player setup in the supplied mutable state.
+;   Draws input assignments and context-sensitive join/start guidance for the requested human count.
 (define (draw-player-setup! canvas draw setup source-name pad-status)
   (define count (player-setup-count setup))
   (define sources (player-setup-sources setup))
@@ -72,20 +72,21 @@
            (center draw "ESC BACK" 154))))
 
 ; short-source-name : any/c -> any/c
-;   Returns short source name for the supplied state or lookup arguments.
+;   Uppercases and limits a device name to seventeen supported font characters, using CONTROLLER if
+;   none remain.
 (define (short-source-name name)
   (define clean (string-trim (regexp-replace* #px"[^A-Z0-9 /+-]" (string-upcase name) " ")))
   (if (string=? clean "") "CONTROLLER" (substring clean 0 (min 17 (string-length clean)))))
 
 ; recovery-seat-at : any/c any/c any/c -> any/c
-;   Returns recovery seat at for the supplied state or lookup arguments.
+;   Hit-tests a native screen coordinate against the disconnected-player rows.
 (define (recovery-seat-at missing x y)
   (and (<= 16 x 304)
        (for/first ([slot (in-list missing)] #:when (<= (row-top slot) y (+ (row-top slot)
                                                                            14))) slot)))
 
 ; draw-player-recovery! : any/c any/c any/c any/c boolean? -> any/c
-;   Draws player recovery in the supplied mutable state.
+;   Shows missing devices, highlights the selected replacement slot and lists rejoin controls.
 (define (draw-player-recovery! canvas draw missing selected keyboard-free?)
   (panel canvas 54 121
          (lambda ()
@@ -100,7 +101,7 @@
            (center draw (if (pair? (cdr missing)) "UP/DOWN SELECT   ESC TITLE" "ESC TITLE") 157))))
 
 ; draw-bonus-participant! : any/c any/c any/c -> any/c
-;   Draws bonus participant in the supplied mutable state.
+;   Draws a centered turn label identifying the active human bonus participant.
 (define (draw-bonus-participant! canvas draw slot)
   (define text (string-append (player-label slot) " TURN"))
   (define width (* 8 (string-length text)))

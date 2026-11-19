@@ -9,7 +9,7 @@
 ;; the actual sprite lies 32 screen pixels to its left ($1BB5C/$1BD04).
 
 ; p : any/c
-;   Provides the p fixture used by the checks below.
+;   Gravity-free projectile with whole-unit horizontal speed, used to verify raw 8.8 movement.
 (define p (make-ball #:x 4 #:vx-raw #x0100 #:gravity 0))
 (check-equal? (ball-blitter-x p) 8)
 (check-equal? (ball-screen-x p) -24)
@@ -25,7 +25,8 @@
 ;; on-screen one-pixel quantization makes individual frame steps alternate.
 
 ; q : any/c
-;   Provides the q fixture used by the checks below.
+;   Gravity-free projectile with a fractional horizontal speed, used to verify accumulated subunit
+;   motion.
 (define q (make-ball #:x 4 #:vx-raw #x0120 #:gravity 0))
 (for ([i (in-range 8)]) (ball-step! q (add1 i)))
 (check-equal? (- (ball-screen-x q) -24) 18)
@@ -34,7 +35,7 @@
 ;; Reflection uses a coarse-byte y mirror; the fractional byte is preserved.
 
 ; bounce : any/c
-;   Provides the bounce fixture used by the checks below.
+;   Projectile just above the floor, used to verify reflection on the next step.
 (define bounce (make-ball #:y 84 #:vy-raw #x0100 #:gravity 0))
 (ball-step! bounce 1)
 (check-equal? (arithmetic-shift (ball-y bounce) -8) 85)
@@ -44,7 +45,7 @@
 ;; Special ($31) ball: first rebound has half speed; second has double speed.
 
 ; special : any/c
-;   Provides the special fixture used by the checks below.
+;   Damped, flashing projectile just above the floor, used to verify flag-specific bounce behavior.
 (define special (make-ball #:y 84 #:vy-raw #x0100
                            #:gravity 0 #:flags #x31 #:sprite 1))
 (ball-step! special 1)
@@ -61,7 +62,7 @@
 ;; Left-moving objects rotate the opposite way.
 
 ; left : any/c
-;   Provides the left fixture used by the checks below.
+;   Left-moving projectile used to check direction-dependent animation.
 (define left (make-ball #:x 50 #:vx-raw (- #x0100) #:gravity 0
                         #:phase 0))
 (ball-step! left 1)
@@ -70,7 +71,7 @@
 ;; A shield deflection reverses horizontal velocity and changes ball state.
 
 ; w : any/c
-;   Provides the w fixture used by the checks below.
+;   Seeded world used to check spawning and subsequent projectile behavior.
 (define w (make-world #:seed 1234))
 (vector-set! (world-balls w) 0 (make-ball #:vx-raw #x0140))
 (world-deflect! w 0)
@@ -80,11 +81,11 @@
 ;; Same replacement PRNG seed produces a reproducible progression.
 
 ; wa : any/c
-;   Provides the wa fixture used by the checks below.
+;   First seed-42 world in the deterministic replay comparison.
 (define wa (make-world #:seed 42))
 
 ; wb : any/c
-;   Provides the wb fixture used by the checks below.
+;   Independently created seed-42 world expected to match wa tick for tick.
 (define wb (make-world #:seed 42))
 (for ([i (in-range 300)]) (world-step! wa) (world-step! wb))
 (check-equal? (world-spawned wa) (world-spawned wb))
@@ -94,7 +95,7 @@
 ;; Opaque-bit test: bit 15 is the left pixel; the test checks scene occupancy.
 
 ; small-mask : vector?
-;   Provides the small mask fixture used by the checks below.
+;   Two one-pixel mask rows arranged diagonally for exact intersection checks.
 (define small-mask (vector #x8000 #x4000))
 (check-true (mask-intersects? small-mask 140 100
                               (lambda (x y) (and (= x 141) (= y 101)))))
@@ -102,7 +103,7 @@
                                (lambda (x y) (and (= x 142) (= y 101)))))
 
 ; all-masks : any/c
-;   Provides the all masks fixture used by the checks below.
+;   Packaged original ball mask rows used for design/phase coverage checks.
 (define all-masks (load-candidate-ball-masks))
 (check-equal? (vector-length all-masks) 8)
 (check-equal? (vector-length (vector-ref all-masks 0)) 9)
@@ -114,7 +115,7 @@
 ;; image; no copyrighted image is bundled with this archive.
 
 ; image-path : any/c
-;   Provides the image path fixture used by the checks below.
+;   Optional Amiga memory image selected by IKPLUS_IMAGE for retail-entropy checks.
 (define image-path (getenv "IKPLUS_IMAGE"))
 (when image-path
   (let ([e (make-retail-entropy (file->bytes image-path))])

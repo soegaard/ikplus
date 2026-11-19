@@ -7,25 +7,25 @@
 
 (struct title-random (seed [value #:mutable] supply) #:transparent)
 ;; seed : exact-integer?
-;;   Seed retained by the title random record.
+;;   Initial unsigned 32-bit state restored by random-reset!.
 ;; value : exact-integer?
-;;   Value retained by the title random record.
+;;   Current unsigned 32-bit linear-congruential generator state.
 ;; supply : (or/c #f (-> exact-integer?))
-;;   Supply retained by the title random record.
+;;   Optional procedure supplying deterministic 16-bit draws instead of advancing the local generator.
 
 ; make-title-random : any/c [any/c] -> title-random?
-;   Creates title random for the supplied arguments.
+;   Validates the seed and creates a generator, optionally driven by an external word supplier.
 (define (make-title-random seed [supply #f])
   (unless (and (exact-nonnegative-integer? seed) (<= seed #xffffffff))
     (raise-argument-error 'make-title-random "unsigned 32-bit seed" seed))
   (title-random seed seed supply))
 
 ; random-reset! : any/c -> any/c
-;   Applies random reset to the supplied mutable state.
+;   Restores the local generator's initial seed; does not rewind an external supplier.
 (define (random-reset! rng) (set-title-random-value! rng (title-random-seed rng)))
 
 ; random-state : any/c -> any/c
-;   Returns random state for the supplied state or lookup arguments.
+;   Returns the local generator's current 32-bit state for replay comparisons.
 (define (random-state rng) (title-random-value rng))
 
 ;; The original reads live Amiga memory. Keep its draw order with a reproducible
@@ -47,5 +47,5 @@
      (arithmetic-shift next -16)]))
 
 ; random-byte! : any/c -> exact-integer?
-;   Applies random byte to the supplied mutable state.
+;   Consumes one random word and returns its low eight bits.
 (define (random-byte! rng) (bitwise-and (random-word! rng) #xff))

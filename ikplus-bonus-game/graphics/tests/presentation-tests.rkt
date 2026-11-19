@@ -8,7 +8,7 @@
 (require rackunit racket/runtime-path skia "../font.rkt" "../viewport.rkt")
 
 ; font-path : path?
-;   Anchors the font path to this module, independent of the process working directory.
+;   Original HUD atlas whose pixels are compared with text-renderer output.
 (define-runtime-path font-path "../../assets/font/font_atlas_128x32.png")
 (test-case "Retail text uses exact atlas tiles with nearest sampling"
   (with-skia ([atlas (image-from-file font-path)] [surface (make-surface 80 8)])

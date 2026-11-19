@@ -16,11 +16,11 @@
          ball-floor-shadow-runs bomb-floor-shadow-runs)
 
 ; screen-width : exact-integer?
-;   Defines screen width in the representation used by this module.
+;   Width of the per-row shadow mask in native screen pixels.
 (define screen-width 320)
 
 ; shadow-top : exact-integer?
-;   Defines shadow top in the representation used by this module.
+;   First screen row occupied by the eight-row floor shadow.
 (define shadow-top 192)
 
 ;; $B012..$B700 repeatedly shift these left prefixes and right suffixes.
@@ -28,7 +28,7 @@
 ;; 1, 3, 5, 6, 7, 8 and 9 pixels respectively.
 
 ; shadow-filter-widths : vector?
-;   Holds shadow filter widths for the operations in this module.
+;   Original horizontal shift widths applied to each fighter-shadow row to create floor perspective.
 (define shadow-filter-widths
   '#(()
      (112)
@@ -43,14 +43,14 @@
 ;; The retail painter reads an eight-word window beginning at 8-height.
 
 ; ball-shadow-height-words : vector?
-;   Holds ball shadow height words for the operations in this module.
+;   Sixteen-bit ellipse rows, prefixed with blank rows to shorten shadows as objects rise.
 (define ball-shadow-height-words
   '#(#x0000 #x0000 #x0000 #x0000 #x0000 #x0000 #x0000 #x0000
             #x0fc0 #x3ff0 #x7ff8 #xfffc #xfffc #xfffc #xfffc #x7ff8
             #x3ff0 #x0fc0))
 
 ; hex-digit-value : any/c -> any/c
-;   Returns hex digit value for the supplied state or lookup arguments.
+;   Decodes one hexadecimal mask digit, rejecting characters outside 0-9, a-f and A-F.
 (define (hex-digit-value char)
   (cond [(char<=? #\0 char #\9) (- (char->integer char) (char->integer #\0))]
         [(char<=? #\a char #\f) (+ 10 (- (char->integer char) (char->integer #\a)))]
@@ -58,14 +58,14 @@
         [else (error 'fighter-floor-shadow-runs "bad shadow hex digit: ~a" char)]))
 
 ; hex-row-bit? : any/c any/c -> boolean?
-;   Tests whether hex row bit holds for the supplied state.
+;   Reads a left-to-right pixel bit from a row stored as hexadecimal digits.
 (define (hex-row-bit? row x)
   (define nibble (hex-digit-value (string-ref row (quotient x 4))))
   (not (zero? (bitwise-and nibble
                            (arithmetic-shift 1 (- 3 (remainder x 4)))))))
 
 ; word-bit? : any/c any/c -> boolean?
-;   Tests whether word bit holds for the supplied state.
+;   Reads pixel x from a sixteen-bit row, with the leftmost pixel in bit 15.
 (define (word-bit? word x)
   (not (zero? (bitwise-and word (arithmetic-shift 1 (- 15 x))))))
 
@@ -87,7 +87,7 @@
     (vector-set! pixels x (vector-ref pixels (sub1 x)))))
 
 ; filter-floor-shadow-row! : any/c any/c -> void?
-;   Applies filter floor shadow row to the supplied mutable state.
+;   Applies the row's original inward edge shifts to the full-width fighter-shadow mask.
 (define (filter-floor-shadow-row! pixels row)
   (for ([width (in-list (vector-ref shadow-filter-widths row))])
     (shift-left-prefix! pixels width))
@@ -95,7 +95,7 @@
     (shift-right-suffix! pixels width)))
 
 ; pixels->runs : any/c any/c -> any/c
-;   Converts pixels to runs for this subsystem.
+;   Groups adjacent true pixels in a 320-pixel row into ordered (x y width) drawing spans.
 (define (pixels->runs pixels y)
   (let loop ([x 0] [runs '()])
     (cond [(= x screen-width) (reverse runs)]
@@ -109,7 +109,8 @@
            (loop end (cons (list x y (- end x)) runs))])))
 
 ; fighter-shadow-rows->runs : any/c boolean? any/c -> any/c
-;   Converts fighter shadow rows to runs for this subsystem.
+;   Positions and optionally mirrors eight 80-bit shadow rows, applies the original floor filter and
+;   returns screen-space spans.
 (define (fighter-shadow-rows->runs rows mirrored? origin-x)
   (append*
    (for/list ([row (in-range 8)])
@@ -144,7 +145,8 @@
             (pixels->runs pixels (+ shadow-top row))))]))
 
 ; ball-floor-shadow-runs : any/c any/c -> any/c
-;   Returns ball floor shadow runs for the supplied state or lookup arguments.
+;   Returns horizontal shadow runs for a ball within seven height units of the floor and inside the
+;   visible X range.
 (define (ball-floor-shadow-runs x-integer y-integer)
   (object-floor-shadow-runs x-integer y-integer #x55))
 

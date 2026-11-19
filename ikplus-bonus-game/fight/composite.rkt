@@ -11,7 +11,8 @@
 
 ; compose-fight-indices! : any/c any/c any/c [#:paused? boolean?] [#:bonus-shadows? boolean?]
 ;     [#:hats any/c] -> any/c
-;   Applies compose fight indices to the supplied mutable state.
+;   Builds the palette-index overlay in drawing order: bodies, scene message, shadow filter, belt
+;   message and HUD.
 (define (compose-fight-indices! bank frame dest #:paused? [paused? #f]
                                 #:bonus-shadows? [bonus-shadows? #f] #:hats [hats #f])
   (define-values (put! sprite! body! filter-shadows!)
@@ -26,7 +27,8 @@
   dest)
 
 ; make-fight-palette : any/c any/c [#:bomb? boolean?] -> any/c
-;   Creates fight palette for the supplied arguments.
+;   Builds per-scanline RGBA palettes with score-derived belts, floor-shadow colors and local
+;   player/cosmetic extensions.
 (define (make-fight-palette bank belts #:bomb? [bomb? #f])
   (define colors (bank-bytes bank 'palette))
   (define blue-belt (and (pair? (cddr belts)) (caddr belts)))
@@ -54,7 +56,8 @@
   rgba)
 
 ; fight-indices->rgba! : any/c any/c any/c -> any/c
-;   Converts fight indices to rgba for this subsystem.
+;   Converts indexed pixels through their scanline palette, writing transparent RGBA for the
+;   untouched-pixel sentinel.
 (define (fight-indices->rgba! pixels palette rgba)
   (for ([y (in-range fight-height)])
     (define start (* y fight-width))

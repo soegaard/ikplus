@@ -13,11 +13,11 @@
          effects-engine-status effects-engine-generation effects-engine-worker)
 
 ; worker-path : path?
-;   Anchors the worker path to this module, independent of the process working directory.
+;   Audio-place module loaded when starting the native playback worker.
 (define-runtime-path worker-path "effects-worker.rkt")
 
 ; restart-prefill-timeout-ms : exact-integer?
-;   Defines restart prefill timeout ms in the representation used by this module.
+;   Maximum milliseconds the caller waits for the worker to acknowledge restart silence.
 (define restart-prefill-timeout-ms 100)
 
 (struct effects-engine (start-worker report desired wake
@@ -57,7 +57,8 @@
 
 ; make-effects-engine : [#:start-worker procedure?] [#:report any/c] [#:gain real?] [#:music?
 ;     boolean?] [#:music-gain real?] [#:christmas? boolean?] -> effects-engine?
-;   Creates effects engine for the supplied arguments.
+;   Creates an idle audio supervisor with the requested gains and music settings; worker startup is
+;   deferred.
 (define (make-effects-engine #:start-worker [start-worker
                                              (lambda ()
                                                (unless (place-enabled?)
@@ -84,7 +85,7 @@
     (semaphore-post signal)))
 
 ; publish! : any/c any/c [any/c] -> any/c
-;   Applies publish to the supplied mutable state.
+;   Replaces the desired playback snapshot and wakes the supervisor to forward the latest state.
 (define (publish! engine play [prefill #f])
   (set-effects-engine-desired!
    engine (playback-state (effects-engine-generation engine)
@@ -97,7 +98,7 @@
   (wake! engine))
 
 ; effects-start! : any/c -> void?
-;   Applies effects start to the supplied mutable state.
+;   Starts the supervisor thread unless the engine is closed or already has a live supervisor.
 (define (effects-start! engine)
   (when (and (not (effects-engine-closed? engine))
              (let ([worker (effects-engine-worker engine)])
@@ -144,13 +145,13 @@
               (play-effect (effects-engine-generation engine) sequence intent due-ms))))
 
 ; effects-trace! : any/c boolean? -> any/c
-;   Applies effects trace to the supplied mutable state.
+;   Publishes a change to worker timing reports while preserving the pending effect.
 (define (effects-trace! engine tracing?)
   (set-effects-engine-tracing?! engine tracing?)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
 ; effects-configure-music! : any/c boolean? [any/c] -> any/c
-;   Applies effects configure music to the supplied mutable state.
+;   Validates and publishes the independent music enable flag and gain.
 (define (effects-configure-music! engine enabled? [gain (effects-engine-music-gain engine)])
   (unless (and (real? gain) (<= 0 gain 1))
     (raise-argument-error 'effects-configure-music! "gain in 0..1" gain))
@@ -159,7 +160,7 @@
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
 ; effects-set-christmas! : any/c boolean? -> any/c
-;   Applies effects set christmas to the supplied mutable state.
+;   Publishes a switch between the original music and the seasonal MOD playlist.
 (define (effects-set-christmas! engine enabled?)
   (set-effects-engine-christmas?! engine enabled?)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
@@ -172,7 +173,7 @@
   (publish! engine (if paused? #f (playback-state-play (effects-engine-desired engine)))))
 
 ; effects-set-gain! : any/c any/c -> any/c
-;   Applies effects set gain to the supplied mutable state.
+;   Validates and publishes effect gain without replacing the current effect intent.
 (define (effects-set-gain! engine gain)
   (unless (and (real? gain) (<= 0 gain 1))
     (raise-argument-error 'effects-set-gain! "gain in 0..1" gain))
@@ -188,7 +189,8 @@
     (effects-reset! engine)))
 
 ; supervise : any/c -> any/c
-;   Returns supervise for the supplied state or lookup arguments.
+;   Starts the audio place, forwards acknowledged state updates and reports events; requests shutdown
+;   and kills a worker that will not exit.
 (define (supervise engine)
   (define report (effects-engine-report engine))
   (define (unavailable! reason)

@@ -19,11 +19,11 @@
          world-apply-mask-collisions!)
 
 ; packaged-masks : path?
-;   Anchors the packaged masks to this module, independent of the process working directory.
+;   Extracted original ball-bitplane mask rows, indexed by design and animation phase.
 (define-runtime-path packaged-masks "../../assets/bonus/ball/retail-ball-masks.json")
 
 ; load-candidate-ball-masks : [any/c] -> vector?
-;   Loads candidate ball masks for the supplied arguments.
+;   Decodes hexadecimal mask rows from JSON into nested design, animation-phase and row vectors.
 (define (load-candidate-ball-masks [path packaged-masks])
   (define doc (call-with-input-file path read-json))
   (list->vector

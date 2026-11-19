@@ -13,97 +13,99 @@
 (struct initials-entry (id score slot outcome index glyph position accepted fire-down? finalized?)
   #:mutable #:transparent)
 ;; id : string?
-;;   Id retained by the initials entry record.
+;;   Stable attempt identifier used to save the result once and recognize later store replies.
 ;; score : exact-nonnegative-integer?
-;;   Score retained by the initials entry record.
+;;   Candidate score in packed BCD hundreds, with the two trailing display zeros omitted.
 ;; slot : exact-nonnegative-integer?
-;;   Slot retained by the initials entry record.
+;;   Fighter slot whose completed solo score is being entered.
 ;; outcome : symbol?
-;;   Outcome retained by the initials entry record.
+;;   Qualification result: qualified, rejected or the original byte-sum-bypass case.
 ;; index : exact-nonnegative-integer?
-;;   Index retained by the initials entry record.
+;;   Zero-based row of the inserted candidate in the fifty-one-row working table.
 ;; glyph : exact-nonnegative-integer?
-;;   Glyph retained by the initials entry record.
+;;   Currently selected character code, cycling from space through A-Z.
 ;; position : exact-nonnegative-integer?
-;;   Position retained by the initials entry record.
+;;   Initial being edited, from 0 through 2.
 ;; accepted : bytes?
-;;   Accepted retained by the initials entry record.
+;;   Three glyph bytes; confirmed letters replace the initial dot placeholders.
 ;; fire-down? : boolean?
-;;   Whether fire down.
+;;   Latches Fire so a held button cannot confirm more than one initial; disarming sets it until
+;;   release.
 ;; finalized? : boolean?
-;;   Whether finalized.
+;;   Prevents a second score-attempt record from being emitted for the same entry.
 (struct highscore-session (fight table entry phase hold tick master wraps frame-wait repeat
                                  first-row displayed-row cursor-line blue-over? border-ticks)
   #:mutable #:transparent)
 ;; fight : fight-state?
-;;   Fight retained by the highscore session record.
+;;   Private fight presentation state used for score-screen fighters, HUD and speaker animation.
 ;; table : (vectorof score-row?)
-;;   Table retained by the highscore session record.
+;;   Immutable fifty-one-row table, including the insertion workspace row.
 ;; entry : (or/c #f initials-entry?)
-;;   Entry retained by the highscore session record.
+;;   Current solo initials-entry attempt, or #f for browsing without a submitted score.
 ;; phase : (or/c #f symbol?)
-;;   Phase retained by the highscore session record.
+;;   Current message, initials, acknowledgement, browsing or done stage.
 ;; hold : exact-integer?
-;;   Hold in this model’s service ticks.
+;;   Remaining service calls before the current message or acknowledgement can end.
 ;; tick : exact-integer?
-;;   Tick in this model’s service ticks.
+;;   Total high-score service calls since this screen was created.
 ;; master : exact-integer?
-;;   Master retained by the highscore session record.
+;;   Eight-bit timing counter shared with the retained fight presentation.
 ;; wraps : exact-integer?
-;;   Wraps retained by the highscore session record.
+;;   Eight-bit count of master-counter wraps, used for initials and browsing timeouts.
 ;; frame-wait : exact-integer?
-;;   Frame wait retained by the highscore session record.
+;;   Service calls accumulated toward the next fighter/table presentation update.
 ;; repeat : exact-integer?
-;;   Repeat retained by the highscore session record.
+;;   Eight-bit direction-repeat counter; initials change once it reaches five.
 ;; first-row : exact-integer?
-;;   First row retained by the highscore session record.
+;;   Zero-based row requested for the next table presentation.
 ;; displayed-row : exact-integer?
-;;   Displayed row retained by the highscore session record.
+;;   First row latched for the currently published table, before the next scroll step.
 ;; cursor-line : (or/c #f exact-integer?)
-;;   Cursor line retained by the highscore session record.
+;;   Visible row containing the candidate, or #f when there is no editable row.
 ;; blue-over? : boolean?
-;;   Whether blue over.
+;;   Selects whether the blue fighter is painted over the score table rather than behind it.
 ;; border-ticks : (or/c #f exact-integer?)
-;;   Border ticks retained by the highscore session record.
+;;   Elapsed border-animation services, or #f while the border is disabled.
 (struct highscore-view (frame rows first-row blue-over? border-ticks cursor-line
                               position glyph color accepted)
   #:transparent)
 ;; frame : fight-display?
-;;   Frame retained by the highscore view record.
+;;   Published fighter and HUD snapshot underlying the table.
 ;; rows : (or/c #f (listof score-row?))
-;;   Rows retained by the highscore view record.
+;;   Visible score rows, or #f while only a message/fighter presentation is shown.
 ;; first-row : exact-integer?
-;;   First row retained by the highscore view record.
+;;   Zero-based table index of the first visible row, used to print rank numbers.
 ;; blue-over? : boolean?
-;;   Whether blue over.
+;;   Controls the blue fighter's drawing order relative to the table.
 ;; border-ticks : (or/c #f exact-integer?)
-;;   Border ticks retained by the highscore view record.
+;;   Border-animation time, or #f when no moving logos should be drawn.
 ;; cursor-line : (or/c #f exact-integer?)
-;;   Cursor line retained by the highscore view record.
+;;   Visible row whose initials contain the active selection, or #f outside entry.
 ;; position : (or/c #f exact-integer?)
-;;   Position retained by the highscore view record.
+;;   Selected initial's column from 0 through 2, or #f outside entry.
 ;; glyph : (or/c #f exact-integer?)
-;;   Glyph retained by the highscore view record.
+;;   Character code to display at the active cursor, or #f outside entry.
 ;; color : exact-nonnegative-integer?
-;;   Color retained by the highscore view record.
+;;   Palette index for the selected initial's flashing or acknowledged color.
 ;; accepted : (or/c #f bytes?)
-;;   Accepted retained by the highscore view record.
+;;   Confirmed initials and remaining dot placeholders, or #f when no selection is visible.
 
 ; new-session : any/c any/c [any/c] -> highscore-session?
-;   Returns new session for the supplied state or lookup arguments.
+;   Creates an unstarted score-screen model, carrying over the fight's master counter.
 (define (new-session fight table [entry #f])
   (highscore-session fight table entry #f 0 0 (fight-state-master fight) 0 0 0
                      0 0 #f #f #f))
 
 ; make-highscore-browser : any/c any/c -> any/c
-;   Creates highscore browser for the supplied arguments.
+;   Creates a score screen and immediately starts its automatic upward browse.
 (define (make-highscore-browser table fight)
   (define session (new-session fight table))
   (begin-browsing! session)
   session)
 
 ; make-highscore-entry : any/c any/c any/c any/c any/c -> any/c
-;   Creates highscore entry for the supplied arguments.
+;   Inserts a solo score candidate, creates its three-character editor and selects the original
+;   qualification message sequence.
 (define (make-highscore-entry table fight id slot total)
   (define score (arithmetic-shift total -8))
   (define candidate (prepare-highscore-candidate table id score))
@@ -121,13 +123,13 @@
   session)
 
 ; hold-phase! : any/c any/c any/c -> any/c
-;   Applies hold phase to the supplied mutable state.
+;   Changes the score-screen stage and installs its service-call countdown.
 (define (hold-phase! s phase ticks)
   (set-highscore-session-phase! s phase)
   (set-highscore-session-hold! s ticks))
 
 ; begin-practice-message! : any/c -> any/c
-;   Starts practice message in the supplied mutable state.
+;   Removes the human markers and begins the 150-service practice message.
 (define (begin-practice-message! s)
   (define state (highscore-session-fight s))
   (for ([slot (in-range 2)])
@@ -135,23 +137,24 @@
   (hold-phase! s 'practice-message 150))
 
 ; highscore-browsing? : any/c -> any/c
-;   Tests whether highscore browsing holds for the supplied state.
+;   Reports whether a session is in automatic or manual table browsing.
 (define (highscore-browsing? s)
   (and s (memq (highscore-session-phase s) '(browse-auto browse-manual)) #t))
 
 ; highscore-refresh-table! : any/c any/c -> void?
-;   Applies highscore refresh table to the supplied mutable state.
+;   Replaces the table only while browsing, leaving an in-progress initials entry undisturbed.
 (define (highscore-refresh-table! s table)
   (when (highscore-browsing? s) (set-highscore-session-table! s table)))
 
 ; restart-display-clock! : any/c -> any/c
-;   Applies restart display clock to the supplied mutable state.
+;   Clears the wrap count and keeps only the master counter's low four bits for a fresh timed
+;   presentation.
 (define (restart-display-clock! s)
   (set-highscore-session-wraps! s 0)
   (set-highscore-session-master! s (bitwise-and (highscore-session-master s) 15)))
 
 ; begin-browsing! : any/c -> any/c
-;   Starts browsing in the supplied mutable state.
+;   Arranges animated fighters and starts displaying the table from its lowest ranked row.
 (define (begin-browsing! s)
   (define state (highscore-session-fight s))
   (set-highscore-session-blue-over?! s (prepare-score-browser! state))
@@ -164,7 +167,8 @@
   (hold-phase! s 'browse-auto 0))
 
 ; begin-initials! : any/c -> any/c
-;   Starts initials in the supplied mutable state.
+;   Positions the candidate's row, enables the moving border and stages the fighter for joystick
+;   initials entry.
 (define (begin-initials! s)
   (define entry (highscore-session-entry s))
   (define-values (first line) (highscore-candidate-viewport (initials-entry-index entry)))
@@ -177,13 +181,14 @@
   (hold-phase! s 'initials-setup 0))
 
 ; highscore-disarm! : any/c -> void?
-;   Applies highscore disarm to the supplied mutable state.
+;   Requires Fire to be released before it can confirm another character.
 (define (highscore-disarm! s)
   (when (and s (highscore-session-entry s))
     (set-initials-entry-fire-down?! (highscore-session-entry s) #t)))
 
 ; highscore-finalize! : any/c -> any/c
-;   Applies highscore finalize to the supplied mutable state.
+;   Emits one score attempt and installs accepted initials for a qualifying entry; subsequent calls
+;   return #f.
 (define (highscore-finalize! s)
   (define entry (and s (highscore-session-entry s)))
   (and entry (not (initials-entry-finalized? entry))
@@ -197,7 +202,7 @@
          (score-attempt (initials-entry-id entry) (initials-entry-score entry) accepted))))
 
 ; acknowledge! : any/c any/c -> any/c
-;   Applies acknowledge to the supplied mutable state.
+;   Finalizes the attempt and stages the fighter's acknowledgement pose.
 (define (acknowledge! s entry)
   (define attempt (highscore-finalize! s))
   (place-initials-fighter! (highscore-session-fight s) (initials-entry-slot entry) #x31)
@@ -206,11 +211,11 @@
   attempt)
 
 ; fire-down? : any/c -> any/c
-;   Tests whether fire down holds for the supplied state.
+;   Tests the Fire bit in a five-bit controller code.
 (define (fire-down? code) (bitwise-bit-set? code 4))
 
 ; poll-initials! : any/c any/c boolean? -> any/c
-;   Applies poll initials to the supplied mutable state.
+;   Handles timeout, release-gated Fire confirmation and repeated left/right character selection.
 (define (poll-initials! s code armed?)
   (define entry (highscore-session-entry s))
   (cond
@@ -246,7 +251,8 @@
      #f]))
 
 ; frame-due? : any/c -> boolean?
-;   Tests whether frame due holds for the supplied state.
+;   Checks the original speed-dependent presentation threshold and clears the wait counter when an
+;   update is due.
 (define (frame-due? s)
   (define state (highscore-session-fight s))
   (define threshold (bank-u8 (fight-state-bank state) 'speed (+ #x65a0 (fight-speed state))))
@@ -256,13 +262,14 @@
         [else #f]))
 
 ; finish-scene! : any/c -> symbol?
-;   Completes scene in the supplied mutable state.
+;   Marks the score screen done and requests a return to the title.
 (define (finish-scene! s)
   (hold-phase! s 'done 0)
   'title)
 
 ; browse-step! : any/c any/c -> any/c
-;   Applies browse step to the supplied mutable state.
+;   Publishes the current table row and fighter animation, then applies automatic or manual scrolling
+;   and its timeout.
 (define (browse-step! s direction)
   (set-highscore-session-displayed-row! s (highscore-session-first-row s))
   (publish-score-fighters! (highscore-session-fight s) #f #:animate? #t)
@@ -282,7 +289,8 @@
 
 ; highscore-step! : any/c any/c [#:scroll any/c] [#:armed? boolean?] [#:scenery-step! any/c] ->
 ;     any/c
-;   Applies highscore step to the supplied mutable state.
+;   Advances timing, scenery and fighter feedback, then services the current score-screen phase and
+;   any input.
 (define (highscore-step! s code #:scroll [direction #f] #:armed? [armed? #t]
                          #:scenery-step! [scenery-step! void])
   (define state (highscore-session-fight s))
@@ -350,7 +358,7 @@
     [else #f]))
 
 ; highscore-presented-view : any/c -> highscore-view?
-;   Returns highscore presented view for the supplied state or lookup arguments.
+;   Builds an immutable table/fighter snapshot with the current cursor, flash color and border time.
 (define (highscore-presented-view s)
   (define state (highscore-session-fight s))
   (define entry (highscore-session-entry s))

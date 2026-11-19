@@ -9,7 +9,7 @@
 (provide bonus-bodies bonus-message-id make-campaign-bonus-display)
 
 ; bonus-bodies : any/c any/c any/c -> list?
-;   Returns bonus bodies for the supplied state or lookup arguments.
+;   Converts the active bonus fighter's placement to a fight-body record, or omits it during cleanup.
 (define (bonus-bodies phase slot placement)
   (if (eq? phase 'bonus-cleanup)
       '()
@@ -18,12 +18,13 @@
                         (fighter-placement-pose placement) 0 0 0 0 0 0 0 #f 0))))
 
 ; bonus-message-id : any/c -> (or/c boolean? exact-integer?)
-;   Returns bonus message id for the supplied state or lookup arguments.
+;   Selects the original intro or success message, returning #f for phases without a message.
 (define (bonus-message-id phase)
   (case phase [(bonus-intro) #x16] [(bonus-success) #x15] [else #f]))
 
 ; make-campaign-bonus-display : any/c any/c any/c any/c any/c any/c any/c any/c -> fight-display?
-;   Creates campaign bonus display for the supplied arguments.
+;   Builds the bonus fighter, message and HUD while preserving campaign scores and marking the active
+;   participant.
 (define (make-campaign-bonus-display fight-hud* round phase slot placement speaker tick
                                      started-tick)
   (define active-slot (and (not (eq? phase 'bonus-cleanup)) slot))

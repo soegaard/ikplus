@@ -19,55 +19,56 @@
                                   blocked-reported?)
   #:mutable #:transparent)
 ;; background : background-world?
-;;   Background retained by the scenery world record.
+;;   Leaf and periscope animations driven by the shared scenery scheduler.
 ;; ambient : ambient-world?
-;;   Ambient retained by the scenery world record.
+;;   Creature and Pac-Man animations driven by the shared scenery scheduler.
 ;; tick : exact-integer?
-;;   Tick in this model’s service ticks.
+;;   Eight-bit scenery service counter; wraps after 255 and gates new random events.
 ;; seed : exact-integer?
-;;   Seed retained by the scenery world record.
+;;   Private random-generator state used only when no external random source is supplied.
 ;; supplied : (or/c #f (-> exact-integer?))
-;;   Supplied retained by the scenery world record.
+;;   Optional procedure returning random values from the game's shared entropy stream.
 ;; draws : exact-integer?
-;;   Draws retained by the scenery world record.
+;;   Number of random draws consumed, including draws discarded by the original timing gates.
 ;; event : exact-integer?
-;;   Event retained by the scenery world record.
+;;   Active event code: 0 idle, 1 bird, 2 spider, 3 crawler, 4 fish, 5 leaf, 6 visitor, 7 periscope.
 ;; initialized? : boolean?
-;;   Whether initialized.
+;;   #t after the selected event's animation has been created; selection and initialization occur on
+;;   separate updates.
 ;; location : exact-integer?
-;;   Location retained by the scenery world record.
+;;   Starting-site index passed to the selected basic creature animation.
 ;; bank : exact-integer?
-;;   Bank retained by the scenery world record.
+;;   Bird-art offset in multiples of forty, selected from the original random byte.
 ;; crawler-cursor : exact-integer?
-;;   Crawler cursor retained by the scenery world record.
+;;   Next crawler site, cycling through indices 0 through 7.
 ;; visitor-path : exact-integer?
-;;   Visitor path retained by the scenery world record.
+;;   Next Pac-Man path, cycling through indices 0 through 3 after completed traversals.
 ;; requests : (vectorof boolean?)
-;;   Requests retained by the scenery world record.
+;;   Pending request flags in visitor, periscope, fish, bird order.
 ;; hidden-leaves : (hash/c grounded-leaf? boolean?)
-;;   Hidden leaves retained by the scenery world record.
+;;   Weak identity set of landed leaves hidden after an event cancellation.
 ;; blocked-reported? : boolean?
-;;   Whether blocked reported.
+;;   Suppresses repeated trace messages while a pending request remains blocked by the scene.
 
 ; extended : any/c
-;   Holds extended for the operations in this module.
+;   Sixteen-entry retail choice table for leaf, visitor and periscope events.
 (define extended (scenery-table 'ExtendedSceneryChoiceTable))
 
 ; make-scenery-world : any/c any/c [#:seed exact-integer?] [#:random-source any/c] -> scenery-world?
-;   Creates scenery world for the supplied arguments.
+;   Links the creature and background models to a new idle scheduler with empty request flags.
 (define (make-scenery-world background ambient #:seed [seed #x1988]
                             #:random-source [supplied #f])
   (scenery-world background ambient 0 seed supplied 0 0 #f 0 0 0 0
                  (make-vector 4 #f) (make-weak-hasheq) #f))
 
 ; scenery-visible-grounded : any/c -> any/c
-;   Returns scenery visible grounded for the supplied state or lookup arguments.
+;   Returns landed leaves except those hidden when scenery was cancelled.
 (define (scenery-visible-grounded s)
   (filter (lambda (leaf) (not (hash-ref (scenery-world-hidden-leaves s) leaf #f)))
           (background-world-grounded (scenery-world-background s))))
 
 ; draw! : any/c -> exact-integer?
-;   Applies draw to the supplied mutable state.
+;   Consumes and counts one random byte, using the external source when present.
 (define (draw! s)
   (set-scenery-world-draws! s (add1 (scenery-world-draws s)))
   (define supplied (scenery-world-supplied s))
@@ -79,22 +80,22 @@
         (bitwise-and #xff (arithmetic-shift next -16)))))
 
 ; request-index : any/c -> any/c
-;   Returns request index for the supplied state or lookup arguments.
+;   Maps a request kind to its flag slot, rejecting unsupported kinds.
 (define (request-index kind)
   (case kind [(visitor) 0] [(periscope) 1] [(fish) 2] [(bird) 3]
     [else (raise-argument-error 'scenery-request! "visitor, periscope, fish, or bird" kind)]))
 
 ; requested? : any/c any/c -> any/c
-;   Tests whether requested holds for the supplied state.
+;   Reports whether the named scenery request is pending.
 (define (requested? s kind) (vector-ref (scenery-world-requests s) (request-index kind)))
 
 ; clear-request! : any/c any/c -> any/c
-;   Clears request in the supplied mutable state.
+;   Clears the flag for the named scenery request.
 (define (clear-request! s kind)
   (vector-set! (scenery-world-requests s) (request-index kind) #f))
 
 ; scenery-request! : any/c any/c -> any/c
-;   Applies scenery request to the supplied mutable state.
+;   Latches a request for a visitor, periscope, fish or bird until the scheduler can handle it.
 (define (scenery-request! s kind)
   (vector-set! (scenery-world-requests s) (request-index kind) #t))
 
@@ -116,7 +117,7 @@
                                 "bird, spider, crawler, fish, or visitor" kind)]))
 
 ; select! : any/c any/c [exact-integer?] [exact-integer?] -> any/c
-;   Applies select to the supplied mutable state.
+;   Records an event code, site and art bank, deferring animation initialization to the next service.
 (define (select! s event [location 0] [bank 0])
   (set-scenery-world-event! s event)
   (set-scenery-world-location! s location)
@@ -124,7 +125,7 @@
   (set-scenery-world-initialized?! s #f))
 
 ; basic! : any/c any/c -> any/c
-;   Applies basic to the supplied mutable state.
+;   Decodes a basic creature choice, cycles crawler sites and draws the bird-art bank.
 (define (basic! s choice)
   (define group (arithmetic-shift (bitwise-and choice #x1f) -3))
   (define location (bitwise-and choice 7))
@@ -136,7 +137,8 @@
   (select! s (add1 group) location bank))
 
 ; select-next! : any/c any/c -> any/c
-;   Selects next in the supplied mutable state.
+;   Honors pending requests before the retail random selection gates; bonus modes and the score border
+;   block new events.
 (define (select-next! s context)
   (cond
     [(or (memv (service-context-mode context) '(5 7))
@@ -154,7 +156,7 @@
            (select! s (vector-ref extended (bitwise-and (draw! s) 15)))))]))
 
 ; initialize! : any/c -> any/c
-;   Applies initialize to the supplied mutable state.
+;   Creates the selected animation and consumes its required random parameters once.
 (define (initialize! s)
   (define event (scenery-world-event s))
   (define bg (scenery-world-background s))
@@ -176,7 +178,8 @@
   (set-scenery-world-initialized?! s #t))
 
 ; advance! : any/c any/c any/c -> void?
-;   Applies advance to the supplied mutable state.
+;   Initializes if necessary, advances the selected animation and releases the scenery slot on
+;   completion.
 (define (advance! s master water)
   (unless (scenery-world-initialized? s) (initialize! s))
   (define event (scenery-world-event s))
@@ -199,7 +202,8 @@
        (set-scenery-world-event! s 0))]))
 
 ; scenery-service! : any/c any/c any/c any/c [#:trace any/c] -> void?
-;   Applies scenery service to the supplied mutable state.
+;   Updates water, foam and the scenery slot, erases crawler trails and optionally reports scheduler
+;   transitions.
 (define (scenery-service! s context water foam #:trace [trace #f])
   (define before-event (scenery-world-event s))
   (define before-initialized? (scenery-world-initialized? s))
@@ -233,7 +237,8 @@
   (void))
 
 ; scenery-cancel-event! : any/c -> any/c
-;   Applies scenery cancel event to the supplied mutable state.
+;   Stops the active creature, leaf or periscope and hides already-landed leaves without consuming
+;   random draws.
 (define (scenery-cancel-event! s)
   (for ([leaf (in-list (background-world-grounded (scenery-world-background s)))])
     (hash-set! (scenery-world-hidden-leaves s) leaf #t))

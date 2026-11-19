@@ -11,11 +11,11 @@
          "../../highscore/bank.rkt" "../../highscore/session.rkt" "../../highscore/table.rkt")
 
 ; fight-bank : any/c
-;   Provides the fight bank fixture used by the checks below.
+;   Original fighter data used to simulate the computer-fight portion of the idle loop.
 (define fight-bank (load-fight-bank))
 
 ; table : any/c
-;   Provides the table fixture used by the checks below.
+;   Original Top-50 defaults used by the idle browser without persistent storage.
 (define table (make-default-highscore-table (load-highscore-bank)))
 
 (test-case "The title serves all 19 exit visits and waits if setup owns the screen"

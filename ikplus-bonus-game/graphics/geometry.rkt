@@ -6,17 +6,17 @@
 (provide scene-width scene-height title-height christmas-title-height)
 
 ; scene-width : exact-integer?
-;   Defines scene width in the representation used by this module.
+;   Native courtyard width in pixels before window scaling.
 (define scene-width 320)
 
 ; scene-height : exact-integer?
-;   Defines scene height in the representation used by this module.
+;   Native courtyard height in pixels, including the HUD.
 (define scene-height 200)
 
 ; title-height : number?
-;   Holds title height for the operations in this module.
+;   Native title height, including sixteen extra rows below the courtyard-sized area.
 (define title-height (+ scene-height 16))
 
 ; christmas-title-height : number?
-;   Holds christmas title height for the operations in this module.
+;   Title height with twenty additional rows for the Christmas music credit.
 (define christmas-title-height (+ title-height 20))

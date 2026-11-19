@@ -10,54 +10,55 @@
          load-christmas-art christmas-bauble-path hat-cell-size)
 
 ; art-path : path?
-;   Anchors the art path to this module, independent of the process working directory.
+;   Serialized Santa-hat placements and tree-light strand definitions.
 (define-runtime-path art-path "../assets/christmas/art.rktd")
 
 ; christmas-bauble-path : path?
-;   Anchors the christmas bauble path to this module, independent of the process working directory.
+;   Generated Christmas ball atlas retaining the original collision coverage.
 (define-runtime-path christmas-bauble-path "../assets/christmas/baubles.png")
 
 ; hat-cell-size : exact-integer?
-;   Defines hat cell size in the representation used by this module.
+;   Pixel width and height reserved for each hat in the decoration atlas.
 (define hat-cell-size 24)
 
 (struct christmas-art (hats strands caps) #:transparent)
 ;; hats : (vectorof (or/c #f hat-patch?))
-;;   Hats retained by the christmas art record.
+;;   Pose-indexed vector of positioned hat patches; #f entries identify poses intentionally drawn
+;;   without a hat.
 ;; strands : (listof (listof tree-light?))
-;;   Strands retained by the christmas art record.
+;;   Lists of ordered tree-light points; adjacent points are connected by painted wires.
 ;; caps : (listof (list/c exact-integer? exact-integer? exact-positive-integer?))
-;;   Caps retained by the christmas art record.
+;;   Snow ledges encoded as screen X, screen Y and horizontal width triples.
 (struct tree-light (x y hue group) #:transparent)
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Bulb position in native courtyard screen pixels from the left edge.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Bulb position in native courtyard screen pixels from the top edge.
 ;; hue : symbol?
-;;   Hue retained by the tree light record.
+;;   Color family: red, amber, green or white; selects dim and bright palette entries.
 ;; group : exact-integer?
-;;   Group retained by the tree light record.
+;;   Twinkle group from 0 through 3, compared with the current light phase.
 (struct template (width rows origin-x origin-y) #:transparent)
 ;; width : exact-integer?
-;;   Width in the coordinate system of this record’s producer.
+;;   Number of pixels per row in the flattened hat template.
 ;; rows : bytes?
-;;   Rows retained by the template record.
+;;   Row-major ink indices, with zero transparent and positive values selecting hat colors.
 ;; origin-x : exact-integer?
-;;   Origin x retained by the template record.
+;;   Template column used as the brim attachment point and rotation origin.
 ;; origin-y : exact-integer?
-;;   Origin y retained by the template record.
+;;   Template row used as the brim attachment point and rotation origin.
 
 ; hat-inks : hash?
-;   Holds hat inks for the operations in this module.
+;   Mapping from ASCII-art characters to transparency or one of the four hat ink indices.
 (define hat-inks (hash #\. 0 #\R 1 #\r 2 #\w 3 #\g 4))
 
 ; require-art : any/c ... -> any/c
-;   Holds require art for the operations in this module.
+;   Raises a named asset-loading error when an artwork invariant fails.
 (define (require-art ok? message . args)
   (unless ok? (apply error 'load-christmas-art message args)))
 
 ; decode-template : any/c -> (values any/c template?)
-;   Decodes template for the supplied arguments.
+;   Validates an ASCII hat template and returns its name and flattened ink pixels with a brim origin.
 (define (decode-template spec)
   (match-define (list name x y rows ...) spec)
   (define w (string-length (car rows)))
@@ -72,14 +73,15 @@
                          (hash-ref hat-inks ch))) x y)))
 
 ; in-clear-rect? : any/c any/c any/c -> any/c
-;   Tests whether in clear rect holds for the supplied state.
+;   Reports whether a pixel lies inside any half-open exclusion rectangle.
 (define (in-clear-rect? x y rectangles)
   (for/or ([r (in-list rectangles)])
     (match-define (list left top width height) r)
     (and (<= left x) (< x (+ left width)) (<= top y) (< y (+ top height)))))
 
 ; position-hat : any/c any/c any/c any/c any/c -> hat-patch?
-;   Returns position hat for the supplied state or lookup arguments.
+;   Rotates a hat about its brim, removes excluded pixels and returns a tightly bounded patch relative
+;   to the fighter art.
 (define (position-hat source brim-x brim-y degrees rectangles)
   (define w (template-width source))
   (define rows (template-rows source))
@@ -119,7 +121,8 @@
   (hat-patch left top width height (bytes->immutable-bytes inks)))
 
 ; load-christmas-art : [any/c] -> christmas-art?
-;   Loads christmas art for the supplied arguments.
+;   Validates the asset specification and decodes the ninety-six hat decisions, light strands and snow
+;   ledges.
 (define (load-christmas-art [path art-path])
   (match-define
     (list 'christmas-art 1 (list 'hats template-specs ...)

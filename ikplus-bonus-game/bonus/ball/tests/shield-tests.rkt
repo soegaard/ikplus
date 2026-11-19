@@ -53,7 +53,7 @@
 ;; Pure up/down preserve which side was previously selected.
 
 ; s : any/c
-;   Provides the s fixture used by the checks below.
+;   Defender moved to the right side before testing that vertical input preserves the selected side.
 (define s (make-shield))
 (shield-step! s (joystick-nibble #f #t #f #f))
 (check-equal? (shield-state s) 5)
@@ -80,22 +80,24 @@
 ;; intersections. The *live* original RAM coverage remains unverified.
 
 ; masks : any/c
-;   Provides the masks fixture used by the checks below.
+;   Visible ball, shield and fighter coverage used by the collision regressions.
 (define masks (load-visible-collision-masks))
 
 ; shield-world : any/c
-;   Provides the shield world fixture used by the checks below.
+;   World containing an overlap with both shield and body, used to verify shield priority and one-time
+;   deflection.
 (define shield-world (make-world))
 
 ; shield-ball : any/c
-;   Provides the shield ball fixture used by the checks below.
+;   Right-moving projectile positioned over the initial front shield and fighter coverage.
 (define shield-ball (make-ball #:x 90 #:y 53 #:vx-raw #x0100
                                #:sprite 0 #:phase 0))
 (check-equal? (ball-blitter-x shield-ball) 180)
 (check-equal? (ball-screen-x shield-ball) 148)
 
 ; fighter-field : (values any/c any/c)
-;   Binds the related values in the order returned by the initialization expression.
+;   Body and shield intersection bitfields for the same overlap; both must be nonzero before shield
+;   priority is applied.
 (define-values (fighter-field shield-field)
   (retail-collision-bits shield-ball (make-shield) masks))
 (check-not-equal? shield-field 0)
@@ -112,13 +114,13 @@
 ;; The horizontal input is the *blitter* coordinate (screen X + 32).
 
 ; target-world : any/c
-;   Provides the target world fixture used by the checks below.
+;   World with a body-only contact used to verify hit detection and continued ball draining.
 (define target-world (make-world))
 (vector-set! (world-balls target-world) 0
              (make-ball #:x 98 #:y 39 #:sprite 0 #:phase 0))
 
 ; body-field : (values any/c any/c)
-;   Binds the related values in the order returned by the initialization expression.
+;   Body and shield intersection bitfields for a body-only overlap; the shield field must be zero.
 (define-values (body-field no-shield-field)
   (retail-collision-bits (vector-ref (world-balls target-world) 0)
                          (make-shield) masks))
@@ -131,7 +133,7 @@
 (check-false (world-finished? target-world))
 
 ; hit-frame : any/c
-;   Provides the hit frame fixture used by the checks below.
+;   Simulation frame at the hit, saved to verify that motion still advances afterward.
 (define hit-frame (world-frame target-world))
 (world-step! target-world)
 (check-equal? (world-frame target-world) (add1 hit-frame))
@@ -140,7 +142,7 @@
 ;; The bitplane-origin correction applies to both orientations.
 
 ; mirror-world : any/c
-;   Provides the mirror world fixture used by the checks below.
+;   World with a contact that exists only when the fighter mask is mirrored correctly.
 (define mirror-world (make-world))
 (vector-set! (world-balls mirror-world) 0
              (make-ball #:x 103 #:y 44 #:sprite 0 #:phase 0))
@@ -148,7 +150,8 @@
               '((player 0)))
 
 ; safe-world : any/c
-;   Provides the safe world fixture used by the checks below.
+;   World with a body overlap used to check that disabling player-hit detection leaves the round
+;   unhit.
 (define safe-world (make-world))
 (vector-set! (world-balls safe-world) 0
              (make-ball #:x 98 #:y 39 #:sprite 0 #:phase 0))

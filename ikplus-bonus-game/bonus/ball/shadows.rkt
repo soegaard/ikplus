@@ -7,7 +7,7 @@
 (provide fighter-floor-shadow-runs)
 
 ; fighter-shadow-hex : vector?
-;   Holds fighter shadow hex for the operations in this module.
+;   Original 80-bit shadow rows, encoded as hexadecimal strings and indexed by held-shield body pose.
 (define fighter-shadow-hex
   (hash
    24 '#("ff00000003ff00000000"
@@ -44,7 +44,8 @@
          "1ffc0001ffe000000000")))
 
 ; fighter-floor-shadow-runs : any/c boolean? any/c -> any/c
-;   Returns fighter floor shadow runs for the supplied state or lookup arguments.
+;   Selects held-shield or knockdown shadow rows and converts them to positioned, optionally mirrored
+;   pixel runs.
 (define (fighter-floor-shadow-runs pose mirrored? origin-x)
   (define rows (or (hash-ref fighter-shadow-hex pose #f) (reaction-shadow-rows pose)))
   (unless rows

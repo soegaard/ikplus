@@ -9,25 +9,26 @@
 
 (struct message-speaker (column budget marks) #:mutable)
 ;; column : (or/c #f exact-integer?)
-;;   Column retained by the message speaker record.
+;;   Chosen eight-pixel screen column for the message speaker, or #f before placement.
 ;; budget : exact-nonnegative-integer?
-;;   Budget retained by the message speaker record.
+;;   Remaining decoration respawns for the current message, initialized to 40.
 ;; marks : (vectorof (or/c #f decoration?))
-;;   Marks retained by the message speaker record.
+;;   Eight decoration animation slots, each holding a decoration record or #f.
 (struct decoration (phase x y) #:transparent)
 ;; phase : exact-integer?
-;;   Phase retained by the decoration record.
+;;   Countdown from three selecting the decoration sprite frame.
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Horizontal offset relative to the speaker in two-pixel units.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Vertical pixel offset relative to screen row 140.
 
 ; make-speaker : -> message-speaker?
-;   Creates speaker for the supplied arguments.
+;   Creates an unplaced message speaker with empty decoration slots and no respawn budget.
 (define (make-speaker) (message-speaker #f 0 (make-vector 8 #f)))
 
 ; speaker-column : any/c any/c -> number?
-;   Returns speaker column for the supplied state or lookup arguments.
+;   Finds space between visible fighters for a six-column speaker, using the original fallback
+;   placement rules.
 (define (speaker-column bank bodies)
   (define occupied (make-bytes 40))
   (for ([f (in-list (sort bodies < #:key fight-body-slot))])
@@ -64,14 +65,16 @@
                             (sub1 start) start)))]))
 
 ; message-left-column : any/c any/c -> any/c
-;   Returns message left column for the supplied state or lookup arguments.
+;   Positions a message box relative to its speaker, aligning it near screen edges or centering it
+;   elsewhere.
 (define (message-left-column col width)
   (cond [(< col 10) col]
         [(>= col 27) (- (+ col 4) width)]
         [else (- (+ col 3) (quotient width 2))]))
 
 ; prepare-speaker-view! : any/c any/c any/c any/c any/c any/c any/c -> (or/c boolean? speaker-view?)
-;   Applies prepare speaker view to the supplied mutable state.
+;   Chooses initial speaker placement, advances its talking pose and decoration particles, and returns
+;   the visible message state.
 (define (prepare-speaker-view! speaker bank rng viewed-bodies id frame-counter wait-count)
   (cond
     [(not id) (set-message-speaker-column! speaker #f) #f]

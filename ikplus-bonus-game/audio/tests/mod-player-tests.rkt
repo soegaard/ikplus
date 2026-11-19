@@ -30,7 +30,7 @@
   data)
 
 ; read-fixture : any/c -> any/c
-;   Exercises read fixture using the explicit fixtures or arguments supplied by this check.
+;   Loads test bytes through a temporary MOD file and deletes the file even if parsing fails.
 (define (read-fixture data)
   (define path (make-temporary-file "ikplus-mod-~a.mod"))
   (dynamic-wind

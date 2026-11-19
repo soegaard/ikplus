@@ -10,40 +10,41 @@
          make-fight-painters! paint-fight-body!)
 
 ; fight-width : exact-integer?
-;   Defines fight width in the representation used by this module.
+;   Width of the logical fighter/HUD overlay in pixels.
 (define fight-width 320)
 
 ; fight-height : exact-integer?
-;   Defines fight height in the representation used by this module.
+;   Height of the logical fighter/HUD overlay in pixels.
 (define fight-height 200)
 
 ; transparent-index : exact-integer?
-;   Defines transparent index in the representation used by this module.
+;   Palette-index sentinel marking untouched pixels that reveal the scenery underneath.
 (define transparent-index #xff)
 
 ; floor-top : exact-integer?
-;   Defines floor top in the representation used by this module.
+;   First screen row of the eight-row floor strip receiving fighter shadows.
 (define floor-top 192)
 ;; Extra indices carry the blue player's colours through the same painter
 ;; order as the retail colours. A later draw replaces the entire index.
 
 ; body-indices : vector?
-;   Holds body indices for the operations in this module.
+;   Per-fighter mappings from the eight body colors to the original 16-color scene palette.
 (define body-indices '#(#(0 2 4 6 8 10 12 14)
                         #(0 2 5 7 8 10 13 15)
                         #(0 2 1 3 8 10 9 11)))
 
 ; blue-human-indices : vector?
-;   Holds blue human indices for the operations in this module.
+;   Body-color mapping giving a human blue fighter separate gi and belt palette entries.
 (define blue-human-indices (vector 0 2 blue-gi-index 3 8 10 blue-belt-index 11))
 
 ; coarse->pixel : any/c -> number?
-;   Converts coarse to pixel for this subsystem.
+;   Wraps a fighter anchor to a byte, doubles it and subtracts the original 32-pixel screen offset.
 (define (coarse->pixel x) (- (* 2 (u8 x)) 32))
 
 ; make-fight-painters! : any/c any/c any/c [#:bonus-shadows? boolean?] [#:hats any/c] -> (values
 ;     any/c any/c any/c any/c)
-;   Creates fight painters in the supplied mutable state.
+;   Initializes the overlay and returns painters for pixels, sprites, bodies and the original
+;   floor-shadow filter.
 (define (make-fight-painters! bank frame dest #:bonus-shadows? [bonus-shadows? #f]
                               #:hats [hats #f])
   (bytes-fill! dest transparent-index)
@@ -114,7 +115,7 @@
   (values put! sprite! body! filter-shadows!))
 
 ; paint-fight-body! : any/c any/c any/c any/c -> void?
-;   Paints fight body in the supplied mutable state.
+;   Draws a body or prop together with any active award marker, knockdown marks and impact burst.
 (define (paint-fight-body! bank f body! sprite!)
   (define pose (fight-body-pose f))
   (define x (fight-body-x f))

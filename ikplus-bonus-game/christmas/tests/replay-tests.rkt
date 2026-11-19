@@ -13,31 +13,31 @@
          "../../bonus/ball/collision.rkt" "../../bonus/bomb/session.rkt")
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Original fighter artwork and tables used to compare normal and Christmas presentation.
 (define bank (load-fight-bank))
 
 ; hats : any/c
-;   Provides the hats fixture used by the checks below.
+;   Per-pose Santa-hat placements loaded from the packaged Christmas artwork.
 (define hats (christmas-art-hats (load-christmas-art)))
 
 ; masks : any/c
-;   Provides the masks fixture used by the checks below.
+;   Original visible collision coverage, shared by themed and unthemed replay sessions.
 (define masks (load-visible-collision-masks))
 
 (struct run (campaign christmas scenery water foam) #:transparent)
 ;; campaign : campaign?
-;;   Campaign retained by the run record.
+;;   Seeded fight-and-bonus progression whose behavior is compared with Christmas mode on and off.
 ;; christmas : christmas-state?
-;;   Christmas retained by the run record.
+;;   Independent seasonal activation and weather state advanced alongside the campaign.
 ;; scenery : scenery-world?
-;;   Scenery retained by the run record.
+;;   Scenery scheduler included in the determinism comparison.
 ;; water : water-world?
-;;   Water retained by the run record.
+;;   Reflection and shoreline wave state serviced by the fixture's scenery scheduler.
 ;; foam : foam-world?
-;;   Foam retained by the run record.
+;;   Foam stream state serviced by the fixture's scenery scheduler.
 
 ; make-run : boolean? -> run?
-;   Exercises make run using the explicit fixtures or arguments supplied by this check.
+;   Creates matching seed-49 campaign and scenery fixtures with the requested Christmas setting.
 (define (make-run festive?)
   (run (make-campaign-session bank masks #:seed 49)
        (make-christmas-state festive?)
@@ -45,7 +45,8 @@
        (make-water-world) (make-foam-world)))
 
 ; step! : any/c any/c -> any/c
-;   Exercises step using the explicit fixtures or arguments supplied by this check.
+;   Advances decoration and campaign once, servicing scenery with the campaign's original timing
+;   context.
 (define (step! r codes)
   (christmas-step! (run-christmas r))
   (campaign-step! (run-campaign r) codes
@@ -54,7 +55,8 @@
                     (scenery-service! (run-scenery r) context (run-water r) (run-foam r)))))
 
 ; model-view : any/c -> list?
-;   Exercises model view using the explicit fixtures or arguments supplied by this check.
+;   Extracts gameplay and scenery diagnostics while excluding decorative state, so theme changes
+;   cannot mask simulation differences.
 (define (model-view r)
   (define c (run-campaign r))
   (define s (run-scenery r))

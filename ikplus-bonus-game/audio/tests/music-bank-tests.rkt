@@ -6,7 +6,7 @@
 (require json rackunit racket/file racket/runtime-path "../music-bank.rkt")
 
 ; original : path?
-;   Anchors the original to this module, independent of the process working directory.
+;   Original music asset directory copied and modified by bank-validation fixtures.
 (define-runtime-path original "../../assets/music")
 
 (module+ test

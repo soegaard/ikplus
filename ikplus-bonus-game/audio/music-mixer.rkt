@@ -47,7 +47,8 @@
 ;;   Callback accepting PCM frame, voice, register and value; #f disables register tracing.
 
 ; make-music-mixer : any/c [#:solo any/c] [#:trace any/c] [#:christmas-mods list?] -> music-mixer?
-;   Creates music mixer for the supplied arguments.
+;   Creates four music voices and an independent effect slot, optionally retaining seasonal scores and
+;   a solo-voice diagnostic selection.
 (define (make-music-mixer bank #:solo [solo #f] #:trace [trace #f]
                           #:christmas-mods [christmas-mods '()])
   (unless (or (not solo) (memv solo '(0 1 2 3 4)))
@@ -57,7 +58,7 @@
                0 0 christmas-mods #f #f 0 64 1 #f solo trace))
 
 ; mixer-set-music-enabled! : any/c boolean? -> any/c
-;   Applies mixer set music enabled to the supplied mutable state.
+;   Enables the sequencer or disables it and stops all four music voices.
 (define (mixer-set-music-enabled! mixer enabled?)
   (unless enabled?
     (for ([voice (in-range 4)])
@@ -65,15 +66,15 @@
   (music-player-set-enabled! (music-mixer-player mixer) enabled?))
 
 ; mixer-set-music-gain! : any/c any/c -> any/c
-;   Applies mixer set music gain to the supplied mutable state.
+;   Changes the scalar applied to music independently of effect volume.
 (define (mixer-set-music-gain! mixer gain) (set-music-mixer-music-gain! mixer gain))
 
 ; mixer-set-paused! : any/c boolean? -> any/c
-;   Applies mixer set paused to the supplied mutable state.
+;   Sets whether rendering emits silence while holding the music and effect cursors.
 (define (mixer-set-paused! mixer paused?) (set-music-mixer-paused?! mixer paused?))
 
 ; mixer-set-christmas! : any/c boolean? -> any/c
-;   Applies mixer set christmas to the supplied mutable state.
+;   Starts the seasonal playlist if available, or clears it to restore the original sequencer.
 (define (mixer-set-christmas! mixer enabled?)
   (define scores (music-mixer-christmas-mods mixer))
   (cond
@@ -83,28 +84,29 @@
     [else (set-music-mixer-christmas-playlist! mixer #f)]))
 
 ; mixer-music-frame : any/c -> any/c
-;   Returns mixer music frame for the supplied state or lookup arguments.
+;   Returns the PCM position of the active music source, including completed seasonal tunes.
 (define (mixer-music-frame mixer)
   (define holiday (music-mixer-christmas-playlist mixer))
   (if holiday (mod-playlist-frame holiday) (music-mixer-music-frame mixer)))
 
 ; mixer-effect-active? : any/c -> any/c
-;   Tests whether mixer effect active holds for the supplied state.
+;   Reports whether an effect PCM buffer is currently installed.
 (define (mixer-effect-active? mixer) (and (music-mixer-effect mixer) #t))
 
 ; mixer-current-effect-cursor : any/c -> any/c
-;   Returns mixer current effect cursor for the supplied state or lookup arguments.
+;   Returns the next PCM frame index in the active effect buffer.
 (define (mixer-current-effect-cursor mixer) (music-mixer-effect-cursor mixer))
 
 ; mixer-clear-effect! : any/c -> void?
-;   Applies mixer clear effect to the supplied mutable state.
+;   Removes the active effect buffer and resets its cursor.
 (define (mixer-clear-effect! mixer)
   (when (mixer-effect-active? mixer)
     (set-music-mixer-effect! mixer #f)
     (set-music-mixer-effect-cursor! mixer 0)))
 
 ; mixer-start-effect! : any/c any/c [exact-integer?] [exact-integer?] -> void?
-;   Applies mixer start effect to the supplied mutable state.
+;   Replaces the effect slot with the supplied PCM, frame offset and volume if the offset has not
+;   passed the buffer's end.
 (define (mixer-start-effect! mixer pcm [start-frame 0] [volume 64])
   (mixer-clear-effect! mixer)
   (when (< (* start-frame 2) (bytes-length pcm))
@@ -113,7 +115,7 @@
     (set-music-mixer-effect-volume! mixer volume)))
 
 ; apply-music-write : any/c any/c any/c any/c -> any/c
-;   Applies music write for the supplied arguments.
+;   Optionally traces a sequencer register write, then applies it to the selected Paula voice.
 (define (apply-music-write mixer voice register value)
   (when (music-mixer-trace mixer)
     ((music-mixer-trace mixer) (music-mixer-music-frame mixer) voice register value))
@@ -125,12 +127,12 @@
     [else (paula-write! (vector-ref (music-mixer-voices mixer) voice) register value)]))
 
 ; pcm-sample : any/c any/c -> any/c
-;   Returns pcm sample for the supplied state or lookup arguments.
+;   Reads one signed sixteen-bit native-endian sample from a mono PCM buffer.
 (define (pcm-sample pcm frame)
   (integer-bytes->integer pcm #t (system-big-endian?) (* 2 frame) (+ 2 (* 2 frame))))
 
 ; bounded16 : any/c -> number?
-;   Returns bounded16 for the supplied state or lookup arguments.
+;   Rounds a mixed sample and clamps it to the signed sixteen-bit output range.
 (define (bounded16 n)
   (min 32767 (max -32768 (inexact->exact (round n)))))
 

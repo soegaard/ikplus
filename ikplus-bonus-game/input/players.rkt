@@ -15,50 +15,50 @@
 
 (struct player-input (keys pads focused? generation) #:mutable)
 ;; keys : (hash/c (or/c char? symbol?) boolean?)
-;;   Keys retained by the player input record.
+;;   Shared keyboard latch; scene transitions mark held keys consumed until release.
 ;; pads : (hash/c exact-integer? pad-input?)
-;;   Pads retained by the player input record.
+;;   Hash from SDL instance IDs to independently armed controller latches.
 ;; focused? : boolean?
-;;   Whether focused.
+;;   Window-focus flag propagated to existing and newly discovered controller latches.
 ;; generation : exact-nonnegative-integer?
-;;   Generation identifying the current state/publication.
+;;   Highest connection generation seen, preventing stale samples from recreating removed devices.
 (struct source-edge (id observation) #:transparent)
 ;; id : exact-nonnegative-integer?
-;;   Id retained by the source edge record.
+;;   SDL instance ID that produced this new action edge.
 ;; observation : pad-observation?
-;;   Observation retained by the source edge record.
+;;   Newly pressed buttons and profile for the source device.
 (struct input-batch (edges lost changed?) #:transparent)
 ;; edges : (listof source-edge?)
-;;   Edges retained by the input batch record.
+;;   New action edges from the controllers observed in this polling batch.
 ;; lost : (listof exact-nonnegative-integer?)
-;;   Lost retained by the input batch record.
+;;   SDL instance IDs present previously but missing from the latest sample list.
 ;; changed? : boolean?
-;;   Whether changed.
+;;   #t if any device was connected, replaced or removed in this batch.
 
 ; make-player-input : -> player-input?
-;   Creates player input for the supplied arguments.
+;   Creates empty keyboard and controller latches in an unfocused state.
 (define (make-player-input) (player-input (make-hasheq) (make-hasheqv) #f 0))
 
 ; player-input-press-key! : any/c any/c -> any/c
-;   Applies player input press key to the supplied mutable state.
+;   Records a key-down edge, returning #f for repeated presses of an already latched key.
 (define (player-input-press-key! input key) (press-key! (player-input-keys input) key))
 
 ; player-input-release-key! : any/c any/c -> any/c
-;   Applies player input release key to the supplied mutable state.
+;   Removes a key from the shared keyboard latch.
 (define (player-input-release-key! input key) (release-key! (player-input-keys input) key))
 
 ; player-input-clear-keys! : any/c -> any/c
-;   Applies player input clear keys to the supplied mutable state.
+;   Clears all keyboard state, including consumed keys.
 (define (player-input-clear-keys! input) (hash-clear! (player-input-keys input)))
 
 ; consume-keys! : any/c -> any/c
-;   Applies consume keys to the supplied mutable state.
+;   Marks every currently latched key consumed until its release event.
 (define (consume-keys! input)
   (define keys (player-input-keys input))
   (consume-control-keys! keys (hash-keys keys)))
 
 ; player-input-focus! : any/c boolean? [#:consume-keys? boolean?] -> void?
-;   Applies player input focus to the supplied mutable state.
+;   Propagates focus to controllers and clears or consumes keyboard state on focus loss.
 (define (player-input-focus! input active? #:consume-keys? [consume-keys? #f])
   (set-player-input-focused?! input active?)
   (unless active?
@@ -69,24 +69,25 @@
     (pad-input-focus! pad active?)))
 
 ; player-input-rearm! : any/c -> void?
-;   Applies player input rearm to the supplied mutable state.
+;   Requires every known controller to return to neutral before accepting further input.
 (define (player-input-rearm! input)
   (for ([pad (in-hash-values (player-input-pads input))]) (pad-input-rearm! pad)))
 
 ; player-input-consume! : any/c -> void?
-;   Applies player input consume to the supplied mutable state.
+;   Blocks held keyboard and controller actions until release at a scene boundary.
 (define (player-input-consume! input)
   (consume-keys! input)
   (for ([pad (in-hash-values (player-input-pads input))]) (pad-input-consume! pad)))
 
 ; player-input-pad-ready? : any/c any/c -> any/c
-;   Tests whether player input pad ready holds for the supplied state.
+;   Reports whether the named controller has passed its neutral-input arming gate.
 (define (player-input-pad-ready? input id)
   (define pad (hash-ref (player-input-pads input) id #f))
   (and pad (pad-input-ready? pad)))
 
 ; player-input-observe! : any/c any/c -> input-batch?
-;   Applies player input observe to the supplied mutable state.
+;   Updates independent device latches, removes missing devices and returns new action edges plus
+;   connection changes.
 (define (player-input-observe! input samples)
   (define pads (player-input-pads input))
   (define previous-generation (player-input-generation input))
@@ -123,17 +124,18 @@
                            (if (eq? source 'keyboard) solo-pad source) #f)))
 
 ; source-slot : any/c any/c -> any/c
-;   Returns source slot for the supplied state or lookup arguments.
+;   Finds the human slot assigned to an input source, or returns #f if unassigned.
 (define (source-slot sources source)
   (and source (vector-member source sources)))
 
 ; missing-source-slots : any/c any/c -> list?
-;   Returns missing source slots for the supplied state or lookup arguments.
+;   Lists human slots without an assigned keyboard or controller source.
 (define (missing-source-slots count sources)
   (for/list ([slot (in-range count)] #:unless (vector-ref sources slot)) slot))
 
 ; set-player-source : any/c any/c any/c -> vector?
-;   Updates player source for the supplied arguments.
+;   Returns an immutable assignment vector with one slot changed, rejecting a device already assigned
+;   elsewhere.
 (define (set-player-source sources slot source)
   (when (and (source-slot sources source) (not (eqv? (vector-ref sources slot) source)))
     (raise-arguments-error 'set-player-source "source already assigned" "source" source))
@@ -142,7 +144,7 @@
   (vector->immutable-vector copy))
 
 ; remove-player-sources : any/c any/c -> any/c
-;   Returns remove player sources for the supplied state or lookup arguments.
+;   Clears assignments for disconnected controller IDs while preserving the other players' sources.
 (define (remove-player-sources sources lost)
   (for/fold ([current sources]) ([id (in-list lost)])
     (define slot (source-slot current id))

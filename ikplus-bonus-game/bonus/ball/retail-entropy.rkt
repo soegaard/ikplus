@@ -20,40 +20,42 @@
                                byte-18869 byte-1886c byte-1886f byte-8e8)
   #:mutable #:transparent)
 ;; memory : bytes?
-;;   Memory retained by the retail entropy record.
+;;   Supplied Amiga memory image whose first byte corresponds to runtime address $600.
 ;; counter : exact-integer?
-;;   Counter retained by the retail entropy record.
+;;   Wrapping 16-bit draw counter used to address bytes around the original $785C routine.
 ;; word-a : exact-integer?
-;;   Word a retained by the retail entropy record.
+;;   Multiplicative accumulator incremented by $1B1 on every random-byte draw.
 ;; word-b : exact-integer?
-;;   Word b retained by the retail entropy record.
+;;   Additive accumulator incremented by $23B on every random-byte draw.
 ;; word-c : exact-integer?
-;;   Word c retained by the retail entropy record.
+;;   XOR accumulator incremented by $2B3 on every random-byte draw.
 ;; byte-18869 : exact-integer?
-;;   Byte 18869 retained by the retail entropy record.
+;;   Snapshot byte XORed with the nibble-rotated frame counter to select spawn side and initial
+;;   height.
 ;; byte-1886c : exact-integer?
-;;   Byte 1886c retained by the retail entropy record.
+;;   Snapshot byte added to the mixed frame value to select spawn side and initial height.
 ;; byte-1886f : exact-integer?
-;;   Byte 1886f retained by the retail entropy record.
+;;   Snapshot byte added to the frame counter to select one of two special-ball heights.
 ;; byte-8e8 : exact-integer?
-;;   Byte 8e8 retained by the retail entropy record.
+;;   Snapshot byte accepted for compatibility; the current entropy calculations do not read it.
 
 ; u8 : any/c -> exact-integer?
-;   Returns u8 for the supplied state or lookup arguments.
+;   Wraps an integer to its low eight bits.
 (define (u8 n) (bitwise-and n #xff))
 
 ; u16 : any/c -> exact-integer?
-;   Returns u16 for the supplied state or lookup arguments.
+;   Wraps an integer to its low 16 bits.
 (define (u16 n) (bitwise-and n #xffff))
 
 ; signed16 : any/c -> any/c
-;   Returns signed16 for the supplied state or lookup arguments.
+;   Interprets the low 16 bits as a signed two's-complement value.
 (define (signed16 n) (if (>= (u16 n) #x8000) (- (u16 n) #x10000) (u16 n)))
 
 ; make-retail-entropy : any/c [#:counter exact-integer?] [#:word-a exact-integer?] [#:word-b
 ;     exact-integer?] [#:word-c exact-integer?] [#:byte-18869 exact-integer?] [#:byte-1886c
 ;     exact-integer?] [#:byte-1886f exact-integer?] [#:byte-8e8 exact-integer?] -> retail-entropy?
-;   Creates retail entropy for the supplied arguments.
+;   Creates an original-game random source from a memory image and width-normalized register
+;   snapshots.
 (define (make-retail-entropy image
                              #:counter [counter 0]
                              #:word-a [word-a 0]
@@ -72,7 +74,7 @@
                   (u8 byte-1886f) (u8 byte-8e8)))
 
 ; read-runtime-byte : any/c any/c -> byte?
-;   Reads runtime byte for the supplied arguments.
+;   Translates an Amiga address to the supplied image, failing if the snapshot does not cover it.
 (define (read-runtime-byte e addr)
   (define index (- addr #x600))
   (unless (<= 0 index (sub1 (bytes-length (retail-entropy-memory e))))
@@ -97,7 +99,8 @@ ly a live RAM snapshot"
 ;; depends on the high counter byte as well as on the newly calculated low byte.
 
 ; retail-random-byte! : any/c any/c -> any/c
-;   Applies retail random byte to the supplied mutable state.
+;   Advances the original counter and accumulators, mixes two image bytes with the frame counter and
+;   returns one random byte.
 (define (retail-random-byte! e frame)
   (define counter (u16 (add1 (retail-entropy-counter e))))
   (define wa (u16 (+ (retail-entropy-word-a e) #x1b1)))

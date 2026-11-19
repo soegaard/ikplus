@@ -18,26 +18,27 @@
 (struct bonus-score (points deflections survival-awarded?)
   #:mutable #:transparent)
 ;; points : exact-nonnegative-integer?
-;;   Points retained by the bonus score record.
+;;   Decimal points earned during this ball bonus, including any survival award.
 ;; deflections : exact-nonnegative-integer?
-;;   Deflections retained by the bonus score record.
+;;   Number of successful shield deflections, each worth 100 points.
 ;; survival-awarded? : boolean?
-;;   Whether survival awarded.
+;;   Whether the 5,000-point completion award has already been applied.
 
 ; make-bonus-score : -> bonus-score?
-;   Creates bonus score for the supplied arguments.
+;   Starts a bonus tally with no points, deflections or completion award.
 (define (make-bonus-score)
   (bonus-score 0 0 #f))
 
 ; bonus-score-deflection! : any/c -> any/c
-;   Applies bonus score deflection to the supplied mutable state.
+;   Adds 100 points and increments the successful-deflection count.
 (define (bonus-score-deflection! s)
   (set-bonus-score-points! s (+ (bonus-score-points s) 100))
   (set-bonus-score-deflections! s (add1 (bonus-score-deflections s)))
   s)
 
 ; bonus-score-update-end! : any/c any/c -> any/c
-;   Applies bonus score update end to the supplied mutable state.
+;   Awards 5,000 points once when all balls finish without a player hit; returns whether an award was
+;   made.
 (define (bonus-score-update-end! s world)
   (and (world-finished? world)
        (not (world-hit? world))

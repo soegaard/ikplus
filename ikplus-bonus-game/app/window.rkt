@@ -21,67 +21,70 @@
 (provide window@)
 
 ; window@ : unit?
-;   Owns window state and callbacks for one application instance.
+;   Builds the native game frame and input canvas and connects their callbacks to application
+;   services.
 (define-unit window@
   (import configuration^ captures^ diagnostics^ input^ lifecycle^ pause^ presenter^ scenes^
           scores^ theme^)
   (export window^)
 
   ; christmas-activation : syntax
-  ;   Reads and writes christmas activation through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the keyboard sequence matcher for the XMAS easter egg.
   (define-state-link christmas-activation christmas-activation-ref christmas-activation-set!)
 
   ; closed? : syntax
-  ;   Reads and writes closed through its owning component; introduces no copied state.
+  ;   Shared access to the flag preventing callbacks from using resources after window shutdown.
   (define-state-link closed? closed?-ref closed?-set!)
 
   ; gpu? : syntax
-  ;   Reads and writes gpu through its owning component; introduces no copied state.
+  ;   Shared access to the flag selecting GPU presentation instead of raster presentation.
   (define-state-link gpu? gpu?-ref gpu?-set!)
 
   ; input : syntax
-  ;   Reads and writes input through its owning component; introduces no copied state.
+  ;   Shared access to the held keyboard controls and input-edge state for the local player.
   (define-state-link input input-ref input-set!)
 
   ; paused? : syntax
-  ;   Reads and writes paused through its owning component; introduces no copied state.
+  ;   Shared access to the application freeze flag checked before simulation updates.
   (define-state-link paused? paused?-ref paused?-set!)
 
   ; recovery-slot : syntax
-  ;   Reads and writes recovery slot through its owning component; introduces no copied state.
+  ;   Shared access to the human fighter slot waiting for a replacement input device, or #f.
   (define-state-link recovery-slot recovery-slot-ref recovery-slot-set!)
 
   ; scene : syntax
-  ;   Reads and writes scene through its owning component; introduces no copied state.
+  ;   Shared access to the active presentation selector, such as title, fight, bonus, bomb or
+  ;   highscores.
   (define-state-link scene scene-ref scene-set!)
 
   ; score-closing? : syntax
-  ;   Reads and writes score closing through its owning component; introduces no copied state.
+  ;   Shared access to the flag holding window shutdown until the high-score store has finished
+  ;   saving.
   (define-state-link score-closing? score-closing?-ref score-closing?-set!)
 
   ; selected-slot : syntax
-  ;   Reads and writes selected slot through its owning component; introduces no copied state.
+  ;   Shared access to the ball slot inspected by the diagnostics overlay.
   (define-state-link selected-slot selected-slot-ref selected-slot-set!)
 
   ; setup : syntax
-  ;   Reads and writes setup through its owning component; introduces no copied state.
+  ;   Shared access to the pre-match assignment screen for joining human players.
   (define-state-link setup setup-ref setup-set!)
 
   ; simulation : syntax
-  ;   Reads and writes simulation through its owning component; introduces no copied state.
+  ;   Shared access to the ball physics world belonging to the installed bonus session.
   (define-state-link simulation simulation-ref simulation-set!)
 
   ; view : any/c
-  ;   Initializes view before this component begins servicing events.
+  ;   The game canvas receiving input events and frame requests.
   (define view #f)
 
   ; window : any/c
-  ;   Initializes window before this component begins servicing events.
+  ;   The top-level game frame.
   (define window #f)
 
   ; window% : any/c
-  ;   Holds window% for the operations in this module.
+  ;   Game frame subclass forwarding focus changes to input handling and close requests to resource
+  ;   cleanup.
   (define window%
     (class frame%
       (super-new)
@@ -91,7 +94,8 @@
       (define/augment (on-close) (close-window!))))
 
   ; logical-mouse-coordinates : any/c any/c any/c -> (values number? number?)
-  ;   Returns logical mouse coordinates for the supplied state or lookup arguments.
+  ;   Removes viewport offsets and scale to convert window mouse coordinates into native scene
+  ;   coordinates.
   (define (logical-mouse-coordinates widget event content-height)
     (define-values (width height) (send widget get-client-size))
     (define-values (scale ox oy) (viewport width height content-height))
@@ -164,15 +168,16 @@
                (request-frame!))])))))
 
   ; raster-input-canvas% : any/c
-  ;   Holds raster input canvas% for the operations in this module.
+  ;   Raster canvas with the game's keyboard, focus and mouse event handling mixed in.
   (define raster-input-canvas% (input-canvas-mixin canvas%))
 
   ; gpu-input-canvas% : any/c
-  ;   Holds gpu input canvas% for the operations in this module.
+  ;   GPU canvas with the same game input handling as the raster canvas.
   (define gpu-input-canvas% (input-canvas-mixin gpu-canvas%))
 
   ; open-game-window! : -> void?
-  ;   Applies open game window to the component-owned state.
+  ;   Creates the top-level frame and its selected GPU or raster canvas, wiring rendering, input and
+  ;   error callbacks.
   (define (open-game-window!)
     (set! window (new window%
                       [label (window-title)]
@@ -190,17 +195,17 @@
                    [paint-callback paint-raster]))))
 
   ; window-ref : -> any/c
-  ;   Reads the current window from this component.
+  ;   Returns the top-level game frame.
   (define (window-ref) window)
 
   ; window-set! : any/c -> void?
-  ;   Replaces this component’s window with the supplied value.
+  ;   Replaces the top-level game frame.
   (define (window-set! value) (set! window value))
 
   ; view-ref : -> any/c
-  ;   Reads the current view from this component.
+  ;   Returns the game canvas receiving input events and frame requests.
   (define (view-ref) view)
 
   ; view-set! : any/c -> void?
-  ;   Replaces this component’s view with the supplied value.
+  ;   Replaces the game canvas receiving input events and frame requests.
   (define (view-set! value) (set! view value)))

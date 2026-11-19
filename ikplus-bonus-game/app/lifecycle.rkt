@@ -20,95 +20,96 @@
 (provide lifecycle@)
 
 ; lifecycle@ : unit?
-;   Owns lifecycle state and callbacks for one application instance.
+;   Coordinates deferred score saving, window shutdown and native resource cleanup.
 (define-unit lifecycle@
   (import configuration^ ambient^ audio^ diagnostics^ input^ periscope^ presenter^ scenes^
           scores^ service^ theme^ trace^ window^)
   (export lifecycle^)
 
   ; bomb-renderer : syntax
-  ;   Reads and writes bomb renderer through its owning component; introduces no copied state.
+  ;   Shared access to the cached bomb sprites and drawing resources.
   (define-state-link bomb-renderer bomb-renderer-ref bomb-renderer-set!)
 
   ; christmas-activation : syntax
-  ;   Reads and writes christmas activation through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the keyboard sequence matcher for the XMAS easter egg.
   (define-state-link christmas-activation christmas-activation-ref christmas-activation-set!)
 
   ; christmas-art : syntax
-  ;   Reads and writes christmas art through its owning component; introduces no copied state.
+  ;   Shared access to the optional cached snow, Santa-hat, tree-light and bauble drawing resources.
   (define-state-link christmas-art christmas-art-ref christmas-art-set!)
 
   ; cpu-art : syntax
-  ;   Reads and writes cpu art through its owning component; introduces no copied state.
+  ;   Shared access to the courtyard, font and sprite images loaded for raster rendering.
   (define-state-link cpu-art cpu-art-ref cpu-art-set!)
 
   ; debug-window : syntax
-  ;   Reads and writes debug window through its owning component; introduces no copied state.
+  ;   Shared access to the optional diagnostics window, separate from the game window.
   (define-state-link debug-window debug-window-ref debug-window-set!)
 
   ; effects : syntax
-  ;   Reads and writes effects through its owning component; introduces no copied state.
+  ;   Shared access to the audio engine that sends music and sound-effect commands to its worker.
   (define-state-link effects effects-ref effects-set!)
 
   ; fight-renderer : syntax
-  ;   Reads and writes fight renderer through its owning component; introduces no copied state.
+  ;   Shared access to the cached fighter drawing resources shared by fights and score presentations.
   (define-state-link fight-renderer fight-renderer-ref fight-renderer-set!)
 
   ; gpu-art : syntax
-  ;   Reads and writes gpu art through its owning component; introduces no copied state.
+  ;   Shared access to the courtyard, font and sprite images loaded for GPU rendering.
   (define-state-link gpu-art gpu-art-ref gpu-art-set!)
 
   ; gpu-scene : syntax
-  ;   Reads and writes gpu scene through its owning component; introduces no copied state.
+  ;   Shared access to the offscreen GPU surface holding the native-resolution scene.
   (define-state-link gpu-scene gpu-scene-ref gpu-scene-set!)
 
   ; gpu? : syntax
-  ;   Reads and writes gpu through its owning component; introduces no copied state.
+  ;   Shared access to the flag selecting GPU presentation instead of raster presentation.
   (define-state-link gpu? gpu?-ref gpu?-set!)
 
   ; raster-present : syntax
-  ;   Reads and writes raster present through its owning component; introduces no copied state.
+  ;   Shared access to the window-sized raster surface used to scale the finished scene.
   (define-state-link raster-present raster-present-ref raster-present-set!)
 
   ; raster-scene : syntax
-  ;   Reads and writes raster scene through its owning component; introduces no copied state.
+  ;   Shared access to the native-resolution raster surface used to compose the courtyard scene.
   (define-state-link raster-scene raster-scene-ref raster-scene-set!)
 
   ; raster-title : syntax
-  ;   Reads and writes raster title through its owning component; introduces no copied state.
+  ;   Shared access to the raster surface used to compose the title presentation.
   (define-state-link raster-title raster-title-ref raster-title-set!)
 
   ; score-closing? : syntax
-  ;   Reads and writes score closing through its owning component; introduces no copied state.
+  ;   Shared access to the flag holding window shutdown until the high-score store has finished
+  ;   saving.
   (define-state-link score-closing? score-closing?-ref score-closing?-set!)
 
   ; score-handoff : syntax
-  ;   Reads and writes score handoff through its owning component; introduces no copied state.
+  ;   Shared access to the campaign or attract-demo result waiting for the high-score screen to
+  ;   initialize.
   (define-state-link score-handoff score-handoff-ref score-handoff-set!)
 
   ; score-serial : syntax
-  ;   Reads and writes score serial through its owning component; introduces no copied state.
+  ;   Shared access to the latest high-score store request serial used to reject stale replies.
   (define-state-link score-serial score-serial-ref score-serial-set!)
 
   ; score-store : syntax
-  ;   Reads and writes score store through its owning component; introduces no copied state.
+  ;   Shared access to the asynchronous service that loads and persists the Top 50 table.
   (define-state-link score-store score-store-ref score-store-set!)
 
   ; ticker : syntax
-  ;   Reads and writes ticker through its owning component; introduces no copied state.
+  ;   Shared access to the GUI timer driving input polling, simulation and frame requests.
   (define-state-link ticker ticker-ref ticker-set!)
 
   ; title-renderer : syntax
-  ;   Reads and writes title renderer through its owning component; introduces no copied state.
+  ;   Shared access to the cached logo, particle and title-panel drawing resources.
   (define-state-link title-renderer title-renderer-ref title-renderer-set!)
 
   ; view : syntax
-  ;   Reads and writes view through its owning component; introduces no copied state.
+  ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
   ; window : syntax
-  ;   Reads and writes window through its owning component; introduces no copied state.
+  ;   Shared access to the top-level game frame.
   (define-state-link window window-ref window-set!)
 
   ; closed? : boolean?

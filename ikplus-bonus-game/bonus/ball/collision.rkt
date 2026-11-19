@@ -26,7 +26,7 @@
          (struct-out collision-planes))
 
 ; saved-masks : path?
-;   Anchors the saved masks to this module, independent of the process working directory.
+;   Packaged JSON coverage for visible ball, shield and fighter collision masks.
 (define-runtime-path saved-masks "../../assets/provisional_collision_masks.json")
 
 (struct coverage (width height rows) #:transparent)
@@ -59,25 +59,25 @@
 ;;   Last shield placement drawn into the bitplanes; #f before drawing or when absent.
 
 ; screen-width : exact-integer?
-;   Defines screen width in the representation used by this module.
+;   Width in pixels of the logical game display and its collision planes.
 (define screen-width 320)
 
 ; screen-height : exact-integer?
-;   Defines screen height in the representation used by this module.
+;   Height in pixels of the logical game display and its collision planes.
 (define screen-height 200)
 
 ; bitplane-row-bytes : exact-integer?
-;   Defines bitplane row bytes in the representation used by this module.
+;   Byte stride for a 320-pixel row in a one-bit collision plane.
 (define bitplane-row-bytes 40)
 
 ; empty-planes : -> collision-planes?
-;   Returns empty planes for the current module state.
+;   Allocates separate, cleared one-bit screen buffers for fighter and shield coverage.
 (define (empty-planes)
   (collision-planes (make-bytes (* screen-height bitplane-row-bytes))
                     (make-bytes (* screen-height bitplane-row-bytes))))
 
 ; make-collision-targets : -> collision-targets?
-;   Creates collision targets for the supplied arguments.
+;   Allocates empty collision planes with no cached fighter or shield placement.
 (define (make-collision-targets)
   (collision-targets (empty-planes) #f #f))
 
@@ -101,7 +101,7 @@
                                (arithmetic-shift #x80 (- (remainder pixel-x 8))))))))
 
 ; refresh-targets! : any/c any/c any/c any/c any/c -> any/c
-;   Applies refresh targets to the supplied mutable state.
+;   Repaints each collision plane whose fighter or shield placement differs from the cached placement.
 (define (refresh-targets! targets shields fighters fighter shield)
   (define planes (collision-targets-planes targets))
   (unless (equal? fighter (collision-targets-fighter targets))
@@ -122,14 +122,14 @@
   planes)
 
 ; update-collision-targets! : any/c any/c any/c any/c -> void?
-;   Updates collision targets in the supplied mutable state.
+;   Refreshes the fighter and shield collision planes from the supplied visible placements.
 (define (update-collision-targets! targets collisions fighter shield)
   (refresh-targets! targets (masks-shields collisions) (masks-fighters collisions)
                     fighter shield)
   (void))
 
 ; make-planes : any/c any/c any/c -> collision-planes?
-;   Creates planes for the supplied arguments.
+;   Builds immutable fighter and shield collision planes for one shield-state table entry.
 (define (make-planes shields fighters state)
   (define held (shield state))
   (define planes
@@ -139,13 +139,14 @@
                     (bytes->immutable-bytes (collision-planes-shield planes))))
 
 ; read-coverage : any/c -> coverage?
-;   Reads coverage for the supplied arguments.
+;   Decodes a JSON mask's dimensions and row bitsets into a coverage record.
 (define (read-coverage h)
   (coverage (hash-ref h 'width) (hash-ref h 'height)
             (list->vector (hash-ref h 'rows))))
 
 ; load-visible-collision-masks : [any/c] -> masks?
-;   Loads visible collision masks for the supplied arguments.
+;   Loads ball, shield and fighter coverage and precomputes collision planes for every held-shield
+;   state.
 (define (load-visible-collision-masks [path saved-masks])
   (define doc (call-with-input-file path read-json))
   (define balls
@@ -165,7 +166,8 @@
            (make-planes shields fighters state))))
 
 ; opaque-at? : any/c any/c any/c [boolean?] -> any/c
-;   Tests whether opaque at holds for the supplied state.
+;   Tests a local mask pixel, returning #f outside its bounds and optionally reflecting it
+;   horizontally.
 (define (opaque-at? shape x y [mirrored? #f])
   (and (<= 0 x) (< x (coverage-width shape))
        (<= 0 y) (< y (coverage-height shape))
@@ -173,7 +175,7 @@
                          (if mirrored? x (- (coverage-width shape) 1 x)))))
 
 ; mask-contact? : any/c any/c any/c any/c any/c any/c [#:mirror-b? boolean?] -> any/c
-;   Tests whether mask contact holds for the supplied state.
+;   Tests whether two positioned coverage masks share an opaque screen pixel.
 (define (mask-contact? a ax ay b bx by #:mirror-b? [mirror-b? #f])
   (for/or ([y (in-range (max ay by)
                         (min (+ ay (coverage-height a))
@@ -243,12 +245,13 @@
        planes)))
 
 ; retail-collision-bits : any/c any/c any/c -> any/c
-;   Returns retail collision bits for the supplied state or lookup arguments.
+;   Samples fighter and shield contact bits using the defender's precomputed shield-state planes.
 (define (retail-collision-bits b defender collisions)
   (contact-bits b collisions (vector-ref (masks-planes collisions) (shield-state defender))))
 
 ; snapshot-bonus-contacts : any/c any/c any/c [#:player-hit? boolean?] -> vector?
-;   Returns snapshot bonus contacts for the supplied state or lookup arguments.
+;   Classifies each eligible ball's contact before movement, giving shield coverage priority over the
+;   fighter.
 (define (snapshot-bonus-contacts world collisions targets #:player-hit? [player-hit? #t])
   (define planes
     (if (shield? targets)
@@ -263,7 +266,8 @@
                  [else #f])))))
 
 ; apply-retail-buffer-collisions! : any/c any/c any/c [#:player-hit? boolean?] -> list?
-;   Applies retail buffer collisions in the supplied mutable state.
+;   Visits balls in descending slot order, applies shield deflections or body hits and returns the
+;   resulting events.
 (define (apply-retail-buffer-collisions! world defender collisions
                                          #:player-hit? [player-hit? #t])
   (define events '())

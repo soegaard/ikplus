@@ -8,7 +8,8 @@
          "../water.rkt" "../foam.rkt")
 
 ; world : [list?] -> world?
-;   Exercises world using the explicit fixtures or arguments supplied by this check.
+;   Creates an idle scheduler with a finite scripted random stream that fails on unexpected extra
+;   draws.
 (define (world [draws '(0 0 0 0)])
   (define left (box draws))
   (define (next)
@@ -18,7 +19,8 @@
                       #:random-source next))
 
 ; service! : any/c any/c any/c [boolean?] -> any/c
-;   Exercises service using the explicit fixtures or arguments supplied by this check.
+;   Runs one scheduler update with the requested mode and border flag, using fresh water and foam
+;   models.
 (define (service! s master mode [border? #f])
   (scenery-service! s (service-context master mode border?)
                     (make-water-world) (make-foam-world)))

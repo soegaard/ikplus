@@ -12,21 +12,22 @@
 (struct title-renderer (pixels [revision #:mutable] [context #:mutable] [image #:mutable])
   #:transparent)
 ;; pixels : bytes?
-;;   Pixels retained by the title renderer record.
+;;   Reusable 320-by-200 RGBA buffer decoded from the planar title model.
 ;; revision : (or/c #f exact-nonnegative-integer?)
-;;   Revision identifying the current state/publication.
+;;   Model publication revision represented by the cached image, or #f after invalidation.
 ;; context : (or/c #f gpu-context?)
-;;   Context retained by the title renderer record.
+;;   GPU context owning the cached upload, or #f for a raster image.
 ;; image : (or/c #f image?)
-;;   Image retained by the title renderer record.
+;;   Cached Skia image for the last decoded title frame, or #f before rendering or after close.
 
 ; make-title-renderer : -> title-renderer?
-;   Creates title renderer for the supplied arguments.
+;   Allocates an RGBA staging buffer with no cached image or model revision.
 (define (make-title-renderer)
   (title-renderer (make-bytes (* raster-width raster-height 4)) #f #f #f))
 
 ; title-renderer-close! : any/c -> any/c
-;   Applies title renderer close to the supplied mutable state.
+;   Releases the cached image and invalidates its context and revision while retaining the staging
+;   buffer.
 (define (title-renderer-close! cache)
   (when (title-renderer-image cache)
     (skia-close! (title-renderer-image cache))
@@ -35,7 +36,8 @@
   (set-title-renderer-revision! cache #f))
 
 ; title-renderer-image! : any/c any/c [any/c] [#:trace any/c] -> any/c
-;   Applies title renderer image to the supplied mutable state.
+;   Reuses an unchanged frame or decodes and uploads a new one, optionally tracing decode, copy and
+;   upload durations.
 (define (title-renderer-image! cache state [context #f] #:trace [trace #f])
   (define revision (title-frame-revision state))
   (unless (and (eq? context (title-renderer-context cache))
@@ -79,7 +81,8 @@
                 (zero? (bytes-ref pixels (+ i 2))))))))
 
 ; help-sections : list?
-;   Holds help sections for the operations in this module.
+;   Application-specific help headings and keyboard/controller commands shown over the original title
+;   help stage.
 (define help-sections
   '(("TITLE"
      "LEFT/RIGHT  PLAYER COUNT"

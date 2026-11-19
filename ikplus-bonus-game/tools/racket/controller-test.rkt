@@ -7,11 +7,11 @@
          "../../input/controller.rkt" "../../input/profiles.rkt")
 
 ; hex : any/c [exact-integer?] -> any/c
-;   Exercises hex using the explicit fixtures or arguments supplied by this check.
+;   Formats an integer as zero-padded hexadecimal text for USB IDs and SDL flags.
 (define (hex n [digits 4]) (~r n #:base 16 #:min-width digits #:pad-string "0"))
 
 ; device-info : any/c -> hash?
-;   Exercises device info using the explicit fixtures or arguments supplied by this check.
+;   Builds JSON-ready controller identity data, including GUID, USB IDs and mapping availability.
 (define (device-info d)
   (hasheq 'id (controller-device-id d)
           'name (controller-device-name d)
@@ -22,7 +22,8 @@
           'mapped (controller-device-mapped? d)))
 
 ; runtime-info : any/c -> any/c
-;   Exercises runtime info using the explicit fixtures or arguments supplied by this check.
+;   Builds JSON-ready SDL version, library, thread and subsystem information, or #f when SDL is
+;   unavailable.
 (define (runtime-info c)
   (define r (controller-runtime-info c))
   (and r (hasheq 'version (controller-runtime-version r)
@@ -32,7 +33,8 @@
                  'subsystems (hex (controller-runtime-subsystems r)))))
 
 ; action-names : any/c -> list?
-;   Exercises action names using the explicit fixtures or arguments supplied by this check.
+;   Translates a sampled button mask and selected profile into IK+ direction, Fire, Start and Select
+;   actions.
 (define (action-names s)
   (define mask (controller-sample-buttons s))
   (define p (controller-sample-profile s))
@@ -42,11 +44,12 @@
           (if (pad-pressed? mask (pad-profile-select p)) '(select) '())))
 
 ; names : any/c -> any/c
-;   Exercises names using the explicit fixtures or arguments supplied by this check.
+;   Converts action symbols to strings for JSON output.
 (define (names values) (map symbol->string values))
 
 ; describe-sample : any/c -> string?
-;   Exercises describe sample using the explicit fixtures or arguments supplied by this check.
+;   Formats one controller sample with mapped actions, raw axes/buttons/hats and transport
+;   information.
 (define (describe-sample s)
   (define raw (controller-sample-raw s))
   (string-append
@@ -70,7 +73,8 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
             (or (controller-raw-mapping raw) "none")) "")))
 
 ; describe : any/c -> string?
-;   Exercises describe using the explicit fixtures or arguments supplied by this check.
+;   Formats runtime status, enumerated devices and current samples for the controller diagnostic
+;   display.
 (define (describe c)
   (define r (controller-runtime-info c))
   (string-append
@@ -95,34 +99,34 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
    (apply string-append (map describe-sample (controller-samples c)))))
 
 ; record-limit : exact-integer?
-;   Defines record limit in the representation used by this module.
+;   Maximum number of distinct observations retained in one diagnostic recording.
 (define record-limit 2048)
 (struct recording (path began runtime events count last total truncated?) #:mutable)
 ;; path : path-string?
-;;   Path retained by the recording record.
+;;   Destination JSON path; saving refuses to overwrite an existing file.
 ;; began : real?
-;;   Began retained by the recording record.
+;;   Monotonic start time in milliseconds, subtracted from observation timestamps.
 ;; runtime : (or/c #f hash?)
-;;   Runtime retained by the recording record.
+;;   SDL runtime metadata captured when recording began.
 ;; events : (listof hash?)
-;;   Events retained by the recording record.
+;;   Distinct recorded observations in reverse chronological order.
 ;; count : exact-nonnegative-integer?
-;;   Count retained by the recording record.
+;;   Number of stored observations, capped at record-limit.
 ;; last : (or/c #f list?)
-;;   Last retained by the recording record.
+;;   Last observed state/inventory/button signature, used to skip unchanged samples.
 ;; total : exact-nonnegative-integer?
-;;   Total retained by the recording record.
+;;   Total polling calls observed, including unchanged samples.
 ;; truncated? : boolean?
-;;   Whether truncated.
+;;   Whether a changed observation was dropped because the recording limit was reached.
 
 ; make-recording : any/c any/c -> any/c
-;   Exercises make recording using the explicit fixtures or arguments supplied by this check.
+;   Starts an empty timestamped recording when an output path is supplied, otherwise returns #f.
 (define (make-recording path c)
   (and path (recording path (current-inexact-monotonic-milliseconds)
                        (runtime-info c) '() 0 #f 0 #f)))
 
 ; sample-info : any/c -> hash?
-;   Exercises sample info using the explicit fixtures or arguments supplied by this check.
+;   Converts a sampled controller state into JSON-ready mapped actions and raw transport data.
 (define (sample-info sample)
   (define raw (controller-sample-raw sample))
   (hasheq 'sequence (controller-sample-sequence sample)
@@ -142,7 +146,8 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
                    'null)))
 
 ; record! : any/c any/c any/c -> void?
-;   Exercises record using the explicit fixtures or arguments supplied by this check.
+;   Counts a poll and stores a timestamped observation only when its signature changes and capacity
+;   remains.
 (define (record! r c samples)
   (when r
     (define signature
@@ -169,7 +174,8 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
              (recording-events r)))]))))
 
 ; save! : any/c -> void?
-;   Exercises save using the explicit fixtures or arguments supplied by this check.
+;   Writes recorded observations chronologically with runtime metadata, refusing to overwrite the
+;   destination.
 (define (save! r)
   (when r
     (call-with-output-file (recording-path r)
@@ -185,7 +191,8 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
             (recording-path r) (recording-count r))))
 
 ; run-list : any/c any/c any/c -> any/c
-;   Exercises run list using the explicit fixtures or arguments supplied by this check.
+;   Polls controllers for a bounded interval, prints their final state and optionally saves the
+;   recording.
 (define (run-list open seconds output)
   (define c (open))
   (define r (make-recording output c))
@@ -205,7 +212,7 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
    (lambda () (controller-close! c))))
 
 ; run-gui : any/c any/c any/c -> any/c
-;   Exercises run gui using the explicit fixtures or arguments supplied by this check.
+;   Opens the guided controller diagnostic, polls on a GUI timer and saves on close or timeout.
 (define (run-gui open seconds output)
   (define (gui name) (dynamic-require 'racket/gui/base name))
   (define frame% (gui 'frame%))
@@ -270,27 +277,27 @@ en save and close."])
 (module+ main
 
   ; list? : any/c
-  ;   Initializes list before this component begins servicing events.
+  ;   Whether the command runs a terminal-only device listing instead of the guided GUI.
   (define list? #f)
 
   ; output : any/c
-  ;   Initializes output before this component begins servicing events.
+  ;   Optional destination for the recorded controller observations.
   (define output #f)
 
   ; seconds : any/c
-  ;   Initializes seconds before this component begins servicing events.
+  ;   Optional duration in seconds before polling stops or the diagnostic window closes.
   (define seconds #f)
 
   ; mode : any/c
-  ;   Holds mode for the operations in this module.
+  ;   Controller access mode requested on the command line, defaulting to automatic selection.
   (define mode 'auto)
 
   ; guid : any/c
-  ;   Initializes guid before this component begins servicing events.
+  ;   Optional GUID restricting which controller is selected.
   (define guid #f)
 
   ; mappings : any/c
-  ;   Initializes mappings before this component begins servicing events.
+  ;   Optional SDL mapping database path supplied for this diagnostic run.
   (define mappings #f)
   (command-line
    #:program "IK+ controller test"
@@ -308,7 +315,8 @@ en save and close."])
    #:args () (void))
 
   ; normalized-guid : (values any/c any/c)
-  ;   Binds the related values in the order returned by the initialization expression.
+  ;   Validated controller GUID and mapping-file path produced from the diagnostic command-line
+  ;   options.
   (define-values (normalized-guid mappings-path)
     (normalize-controller-options mode guid mappings 'controller-test))
   (when (and output (file-exists? output))

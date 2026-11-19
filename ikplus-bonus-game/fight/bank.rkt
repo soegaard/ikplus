@@ -10,44 +10,44 @@
          (struct-out pose-data) (struct-out sprite-data))
 
 ; default-directory : path?
-;   Anchors the default directory to this module, independent of the process working directory.
+;   Packaged manifest and binary bank for original fighter poses, scripts and tables.
 (define-runtime-path default-directory "../assets/fight")
 
 ; reference-image : string?
-;   Holds reference image for the operations in this module.
+;   SHA-256 identity of the original Amiga image from which the packaged fight assets were extracted.
 (define reference-image "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d")
 
 (struct fight-bank (segments poses sprites shadow-filter-widths) #:transparent)
 ;; segments : (hash/c symbol? segment?)
-;;   Segments retained by the fight bank record.
+;;   Named original byte tables paired with their Amiga base addresses.
 ;; poses : (vectorof pose-data?)
-;;   Poses retained by the fight bank record.
+;;   The 96 decoded body-pose records, including empty and null-pointer entries.
 ;; sprites : (hash/c symbol? sprite-data?)
-;;   Sprites retained by the fight bank record.
+;;   Named auxiliary sprites with dimensions and decoded palette-index pixels.
 ;; shadow-filter-widths : (listof (listof exact-nonnegative-integer?))
-;;   Shadow filter widths retained by the fight bank record.
+;;   Extracted filter widths used when projecting fighter masks into floor shadows.
 (struct segment (address bytes) #:transparent)
 ;; address : exact-nonnegative-integer?
-;;   Address retained by the segment record.
+;;   Original Amiga base address used to translate table lookups into byte offsets.
 ;; bytes : bytes?
-;;   Bytes retained by the segment record.
+;;   Immutable bytes extracted from the original memory range.
 (struct pose-data (state pixels bounds) #:transparent)
 ;; state : symbol?
-;;   State retained by the pose data record.
+;;   Original pose availability: drawn, empty_list or zero_pointer.
 ;; pixels : bytes?
-;;   Pixels retained by the pose data record.
+;;   Row-major palette indices for an 80-by-96-pixel body canvas.
 ;; bounds : (or/c 'null (listof exact-nonnegative-integer?))
-;;   Bounds retained by the pose data record.
+;;   Extracted occupied-pixel bounds from the pose manifest, or its empty-pose value.
 (struct sprite-data (width height pixels) #:transparent)
 ;; width : exact-nonnegative-integer?
-;;   Width in the coordinate system of this record’s producer.
+;;   Number of pixels per row in the decoded auxiliary sprite.
 ;; height : exact-nonnegative-integer?
-;;   Height in the coordinate system of this record’s producer.
+;;   Number of rows in the decoded auxiliary sprite.
 ;; pixels : bytes?
-;;   Pixels retained by the sprite data record.
+;;   Row-major palette-index bytes, one byte per sprite pixel.
 
 ; digest-hex : any/c -> any/c
-;   Returns digest hex for the supplied state or lookup arguments.
+;   Encodes a byte string's SHA-256 digest as lowercase hexadecimal text.
 (define (digest-hex data)
   (define digits "0123456789abcdef")
   (list->string
@@ -56,12 +56,13 @@
      (string-ref digits n))))
 
 ; validate : any/c ... -> any/c
-;   Holds validate for the operations in this module.
+;   Raises a load-fight-bank error with the supplied explanation when an asset check fails.
 (define (validate ok? message . args)
   (unless ok? (apply error 'load-fight-bank message args)))
 
 ; load-fight-bank : [any/c] -> fight-bank?
-;   Loads fight bank for the supplied arguments.
+;   Validates the reference image, hashes and segment layout, then loads original tables, body poses
+;   and auxiliary sprites.
 (define (load-fight-bank [directory default-directory])
   (define manifest (call-with-input-file (build-path directory "manifest.json") read-json))
   (define blob (file->bytes (build-path directory "data.bin")))
@@ -117,32 +118,32 @@
               (hash-ref manifest 'shadow_filter_widths)))
 
 ; bank-bytes : any/c any/c -> any/c
-;   Returns bank bytes for the supplied state or lookup arguments.
+;   Returns the immutable bytes of a named original asset segment.
 (define (bank-bytes bank key)
   (segment-bytes (hash-ref (fight-bank-segments bank) key)))
 
 ; bank-u8 : any/c any/c any/c -> byte?
-;   Returns bank u8 for the supplied state or lookup arguments.
+;   Reads one unsigned table byte using its original Amiga address.
 (define (bank-u8 bank key address)
   (define s (hash-ref (fight-bank-segments bank) key))
   (bytes-ref (segment-bytes s) (- address (segment-address s))))
 
 ; bank-u16 : any/c any/c any/c -> number?
-;   Returns bank u16 for the supplied state or lookup arguments.
+;   Reads an unsigned big-endian word using its original Amiga address.
 (define (bank-u16 bank key address)
   (+ (arithmetic-shift (bank-u8 bank key address) 8) (bank-u8 bank key (add1 address))))
 
 ; bank-pose : any/c any/c -> any/c
-;   Returns bank pose for the supplied state or lookup arguments.
+;   Returns a decoded body pose by ID, rejecting IDs outside the packaged pose table.
 (define (bank-pose bank index)
   (unless (< -1 index (vector-length (fight-bank-poses bank)))
     (error 'fighter-pose "unsupported Amiga pose $~x" index))
   (vector-ref (fight-bank-poses bank) index))
 
 ; bank-sprites : any/c
-;   Holds bank sprites for the operations in this module.
+;   Public accessor for the hash of named auxiliary sprite records.
 (define bank-sprites fight-bank-sprites)
 
 ; bank-shadow-filter-widths : any/c
-;   Holds bank shadow filter widths for the operations in this module.
+;   Public accessor for the extracted fighter-shadow filter widths.
 (define bank-shadow-filter-widths fight-bank-shadow-filter-widths)

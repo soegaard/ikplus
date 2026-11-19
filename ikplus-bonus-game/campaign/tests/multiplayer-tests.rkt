@@ -11,11 +11,12 @@
          (only-in "../../game/number.rkt" bcd->integer))
 
 ; neutral3 : vector?
-;   Provides the neutral3 fixture used by the checks below.
+;   Active-low neutral control codes for all three local human slots.
 (define neutral3 '#(15 15 15))
 
 ; run-until3! : any/c boolean? [exact-integer?] -> any/c
-;   Exercises run until3 using the explicit fixtures or arguments supplied by this check.
+;   Advances a three-human campaign with neutral inputs until the predicate succeeds or the bounded
+;   fixture fails.
 (define (run-until3! c done? [limit 1800])
   (run-until! c done? limit (lambda (_) neutral3)))
 

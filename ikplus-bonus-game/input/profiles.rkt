@@ -11,11 +11,11 @@
 ;; Keep physical contributors distinct until after release/scene gating.
 
 ; button-names : vector?
-;   Holds button names for the operations in this module.
+;   Standardized button order; each index is the bit position used in controller masks.
 (define button-names '#(up down left right south east west north start back guide))
 
 ; pad-mask : any/c ... -> any/c
-;   Holds pad mask for the operations in this module.
+;   Combines named standardized buttons into one bit mask, rejecting unknown names.
 (define (pad-mask . names)
   (for/fold ([mask 0]) ([name (in-list names)])
     (define index (index-of (vector->list button-names) name))
@@ -33,57 +33,57 @@
 (define (pad-pressed? mask buttons) (not (zero? (bitwise-and mask buttons))))
 
 ; pad-up : exact-nonnegative-integer?
-;   Holds pad up for the operations in this module.
+;   Bit mask for the D-pad's upward direction.
 (define pad-up (pad-mask 'up))
 
 ; pad-down : exact-nonnegative-integer?
-;   Holds pad down for the operations in this module.
+;   Bit mask for the D-pad's downward direction.
 (define pad-down (pad-mask 'down))
 
 ; pad-left : exact-nonnegative-integer?
-;   Holds pad left for the operations in this module.
+;   Bit mask for the D-pad's leftward direction.
 (define pad-left (pad-mask 'left))
 
 ; pad-right : exact-nonnegative-integer?
-;   Holds pad right for the operations in this module.
+;   Bit mask for the D-pad's rightward direction.
 (define pad-right (pad-mask 'right))
 
 ; pad-south : exact-nonnegative-integer?
-;   Holds pad south for the operations in this module.
+;   Bit mask for the lower face button in the standardized layout.
 (define pad-south (pad-mask 'south))
 
 ; pad-east : exact-nonnegative-integer?
-;   Holds pad east for the operations in this module.
+;   Bit mask for the right face button in the standardized layout.
 (define pad-east (pad-mask 'east))
 
 ; pad-start : exact-nonnegative-integer?
-;   Holds pad start for the operations in this module.
+;   Bit mask for the standardized Start button.
 (define pad-start (pad-mask 'start))
 
 ; pad-back : exact-nonnegative-integer?
-;   Holds pad back for the operations in this module.
+;   Bit mask for the standardized Back/Select button.
 (define pad-back (pad-mask 'back))
 
 ; pad-guide : exact-nonnegative-integer?
-;   Holds pad guide for the operations in this module.
+;   Bit mask for the system Guide button, excluded from normal gameplay actions.
 (define pad-guide (pad-mask 'guide))
 
 (struct pad-profile (name fire start select) #:transparent)
 ;; name : symbol?
-;;   Name retained by the pad profile record.
+;;   Diagnostic name identifying the selected button layout.
 ;; fire : exact-nonnegative-integer?
-;;   Fire retained by the pad profile record.
+;;   Mask of buttons accepted as the game's single Fire action.
 ;; start : exact-nonnegative-integer?
-;;   Start retained by the pad profile record.
+;;   Mask of buttons accepted for starting or pausing play.
 ;; select : exact-nonnegative-integer?
-;;   Select retained by the pad profile record.
+;;   Mask of buttons accepted for Select/Back scene actions.
 
 ; standard-profile : pad-profile?
-;   Holds standard profile for the operations in this module.
+;   Maps either lower/right face button to Fire, Start to pause/play and Back to Select.
 (define standard-profile (pad-profile 'standard (pad-mask 'south 'east) pad-start pad-back))
 
 ; nes30-profile : any/c
-;   Holds nes30 profile for the operations in this module.
+;   NES30-labelled profile using the same standardized Fire, Start and Select masks.
 (define nes30-profile (struct-copy pad-profile standard-profile [name 'nes30]))
 
 ; profile-for-device : any/c any/c any/c -> any/c
@@ -99,7 +99,7 @@
       standard-profile))
 
 ; profile-action-mask : any/c -> exact-integer?
-;   Returns profile action mask for the supplied state or lookup arguments.
+;   Combines directional and mapped action buttons, excluding unrelated system buttons.
 (define (profile-action-mask profile)
   (bitwise-ior pad-up pad-down pad-left pad-right
                (pad-profile-fire profile) (pad-profile-start profile) (pad-profile-select profile)))

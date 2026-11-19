@@ -11,26 +11,29 @@
 
 (struct attract-score (generation presentation))
 ;; generation : exact-nonnegative-integer?
-;;   Generation identifying the current state/publication.
+;;   Attract-session generation captured with the fight presentation, used to reject a stale
+;;   score-screen handoff.
 ;; presentation : fight-state?
 ;;   Independent fight-state copy used to present Top 50 after the demo.
 
 ; attract-title-step! : any/c any/c -> any/c
-;   Applies attract title step to the supplied mutable state.
+;   Advances the title once and requests a demo fight only if the title finishes in the current
+;   generation.
 (define (attract-title-step! attract title)
   (define generation (attract-session-generation attract))
   (title-step! title)
   (and (title-finished? title) (attract-complete! attract generation 'title-complete)))
 
 ; make-attract-fight : any/c any/c any/c boolean? -> any/c
-;   Creates attract fight for the supplied arguments.
+;   Creates an all-computer fight using the attract seed and original rules, without a restart sound.
 (define (make-attract-fight attract bank speed sounds?)
   (make-fight-session bank #:humans '(0 0 0) #:rules 'retail
                       #:speed speed #:seed (attract-session-seed attract)
                       #:effects? sounds? #:restart-effect? #f))
 
 ; attract-fight-step! : any/c any/c [#:scenery-step! any/c] [#:trace any/c] -> (values any/c any/c)
-;   Applies attract fight step to the supplied mutable state.
+;   Services the computer fight with neutral human inputs, returning its sound intent and any
+;   transition to score browsing.
 (define (attract-fight-step! attract fight #:scenery-step! [scenery-step! void] #:trace [trace #f])
   (define generation (attract-session-generation attract))
   (define step (fight-service-step! fight '#(15 15 15) #:scenery-step! scenery-step! #:trace trace))
@@ -39,18 +42,19 @@
                (attract-complete! attract generation 'demo-complete))))
 
 ; capture-attract-score : any/c any/c -> attract-score?
-;   Returns capture attract score for the supplied state or lookup arguments.
+;   Copies the finished fight presentation and tags it with the current attract generation.
 (define (capture-attract-score attract fight)
   (attract-score (attract-session-generation attract) (copy-fight-presentation fight)))
 
 ; make-attract-browser : any/c any/c any/c -> any/c
-;   Creates attract browser for the supplied arguments.
+;   Creates a Top 50 browser only when the captured handoff still belongs to the current scores phase.
 (define (make-attract-browser attract handoff table)
   (and (attract-current? attract 'scores (attract-score-generation handoff))
        (make-highscore-browser table (attract-score-presentation handoff))))
 
 ; attract-browser-step! : any/c any/c any/c [#:scenery-step! any/c] -> any/c
-;   Applies attract browser step to the supplied mutable state.
+;   Advances automatic score browsing and, on completion, carries its final random state into the next
+;   title cycle.
 (define (attract-browser-step! attract scores direction #:scenery-step! [scenery-step! void])
   (define generation (attract-session-generation attract))
   (and (eq? (highscore-step! scores #x0f #:scroll direction

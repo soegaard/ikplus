@@ -9,47 +9,52 @@
          title-isolated-credits! title-center! title-help! clear-logo-high-plane!)
 
 ; zero-band : bytes?
-;   Holds zero band for the operations in this module.
+;   Twenty blank bytes spanning the central 160-pixel-wide title panel in one bitplane.
 (define zero-band (make-bytes 20))
 
 ; title-logo! : any/c any/c -> any/c
-;   Applies title logo to the supplied mutable state.
+;   Copies the original 160-pixel-wide logo panel into the center of the planar screen.
 (define (title-logo! dst art) (planar-rect-copy! dst 10 40 art 0 0 20 121))
 
 ; title-upper-credits! : any/c any/c -> any/c
-;   Applies title upper credits to the supplied mutable state.
+;   Overlays the upper credit artwork while preserving destination pixels under transparent source
+;   pixels.
 (define (title-upper-credits! dst art)
   (planar-rect-copy! dst 10 62 art 0 120 20 41 #:masked? #t))
 
 ; title-lower-credits! : any/c any/c -> any/c
-;   Applies title lower credits to the supplied mutable state.
+;   Overlays the lower credit artwork while preserving destination pixels under transparent source
+;   pixels.
 (define (title-lower-credits! dst art)
   (planar-rect-copy! dst 10 102 art 0 160 20 41 #:masked? #t))
 
 ; copy-full-credits! : any/c any/c -> any/c
-;   Applies copy full credits to the supplied mutable state.
+;   Replaces the center with the full credits and clears the strips above and below them.
 (define (copy-full-credits! dst art)
   (planar-rect-copy! dst 10 62 art 0 120 20 81)
   (planar-rect-fill! dst 10 40 22 zero-band)
   (planar-rect-fill! dst 10 141 22 zero-band))
 
 ; title-isolated-credits! : any/c any/c any/c -> any/c
-;   Applies title isolated credits to the supplied mutable state.
+;   Copies the credits, installs their palette and promotes nonzero pixels into the upper palette
+;   half.
 (define (title-isolated-credits! dst art install-palette!)
   (copy-full-credits! dst art)
   (install-palette!)
   (planar-promote! dst 10 62 20 81))
 
 ; title-center! : any/c any/c -> any/c
-;   Applies title center to the supplied mutable state.
+;   Fills the central title rectangle using the first twenty bytes of the supplied black-palette
+;   pattern.
 (define (title-center! dst black-palette)
   (planar-rect-fill! dst 10 40 120 (subbytes black-palette 0 20)))
 
 ; clear-logo-high-plane! : any/c -> any/c
-;   Clears logo high plane in the supplied mutable state.
+;   Clears only bitplane 3 of the central title rectangle.
 (define (clear-logo-high-plane! dst)
   (planar-rect-fill! dst 10 40 120 zero-band '(3)))
 
 ; title-help! : any/c any/c -> any/c
-;   Applies title help to the supplied mutable state.
+;   Copies the original help-card panel from the right half of the title artwork into the screen
+;   center.
 (define (title-help! dst art) (planar-rect-copy! dst 10 40 art 20 0 20 120))

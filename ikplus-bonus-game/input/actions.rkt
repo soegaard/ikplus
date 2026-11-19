@@ -9,7 +9,8 @@
          controller-highscore-action controls-fight-code controls-shield-nibble)
 
 ; pressed-action? : any/c any/c -> any/c
-;   Tests whether pressed action holds for the supplied state.
+;   Tests a newly pressed button against a profile action, ignoring missing profiles and lost-device
+;   observations.
 (define (pressed-action? event field)
   (define profile (pad-observation-profile event))
   (and profile (not (pad-observation-lost? event))
@@ -28,7 +29,7 @@
         [else #f]))
 
 ; controller-title-action : any/c -> any/c
-;   Returns controller title action for the supplied state or lookup arguments.
+;   Maps title-screen edges to play, scores or an unambiguous left/right player-count selection.
 (define (controller-title-action event)
   (define left? (pressed-action? event (lambda (_) pad-left)))
   (define right? (pressed-action? event (lambda (_) pad-right)))
@@ -39,7 +40,7 @@
             [else #f])))
 
 ; controller-attract-action : any/c -> (or/c boolean? symbol?)
-;   Returns controller attract action for the supplied state or lookup arguments.
+;   Maps Select to the title and Start or Fire to human play during the idle demo.
 (define (controller-attract-action event)
   (cond [(pressed-action? event pad-profile-select) 'title]
         [(or (pressed-action? event pad-profile-start) (pressed-action? event
@@ -47,7 +48,7 @@
         [else #f]))
 
 ; controller-highscore-action : any/c boolean? boolean? -> any/c
-;   Returns controller highscore action for the supplied state or lookup arguments.
+;   Lets Select or Fire leave browsing, while other commands follow normal score-scene pause rules.
 (define (controller-highscore-action event browsing? paused?)
   (cond [(and browsing? (or (pressed-action? event pad-profile-select)
                             (pressed-action? event pad-profile-fire)))
@@ -55,7 +56,7 @@
         [else (controller-scene-action event 'highscores paused?)]))
 
 ; controller-setup-action : any/c -> (or/c boolean? symbol?)
-;   Returns controller setup action for the supplied state or lookup arguments.
+;   Maps Select to clear, Start to confirm and Fire to join during player assignment.
 (define (controller-setup-action event)
   (cond [(pressed-action? event pad-profile-select) 'clear]
         [(pressed-action? event pad-profile-start) 'confirm]

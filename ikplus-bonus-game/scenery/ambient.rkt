@@ -32,149 +32,155 @@
 
 (struct ambient-world (tick seed event fish-tick) #:mutable #:transparent)
 ;; tick : exact-integer?
-;;   Tick in this model’s service ticks.
+;;   Scenery update counter used to gate four-tick bird, spider and crawler animation.
 ;; seed : exact-integer?
-;;   Seed retained by the ambient world record.
+;;   Private pseudorandom generator state for standalone captures; production selection comes from the
+;;   scenery session.
 ;; event : (or/c #f ambient-event?)
-;;   Event retained by the ambient world record.
+;;   The single active creature or visitor, or #f while the scenery slot is empty.
 ;; fish-tick : exact-integer?
-;;   Fish tick retained by the ambient world record.
+;;   Fish pose timer carried across production fish appearances.
 (struct ambient-event (kind location frame substep delay cycle direction x y
                             repeats descending? paint? source-timed?)
   #:mutable #:transparent)
 ;; kind : symbol?
-;;   Kind retained by the ambient event record.
+;;   Selects the fish, spider, crawler, bird or pacman update and atlas layout.
 ;; location : exact-integer?
-;;   Location retained by the ambient event record.
+;;   Index of the creature's starting site; for Pac-Man, selects one of four traversal paths.
 ;; frame : exact-integer?
-;;   Frame retained by the ambient event record.
+;;   Current animation pose; for spiders, also determines how far below the starting point they hang.
 ;; substep : exact-integer?
-;;   Substep retained by the ambient event record.
+;;   Updates accumulated toward the next fish pose; reset when delay is reached.
 ;; delay : exact-integer?
-;;   Delay in this model’s service ticks.
+;;   Number of updates per fish pose, normally three or four; other creature updaters use tick parity
+;;   instead.
 ;; cycle : exact-integer?
-;;   Cycle retained by the ambient event record.
+;;   Completed fish jumps or crawler cycles; for birds, the art variant, and for Pac-Man, the path
+;;   index.
 ;; direction : exact-integer?
-;;   Direction retained by the ambient event record.
+;;   Fish: 0 left, 1 right. Bird: 0 right, 1 left. Pac-Man: signed one-pixel horizontal step.
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Original horizontal coordinate: half-width units for creatures, full pixels for Pac-Man;
+;;   converted by ambient-current-view.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Starting screen row; spiders add their descent offset when producing a view.
 ;; repeats : exact-integer?
-;;   Repeats retained by the ambient event record.
+;;   Total fish jumps before removal, including the first jump; unused by other creature updaters.
 ;; descending? : boolean?
-;;   Whether descending.
+;;   #t while a spider increases its descent frame; #f makes it climb toward removal.
 ;; paint? : boolean?
-;;   Whether paint.
+;;   Allows a render view; cleared for the blank update between source-timed fish jumps.
 ;; source-timed? : boolean?
-;;   Whether source timed.
+;;   Enables the original fish timing, including the blank update between repeated jumps.
 (struct ambient-view (kind location frame cycle direction x y) #:transparent)
 ;; kind : symbol?
-;;   Kind retained by the ambient view record.
+;;   Selects the atlas layout and any extra rendering, such as a spider's thread.
 ;; location : exact-integer?
-;;   Location retained by the ambient view record.
+;;   Original scenery site or Pac-Man path index used to select atlas slots.
 ;; frame : exact-integer?
-;;   Frame retained by the ambient view record.
+;;   Atlas pose index; birds instead carry their half-width X coordinate to select position-specific
+;;   art.
 ;; cycle : exact-integer?
-;;   Cycle retained by the ambient view record.
+;;   Fish jump or crawler cycle index; birds use this for their art variant and Pac-Man for its path.
 ;; direction : exact-integer?
-;;   Direction retained by the ambient view record.
+;;   Fish travel direction used to select the mirrored atlas bank; other kinds retain their event's
+;;   direction.
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Left edge of the sprite in physical screen pixels after the original blitter offset is removed.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Top screen row of the sprite, including the spider's descent when applicable.
 (struct ambient-showcase (fish-left fish-right spiders crawlers birds pacmans) #:transparent)
 ;; fish-left : (vectorof ambient-world?)
-;;   Fish left retained by the ambient showcase record.
+;;   One independent animation for each of the sixteen fish sites, all travelling left.
 ;; fish-right : (vectorof ambient-world?)
-;;   Fish right retained by the ambient showcase record.
+;;   One independent animation for each of the sixteen fish sites, all travelling right.
 ;; spiders : (vectorof ambient-world?)
-;;   Spiders retained by the ambient showcase record.
+;;   One independent animation for each of the eight spider sites.
 ;; crawlers : (vectorof ambient-world?)
-;;   Crawlers retained by the ambient showcase record.
+;;   Independent crawler animations, normally all eight sites or the four leaf-eating sites.
 ;; birds : (vectorof (vectorof ambient-world?))
-;;   Birds retained by the ambient showcase record.
+;;   Bird capture groups indexed first by art variant, then by starting site.
 ;; pacmans : (vectorof (vectorof ambient-world?))
-;;   Pacmans retained by the ambient showcase record.
+;;   Four capture groups, each containing the single animation for one Pac-Man path.
 
 ;; $199D4, $199E4, $199F4.
 
 ; fish-start-x : any/c
-;   Holds fish start x for the operations in this module.
+;   Original half-width X coordinates for the sixteen fish sites.
 (define fish-start-x (scenery-table 'FishStartXPositions))
 
 ; fish-start-y : any/c
-;   Holds fish start y for the operations in this module.
+;   Screen rows for the sixteen fish sites.
 (define fish-start-y (scenery-table 'FishStartYPositions))
 
 ; fish-repeat-flags : any/c
-;   Holds fish repeat flags for the operations in this module.
+;   Extra jumps allowed at each fish site when the random repeat test succeeds.
 (define fish-repeat-flags (scenery-table 'FishRepeatCounts))
 
 ;; $19376/19396 entries 8..15, $1936E frame limits, $193B6 pixel bit.
 
 ; spider-start-x : any/c
-;   Holds spider start x for the operations in this module.
+;   Half-width X coordinates for scenery candidate entries 8 through 15.
 (define spider-start-x (vector-copy (scenery-table 'SceneryCandidateX) 8 16))
 
 ; spider-start-y : any/c
-;   Holds spider start y for the operations in this module.
+;   Thread attachment rows for the eight spider sites.
 (define spider-start-y (vector-copy (scenery-table 'SceneryCandidateY) 8 16))
 
 ; spider-frame-limits : any/c
-;   Holds spider frame limits for the operations in this module.
+;   Maximum descent frame at each spider site before the spider starts climbing.
 (define spider-frame-limits (scenery-table 'SpiderPhaseLimits))
 
 ; spider-color-bit : vector?
-;   Holds spider color bit for the operations in this module.
+;   Bitplane used for each site's vertical thread pixels.
 (define spider-color-bit '#(0 1 1 1 0 0 0 0))
 
 ;; $19376/19396 entries 16..23 and $199CC crawl end points.
 
 ; crawler-start-x : any/c
-;   Holds crawler start x for the operations in this module.
+;   Half-width X coordinates for scenery candidate entries 16 through 23.
 (define crawler-start-x (vector-copy (scenery-table 'SceneryCandidateX) 16 24))
 
 ; crawler-start-y : any/c
-;   Holds crawler start y for the operations in this module.
+;   Screen rows for the eight crawler paths.
 (define crawler-start-y (vector-copy (scenery-table 'SceneryCandidateY) 16 24))
 
 ; crawler-end-x : any/c
-;   Holds crawler end x for the operations in this module.
+;   Half-width X thresholds at which the eight crawlers disappear.
 (define crawler-end-x (scenery-table 'CrawlerAnimationEndX))
 ;; Number of complete twelve-pose cycles per location. Each moves six
 ;; physical screen pixels (3 half-width units).
 
 ; crawler-cycles : vector?
-;   Holds crawler cycles for the operations in this module.
+;   Number of twelve-pose cycles needed to traverse each crawler path.
 (define crawler-cycles '#(20 6 6 15 4 11 14 4))
 ;; Packed atlas slot offsets, with twelve poses per cycle.
 
 ; crawler-prefixes : vector?
-;   Holds crawler prefixes for the operations in this module.
+;   First atlas slot for each crawler path's position-specific frames.
 (define crawler-prefixes '#(0 240 312 384 564 612 744 912))
 
 ;; $19376/$19396/$193B6 [0:8], $193D6 and $193DE: type-1 bird.
 ;; The four 5-row raster silhouettes live at $1944A; the phase is X & 3.
 
 ; bird-start-x : any/c
-;   Holds bird start x for the operations in this module.
+;   Initial half-width X coordinates for the eight bird paths.
 (define bird-start-x (scenery-table 'BirdInitialX))
 
 ; bird-start-y : any/c
-;   Holds bird start y for the operations in this module.
+;   Screen rows for the eight bird paths.
 (define bird-start-y (scenery-table 'BirdInitialY))
 
 ; bird-color-bit : any/c
-;   Holds bird color bit for the operations in this module.
+;   Original pixel bitplane selection for each bird site; retained here as source table data.
 (define bird-color-bit (vector-copy (scenery-table 'SceneryCandidateColor) 0 8))
 
 ; bird-left : any/c
-;   Holds bird left for the operations in this module.
+;   Direction flags for the eight bird paths: 1 moves left, 0 moves right.
 (define bird-left (scenery-table 'BirdTravelDirections))
 
 ; bird-end-x : any/c
-;   Holds bird end x for the operations in this module.
+;   Half-width X coordinates at which birds leave their paths.
 (define bird-end-x (scenery-table 'BirdEndXPositions))
 
 ;; $19E68..$19E86: the PAC code also forces this $19ED8 type-6 event.
@@ -182,32 +188,32 @@
 ;; Full-pixel X, eight rows, ten original mouth/source frames at $19E88.
 
 ; pacman-dx : vector?
-;   Holds pacman dx for the operations in this module.
+;   Signed one-pixel horizontal step for each of the four Pac-Man paths.
 (define pacman-dx '#(1 -1 -1 1))
 
 ; pacman-start-x : any/c
-;   Holds pacman start x for the operations in this module.
+;   Original full-pixel starting coordinates, including the 32-pixel blitter offset.
 (define pacman-start-x (scenery-table 'PacmanStartXPositions))
 
 ; pacman-end-x : any/c
-;   Holds pacman end x for the operations in this module.
+;   Original full-pixel coordinates at which each Pac-Man traversal ends.
 (define pacman-end-x (scenery-table 'PacmanEndXPositions))
 
 ; pacman-start-y : any/c
-;   Holds pacman start y for the operations in this module.
+;   Screen row for each of the four Pac-Man paths.
 (define pacman-start-y (scenery-table 'PacmanYPositions))
 
 ; pacman-prefixes : vector?
-;   Holds pacman prefixes for the operations in this module.
+;   First atlas slot for each path's position-specific mouth frames.
 (define pacman-prefixes '#(0 810 1620 1930))
 
 ; make-ambient-world : [#:seed exact-integer?] -> ambient-world?
-;   Creates ambient world for the supplied arguments.
+;   Creates an empty scenery slot with zeroed animation counters and a private random seed.
 (define (make-ambient-world #:seed [seed #x1992])
   (ambient-world 0 seed #f 0))
 
 ; ambient-rand! : any/c any/c -> integer?
-;   Applies ambient rand to the supplied mutable state.
+;   Advances the standalone generator and returns a value from zero up to, but excluding, limit.
 (define (ambient-rand! state limit)
   (define next (bitwise-and #x7fffffff
                             (+ (* 1103515245 (ambient-world-seed state)) 12345)))
@@ -215,7 +221,8 @@
   (remainder (arithmetic-shift next -16) limit))
 
 ; ambient-force-fish! : any/c [any/c] [any/c] -> any/c
-;   Applies ambient force fish to the supplied mutable state.
+;   Replaces the active event with a fish jump, randomizing omitted site and direction and choosing
+;   its repeat count.
 (define (ambient-force-fish! state [location #f] [direction #f])
   (define loc (if location location (ambient-rand! state 16)))
   (define dir (if direction direction (ambient-rand! state 2)))
@@ -229,7 +236,7 @@
                         (vector-ref fish-start-y loc) loops #t #t #f)))
 
 ; ambient-force-spider! : any/c [any/c] -> any/c
-;   Applies ambient force spider to the supplied mutable state.
+;   Replaces the active event with a descending spider at the given or randomly chosen site.
 (define (ambient-force-spider! state [location #f])
   (define loc (if location location (ambient-rand! state 8)))
   (set-ambient-world-event!
@@ -238,7 +245,7 @@
                         (vector-ref spider-start-y loc) 1 #t #t #f)))
 
 ; ambient-force-crawler! : any/c [any/c] -> any/c
-;   Applies ambient force crawler to the supplied mutable state.
+;   Replaces the active event with the first crawler pose at the given or randomly chosen site.
 (define (ambient-force-crawler! state [location #f])
   (define loc (if location location (ambient-rand! state 8)))
   (set-ambient-world-event!
@@ -247,7 +254,7 @@
                         (vector-ref crawler-start-y loc) 1 #t #t #f)))
 
 ; ambient-force-bird! : any/c [any/c] [any/c] -> any/c
-;   Applies ambient force bird to the supplied mutable state.
+;   Starts a bird traversal using the site's direction and the given or randomly chosen art variant.
 (define (ambient-force-bird! state [location #f] [variant #f])
   (define loc (if location location (ambient-rand! state 8)))
   (define wing (if variant variant (ambient-rand! state 4)))
@@ -259,7 +266,7 @@
                         (vector-ref bird-start-y loc) 1 #t #t #f)))
 
 ; ambient-force-pacman! : any/c [any/c] -> any/c
-;   Applies ambient force pacman to the supplied mutable state.
+;   Starts one of four Pac-Man traversals, choosing the path randomly when omitted.
 (define (ambient-force-pacman! state [phase #f])
   (define loc (if phase phase (ambient-rand! state 4)))
   (set-ambient-world-event!
@@ -270,7 +277,8 @@
 
 ; ambient-start-basic! : any/c any/c any/c any/c [#:fish-first exact-integer?] [#:fish-second
 ;     exact-integer?] -> any/c
-;   Applies ambient start basic to the supplied mutable state.
+;   Starts the session-selected creature; fish timing, repeats and direction use the supplied retail
+;   random draws.
 (define (ambient-start-basic! state kind location bank
                               #:fish-first [first 0] #:fish-second [second 0])
   (case kind
@@ -290,7 +298,7 @@
     [else (raise-argument-error 'ambient-start-basic! "basic scenery kind" kind)]))
 
 ; ambient-start-visitor! : any/c any/c -> any/c
-;   Applies ambient start visitor to the supplied mutable state.
+;   Starts the session-selected Pac-Man path.
 (define (ambient-start-visitor! state path)
   (ambient-force-pacman! state path))
 
@@ -391,7 +399,8 @@
            event (modulo (add1 (ambient-event-frame event)) 10))))))
 
 ; advance-active-event! : any/c [any/c] [exact-integer?] -> void?
-;   Advances active event in the supplied mutable state.
+;   Dispatches one update to the active creature's motion routine, doing nothing when the slot is
+;   empty.
 (define (advance-active-event! state [master #f] [water-phase 16])
   (let ([event (ambient-world-event state)])
     (when event
@@ -404,13 +413,13 @@
   (void))
 
 ; ambient-step-active! : any/c any/c any/c any/c -> any/c
-;   Applies ambient step active to the supplied mutable state.
+;   Uses the session's scenery tick to advance an existing event without spawning another.
 (define (ambient-step-active! state scenery-tick master water-phase)
   (set-ambient-world-tick! state scenery-tick)
   (advance-active-event! state master water-phase))
 
 ; ambient-step! : any/c -> any/c
-;   Applies ambient step to the supplied mutable state.
+;   Advances the standalone capture clock, periodically choosing a creature when its slot is empty.
 (define (ambient-step! state)
   (set-ambient-world-tick! state (add1 (ambient-world-tick state)))
   (when (not (ambient-world-event state))
@@ -493,7 +502,7 @@
      (vector state))))
 
 ; ambient-showcase-groups : any/c -> list?
-;   Returns ambient showcase groups for the supplied state or lookup arguments.
+;   Flattens the capture panels into a list of vectors of independent animations.
 (define (ambient-showcase-groups showcase)
   (append (list (ambient-showcase-fish-left showcase)
                 (ambient-showcase-fish-right showcase)
@@ -503,7 +512,7 @@
           (vector->list (ambient-showcase-pacmans showcase))))
 
 ; ambient-showcase-step! : any/c -> void?
-;   Applies ambient showcase step to the supplied mutable state.
+;   Advances every showcase animation once without replacing completed events.
 (define (ambient-showcase-step! showcase)
   (for ([group (in-list (ambient-showcase-groups showcase))])
     (for ([state (in-vector group)])
@@ -512,7 +521,7 @@
   (void))
 
 ; ambient-showcase-views : any/c any/c -> list?
-;   Returns ambient showcase views for the supplied state or lookup arguments.
+;   Returns the still-visible creatures for the named capture panel.
 (define (ambient-showcase-views showcase panel)
   (define group
     (case panel
@@ -540,7 +549,8 @@
     (ambient-current-view state)))
 
 ; ambient-current-view : any/c -> any/c
-;   Returns ambient current view for the supplied state or lookup arguments.
+;   Converts the active event to screen coordinates, or returns #f for an empty slot or blank fish
+;   update.
 (define (ambient-current-view state)
   (define event (ambient-world-event state))
   (and event (ambient-event-paint? event)
@@ -561,7 +571,7 @@
                        [else (ambient-event-y event)]))))
 
 ; ambient-source-rect : any/c -> any/c
-;   Returns ambient source rect for the supplied state or lookup arguments.
+;   Computes the atlas rectangle from the creature's site, pose, direction and traversal progress.
 (define (ambient-source-rect view)
   (define loc (ambient-view-location view))
   (define frame (ambient-view-frame view))
@@ -608,17 +618,18 @@
   (require rackunit)
 
   ; run-until-end! : any/c any/c -> void?
-  ;   Applies run until end to the supplied mutable state.
+  ;   Advances a standalone animation until its active event ends or the update limit is reached.
   (define (run-until-end! state limit)
     (for ([_ (in-range limit)] #:break (not (ambient-world-event state)))
       (ambient-step! state)))
 
   ; a : any/c
-  ;   Holds a for the operations in this module.
+  ;   Seed-13 animation used to check deterministic scheduling and explicit fish, spider and crawler
+  ;   lifetimes.
   (define a (make-ambient-world #:seed 13))
 
   ; b : any/c
-  ;   Holds b for the operations in this module.
+  ;   Second seed-13 animation used to compare the state after 1,000 identical updates.
   (define b (make-ambient-world #:seed 13))
   (for ([_ (in-range 1000)]) (ambient-step! a) (ambient-step! b))
   (check-equal? a b)
@@ -639,7 +650,7 @@
                 '(20 6 6 15 4 11 14 4))
 
   ; showcase : any/c
-  ;   Holds showcase for the operations in this module.
+  ;   All fish, spider and crawler sites, used to check panel counts and eventual completion.
   (define showcase (make-ambient-showcase))
   (check-equal? (length (ambient-showcase-views showcase 'fish-left)) 16)
   (check-equal? (length (ambient-showcase-views showcase 'fish-right)) 16)
@@ -647,13 +658,13 @@
   (check-equal? (length (ambient-showcase-views showcase 'crawler)) 8)
 
   ; birds : any/c
-  ;   Holds birds for the operations in this module.
+  ;   All bird variants and sites, used to check atlas coordinates, motion and removal.
   (define birds (make-bird-showcase))
   (for ([panel '(bird-0 bird-1 bird-2 bird-3)])
     (check-equal? (length (ambient-showcase-views birds panel)) 8))
 
   ; flying : any/c
-  ;   Holds flying for the operations in this module.
+  ;   Initial view of the first bird in variant 2, before any showcase updates.
   (define flying (car (ambient-showcase-views birds 'bird-2)))
   (check-equal? (list (ambient-view-x flying) (ambient-view-y flying)
                       (ambient-view-cycle flying))
@@ -662,19 +673,19 @@
   (for ([_ (in-range 40)]) (ambient-showcase-step! birds))
 
   ; moved : any/c
-  ;   Holds moved for the operations in this module.
+  ;   The same bird after forty updates, used to verify its ten half-width steps.
   (define moved (car (ambient-showcase-views birds 'bird-2)))
   (check-equal? (list (ambient-view-frame moved) (ambient-view-x moved))
                 '(10 -12))
 
   ; pacs : any/c
-  ;   Holds pacs for the operations in this module.
+  ;   Four independent Pac-Man paths used to check their capture panels and completion.
   (define pacs (make-pacman-showcase))
   (for ([panel '(pacman-0 pacman-1 pacman-2 pacman-3)])
     (check-equal? (length (ambient-showcase-views pacs panel)) 1))
 
   ; pac0 : any/c
-  ;   Holds pac0 for the operations in this module.
+  ;   First path's initial view, used to verify its screen and atlas coordinates.
   (define pac0 (car (ambient-showcase-views pacs 'pacman-0)))
   (check-equal? (list (ambient-view-x pac0) (ambient-view-y pac0)
                       (ambient-view-frame pac0))
@@ -683,7 +694,7 @@
   (for ([_ (in-range 20)]) (ambient-showcase-step! pacs))
 
   ; pac20 : any/c
-  ;   Holds pac20 for the operations in this module.
+  ;   First path after twenty updates, used to verify ten pixels of travel and mouth-cycle wrap.
   (define pac20 (car (ambient-showcase-views pacs 'pacman-0)))
   (check-equal? (list (ambient-view-x pac20) (ambient-view-frame pac20))
                 '(-6 0))
@@ -709,7 +720,7 @@
   ;; the end of each completed jump; neither replaces the earlier shift.
 
   ; fish-test : any/c
-  ;   Holds fish test for the operations in this module.
+  ;   Fresh fish showcase used to verify repeated jumps and their accumulated horizontal offsets.
   (define fish-test (make-ambient-showcase))
 
   ; check-fish-position : any/c any/c any/c any/c any/c -> any/c
@@ -735,13 +746,13 @@
   (check-fish-position 'fish-right 12 3 6 188)
 
   ; initial-spider : any/c
-  ;   Holds initial spider for the operations in this module.
+  ;   First spider before descent, when no vertical thread should be visible.
   (define initial-spider (car (ambient-showcase-views showcase 'spider)))
   (check-false (ambient-spider-thread initial-spider))
   (for ([_ (in-range 28)]) (ambient-showcase-step! showcase))
 
   ; lowered-spider : any/c
-  ;   Holds lowered spider for the operations in this module.
+  ;   First spider after twenty-eight updates, when its one-pixel thread should be visible.
   (define lowered-spider (car (ambient-showcase-views showcase 'spider)))
   (check-equal? (ambient-spider-thread lowered-spider)
                 (list (+ (ambient-view-x lowered-spider) 3)
@@ -758,7 +769,7 @@
     (check-equal? (ambient-showcase-views pacs panel) '()))
 
   ; leaf-eaters : any/c
-  ;   Holds leaf eaters for the operations in this module.
+  ;   The four leaf-eating crawler sites, used to verify panel ordering and completion.
   (define leaf-eaters (make-leaf-crawler-showcase))
   (for ([panel '(leaf-0 leaf-1 leaf-2 leaf-3)]
         [site '(3 6 4 7)])

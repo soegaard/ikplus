@@ -10,30 +10,32 @@
 
 (struct particle (x y dx dy mask offset) #:mutable #:transparent)
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Horizontal position in sixty-fourths of a native screen pixel.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Vertical position in sixty-fourths of a native screen pixel.
 ;; dx : exact-integer?
-;;   Dx retained by the particle record.
+;;   Signed horizontal displacement per particle update, in sixty-fourths of a pixel.
 ;; dy : exact-integer?
-;;   Dy retained by the particle record.
+;;   Signed vertical displacement per particle update, in sixty-fourths of a pixel.
 ;; mask : exact-integer?
-;;   Mask retained by the particle record.
+;;   Sixteen-bit mask marking the particle's previously drawn pixel for erasure on its next update.
 ;; offset : exact-integer?
-;;   Offset retained by the particle record.
+;;   Address of the previous pixel's word relative to bitplane 0; drawing adds 120 bytes to reach
+;;   bitplane 3.
 
 ; make-particles : -> any/c
-;   Creates particles for the supplied arguments.
+;   Allocates three hundred reusable particle records with empty previous-pixel masks.
 (define (make-particles)
   (build-vector 300 (lambda (_) (particle 0 0 0 0 0 0))))
 
 ; candidate : any/c -> number?
-;   Returns candidate for the supplied state or lookup arguments.
+;   Converts a random word's low byte and sign bit into the original signed velocity candidate.
 (define (candidate word)
   (- (u8 word) (if (bitwise-bit-set? word 15) 256 0)))
 
 ; particles-reset! : any/c any/c any/c any/c -> void?
-;   Applies particles reset to the supplied mutable state.
+;   Places particles in the selected original start pattern and draws bounded random velocities,
+;   clearing previous-pixel bookkeeping.
 (define (particles-reset! particles bank rng selector)
   (define patterns (title-bank-data bank 'TitleParticleStartPatterns))
   (define pointers (title-bank-data bank 'TitleParticleStartPatternPointers))
@@ -59,7 +61,8 @@
     (set-particle-offset! p 0)))
 
 ; particles-redirect! : any/c any/c any/c -> void?
-;   Applies particles redirect to the supplied mutable state.
+;   Redirects the first twenty-five particles using either sign-preserving random speeds or one of two
+;   original direction tables.
 (define (particles-redirect! particles bank rng)
   (define selector (random-byte! rng))
   (cond
@@ -80,13 +83,15 @@
        (set-particle-dy! p (s16 (vector-ref directions (add1 i)))))]))
 
 ; position-step : any/c any/c any/c any/c -> (or/c (values any/c any/c) (values any/c number?))
-;   Returns position step for the supplied state or lookup arguments.
+;   Moves within a half-open coordinate interval, or keeps the old position and reverses velocity at a
+;   boundary.
 (define (position-step p v low high)
   (define candidate (+ p v))
   (if (<= low candidate (sub1 high)) (values candidate v) (values p (- v))))
 
 ; particles-step! : any/c any/c any/c any/c -> void?
-;   Applies particles step to the supplied mutable state.
+;   Erases previous pixels and advances reflected motion; later stages retain only twenty-five
+;   particles and then leave trails.
 (define (particles-step! particles bank screen stage-tick)
   (define tick (s16 stage-tick))
   (define leading-only? (>= tick 300))

@@ -9,7 +9,7 @@
 (provide clock@)
 
 ; clock@ : unit?
-;   Owns clock state and callbacks for one application instance.
+;   Maintains the elapsed-time accumulator and restart generation for one game timer.
 (define-unit clock@
   (import)
   (export clock^)

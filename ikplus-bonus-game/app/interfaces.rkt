@@ -8,7 +8,7 @@
          scenery-render^ ball-render^ service^ scenes^ startup^)
 
 ; configuration^ : signature
-;   Declares the configuration operations required when linking an application instance.
+;   Launch options and injectable controller/store factories shared by application units.
 (define-signature configuration^
   (renderer backend event-trace-path start-fullscreen?
             auto-periscope-capture? initial-ambient
@@ -26,20 +26,20 @@
             open-game-controller start-score-store))
 
 ; clock^ : signature
-;   Declares the clock operations required when linking an application instance.
+;   Elapsed-time accumulation and restart generations used by the 50 Hz catch-up loop.
 (define-signature clock^
   (clock-revision-ref clock-revision-set! previous-ms-ref previous-ms-set! remainder-ms-ref
                       remainder-ms-set! reset-clock!))
 
 ; audio^ : signature
-;   Declares the audio operations required when linking an application instance.
+;   Audio-engine access, playback toggles and synchronization with application pause state.
 (define-signature audio^
   (audio-status effects-ref effects-set! eventspace-ref eventspace-set! music?-ref
                 music?-set! sounds?-ref sounds?-set! sync-audio-pause! toggle-music!
                 toggle-sounds!))
 
 ; scores^ : signature
-;   Declares the scores operations required when linking an application instance.
+;   Top-50 scene transitions, initials submission and asynchronous score-store state.
 (define-signature scores^
   (ensure-score-store! enter-highscores! finalize-highscore! highscore-single-step!
                        leave-highscores! score-assets-ref score-assets-set! score-closing?-ref
@@ -51,7 +51,7 @@
                        score-store-ref score-store-set!))
 
 ; input^ : signature
-;   Declares the input operations required when linking an application instance.
+;   Keyboard/controller polling, per-player device assignments and reconnect recovery.
 (define-signature input^
   (close-controller! consume-scene-input! controller-disconnected?-ref
                      controller-disconnected?-set! ensure-controller-paused! input-ref input-set!
@@ -61,7 +61,7 @@
                      select-solo-pad! service-controller! solo-pad-ref solo-pad-set!))
 
 ; pause^ : signature
-;   Declares the pause operations required when linking an application instance.
+;   Manual freezing, animated fight pause, single stepping and pause-HUD timing.
 (define-signature pause^
   (advance-one! cancel-fight-pause-request! change-pause! fight-pause-phase?-ref
                 fight-pause-phase?-set! fight-pause-start-ms-ref fight-pause-start-ms-set!
@@ -69,13 +69,13 @@
                 paused?-set! reset-pause! reset-pause-hud! toggle-pause!))
 
 ; lifecycle^ : signature
-;   Declares the lifecycle operations required when linking an application instance.
+;   Window shutdown, resource-retirement gates and renderer-failure handling.
 (define-signature lifecycle^
   (close-window! close-window-now! closed?-ref closed?-set! failed?-ref failed?-set!
                  render-error scene-open?))
 
 ; theme^ : signature
-;   Declares the theme operations required when linking an application instance.
+;   Christmas activation, cosmetic resources and the shared decorative animation clock.
 (define-signature theme^
   (christmas-activation-ref christmas-activation-set! christmas-art-ref christmas-art-set!
                             christmas-ref christmas-set! christmas-tick
@@ -83,7 +83,7 @@
                             visible-christmas))
 
 ; scenery^ : signature
-;   Declares the scenery operations required when linking an application instance.
+;   Courtyard animation models, event scheduling and diagnostic preview controls.
 (define-signature scenery^
   (ambient-state-ref ambient-state-set! background-animations?-ref
                      background-animations?-set! background-state-ref background-state-set!
@@ -93,7 +93,7 @@
                      scenery?-set! set-background-animations! water-state-ref water-state-set!))
 
 ; timing^ : signature
-;   Declares the timing operations required when linking an application instance.
+;   Frame duration, render-gap, catch-up and garbage-collection measurements.
 (define-signature timing^
   (callback-rate-ref callback-rate-set! catch-up-bursts-ref catch-up-bursts-set!
                      extra-catch-up-ticks-ref extra-catch-up-ticks-set! format-milliseconds
@@ -106,7 +106,7 @@
                      record-render! reset-timing-diagnostics!))
 
 ; trace^ : signature
-;   Declares the trace operations required when linking an application instance.
+;   Bounded GUI/audio recording sessions and scene-specific event writers.
 (define-signature trace^
   (audio-trace-state-ref audio-trace-state-set! record-attract! save-event-trace!
                          start-event-trace-session! trace-bonus-sound!
@@ -116,7 +116,7 @@
                          trace-title-span!))
 
 ; periscope^ : signature
-;   Declares the periscope operations required when linking an application instance.
+;   Periscope showcase playback, frame recording and deferred PNG export.
 (define-signature periscope^
   (begin-periscope-export! cancel-periscope-capture! periscope-capture-status-ref
                            periscope-capture-status-set! periscope-export-timer-ref
@@ -128,7 +128,7 @@
                            preview-periscope!))
 
 ; ambient^ : signature
-;   Declares the ambient operations required when linking an application instance.
+;   Ambient-creature showcase playback, panel backgrounds, recording and deferred PNG export.
 (define-signature ambient^
   (ambient-capture-status-ref ambient-capture-status-set! ambient-capture-target-ref
                               ambient-capture-target-set! ambient-export-timer-ref
@@ -144,12 +144,12 @@
                               preview-ambient!))
 
 ; captures^ : signature
-;   Declares the captures operations required when linking an application instance.
+;   Query indicating whether a showcase recording or export currently owns presentation.
 (define-signature captures^
   (capture-active?))
 
 ; diagnostics^ : signature
-;   Declares the diagnostics operations required when linking an application instance.
+;   Diagnostics-window construction, control availability and throttled label updates.
 (define-signature diagnostics^
   (ambient-button-ref ambient-button-set! assigned-source-name
                       background-animation-control-ref background-animation-control-set!
@@ -163,12 +163,12 @@
                       selection-box-control-set! update-scene-controls!))
 
 ; window^ : signature
-;   Declares the window operations required when linking an application instance.
+;   Native game-frame/canvas construction and access to the current window objects.
 (define-signature window^
   (open-game-window! view-ref view-set! window-ref window-set!))
 
 ; presenter^ : signature
-;   Declares the presenter operations required when linking an application instance.
+;   CPU/GPU render resources, frame requests, scene scaling and FPS-overlay controls.
 (define-signature presenter^
   (active-fps-visible? bomb-renderer-ref bomb-renderer-set! close-title-presentation!
                        cpu-art-ref cpu-art-set! current-scale-ref current-scale-set!
@@ -183,25 +183,25 @@
                        title-renderer-ref title-renderer-set! toggle-fps-visible!))
 
 ; scenery-render^ : signature
-;   Declares the scenery render operations required when linking an application instance.
+;   Courtyard, water, leaves and creature painters shared by gameplay and capture export.
 (define-signature scenery-render^
   (draw-ambient-location-numbers draw-ambient-views draw-courtyard! draw-leaf-parts
                                  draw-periscope-location-numbers draw-periscope-views
                                  draw-water-effects))
 
 ; ball-render^ : signature
-;   Declares the ball render operations required when linking an application instance.
+;   Logical-resolution ball-bonus scene painter used by the application presenter.
 (define-signature ball-render^
   (draw-scene))
 
 ; service^ : signature
-;   Declares the service operations required when linking an application instance.
+;   GUI timer creation and single-tick simulation entry points, including manual stepping.
 (define-signature service^
   (make-game-timer! mark-fight-error! service-single-step! step-without-playback!
                     ticker-ref ticker-set!))
 
 ; scenes^ : signature
-;   Declares the scenes operations required when linking an application instance.
+;   Scene models, campaign/practice transitions, player setup and restart behavior.
 (define-signature scenes^
   (attract-active? attract-error-ref attract-error-set! attract-playback? attract-ref
                    attract-set! bomb-current-ref bomb-current-set! bomb-practice-ref
@@ -229,6 +229,6 @@
                    toggle-selection-box! window-title))
 
 ; startup^ : signature
-;   Declares the startup operations required when linking an application instance.
+;   Final startup entry point called after the application units have been linked.
 (define-signature startup^
   (start-game!))

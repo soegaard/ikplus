@@ -8,11 +8,11 @@
          "../bank.rkt" "../score.rkt" "../../game/players.rkt")
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Original fighter poses and tables shared by the deterministic fight fixtures.
 (define bank (load-fight-bank))
 
 ; neutral : vector?
-;   Provides the neutral fixture used by the checks below.
+;   Active-low neutral control codes for all three local players.
 (define neutral '#(15 15 15))
 
 (test-case "All fighter slots translate inputs in both facings, including blue's context map"
@@ -50,7 +50,8 @@
   (check-exn exn:fail:contract? (lambda () (make-fight-session bank #:humans '(1 1 1)))))
 
 ; orderings : any/c
-;   Provides the orderings fixture used by the checks below.
+;   Canonical three-fighter score patterns covering every ordering and tie arrangement without gaps in
+;   rank values.
 (define orderings
   (for*/list ([a (in-range 3)] [b (in-range 3)] [c (in-range 3)]
                                #:do [(define scores (list a b c))

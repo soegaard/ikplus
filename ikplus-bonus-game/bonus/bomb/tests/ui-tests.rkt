@@ -26,7 +26,7 @@
              (subbytes rgba (* 4 (+ (* y 320) 4)) (* 4 (+ (* y 320) 76))))))
 
   ; checks : any/c
-  ;   Provides the checks fixture used by the checks below.
+  ;   Checks the FPS shortcut against rendered bomb-scene pixels while simulation is frozen.
   (define checks
     (test-suite
       "Bomb HUD callbacks"
@@ -61,11 +61,11 @@
            (delete-directory/files folder))))))
 
   ; done : semaphore?
-  ;   Provides the done fixture used by the checks below.
+  ;   Semaphore posted when the GUI-eventspace test run finishes.
   (define done (make-semaphore))
 
   ; failures : any/c
-  ;   Provides the failures fixture used by the checks below.
+  ;   Result of the GUI test-suite run, or #f before the queued callback completes.
   (define failures #f)
   (queue-callback
    (lambda ()

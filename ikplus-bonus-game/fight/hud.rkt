@@ -33,7 +33,8 @@
           (put! (+ x dx) (+ y (* row scale-y) dy) ink))))))
 
 ; draw-fight-hud! : any/c any/c any/c any/c boolean? -> any/c
-;   Draws fight hud in the supplied mutable state.
+;   Draws round points, cumulative scores, human markers, level, time/status and speed using the
+;   original HUD font and sprites.
 (define (draw-fight-hud! bank frame put! paint-sprite! paused?)
   (define h (fight-display-hud frame))
   (define p (fight-display-picture frame))
@@ -89,7 +90,7 @@
   (paint-sprite! (string->symbol (format "speed-~a" (fight-hud-speed h))) 288 10))
 
 ; draw-local-line! : any/c any/c any/c any/c -> void?
-;   Draws local line in the supplied mutable state.
+;   Centers a local message on a black backing rectangle using the HUD font and dedicated text color.
 (define (draw-local-line! bank put! text y)
   (define width (* 8 (string-length text)))
   (define left (quotient (- 320 width) 2))
@@ -102,7 +103,8 @@
     (draw-glyph! put! font 8 code (+ left (* x 8)) y local-ink-index)))
 
 ; draw-scene-message! : any/c any/c any/c any/c any/c -> any/c
-;   Draws scene message in the supplied mutable state.
+;   Draws a local multiplayer result or delegates an original message to the scripted message
+;   renderer.
 (define (draw-scene-message! bank picture put! paint-sprite! paint-speaker!)
   (define id (fight-picture-message picture))
   (cond
@@ -115,7 +117,8 @@
     [else (draw-retail-message! bank picture put! paint-sprite! paint-speaker!)]))
 
 ; draw-retail-message! : any/c any/c any/c any/c any/c -> void?
-;   Draws retail message in the supplied mutable state.
+;   Interprets an original message script, including ranked names, numbers and doubled text, and
+;   paints its speaker and decorations.
 (define (draw-retail-message! bank picture put! paint-sprite! paint-speaker!)
   (define id (fight-picture-message picture))
   (define speaker (fight-picture-speaker picture))
@@ -186,7 +189,7 @@
       (paint-sprite! (string->symbol (format "decoration-~a" phase)) x y))))
 
 ; draw-belt-message! : any/c any/c any/c -> any/c
-;   Draws belt message in the supplied mutable state.
+;   Draws all three local players' belt names or an original auxiliary belt message.
 (define (draw-belt-message! bank frame put!)
   (define id (fight-picture-aux-id (fight-display-picture frame)))
   (cond
@@ -199,7 +202,8 @@
     [else (draw-retail-belt-message! bank frame put! id)]))
 
 ; draw-retail-belt-message! : any/c any/c any/c any/c -> void?
-;   Draws retail belt message in the supplied mutable state.
+;   Interprets an original auxiliary text script with cursor movement and score-derived belt-name
+;   substitutions.
 (define (draw-retail-belt-message! bank frame put! id)
   (when id
     (define script (bank-bytes bank (string->symbol (format "aux-~a" id))))

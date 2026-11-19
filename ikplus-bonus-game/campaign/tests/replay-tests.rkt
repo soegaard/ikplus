@@ -19,7 +19,8 @@
         [(< (modulo tick 35) 23) (bitwise-ior pad-down pad-right)] [else 0]))
 
 ; replay : any/c any/c boolean? -> (values list? list? any/c)
-;   Exercises replay using the explicit fixtures or arguments supplied by this check.
+;   Replays fixed fight inputs through round seven, collecting bonus transitions and awards while
+;   varying input source, batching and view reads.
 (define (replay source batch-size read-views?)
   (define c (make-campaign-session bank masks #:seed 49))
   (define input (make-game-input))

@@ -31,80 +31,80 @@
 
 (struct flying-leaf (x y age sway speed) #:mutable #:transparent)
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Wrapped 16-bit horizontal position; subtract 32 to obtain the screen pixel coordinate.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Wrapped 16-bit screen row, incremented on odd master ticks while falling.
 ;; age : exact-integer?
-;;   Age retained by the flying leaf record.
+;;   Number of updates since spawning; currently counted but not used to control motion.
 ;; sway : exact-integer?
-;;   Sway retained by the flying leaf record.
+;;   Unused field; initialized to 0 and never read or updated by the simulation.
 ;; speed : exact-integer?
-;;   Speed retained by the flying leaf record.
+;;   Unused field; drift and descent are computed directly by step-leaf! instead.
 ;; `mask` records surviving pixels in the leaf's two 16-pixel source rows.
 ;; The retail sprite eraser restores the unmodified backdrop, so a crawler
 ;; that crosses a landed leaf permanently removes the pixels it covered.
 (struct grounded-leaf (x y mask) #:mutable #:transparent)
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Horizontal position at landing, including the 32-pixel blitter offset.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Screen row of the landed leaf's upper pixel row.
 ;; mask : exact-integer?
-;;   Mask retained by the grounded leaf record.
+;;   Surviving pixels in two 16-pixel rows; bit 16 * row + column is one when still visible.
 (struct periscope (x y location-index script index hold frame wake wake-delay)
   #:mutable #:transparent)
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Horizontal destination including the 32-pixel blitter offset.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Screen row of the periscope's destination.
 ;; location-index : exact-integer?
-;;   Location index retained by the periscope record.
+;;   Index of the original destination, from 0 through 7, used by capture labels and masks.
 ;; script : (vectorof exact-nonnegative-integer?)
-;;   Script retained by the periscope record.
+;;   Pose commands: low five bits select art, high-bit commands pause, $FE probes and $FF ends.
 ;; index : exact-integer?
-;;   Index retained by the periscope record.
+;;   Current command index; advances on master ticks divisible by four when not holding.
 ;; hold : exact-integer?
-;;   Hold in this model’s service ticks.
+;;   Remaining updates to pause before reading another script command.
 ;; frame : exact-integer?
-;;   Frame retained by the periscope record.
+;;   Current pose number, or $FE for the one-scanline probe image.
 ;; wake : exact-integer?
-;;   Wake retained by the periscope record.
+;;   Current wake-animation frame, cycling from 0 through 6.
 ;; wake-delay : exact-integer?
-;;   Wake delay retained by the periscope record.
+;;   Updates remaining before advancing the wake frame; reloads to 5 after becoming negative.
 (struct periscope-view (location-index x y frame wake) #:transparent)
 ;; location-index : exact-integer?
-;;   Location index retained by the periscope view record.
+;;   Destination index copied from the live periscope for capture labels and placement masks.
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Captured horizontal destination including the 32-pixel blitter offset.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Captured screen row of the periscope destination.
 ;; frame : exact-integer?
-;;   Frame retained by the periscope view record.
+;;   Captured pose number, with $FE identifying the probe image.
 ;; wake : exact-integer?
-;;   Wake retained by the periscope view record.
+;;   Captured wake-animation frame, from 0 through 6.
 (struct periscope-showcase (tick sprites) #:mutable #:transparent)
 ;; tick : exact-nonnegative-integer?
-;;   Tick in this model’s service ticks.
+;;   Number of 50 Hz diagnostic updates since the eight scripts were created.
 ;; sprites : (vectorof (or/c #f periscope?))
-;;   Sprites retained by the periscope showcase record.
+;;   Eight periscope slots, one per destination; completed scripts are replaced by #f.
 (struct background-world (tick seed flying grounded worm-x worm-age periscope)
   #:mutable #:transparent)
 ;; tick : exact-integer?
-;;   Tick in this model’s service ticks.
+;;   Last scenery tick supplied by the scheduler, or the standalone diagnostic update count.
 ;; seed : exact-integer?
-;;   Seed retained by the background world record.
+;;   State of the standalone diagnostic random generator; production supplies its own draws.
 ;; flying : (listof flying-leaf?)
-;;   Flying retained by the background world record.
+;;   The active falling leaf as a one-element list, or an empty list when none is falling.
 ;; grounded : (listof grounded-leaf?)
-;;   Grounded retained by the background world record.
+;;   Up to sixteen landed leaves, oldest first; the forced worm preview may create thirty.
 ;; worm-x : (or/c #f exact-integer?)
-;;   Worm x retained by the background world record.
+;;   Screen position of the larger diagnostic leaf-eater; #f when the preview is inactive.
 ;; worm-age : exact-integer?
-;;   Worm age retained by the background world record.
+;;   Updates since the diagnostic leaf-eater started, used to choose its animation frame.
 ;; periscope : (or/c #f periscope?)
-;;   Periscope retained by the background world record.
+;;   Active periscope script and placement, or #f between appearances.
 
 ; make-background-world : [#:seed exact-integer?] -> background-world?
-;   Creates background world for the supplied arguments.
+;   Creates an empty scenery model with the given diagnostic random seed.
 (define (make-background-world #:seed [seed #x1988])
   (background-world 0 seed '() '() #f 0 #f))
 
@@ -127,7 +127,7 @@
 ;; the simulation intentionally retains the original X for its thresholds.
 
 ; leaf-starts : vector?
-;   Holds leaf starts for the operations in this module.
+;   Sixteen retail spawn positions, with 32 added to X for the blitter coordinate system.
 (define leaf-starts
   (let ([xs (scenery-table 'LeafInitialXPositions)]
         [ys (scenery-table 'LeafInitialYPositions)])
@@ -137,18 +137,18 @@
 ;; Signed movement table $19C84, sampled once per update.
 
 ; leaf-drift : vector?
-;   Holds leaf drift for the operations in this module.
+;   Signed horizontal deltas decoded from the original sixteen-entry leaf drift table.
 (define leaf-drift
   (for/vector ([word (in-vector (scenery-table 'LeafDriftDeltas))])
     (if (>= word #x8000) (- word #x10000) word)))
 
 ; start-leaf! : any/c -> any/c
-;   Starts leaf in the supplied mutable state.
+;   Chooses one of the sixteen spawn sites using the diagnostic random generator.
 (define (start-leaf! bg)
   (background-start-leaf! bg (rand! bg 16)))
 
 ; background-start-leaf! : any/c any/c -> any/c
-;   Applies background start leaf to the supplied mutable state.
+;   Replaces the falling leaf with a fresh leaf at the selected retail spawn site.
 (define (background-start-leaf! bg site)
   (define pos (vector-ref leaf-starts site))
   (set-background-world-flying!
@@ -158,7 +158,7 @@
 ;; $FE selects the special one-scanline probe cell, and $FF ends the event.
 
 ; periscope-scripts : vector?
-;   Holds periscope scripts for the operations in this module.
+;   Eight retail pose-command sequences, including hold, probe and end markers.
 (define periscope-scripts
   (vector
    '#(#xfe 0 1 2 3 #x84 #x84 #x84 5 6 7 8 9 #x8a #x8a #x8a
@@ -182,7 +182,7 @@
 ;; is positioned 32px to the left in main.rkt.
 
 ; periscope-positions : vector?
-;   Holds periscope positions for the operations in this module.
+;   Eight retail destinations, with X expressed in blitter coordinates.
 (define periscope-positions
   (let ([xs (scenery-table 'PeriscopeXPositions)]
         [ys (scenery-table 'PeriscopeYPositions)])
@@ -190,13 +190,13 @@
       (cons (+ x 32) y))))
 
 ; background-force-periscope! : any/c -> any/c
-;   Applies background force periscope to the supplied mutable state.
+;   Starts a diagnostic appearance with independently chosen script and destination indices.
 (define (background-force-periscope! bg)
   (define position-index (rand! bg 8))
   (background-start-periscope! bg (rand! bg 8) position-index))
 
 ; background-start-periscope! : any/c any/c any/c -> any/c
-;   Applies background start periscope to the supplied mutable state.
+;   Installs a periscope at the selected destination with its script cursor and timers reset.
 (define (background-start-periscope! bg script-index position-index)
   (define pos (vector-ref periscope-positions position-index))
   (define script (vector-ref periscope-scripts script-index))
@@ -204,31 +204,31 @@
    bg (periscope (car pos) (cdr pos) position-index script 0 0 #xfe 0 0)))
 
 ; background-periscope-frame : any/c -> any/c
-;   Returns background periscope frame for the supplied state or lookup arguments.
+;   Returns the active periscope pose or $FE probe marker; #f means no periscope is active.
 (define (background-periscope-frame bg)
   (define p (background-world-periscope bg))
   (and p (periscope-frame p)))
 
 ; background-periscope-position : any/c -> any/c
-;   Returns background periscope position for the supplied state or lookup arguments.
+;   Returns the active periscope's blitter-coordinate pair, or #f when absent.
 (define (background-periscope-position bg)
   (define p (background-world-periscope bg))
   (and p (cons (periscope-x p) (periscope-y p))))
 
 ; background-periscope-location-index : any/c -> any/c
-;   Returns background periscope location index for the supplied state or lookup arguments.
+;   Returns the active destination index, or #f between periscope appearances.
 (define (background-periscope-location-index bg)
   (define p (background-world-periscope bg))
   (and p (periscope-location-index p)))
 
 ; background-periscope-wake-frame : any/c -> any/c
-;   Returns background periscope wake frame for the supplied state or lookup arguments.
+;   Returns the active wake-animation frame, or #f when no periscope is present.
 (define (background-periscope-wake-frame bg)
   (define p (background-world-periscope bg))
   (and p (periscope-wake p)))
 
 ; background-periscope-probe? : any/c -> boolean?
-;   Tests whether background periscope probe holds for the supplied state.
+;   Reports whether the active periscope is displaying the $FE probe image.
 (define (background-periscope-probe? bg)
   (equal? (background-periscope-frame bg) #xfe))
 
@@ -262,7 +262,7 @@
   alive?)
 
 ; step-periscope! : any/c any/c -> void?
-;   Advances periscope in the supplied mutable state.
+;   Advances the active script and removes the periscope when its end marker is reached.
 (define (step-periscope! bg tick)
   (define p (background-world-periscope bg))
   (when (and p (not (advance-periscope! p tick)))
@@ -283,7 +283,7 @@
                 0 0 #xfe 0 0))))
 
 ; periscope-showcase-step! : any/c -> void?
-;   Applies periscope showcase step to the supplied mutable state.
+;   Advances all eight diagnostic scripts once and clears completed slots.
 (define (periscope-showcase-step! state)
   (define tick (add1 (periscope-showcase-tick state)))
   (set-periscope-showcase-tick! state tick)
@@ -306,13 +306,13 @@
                     (periscope-frame p) (periscope-wake p))))
 
 ; take-last-16 : any/c -> any/c
-;   Returns take last 16 for the supplied state or lookup arguments.
+;   Keeps the newest sixteen list entries, preserving their chronological order.
 (define (take-last-16 items)
   (define extra (- (length items) 16))
   (if (positive? extra) (list-tail items extra) items))
 
 ; commit-grounded-leaf! : any/c any/c -> any/c
-;   Applies commit grounded leaf to the supplied mutable state.
+;   Adds a landed leaf and reproduces pixel erasure when reusing the oldest of sixteen slots.
 (define (commit-grounded-leaf! bg leaf)
   (define history (background-world-grounded bg))
   ;; Retail paints the new two-row mark before restoring the old three-row
@@ -331,7 +331,7 @@
   (set-background-world-grounded! bg (take-last-16 (append history (list leaf)))))
 
 ; step-leaf! : any/c any/c [any/c] -> void?
-;   Advances leaf in the supplied mutable state.
+;   Applies sampled horizontal drift and odd-tick descent, then records the leaf when it lands.
 (define (step-leaf! bg tick [sample #f])
   (when (pair? (background-world-flying bg))
     (define leaf (car (background-world-flying bg)))
@@ -430,7 +430,7 @@
   (set-background-world-worm-age! bg 0))
 
 ; background-step! : any/c -> void?
-;   Applies background step to the supplied mutable state.
+;   Runs the standalone capture scheduler, including random spawns and the diagnostic leaf-eater.
 (define (background-step! bg)
   (define tick (add1 (background-world-tick bg)))
   (set-background-world-tick! bg tick)
@@ -460,7 +460,7 @@
   (void))
 
 ; background-step-active! : any/c any/c any/c any/c -> void?
-;   Applies background step active to the supplied mutable state.
+;   Advances existing leaf and periscope animations using the production scheduler's clock and draws.
 (define (background-step-active! bg scenery-tick master sample)
   (set-background-world-tick! bg scenery-tick)
   (step-leaf! bg master sample)
@@ -471,11 +471,11 @@
   (require rackunit racket/list)
 
   ; b1 : any/c
-  ;   Holds b1 for the operations in this module.
+  ;   First seeded model used to compare two identical 600-tick diagnostic runs.
   (define b1 (make-background-world #:seed 123))
 
   ; b2 : any/c
-  ;   Holds b2 for the operations in this module.
+  ;   Independently created model with the same seed, expected to reproduce b1 exactly.
   (define b2 (make-background-world #:seed 123))
   (for ([_ (in-range 600)])
     (background-step! b1)
@@ -487,7 +487,7 @@
   (check-true (<= 0 (background-periscope-location-index b1) 7))
 
   ; saw-periscope-end? : any/c
-  ;   Initializes saw periscope end before this component begins servicing events.
+  ;   Records whether the forced periscope finishes within the bounded test run.
   (define saw-periscope-end? #f)
   (for ([_ (in-range 600)])
     (background-step! b1)
@@ -502,7 +502,8 @@
   ;; locations, and finish within the 512-tick capture window.
 
   ; showcase : any/c
-  ;   Holds showcase for the operations in this module.
+  ;   Eight-script diagnostic model used to verify destinations, visible poses and eventual
+  ;   completion.
   (define showcase (make-periscope-showcase))
   (check-equal? (length (periscope-showcase-views showcase)) 8)
   (check-equal? (map periscope-view-location-index
@@ -510,7 +511,7 @@
                 '(0 1 2 3 4 5 6 7))
 
   ; seen-poses : vector?
-  ;   Holds seen poses for the operations in this module.
+  ;   Per-destination flags recording whether a non-probe periscope pose was observed.
   (define seen-poses (make-vector 8 #f))
   (for ([_ (in-range 512)])
     (periscope-showcase-step! showcase)
@@ -523,7 +524,7 @@
   ;; aligned 32-pixel restore rectangle eats both rows at landing Y=108.
 
   ; leaf-test : any/c
-  ;   Holds leaf test for the operations in this module.
+  ;   Two landed leaves used to check complete and partial erasure by a crawler trail.
   (define leaf-test (make-background-world))
   (set-background-world-grounded!
    leaf-test (list (grounded-leaf 267 108 #xffffffff)
@@ -540,7 +541,7 @@
   ;; The same sprite at Y=100 cannot erase landed leaves at Y=108.
 
   ; control : any/c
-  ;   Holds control for the operations in this module.
+  ;   Forced leaf pile used to verify that a nonoverlapping crawler leaves all pixels intact.
   (define control (make-background-world))
   (background-force-leaf-pile! control)
   (background-erase-crawler-trail! control 296 100)
@@ -549,7 +550,7 @@
   ;; The source compares the wrapped X word as signed before its +3 nudge.
 
   ; raw : any/c
-  ;   Holds raw for the operations in this module.
+  ;   Falling-leaf fixture whose X has bit 15 set, exercising signed comparison after word wrapping.
   (define raw (make-background-world))
   (set-background-world-flying! raw (list (flying-leaf #x8000 50 0 0 0)))
   (background-step-active! raw 1 2 (lambda () 0))
@@ -557,7 +558,7 @@
   ;; Reusing a slot that covers the freshly landed leaf removes its pixels.
 
   ; overlap : any/c
-  ;   Holds overlap for the operations in this module.
+  ;   Full sixteen-leaf history arranged so reusing the oldest slot erases the newly landed leaf.
   (define overlap (make-background-world))
   (set-background-world-grounded!
    overlap (cons (grounded-leaf 267 108 #xffffffff)

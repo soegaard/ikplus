@@ -8,12 +8,12 @@
 (provide force-move! select-request! update-animation! displaced-x)
 
 ; move-byte : any/c any/c any/c -> any/c
-;   Returns move byte for the supplied state or lookup arguments.
+;   Reads a byte from an original animation stream using its Amiga base address and index.
 (define (move-byte state address index)
   (bank-u8 (fight-state-bank state) 'moves (+ address index)))
 
 ; initialize-cursors! : any/c any/c any/c -> any/c
-;   Applies initialize cursors to the supplied mutable state.
+;   Starts a move's animation stream and clears hold, reversal, turning and recovery state.
 (define (initialize-cursors! state f move)
   (define start (move-byte state #x9e0a move))
   (set-fighter-active! f move)
@@ -29,13 +29,14 @@
   (set-fighter-recovery?! f #f))
 
 ; force-move! : any/c any/c any/c -> any/c
-;   Forces move in the supplied mutable state.
+;   Immediately starts a move and seeds its idle counter with the move ID.
 (define (force-move! state f move)
   (set-fighter-idle! f move)
   (initialize-cursors! state f move))
 
 ; select-request! : any/c any/c [#:trousers? boolean?] -> any/c
-;   Selects request in the supplied mutable state.
+;   Starts the requested move or selects idle animation, including the random and requested trousers
+;   variation.
 (define (select-request! state f #:trousers? [trousers? #f])
   (define move (fighter-request f))
   (cond [(positive? move) (force-move! state f move)]
@@ -54,7 +55,8 @@
                [else (initialize-cursors! state f 0)])]))
 
 ; displaced-x : any/c any/c any/c any/c any/c -> any/c
-;   Returns displaced x for the supplied state or lookup arguments.
+;   Applies byte-wrapped horizontal movement and clamps the body span to the arena, respecting facing
+;   and movement direction.
 (define (displaced-x x delta span facing direction)
   (define x1 (u8 ((if (zero? direction) + -) x delta)))
   (define right (u8 (+ x1 (if (zero? direction) span 40))))
@@ -66,7 +68,8 @@
   (if (>= bounded 208) 16 bounded))
 
 ; displace! : any/c any/c boolean? -> any/c
-;   Applies displace to the supplied mutable state.
+;   Reads the current frame's displacement and pose span and updates the fighter's bounded horizontal
+;   anchor.
 (define (displace! state f reverse?)
   (define delta (move-byte state #x9f28 (fighter-cursor f)))
   (define span (bank-u8 (fight-state-bank state) 'span (+ #x98a2 (fighter-pose f))))
@@ -75,7 +78,8 @@
                                  (bitwise-xor facing (if reverse? 1 0)))))
 
 ; apply-frame! : any/c any/c any/c -> any/c
-;   Applies frame in the supplied mutable state.
+;   Applies turning, foreground-order and recovery flags, moves the fighter and advances its
+;   next-frame cursor.
 (define (apply-frame! state f flags)
   (when (flag? flags #x02)
     (set-fighter-facing! f (bitwise-xor (fighter-facing f) 1))
@@ -89,7 +93,7 @@
   (set-fighter-next! f (u8 (add1 (fighter-cursor f)))))
 
 ; recover! : any/c any/c -> void?
-;   Applies recover to the supplied mutable state.
+;   Starts the appropriate get-up move once hit delay and human/AI recovery conditions allow it.
 (define (recover! state f)
   (when (and (zero? (fighter-hit-ticks f))
              (if (zero? (fighter-human f))
@@ -103,7 +107,8 @@
     (force-move! state f move)))
 
 ; update-animation! : any/c any/c [#:trousers? boolean?] -> any/c
-;   Updates animation in the supplied mutable state.
+;   Advances, holds or reverses a fighter's move stream according to input and frame flags, or
+;   services recovery.
 (define (update-animation! state f #:trousers? [trousers? #f])
   (cond [(fighter-recovery? f) (recover! state f)]
         [else

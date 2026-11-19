@@ -6,7 +6,7 @@
 (require rackunit "../world.rkt" "../score.rkt")
 
 ; score : any/c
-;   Provides the score fixture used by the checks below.
+;   Tally used to check two deflections followed by a single completion award.
 (define score (make-bonus-score))
 (check-equal? (bonus-score-points score) 0)
 (bonus-score-deflection! score)
@@ -15,7 +15,7 @@
 (check-equal? (bonus-score-deflections score) 2)
 
 ; in-progress : any/c
-;   Provides the in progress fixture used by the checks below.
+;   World switched from active spawning to a drained finish to test completion-award gating.
 (define in-progress (make-world))
 (bonus-score-update-end! score in-progress)
 (check-equal? (bonus-score-points score) 200)
@@ -32,12 +32,12 @@
 ;; A collision with the fighter ends the round with no survival award.
 
 ; hit-world : any/c
-;   Provides the hit world fixture used by the checks below.
+;   World marked as hit to verify that a failed turn earns no survival award.
 (define hit-world (make-world))
 (set-world-hit?! hit-world #t)
 
 ; hit-score : any/c
-;   Provides the hit score fixture used by the checks below.
+;   Tally containing one deflection whose points must survive a failed-turn check.
 (define hit-score (make-bonus-score))
 (bonus-score-deflection! hit-score)
 (bonus-score-update-end! hit-score hit-world)

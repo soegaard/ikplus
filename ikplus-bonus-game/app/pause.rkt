@@ -20,86 +20,86 @@
 (provide pause@)
 
 ; pause@ : unit?
-;   Owns pause state and callbacks for one application instance.
+;   Coordinates manual freezes, animated fight pause and audio/clock/input synchronization.
 (define-unit pause@
   (import configuration^ audio^ clock^ diagnostics^ input^ presenter^ scenes^ scores^
           service^ timing^ trace^)
   (export pause^)
 
   ; attract : syntax
-  ;   Reads and writes attract through its owning component; introduces no copied state.
+  ;   Shared access to the idle-demo session controlling the title, computer fight and Top 50 cycle.
   (define-state-link attract attract-ref attract-set!)
 
   ; campaign : syntax
-  ;   Reads and writes campaign through its owning component; introduces no copied state.
+  ;   Shared access to the match progression state coordinating fights and bonus turns.
   (define-state-link campaign campaign-ref campaign-set!)
 
   ; controller-disconnected? : syntax
-  ;   Reads and writes controller disconnected through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the flag recording a controller loss that requires play to pause.
   (define-state-link controller-disconnected? controller-disconnected?-ref
     controller-disconnected?-set!)
 
   ; fight : syntax
-  ;   Reads and writes fight through its owning component; introduces no copied state.
+  ;   Shared access to the active fight simulation, or #f before a fight has been prepared.
   (define-state-link fight fight-ref fight-set!)
 
   ; last-render-finished-ms : syntax
-  ;   Reads and writes last render finished ms through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the previous running frame's monotonic completion time, or #f after a pause or
+  ;   reset.
   (define-state-link last-render-finished-ms last-render-finished-ms-ref
     last-render-finished-ms-set!)
 
   ; pause-button : syntax
-  ;   Reads and writes pause button through its owning component; introduces no copied state.
+  ;   Shared access to the diagnostics button whose label alternates between Pause and Resume.
   (define-state-link pause-button pause-button-ref pause-button-set!)
 
   ; recovery-slot : syntax
-  ;   Reads and writes recovery slot through its owning component; introduces no copied state.
+  ;   Shared access to the human fighter slot waiting for a replacement input device, or #f.
   (define-state-link recovery-slot recovery-slot-ref recovery-slot-set!)
 
   ; score-origin : syntax
-  ;   Reads and writes score origin through its owning component; introduces no copied state.
+  ;   Shared access to the reason for showing the Top 50: manual browsing, campaign completion or
+  ;   attract mode.
   (define-state-link score-origin score-origin-ref score-origin-set!)
 
   ; score-session : syntax
-  ;   Reads and writes score session through its owning component; introduces no copied state.
+  ;   Shared access to the Top 50 browsing and joystick initials-entry state.
   (define-state-link score-session score-session-ref score-session-set!)
 
   ; session : syntax
-  ;   Reads and writes session through its owning component; introduces no copied state.
+  ;   Shared access to the installed ball bonus session, from practice or campaign progression.
   (define-state-link session session-ref session-set!)
 
   ; simulation : syntax
-  ;   Reads and writes simulation through its owning component; introduces no copied state.
+  ;   Shared access to the ball physics world belonging to the installed bonus session.
   (define-state-link simulation simulation-ref simulation-set!)
 
   ; title-start-ms : syntax
-  ;   Reads and writes title start ms through its owning component; introduces no copied state.
+  ;   Shared access to the monotonic deadline for starting the title animation in sync with audio.
   (define-state-link title-start-ms title-start-ms-ref title-start-ms-set!)
 
   ; trace-state : syntax
-  ;   Reads and writes trace state through its owning component; introduces no copied state.
+  ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
   ; fight-pause-start-ms : any/c
-  ;   Initializes fight pause start ms before this component begins servicing events.
+  ;   The monotonic reference time used for paused HUD blinking.
   (define fight-pause-start-ms #f)
 
   ; fight-pause-phase? : any/c
-  ;   Initializes fight pause phase before this component begins servicing events.
+  ;   The latched bit-4 phase used for paused HUD blinking.
   (define fight-pause-phase? #f)
 
   ; paused? : any/c
-  ;   Initializes paused before this component begins servicing events.
+  ;   The application freeze flag checked before simulation updates.
   (define paused? #f)
 
   ; pause-control : any/c
-  ;   Holds pause control for the operations in this module.
+  ;   The controller for manual pause, animated fight pause and forced freezes.
   (define pause-control (make-pause-control))
 
   ; cancel-fight-pause-request! : -> void?
-  ;   Cancels fight pause request in the component-owned state.
+  ;   Cancels a queued animated-pause request and records the cancellation when GUI tracing is active.
   (define (cancel-fight-pause-request!)
     (when fight
       (define cancelled (fight-cancel-pause-request! fight))
@@ -109,7 +109,8 @@
                          (list cancelled (fight-state-tick fight))))))
 
   ; toggle-pause! : -> void?
-  ;   Toggles pause in the component-owned state.
+  ;   Requests the fight's animated pause or toggles a full freeze, refusing to resume while an input
+  ;   device is still missing.
   (define (toggle-pause!)
     (unless (and paused? recovery-slot)
       (cond [paused? (change-pause! #f)]
@@ -150,7 +151,8 @@
     (request-frame!))
 
   ; advance-one! : -> any/c
-  ;   Advances one in the component-owned state.
+  ;   Performs one permitted manual simulation step while paused and refreshes the frame and
+  ;   diagnostics.
   (define (advance-one!)
     (cond
       [(title-scene?)
@@ -164,7 +166,8 @@
     (request-frame!))
 
   ; next-spawn! : -> void?
-  ;   Applies next spawn to the component-owned state.
+  ;   Pauses ball practice and advances at most 2,000 ticks until another ball spawns or the bonus
+  ;   ends.
   (define (next-spawn!)
     (when (practice-bonus?)
       (unless paused? (toggle-pause!))
@@ -179,7 +182,8 @@
       (request-frame!)))
 
   ; reset-pause! : -> any/c
-  ;   Resets pause in the component-owned state.
+  ;   Clears pause state unless a device-recovery slot requires a freeze, then synchronizes the button
+  ;   label and audio.
   (define (reset-pause!)
     (set! paused? (and recovery-slot #t))
     (pause-control-reset! pause-control (and recovery-slot 'controller-loss))
@@ -189,7 +193,7 @@
     (sync-audio-pause!))
 
   ; fight-pause-tick : -> any/c
-  ;   Returns fight pause tick for the supplied state or lookup arguments.
+  ;   Selects the active fight, campaign-bonus or attract-score counter used for pause-HUD blinking.
   (define (fight-pause-tick)
     (cond [(and campaign (or (bonus-scene?) (bomb-scene?))) (campaign-tick campaign)]
           [(and (fight-scene?) fight) (fight-state-master fight)]
@@ -198,40 +202,40 @@
           [else #f]))
 
   ; reset-pause-hud! : -> void?
-  ;   Resets pause hud in the component-owned state.
+  ;   Starts a wall-clock reference for paused HUD blinking from the active scene counter's bit 4.
   (define (reset-pause-hud!)
     (define base (and paused? (fight-pause-tick)))
     (set! fight-pause-start-ms (and base (current-inexact-monotonic-milliseconds)))
     (set! fight-pause-phase? (and base (bitwise-bit-set? base 4))))
 
   ; paused?-ref : -> any/c
-  ;   Reads the current paused from this component.
+  ;   Returns the application freeze flag checked before simulation updates.
   (define (paused?-ref) paused?)
 
   ; paused?-set! : any/c -> void?
-  ;   Replaces this component’s paused with the supplied value.
+  ;   Replaces the application freeze flag checked before simulation updates.
   (define (paused?-set! value) (set! paused? value))
 
   ; pause-control-ref : -> any/c
-  ;   Reads the current pause control from this component.
+  ;   Returns the controller for manual pause, animated fight pause and forced freezes.
   (define (pause-control-ref) pause-control)
 
   ; pause-control-set! : any/c -> void?
-  ;   Replaces this component’s pause control with the supplied value.
+  ;   Replaces the controller for manual pause, animated fight pause and forced freezes.
   (define (pause-control-set! value) (set! pause-control value))
 
   ; fight-pause-start-ms-ref : -> any/c
-  ;   Reads the current fight pause start ms from this component.
+  ;   Returns the monotonic reference time used for paused HUD blinking.
   (define (fight-pause-start-ms-ref) fight-pause-start-ms)
 
   ; fight-pause-start-ms-set! : any/c -> void?
-  ;   Replaces this component’s fight pause start ms with the supplied value.
+  ;   Replaces the monotonic reference time used for paused HUD blinking.
   (define (fight-pause-start-ms-set! value) (set! fight-pause-start-ms value))
 
   ; fight-pause-phase?-ref : -> any/c
-  ;   Reads the current fight pause phase from this component.
+  ;   Returns the latched bit-4 phase used for paused HUD blinking.
   (define (fight-pause-phase?-ref) fight-pause-phase?)
 
   ; fight-pause-phase?-set! : any/c -> void?
-  ;   Replaces this component’s fight pause phase with the supplied value.
+  ;   Replaces the latched bit-4 phase used for paused HUD blinking.
   (define (fight-pause-phase?-set! value) (set! fight-pause-phase? value)))

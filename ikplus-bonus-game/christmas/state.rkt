@@ -11,52 +11,53 @@
 (struct christmas-state ([enabled? #:mutable] [revision #:mutable]
                                               [weather-tick #:mutable] [notice-left #:mutable]))
 ;; enabled? : boolean?
-;;   Whether enabled.
+;;   #t when seasonal artwork and music are requested.
 ;; revision : exact-nonnegative-integer?
-;;   Revision identifying the current state/publication.
+;;   Counter incremented on each activation change so presentation caches can detect a new theme.
 ;; weather-tick : exact-nonnegative-integer?
-;;   Weather tick retained by the christmas state record.
+;;   Decorative animation counter reset when Christmas mode is enabled.
 ;; notice-left : exact-nonnegative-integer?
-;;   Notice left retained by the christmas state record.
+;;   Remaining updates for the on/off announcement, reset to 100 on a mode change.
 (struct christmas-view (enabled? revision weather-tick notice) #:transparent)
 ;; enabled? : boolean?
-;;   Whether enabled.
+;;   Snapshot of whether seasonal artwork and music are requested.
 ;; revision : exact-nonnegative-integer?
-;;   Revision identifying the current state/publication.
+;;   Activation-change counter copied into the presentation snapshot.
 ;; weather-tick : exact-nonnegative-integer?
-;;   Weather tick retained by the christmas view record.
+;;   Decorative animation time copied into the presentation snapshot.
 ;; notice : (or/c #f string?)
-;;   Notice retained by the christmas view record.
+;;   Temporary MERRY KICKMAS or CHRISTMAS OFF message, or #f after its countdown expires.
 (struct snowflake (start-x start-y drift fall phase near?) #:transparent)
 ;; start-x : exact-integer?
-;;   Start x retained by the snowflake record.
+;;   Initial horizontal position in sixteenths of a screen pixel.
 ;; start-y : exact-integer?
-;;   Start y retained by the snowflake record.
+;;   Initial vertical position in sixteenths of a screen pixel.
 ;; drift : exact-integer?
-;;   Drift retained by the snowflake record.
+;;   Signed horizontal motion per weather tick, in sixteenths of a pixel.
 ;; fall : exact-integer?
-;;   Fall retained by the snowflake record.
+;;   Downward motion per weather tick, in sixteenths of a pixel.
 ;; phase : exact-integer?
-;;   Phase retained by the snowflake record.
+;;   Initial index into the sixteen-step horizontal sway table.
 ;; near? : boolean?
-;;   Whether near.
+;;   #t for the ten larger foreground flakes, which use a faster fall range.
 (struct snow-pixel (x y near?) #:transparent)
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Wrapped horizontal screen coordinate in the 320-pixel courtyard.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Wrapped vertical screen coordinate in the 200-pixel courtyard.
 ;; near? : boolean?
-;;   Whether near.
+;;   Selects the larger foreground stamp instead of the one-pixel distant stamp.
 
 ; make-christmas-state : [boolean?] -> any/c
-;   Creates christmas state for the supplied arguments.
+;   Creates a fresh decorative clock and applies the requested initial activation state.
 (define (make-christmas-state [enabled? #f])
   (define state (christmas-state #f 0 0 0))
   (christmas-set-enabled! state enabled?)
   state)
 
 ; christmas-set-enabled! : any/c boolean? -> void?
-;   Applies christmas set enabled to the supplied mutable state.
+;   Changes the mode, increments its revision and starts a notice; enabling also restarts the weather
+;   clock.
 (define (christmas-set-enabled! state enabled?)
   (unless (eq? (christmas-state-enabled? state) enabled?)
     (set-christmas-state-enabled?! state enabled?)
@@ -75,7 +76,7 @@
   (when (positive? left) (set-christmas-state-notice-left! state (sub1 left))))
 
 ; christmas-snapshot : any/c -> christmas-view?
-;   Returns christmas snapshot for the supplied state or lookup arguments.
+;   Copies theme state into an immutable view and chooses the still-active announcement text.
 (define (christmas-snapshot state)
   (define enabled? (christmas-state-enabled? state))
   (christmas-view enabled? (christmas-state-revision state) (christmas-state-weather-tick state)
@@ -86,7 +87,8 @@
 ;; so missed or repeated paints have no effect on the next positions.
 
 ; flakes : list?
-;   Holds flakes for the operations in this module.
+;   Forty-eight reproducible snow trajectories generated from a private seed without consuming
+;   gameplay randomness.
 (define flakes
   (parameterize ([current-pseudo-random-generator (make-pseudo-random-generator)])
     (random-seed #x584d4153)
@@ -97,11 +99,12 @@
                  (random 16) near?))))
 
 ; sway : vector?
-;   Holds sway for the operations in this module.
+;   Sixteen-step horizontal oscillation table; each unit contributes half a screen pixel.
 (define sway '#(0 1 2 3 4 4 3 2 0 -1 -2 -3 -4 -4 -3 -2))
 
 ; christmas-snowfall : any/c -> list?
-;   Returns christmas snowfall for the supplied state or lookup arguments.
+;   Computes wrapped pixel positions from fixed trajectories and the weather tick without mutating
+;   gameplay state.
 (define (christmas-snowfall tick)
   (for/list ([flake (in-list flakes)])
     (define phase (modulo (+ (snowflake-phase flake) (quotient tick 8)) (vector-length sway)))
@@ -114,6 +117,6 @@
                 (snowflake-near? flake))))
 
 ; christmas-light-phase : any/c -> integer?
-;   Returns christmas light phase for the supplied state or lookup arguments.
+;   Selects one of four bulb phases, changing every twenty-five weather ticks.
 (define (christmas-light-phase tick)
   (modulo (quotient tick 25) 4))

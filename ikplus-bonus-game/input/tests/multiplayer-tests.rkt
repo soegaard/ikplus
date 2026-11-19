@@ -16,7 +16,7 @@
                 #:generation id))
 
 ; input-fixture : -> any/c
-;   Exercises input fixture using the explicit fixtures or arguments supplied by this check.
+;   Creates focused player input with three controllers observed in their neutral state.
 (define (input-fixture)
   (define input (make-player-input))
   (player-input-focus! input #t)
@@ -24,7 +24,7 @@
   input)
 
 ; codes : any/c any/c -> vector?
-;   Exercises codes using the explicit fixtures or arguments supplied by this check.
+;   Converts each assigned source's controls into the original five-bit fight input code.
 (define (codes input sources)
   (for/vector ([source (in-vector sources)])
     (controls-fight-code (player-input-controls input source))))

@@ -7,32 +7,32 @@
          "../bank.rkt" "../store.rkt" "../table.rkt")
 
 ; defaults : any/c
-;   Provides the defaults fixture used by the checks below.
+;   Original Top-50 table used as the baseline for qualification, entry or persistence checks.
 (define defaults (make-default-highscore-table (load-highscore-bank)))
 
 ; in-temp-table : any/c -> any/c
-;   Exercises in temp table using the explicit fixtures or arguments supplied by this check.
+;   Runs a storage test with a temporary score-file path and always removes its directory afterward.
 (define (in-temp-table test)
   (define directory (make-temporary-file "ikplus-top50-test-~a" 'directory))
   (dynamic-wind void (lambda () (test (build-path directory "scores.json")))
                 (lambda () (delete-directory/files directory))))
 
 ; next-update : any/c -> any/c
-;   Exercises next update using the explicit fixtures or arguments supplied by this check.
+;   Waits up to five seconds for a storage-worker reply, failing the test if none arrives.
 (define (next-update inbox)
   (define update (sync/timeout 5 inbox))
   (unless update (fail-check "the Top 50 worker did not respond"))
   update)
 
 ; open-store : any/c -> (values any/c any/c any/c)
-;   Exercises open store using the explicit fixtures or arguments supplied by this check.
+;   Starts an isolated store and returns its command channel, reply channel and first load result.
 (define (open-store path)
   (define inbox (make-async-channel))
   (values (start-highscore-store path defaults (lambda (update) (async-channel-put inbox update)))
           inbox (next-update inbox)))
 
 ; close-store! : any/c any/c any/c -> any/c
-;   Exercises close store using the explicit fixtures or arguments supplied by this check.
+;   Requests worker shutdown and consumes replies until the final closing update arrives.
 (define (close-store! worker inbox serial)
   (highscore-store-close! worker serial)
   (let loop ()

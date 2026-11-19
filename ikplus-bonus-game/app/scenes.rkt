@@ -36,107 +36,106 @@
 (provide scenes@)
 
 ; scenes@ : unit?
-;   Owns scenes state and callbacks for one application instance.
+;   Creates and switches title, fight, bonus and setup models and coordinates campaign restarts.
 (define-unit scenes@
   (import configuration^ ambient^ audio^ clock^ diagnostics^ input^ lifecycle^ pause^
           periscope^ presenter^ scenery^ scores^ timing^ trace^ window^)
   (export scenes^)
 
   ; audio-trace-state : syntax
-  ;   Reads and writes audio trace state through its owning component; introduces no copied state.
+  ;   Shared access to the collector for audio timing and buffer-depth diagnostics.
   (define-state-link audio-trace-state audio-trace-state-ref audio-trace-state-set!)
 
   ; bomb-renderer : syntax
-  ;   Reads and writes bomb renderer through its owning component; introduces no copied state.
+  ;   Shared access to the cached bomb sprites and drawing resources.
   (define-state-link bomb-renderer bomb-renderer-ref bomb-renderer-set!)
 
   ; callback-rate : syntax
-  ;   Reads and writes callback rate through its owning component; introduces no copied state.
+  ;   Shared access to the measured rendering callbacks per second over the latest reporting interval.
   (define-state-link callback-rate callback-rate-ref callback-rate-set!)
 
   ; effects : syntax
-  ;   Reads and writes effects through its owning component; introduces no copied state.
+  ;   Shared access to the audio engine that sends music and sound-effect commands to its worker.
   (define-state-link effects effects-ref effects-set!)
 
   ; fight-renderer : syntax
-  ;   Reads and writes fight renderer through its owning component; introduces no copied state.
+  ;   Shared access to the cached fighter drawing resources shared by fights and score presentations.
   (define-state-link fight-renderer fight-renderer-ref fight-renderer-set!)
 
   ; fps-start-ms : syntax
-  ;   Reads and writes fps start ms through its owning component; introduces no copied state.
+  ;   Shared access to the monotonic start time of the current FPS measurement interval.
   (define-state-link fps-start-ms fps-start-ms-ref fps-start-ms-set!)
 
   ; frame-count : syntax
-  ;   Reads and writes frame count through its owning component; introduces no copied state.
+  ;   Shared access to the number of completed render callbacks in the current FPS interval.
   (define-state-link frame-count frame-count-ref frame-count-set!)
 
   ; gpu? : syntax
-  ;   Reads and writes gpu through its owning component; introduces no copied state.
+  ;   Shared access to the flag selecting GPU presentation instead of raster presentation.
   (define-state-link gpu? gpu?-ref gpu?-set!)
 
   ; match-sources : syntax
-  ;   Reads and writes match sources through its owning component; introduces no copied state.
+  ;   Shared access to the vector assigning each human fighter a keyboard or controller source.
   (define-state-link match-sources match-sources-ref match-sources-set!)
 
   ; paused? : syntax
-  ;   Reads and writes paused through its owning component; introduces no copied state.
+  ;   Shared access to the application freeze flag checked before simulation updates.
   (define-state-link paused? paused?-ref paused?-set!)
 
   ; recovery-slot : syntax
-  ;   Reads and writes recovery slot through its owning component; introduces no copied state.
+  ;   Shared access to the human fighter slot waiting for a replacement input device, or #f.
   (define-state-link recovery-slot recovery-slot-ref recovery-slot-set!)
 
   ; scenery-state : syntax
-  ;   Reads and writes scenery state through its owning component; introduces no copied state.
+  ;   Shared access to the scheduler selecting and advancing one original scenery event at a time.
   (define-state-link scenery-state scenery-state-ref scenery-state-set!)
 
   ; score-error : syntax
-  ;   Reads and writes score error through its owning component; introduces no copied state.
+  ;   Shared access to the latest high-score loading, saving or presentation error.
   (define-state-link score-error score-error-ref score-error-set!)
 
   ; score-session : syntax
-  ;   Reads and writes score session through its owning component; introduces no copied state.
+  ;   Shared access to the Top 50 browsing and joystick initials-entry state.
   (define-state-link score-session score-session-ref score-session-set!)
 
   ; selection-box-control : syntax
-  ;   Reads and writes selection box control through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the diagnostics checkbox for the selected-ball outline.
   (define-state-link selection-box-control selection-box-control-ref selection-box-control-set!)
 
   ; sounds? : syntax
-  ;   Reads and writes sounds through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling audible sound effects.
   (define-state-link sounds? sounds?-ref sounds?-set!)
 
   ; title-renderer : syntax
-  ;   Reads and writes title renderer through its owning component; introduces no copied state.
+  ;   Shared access to the cached logo, particle and title-panel drawing resources.
   (define-state-link title-renderer title-renderer-ref title-renderer-set!)
 
   ; trace-state : syntax
-  ;   Reads and writes trace state through its owning component; introduces no copied state.
+  ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
   ; window : syntax
-  ;   Reads and writes window through its owning component; introduces no copied state.
+  ;   Shared access to the top-level game frame.
   (define-state-link window window-ref window-set!)
 
   ; direct-setup? : any/c
-  ;   Holds direct setup for the operations in this module.
+  ;   Requests player assignment before a direct fight launch with more than one human.
   (define direct-setup? (and direct-fight? (> initial-player-count 1)))
 
   ; player-count : any/c
-  ;   Holds player count for the operations in this module.
+  ;   The selected number of human fighters, from one to three.
   (define player-count initial-player-count)
 
   ; setup : any/c
-  ;   Holds setup for the operations in this module.
+  ;   The pre-match assignment screen for joining human players.
   (define setup (and direct-setup? (make-player-setup player-count)))
 
   ; collision-buffers : any/c
-  ;   Holds collision buffers for the operations in this module.
+  ;   Decoded visible sprite masks shared by newly created ball bonus sessions.
   (define collision-buffers (load-visible-collision-masks))
 
   ; scene : any/c
-  ;   Holds scene for the operations in this module.
+  ;   The active presentation selector, such as title, fight, bonus, bomb or highscores.
   (define scene
     (cond [direct-bomb? 'bomb]
           [direct-highscores? 'highscores]
@@ -145,105 +144,106 @@
                                initial-ambient (and direct-fight? (not direct-setup?)))]))
 
   ; title : any/c
-  ;   Initializes title before this component begins servicing events.
+  ;   The title animation model, or #f when its presentation is not active.
   (define title #f)
 
   ; title-unavailable? : any/c
-  ;   Initializes title unavailable before this component begins servicing events.
+  ;   The flag preventing repeated initialization attempts after a title resource failure.
   (define title-unavailable? #f)
 
   ; title-start-ms : any/c
-  ;   Initializes title start ms before this component begins servicing events.
+  ;   The monotonic deadline for starting the title animation in sync with audio.
   (define title-start-ms #f)
 
   ; title-scene? : -> boolean?
-  ;   Tests whether title scene holds for the supplied state.
+  ;   Reports whether the application currently presents the title or player-assignment screen.
   (define (title-scene?) (eq? scene 'title))
 
   ; fight-scene? : -> boolean?
-  ;   Tests whether fight scene holds for the supplied state.
+  ;   Reports whether the application currently presents a fight, including an idle demo.
   (define (fight-scene?) (eq? scene 'fight))
 
   ; bonus-scene? : -> boolean?
-  ;   Tests whether bonus scene holds for the supplied state.
+  ;   Reports whether the application currently presents the ball and shield bonus.
   (define (bonus-scene?) (eq? scene 'bonus))
 
   ; bomb-scene? : -> boolean?
-  ;   Tests whether bomb scene holds for the supplied state.
+  ;   Reports whether the application currently presents the bomb bonus.
   (define (bomb-scene?) (eq? scene 'bomb))
 
   ; highscore-scene? : -> boolean?
-  ;   Tests whether highscore scene holds for the supplied state.
+  ;   Reports whether the application currently presents the Top 50 or initials entry.
   (define (highscore-scene?) (eq? scene 'highscores))
 
   ; attract : any/c
-  ;   Holds attract for the operations in this module.
+  ;   The idle-demo session controlling the title, computer fight and Top 50 cycle.
   (define attract (make-attract-session fight-seed))
 
   ; attract-error : any/c
-  ;   Initializes attract error before this component begins servicing events.
+  ;   The latest failure preventing the idle-demo sequence from running.
   (define attract-error #f)
 
   ; attract-active? : -> boolean?
-  ;   Tests whether attract active holds for the supplied state.
+  ;   Reports whether the title/demo/scores loop has been activated and not cancelled.
   (define (attract-active?) (not (eq? (attract-session-phase attract) 'inactive)))
 
   ; attract-playback? : -> any/c
-  ;   Tests whether attract playback holds for the supplied state.
+  ;   Identifies the computer-fight and automatic score-browser parts of the idle loop.
   (define (attract-playback?) (memq (attract-session-phase attract) '(demo scores)))
 
   ; demo-scene? : -> any/c
-  ;   Tests whether demo scene holds for the supplied state.
+  ;   Distinguishes an attract-mode computer fight from a human campaign fight.
   (define (demo-scene?) (and (fight-scene?) (eq? (attract-session-phase attract) 'demo)))
 
   ; practice-bonus? : -> any/c
-  ;   Tests whether practice bonus holds for the supplied state.
+  ;   Identifies standalone ball practice with no campaign progression attached.
   (define (practice-bonus?) (and (bonus-scene?) (not campaign)))
 
   ; practice-bomb? : -> any/c
-  ;   Tests whether practice bomb holds for the supplied state.
+  ;   Identifies standalone bomb practice with no campaign progression attached.
   (define (practice-bomb?) (and (bomb-scene?) (not campaign)))
 
   ; campaign : any/c
-  ;   Initializes campaign before this component begins servicing events.
+  ;   The match progression state coordinating fights and bonus turns.
   (define campaign #f)
 
   ; fight : any/c
-  ;   Initializes fight before this component begins servicing events.
+  ;   The active fight simulation, or #f before a fight has been prepared.
   (define fight #f)
 
   ; fight-bank : any/c
-  ;   Initializes fight bank before this component begins servicing events.
+  ;   The decoded original fighter animation and control tables.
   (define fight-bank #f)
 
   ; bomb-bank : any/c
-  ;   Initializes bomb bank before this component begins servicing events.
+  ;   Lazily loaded original bomb parameters and animation data.
   (define bomb-bank #f)
 
   ; bomb-practice : any/c
-  ;   Initializes bomb practice before this component begins servicing events.
+  ;   The standalone bomb session used outside campaign progression.
   (define bomb-practice #f)
 
   ; bomb-current : any/c
-  ;   Initializes bomb current before this component begins servicing events.
+  ;   The bomb session currently presented, from practice or campaign progression.
   (define bomb-current #f)
 
   ; fight-error : any/c
-  ;   Initializes fight error before this component begins servicing events.
+  ;   The error text shown when fight resources or initialization fail.
   (define fight-error #f)
 
   ; fight-speed-choice : any/c
-  ;   Holds fight speed choice for the operations in this module.
+  ;   The selected fight speed used when preparing a new fight.
   (define fight-speed-choice initial-fight-speed)
 
   ; ensure-fight-art! : -> void?
-  ;   Ensures fight art in the component-owned state.
+  ;   Loads the fight data and creates its renderer once, reusing them across scene changes.
   (define (ensure-fight-art!)
     (unless fight-bank (set! fight-bank (load-fight-bank)))
     (unless fight-renderer (set! fight-renderer (make-fight-renderer fight-bank))))
 
   ; prepare-fight-model! : [any/c] -> boolean?
-  ;   Applies prepare fight model to the supplied mutable state.
+  ;   Loads fight/bonus resources and creates or resets campaign progression, reporting initialization
+  ;   failures for display.
   (define (prepare-fight-model! [count (if match-sources player-count 1)])
     (with-handlers ([exn:fail?
                      (lambda (e)
@@ -269,7 +269,8 @@
       #t))
 
   ; prepare-title-model! : -> any/c
-  ;   Applies prepare title model to the component-owned state.
+  ;   Lazily creates the title model and renderer, remembering a load failure so callers can fall back
+  ;   to ball practice.
   (define (prepare-title-model!)
     (unless (or title title-unavailable?)
       (with-handlers ([exn:fail?
@@ -282,43 +283,44 @@
     (and (not title-unavailable?) title))
 
   ; session : any/c
-  ;   Holds session for the operations in this module.
+  ;   The installed ball bonus session, from practice or campaign progression.
   (define session (make-bonus-session collision-buffers #:sound? sounds?))
 
   ; simulation : any/c
-  ;   Holds simulation for the operations in this module.
+  ;   The ball physics world belonging to the installed bonus session.
   (define simulation (bonus-session-world session))
 
   ; selected-slot : any/c
-  ;   Defines selected slot in the representation used by this module.
+  ;   The ball slot inspected by the diagnostics overlay.
   (define selected-slot 0)
 
   ; selection-box? : any/c
-  ;   Initializes selection box before this component begins servicing events.
+  ;   The flag enabling an outline around the selected diagnostic ball.
   (define selection-box? #f)
 
   ; collisions? : any/c
-  ;   Initializes collisions before this component begins servicing events.
+  ;   The flag enabling pixel-mask shield collision tests in the ball bonus.
   (define collisions? #t)
 
   ; player-hit? : any/c
-  ;   Initializes player hit before this component begins servicing events.
+  ;   The flag enabling fighter-body hit detection in the ball bonus.
   (define player-hit? #t)
 
   ; progress : any/c
-  ;   Holds progress for the operations in this module.
+  ;   The ball bonus score model belonging to the installed bonus session.
   (define progress (bonus-session-score session))
 
   ; restart-until-ms : any/c
-  ;   Initializes restart until ms before this component begins servicing events.
+  ;   The monotonic deadline for the temporary audio reserve delay after restart.
   (define restart-until-ms #f)
 
   ; restart-trace-pending? : any/c
-  ;   Initializes restart trace pending before this component begins servicing events.
+  ;   The flag deferring trace recording until the restart audio reserve has drained.
   (define restart-trace-pending? #f)
 
   ; install-bonus-session! : any/c -> void?
-  ;   Applies install bonus session to the supplied mutable state.
+  ;   Replaces the active ball session and its physics/score references, resetting the inspected ball
+  ;   slot.
   (define (install-bonus-session! next)
     (set! session next)
     (set! simulation (and next (bonus-session-world next)))
@@ -326,13 +328,13 @@
     (set! selected-slot 0))
 
   ; reset-bonus-session! : -> any/c
-  ;   Resets bonus session in the component-owned state.
+  ;   Creates a fresh standalone ball bonus and resets the scenery models.
   (define (reset-bonus-session!)
     (install-bonus-session! (make-bonus-session collision-buffers #:sound? sounds?))
     (reset-scenery!))
 
   ; reset-scene-timing! : -> void?
-  ;   Resets scene timing in the component-owned state.
+  ;   Clears frame-gap, catch-up and FPS measurements at a scene boundary.
   (define (reset-scene-timing!)
     (reset-timing-diagnostics!)
     (set! frame-count 0)
@@ -340,7 +342,8 @@
     (set! fps-start-ms (current-inexact-monotonic-milliseconds)))
 
   ; window-title : -> string?
-  ;   Returns window title for the supplied state or lookup arguments.
+  ;   Formats the visible scene name, practice/demo distinction and CPU/GPU renderer in the window
+  ;   caption.
   (define (window-title)
     (format "IK+ — ~a (~a)" (case scene
                               [(title) "Amiga Title"]
@@ -351,14 +354,15 @@
             (if gpu? "GPU" "CPU")))
 
   ; cancel-attract! : any/c -> void?
-  ;   Cancels attract in the supplied mutable state.
+  ;   Deactivates the idle loop and traces the reason when it was running.
   (define (cancel-attract! reason)
     (when (attract-active?)
       (attract-cancel! attract)
       (record-attract! 'attract-cancel reason)))
 
   ; finish-scene-change! : any/c [#:automatic? boolean?] -> void?
-  ;   Completes scene change in the supplied mutable state.
+  ;   Installs the scene selector, consumes held input, resets clocks and diagnostics, and refreshes
+  ;   the caption, controls and frame.
   (define (finish-scene-change! next #:automatic? [automatic? #f])
     (set! scene next)
     (when audio-trace-state (set-audio-trace-scene! audio-trace-state next))
@@ -381,7 +385,7 @@
     (when (attract-active?) (record-attract! 'attract-scene)))
 
   ; suspend-attract! : any/c any/c -> any/c
-  ;   Applies suspend attract to the supplied mutable state.
+  ;   Records and reports an idle-loop failure, then cancels further automatic transitions.
   (define (suspend-attract! failed-phase detail)
     (set! attract-error (if (exn? detail) (exn-message detail) detail))
     (eprintf "IK+ idle loop (~a): ~a\n" failed-phase attract-error)
@@ -389,7 +393,8 @@
     (cancel-attract! 'error))
 
   ; prepare-attract-assets! : -> boolean?
-  ;   Applies prepare attract assets to the component-owned state.
+  ;   Ensures fight rendering and the Top 50 store are ready, cancelling the idle loop if preparation
+  ;   fails.
   (define (prepare-attract-assets!)
     (with-handlers ([exn:fail? (lambda (e) (suspend-attract! 'assets e) #f)])
       (ensure-fight-art!)
@@ -397,13 +402,14 @@
             [else (suspend-attract! 'assets score-error) #f])))
 
   ; fail-attract! : any/c any/c -> any/c
-  ;   Applies fail attract to the supplied mutable state.
+  ;   Cancels a failed idle-loop stage and returns to a freshly presented title.
   (define (fail-attract! failed-phase detail)
     (suspend-attract! failed-phase detail)
     (enter-title! #:automatic? #t))
 
   ; enter-demo! : -> any/c
-  ;   Enters demo in the component-owned state.
+  ;   Creates an all-computer fight, carries over title timing and switches the application to
+  ;   automatic fight presentation.
   (define (enter-demo!)
     (with-handlers ([exn:fail? (lambda (e) (fail-attract! 'demo e))])
       (define next (make-attract-fight attract fight-bank fight-speed-choice sounds?))
@@ -416,7 +422,8 @@
       (finish-scene-change! 'fight #:automatic? #t)))
 
   ; enter-bonus! : [#:fallback? boolean?] -> void?
-  ;   Enters bonus in the supplied mutable state.
+  ;   Leaves title/setup and campaign state to start standalone ball practice with fresh physics and
+  ;   scenery.
   (define (enter-bonus! #:fallback? [fallback? #f])
     (when (and (or (title-scene?) fallback?) (scene-open?))
       (cancel-attract! 'ball-practice)
@@ -431,7 +438,7 @@
       (finish-scene-change! 'bonus)))
 
   ; enter-bomb! : -> void?
-  ;   Enters bomb in the component-owned state.
+  ;   Prepares shared resources and switches from the title to a fresh standalone bomb session.
   (define (enter-bomb!)
     (when (and (title-scene?) (scene-open?) (prepare-fight-model! 1))
       (cancel-attract! 'bomb-practice)
@@ -447,7 +454,7 @@
       (finish-scene-change! 'bomb)))
 
   ; enter-fight! : [any/c] -> void?
-  ;   Enters fight in the supplied mutable state.
+  ;   Leaves title or idle playback, installs human input assignments and starts a new fight campaign.
   (define (enter-fight! [sources #f])
     (when (and (scene-open?) (or (title-scene?) (attract-playback?)))
       (cancel-attract! 'campaign)
@@ -463,13 +470,14 @@
       (finish-scene-change! 'fight)))
 
   ; choose-player-count! : any/c -> any/c
-  ;   Chooses player count in the supplied mutable state.
+  ;   Changes the selected human count according to the title action and requests a redraw.
   (define (choose-player-count! action)
     (set! player-count (next-player-count player-count action))
     (request-frame!))
 
   ; start-selected-game! : any/c -> void?
-  ;   Starts selected game in the supplied mutable state.
+  ;   Starts solo play immediately or opens multiplayer device assignment using the initiating input
+  ;   source.
   (define (start-selected-game! source)
     (when (and (scene-open?) (not setup) (or (title-scene?) (attract-playback?)))
       (when (attract-active?) (record-attract! 'attract-start source))
@@ -489,7 +497,7 @@
                  (enter-title! #:setup next #:reason 'player-setup))])))
 
   ; replace-setup! : any/c -> void?
-  ;   Applies replace setup to the supplied mutable state.
+  ;   Publishes changed player assignments and refreshes their trace, labels and display.
   (define (replace-setup! next)
     (unless (equal? setup next)
       (set! setup next)
@@ -498,7 +506,8 @@
       (request-frame!)))
 
   ; setup-action! : any/c any/c [boolean?] -> any/c
-  ;   Applies setup action to the supplied mutable state.
+  ;   Applies a source's join, clear or confirm action and starts the fight only when assignment was
+  ;   already ready.
   (define (setup-action! source action [can-start? #t])
     (define-values (next start?) (player-setup-act setup source action))
     (replace-setup! next)
@@ -506,7 +515,8 @@
 
   ; enter-title! : [#:automatic? boolean?] [#:setup any/c] [#:reason symbol?] [#:fresh? boolean?] ->
   ;     void?
-  ;   Enters title in the supplied mutable state.
+  ;   Releases active scene state, resets the title with inherited timing and optionally starts the
+  ;   idle loop or player assignment.
   (define (enter-title! #:automatic? [automatic? #f] #:setup [next-setup #f]
                         #:reason [reason 'return-title] #:fresh? [fresh? #f])
     (when (scene-open?)
@@ -541,14 +551,15 @@
         [else (enter-bonus! #:fallback? #t)])))
 
   ; discard-campaign! : -> void?
-  ;   Applies discard campaign to the component-owned state.
+  ;   Aborts any campaign handoff and clears the application references to its fight.
   (define (discard-campaign!)
     (when campaign (campaign-abort! campaign))
     (set! campaign #f)
     (set! fight #f))
 
   ; restart-bonus! : -> void?
-  ;   Applies restart bonus to the component-owned state.
+  ;   Resets ball practice with a temporary audio-silence reserve around garbage collection, then
+  ;   starts a new timed trace.
   (define (restart-bonus!)
     (unless restart-until-ms
       (cancel-periscope-capture!)
@@ -627,7 +638,7 @@
       (request-frame!)))
 
   ; toggle-collisions! : -> void?
-  ;   Toggles collisions in the component-owned state.
+  ;   Toggles pixel-mask shield collisions only in standalone ball practice.
   (define (toggle-collisions!)
     (when (practice-bonus?)
       (set! collisions? (not collisions?))
@@ -635,7 +646,7 @@
       (request-frame!)))
 
   ; toggle-player-hit! : -> void?
-  ;   Toggles player hit in the component-owned state.
+  ;   Toggles fighter-body hit detection only in standalone ball practice.
   (define (toggle-player-hit!)
     (when (practice-bonus?)
       (set! player-hit? (not player-hit?))
@@ -643,7 +654,7 @@
       (request-frame!)))
 
   ; set-selection-box! : boolean? -> any/c
-  ;   Updates selection box in the supplied mutable state.
+  ;   Changes the selected-ball outline flag, synchronizes its checkbox and requests a redraw.
   (define (set-selection-box! enabled?)
     (set! selection-box? enabled?)
     (when selection-box-control
@@ -651,11 +662,12 @@
     (request-frame!))
 
   ; toggle-selection-box! : -> any/c
-  ;   Toggles selection box in the component-owned state.
+  ;   Inverts the selected-ball outline setting through the checkbox-synchronizing setter.
   (define (toggle-selection-box!) (set-selection-box! (not selection-box?)))
 
   ; initialize-scenes! : -> any/c
-  ;   Applies initialize scenes to the component-owned state.
+  ;   Prepares the directly requested fight, bomb or title scene, falling back to ball practice if
+  ;   title resources fail.
   (define (initialize-scenes!)
     (cond [(and (fight-scene?) (not direct-demo?)) (prepare-fight-model!)]
           [(bomb-scene?) (prepare-fight-model!)
@@ -669,193 +681,193 @@
           [(and (title-scene?) (not (prepare-title-model!))) (set! scene 'bonus)]))
 
   ; player-count-ref : -> any/c
-  ;   Reads the current player count from this component.
+  ;   Returns the selected number of human fighters, from one to three.
   (define (player-count-ref) player-count)
 
   ; player-count-set! : any/c -> void?
-  ;   Replaces this component’s player count with the supplied value.
+  ;   Replaces the selected number of human fighters, from one to three.
   (define (player-count-set! value) (set! player-count value))
 
   ; setup-ref : -> any/c
-  ;   Reads the current setup from this component.
+  ;   Returns the pre-match assignment screen for joining human players.
   (define (setup-ref) setup)
 
   ; setup-set! : any/c -> void?
-  ;   Replaces this component’s setup with the supplied value.
+  ;   Replaces the pre-match assignment screen for joining human players.
   (define (setup-set! value) (set! setup value))
 
   ; scene-ref : -> any/c
-  ;   Reads the current scene from this component.
+  ;   Returns the active presentation selector, such as title, fight, bonus, bomb or highscores.
   (define (scene-ref) scene)
 
   ; scene-set! : any/c -> void?
-  ;   Replaces this component’s scene with the supplied value.
+  ;   Replaces the active presentation selector, such as title, fight, bonus, bomb or highscores.
   (define (scene-set! value) (set! scene value))
 
   ; title-ref : -> any/c
-  ;   Reads the current title from this component.
+  ;   Returns the title animation model, or #f when its presentation is not active.
   (define (title-ref) title)
 
   ; title-set! : any/c -> void?
-  ;   Replaces this component’s title with the supplied value.
+  ;   Replaces the title animation model, or #f when its presentation is not active.
   (define (title-set! value) (set! title value))
 
   ; title-unavailable?-ref : -> any/c
-  ;   Reads the current title unavailable from this component.
+  ;   Returns the flag preventing repeated initialization attempts after a title resource failure.
   (define (title-unavailable?-ref) title-unavailable?)
 
   ; title-unavailable?-set! : any/c -> void?
-  ;   Replaces this component’s title unavailable with the supplied value.
+  ;   Replaces the flag preventing repeated initialization attempts after a title resource failure.
   (define (title-unavailable?-set! value) (set! title-unavailable? value))
 
   ; title-start-ms-ref : -> any/c
-  ;   Reads the current title start ms from this component.
+  ;   Returns the monotonic deadline for starting the title animation in sync with audio.
   (define (title-start-ms-ref) title-start-ms)
 
   ; title-start-ms-set! : any/c -> void?
-  ;   Replaces this component’s title start ms with the supplied value.
+  ;   Replaces the monotonic deadline for starting the title animation in sync with audio.
   (define (title-start-ms-set! value) (set! title-start-ms value))
 
   ; attract-ref : -> any/c
-  ;   Reads the current attract from this component.
+  ;   Returns the idle-demo session controlling the title, computer fight and Top 50 cycle.
   (define (attract-ref) attract)
 
   ; attract-set! : any/c -> void?
-  ;   Replaces this component’s attract with the supplied value.
+  ;   Replaces the idle-demo session controlling the title, computer fight and Top 50 cycle.
   (define (attract-set! value) (set! attract value))
 
   ; attract-error-ref : -> any/c
-  ;   Reads the current attract error from this component.
+  ;   Returns the latest failure preventing the idle-demo sequence from running.
   (define (attract-error-ref) attract-error)
 
   ; attract-error-set! : any/c -> void?
-  ;   Replaces this component’s attract error with the supplied value.
+  ;   Replaces the latest failure preventing the idle-demo sequence from running.
   (define (attract-error-set! value) (set! attract-error value))
 
   ; campaign-ref : -> any/c
-  ;   Reads the current campaign from this component.
+  ;   Returns the match progression state coordinating fights and bonus turns.
   (define (campaign-ref) campaign)
 
   ; campaign-set! : any/c -> void?
-  ;   Replaces this component’s campaign with the supplied value.
+  ;   Replaces the match progression state coordinating fights and bonus turns.
   (define (campaign-set! value) (set! campaign value))
 
   ; fight-ref : -> any/c
-  ;   Reads the current fight from this component.
+  ;   Returns the active fight simulation, or #f before a fight has been prepared.
   (define (fight-ref) fight)
 
   ; fight-set! : any/c -> void?
-  ;   Replaces this component’s fight with the supplied value.
+  ;   Replaces the active fight simulation, or #f before a fight has been prepared.
   (define (fight-set! value) (set! fight value))
 
   ; fight-bank-ref : -> any/c
-  ;   Reads the current fight bank from this component.
+  ;   Returns the decoded original fighter animation and control tables.
   (define (fight-bank-ref) fight-bank)
 
   ; fight-bank-set! : any/c -> void?
-  ;   Replaces this component’s fight bank with the supplied value.
+  ;   Replaces the decoded original fighter animation and control tables.
   (define (fight-bank-set! value) (set! fight-bank value))
 
   ; bomb-practice-ref : -> any/c
-  ;   Reads the current bomb practice from this component.
+  ;   Returns the standalone bomb session used outside campaign progression.
   (define (bomb-practice-ref) bomb-practice)
 
   ; bomb-practice-set! : any/c -> void?
-  ;   Replaces this component’s bomb practice with the supplied value.
+  ;   Replaces the standalone bomb session used outside campaign progression.
   (define (bomb-practice-set! value) (set! bomb-practice value))
 
   ; bomb-current-ref : -> any/c
-  ;   Reads the current bomb current from this component.
+  ;   Returns the bomb session currently presented, from practice or campaign progression.
   (define (bomb-current-ref) bomb-current)
 
   ; bomb-current-set! : any/c -> void?
-  ;   Replaces this component’s bomb current with the supplied value.
+  ;   Replaces the bomb session currently presented, from practice or campaign progression.
   (define (bomb-current-set! value) (set! bomb-current value))
 
   ; fight-error-ref : -> any/c
-  ;   Reads the current fight error from this component.
+  ;   Returns the error text shown when fight resources or initialization fail.
   (define (fight-error-ref) fight-error)
 
   ; fight-error-set! : any/c -> void?
-  ;   Replaces this component’s fight error with the supplied value.
+  ;   Replaces the error text shown when fight resources or initialization fail.
   (define (fight-error-set! value) (set! fight-error value))
 
   ; fight-speed-choice-ref : -> any/c
-  ;   Reads the current fight speed choice from this component.
+  ;   Returns the selected fight speed used when preparing a new fight.
   (define (fight-speed-choice-ref) fight-speed-choice)
 
   ; fight-speed-choice-set! : any/c -> void?
-  ;   Replaces this component’s fight speed choice with the supplied value.
+  ;   Replaces the selected fight speed used when preparing a new fight.
   (define (fight-speed-choice-set! value) (set! fight-speed-choice value))
 
   ; session-ref : -> any/c
-  ;   Reads the current session from this component.
+  ;   Returns the installed ball bonus session, from practice or campaign progression.
   (define (session-ref) session)
 
   ; session-set! : any/c -> void?
-  ;   Replaces this component’s session with the supplied value.
+  ;   Replaces the installed ball bonus session, from practice or campaign progression.
   (define (session-set! value) (set! session value))
 
   ; simulation-ref : -> any/c
-  ;   Reads the current simulation from this component.
+  ;   Returns the ball physics world belonging to the installed bonus session.
   (define (simulation-ref) simulation)
 
   ; simulation-set! : any/c -> void?
-  ;   Replaces this component’s simulation with the supplied value.
+  ;   Replaces the ball physics world belonging to the installed bonus session.
   (define (simulation-set! value) (set! simulation value))
 
   ; selected-slot-ref : -> any/c
-  ;   Reads the current selected slot from this component.
+  ;   Returns the ball slot inspected by the diagnostics overlay.
   (define (selected-slot-ref) selected-slot)
 
   ; selected-slot-set! : any/c -> void?
-  ;   Replaces this component’s selected slot with the supplied value.
+  ;   Replaces the ball slot inspected by the diagnostics overlay.
   (define (selected-slot-set! value) (set! selected-slot value))
 
   ; selection-box?-ref : -> any/c
-  ;   Reads the current selection box from this component.
+  ;   Returns the flag enabling an outline around the selected diagnostic ball.
   (define (selection-box?-ref) selection-box?)
 
   ; selection-box?-set! : any/c -> void?
-  ;   Replaces this component’s selection box with the supplied value.
+  ;   Replaces the flag enabling an outline around the selected diagnostic ball.
   (define (selection-box?-set! value) (set! selection-box? value))
 
   ; collisions?-ref : -> any/c
-  ;   Reads the current collisions from this component.
+  ;   Returns the flag enabling pixel-mask shield collision tests in the ball bonus.
   (define (collisions?-ref) collisions?)
 
   ; collisions?-set! : any/c -> void?
-  ;   Replaces this component’s collisions with the supplied value.
+  ;   Replaces the flag enabling pixel-mask shield collision tests in the ball bonus.
   (define (collisions?-set! value) (set! collisions? value))
 
   ; player-hit?-ref : -> any/c
-  ;   Reads the current player hit from this component.
+  ;   Returns the flag enabling fighter-body hit detection in the ball bonus.
   (define (player-hit?-ref) player-hit?)
 
   ; player-hit?-set! : any/c -> void?
-  ;   Replaces this component’s player hit with the supplied value.
+  ;   Replaces the flag enabling fighter-body hit detection in the ball bonus.
   (define (player-hit?-set! value) (set! player-hit? value))
 
   ; progress-ref : -> any/c
-  ;   Reads the current progress from this component.
+  ;   Returns the ball bonus score model belonging to the installed bonus session.
   (define (progress-ref) progress)
 
   ; progress-set! : any/c -> void?
-  ;   Replaces this component’s progress with the supplied value.
+  ;   Replaces the ball bonus score model belonging to the installed bonus session.
   (define (progress-set! value) (set! progress value))
 
   ; restart-until-ms-ref : -> any/c
-  ;   Reads the current restart until ms from this component.
+  ;   Returns the monotonic deadline for the temporary audio reserve delay after restart.
   (define (restart-until-ms-ref) restart-until-ms)
 
   ; restart-until-ms-set! : any/c -> void?
-  ;   Replaces this component’s restart until ms with the supplied value.
+  ;   Replaces the monotonic deadline for the temporary audio reserve delay after restart.
   (define (restart-until-ms-set! value) (set! restart-until-ms value))
 
   ; restart-trace-pending?-ref : -> any/c
-  ;   Reads the current restart trace pending from this component.
+  ;   Returns the flag deferring trace recording until the restart audio reserve has drained.
   (define (restart-trace-pending?-ref) restart-trace-pending?)
 
   ; restart-trace-pending?-set! : any/c -> void?
-  ;   Replaces this component’s restart trace pending with the supplied value.
+  ;   Replaces the flag deferring trace recording until the restart audio reserve has drained.
   (define (restart-trace-pending?-set! value) (set! restart-trace-pending? value)))

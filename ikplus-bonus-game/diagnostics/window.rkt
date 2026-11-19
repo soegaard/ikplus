@@ -41,360 +41,358 @@
 (provide diagnostics@)
 
 ; diagnostics@ : unit?
-;   Owns diagnostics state and callbacks for one application instance.
+;   Builds the optional diagnostics window and refreshes its controls and measurements.
 (define-unit diagnostics@
   (import configuration^ ambient^ audio^ input^ lifecycle^ pause^ periscope^ presenter^
           scenery^ scenes^ scores^ theme^ timing^ trace^ window^)
   (export diagnostics^)
 
   ; ambient-capture-status : syntax
-  ;   Reads and writes ambient capture status through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the progress text for recording and exporting ambient frames.
   (define-state-link ambient-capture-status ambient-capture-status-ref ambient-capture-status-set!)
 
   ; ambient-capture-target : syntax
-  ;   Reads and writes ambient capture target through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the number of frames requested for the current ambient capture.
   (define-state-link ambient-capture-target ambient-capture-target-ref ambient-capture-target-set!)
 
   ; ambient-recorded-count : syntax
-  ;   Reads and writes ambient recorded count through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the number of ambient frames recorded so far.
   (define-state-link ambient-recorded-count ambient-recorded-count-ref ambient-recorded-count-set!)
 
   ; ambient-showcase-state : syntax
-  ;   Reads and writes ambient showcase state through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the independent creature animations used by ambient capture panels.
   (define-state-link ambient-showcase-state ambient-showcase-state-ref ambient-showcase-state-set!)
 
   ; ambient-state : syntax
-  ;   Reads and writes ambient state through its owning component; introduces no copied state.
+  ;   Shared access to the active bird, fish, spider, crawler or Pac-Man animation.
   (define-state-link ambient-state ambient-state-ref ambient-state-set!)
 
   ; attract : syntax
-  ;   Reads and writes attract through its owning component; introduces no copied state.
+  ;   Shared access to the idle-demo session controlling the title, computer fight and Top 50 cycle.
   (define-state-link attract attract-ref attract-set!)
 
   ; attract-error : syntax
-  ;   Reads and writes attract error through its owning component; introduces no copied state.
+  ;   Shared access to the latest failure preventing the idle-demo sequence from running.
   (define-state-link attract-error attract-error-ref attract-error-set!)
 
   ; background-animations? : syntax
-  ;   Reads and writes background animations through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the flag enabling scenery animation updates.
   (define-state-link background-animations? background-animations?-ref background-animations?-set!)
 
   ; background-state : syntax
-  ;   Reads and writes background state through its owning component; introduces no copied state.
+  ;   Shared access to the falling leaves, grounded leaves and periscope animation.
   (define-state-link background-state background-state-ref background-state-set!)
 
   ; bomb-current : syntax
-  ;   Reads and writes bomb current through its owning component; introduces no copied state.
+  ;   Shared access to the bomb session currently presented, from practice or campaign progression.
   (define-state-link bomb-current bomb-current-ref bomb-current-set!)
 
   ; callback-rate : syntax
-  ;   Reads and writes callback rate through its owning component; introduces no copied state.
+  ;   Shared access to the measured rendering callbacks per second over the latest reporting interval.
   (define-state-link callback-rate callback-rate-ref callback-rate-set!)
 
   ; campaign : syntax
-  ;   Reads and writes campaign through its owning component; introduces no copied state.
+  ;   Shared access to the match progression state coordinating fights and bonus turns.
   (define-state-link campaign campaign-ref campaign-set!)
 
   ; catch-up-bursts : syntax
-  ;   Reads and writes catch up bursts through its owning component; introduces no copied state.
+  ;   Shared access to the count of timer callbacks that executed more than one simulation tick.
   (define-state-link catch-up-bursts catch-up-bursts-ref catch-up-bursts-set!)
 
   ; christmas : syntax
-  ;   Reads and writes christmas through its owning component; introduces no copied state.
+  ;   Shared access to the Christmas-mode activation state and decorative animation clock.
   (define-state-link christmas christmas-ref christmas-set!)
 
   ; collisions? : syntax
-  ;   Reads and writes collisions through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling pixel-mask shield collision tests in the ball bonus.
   (define-state-link collisions? collisions?-ref collisions?-set!)
 
   ; current-scale : syntax
-  ;   Reads and writes current scale through its owning component; introduces no copied state.
+  ;   Shared access to the current ratio of window pixels to native scene pixels.
   (define-state-link current-scale current-scale-ref current-scale-set!)
 
   ; effects : syntax
-  ;   Reads and writes effects through its owning component; introduces no copied state.
+  ;   Shared access to the audio engine that sends music and sound-effect commands to its worker.
   (define-state-link effects effects-ref effects-set!)
 
   ; eventspace : syntax
-  ;   Reads and writes eventspace through its owning component; introduces no copied state.
+  ;   Shared access to the GUI eventspace to which asynchronous audio reports are delivered.
   (define-state-link eventspace eventspace-ref eventspace-set!)
 
   ; extra-catch-up-ticks : syntax
-  ;   Reads and writes extra catch up ticks through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the number of simulation ticks executed beyond the first tick of a timer
+  ;   callback.
   (define-state-link extra-catch-up-ticks extra-catch-up-ticks-ref extra-catch-up-ticks-set!)
 
   ; failed? : syntax
-  ;   Reads and writes failed through its owning component; introduces no copied state.
+  ;   Shared access to the flag that stops normal servicing after a fatal renderer error.
   (define-state-link failed? failed?-ref failed?-set!)
 
   ; fight : syntax
-  ;   Reads and writes fight through its owning component; introduces no copied state.
+  ;   Shared access to the active fight simulation, or #f before a fight has been prepared.
   (define-state-link fight fight-ref fight-set!)
 
   ; fight-error : syntax
-  ;   Reads and writes fight error through its owning component; introduces no copied state.
+  ;   Shared access to the error text shown when fight resources or initialization fail.
   (define-state-link fight-error fight-error-ref fight-error-set!)
 
   ; fps-visible? : syntax
-  ;   Reads and writes fps visible through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling the FPS overlay outside fight scenes.
   (define-state-link fps-visible? fps-visible?-ref fps-visible?-set!)
 
   ; frame-gap-count : syntax
-  ;   Reads and writes frame gap count through its owning component; introduces no copied state.
+  ;   Shared access to the number of valid samples in the bounded render-gap history.
   (define-state-link frame-gap-count frame-gap-count-ref frame-gap-count-set!)
 
   ; gc-baseline-ms : syntax
-  ;   Reads and writes gc baseline ms through its owning component; introduces no copied state.
+  ;   Shared access to the cumulative GC time at the most recent diagnostics reset.
   (define-state-link gc-baseline-ms gc-baseline-ms-ref gc-baseline-ms-set!)
 
   ; gpu? : syntax
-  ;   Reads and writes gpu through its owning component; introduces no copied state.
+  ;   Shared access to the flag selecting GPU presentation instead of raster presentation.
   (define-state-link gpu? gpu?-ref gpu?-set!)
 
   ; input : syntax
-  ;   Reads and writes input through its owning component; introduces no copied state.
+  ;   Shared access to the held keyboard controls and input-edge state for the local player.
   (define-state-link input input-ref input-set!)
 
   ; last-render-ms : syntax
-  ;   Reads and writes last render ms through its owning component; introduces no copied state.
+  ;   Shared access to the elapsed milliseconds spent rendering the most recent frame.
   (define-state-link last-render-ms last-render-ms-ref last-render-ms-set!)
 
   ; long-gaps-with-gc : syntax
-  ;   Reads and writes long gaps with gc through its owning component; introduces no copied state.
+  ;   Shared access to the count of render gaps over 30 milliseconds during which cumulative GC time
+  ;   increased.
   (define-state-link long-gaps-with-gc long-gaps-with-gc-ref long-gaps-with-gc-set!)
 
   ; match-sources : syntax
-  ;   Reads and writes match sources through its owning component; introduces no copied state.
+  ;   Shared access to the vector assigning each human fighter a keyboard or controller source.
   (define-state-link match-sources match-sources-ref match-sources-set!)
 
   ; max-timer-gap-ms : syntax
-  ;   Reads and writes max timer gap ms through its owning component; introduces no copied state.
+  ;   Shared access to the longest observed interval between game timer callbacks since diagnostics
+  ;   reset.
   (define-state-link max-timer-gap-ms max-timer-gap-ms-ref max-timer-gap-ms-set!)
 
   ; pad : syntax
-  ;   Reads and writes pad through its owning component; introduces no copied state.
+  ;   Shared access to the controller manager responsible for polling SDL devices and tracking
+  ;   connections.
   (define-state-link pad pad-ref pad-set!)
 
   ; pause-control : syntax
-  ;   Reads and writes pause control through its owning component; introduces no copied state.
+  ;   Shared access to the controller for manual pause, animated fight pause and forced freezes.
   (define-state-link pause-control pause-control-ref pause-control-set!)
 
   ; paused? : syntax
-  ;   Reads and writes paused through its owning component; introduces no copied state.
+  ;   Shared access to the application freeze flag checked before simulation updates.
   (define-state-link paused? paused?-ref paused?-set!)
 
   ; periscope-capture-status : syntax
-  ;   Reads and writes periscope capture status through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the progress text for recording and exporting periscope frames.
   (define-state-link periscope-capture-status periscope-capture-status-ref
     periscope-capture-status-set!)
 
   ; periscope-recorded-count : syntax
-  ;   Reads and writes periscope recorded count through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the number of periscope frames recorded so far.
   (define-state-link periscope-recorded-count periscope-recorded-count-ref
     periscope-recorded-count-set!)
 
   ; periscope-showcase-state : syntax
-  ;   Reads and writes periscope showcase state through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the independent periscope scripts shown together in capture mode.
   (define-state-link periscope-showcase-state periscope-showcase-state-ref
     periscope-showcase-state-set!)
 
   ; player-count : syntax
-  ;   Reads and writes player count through its owning component; introduces no copied state.
+  ;   Shared access to the selected number of human fighters, from one to three.
   (define-state-link player-count player-count-ref player-count-set!)
 
   ; player-hit? : syntax
-  ;   Reads and writes player hit through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling fighter-body hit detection in the ball bonus.
   (define-state-link player-hit? player-hit?-ref player-hit?-set!)
 
   ; progress : syntax
-  ;   Reads and writes progress through its owning component; introduces no copied state.
+  ;   Shared access to the ball bonus score model belonging to the installed bonus session.
   (define-state-link progress progress-ref progress-set!)
 
   ; scene : syntax
-  ;   Reads and writes scene through its owning component; introduces no copied state.
+  ;   Shared access to the active presentation selector, such as title, fight, bonus, bomb or
+  ;   highscores.
   (define-state-link scene scene-ref scene-set!)
 
   ; scenery-state : syntax
-  ;   Reads and writes scenery state through its owning component; introduces no copied state.
+  ;   Shared access to the scheduler selecting and advancing one original scenery event at a time.
   (define-state-link scenery-state scenery-state-ref scenery-state-set!)
 
   ; scenery? : syntax
-  ;   Reads and writes scenery through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling the courtyard background image.
   (define-state-link scenery? scenery?-ref scenery?-set!)
 
   ; score-error : syntax
-  ;   Reads and writes score error through its owning component; introduces no copied state.
+  ;   Shared access to the latest high-score loading, saving or presentation error.
   (define-state-link score-error score-error-ref score-error-set!)
 
   ; score-origin : syntax
-  ;   Reads and writes score origin through its owning component; introduces no copied state.
+  ;   Shared access to the reason for showing the Top 50: manual browsing, campaign completion or
+  ;   attract mode.
   (define-state-link score-origin score-origin-ref score-origin-set!)
 
   ; score-session : syntax
-  ;   Reads and writes score session through its owning component; introduces no copied state.
+  ;   Shared access to the Top 50 browsing and joystick initials-entry state.
   (define-state-link score-session score-session-ref score-session-set!)
 
   ; selected-slot : syntax
-  ;   Reads and writes selected slot through its owning component; introduces no copied state.
+  ;   Shared access to the ball slot inspected by the diagnostics overlay.
   (define-state-link selected-slot selected-slot-ref selected-slot-set!)
 
   ; selection-box? : syntax
-  ;   Reads and writes selection box through its owning component; introduces no copied state.
+  ;   Shared access to the flag enabling an outline around the selected diagnostic ball.
   (define-state-link selection-box? selection-box?-ref selection-box?-set!)
 
   ; session : syntax
-  ;   Reads and writes session through its owning component; introduces no copied state.
+  ;   Shared access to the installed ball bonus session, from practice or campaign progression.
   (define-state-link session session-ref session-set!)
 
   ; setup : syntax
-  ;   Reads and writes setup through its owning component; introduces no copied state.
+  ;   Shared access to the pre-match assignment screen for joining human players.
   (define-state-link setup setup-ref setup-set!)
 
   ; simulation : syntax
-  ;   Reads and writes simulation through its owning component; introduces no copied state.
+  ;   Shared access to the ball physics world belonging to the installed bonus session.
   (define-state-link simulation simulation-ref simulation-set!)
 
   ; solo-pad : syntax
-  ;   Reads and writes solo pad through its owning component; introduces no copied state.
+  ;   Shared access to the SDL instance ID of the controller selected for solo play, or #f.
   (define-state-link solo-pad solo-pad-ref solo-pad-set!)
 
   ; title : syntax
-  ;   Reads and writes title through its owning component; introduces no copied state.
+  ;   Shared access to the title animation model, or #f when its presentation is not active.
   (define-state-link title title-ref title-set!)
 
   ; trace-state : syntax
-  ;   Reads and writes trace state through its owning component; introduces no copied state.
+  ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
   ; view : syntax
-  ;   Reads and writes view through its owning component; introduces no copied state.
+  ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
   ; window : syntax
-  ;   Reads and writes window through its owning component; introduces no copied state.
+  ;   Shared access to the top-level game frame.
   (define-state-link window window-ref window-set!)
 
   ; pause-button : any/c
-  ;   Initializes pause button before this component begins servicing events.
+  ;   The diagnostics button whose label alternates between Pause and Resume.
   (define pause-button #f)
 
   ; pause-effects-control : any/c
-  ;   Initializes pause effects control before this component begins servicing events.
+  ;   Checkbox enabling pose effects during the fight's animated pause.
   (define pause-effects-control #f)
 
   ; restart-button : any/c
-  ;   Initializes restart button before this component begins servicing events.
+  ;   Button whose caption identifies whether restart affects title, campaign, idle loop or practice.
   (define restart-button #f)
 
   ; bonus-controls-panel : any/c
-  ;   Initializes bonus controls panel before this component begins servicing events.
+  ;   Container enabled only while the ball bonus is displayed.
   (define bonus-controls-panel #f)
 
   ; practice-controls-panel : any/c
-  ;   Initializes practice controls panel before this component begins servicing events.
+  ;   Container for debug actions restricted to standalone ball practice.
   (define practice-controls-panel #f)
 
   ; selection-box-control : any/c
-  ;   Initializes selection box control before this component begins servicing events.
+  ;   The diagnostics checkbox for the selected-ball outline.
   (define selection-box-control #f)
 
   ; fps-control : any/c
-  ;   Initializes fps control before this component begins servicing events.
+  ;   The diagnostics checkbox for the FPS overlay.
   (define fps-control #f)
 
   ; background-animation-control : any/c
-  ;   Initializes background animation control before this component begins servicing events.
+  ;   The diagnostics checkbox enabling animated scenery.
   (define background-animation-control #f)
 
   ; tick-label : any/c
-  ;   Initializes tick label before this component begins servicing events.
+  ;   Message widgets displaying scene timing, phase, score and sound status.
   (define tick-label #f)
 
   ; ball-label : any/c
-  ;   Initializes ball label before this component begins servicing events.
+  ;   Message widgets displaying the selected projectile or last fight contact.
   (define ball-label #f)
 
   ; shield-label : any/c
-  ;   Initializes shield label before this component begins servicing events.
+  ;   Message widgets displaying shield placement or per-fighter animation details.
   (define shield-label #f)
 
   ; help-label : any/c
-  ;   Initializes help label before this component begins servicing events.
+  ;   Message widgets listing commands applicable to the active scene.
   (define help-label #f)
 
   ; controller-label : any/c
-  ;   Initializes controller label before this component begins servicing events.
+  ;   Message widgets displaying controller runtime, polling and player assignments.
   (define controller-label #f)
 
   ; controller-help-label : any/c
-  ;   Initializes controller help label before this component begins servicing events.
+  ;   Message widgets listing actions supported by the currently eligible controllers.
   (define controller-help-label #f)
 
   ; background-label : any/c
-  ;   Initializes background label before this component begins servicing events.
+  ;   Message widgets displaying leaf, periscope and creature animation state.
   (define background-label #f)
 
   ; scenery-label : any/c
-  ;   Initializes scenery label before this component begins servicing events.
+  ;   Message widgets displaying original scenery scheduler state and pending requests.
   (define scenery-label #f)
 
   ; periscope-capture-label : any/c
-  ;   Initializes periscope capture label before this component begins servicing events.
+  ;   Message widget displaying periscope recording/export progress.
   (define periscope-capture-label #f)
 
   ; periscope-button : any/c
-  ;   Initializes periscope button before this component begins servicing events.
+  ;   The diagnostics button that starts the periscope capture.
   (define periscope-button #f)
 
   ; ambient-capture-label : any/c
-  ;   Initializes ambient capture label before this component begins servicing events.
+  ;   Message widget displaying creature recording/export progress.
   (define ambient-capture-label #f)
 
   ; ambient-button : any/c
-  ;   Initializes ambient button before this component begins servicing events.
+  ;   The diagnostics button that starts the ambient-animation capture.
   (define ambient-button #f)
 
   ; bird-button : any/c
-  ;   Initializes bird button before this component begins servicing events.
+  ;   The diagnostics button that starts the bird capture.
   (define bird-button #f)
 
   ; pacman-button : any/c
-  ;   Initializes pacman button before this component begins servicing events.
+  ;   The diagnostics button that starts the Pac-Man capture.
   (define pacman-button #f)
 
   ; leaf-button : any/c
-  ;   Initializes leaf button before this component begins servicing events.
+  ;   The diagnostics button that starts the leaf-eater capture.
   (define leaf-button #f)
 
   ; perf-label : any/c
-  ;   Initializes perf label before this component begins servicing events.
+  ;   Message widgets displaying renderer, frame-gap, catch-up and GC measurements.
   (define perf-label #f)
 
   ; debug-window : any/c
-  ;   Initializes debug window before this component begins servicing events.
+  ;   The optional diagnostics window, separate from the game window.
   (define debug-window #f)
 
   ; last-diagnostics-refresh-ms : any/c
-  ;   Holds last diagnostics refresh ms for the operations in this module.
+  ;   Monotonic timestamp of the last routine text refresh, used to throttle GUI label work.
   (define last-diagnostics-refresh-ms -inf.0)
 
   ; make-diagnostic-lines : any/c any/c -> vector?
-  ;   Creates diagnostic lines for the supplied arguments.
+  ;   Allocates a fixed vector of auto-sized one-line message widgets for a diagnostics block.
   (define (make-diagnostic-lines parent count)
     (for/vector ([_ (in-range count)])
       (new message% [parent parent] [label " "] [auto-resize #t])))
 
   ; set-diagnostic-lines! : any/c any/c -> void?
-  ;   Updates diagnostic lines in the supplied mutable state.
+  ;   Splits text across existing widgets, clears unused lines and updates only changed labels; excess
+  ;   lines raise an error.
   (define (set-diagnostic-lines! controls content)
     (define lines (string-split content "\n" #:trim? #f))
     (when (> (length lines) (vector-length controls))
@@ -407,12 +405,12 @@
         (send control set-label visible-line))))
 
   ; diagnostics-visible? : -> any/c
-  ;   Tests whether diagnostics visible holds for the supplied state.
+  ;   Reports whether the optional diagnostics frame exists and is currently shown.
   (define (diagnostics-visible?)
     (and debug-window (send debug-window is-shown?)))
 
   ; update-scene-controls! : -> any/c
-  ;   Updates scene controls in the component-owned state.
+  ;   Enables scene-appropriate debug controls and updates restart, FPS and keyboard-help labels.
   (define (update-scene-controls!)
     (send bonus-controls-panel enable (bonus-scene?))
     (send practice-controls-panel enable (practice-bonus?))
@@ -464,14 +462,14 @@ se  N: tick  S: spawn\n"
              "R: new 5 s trace; L: save early\nEsc: return to title"))])))
 
   ; attract-status : -> string?
-  ;   Returns attract status for the supplied state or lookup arguments.
+  ;   Formats the idle-loop phase, generation, cycle count and error status for diagnostics.
   (define (attract-status)
     (format "Idle loop: ~a / generation ~a\nCycles: ~a   Seed: $~x"
             (attract-session-phase attract) (attract-session-generation attract)
             (attract-session-cycles attract) (attract-session-seed attract)))
 
   ; refresh-title-labels! : -> void?
-  ;   Applies refresh title labels to the component-owned state.
+  ;   Displays title animation state and clears detail blocks that belong to gameplay scenes.
   (define (refresh-title-labels!)
     (set-diagnostic-lines!
      tick-label
@@ -560,7 +558,7 @@ Timer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: \
                                   (christmas-view-weather-tick holiday)))))))
 
   ; controller-action-available? : any/c -> any/c
-  ;   Tests whether controller action available holds for the supplied state.
+  ;   Checks whether an eligible sampled controller exposes any button mapped to the requested action.
   (define (controller-action-available? accessor)
     (and pad
          (for/or ([sample (in-list (controller-samples pad))]
@@ -572,7 +570,7 @@ Timer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: \
                          (accessor (controller-sample-profile sample))))))
 
   ; assigned-source-name : any/c -> any/c
-  ;   Returns assigned source name for the supplied state or lookup arguments.
+  ;   Formats Keyboard or the sampled controller's device name, with a generic controller fallback.
   (define (assigned-source-name source)
     (cond [(eq? source 'keyboard) "Keyboard"]
           [(pad-sample source) => (lambda (sample) (controller-device-name
@@ -580,7 +578,8 @@ Timer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: \
           [else "Controller"]))
 
   ; refresh-controller-labels! : -> void?
-  ;   Applies refresh controller labels to the component-owned state.
+  ;   Displays SDL/poll status, human input assignments and controller actions available in the
+  ;   current scene.
   (define (refresh-controller-labels!)
     (when (and pad controller-label controller-help-label)
       (define state (controller-state pad))
@@ -636,7 +635,7 @@ Timer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: \
            ""))))
 
   ; refresh-fight-labels! : -> any/c
-  ;   Applies refresh fight labels to the component-owned state.
+  ;   Displays fight timing, per-fighter state and the last contact, or the current campaign error.
   (define (refresh-fight-labels!)
     (for ([labels (in-list (list background-label
                                  periscope-capture-label ambient-capture-label))])
@@ -684,7 +683,7 @@ ince swap: ~a~nRound ~a   Time ~a~nSpeed: ~a / 4~nAudio: ~a~a"
             ""))]))
 
   ; refresh-bonus-labels! : -> any/c
-  ;   Applies refresh bonus labels to the component-owned state.
+  ;   Shows a campaign error or delegates to the live ball/shield diagnostics.
   (define (refresh-bonus-labels!)
     (cond [fight-error
            (set-diagnostic-lines! tick-label (format "CAMPAIGN stopped~n~s~nR: retry"
@@ -694,7 +693,7 @@ ince swap: ~a~nRound ~a   Time ~a~nSpeed: ~a / 4~nAudio: ~a~a"
           [else (refresh-bonus-detail!)]))
 
   ; refresh-bomb-labels! : -> void?
-  ;   Applies refresh bomb labels to the component-owned state.
+  ;   Displays bomb phase, spawn counters, live object motion/fuse data and collision-mask generation.
   (define (refresh-bomb-labels!)
     (define s bomb-current)
     (define live
@@ -744,7 +743,8 @@ ask generation: ~a"
       (set-diagnostic-lines! labels "")))
 
   ; refresh-bonus-detail! : -> void?
-  ;   Applies refresh bonus detail to the component-owned state.
+  ;   Displays ball physics, shield/fighter placement, collision options, scenery state and capture
+  ;   progress.
   (define (refresh-bonus-detail!)
     (when tick-label
       (set-diagnostic-lines! tick-label
@@ -866,7 +866,7 @@ aw: ~a\nVY raw\
                          began (current-inexact-milliseconds)))))
 
   ; debug-window% : any/c
-  ;   Holds debug window% for the operations in this module.
+  ;   Diagnostics frame that hides on close without shutting down the game.
   (define debug-window%
     (class frame%
       (super-new)
@@ -875,7 +875,8 @@ aw: ~a\nVY raw\
       (define/augment (on-close) (send this show #f))))
 
   ; open-diagnostics-window! : -> any/c
-  ;   Applies open diagnostics window to the component-owned state.
+  ;   Builds the controls and fixed-size text blocks, wiring their callbacks to the application
+  ;   subsystems.
   (define (open-diagnostics-window!)
     (set! debug-window (new debug-window%
                             [label "IK+ — Diagnostics and controls"]
@@ -1005,81 +1006,81 @@ unverified)"]
     (update-scene-controls!))
 
   ; pause-button-ref : -> any/c
-  ;   Reads the current pause button from this component.
+  ;   Returns the diagnostics button whose label alternates between Pause and Resume.
   (define (pause-button-ref) pause-button)
 
   ; pause-button-set! : any/c -> void?
-  ;   Replaces this component’s pause button with the supplied value.
+  ;   Replaces the diagnostics button whose label alternates between Pause and Resume.
   (define (pause-button-set! value) (set! pause-button value))
 
   ; selection-box-control-ref : -> any/c
-  ;   Reads the current selection box control from this component.
+  ;   Returns the diagnostics checkbox for the selected-ball outline.
   (define (selection-box-control-ref) selection-box-control)
 
   ; selection-box-control-set! : any/c -> void?
-  ;   Replaces this component’s selection box control with the supplied value.
+  ;   Replaces the diagnostics checkbox for the selected-ball outline.
   (define (selection-box-control-set! value) (set! selection-box-control value))
 
   ; fps-control-ref : -> any/c
-  ;   Reads the current fps control from this component.
+  ;   Returns the diagnostics checkbox for the FPS overlay.
   (define (fps-control-ref) fps-control)
 
   ; fps-control-set! : any/c -> void?
-  ;   Replaces this component’s fps control with the supplied value.
+  ;   Replaces the diagnostics checkbox for the FPS overlay.
   (define (fps-control-set! value) (set! fps-control value))
 
   ; background-animation-control-ref : -> any/c
-  ;   Reads the current background animation control from this component.
+  ;   Returns the diagnostics checkbox enabling animated scenery.
   (define (background-animation-control-ref) background-animation-control)
 
   ; background-animation-control-set! : any/c -> void?
-  ;   Replaces this component’s background animation control with the supplied value.
+  ;   Replaces the diagnostics checkbox enabling animated scenery.
   (define (background-animation-control-set! value) (set! background-animation-control value))
 
   ; periscope-button-ref : -> any/c
-  ;   Reads the current periscope button from this component.
+  ;   Returns the diagnostics button that starts the periscope capture.
   (define (periscope-button-ref) periscope-button)
 
   ; periscope-button-set! : any/c -> void?
-  ;   Replaces this component’s periscope button with the supplied value.
+  ;   Replaces the diagnostics button that starts the periscope capture.
   (define (periscope-button-set! value) (set! periscope-button value))
 
   ; ambient-button-ref : -> any/c
-  ;   Reads the current ambient button from this component.
+  ;   Returns the diagnostics button that starts the ambient-animation capture.
   (define (ambient-button-ref) ambient-button)
 
   ; ambient-button-set! : any/c -> void?
-  ;   Replaces this component’s ambient button with the supplied value.
+  ;   Replaces the diagnostics button that starts the ambient-animation capture.
   (define (ambient-button-set! value) (set! ambient-button value))
 
   ; bird-button-ref : -> any/c
-  ;   Reads the current bird button from this component.
+  ;   Returns the diagnostics button that starts the bird capture.
   (define (bird-button-ref) bird-button)
 
   ; bird-button-set! : any/c -> void?
-  ;   Replaces this component’s bird button with the supplied value.
+  ;   Replaces the diagnostics button that starts the bird capture.
   (define (bird-button-set! value) (set! bird-button value))
 
   ; pacman-button-ref : -> any/c
-  ;   Reads the current pacman button from this component.
+  ;   Returns the diagnostics button that starts the Pac-Man capture.
   (define (pacman-button-ref) pacman-button)
 
   ; pacman-button-set! : any/c -> void?
-  ;   Replaces this component’s pacman button with the supplied value.
+  ;   Replaces the diagnostics button that starts the Pac-Man capture.
   (define (pacman-button-set! value) (set! pacman-button value))
 
   ; leaf-button-ref : -> any/c
-  ;   Reads the current leaf button from this component.
+  ;   Returns the diagnostics button that starts the leaf-eater capture.
   (define (leaf-button-ref) leaf-button)
 
   ; leaf-button-set! : any/c -> void?
-  ;   Replaces this component’s leaf button with the supplied value.
+  ;   Replaces the diagnostics button that starts the leaf-eater capture.
   (define (leaf-button-set! value) (set! leaf-button value))
 
   ; debug-window-ref : -> any/c
-  ;   Reads the current debug window from this component.
+  ;   Returns the optional diagnostics window, separate from the game window.
   (define (debug-window-ref) debug-window)
 
   ; debug-window-set! : any/c -> void?
-  ;   Replaces this component’s debug window with the supplied value.
+  ;   Replaces the optional diagnostics window, separate from the game window.
   (define (debug-window-set! value) (set! debug-window value)))

@@ -7,11 +7,11 @@
          "../controller.rkt" "../profiles.rkt" "../sdl3.rkt")
 
 ; recording-path : path?
-;   Anchors the recording path to this module, independent of the process working directory.
+;   Saved NES30 USB observations replayed through native controller fixtures.
 (define-runtime-path recording-path "fixtures/nes30-usb.json")
 
 ; mapping-path : path?
-;   Anchors the mapping path to this module, independent of the process working directory.
+;   NES30 SDL mapping file loaded by the native controller tests.
 (define-runtime-path mapping-path "../mappings/nes30.txt")
 
 ;; SDL_VirtualJoystickDesc from SDL_joystick.h (SDL 3.2). The test lets SDL
@@ -28,59 +28,59 @@
                      [set-led _pointer] [send-effect _pointer] [set-sensors _pointer]
                      [cleanup _pointer]))
 ;; version : exact-nonnegative-integer?
-;;   Version retained by the  virtual desc record.
+;;   SDL interface version field initialized to the byte size of this descriptor.
 ;; type : exact-nonnegative-integer?
-;;   Type retained by the  virtual desc record.
+;;   SDL_JoystickType enum for the virtual device; the fixture uses the unknown/default type.
 ;; padding : exact-nonnegative-integer?
-;;   Padding retained by the  virtual desc record.
+;;   Unused sixteen-bit ABI padding initialized to zero.
 ;; vendor : exact-nonnegative-integer?
-;;   Vendor retained by the  virtual desc record.
+;;   Synthetic USB vendor ID used to identify the virtual test device.
 ;; product : exact-nonnegative-integer?
-;;   Product retained by the  virtual desc record.
+;;   Synthetic USB product ID used to identify the virtual test device.
 ;; axes : exact-nonnegative-integer?
-;;   Axes retained by the  virtual desc record.
+;;   Number of raw axes exposed by the virtual joystick.
 ;; buttons : exact-nonnegative-integer?
-;;   Buttons retained by the  virtual desc record.
+;;   Number of raw buttons exposed by the virtual joystick.
 ;; balls : exact-nonnegative-integer?
-;;   Balls retained by the  virtual desc record.
+;;   Number of trackball inputs; zero for the NES30 fixture.
 ;; hats : exact-nonnegative-integer?
-;;   Hats retained by the  virtual desc record.
+;;   Number of raw hat inputs exposed by the virtual joystick.
 ;; touchpads : exact-nonnegative-integer?
-;;   Touchpads retained by the  virtual desc record.
+;;   Number of touchpad descriptors; zero in this fixture.
 ;; sensors : exact-nonnegative-integer?
-;;   Sensors retained by the  virtual desc record.
+;;   Number of sensor descriptors; zero in this fixture.
 ;; padding1 : exact-nonnegative-integer?
-;;   Padding1 retained by the  virtual desc record.
+;;   First unused sixteen-bit word of SDL's trailing count padding, initialized to zero.
 ;; padding2 : exact-nonnegative-integer?
-;;   Padding2 retained by the  virtual desc record.
+;;   Second unused sixteen-bit word of SDL's trailing count padding, initialized to zero.
 ;; button-mask : exact-nonnegative-integer?
-;;   Button mask retained by the  virtual desc record.
+;;   SDL gamepad-button capability mask; zero while the fixture supplies its explicit mapping.
 ;; axis-mask : exact-nonnegative-integer?
-;;   Axis mask retained by the  virtual desc record.
+;;   SDL gamepad-axis capability mask; zero while the fixture supplies its explicit mapping.
 ;; name : string?
-;;   Name retained by the  virtual desc record.
+;;   Display name reported by SDL for the virtual joystick.
 ;; touchpad-desc : (or/c #f cpointer?)
-;;   Touchpad desc retained by the  virtual desc record.
+;;   Pointer to touchpad descriptions, or #f when the touchpad count is zero.
 ;; sensor-desc : (or/c #f cpointer?)
-;;   Sensor desc retained by the  virtual desc record.
+;;   Pointer to sensor descriptions, or #f when the sensor count is zero.
 ;; user : (or/c #f cpointer?)
-;;   User retained by the  virtual desc record.
+;;   Opaque data passed to descriptor callbacks; #f because this fixture installs none.
 ;; update : (or/c #f cpointer?)
-;;   Update retained by the  virtual desc record.
+;;   Optional callback for updating virtual joystick state; #f when state is injected directly.
 ;; player : (or/c #f cpointer?)
-;;   Player retained by the  virtual desc record.
+;;   Optional callback for player-index changes; unused by this fixture.
 ;; rumble : (or/c #f cpointer?)
-;;   Rumble retained by the  virtual desc record.
+;;   Optional low/high-frequency rumble callback; unused by this fixture.
 ;; rumble-triggers : (or/c #f cpointer?)
-;;   Rumble triggers retained by the  virtual desc record.
+;;   Optional left/right trigger-rumble callback; unused by this fixture.
 ;; set-led : (or/c #f cpointer?)
-;;   Set led retained by the  virtual desc record.
+;;   Optional RGB LED callback; unused by this fixture.
 ;; send-effect : (or/c #f cpointer?)
-;;   Send effect retained by the  virtual desc record.
+;;   Optional device-specific effect callback; unused by this fixture.
 ;; set-sensors : (or/c #f cpointer?)
-;;   Set sensors retained by the  virtual desc record.
+;;   Optional sensor-enable callback; unused by this fixture.
 ;; cleanup : (or/c #f cpointer?)
-;;   Cleanup retained by the  virtual desc record.
+;;   Optional callback to release user data on detach; #f because no callback data is allocated.
 
 (when (equal? (getenv "IKPLUS_TEST_SDL3") "1")
   (test-case

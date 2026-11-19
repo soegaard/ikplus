@@ -53,7 +53,8 @@
     [else (error 'paula-write! "unknown register ~a" register)]))
 
 ; fetch! : any/c -> any/c
-;   Applies fetch to the supplied mutable state.
+;   Reloads an exhausted segment if needed, fetches the next signed eight-bit sample and restarts its
+;   period countdown.
 (define (fetch! ch)
   (when (>= (paula-voice-cursor ch) (paula-voice-end ch))
     (define start (paula-voice-address ch))

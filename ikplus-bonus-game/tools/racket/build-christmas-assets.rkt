@@ -8,23 +8,23 @@
          "../../christmas/assets.rkt" "../../fight/bank.rkt")
 
 ; original-path : path?
-;   Anchors the original path to this module, independent of the process working directory.
+;   Original ball atlas supplying both base colors and immutable silhouette coverage.
 (define-runtime-path original-path "../../assets/balls_and_head_atlas.png")
 
 ; manifest-path : path?
-;   Anchors the manifest path to this module, independent of the process working directory.
+;   Destination manifest recording generated Christmas asset hashes and counts.
 (define-runtime-path manifest-path "../../assets/christmas/manifest.json")
 
 ; atlas-width : exact-integer?
-;   Defines atlas width in the representation used by this module.
+;   Width in pixels of the nine-frame-wide original and bauble sprite atlases.
 (define atlas-width 144)
 
 ; atlas-height : exact-integer?
-;   Defines atlas height in the representation used by this module.
+;   Height in pixels of the eight-design-tall sprite atlases.
 (define atlas-height 88)
 
 ; read-atlas : any/c -> any/c
-;   Exercises read atlas using the explicit fixtures or arguments supplied by this check.
+;   Validates an atlas's expected dimensions and returns decoded RGBA pixels.
 (define (read-atlas path)
   (with-skia ([im (image-from-file path)])
     (unless (and (= (image-width im) atlas-width) (= (image-height im) atlas-height))
@@ -32,11 +32,11 @@
     (image->rgba-bytes im)))
 
 ; offset : any/c any/c -> number?
-;   Exercises offset using the explicit fixtures or arguments supplied by this check.
+;   Computes the first RGBA byte offset of a pixel in the 144-pixel-wide atlas.
 (define (offset x y) (* 4 (+ x (* y atlas-width))))
 
 ; lerp-rgb : any/c any/c any/c -> any/c
-;   Exercises lerp rgb using the explicit fixtures or arguments supplied by this check.
+;   Interpolates RGB components with an integer weight measured in eighths.
 (define (lerp-rgb from to amount)
   (for/fold ([out 0]) ([shift '(16 8 0)])
     (define (component rgb) (bitwise-and (arithmetic-shift rgb (- shift)) #xff))
@@ -45,7 +45,7 @@
     (bitwise-ior out (arithmetic-shift (+ a (quotient (* (- b a) amount) 8)) shift))))
 
 ; base-colour : any/c any/c any/c any/c -> any/c
-;   Exercises base colour using the explicit fixtures or arguments supplied by this check.
+;   Maps original ball colors to festive colors, with design-specific shading and face details.
 (define (base-colour design rgb x y)
   (case rgb
     [(#x000000) (case design [(0) #x20203e] [(2) #x4c1326] [(4) #x293033] [else #x222137])]
@@ -63,7 +63,8 @@
     [else (error 'build-christmas-assets "unexpected opaque atlas colour #x~x" rgb)]))
 
 ; make-bauble-rgba : any/c -> any/c
-;   Exercises make bauble rgba using the explicit fixtures or arguments supplied by this check.
+;   Recolors opaque ball pixels and adds caps and highlights while preserving every frame's original
+;   alpha coverage.
 (define (make-bauble-rgba original)
   (define pixels (bytes-copy original))
   (for* ([design (in-range 8)] [phase (in-range 9)])
@@ -95,7 +96,7 @@
   pixels)
 
 ; hex-digest : any/c -> any/c
-;   Exercises hex digest using the explicit fixtures or arguments supplied by this check.
+;   Encodes SHA-256 bytes as lowercase hexadecimal text for the generated asset manifest.
 (define (hex-digest bytes)
   (define chars "0123456789abcdef")
   (list->string
@@ -106,17 +107,17 @@
 (module+ main
 
   ; check? : any/c
-  ;   Initializes check before this component begins servicing events.
+  ;   Whether to verify generated assets against existing files instead of writing replacements.
   (define check? #f)
   (command-line #:once-each [("--check") "Verify the packaged Christmas assets"
                                          (set! check? #t)] #:args () (void))
 
   ; art : any/c
-  ;   Holds art for the operations in this module.
+  ;   Loaded Santa-hat placements and tree-light strands validated alongside the bauble atlas.
   (define art (load-christmas-art))
 
   ; bank : any/c
-  ;   Holds bank for the operations in this module.
+  ;   Original fighter-pose bank used to validate Christmas hat placement data.
   (define bank (load-fight-bank))
   (for ([patch (in-vector (christmas-art-hats art))] [id (in-naturals)])
     (unless (eq? (and patch #t)
@@ -125,15 +126,15 @@
       (error 'build-christmas-assets "hat classification disagrees with pose ~a" id)))
 
   ; original : any/c
-  ;   Holds original for the operations in this module.
+  ;   Decoded RGBA pixels from the original ball atlas.
   (define original (read-atlas original-path))
 
   ; festive : any/c
-  ;   Holds festive for the operations in this module.
+  ;   Generated RGBA bauble atlas with the original ball masks preserved.
   (define festive (make-bauble-rgba original))
 
   ; art-manifest : hash?
-  ;   Holds art manifest for the operations in this module.
+  ;   Provenance, dimensions, hashes and artwork counts written with the generated Christmas assets.
   (define art-manifest
     (hasheq 'schema "ikplus.christmas.v1"
             'provenance "Original IK+ port Christmas artwork using the original ball atlas coverage"

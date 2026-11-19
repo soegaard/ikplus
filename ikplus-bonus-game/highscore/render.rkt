@@ -8,7 +8,8 @@
 (provide highscore-renderer-image!)
 
 ; highscore-renderer-image! : any/c any/c any/c boolean? [any/c] [#:hats any/c] -> any/c
-;   Applies highscore renderer image to the supplied mutable state.
+;   Composes and caches the score-screen image, retaining only the master-tick bits needed for paused
+;   HUD blinking.
 (define (highscore-renderer-image! renderer assets view paused? [context #f] #:hats [hats #f])
   (define frame (highscore-view-frame view))
   (define hud (fight-display-hud frame))

@@ -122,35 +122,35 @@
 (define reseed-deltas '#(31 1 31 31 2 28 6 30 2 30 1 31 31 1 3 29))
 
 ; water-sun-x : exact-integer?
-;   Defines water sun x in the representation used by this module.
+;   Left screen pixel of the sun-reflection artwork.
 (define water-sun-x 128)
 
 ; water-sun-y : exact-integer?
-;   Defines water sun y in the representation used by this module.
+;   Top screen row of the sun-reflection artwork.
 (define water-sun-y 78)
 
 ;; counter: original $1884E, era: $1884F, seed-shift: $1884D.
 (struct water-world (tick phases frames low high counter era seed-shift)
   #:mutable #:transparent)
 ;; tick : exact-integer?
-;;   Tick in this model’s service ticks.
+;;   Total service calls, used as the master clock when no external byte is supplied.
 ;; phases : (vectorof exact-integer?)
-;;   Phases retained by the water world record.
+;;   Twenty-one five-bit row phases advanced and periodically perturbed by the wave service.
 ;; frames : (vectorof exact-integer?)
-;;   Frames retained by the water world record.
+;;   Current reflection artwork variant for each row.
 ;; low : (vectorof exact-nonnegative-integer?)
-;;   Low retained by the water world record.
+;;   Current low mask byte for each reflection row, shared with shoreline and foam rendering.
 ;; high : (vectorof exact-nonnegative-integer?)
-;;   High retained by the water world record.
+;;   Current high mask byte for each reflection row, shared with shoreline and foam rendering.
 ;; counter : exact-integer?
-;;   Counter retained by the water world record.
+;;   Wrapped byte counter incremented on even master ticks; wrapping triggers phase perturbation.
 ;; era : exact-integer?
-;;   Era retained by the water world record.
+;;   Wrapped count of water-counter overflows, used to vary the reseeding pattern.
 ;; seed-shift : exact-integer?
-;;   Seed shift retained by the water world record.
+;;   High nibble of era, added to the row index when choosing a reseed delta.
 
 ; make-water-world : -> water-world?
-;   Creates water world for the supplied arguments.
+;   Copies the retail starting phases and clears the wave counters and published masks.
 (define (make-water-world)
   (water-world 0 (vector-copy initial-phases)
                (make-vector 21 0)
@@ -159,7 +159,7 @@
                0 0 0))
 
 ; water-step! : any/c [any/c] -> void?
-;   Applies water step to the supplied mutable state.
+;   Advances row phases on even master ticks and perturbs them whenever the byte counter wraps.
 (define (water-step! state [master #f])
   (define tick (add1 (water-world-tick state)))
   (set-water-world-tick! state tick)
@@ -191,7 +191,7 @@
   (void))
 
 ; water-reflection-frame : any/c any/c -> any/c
-;   Returns water reflection frame for the supplied state or lookup arguments.
+;   Looks up the currently published artwork variant for one reflection row.
 (define (water-reflection-frame state row)
   (vector-ref (water-world-frames state) row))
 
@@ -227,11 +227,11 @@
   (require rackunit)
 
   ; first : any/c
-  ;   Holds first for the operations in this module.
+  ;   Water fixture advanced in separate steps to check even-tick gating and counter overflow.
   (define first (make-water-world))
 
   ; second : any/c
-  ;   Holds second for the operations in this module.
+  ;   Independent fixture advanced 512 times to check reproducibility against first.
   (define second (make-water-world))
   (check-equal? (water-reflection-frame first 0) 0)
   (check-equal? (call-with-values (lambda () (water-shore-position 0)) list)

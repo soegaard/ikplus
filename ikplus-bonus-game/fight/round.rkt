@@ -11,13 +11,14 @@
          idle-participant! apply-retention! prepare-time-award!)
 
 ; make-round : -> fight-round?
-;   Creates round for the supplied arguments.
+;   Creates initial round bookkeeping with a 30-second BCD clock and no pending result or bonus.
 (define (make-round)
   (fight-round 0 #x30 25 0 0 0 0 0 0 #f 'fight 'fight 0
                '(0 1 2) 0 0 #f #f 0 #f #xff 0 0 #f))
 
 ; advance-round! : any/c -> any/c
-;   Advances round in the supplied mutable state.
+;   Clears per-round scores, advances level and AI settings, and selects the next fight or alternating
+;   bonus destination.
 (define (advance-round! state)
   (define r (fight-state-round state))
   (define fighters (fight-state-fighters state))
@@ -94,14 +95,15 @@
   (set-fight-round-first-attack! r #xff))
 
 ; fight-continues? : any/c -> any/c
-;   Tests whether fight continues holds for the supplied state.
+;   Reports whether the clock's end grace period remains and every fighter has fewer than six round
+;   points.
 (define (fight-continues? state)
   (define r (fight-state-round state))
   (and (not (and (zero? (fight-round-time r)) (< (s8 (fight-round-divider r)) 20)))
        (for/and ([f (in-vector (fight-state-fighters state))]) (< (s8 (fighter-points f)) 6))))
 
 ; advance-fight-clock! : any/c -> void?
-;   Advances fight clock in the supplied mutable state.
+;   Counts 50 Hz services and decrements the packed-BCD seconds when the divider expires.
 (define (advance-fight-clock! r)
   (define divider (u8 (sub1 (fight-round-divider r))))
   (set-fight-round-divider! r divider)
@@ -116,12 +118,12 @@
   (+ (arithmetic-shift (fighter-points f) 16) (fighter-round-score f)))
 
 ; rank-fighters : any/c -> any/c
-;   Returns rank fighters for the supplied state or lookup arguments.
+;   Orders fighter slots by their combined round-point and round-score standing key.
 (define (rank-fighters state)
   (rank-by-score (lambda (i) (standing-key (fighter-at state i)))))
 
 ; result-index : any/c any/c -> (values number? any/c)
-;   Returns result index for the supplied state or lookup arguments.
+;   Encodes top/bottom ties and ranked human flags into the original result-table index.
 (define (result-index state standings)
   (define (key i) (standing-key (fighter-at state i)))
   (define first-tie? (= (key (car standings)) (key (cadr standings))))
@@ -132,7 +134,8 @@
   (values (+ (if first-tie? 14 0) (if last-tie? 7 0) ranked-mask) ranked-mask))
 
 ; hold-round-phase! : any/c any/c any/c any/c -> void?
-;   Applies hold round phase to the supplied mutable state.
+;   Enters a round phase with its delay and message, clears the trousers request and emits a phase
+;   trace event.
 (define (hold-round-phase! state phase ticks message)
   (define r (fight-state-round state))
   (set-fight-round-phase! r phase)
@@ -143,7 +146,8 @@
   (when sink (sink 'round-phase (list phase (fight-round-number r) ticks message))))
 
 ; begin-results! : any/c -> any/c
-;   Starts results in the supplied mutable state.
+;   Ranks fighters, selects the local or original result and starts the recovery period before the
+;   announcement.
 (define (begin-results! state)
   (define bank (fight-state-bank state))
   (define r (fight-state-round state))
@@ -178,7 +182,8 @@
   (hold-round-phase! state 'recover 100 #f))
 
 ; idle-participant! : any/c -> any/c
-;   Applies idle participant to the supplied mutable state.
+;   Applies the original low-score/no-input elimination rule and reports which human slots were
+;   removed.
 (define (idle-participant! state)
   (define r (fight-state-round state))
   (and
@@ -200,12 +205,14 @@
                (begin (set-fighter-human! f 0) (fighter-slot f))))]))))
 
 ; apply-retention! : any/c -> any/c
-;   Applies retention in the supplied mutable state.
+;   Keeps all local multiplayer participants or applies the original campaign's ranked elimination
+;   rules.
 (define (apply-retention! state)
   (if (eq? (fight-state-rules state) 'local) 'fight (apply-retail-retention! state)))
 
 ; apply-retail-retention! : any/c -> symbol?
-;   Applies retail retention in the supplied mutable state.
+;   Applies the result table's human-retention mask and chooses another fight, demo exit or
+;   match-over.
 (define (apply-retail-retention! state)
   (define r (fight-state-round state))
   (define mask
@@ -222,7 +229,8 @@
          'match-over)]))
 
 ; prepare-time-award! : any/c -> boolean?
-;   Applies prepare time award to the supplied mutable state.
+;   Converts one remaining BCD second into 100 points for the winner, returning #f when no time
+;   remains.
 (define (prepare-time-award! state)
   (define r (fight-state-round state))
   (set-fight-state-pending-score! state 1)

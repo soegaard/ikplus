@@ -14,49 +14,51 @@
 
 (struct controls (up? down? left? right? fire?) #:transparent)
 ;; up? : boolean?
-;;   Whether up.
+;;   Active upward input after opposite directions have been cancelled.
 ;; down? : boolean?
-;;   Whether down.
+;;   Active downward input after opposite directions have been cancelled.
 ;; left? : boolean?
-;;   Whether left.
+;;   Active leftward input after opposite directions have been cancelled.
 ;; right? : boolean?
-;;   Whether right.
+;;   Active rightward input after opposite directions have been cancelled.
 ;; fire? : boolean?
-;;   Whether fire.
+;;   Active keyboard Space or a controller button mapped to Fire.
 (struct pad-observation (pressed profile lost? changed?) #:transparent)
 ;; pressed : exact-nonnegative-integer?
-;;   Pressed retained by the pad observation record.
+;;   Newly pressed, unblocked action bits from the latest accepted sample.
 ;; profile : (or/c #f pad-profile?)
-;;   Profile retained by the pad observation record.
+;;   Button-to-action profile associated with the observation, or #f without a device.
 ;; lost? : boolean?
-;;   Whether lost.
+;;   #t when a previously selected device disappeared or was replaced by a newer connection.
 ;; changed? : boolean?
-;;   Whether changed.
+;;   #t when the device connection changed, including disconnection.
 
 ; gameplay-keys : list?
-;   Holds gameplay keys for the operations in this module.
+;   Keyboard keys consumed at scene boundaries to prevent held movement or Fire carrying into the next
+;   scene.
 (define gameplay-keys '(up down left right #\space))
 
 (struct pad-input (focused? device-id generation sequence profile ready? raw blocked) #:mutable)
 ;; focused? : boolean?
-;;   Whether focused.
+;;   Allows controller input only while the game window is active.
 ;; device-id : (or/c #f exact-nonnegative-integer?)
-;;   Device id retained by the pad input record.
+;;   SDL instance ID of the accepted device, or #f after disconnection.
 ;; generation : exact-nonnegative-integer?
-;;   Generation identifying the current state/publication.
+;;   Latest accepted connection generation, used to reject stale samples after reconnecting.
 ;; sequence : exact-nonnegative-integer?
-;;   Sequence retained by the pad input record.
+;;   Latest accepted sample serial; older or duplicate samples are ignored.
 ;; profile : (or/c #f pad-profile?)
-;;   Profile retained by the pad input record.
+;;   Action mapping for the accepted controller sample.
 ;; ready? : boolean?
-;;   Whether ready.
+;;   #t after a neutral sample has been observed while focused, arming subsequent button presses.
 ;; raw : exact-nonnegative-integer?
-;;   Raw retained by the pad input record.
+;;   Latest sampled button bits restricted to actions supported by the profile.
 ;; blocked : exact-nonnegative-integer?
-;;   Blocked retained by the pad input record.
+;;   Held bits consumed by a scene transition; each remains hidden until released.
 
 ; make-pad-input : [boolean?] -> pad-input?
-;   Creates pad input for the supplied arguments.
+;   Creates a controller latch with no device, no held buttons and a required neutral sample before
+;   activation.
 (define (make-pad-input [focused? #f]) (pad-input focused? #f 0 0 #f #f 0 0))
 
 ; pad-input-rearm! : any/c -> any/c
@@ -68,30 +70,31 @@
   (set-pad-input-blocked! pad 0))
 
 ; pad-input-focus! : any/c boolean? -> void?
-;   Applies pad input focus to the supplied mutable state.
+;   Changes focus and rearms the controller so held buttons cannot leak across activation changes.
 (define (pad-input-focus! pad focused?)
   (unless (eq? focused? (pad-input-focused? pad))
     (set-pad-input-focused?! pad focused?)
     (pad-input-rearm! pad)))
 
 ; pad-input-consume! : any/c -> any/c
-;   Applies pad input consume to the supplied mutable state.
+;   Blocks all currently held controller buttons until they are released.
 (define (pad-input-consume! pad)
   (set-pad-input-blocked! pad (bitwise-ior (pad-input-blocked pad) (pad-input-raw pad))))
 
 ; visible-pad : any/c -> exact-integer?
-;   Returns visible pad for the supplied state or lookup arguments.
+;   Returns held action bits only when focused and armed, excluding buttons consumed by a transition.
 (define (visible-pad pad)
   (if (and pad (pad-input-focused? pad) (pad-input-ready? pad))
       (bitwise-and (pad-input-raw pad) (bitwise-not (pad-input-blocked pad)))
       0))
 
 ; no-observation : pad-observation?
-;   Holds no observation for the operations in this module.
+;   Empty observation used when no connection change or new accepted input occurred.
 (define no-observation (pad-observation 0 #f #f #f))
 
 ; pad-input-observe! : any/c any/c -> any/c
-;   Applies pad input observe to the supplied mutable state.
+;   Rejects stale samples, tracks connection changes and emits new button edges only after focus and
+;   neutral-input gating.
 (define (pad-input-observe! pad sample)
   (cond
     [(not sample)
@@ -136,7 +139,8 @@
                          profile lost? fresh-connection?)])]))
 
 ; read-controls : any/c any/c -> controls?
-;   Reads controls for the supplied arguments.
+;   Combines the requested keyboard/controller inputs, cancels opposite directions and maps the
+;   profile's Fire buttons.
 (define (read-controls keys pad)
   (define buttons (visible-pad pad))
   (define (key-down? key) (and keys (shield-key-down? keys key)))
@@ -154,56 +158,56 @@
 ;; The original single-player input interface is also used by replay fixtures.
 (struct game-input (keys pad))
 ;; keys : (hash/c (or/c char? symbol?) boolean?)
-;;   Keys retained by the game input record.
+;;   Keyboard latch mapping keys to held or consumed states.
 ;; pad : pad-input?
-;;   Pad retained by the game input record.
+;;   Controller latch used alongside the keyboard by the single-source input adapter.
 
 ; make-game-input : -> game-input?
-;   The original single-player input interface is also used by replay fixtures.
+;   Creates the solo input adapter with an empty keyboard state and a disconnected controller state.
 (define (make-game-input) (game-input (make-hasheq) (make-pad-input)))
 
 ; game-input-press-key! : any/c any/c -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Records a key-down event in the solo adapter's keyboard state.
 (define (game-input-press-key! input key) (press-key! (game-input-keys input) key))
 
 ; game-input-release-key! : any/c any/c -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Releases a key in the solo adapter's keyboard state.
 (define (game-input-release-key! input key) (release-key! (game-input-keys input) key))
 
 ; game-input-clear-keys! : any/c -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Clears all held and release-blocked keyboard entries in the solo adapter.
 (define (game-input-clear-keys! input) (hash-clear! (game-input-keys input)))
 
 ; game-input-pad-connected? : any/c -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Reports whether the solo adapter currently tracks a controller instance.
 (define (game-input-pad-connected? input) (and (pad-input-device-id (game-input-pad input)) #t))
 
 ; game-input-pad-ready? : any/c -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Reports whether the solo controller has passed its connection/release readiness gate.
 (define (game-input-pad-ready? input) (pad-input-ready? (game-input-pad input)))
 
 ; game-input-focused? : any/c -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Returns the solo controller's current window-focus gate.
 (define (game-input-focused? input) (pad-input-focused? (game-input-pad input)))
 
 ; game-input-focus! : any/c boolean? -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Applies window focus changes to the solo controller's input gate.
 (define (game-input-focus! input active?) (pad-input-focus! (game-input-pad input) active?))
 
 ; game-input-rearm! : any/c -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Requires fresh neutral controller input before the solo adapter exposes held actions again.
 (define (game-input-rearm! input) (pad-input-rearm! (game-input-pad input)))
 
 ; game-input-observe! : any/c any/c -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Incorporates a controller observation into the solo adapter and returns its input-edge result.
 (define (game-input-observe! input sample) (pad-input-observe! (game-input-pad input) sample))
 
 ; game-input-controls : any/c -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Combines visible keyboard and controller controls for solo play, cancelling opposing directions.
 (define (game-input-controls input) (read-controls (game-input-keys input) (game-input-pad input)))
 
 ; game-input-consume! : any/c -> any/c
-;   The original single-player input interface is also used by replay fixtures.
+;   Blocks currently held gameplay keys and controller buttons until release at a scene transition.
 (define (game-input-consume! input)
   (consume-control-keys! (game-input-keys input) gameplay-keys)
   (pad-input-consume! (game-input-pad input)))

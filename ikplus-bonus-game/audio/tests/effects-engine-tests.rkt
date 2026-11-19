@@ -8,7 +8,7 @@
          "../mod-player.rkt" "../music-bank.rkt" "../music-mixer.rkt")
 
 ; rudolph : path?
-;   Anchors the rudolph to this module, independent of the process working directory.
+;   Packaged Rudolph MOD used to verify worker-side Christmas music playback.
 (define-runtime-path rudolph "../../assets/rudolph.mod")
 
 (provide test-worker)
@@ -76,11 +76,12 @@
   (require rackunit)
 
   ; self : path?
-  ;   Anchors the self to this module, independent of the process working directory.
+  ;   This test module, loaded in a separate place to run its fake audio worker.
   (define-runtime-path self "effects-engine-tests.rkt")
 
   ; setup : [symbol?] [#:music? boolean?] [#:christmas? boolean?] -> (values any/c any/c any/c)
-  ;   Exercises setup using the explicit fixtures or arguments supplied by this check.
+  ;   Starts an engine with a controllable test worker and returns its report and probe channels after
+  ;   the opening handshake.
   (define (setup [mode 'normal] #:music? [music? #t] #:christmas? [christmas? #f])
     (define reports (make-async-channel))
     (define-values (probe target) (place-channel))
@@ -97,16 +98,17 @@
     (values engine reports probe))
 
   ; monotonic : -> real?
-  ;   Exercises monotonic using the explicit fixtures or arguments supplied by this check.
+  ;   Returns monotonic milliseconds for scheduling test effect commands.
   (define (monotonic) (current-inexact-monotonic-milliseconds))
 
   ; play! : any/c any/c [any/c] -> any/c
-  ;   Exercises play using the explicit fixtures or arguments supplied by this check.
+  ;   Submits a fixed-volume, period-420 effect at the requested timestamp.
   (define (play! e id [at (monotonic)])
     (effects-submit! e (effect-intent 1 id 0 420 64) at))
 
   ; await-report : any/c any/c -> any/c
-  ;   Exercises await report using the explicit fixtures or arguments supplied by this check.
+  ;   Waits up to five seconds per report, discarding other report kinds until the requested one
+  ;   arrives.
   (define (await-report reports kind)
     (let loop ()
       (define next (sync/timeout 5 reports))
@@ -114,14 +116,15 @@
       (if (eq? (car next) kind) (cdr next) (loop))))
 
   ; await-output-phase : any/c any/c -> any/c
-  ;   Exercises await output phase using the explicit fixtures or arguments supplied by this check.
+  ;   Waits for an audio-output observation with the requested playback phase.
   (define (await-output-phase reports phase)
     (let loop ()
       (define next (await-report reports 'event))
       (if (eq? (audio-output-event-phase next) phase) next (loop))))
 
   ; await-close : any/c any/c -> any/c
-  ;   Exercises await close using the explicit fixtures or arguments supplied by this check.
+  ;   Verifies supervisor termination and the worker's final closed message, ignoring queued PCM
+  ;   blocks.
   (define (await-close e probe)
     (check-not-false (sync/timeout 5 (thread-dead-evt (effects-engine-worker e))))
     (let loop ()

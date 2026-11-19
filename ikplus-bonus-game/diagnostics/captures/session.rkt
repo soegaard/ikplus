@@ -10,27 +10,25 @@
 (provide captures@)
 
 ; captures@ : unit?
-;   Owns captures state and callbacks for one application instance.
+;   Combines ambient and periscope activity into the shared capture-busy query.
 (define-unit captures@
   (import configuration^ ambient^ periscope^)
   (export captures^)
 
   ; ambient-export-timer : syntax
-  ;   Reads and writes ambient export timer through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the GUI timer that exports recorded ambient frames incrementally.
   (define-state-link ambient-export-timer ambient-export-timer-ref ambient-export-timer-set!)
 
   ; ambient-recording : syntax
-  ;   Reads and writes ambient recording through its owning component; introduces no copied state.
+  ;   Shared access to the recorded ambient frames awaiting playback or PNG export.
   (define-state-link ambient-recording ambient-recording-ref ambient-recording-set!)
 
   ; periscope-export-timer : syntax
-  ;   Reads and writes periscope export timer through its owning component; introduces no copied
-  ;   state.
+  ;   Shared access to the GUI timer that exports recorded periscope frames incrementally.
   (define-state-link periscope-export-timer periscope-export-timer-ref periscope-export-timer-set!)
 
   ; periscope-recording : syntax
-  ;   Reads and writes periscope recording through its owning component; introduces no copied state.
+  ;   Shared access to the recorded periscope frames awaiting playback or PNG export.
   (define-state-link periscope-recording periscope-recording-ref periscope-recording-set!)
 
   ; capture-active? : -> any/c

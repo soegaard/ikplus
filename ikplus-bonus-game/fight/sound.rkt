@@ -10,7 +10,8 @@
 
 ; pose-sound-selection : any/c any/c any/c any/c boolean? -> (or/c (values any/c any/c any/c)
 ;     (values boolean? boolean? boolean?))
-;   Returns pose sound selection for the supplied state or lookup arguments.
+;   Looks up immediate and delayed sound IDs for a pose according to attack flags and whether it dealt
+;   or received a hit.
 (define (pose-sound-selection bank pose flags hit hit-this-pass?)
   (define matrix (bank-bytes bank 'pose-sound))
   (define (column n row) (bytes-ref matrix (+ (* 17 n) row)))
@@ -28,21 +29,22 @@
 
 (struct request (id lane source slot) #:transparent)
 ;; id : exact-nonnegative-integer?
-;;   Id retained by the request record.
+;;   Original effect ID queued for playback, restricted to the supported range 0 through 17.
 ;; lane : symbol?
-;;   Lane retained by the request record.
+;;   Priority source: foreground animation or service-tick processing.
 ;; source : symbol?
-;;   Source retained by the request record.
+;;   Diagnostic reason for the request, such as pose, delayed reaction or restart.
 ;; slot : (or/c #f exact-nonnegative-integer?)
-;;   Slot retained by the request record.
+;;   Fighter slot associated with the request, or #f for a scene-wide sound.
 
 ; make-fight-sound : [boolean?] -> fight-sound-state?
-;   Creates fight sound for the supplied arguments.
+;   Creates cleared request slots, pose-change tracking and a delayed-sound timer with the requested
+;   enable state.
 (define (make-fight-sound [enabled? #t])
   (fight-sound-state enabled? (make-vector 3 0) #f #f 0 #f))
 
 ; sound-event : any/c any/c any/c -> void?
-;   Returns sound event for the supplied state or lookup arguments.
+;   Sends a sound-request lifecycle event and current delay to the fight's optional trace sink.
 (define (sound-event state phase req)
   (define sink (fight-state-event-sink state))
   (when sink
@@ -51,7 +53,7 @@
                        (fight-sound-state-delay (fight-state-sound state))))))
 
 ; fight-sound-request! : any/c any/c any/c any/c [any/c] -> void?
-;   Applies fight sound request to the supplied mutable state.
+;   Queues a supported effect in its priority lane, recording any overwritten request.
 (define (fight-sound-request! state lane id source [slot #f])
   (define snd (fight-state-sound state))
   (define masked (bitwise-and id 31))
@@ -65,7 +67,8 @@
     (sound-event state 'requested req)))
 
 ; fight-promote-sound! : any/c -> any/c
-;   Applies fight promote sound to the supplied mutable state.
+;   Removes the highest-priority pending request and creates a full-volume effect intent with the
+;   original randomized period.
 (define (fight-promote-sound! state)
   (define snd (fight-state-sound state))
   (define foreground (fight-sound-state-foreground snd))
@@ -81,7 +84,7 @@
          (effect-intent (fight-state-tick state) (request-id req) 0 period 64))))
 
 ; fight-delay-step! : any/c -> void?
-;   Applies fight delay step to the supplied mutable state.
+;   Decrements the delayed-effect timer and queues its sound when it reaches zero.
 (define (fight-delay-step! state)
   (define snd (fight-state-sound state))
   (when (positive? (fight-sound-state-delay snd))
@@ -91,7 +94,8 @@
       (fight-sound-request! state 'service (fight-sound-state-delayed-id snd) 'delayed))))
 
 ; dispatch-pose-sounds! : any/c -> void?
-;   Applies dispatch pose sounds to the supplied mutable state.
+;   Scans changed fighter poses in original slot order, selecting an immediate sound and any delayed
+;   follow-up from the pose matrix.
 (define (dispatch-pose-sounds! state)
   (define snd (fight-state-sound state))
   (when (fight-sound-state-enabled? snd)

@@ -40,7 +40,7 @@
 ;;   Projectile slot that caused the request, or #f for nonprojectile events.
 
 ; make-sound-state : [#:enabled? boolean?] -> sound?
-;   Creates sound state for the supplied arguments.
+;   Creates empty foreground and interrupt request slots with all sound suppression timers cleared.
 (define (make-sound-state #:enabled? [enabled? #f])
   (sound enabled? #f #f 0 #f 0 0))
 
@@ -66,7 +66,8 @@
            (sound-impact state) (sound-deflection state) (sound-delay state))))
 
 ; sound-request! : any/c any/c any/c [#:source symbol?] [#:slot any/c] [#:trace any/c] -> any/c
-;   Applies sound request to the supplied mutable state.
+;   Validates and queues a sound ID in its foreground or interrupt slot, recording rejected or
+;   overwritten requests when tracing.
 (define (sound-request! state context id #:source [source 'manual]
                         #:slot [slot #f] #:trace [trace #f])
   (define masked (bitwise-and id #x1f))
@@ -85,7 +86,7 @@
          (note trace state 'requested req)]))
 
 ; sound-promote! : any/c [#:trace any/c] -> any/c
-;   Applies sound promote to the supplied mutable state.
+;   Removes and returns one pending sound request, preferring foreground over interrupt requests.
 (define (sound-promote! state #:trace [trace #f])
   (define promoted
     (cond [(sound-foreground state)
@@ -112,7 +113,8 @@
          pending)))
 
 ; sound-advance-services! : any/c [#:trace any/c] -> void?
-;   Applies sound advance services to the supplied mutable state.
+;   Decrements impact and deflection suppression timers and queues a delayed reaction sound when its
+;   countdown expires.
 (define (sound-advance-services! state #:trace [trace #f])
   (when (positive? (sound-impact state))
     (set-sound-impact! state (sub1 (sound-impact state))))
@@ -125,21 +127,21 @@
                       #:source 'reaction #:trace trace))))
 
 ; sound-note-shield! : any/c any/c any/c [#:trace any/c] -> any/c
-;   Applies sound note shield to the supplied mutable state.
+;   Queues the special-ball bonk or ordinary shield clang and suppresses floor sounds for 30 ticks.
 (define (sound-note-shield! state kind slot #:trace [trace #f])
   (set-sound-deflection! state 30)
   (sound-request! state 'interrupt (if (= kind 7) #x0b #x0f)
                   #:source 'shield #:slot slot #:trace trace))
 
 ; sound-note-first-hit! : any/c any/c [#:trace any/c] -> any/c
-;   Applies sound note first hit to the supplied mutable state.
+;   Queues the initial body-hit sound and starts 50-tick impact and deflection suppression periods.
 (define (sound-note-first-hit! state slot #:trace [trace #f])
   (set-sound-impact! state 50)
   (set-sound-deflection! state 50)
   (sound-request! state 'interrupt #x11 #:source 'first-hit #:slot slot #:trace trace))
 
 ; sound-note-later-hit! : any/c any/c [#:trace any/c] -> any/c
-;   Applies sound note later hit to the supplied mutable state.
+;   Queues the quieter impact sound for a ball striking an already-hit fighter.
 (define (sound-note-later-hit! state slot #:trace [trace #f])
   (sound-request! state 'interrupt #x03 #:source 'later-hit #:slot slot #:trace trace))
 
@@ -153,7 +155,8 @@
   (sound-queue-delayed! state #x11 #:trace trace))
 
 ; sound-note-floor! : any/c any/c any/c [#:trace any/c] -> any/c
-;   Applies sound note floor to the supplied mutable state.
+;   Queues a bounce sound only for nonzero reflected velocity outside impact and deflection
+;   suppression periods.
 (define (sound-note-floor! state reflected-vy slot #:trace [trace #f])
   (cond [(and (not (zero? reflected-vy))
               (zero? (sound-deflection state)) (zero? (sound-impact state)))
@@ -162,7 +165,7 @@
         [trace (note trace state 'suppressed (request #x03 'interrupt 'floor slot))]))
 
 ; sound-note-reaction-pose! : any/c any/c [#:trace any/c] -> void?
-;   Applies sound note reaction pose to the supplied mutable state.
+;   Schedules the appropriate cry three ticks after reaction pose $2E or $2A is observed.
 (define (sound-note-reaction-pose! state pose #:trace [trace #f])
   (define id (case pose [(#x2e) #x0d] [(#x2a) #x0e] [else #f]))
   (when id
@@ -171,14 +174,15 @@
     (when trace (note trace state 'delayed (request id 'foreground 'reaction #f)))))
 
 ; sound-queue-delayed! : any/c any/c [#:ticks exact-integer?] [#:trace any/c] -> void?
-;   Applies sound queue delayed to the supplied mutable state.
+;   Replaces the delayed reaction request and sets how many services remain before it is queued.
 (define (sound-queue-delayed! state id #:ticks [ticks 3] #:trace [trace #f])
   (set-sound-delayed-id! state id)
   (set-sound-delay! state ticks)
   (when trace (note trace state 'delayed (request id 'interrupt 'reaction #f))))
 
 ; sound-program : any/c any/c any/c any/c -> any/c
-;   Returns sound program for the supplied state or lookup arguments.
+;   Converts a promoted request into an effect intent with spawn-dependent pitch, tick and full Paula
+;   volume, or returns #f.
 (define (sound-program promoted spawned tick master-tick)
   (and promoted (effect-intent tick (request-id promoted) spawned
                                (effect-period spawned master-tick) 64)))

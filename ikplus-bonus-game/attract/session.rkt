@@ -11,69 +11,70 @@
 (struct attract-session (initial-seed [phase #:mutable] [generation #:mutable]
                                       [cycles #:mutable] [seed #:mutable]))
 ;; initial-seed : exact-nonnegative-integer?
-;;   Initial seed retained by the attract session record.
+;;   Original random seed restored when the idle-demo loop is reset.
 ;; phase : symbol?
-;;   Phase retained by the attract session record.
+;;   Current loop phase: inactive, title, demo or scores.
 ;; generation : exact-nonnegative-integer?
-;;   Generation identifying the current state/publication.
+;;   Counter incremented on every phase change to reject delayed work from an earlier phase.
 ;; cycles : exact-nonnegative-integer?
-;;   Cycles retained by the attract session record.
+;;   Number of completed title, computer-fight and score-browser cycles since reset.
 ;; seed : exact-nonnegative-integer?
-;;   Seed retained by the attract session record.
+;;   Random state carried into the next computer fight and updated after score browsing.
 (struct attract-event (kind phase generation cycles scene tick seed detail) #:transparent)
 ;; kind : symbol?
-;;   Kind retained by the attract event record.
+;;   Trace event name identifying a start, transition, cancellation or other attract-loop observation.
 ;; phase : symbol?
-;;   Phase retained by the attract event record.
+;;   Attract-loop phase at the time the trace observation was recorded.
 ;; generation : exact-nonnegative-integer?
-;;   Generation identifying the current state/publication.
+;;   Phase-change counter attached to the observation for matching transitions and delayed callbacks.
 ;; cycles : exact-nonnegative-integer?
-;;   Cycles retained by the attract event record.
+;;   Number of completed idle-demo cycles at the time of the observation.
 ;; scene : (or/c #f symbol?)
-;;   Scene retained by the attract event record.
+;;   Application scene visible when the observation was recorded, or #f if unavailable.
 ;; tick : (or/c #f exact-nonnegative-integer?)
-;;   Tick in this model’s service ticks.
+;;   Scene tick associated with the observation, or #f when no scene tick applies.
 ;; seed : exact-nonnegative-integer?
-;;   Seed retained by the attract event record.
+;;   Attract random state recorded for reproducibility.
 ;; detail : (or/c #f (or/c symbol? string? exact-integer? list?))
-;;   Detail retained by the attract event record.
+;;   Event-specific reason or diagnostic payload, or #f when the event needs no extra context.
 
 ; make-attract-session : any/c -> attract-session?
-;   Creates attract session for the supplied arguments.
+;   Creates an inactive demo loop with the supplied seed and no completed cycles.
 (define (make-attract-session seed)
   (attract-session seed 'inactive 0 0 seed))
 
 ; attract-current? : any/c any/c any/c -> any/c
-;   Tests whether attract current holds for the supplied state.
+;   Checks both phase and generation so delayed work cannot affect a newer scene.
 (define (attract-current? session phase generation)
   (and (eq? (attract-session-phase session) phase)
        (= (attract-session-generation session) generation)))
 
 ; set-phase! : any/c any/c -> any/c
-;   Updates phase in the supplied mutable state.
+;   Changes the loop phase and increments its generation even when re-entering the same phase.
 (define (set-phase! session phase)
   (set-attract-session-phase! session phase)
   (set-attract-session-generation! session (add1 (attract-session-generation session))))
 
 ; attract-activate! : any/c [#:demo? boolean?] -> any/c
-;   Applies attract activate to the supplied mutable state.
+;   Starts the idle loop at the title, or directly at the computer fight when requested.
 (define (attract-activate! session #:demo? [demo? #f])
   (set-phase! session (if demo? 'demo 'title)))
 
 ; attract-cancel! : any/c -> any/c
-;   Applies attract cancel to the supplied mutable state.
+;   Marks the loop inactive and invalidates pending work by advancing its generation.
 (define (attract-cancel! session)
   (set-phase! session 'inactive))
 
 ; attract-reset! : any/c -> any/c
-;   Applies attract reset to the supplied mutable state.
+;   Restores the initial random seed, clears the cycle count and cancels the current loop.
 (define (attract-reset! session)
   (set-attract-session-seed! session (attract-session-initial-seed session))
   (set-attract-session-cycles! session 0)
   (attract-cancel! session))
 
 ; attract-complete! : any/c any/c any/c [#:next-seed any/c] -> any/c
-;   Applies attract complete to the supplied mutable state.
+;   Accepts a completion only for the matching phase and generation, then returns the next scene
+;   action.
 (define (attract-complete! session generation event #:next-seed [next-seed #f])
   (case event
     [(title-complete)

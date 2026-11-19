@@ -5,7 +5,7 @@
 (require rackunit racket/list "../options.rkt")
 
 ; option : any/c any/c -> any/c
-;   Exercises option using the explicit fixtures or arguments supplied by this check.
+;   Looks up a parsed launch argument by its position in the matching keyword list.
 (define (option command key)
   (list-ref (launch-command-arguments command)
             (index-of (launch-command-keywords command) key)))

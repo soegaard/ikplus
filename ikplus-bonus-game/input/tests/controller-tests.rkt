@@ -7,24 +7,25 @@
 
 (struct rig (devices refused read-fails? buttons time events) #:mutable)
 ;; devices : (listof controller-device?)
-;;   Devices retained by the rig record.
+;;   Device descriptors returned by the fake driver's inventory scan.
 ;; refused : (listof exact-nonnegative-integer?)
-;;   Refused retained by the rig record.
+;;   Instance IDs for which the fake open callback should fail.
 ;; read-fails? : boolean?
-;;   Whether read fails.
+;;   Forces button reads to raise a device-failure exception.
 ;; buttons : (or/c exact-nonnegative-integer? hash?)
-;;   Buttons retained by the rig record.
+;;   Common button mask, or per-device hash of masks, returned by fake polling.
 ;; time : real?
-;;   Time retained by the rig record.
+;;   Controllable monotonic time in milliseconds used to test discovery deadlines.
 ;; events : list?
-;;   Events retained by the rig record.
+;;   Reverse-chronological log of update, enumeration, open, close and quit calls.
 
 ; make-rig : -> rig?
-;   Exercises make rig using the explicit fixtures or arguments supplied by this check.
+;   Creates an empty fake inventory with zero time, no pressed buttons and no injected failures.
 (define (make-rig) (rig '() '() #f 0 0.0 '()))
 
 ; fake-driver : any/c -> controller-driver?
-;   Exercises fake driver using the explicit fixtures or arguments supplied by this check.
+;   Builds driver callbacks over the mutable fixture, logging resource operations and simulating
+;   polling failures.
 (define (fake-driver r)
   (define (log! entry) (set-rig-events! r (cons entry (rig-events r))))
   (controller-driver
@@ -46,24 +47,24 @@
    (lambda () (log! 'quit))))
 
 ; connect : any/c [#:guid any/c] [#:inspect? boolean?] -> any/c
-;   Exercises connect using the explicit fixtures or arguments supplied by this check.
+;   Opens a controller manager against the fake driver and its controllable clock.
 (define (connect r #:guid [guid #f] #:inspect? [inspect? #f])
   (open-controller #:guid guid #:inspect? inspect? #:driver (lambda (_) (fake-driver r))
                    #:clock (lambda () (rig-time r))))
 
 ; tick! : any/c any/c [real?] -> any/c
-;   Exercises tick using the explicit fixtures or arguments supplied by this check.
+;   Advances the fake clock and polls the controller once.
 (define (tick! r c [ms 250.0])
   (set-rig-time! r (+ (rig-time r) ms))
   (controller-poll! c))
 
 ; other : any/c
-;   Provides the other fixture used by the checks below.
+;   A second controller identity with a different instance ID and GUID for device-selection tests.
 (define other
   (struct-copy controller-device nes30 [id 9] [name "Other Pad"] [guid (make-string 32 #\a)]))
 
 ; replacement : any/c
-;   Provides the replacement fixture used by the checks below.
+;   The NES30 identity with a new instance ID, representing reconnection of the same model.
 (define replacement (struct-copy controller-device nes30 [id 10]))
 
 (test-case "One update services all handles and a failed open does not discard other pads"

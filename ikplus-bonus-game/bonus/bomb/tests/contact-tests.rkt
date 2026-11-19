@@ -6,11 +6,11 @@
 (require rackunit "../bank.rkt" "../contact.rkt")
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Validated original bomb artwork and motion tables shared by the test fixtures.
 (define bank (load-bomb-bank))
 
 ; mark! : any/c any/c any/c -> any/c
-;   Exercises mark using the explicit fixtures or arguments supplied by this check.
+;   Sets a fixture pixel in a 40-byte-stride, one-bit collision plane.
 (define (mark! plane x y)
   (define offset (+ (* y 40) (quotient x 8)))
   (bytes-set! plane offset

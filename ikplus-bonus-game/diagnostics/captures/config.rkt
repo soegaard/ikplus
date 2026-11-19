@@ -12,87 +12,87 @@
          (struct-out captured-periscope-frame) (struct-out captured-ambient-frame))
 
 ; periscope-capture-root : path?
-;   Anchors the periscope capture root to this module, independent of the process working directory.
+;   Destination root for timestamped periscope PNG capture sessions.
 (define-runtime-path periscope-capture-root "../../periscope-captures")
 
 ; periscope-viewer-path : path?
-;   Anchors the periscope viewer path to this module, independent of the process working directory.
+;   Packaged HTML playback page copied into each periscope capture session.
 (define-runtime-path periscope-viewer-path "viewers/periscope-viewer.html")
 
 ; ambient-capture-root : path?
-;   Anchors the ambient capture root to this module, independent of the process working directory.
+;   Destination root for timestamped fish/spider/crawler PNG capture sessions.
 (define-runtime-path ambient-capture-root "../../ambient-captures")
 
 ; ambient-viewer-path : path?
-;   Anchors the ambient viewer path to this module, independent of the process working directory.
+;   Packaged HTML playback page copied into each fish/spider/crawler capture session.
 (define-runtime-path ambient-viewer-path "viewers/ambient-viewer.html")
 
 ; bird-capture-root : path?
-;   Anchors the bird capture root to this module, independent of the process working directory.
+;   Destination root for timestamped bird PNG capture sessions.
 (define-runtime-path bird-capture-root "../../bird-captures")
 
 ; bird-viewer-path : path?
-;   Anchors the bird viewer path to this module, independent of the process working directory.
+;   Packaged HTML playback page copied into each bird capture session.
 (define-runtime-path bird-viewer-path "viewers/bird-viewer.html")
 
 ; pacman-capture-root : path?
-;   Anchors the pacman capture root to this module, independent of the process working directory.
+;   Destination root for timestamped Pac-Man PNG capture sessions.
 (define-runtime-path pacman-capture-root "../../pacman-captures")
 
 ; pacman-viewer-path : path?
-;   Anchors the pacman viewer path to this module, independent of the process working directory.
+;   Packaged HTML playback page copied into each Pac-Man capture session.
 (define-runtime-path pacman-viewer-path "viewers/pacman-viewer.html")
 
 ; leaf-capture-root : path?
-;   Anchors the leaf capture root to this module, independent of the process working directory.
+;   Destination root for timestamped leaf-eater PNG capture sessions.
 (define-runtime-path leaf-capture-root "../../leaf-captures")
 
 ; leaf-viewer-path : path?
-;   Anchors the leaf viewer path to this module, independent of the process working directory.
+;   Packaged HTML playback page copied into each leaf-eater capture session.
 (define-runtime-path leaf-viewer-path "viewers/leaf-viewer.html")
 
 ; periscope-capture-length : exact-integer?
-;   Defines periscope capture length in the representation used by this module.
+;   Number of 50 Hz frames retained to cover the periscope showcase.
 (define periscope-capture-length 512)
 
 ; periscope-export-batch : exact-integer?
-;   Defines periscope export batch in the representation used by this module.
+;   Maximum periscope PNGs written by one export callback before yielding to GUI events.
 (define periscope-export-batch 4)
 
 ; ambient-capture-length : exact-integer?
-;   Defines ambient capture length in the representation used by this module.
+;   Number of 50 Hz frames retained for ordinary creature and bird showcases.
 (define ambient-capture-length 1024)
 
 ; pacman-capture-length : exact-integer?
-;   Defines pacman capture length in the representation used by this module.
+;   Number of 50 Hz frames retained for the four Pac-Man paths.
 (define pacman-capture-length 256)
 
 ; leaf-capture-length : exact-integer?
-;   Defines leaf capture length in the representation used by this module.
+;   Number of 50 Hz frames retained for leaf-eating crawler comparisons.
 (define leaf-capture-length 768)
 
 ; ambient-export-batch : exact-integer?
-;   Defines ambient export batch in the representation used by this module.
+;   Maximum four-panel ambient PNGs written by one export callback.
 (define ambient-export-batch 2)
 
 ; standard-ambient-panels : list?
-;   Holds standard ambient panels for the operations in this module.
+;   Four-panel ordering for left/right fish, spiders and crawlers.
 (define standard-ambient-panels '(fish-left fish-right spider crawler))
 
 ; bird-ambient-panels : list?
-;   Holds bird ambient panels for the operations in this module.
+;   Four-panel ordering of bird art variants.
 (define bird-ambient-panels '(bird-0 bird-1 bird-2 bird-3))
 
 ; pacman-ambient-panels : list?
-;   Holds pacman ambient panels for the operations in this module.
+;   Four-panel ordering of Pac-Man traversal paths.
 (define pacman-ambient-panels '(pacman-0 pacman-1 pacman-2 pacman-3))
 
 ; leaf-ambient-panels : list?
-;   Holds leaf ambient panels for the operations in this module.
+;   Four-panel ordering for the leaf-eater and comparison crawler sites.
 (define leaf-ambient-panels '(leaf-0 leaf-1 leaf-2 leaf-3))
 
 ; leaf-ambient-sites : list?
-;   Holds leaf ambient sites for the operations in this module.
+;   Original crawler sites shown in leaf-panel order: two leaf-eating sites followed by two controls.
 (define leaf-ambient-sites '(3 6 4 7))
 
 (struct captured-periscope-frame (views reflection shore) #:transparent)

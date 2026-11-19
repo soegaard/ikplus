@@ -12,19 +12,19 @@
          "../session.rkt" "../sound.rkt" "../state.rkt")
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Original fighter poses and tables shared by the deterministic fight fixtures.
 (define bank (load-fight-bank))
 
 ; neutral : any/c
-;   Provides the neutral fixture used by the checks below.
+;   Active-low neutral control codes for the original two human input slots.
 (define neutral #(#x0f #x0f))
 
 ; fresh : -> any/c
-;   Exercises fresh using the explicit fixtures or arguments supplied by this check.
+;   Creates a deterministic fight fixture with effects disabled.
 (define (fresh) (make-fight-session bank #:effects? #f))
 
 ; put-fighter! : any/c any/c any/c any/c any/c -> any/c
-;   Exercises put fighter using the explicit fixtures or arguments supplied by this check.
+;   Sets one fixture fighter's pose, coarse X anchor and facing, returning the mutable fighter.
 (define (put-fighter! state slot pose x facing)
   (define f (fighter-at state slot))
   (set-fighter-pose! f pose)

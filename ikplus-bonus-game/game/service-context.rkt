@@ -8,8 +8,8 @@
 ;; The master byte is the value *after* the owner's 50 Hz increment.
 (struct service-context (master mode border-enabled?) #:transparent)
 ;; master : byte?
-;;   Master retained by the service context record.
+;;   Master update counter used for original parity and bit-mask timing gates.
 ;; mode : exact-nonnegative-integer?
-;;   Mode retained by the service context record.
+;;   Original game-mode code; scenery selection is blocked in ball mode 5 and bomb mode 7.
 ;; border-enabled? : boolean?
-;;   Whether border enabled.
+;;   #t while the high-score border is active, preventing new scenery events from starting.

@@ -8,29 +8,31 @@
 ;; Inks 1..4 are red, dark red, white and trim shadow. Ink 0 is transparent.
 
 ; hat-rgb12 : vector?
-;   Holds hat rgb12 for the operations in this module.
+;   Four twelve-bit RGB colors for hat inks 1 through 4: bright red, dark red, white and shading.
 (define hat-rgb12 '#(#xd12 #x813 #xfff #xabc))
 (struct hat-patch (x y width height inks) #:transparent)
 ;; x : exact-integer?
-;;   X in the coordinate system of this record’s producer.
+;;   Left offset of the cropped hat relative to the fighter's unmirrored 80-pixel-wide artwork.
 ;; y : exact-integer?
-;;   Y in the coordinate system of this record’s producer.
+;;   Top offset of the cropped hat relative to the fighter artwork.
 ;; width : exact-integer?
-;;   Width in the coordinate system of this record’s producer.
+;;   Number of pixels in each row of the cropped patch.
 ;; height : exact-integer?
-;;   Height in the coordinate system of this record’s producer.
+;;   Number of pixel rows in the cropped patch.
 ;; inks : bytes?
-;;   Inks retained by the hat patch record.
+;;   Row-major hat color indices; zero leaves the underlying fighter pixel unchanged.
 
 ; hat-draw-origin : any/c any/c any/c boolean? -> (values number? number?)
-;   Returns hat draw origin for the supplied state or lookup arguments.
+;   Converts a pose-relative hat offset to screen coordinates, reflecting it across the fighter's
+;   80-pixel width when mirrored.
 (define (hat-draw-origin patch body-x body-y mirrored?)
   (define x (hat-patch-x patch))
   (values (+ body-x (if mirrored? (- 80 x (hat-patch-width patch)) x))
           (+ body-y (hat-patch-y patch))))
 
 ; paint-hat! : any/c any/c any/c boolean? any/c -> void?
-;   Paints hat in the supplied mutable state.
+;   Sends each opaque hat pixel to the supplied writer, applying the fighter's screen position and
+;   mirroring.
 (define (paint-hat! patch body-x body-y mirrored? put!)
   (define w (hat-patch-width patch))
   (define-values (x0 y0) (hat-draw-origin patch body-x body-y mirrored?))

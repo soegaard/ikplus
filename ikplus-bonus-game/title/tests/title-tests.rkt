@@ -11,15 +11,15 @@
          "../replicas.rkt" "../../input/keyboard.rkt")
 
 ; bank : any/c
-;   Provides the bank fixture used by the checks below.
+;   Validated original title artwork and tables shared by the title animation checks.
 (define bank (load-title-bank))
 
 ; assets : path?
-;   Anchors the assets to this module, independent of the process working directory.
+;   Title asset directory used for binary-bank and animation regression fixtures.
 (define-runtime-path assets "../../assets/title")
 
 ; digest : any/c -> any/c
-;   Exercises digest using the explicit fixtures or arguments supplied by this check.
+;   Encodes a SHA-256 digest as 64 lowercase hexadecimal digits for fixture comparisons.
 (define (digest data)
   (apply string-append
          (for/list ([b (in-bytes (sha256-bytes data))])
@@ -27,7 +27,7 @@
            (if (< b 16) (string-append "0" s) s))))
 
 ; card-digest : any/c -> any/c
-;   Exercises card digest using the explicit fixtures or arguments supplied by this check.
+;   Hashes the four bitplanes covering the 160-by-78-pixel puzzle card.
 (define (card-digest screen)
   (digest
    (apply bytes-append
@@ -226,7 +226,8 @@
   (check-equal? (title-state-service-count state) 676))
 
 ; run-cycle! : any/c [boolean?] -> any/c
-;   Exercises run cycle using the explicit fixtures or arguments supplied by this check.
+;   Runs a complete title sequence and checks all stage visits and the closing replica drain,
+;   optionally exercising RGBA conversion.
 (define (run-cycle! state [paint? #f])
   (define visited '(0))
   (define before-drain #f)

@@ -12,16 +12,17 @@
          "../../scenery/water.rkt" "../../scenery/foam.rkt")
 
 ; game : path?
-;   Anchors the game to this module, independent of the process working directory.
+;   Game entry module whose test-support launcher opens an isolated native smoke-test window.
 (define-runtime-path game "../../main.rkt")
 
 ; ensure : any/c any/c -> void?
-;   Exercises ensure using the explicit fixtures or arguments supplied by this check.
+;   Raises a named smoke-test error when a pause or scenery invariant fails.
 (define (ensure condition message)
   (unless condition (error 'pause-scenery-smoke "~a" message)))
 
 ; replay : any/c -> any/c
-;   Exercises replay using the explicit fixtures or arguments supplied by this check.
+;   Checks each pause-stagger branch, clock/placement preservation and scenery admission across pause,
+;   bonus and Top-50 modes.
 (define (replay branch)
   (define fight
     (make-fight-session (load-fight-bank) #:humans '(1 1 1) #:rules 'local
@@ -92,7 +93,8 @@
           branch services pause-mode-services (scenery-world-draws scenery)))
 
 ; run-native : any/c -> any/c
-;   Exercises run native using the explicit fixtures or arguments supplied by this check.
+;   Opens a native fight window, sends pause/effect-toggle/resume input and verifies that the window
+;   remains responsive.
 (define (run-native kind)
   (define sleep/yield (dynamic-require 'racket/gui/base 'sleep/yield))
   (define queue-callback (dynamic-require 'racket/gui/base 'queue-callback))
@@ -143,7 +145,7 @@
 (module+ main
 
   ; native : any/c
-  ;   Initializes native before this component begins servicing events.
+  ;   Optional native renderer selection; #f leaves the test in headless replay mode.
   (define native #f)
   (command-line #:once-each
                 [("--headless") "Run model replay" (void)]
