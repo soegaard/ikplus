@@ -385,10 +385,23 @@ def check_background_animations():
 
 def check_retail_water():
     extractor = vars(import_module("scenery.extract_retail_water"))
-    tables = json.loads((HERE / "assets/retail_water_tables.json").read_text())
-    extractor["validate_tables"](tables)
+    reference = json.loads((HERE / "assets/retail_water_tables.json").read_text())
+    extractor["validate_tables"](reference)
+    embedded = tables()["water"]
+    for binding, key in (
+        ("initial-phases", "initial_phases"),
+        ("phase-deltas", "phase_delta"),
+        ("phase-levels", "phase_level"),
+        ("low-masks", "mask_low"),
+        ("high-masks", "mask_high"),
+        ("row-variants", "row_variants"),
+        ("shore-offsets", "shore_offsets"),
+        ("shore-sources", "shore_mask_sources"),
+        ("reseed-deltas", "reseed_deltas"),
+    ):
+        assert embedded[binding] == reference[key], f"water table differs: {binding}"
     stored = Image.open(HERE / "assets/retail_water_atlas.png")
-    generated = extractor["build_atlas"](tables, save=False)
+    generated = extractor["build_atlas"](reference, save=False)
     assert stored.mode == generated.mode == "RGB"
     assert stored.size == generated.size == (576, 39)
     assert stored.tobytes() == generated.tobytes()
@@ -397,37 +410,38 @@ def check_retail_water():
     from common.recover_retail_colors import palettes_by_row, rgb12
     palettes = palettes_by_row(json.loads(
         (HERE / "assets/retail_copper_palette.json").read_text())["events"])
-    first_pattern = extractor["unpack_pattern"](tables["patterns"][0])
+    first_pattern = extractor["unpack_pattern"](reference["patterns"][0])
     assert len(first_pattern) == 64
     for x in range(64):
         assert stored.getpixel((x, 0)) == rgb12(palettes[78][first_pattern[x]])
     assert len({stored.crop((variant * 64, 12, (variant + 1) * 64, 13)).tobytes()
                 for variant in range(9)}) == 9
     # Exact original per-frame positions and mask source offsets.
-    assert tables["shore_offsets"] == [
+    assert reference["shore_offsets"] == [
         14241, 14082, 13923, 13764, 13605, 13446, 13287, 13129,
         12970, 12811, 12827, 12988, 13149, 13310, 13471, 13632,
         13954, 14118]
-    assert tables["shore_mask_sources"] == [
+    assert reference["shore_mask_sources"] == [
         20, 19, 18, 16, 14, 13, 11, 10, 8, 5,
         23, 24, 27, 30, 33, 35, 36, 38]
-    for source in tables["shore_mask_sources"]:
+    for source in reference["shore_mask_sources"]:
         assert source < 42
     # Independent Python version of $18C7E's update confirms all 9 atlas
     # variants are reachable under the retail's 25 Hz wave phase clock.
-    phases = tables["initial_phases"][:]
+    phases = reference["initial_phases"][:]
     frames_seen = set()
     for step in range(1, 1001):
         for i in range(21):
-            phases[i] = (phases[i] + tables["phase_delta"][i]) & 31
-            level = tables["phase_level"][phases[i]]
-            frames_seen.add(tables["row_variants"][i][level])
+            phases[i] = (phases[i] + reference["phase_delta"][i]) & 31
+            level = reference["phase_level"][phases[i]]
+            frames_seen.add(reference["row_variants"][i][level])
         if step % 256 == 0:
             shift = (step // 256) >> 4
             for i in range(21):
                 phases[i] = (phases[i] +
-                             tables["reseed_deltas"][((i & 3) + shift) & 15]) & 31
+                             reference["reseed_deltas"][((i & 3) + shift) & 15]) & 31
     assert frames_seen == set(range(9)), frames_seen
+    print("PASS: nine embedded water tables match the extracted reference data")
     print("PASS: 21 retail sun rows, nine wave patterns and raster-color palette")
     print("PASS: 18 exact shoreline locations, 42 original high/low phase masks")
 
@@ -845,11 +859,18 @@ def check_retail_ambient():
 
 def check_retail_foam():
     script = vars(import_module("scenery.extract_retail_foam"))
-    tables = json.loads((HERE / "assets/retail_foam_tables.json").read_text())
-    script["validate_tables"](tables)
+    reference = json.loads((HERE / "assets/retail_foam_tables.json").read_text())
+    script["validate_tables"](reference)
+    embedded = tables()["foam"]
+    for binding, key in (
+        ("top-offsets", "offset_table_64_top"),
+        ("middle-offsets", "offset_table_32_middle"),
+        ("bottom-offsets", "offset_table_64_bottom"),
+    ):
+        assert embedded[binding] == reference[key], f"foam table differs: {binding}"
     retail = HERE.parent / "retail_ikplus_unpacked.bin"
     if retail.exists():
-        assert script["extract"](retail.read_bytes()) == tables
+        assert script["extract"](retail.read_bytes()) == reference
     source = Image.open(HERE / "assets/game_background_indexed.png")
     raw = (HERE / "assets/retail_foam_background_indices.bin").read_bytes()
     assert len(raw) == 320 * 200 and raw == source.tobytes()
@@ -861,13 +882,13 @@ def check_retail_foam():
     for row in range(200):
         for index in range(16):
             assert palette.getpixel((index, row)) == rgb12(colors[row][index])
-    assert tables["mask_indices"] == [[19, 41], [17, 39], [38, 40], [6, 32],
+    assert reference["mask_indices"] == [[19, 41], [17, 39], [38, 40], [6, 32],
                                       [15, 16], [16, 17], [16, 37], [17, 40]]
-    assert tables["mask_special_operations"] == {"1": "xor-0xC3", "6": "and-0xDF"}
-    top = tables["offset_table_64_top"]
+    assert reference["mask_special_operations"] == {"1": "xor-0xC3", "6": "and-0xDF"}
+    top = reference["offset_table_64_top"]
     assert len({v for v in top}) >= 32
-    middle = tables["offset_table_32_middle"]
-    bottom = tables["offset_table_64_bottom"]
+    middle = reference["offset_table_32_middle"]
+    bottom = reference["offset_table_64_bottom"]
     for base, displacements, mirror in [(0x32BA, top, 1), (0x3DED, top, -1),
                                          (0x30D6, middle, 1), (0x30C0, bottom, 1)]:
         for delta in displacements:
@@ -875,6 +896,7 @@ def check_retail_foam():
             y, xbyte = divmod(screen_byte, 160)
             assert 0 <= y < 200 and 0 <= xbyte < 40
             assert not (16 <= xbyte < 24), "Foam must not cross sun-reflection pixels"
+    print("PASS: three embedded foam tables match the extracted reference data")
     print("PASS: original $18F44 foam tables, 8 bytes and 12 mirrored water sites")
     print("PASS: byte-level bitplane-zero replacement with 16x200 Copper palette lookup")
     print("PASS: reflection sprites protected; shoreline mask preserved at overlapping sites")

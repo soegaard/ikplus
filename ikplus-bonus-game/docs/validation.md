@@ -51,6 +51,7 @@ remain in the Python validator.
 | Previous source-layout check | Behavioral replacement |
 | --- | --- |
 | Literal shield vectors and periscope/ambient/Pac-Man tables | Evaluated private vectors from `validation-data.rkt`, independently compared to R66/extractor tables; existing shield/scenery model tests. |
+| Embedded water and foam vectors | All twelve evaluated tables from `validation-data.rkt` compared with the retained extraction JSON, including every shape row and duplicate offset; existing water/foam model tests and atlas/palette checks. |
 | Collision snippets, bitplane sizes, -32 X, shield priority | Ball/shield/contact suites and 108,864 packed intersections plus 16,128 reaction intersections against the independent pixel oracle. |
 | Font function/upload spelling and HUD text | Byte/glyph atlas oracle, `graphics/tests/presentation-tests.rkt`, scene pixel tests and native bomb FPS toggle. |
 | CLI defaults/capture renderer selection | `app/tests/options-tests.rkt` and complete native capture matrix. |

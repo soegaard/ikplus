@@ -28,10 +28,10 @@ Runtime assets use module-relative paths. Original bytes and the three-MOD playl
 | [retail_effects_indexed.png](retail_effects_indexed.png) | Retail effects indexed raster artwork or reference sheet. |
 | [retail_foam_background_indices.bin](retail_foam_background_indices.bin) | Retail foam background indices binary data with original packed representation. |
 | [retail_foam_palette.png](retail_foam_palette.png) | Retail foam palette raster artwork or reference sheet. |
-| [retail_foam_tables.json](retail_foam_tables.json) | Retail foam tables lookup/provenance data. |
+| [retail_foam_tables.json](retail_foam_tables.json) | Offline extraction reference checked against the embedded foam vectors; not loaded by gameplay. |
 | [retail_periscope_mask.bin](retail_periscope_mask.bin) | Retail periscope mask binary data with original packed representation. |
 | [retail_water_atlas.png](retail_water_atlas.png) | Retail water atlas raster artwork or reference sheet. |
-| [retail_water_tables.json](retail_water_tables.json) | Retail water tables lookup/provenance data. |
+| [retail_water_tables.json](retail_water_tables.json) | Offline atlas/preview input and reference for the embedded water vectors; not loaded by gameplay. |
 | [rudolph.mod](rudolph.mod) | Rudolph the Red-Nosed Reindeer, the first Christmas MOD playlist entry. |
 | [bomb/](bomb/README.md) | Original bomb tables, sparse kick artwork and their provenance manifest. |
 | [bonus/](bonus/README.md) | Prepared data specific to bonus-game subsystems. |

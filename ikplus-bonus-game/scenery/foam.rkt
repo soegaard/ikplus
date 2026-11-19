@@ -6,10 +6,11 @@
 ;; Retail IK+ water foam/sparkle bytes at $18F44..$1918E.
 ;; Data-table displacements and byte mask equations are exact. Replacing
 ;; bitplane zero is reproduced on the CPU as palette-index lookups in a tiny
-;; GPU-resident 16x200 color LUT. The unknown retail noise/phase seeds are
-;; replaced with a deterministic standalone seed (not a timing claim).
+;; GPU-resident 16x200 color LUT. Offset selection uses the supplied master
+;; byte and live water phases; standalone captures use the local call count
+;; as the master byte.
 
-(require json racket/file racket/runtime-path racket/vector "water.rkt")
+(require racket/file racket/runtime-path racket/vector "water.rkt")
 
 (provide make-foam-world
          foam-step!
@@ -18,32 +19,67 @@
          (struct-out foam-world)
          (struct-out foam-patch))
 
-; tables-path : path?
-;   Anchors the tables path to this module, independent of the process working directory.
-(define-runtime-path tables-path "../assets/retail_foam_tables.json")
+;;; Retail Lookup Tables
+;; These immutable vectors preserve all 64/32/64 words from the retail foam tables,
+;; including repeated values and their original order. Each word is a nonnegative
+;; byte displacement within the framebuffer, not a pixel coordinate or an (x,y) pair.
+;;
+;; A screen row has four 40-byte bitplanes, so +160 advances one row and +1 advances
+;; eight pixels within a plane. After adding/subtracting a displacement at its anchor,
+;; y = address quotient 160 and x = 8*(address remainder 160). All resulting addresses
+;; lie in plane 0. For example, top offset 320 moves two rows down at $32BA and two
+;; rows up at the mirrored anchor $3DED.
+;;
+;; A zero foam mask triggers reselection. new-foam-position combines the master byte
+;; and water state, then keeps its low six bits (top/bottom) or five bits (middle)
+;; as the vector index. The selected displacement is used starting with the next call.
+;; Table addresses below refer to the retail image loaded at $600 (SHA-1
+;; 87e53039e2330e6fc626e9938555745be88e71e6); painting anchors are framebuffer-relative.
+;; The offline extraction reference is assets/retail_foam_tables.json;
+;; the game does not load that file.
+
+;; Each stream paints both anchors, giving eight patches from four selected offsets.
+
+; top-offsets : (vectorof exact-nonnegative-integer?)
+;   Sixty-four words at $18E04 for streams 0..3, added at $32BA and subtracted at $3DED.
+(define top-offsets
+  '#(0 1 320 321 480 481 800 801
+     960 961 1120 1121 1280 1281 1440 1441
+     1600 1601 1760 1761 1920 1921 2080 2081
+     2240 2241 322 323 482 483 802 803
+     1122 1123 1442 1443 1762 1763 1922 1923
+     2082 2083 2242 2243 2402 2403 2562 2563
+     2882 2883 644 645 804 805 964 965
+     1124 1125 1284 1285 1444 1445 1444 1125))
+
+; middle-offsets : (vectorof exact-nonnegative-integer?)
+;   Thirty-two words at $18E84 for streams 4..5, added at the right-bank anchor $30D6.
+(define middle-offsets
+  '#(2566 2567 2886 2887 3046 3047 3366 3367
+     1610 1611 1770 1771 1930 1931 2090 2091
+     1930 1931 1932 1933 2092 2093 2252 2253
+     2412 2413 1776 1777 1936 1937 1776 1777))
+
+; bottom-offsets : (vectorof exact-nonnegative-integer?)
+;   Sixty-four words at $18EC4 for streams 6..7, added at the left-bank anchor $30C0.
+(define bottom-offsets
+  '#(2080 2081 2080 2081 1922 1923 2242 2243
+     2562 2563 2882 2883 3202 3203 3522 3523
+     2402 2403 3362 3363 1764 1765 2084 2085
+     2404 2405 2724 2725 3044 3045 3364 3365
+     1286 1287 1446 1447 1606 1607 1766 1767
+     1766 1767 1926 1927 2246 2247 2566 2567
+     2726 2727 2886 2887 3046 3047 3206 3207
+     1928 1929 2088 2089 2248 2249 2408 2409))
+
+;;; Indexed Backdrop
 
 ; background-indices-path : path?
 ;   Anchors the background indices path to this module, independent of the process working
 ;   directory.
 (define-runtime-path background-indices-path "../assets/retail_foam_background_indices.bin")
 
-; tables : any/c
-;   Holds tables for the operations in this module.
-(define tables (call-with-input-file tables-path read-json))
-
-; top-offsets : vector?
-;   Holds top offsets for the operations in this module.
-(define top-offsets (list->vector (hash-ref tables 'offset_table_64_top)))
-
-; middle-offsets : vector?
-;   Holds middle offsets for the operations in this module.
-(define middle-offsets (list->vector (hash-ref tables 'offset_table_32_middle)))
-
-; bottom-offsets : vector?
-;   Holds bottom offsets for the operations in this module.
-(define bottom-offsets (list->vector (hash-ref tables 'offset_table_64_bottom)))
-
-; base-indices : any/c
+; base-indices : bytes?
 ;   Holds base indices for the operations in this module.
 (define base-indices (file->bytes background-indices-path))
 (unless (= (bytes-length base-indices) (* 320 200))
@@ -85,8 +121,11 @@
       (vector-ref (water-world-low state) index)
       (vector-ref (water-world-high state) (- index 21))))
 
-; mask-indices : vector?
-;   Holds mask indices for the operations in this module.
+;; Each pair selects from low rows 0..20 followed by high rows 0..20 at indices 21..41.
+;; The resulting byte replaces plane 0, with bit 7 at the patch's leftmost pixel.
+
+; mask-indices : (vectorof (cons/c (integer-in 0 41) (integer-in 0 41)))
+;   Pairs of wave-byte indices XORed to form streams 0..7 in $18F44..$1918E.
 (define mask-indices
   '#((19 . 41) (17 . 39) (38 . 40) (6 . 32)
                (15 . 16) (16 . 17) (16 . 37) (17 . 40)))

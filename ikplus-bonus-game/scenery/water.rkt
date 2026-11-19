@@ -8,7 +8,7 @@
 ;; table advances on every second tick, like the original $18C54 branch.
 ;; Rendering is a sequence of 21 sun-row and 18 shoreline atlas copies.
 
-(require json racket/runtime-path racket/vector)
+(require racket/vector)
 
 (provide make-water-world
          water-step!
@@ -20,56 +20,106 @@
          water-sun-y
          (struct-out water-world))
 
-; water-tables-path : path?
-;   Anchors the water tables path to this module, independent of the process working directory.
-(define-runtime-path water-tables-path "../assets/retail_water_tables.json")
+;;; Retail Lookup Tables
+;; These immutable vectors contain the values consumed by the water routines.
+;; The original byte/word widths are documented below; Racket stores the decoded integers.
+;; Addresses refer to the retail image loaded at $600 (SHA-1
+;; 87e53039e2330e6fc626e9938555745be88e71e6). The Python graphics tools retain the
+;; extraction in assets/retail_water_tables.json and check these literals against it.
+;;
+;; Reflection row r = 0..20 corresponds to screen y = 78+r. The lookup chain is:
+;;   phase[r] (0..31) -> phase-levels (0..11) -> row-variants[r] (0..8).
+;; The resulting variant selects both mask bytes and a 64-pixel-wide atlas tile.
+;; The nine 16-byte reflection patterns at $18BB2 are already baked into that atlas;
+;; those graphics bytes are needed by the Python tools, not by this state model.
 
-; tables : any/c
-;   Holds tables for the operations in this module.
-(define tables
-  (call-with-input-file water-tables-path read-json))
+;; InitializeWaterTables copies only the first 21 of the 26 stored seed bytes.
+;; Each world copies this vector before advancing its own phases.
 
-; table-vector : any/c -> vector?
-;   Returns table vector for the supplied state or lookup arguments.
-(define (table-vector key)
-  (list->vector (hash-ref tables key)))
+; initial-phases : (vectorof (integer-in 0 31))
+;   Twenty-one starting phases from $18A04, in reflection-row order.
+(define initial-phases
+  '#(0 9 20 30 6 15 22 29 4 10 16 22 27 0 4 9 13 17 21 25 28))
 
-; initial-phases : any/c
-;   Holds initial phases for the operations in this module.
-(define initial-phases (table-vector 'initial_phases))
+;; $18A40 initializes every step byte to 31, which acts as -1 modulo 32.
 
-; phase-deltas : any/c
-;   Holds phase deltas for the operations in this module.
-(define phase-deltas (table-vector 'phase_delta))
+; phase-deltas : (vectorof (integer-in 0 31))
+;   Twenty-one phase additions applied on even master ticks, then reduced modulo 32.
+(define phase-deltas
+  '#(31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31))
 
-; phase-levels : any/c
-;   Holds phase levels for the operations in this module.
-(define phase-levels (table-vector 'phase_level))
+; phase-levels : (vectorof (integer-in 0 11))
+;   Thirty-two bytes at $18A60 mapping each phase to a column in row-variants.
+(define phase-levels
+  '#(6 7 8 9 10 10 11 11 11 11 11 10 10 9 8 7
+     5 4 3 2 1 0 0 0 0 0 0 1 1 2 3 4))
 
-; low-masks : any/c
-;   Holds low masks for the operations in this module.
-(define low-masks (table-vector 'mask_low))
+;; A mask covers eight horizontal pixels; bit 7 is the leftmost pixel.
+;; Low-bit runs therefore grow from the right: variant 3 is #x07 = #b00000111.
 
-; high-masks : any/c
-;   Holds high masks for the operations in this module.
-(define high-masks (table-vector 'mask_high))
+; low-masks : (vectorof byte?)
+;   Nine bytes at $18A80: variant n selects a run of n low bits, from zero to eight.
+(define low-masks '#(#x00 #x01 #x03 #x07 #x0f #x1f #x3f #x7f #xff))
 
-; row-variants : vector?
-;   Holds row variants for the operations in this module.
+;; These are bit reversals of low-masks: variant 3 is #xe0 = #b11100000.
+
+; high-masks : (vectorof byte?)
+;   Nine bytes at $18A89: variant n selects a run of n high bits, from zero to eight.
+(define high-masks '#(#x00 #x80 #xc0 #xe0 #xf0 #xf8 #xfc #xfe #xff))
+
+;; Each inner vector is one complete row; columns are levels 0..11 from left to right.
+;; The original stores a 22nd row outside the water loop's indexed range; it is omitted here.
+;; A variant is an atlas index, corresponding to an original reflection-record offset of 16*n.
+
+; row-variants : (vectorof (vectorof (integer-in 0 8)))
+;   Twenty-one rows of twelve bytes at $18AAA, indexed by reflection row and phase level.
 (define row-variants
-  (list->vector (map list->vector (hash-ref tables 'row_variants))))
+  '#(#(0 0 0 0 0 0 0 0 1 1 1 1)
+     #(0 0 0 0 0 0 0 1 1 1 1 1)
+     #(0 0 0 0 0 0 1 1 1 1 1 2)
+     #(0 0 0 0 0 1 1 1 1 2 2 2)
+     #(0 0 0 0 1 1 1 1 2 2 2 2)
+     #(0 0 0 0 1 1 1 2 2 2 2 3)
+     #(0 0 0 0 1 1 1 2 2 2 3 3)
+     #(0 0 0 1 1 1 2 2 2 3 3 4)
+     #(0 0 0 1 1 2 2 2 3 3 4 4)
+     #(0 0 0 1 1 2 2 3 3 3 4 4)
+     #(0 0 0 1 1 2 2 3 3 4 4 5)
+     #(0 0 1 1 2 2 3 3 4 4 5 5)
+     #(0 0 1 1 2 2 3 3 4 4 5 5)
+     #(0 0 1 1 2 2 3 4 4 5 5 6)
+     #(0 0 1 1 2 2 3 4 4 5 5 6)
+     #(0 0 1 1 2 3 3 4 4 5 6 6)
+     #(0 0 1 1 2 3 3 4 5 5 6 7)
+     #(0 0 1 2 2 3 4 4 5 6 6 7)
+     #(0 0 1 2 2 3 4 4 5 6 7 7)
+     #(0 0 1 2 2 3 4 5 5 6 7 8)
+     #(0 1 1 2 3 3 4 5 6 7 7 8)))
 
-; shore-offsets : any/c
-;   Holds shore offsets for the operations in this module.
-(define shore-offsets (table-vector 'shore_offsets))
+;; The Amiga layout interleaves four 40-byte bitplanes per 320-pixel screen row.
+;; Each entry points into plane 0: y = offset quotient 160, x = 8*(offset remainder 160).
+;; For example, 14241 = 89*160+1 places site 0 at pixel (8,89); its patch is eight pixels wide.
 
-; shore-sources : any/c
-;   Holds shore sources for the operations in this module.
-(define shore-sources (table-vector 'shore_mask_sources))
+; shore-offsets : (vectorof exact-nonnegative-integer?)
+;   Eighteen framebuffer-relative byte offsets from the longwords at $18D56, in site order.
+(define shore-offsets
+  '#(14241 14082 13923 13764 13605 13446 13287 13129 12970
+     12811 12827 12988 13149 13310 13471 13632 13954 14118))
 
-; reseed-deltas : any/c
-;   Holds reseed deltas for the operations in this module.
-(define reseed-deltas (table-vector 'reseed_deltas))
+;; These index the live concatenated mask arrays: 0..20 selects low[row],
+;; 21..41 selects high[index-21]. For example, site 10 uses index 23 = high row 2.
+
+; shore-sources : (vectorof (integer-in 0 41))
+;   Eighteen word indices at $18D9E, paired by site with shore-offsets.
+(define shore-sources
+  '#(20 19 18 16 14 13 11 10 8 5 23 24 27 30 33 35 36 38))
+
+;; Index = ((era >> 4) + (row & 3)) & 15. Add the encoded value modulo 32;
+;; 31 acts as -1, 28 as -4 and 30 as -2. These are modular additions, not signed bytes.
+
+; reseed-deltas : (vectorof (integer-in 0 31))
+;   Sixteen bytes at $19190 added to row phases after every 256 phase updates.
+(define reseed-deltas '#(31 1 31 31 2 28 6 30 2 30 1 31 31 1 3 29))
 
 ; water-sun-x : exact-integer?
 ;   Defines water sun x in the representation used by this module.

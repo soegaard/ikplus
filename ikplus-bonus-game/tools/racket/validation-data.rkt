@@ -23,7 +23,11 @@
              spider-frame-limits crawler-start-x crawler-start-y crawler-end-x
              crawler-cycles bird-start-x bird-start-y bird-color-bit bird-left bird-end-x
              crawler-prefixes pacman-dx pacman-start-x pacman-end-x pacman-start-y pacman-prefixes)
-    (background "scenery/background.rkt" periscope-scripts)))
+    (background "scenery/background.rkt" periscope-scripts)
+    (water "scenery/water.rkt"
+           initial-phases phase-deltas phase-levels low-masks high-masks row-variants
+           shore-offsets shore-sources reseed-deltas)
+    (foam "scenery/foam.rkt" top-offsets middle-offsets bottom-offsets)))
 
 ; json-value : any/c -> any/c
 ;   Converts nested vectors and lists to JSON-compatible arrays without changing their values.
