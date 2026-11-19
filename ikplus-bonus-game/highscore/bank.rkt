@@ -36,7 +36,7 @@
 ;; border : bytes?
 ;;   Eight 16-by-3 logo patterns stored as palette indices for the moving border.
 
-; digest : any/c -> any/c
+; digest : bytes? -> string?
 ;   Returns the lowercase hexadecimal SHA-256 digest of asset bytes.
 (define (digest data)
   (define digits "0123456789abcdef")
@@ -45,7 +45,7 @@
                                                    (bitwise-and byte 15)))])
                   (string-ref digits nibble))))
 
-; load-highscore-bank : [any/c] -> any/c
+; load-highscore-bank : [path-string?] -> highscore-bank?
 ;   Verifies the retail reference, section layout and hashes before splitting the Top 50 asset blob.
 (define (load-highscore-bank [directory asset-directory])
   (define manifest (call-with-input-file (build-path directory "manifest.json") read-json))

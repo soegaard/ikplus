@@ -27,7 +27,7 @@
 
 ;; Use a real place and message protocol with an observable fake device.
 
-; test-worker : any/c -> any/c
+; test-worker : place-channel? -> void?
 ;   Use a real place and message protocol with an observable fake device.
 (define (test-worker channel)
   (match-define (list probe mode) (sync channel))
@@ -91,7 +91,8 @@
   ;   This test module, loaded in a separate place to run its fake audio worker.
   (define-runtime-path self "effects-engine-tests.rkt")
 
-  ; setup : [symbol?] [#:music? boolean?] [#:christmas? boolean?] -> (values any/c any/c any/c)
+  ; setup : [symbol?] [#:music? boolean?] [#:christmas? boolean?] -> (values effects-engine?
+  ;     async-channel? place-channel?)
   ;   Starts an engine with a controllable test worker and returns its report and probe channels after
   ;   the opening handshake.
   (define (setup [mode 'normal] #:music? [music? #t] #:christmas? [christmas? #f])
@@ -113,12 +114,12 @@
   ;   Returns monotonic milliseconds for scheduling test effect commands.
   (define (monotonic) (current-inexact-monotonic-milliseconds))
 
-  ; play! : any/c any/c [any/c] -> any/c
+  ; play! : effects-engine? (integer-in 0 17) [real?] -> void?
   ;   Submits a fixed-volume, period-420 effect at the requested timestamp.
   (define (play! e id [at (monotonic)])
     (effects-submit! e (effect-intent 1 id 0 420 64) at))
 
-  ; await-report : any/c any/c -> any/c
+  ; await-report : async-channel? symbol? -> any/c
   ;   Waits up to five seconds per report, discarding other report kinds until the requested one
   ;   arrives.
   (define (await-report reports kind)
@@ -127,14 +128,14 @@
       (unless next (error 'test "no report of kind ~a" kind))
       (if (eq? (car next) kind) (cdr next) (loop))))
 
-  ; await-output-phase : any/c any/c -> any/c
+  ; await-output-phase : async-channel? symbol? -> audio-output-event?
   ;   Waits for an audio-output observation with the requested playback phase.
   (define (await-output-phase reports phase)
     (let loop ()
       (define next (await-report reports 'event))
       (if (eq? (audio-output-event-phase next) phase) next (loop))))
 
-  ; await-close : any/c any/c -> any/c
+  ; await-close : effects-engine? place-channel? -> void?
   ;   Verifies supervisor termination and the worker's final closed message, ignoring queued PCM
   ;   blocks.
   (define (await-close e probe)

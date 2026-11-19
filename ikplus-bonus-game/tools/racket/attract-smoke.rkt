@@ -32,8 +32,9 @@
 ;   Game entry module whose test-support launcher opens an isolated native smoke-test window.
 (define-runtime-path game "../../main.rkt")
 
-; replay-idle-loop : any/c [#:seed exact-integer?] [#:speed exact-integer?] [#:sound? boolean?]
-;     [#:observe any/c] [#:sample-frames? boolean?] -> list?
+; replay-idle-loop : exact-positive-integer? [#:seed (integer-in 0 #xffffffff)] [#:speed (integer-in 0
+;     4)] [#:sound? boolean?] [#:observe (-> attract-event? any/c)] [#:sample-frames? boolean?] ->
+;     (listof attract-event?)
 ;   Runs deterministic title/demo/Top-50 cycles headlessly, returning transition events and optionally
 ;   sampling presentation reads.
 (define (replay-idle-loop cycles #:seed [seed #x1988] #:speed [speed 2] #:sound? [sound? #f]
@@ -93,7 +94,7 @@
     (error 'attract-smoke "service limit reached in ~a" (attract-session-phase attract)))
   (reverse events))
 
-; print-event : any/c -> any/c
+; print-event : attract-event? -> void?
 ;   Prints one attract-loop transition with its generation, cycle, clock and seed, then flushes the
 ;   output.
 (define (print-event event)
@@ -104,7 +105,7 @@
                                                                      event) ""))
   (flush-output))
 
-; seed-score-file! : any/c -> void?
+; seed-score-file! : path-string? -> void?
 ;   Creates a saved high-score fixture and waits for its asynchronous store to finish writing and
 ;   close.
 (define (seed-score-file! path)
@@ -120,7 +121,8 @@
                                                  (highscore-update-error update)))
     (unless (highscore-update-closing? update) (loop))))
 
-; run-native! : any/c any/c boolean? any/c any/c boolean? -> any/c
+; run-native! : (or/c 'raster 'metal) exact-positive-integer? boolean? (integer-in 0 #xffffffff)
+;     (integer-in 0 4) boolean? -> void?
 ;   Launches the requested native renderer, verifies idle-scene order over complete cycles and checks
 ;   that saved scores remain unchanged.
 (define (run-native! kind cycles fullscreen? seed speed sound?)
@@ -187,27 +189,27 @@
 
 (module+ main
 
-  ; cycles : any/c
+  ; cycles : exact-positive-integer?
   ;   Requested number of complete title-to-demo-to-scores idle cycles.
   (define cycles 1)
 
-  ; native : any/c
+  ; native : (or/c #f 'raster 'metal)
   ;   Optional native renderer selection; #f chooses the headless replay.
   (define native #f)
 
-  ; fullscreen? : any/c
+  ; fullscreen? : boolean?
   ;   Whether a native smoke-test window should start in fullscreen.
   (define fullscreen? #f)
 
-  ; sound? : any/c
+  ; sound? : boolean?
   ;   Whether the idle-loop smoke test enables sound effects.
   (define sound? #f)
 
-  ; seed : any/c
+  ; seed : (integer-in 0 #xffffffff)
   ;   Initial random seed for deterministic demo-fight selection.
   (define seed #x1988)
 
-  ; speed : any/c
+  ; speed : (integer-in 0 4)
   ;   Fight speed-table index used during the demo portion of the test.
   (define speed 2)
   (command-line

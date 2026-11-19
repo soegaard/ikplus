@@ -25,7 +25,7 @@
 ;; segments : hash?
 ;;   Immutable asset byte strings indexed by names from the validated bomb manifest.
 
-; hex-digest : any/c -> any/c
+; hex-digest : bytes? -> string?
 ;   Encodes a byte string's SHA-256 digest as lowercase hexadecimal text.
 (define (hex-digest data)
   (define digits "0123456789abcdef")
@@ -34,7 +34,7 @@
                [n (in-list (list (arithmetic-shift b -4) (bitwise-and b 15)))])
      (string-ref digits n))))
 
-; load-bomb-bank : [any/c] -> bomb-bank?
+; load-bomb-bank : [path-string?] -> bomb-bank?
 ;   Loads bomb assets after validating schema, whole-file and segment hashes, layout and required
 ;   sizes.
 (define (load-bomb-bank [directory default-directory])
@@ -69,35 +69,35 @@
     (error 'load-bomb-bank "incomplete bomb asset bank"))
   (bomb-bank segments))
 
-; bomb-bytes : any/c any/c -> any/c
+; bomb-bytes : bomb-bank? symbol? -> bytes?
 ;   Retrieves a named immutable asset segment from the bomb bank.
 (define (bomb-bytes bank name) (hash-ref (bomb-bank-segments bank) name))
 
-; bomb-u8 : any/c any/c any/c -> byte?
+; bomb-u8 : bomb-bank? symbol? exact-nonnegative-integer? -> byte?
 ;   Reads one unsigned byte at a segment-relative offset.
 (define (bomb-u8 bank name index) (bytes-ref (bomb-bytes bank name) index))
 
-; bomb-s16 : any/c any/c any/c -> any/c
+; bomb-s16 : bomb-bank? symbol? exact-nonnegative-integer? -> (integer-in -32768 32767)
 ;   Reads a signed, big-endian 16-bit value at a segment-relative byte offset.
 (define (bomb-s16 bank name index)
   (define b (bomb-bytes bank name))
   (define raw (+ (arithmetic-shift (bytes-ref b index) 8) (bytes-ref b (add1 index))))
   (if (>= raw #x8000) (- raw #x10000) raw))
 
-; bomb-body : any/c -> any/c
+; bomb-body : bomb-bank? -> bytes?
 ;   Returns the decoded 16-by-10-pixel monochrome bomb silhouette.
 (define (bomb-body bank) (bomb-bytes bank 'body))
 
-; bomb-kick-strip : any/c -> any/c
+; bomb-kick-strip : bomb-bank? -> bytes?
 ;   Returns the 16-pixel strip used to mark the fighter's bomb-kicking contact area.
 (define (bomb-kick-strip bank) (bomb-bytes bank 'kick-strip))
 
-; bomb-fuse : any/c any/c -> any/c
+; bomb-fuse : bomb-bank? exact-integer? -> bytes?
 ;   Selects decoded fuse artwork using the phase's low six bits, clamped to frame 35.
 (define (bomb-fuse bank phase)
   (bomb-bytes bank (string->symbol (format "fuse-~a" (min 35 (bitwise-and phase 63))))))
 
-; bomb-fragment : any/c any/c any/c -> any/c
+; bomb-fragment : bomb-bank? exact-integer? exact-integer? -> bytes?
 ;   Selects one of four fragment designs and eight spin frames using the low kind and phase bits.
 (define (bomb-fragment bank kind phase)
   (bomb-bytes bank (string->symbol (format "fragment-~a-~a" (bitwise-and kind 3)

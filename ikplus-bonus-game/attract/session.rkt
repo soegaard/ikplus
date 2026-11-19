@@ -52,41 +52,42 @@
 ;; detail : (or/c #f (or/c symbol? string? exact-integer? list?))
 ;;   Event-specific reason or diagnostic payload, or #f when the event needs no extra context.
 
-; make-attract-session : any/c -> attract-session?
+; make-attract-session : (integer-in 0 #xffffffff) -> attract-session?
 ;   Creates an inactive demo loop with the supplied seed and no completed cycles.
 (define (make-attract-session seed)
   (attract-session seed 'inactive 0 0 seed))
 
-; attract-current? : any/c any/c any/c -> any/c
+; attract-current? : attract-session? symbol? exact-nonnegative-integer? -> boolean?
 ;   Checks both phase and generation so delayed work cannot affect a newer scene.
 (define (attract-current? session phase generation)
   (and (eq? (attract-session-phase session) phase)
        (= (attract-session-generation session) generation)))
 
-; set-phase! : any/c any/c -> any/c
+; set-phase! : attract-session? (or/c 'inactive 'title 'demo 'scores) -> void?
 ;   Changes the loop phase and increments its generation even when re-entering the same phase.
 (define (set-phase! session phase)
   (set-attract-session-phase! session phase)
   (set-attract-session-generation! session (add1 (attract-session-generation session))))
 
-; attract-activate! : any/c [#:demo? boolean?] -> any/c
+; attract-activate! : attract-session? [#:demo? boolean?] -> void?
 ;   Starts the idle loop at the title, or directly at the computer fight when requested.
 (define (attract-activate! session #:demo? [demo? #f])
   (set-phase! session (if demo? 'demo 'title)))
 
-; attract-cancel! : any/c -> any/c
+; attract-cancel! : attract-session? -> void?
 ;   Marks the loop inactive and invalidates pending work by advancing its generation.
 (define (attract-cancel! session)
   (set-phase! session 'inactive))
 
-; attract-reset! : any/c -> any/c
+; attract-reset! : attract-session? -> void?
 ;   Restores the initial random seed, clears the cycle count and cancels the current loop.
 (define (attract-reset! session)
   (set-attract-session-seed! session (attract-session-initial-seed session))
   (set-attract-session-cycles! session 0)
   (attract-cancel! session))
 
-; attract-complete! : any/c any/c any/c [#:next-seed any/c] -> any/c
+; attract-complete! : attract-session? exact-nonnegative-integer? symbol? [#:next-seed (or/c #f
+;     (integer-in 0 #xffffffff))] -> (or/c #f 'begin-demo 'begin-score-browser 'begin-title)
 ;   Accepts a completion only for the matching phase and generation, then returns the next scene
 ;   action.
 (define (attract-complete! session generation event #:next-seed [next-seed #f])

@@ -19,11 +19,11 @@
 (require json racket/class racket/cmdline racket/format racket/list racket/string
          "../../input/controller.rkt" "../../input/profiles.rkt")
 
-; hex : any/c [exact-integer?] -> any/c
+; hex : exact-nonnegative-integer? [exact-positive-integer?] -> string?
 ;   Formats an integer as zero-padded hexadecimal text for USB IDs and SDL flags.
 (define (hex n [digits 4]) (~r n #:base 16 #:min-width digits #:pad-string "0"))
 
-; device-info : any/c -> hash?
+; device-info : controller-device? -> (hash/c symbol? jsexpr?)
 ;   Builds JSON-ready controller identity data, including GUID, USB IDs and mapping availability.
 (define (device-info d)
   (hasheq 'id (controller-device-id d)
@@ -34,7 +34,7 @@
           'device_version (hex (controller-device-version d))
           'mapped (controller-device-mapped? d)))
 
-; runtime-info : any/c -> any/c
+; runtime-info : controller? -> (or/c #f (hash/c symbol? jsexpr?))
 ;   Builds JSON-ready SDL version, library, thread and subsystem information, or #f when SDL is
 ;   unavailable.
 (define (runtime-info c)
@@ -45,7 +45,7 @@
                  'native_main_thread (controller-runtime-main-thread? r)
                  'subsystems (hex (controller-runtime-subsystems r)))))
 
-; action-names : any/c -> list?
+; action-names : controller-sample? -> (listof symbol?)
 ;   Translates a sampled button mask and selected profile into IK+ direction, Fire, Start and Select
 ;   actions.
 (define (action-names s)
@@ -56,11 +56,11 @@
           (if (pad-pressed? mask (pad-profile-start p)) '(start) '())
           (if (pad-pressed? mask (pad-profile-select p)) '(select) '())))
 
-; names : any/c -> any/c
+; names : (listof symbol?) -> (listof string?)
 ;   Converts action symbols to strings for JSON output.
 (define (names values) (map symbol->string values))
 
-; describe-sample : any/c -> string?
+; describe-sample : controller-sample? -> string?
 ;   Formats one controller sample with mapped actions, raw axes/buttons/hats and transport
 ;   information.
 (define (describe-sample s)
@@ -85,7 +85,7 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
             (length (controller-raw-hats raw)) (controller-raw-hats raw)
             (or (controller-raw-mapping raw) "none")) "")))
 
-; describe : any/c -> string?
+; describe : controller? -> string?
 ;   Formats runtime status, enumerated devices and current samples for the controller diagnostic
 ;   display.
 (define (describe c)
@@ -132,13 +132,13 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
 ;; truncated? : boolean?
 ;;   Whether a changed observation was dropped because the recording limit was reached.
 
-; make-recording : any/c any/c -> any/c
+; make-recording : (or/c #f path-string?) controller? -> (or/c #f recording?)
 ;   Starts an empty timestamped recording when an output path is supplied, otherwise returns #f.
 (define (make-recording path c)
   (and path (recording path (current-inexact-monotonic-milliseconds)
                        (runtime-info c) '() 0 #f 0 #f)))
 
-; sample-info : any/c -> hash?
+; sample-info : controller-sample? -> (hash/c symbol? jsexpr?)
 ;   Converts a sampled controller state into JSON-ready mapped actions and raw transport data.
 (define (sample-info sample)
   (define raw (controller-sample-raw sample))
@@ -158,7 +158,7 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
                            'mapping (or (controller-raw-mapping raw) 'null))
                    'null)))
 
-; record! : any/c any/c any/c -> void?
+; record! : (or/c #f recording?) controller? (listof controller-sample?) -> void?
 ;   Counts a poll and stores a timestamped observation only when its signature changes and capacity
 ;   remains.
 (define (record! r c samples)
@@ -186,7 +186,7 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
                      'samples observations)
              (recording-events r)))]))))
 
-; save! : any/c -> void?
+; save! : (or/c #f recording?) -> void?
 ;   Writes recorded observations chronologically with runtime metadata, refusing to overwrite the
 ;   destination.
 (define (save! r)
@@ -203,7 +203,7 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
     (printf "IK+ controller recording saved: ~a (~a observations)\n"
             (recording-path r) (recording-count r))))
 
-; run-list : any/c any/c any/c -> any/c
+; run-list : (-> controller?) (or/c #f (and/c real? positive?)) (or/c #f path-string?) -> void?
 ;   Polls controllers for a bounded interval, prints their final state and optionally saves the
 ;   recording.
 (define (run-list open seconds output)
@@ -224,7 +224,7 @@ es: ~a\nRaw hats (~a): ~a\nMapping: ~a\n"
      (when (eq? (controller-state c) 'unavailable) (exit 1)))
    (lambda () (controller-close! c))))
 
-; run-gui : any/c any/c any/c -> any/c
+; run-gui : (-> controller?) (or/c #f (and/c real? positive?)) (or/c #f path-string?) -> void?
 ;   Opens the guided controller diagnostic, polls on a GUI timer and saves on close or timeout.
 (define (run-gui open seconds output)
   (define (gui name) (dynamic-require 'racket/gui/base name))
@@ -289,27 +289,27 @@ en save and close."])
 
 (module+ main
 
-  ; list? : any/c
+  ; list? : boolean?
   ;   Whether the command runs a terminal-only device listing instead of the guided GUI.
   (define list? #f)
 
-  ; output : any/c
+  ; output : (or/c #f path-string?)
   ;   Optional destination for the recorded controller observations.
   (define output #f)
 
-  ; seconds : any/c
+  ; seconds : (or/c #f (and/c real? positive?))
   ;   Optional duration in seconds before polling stops or the diagnostic window closes.
   (define seconds #f)
 
-  ; mode : any/c
+  ; mode : (or/c 'auto 'off)
   ;   Controller access mode requested on the command line, defaulting to automatic selection.
   (define mode 'auto)
 
-  ; guid : any/c
+  ; guid : (or/c #f string?)
   ;   Optional GUID restricting which controller is selected.
   (define guid #f)
 
-  ; mappings : any/c
+  ; mappings : (or/c #f path-string?)
   ;   Optional SDL mapping database path supplied for this diagnostic run.
   (define mappings #f)
   (command-line
@@ -327,7 +327,7 @@ en save and close."])
    [("--controller-mappings") path "Load an SDL3 gamepad mapping file" (set! mappings path)]
    #:args () (void))
 
-  ; normalized-guid : (values any/c any/c)
+  ; normalized-guid : (values (or/c #f string?) (or/c #f path?))
   ;   Validated controller GUID and mapping-file path produced from the diagnostic command-line
   ;   options.
   (define-values (normalized-guid mappings-path)

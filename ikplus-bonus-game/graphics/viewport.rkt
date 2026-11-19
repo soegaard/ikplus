@@ -16,7 +16,8 @@
 (require "geometry.rkt")
 (provide viewport)
 
-; viewport : any/c any/c [any/c] -> (values real? real? real?)
+; viewport : (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) [(and/c real? (>/c 0))] -> (values real?
+;     real? real?)
 ;   Returns scale and centered X/Y offsets, allowing fractional fit for taller title panels.
 (define (viewport width height [content-height scene-height])
   (define fit (min (/ width scene-width) (/ height content-height)))

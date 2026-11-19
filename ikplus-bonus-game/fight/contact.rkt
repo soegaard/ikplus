@@ -50,22 +50,22 @@
 ;; descriptor : exact-integer?
 ;;   Reaction move in the low seven bits, with bit 7 requesting an impact burst.
 
-; contact-byte : any/c any/c [exact-integer?] -> any/c
+; contact-byte : fight-state? exact-nonnegative-integer? [exact-nonnegative-integer?] -> byte?
 ;   Reads a byte from an original contact table by Amiga address and optional index.
 (define (contact-byte state address [index 0])
   (bank-u8 (fight-state-bank state) 'contact (+ address index)))
 
-; attack-index : any/c any/c -> any/c
+; attack-index : fight-state? byte? -> (or/c #f (integer-in 0 9))
 ;   Searches the attack-pose table from index nine downward, returning #f for a nonattacking pose.
 (define (attack-index state pose)
   (for/first ([i (in-range 9 -1 -1)] #:when (= (contact-byte state #x74b0 i) pose)) i))
 
-; anchor : any/c any/c -> any/c
+; anchor : fighter? byte? -> byte?
 ;   Converts a pose-relative offset to a byte-wrapped world anchor using the fighter's facing.
 (define (anchor fighter offset)
   (u8 (+ (fighter-x fighter) (if (zero? (fighter-facing fighter)) offset (- 40 offset)))))
 
-; resolve-contact : any/c any/c any/c any/c -> any/c
+; resolve-contact : fight-state? fighter? fighter? (integer-in 0 9) -> (or/c #f fight-contact?)
 ;   Tests enabled attack lanes against the target shape and returns the first overlap's score and
 ;   reaction data, or #f.
 (define (resolve-contact state a t index)
@@ -101,7 +101,7 @@
                 (contact-byte state (if two? #x7501 #x750b) index)
                 (contact-byte state #x751c (+ (* 4 index) pair))))))))))
 
-; commit! : any/c any/c any/c any/c -> void?
+; commit! : fight-state? fighter? fighter? fight-contact? -> void?
 ;   Applies a resolved hit: awards points, starts recovery and knockdown, sets feedback markers and
 ;   emits a contact event.
 (define (commit! state a t hit)
@@ -133,7 +133,7 @@
   (define sink (fight-state-event-sink state))
   (when sink (sink 'contact hit)))
 
-; check-contacts! : any/c -> void?
+; check-contacts! : fight-state? -> void?
 ;   Scans the original ordered fighter pairs, resolves eligible attacks and skips pairs according to
 ;   the original post-hit table.
 (define (check-contacts! state)

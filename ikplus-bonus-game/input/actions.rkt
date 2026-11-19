@@ -21,7 +21,7 @@
          controller-attract-action
          controller-highscore-action controls-fight-code controls-shield-nibble)
 
-; pressed-action? : any/c any/c -> any/c
+; pressed-action? : pad-observation? (-> pad-profile? exact-nonnegative-integer?) -> boolean?
 ;   Tests a newly pressed button against a profile action, ignoring missing profiles and lost-device
 ;   observations.
 (define (pressed-action? event field)
@@ -32,7 +32,8 @@
 ;; Take at most one action, using the scene and pause state at observation.
 ;; In particular, Fire is never a synthetic Space press in ball practice.
 
-; controller-scene-action : any/c any/c boolean? -> (or/c boolean? symbol?)
+; controller-scene-action : pad-observation? symbol? boolean? -> (or/c #f 'title 'play 'pause
+;     'pause-fire)
 ;   Chooses one scene command from fresh controller edges, including Fire during animated pause.
 (define (controller-scene-action event scene paused?)
   (cond [(and (not (eq? scene 'title)) paused? (pressed-action? event pad-profile-select)) 'title]
@@ -41,7 +42,7 @@
         [(and (eq? scene 'fight) paused? (pressed-action? event pad-profile-fire)) 'pause-fire]
         [else #f]))
 
-; controller-title-action : any/c -> any/c
+; controller-title-action : pad-observation? -> (or/c #f 'play 'highscores 'left 'right)
 ;   Maps title-screen edges to play, scores or an unambiguous left/right player-count selection.
 (define (controller-title-action event)
   (define left? (pressed-action? event (lambda (_) pad-left)))
@@ -52,7 +53,7 @@
             [(and right? (not left?)) 'right]
             [else #f])))
 
-; controller-attract-action : any/c -> (or/c boolean? symbol?)
+; controller-attract-action : pad-observation? -> (or/c #f 'title 'play)
 ;   Maps Select to the title and Start or Fire to human play during the idle demo.
 (define (controller-attract-action event)
   (cond [(pressed-action? event pad-profile-select) 'title]
@@ -60,7 +61,7 @@
                                                                         pad-profile-fire)) 'play]
         [else #f]))
 
-; controller-highscore-action : any/c boolean? boolean? -> any/c
+; controller-highscore-action : pad-observation? boolean? boolean? -> (or/c #f 'title 'pause)
 ;   Lets Select or Fire leave browsing, while other commands follow normal score-scene pause rules.
 (define (controller-highscore-action event browsing? paused?)
   (cond [(and browsing? (or (pressed-action? event pad-profile-select)
@@ -68,7 +69,7 @@
          'title]
         [else (controller-scene-action event 'highscores paused?)]))
 
-; controller-setup-action : any/c -> (or/c boolean? symbol?)
+; controller-setup-action : pad-observation? -> (or/c #f 'clear 'confirm 'join)
 ;   Maps Select to clear, Start to confirm and Fire to join during player assignment.
 (define (controller-setup-action event)
   (cond [(pressed-action? event pad-profile-select) 'clear]
@@ -76,13 +77,13 @@
         [(pressed-action? event pad-profile-fire) 'join]
         [else #f]))
 
-; controls-fight-code : any/c -> any/c
+; controls-fight-code : controls? -> (integer-in 0 31)
 ;   Encodes one assigned player’s held controls for the fight service.
 (define (controls-fight-code c)
   (fight-controller-code (controls-up? c) (controls-down? c)
                          (controls-left? c) (controls-right? c) (controls-fire? c)))
 
-; controls-shield-nibble : any/c -> any/c
+; controls-shield-nibble : controls? -> (integer-in 0 15)
 ;   Encodes one assigned player’s held directions for the ball shield state machine.
 (define (controls-shield-nibble c)
   (joystick-nibble (controls-left? c) (controls-right? c) (controls-up? c) (controls-down? c)))

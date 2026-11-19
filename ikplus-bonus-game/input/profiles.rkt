@@ -23,11 +23,11 @@
 
 ;; Keep physical contributors distinct until after release/scene gating.
 
-; button-names : vector?
+; button-names : (vectorof symbol?)
 ;   Standardized button order; each index is the bit position used in controller masks.
 (define button-names '#(up down left right south east west north start back guide))
 
-; pad-mask : any/c ... -> any/c
+; pad-mask : symbol? ... -> exact-nonnegative-integer?
 ;   Combines named standardized buttons into one bit mask, rejecting unknown names.
 (define (pad-mask . names)
   (for/fold ([mask 0]) ([name (in-list names)])
@@ -35,13 +35,13 @@
     (unless index (raise-argument-error 'pad-mask "standardized pad button" name))
     (bitwise-ior mask (arithmetic-shift 1 index))))
 
-; pad-buttons : any/c -> list?
+; pad-buttons : exact-nonnegative-integer? -> (listof symbol?)
 ;   Keep physical contributors distinct until after release/scene gating.
 (define (pad-buttons mask)
   (for/list ([name (in-vector button-names)] [i (in-naturals)] #:when (bitwise-bit-set? mask i))
     name))
 
-; pad-pressed? : any/c any/c -> boolean?
+; pad-pressed? : exact-nonnegative-integer? exact-nonnegative-integer? -> boolean?
 ;   Keep physical contributors distinct until after release/scene gating.
 (define (pad-pressed? mask buttons) (not (zero? (bitwise-and mask buttons))))
 
@@ -95,11 +95,11 @@
 ;   Maps either lower/right face button to Fire, Start to pause/play and Back to Select.
 (define standard-profile (pad-profile 'standard (pad-mask 'south 'east) pad-start pad-back))
 
-; nes30-profile : any/c
+; nes30-profile : pad-profile?
 ;   NES30-labelled profile using the same standardized Fire, Start and Select masks.
 (define nes30-profile (struct-copy pad-profile standard-profile [name 'nes30]))
 
-; profile-for-device : any/c any/c any/c -> any/c
+; profile-for-device : string? (integer-in 0 #xffff) (integer-in 0 #xffff) -> pad-profile?
 ;   macOS's Game Controller driver can report Apple's IDs for this pad.
 (define (profile-for-device name vendor product)
   ;; macOS's Game Controller driver can report Apple's IDs for this pad.
@@ -111,7 +111,7 @@
       nes30-profile
       standard-profile))
 
-; profile-action-mask : any/c -> exact-integer?
+; profile-action-mask : pad-profile? -> exact-nonnegative-integer?
 ;   Combines directional and mapped action buttons, excluding unrelated system buttons.
 (define (profile-action-mask profile)
   (bitwise-ior pad-up pad-down pad-left pad-right

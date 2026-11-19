@@ -50,12 +50,14 @@
 ;   Body-color mapping giving a human blue fighter separate gi and belt palette entries.
 (define blue-human-indices (vector 0 2 blue-gi-index 3 8 10 blue-belt-index 11))
 
-; coarse->pixel : any/c -> number?
+; coarse->pixel : exact-integer? -> exact-integer?
 ;   Wraps a fighter anchor to a byte, doubles it and subtracts the original 32-pixel screen offset.
 (define (coarse->pixel x) (- (* 2 (u8 x)) 32))
 
-; make-fight-painters! : any/c any/c any/c [#:bonus-shadows? boolean?] [#:hats any/c] -> (values
-;     any/c any/c any/c any/c)
+; make-fight-painters! : fight-bank? fight-display? bytes? [#:bonus-shadows? boolean?] [#:hats (or/c
+;     #f (vectorof (or/c #f hat-patch?)))] -> (values (-> exact-integer? exact-integer? byte? void?)
+;     (-> symbol? exact-integer? exact-integer? void?) (->* ((integer-in 0 2) byte? exact-integer?
+;     (integer-in 0 1)) (boolean?) void?) (-> void?))
 ;   Initializes the overlay and returns painters for pixels, sprites, bodies and the original
 ;   floor-shadow filter.
 (define (make-fight-painters! bank frame dest #:bonus-shadows? [bonus-shadows? #f]
@@ -127,7 +129,8 @@
         (for ([x (in-range 319 (- 320 width) -1)]) (copy-bit! x (sub1 x))))))
   (values put! sprite! body! filter-shadows!))
 
-; paint-fight-body! : any/c any/c any/c any/c -> void?
+; paint-fight-body! : fight-bank? fight-body? (->* ((integer-in 0 2) byte? exact-integer? (integer-in
+;     0 1)) (boolean?) void?) (-> symbol? exact-integer? exact-integer? void?) -> void?
 ;   Draws a body or prop together with any active award marker, knockdown marks and impact burst.
 (define (paint-fight-body! bank f body! sprite!)
   (define pose (fight-body-pose f))

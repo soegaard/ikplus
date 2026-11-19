@@ -52,19 +52,19 @@
 ;   Three dot glyphs used as placeholders before initials are confirmed.
 (define dot-initials #"\14\14\14")
 
-; valid-score? : any/c -> any/c
+; valid-score? : any/c -> boolean?
 ;   Accepts a sixteen-bit packed BCD value whose four nibbles are decimal digits.
 (define (valid-score? score)
   (and (exact-integer? score) (<= 0 score #xffff)
        (for/and ([shift (in-range 0 16 4)])
          (<= (bitwise-and (arithmetic-shift score (- shift)) 15) 9))))
 
-; initial-glyph? : any/c -> any/c
+; initial-glyph? : any/c -> boolean?
 ;   Accepts the dot placeholder, space and A-Z glyph codes used by initials entry.
 (define (initial-glyph? code)
   (and (exact-integer? code) (or (= code #x0c) (<= #x10 code #x2a))))
 
-; make-default-highscore-table : any/c -> vector?
+; make-default-highscore-table : highscore-bank? -> (vectorof score-row?)
 ;   Builds the original fifty ranked scores plus workspace row from the extracted initials text.
 (define (make-default-highscore-table bank)
   (define seed (highscore-bank-seed bank))
@@ -80,20 +80,20 @@
               (if (zero? index) #x99 (bcd-sub1 score)))))
   (vector->immutable-vector (list->vector (reverse rows))))
 
-; find-row : any/c any/c -> any/c
+; find-row : (vectorof score-row?) string? -> (or/c #f (integer-in 0 50))
 ;   Finds a row's zero-based index by stable ID, or returns #f if absent.
 (define (find-row table id)
   (for/first ([row (in-vector table)] [index (in-naturals)]
                                       #:when (equal? id (score-row-id row)))
     index))
 
-; highscore-rank : any/c any/c -> any/c
+; highscore-rank : (vectorof score-row?) string? -> (or/c #f (integer-in 1 50))
 ;   Returns a one-based rank only for IDs in the visible Top 50.
 (define (highscore-rank table id)
   (define index (find-row table id))
   (and index (< index 50) (add1 index)))
 
-; prepare-highscore-candidate : any/c any/c any/c -> score-candidate?
+; prepare-highscore-candidate : (vectorof score-row?) string? valid-score? -> score-candidate?
 ;   Inserts and stably sorts a candidate, preserving the original byte-sum bypass and determining
 ;   qualification.
 (define (prepare-highscore-candidate table id score)
@@ -111,7 +111,7 @@
                          [(< index 50) 'qualified]
                          [else 'rejected])))
 
-; apply-highscore-attempt : any/c any/c -> any/c
+; apply-highscore-attempt : (vectorof score-row?) score-attempt? -> (vectorof score-row?)
 ;   Inserts an unseen attempt and applies its initials if it qualifies; an already-present ID leaves
 ;   the table unchanged.
 (define (apply-highscore-attempt table attempt)
@@ -126,20 +126,20 @@
          (set-highscore-initials sorted (score-candidate-index candidate) initials)
          sorted)]))
 
-; set-highscore-initials : any/c any/c any/c -> vector?
+; set-highscore-initials : (vectorof score-row?) (integer-in 0 50) bytes? -> (vectorof score-row?)
 ;   Returns an immutable table copy with one row's initials replaced.
 (define (set-highscore-initials table index initials)
   (define copy (vector-copy table))
   (vector-set! copy index (struct-copy score-row (vector-ref copy index) [initials initials]))
   (vector->immutable-vector copy))
 
-; highscore-visible-rows : any/c any/c -> list?
+; highscore-visible-rows : (vectorof score-row?) (integer-in 0 49) -> (listof score-row?)
 ;   Returns up to six rows from the requested index, excluding the workspace row.
 (define (highscore-visible-rows table first-row)
   (for/list ([index (in-range first-row (min 50 (+ first-row 6)))])
     (vector-ref table index)))
 
-; highscore-candidate-viewport : any/c -> (values any/c number?)
+; highscore-candidate-viewport : (integer-in 0 49) -> (values (integer-in 0 45) (integer-in 0 5))
 ;   Chooses the initial scroll position and cursor line that keep a qualifying candidate visible.
 (define (highscore-candidate-viewport index)
   (define first (cond [(< index 6) 0] [(< index 45) index] [else 45]))

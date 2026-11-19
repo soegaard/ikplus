@@ -60,6 +60,19 @@ purpose sentence. Leave a blank line above the contract and keep the
 contract, purpose, and definition together. Use one semicolon on every
 comment line in the block, with three spaces before the purpose text.
 
+Describe the actual inputs and results in these contracts. Name structure
+predicates, collection element types, optional `#f` values and callback
+arguments/results. Use `(values ...)` for multiple results. State useful
+integer bounds and explain units or relationships between arguments and
+results in the purpose text. For example, a random table index may be both
+in `0..31` and below the supplied bound.
+
+Reserve `any/c` for operations that truly accept arbitrary values, opaque
+values passed through unchanged, or callback results that are ignored.
+Do not use `any/c`, `procedure?`, `list?` or `vector?` as placeholders when
+the implementation establishes a more useful type. These comments describe
+the supported inputs and results; they do not add runtime enforcement.
+
 Explain each structure field immediately after its definition. Write
 `;; field : type`, followed by a `;;   ` purpose sentence. Use actual Racket
 predicates or contract notation, including collection element types and

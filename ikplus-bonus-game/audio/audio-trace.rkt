@@ -38,8 +38,12 @@
 (define (make-audio-trace #:scene [scene 'bonus])
   (audio-trace (make-vector 4096 #f) 0 0 0 scene))
 
-; record! : any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c
-;     any/c any/c any/c -> any/c
+; record! : audio-trace? exact-nonnegative-integer? exact-nonnegative-integer? symbol?
+;     exact-nonnegative-integer? (or/c #f symbol?) (or/c #f symbol?) (or/c #f
+;     exact-nonnegative-integer?) (or/c #f exact-integer?) (or/c #f exact-nonnegative-integer?) (or/c
+;     #f exact-nonnegative-integer?) (or/c #f exact-nonnegative-integer?) (or/c #f
+;     exact-positive-integer?) (or/c #f exact-nonnegative-integer?) (or/c #f real?) real? any/c ->
+;     void?
 ;   Appends a numbered timing row, overwriting the oldest row once the ring is full.
 (define (record! state tick generation phase id context source slot impact deflection
                  delay spawned period sequence due time detail)
@@ -52,21 +56,25 @@
   (set-audio-trace-next! state (modulo (add1 (audio-trace-next state)) capacity))
   (set-audio-trace-count! state (min capacity (add1 (audio-trace-count state)))))
 
-; audio-trace-model! : any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c any/c -> any/c
+; audio-trace-model! : (or/c #f audio-trace?) exact-nonnegative-integer? exact-nonnegative-integer?
+;     symbol? (or/c #f byte?) (or/c #f symbol?) (or/c #f symbol?) (or/c #f exact-nonnegative-integer?)
+;     (or/c #f exact-nonnegative-integer?) (or/c #f exact-nonnegative-integer?) (or/c #f
+;     exact-nonnegative-integer?) -> void?
 ;   Records a model-side sound request with its collision context and current monotonic timestamp.
 (define (audio-trace-model! state tick generation phase id context source slot impact
                             deflection delay)
   (record! state tick generation phase id context source slot impact deflection delay
            #f #f #f #f (current-inexact-monotonic-milliseconds) #f))
 
-; audio-trace-program! : any/c any/c any/c any/c any/c -> any/c
+; audio-trace-program! : audio-trace? exact-nonnegative-integer? effect-intent? symbol? (or/c #f
+;     real?) -> void?
 ;   Records a scheduled sound intent with its pitch period and playback deadline.
 (define (audio-trace-program! state generation intent phase due)
   (record! state (effect-intent-tick intent) generation phase (effect-intent-id intent)
            #f #f #f #f #f #f (trace-spawn-count state intent) (effect-intent-period intent)
            #f due (current-inexact-monotonic-milliseconds) #f))
 
-; audio-trace-output! : any/c any/c -> any/c
+; audio-trace-output! : audio-trace? audio-output-event? -> void?
 ;   Records the worker's playback observation, including command sequence, generation and measured
 ;   output time.
 (define (audio-trace-output! state event)
@@ -78,13 +86,13 @@
            (play-effect-sequence play) (play-effect-due-ms play)
            (audio-output-event-time-ms event) (audio-output-event-detail event)))
 
-; trace-spawn-count : any/c any/c -> any/c
+; trace-spawn-count : audio-trace? effect-intent? -> (or/c #f exact-nonnegative-integer?)
 ;   Returns the intent's spawn count for ball or bomb traces; other scenes have no spawn column.
 (define (trace-spawn-count state intent)
   (and (memq (audio-trace-scene state) '(bonus bomb))
        (effect-intent-spawn-count intent)))
 
-; csv-value : any/c -> any/c
+; csv-value : any/c -> string?
 ;   Formats missing values as empty cells and inexact numbers to three decimal places.
 (define (csv-value value)
   (cond [(not value) ""]
@@ -93,7 +101,7 @@
 
 ;; The caller detaches the session before passing it to the writer thread.
 
-; save-audio-trace! : any/c any/c -> thread?
+; save-audio-trace! : audio-trace? path-string? -> thread?
 ;   The caller detaches the session before passing it to the writer thread.
 (define (save-audio-trace! state requested)
   (thread

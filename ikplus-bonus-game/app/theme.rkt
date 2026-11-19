@@ -41,36 +41,36 @@
   ;   Shared access to the flag enabling audible sound effects.
   (define-state-link sounds? sounds?-ref sounds?-set!)
 
-  ; christmas : any/c
+  ; christmas : christmas-state?
   ;   The Christmas-mode activation state and decorative animation clock.
   (define christmas (make-christmas-state initial-christmas?))
 
-  ; christmas-activation : any/c
+  ; christmas-activation : christmas-activation?
   ;   The keyboard sequence matcher for the XMAS easter egg.
   (define christmas-activation (make-christmas-activation))
 
-  ; christmas-art : any/c
+  ; christmas-art : (or/c #f christmas-renderer?)
   ;   The optional cached snow, Santa-hat, tree-light and bauble drawing resources.
   (define christmas-art (and initial-christmas? (make-christmas-renderer)))
 
-  ; visible-christmas : -> any/c
+  ; visible-christmas : -> (or/c #f christmas-renderer?)
   ;   Returns seasonal drawing resources only when the mode is enabled and no capture/forced-ambient
   ;   preview suppresses them.
   (define (visible-christmas)
     (and (christmas-state-enabled? christmas) (not initial-ambient)
          (not (capture-active?)) christmas-art))
 
-  ; title-content-height : -> any/c
+  ; title-content-height : -> exact-positive-integer?
   ;   Selects the title height with or without the extra Christmas music-credit rows.
   (define (title-content-height)
     (if (visible-christmas) christmas-title-height title-height))
 
-  ; christmas-tick : -> any/c
+  ; christmas-tick : -> exact-nonnegative-integer?
   ;   Reads the current decorative weather time from a theme snapshot.
   (define (christmas-tick)
     (christmas-view-weather-tick (christmas-snapshot christmas)))
 
-  ; toggle-christmas! : -> any/c
+  ; toggle-christmas! : -> void?
   ;   Lazily loads seasonal artwork, toggles the theme and music source, and refreshes tracing and
   ;   presentation.
   (define (toggle-christmas!)
@@ -85,26 +85,26 @@
       (refresh-labels!)
       (request-frame!)))
 
-  ; christmas-ref : -> any/c
+  ; christmas-ref : -> christmas-state?
   ;   Returns the Christmas-mode activation state and decorative animation clock.
   (define (christmas-ref) christmas)
 
-  ; christmas-set! : any/c -> void?
+  ; christmas-set! : christmas-state? -> void?
   ;   Replaces the Christmas-mode activation state and decorative animation clock.
   (define (christmas-set! value) (set! christmas value))
 
-  ; christmas-activation-ref : -> any/c
+  ; christmas-activation-ref : -> christmas-activation?
   ;   Returns the keyboard sequence matcher for the XMAS easter egg.
   (define (christmas-activation-ref) christmas-activation)
 
-  ; christmas-activation-set! : any/c -> void?
+  ; christmas-activation-set! : christmas-activation? -> void?
   ;   Replaces the keyboard sequence matcher for the XMAS easter egg.
   (define (christmas-activation-set! value) (set! christmas-activation value))
 
-  ; christmas-art-ref : -> any/c
+  ; christmas-art-ref : -> (or/c #f christmas-renderer?)
   ;   Returns the optional cached snow, Santa-hat, tree-light and bauble drawing resources.
   (define (christmas-art-ref) christmas-art)
 
-  ; christmas-art-set! : any/c -> void?
+  ; christmas-art-set! : (or/c #f christmas-renderer?) -> void?
   ;   Replaces the optional cached snow, Santa-hat, tree-light and bauble drawing resources.
   (define (christmas-art-set! value) (set! christmas-art value)))

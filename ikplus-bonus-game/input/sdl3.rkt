@@ -46,7 +46,7 @@
 
 ;; SDL_GamepadButton values. The profile owns the meaning IK+ assigns to them.
 
-; sdl-controls : list?
+; sdl-controls : (listof (cons/c exact-nonnegative-integer? exact-nonnegative-integer?))
 ;   Pairs of internal button masks and SDL gamepad-button enum values.
 (define sdl-controls
   (for/list ([entry (in-list '((south . 0) (east . 1) (west . 2) (north . 3)
@@ -82,7 +82,7 @@
 ;; hats : exact-nonnegative-integer?
 ;;   Number of raw joystick hats to inspect.
 
-; load-sdl-library : -> any/c
+; load-sdl-library : -> ffi-lib?
 ;   Loads the explicit IKPLUS_SDL3_LIBRARY override or searches platform-specific SDL3 library
 ;   locations.
 (define (load-sdl-library)
@@ -99,7 +99,7 @@
     [else (or (for/or ([name (in-list candidates)]) (ffi-lib name #:fail (lambda () #f)))
               (error 'SDL3 "native SDL3 library was not found (see CONTROLLERS.md)"))]))
 
-; open-sdl-driver : any/c -> controller-driver?
+; open-sdl-driver : (or/c #f path-string?) -> controller-driver?
 ;   Binds SDL3, configures main-thread polling and mappings, and returns callbacks that own device
 ;   enumeration and cleanup.
 (define (open-sdl-driver mappings)

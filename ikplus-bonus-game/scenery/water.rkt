@@ -167,7 +167,7 @@
                (make-vector 21 0)
                0 0 0))
 
-; water-step! : any/c [any/c] -> void?
+; water-step! : water-world? [(or/c #f exact-nonnegative-integer?)] -> void?
 ;   Advances row phases on even master ticks and perturbs them whenever the byte counter wraps.
 (define (water-step! state [master #f])
   (define tick (add1 (water-world-tick state)))
@@ -199,12 +199,12 @@
                      (bitwise-and #x1f (+ phase (vector-ref reseed-deltas index)))))))
   (void))
 
-; water-reflection-frame : any/c any/c -> any/c
+; water-reflection-frame : water-world? (integer-in 0 20) -> (integer-in 0 8)
 ;   Looks up the currently published artwork variant for one reflection row.
 (define (water-reflection-frame state row)
   (vector-ref (water-world-frames state) row))
 
-; water-shore-frame : any/c any/c -> any/c
+; water-shore-frame : water-world? (integer-in 0 17) -> (integer-in 0 8)
 ;   $18D9E stores a byte index into concatenated 21+21 mask arrays.
 (define (water-shore-frame state point)
   ;; $18D9E stores a byte index into concatenated 21+21 mask arrays.
@@ -213,7 +213,7 @@
   (define source (vector-ref shore-sources point))
   (vector-ref (water-world-frames state) (if (< source 21) source (- source 21))))
 
-; water-shore-mask : any/c any/c -> any/c
+; water-shore-mask : water-world? (integer-in 0 17) -> byte?
 ;   The additional $18F44 foam writes preserve the moving shoreline's bitplane 1/2 values, so they
 ;   need to read the same actual mask byte.
 (define (water-shore-mask state point)
@@ -224,7 +224,8 @@
       (vector-ref (water-world-low state) source)
       (vector-ref (water-world-high state) (- source 21))))
 
-; water-shore-position : any/c -> (values number? integer?)
+; water-shore-position : (integer-in 0 17) -> (values exact-nonnegative-integer?
+;     exact-nonnegative-integer?)
 ;   40 bytes per bitplane, 4 planes = 160 bytes per screen scanline.
 (define (water-shore-position point)
   ;; 40 bytes per bitplane, 4 planes = 160 bytes per screen scanline.
@@ -235,11 +236,11 @@
 (module+ test
   (require rackunit)
 
-  ; first : any/c
+  ; first : water-world?
   ;   Water fixture advanced in separate steps to check even-tick gating and counter overflow.
   (define first (make-water-world))
 
-  ; second : any/c
+  ; second : water-world?
   ;   Independent fixture advanced 512 times to check reproducibility against first.
   (define second (make-water-world))
   (check-equal? (water-reflection-frame first 0) 0)

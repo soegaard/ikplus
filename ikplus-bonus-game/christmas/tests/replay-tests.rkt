@@ -23,15 +23,15 @@
          "../../bonus/ball/world.rkt" "../../bonus/ball/session.rkt"
          "../../bonus/ball/collision.rkt" "../../bonus/bomb/session.rkt")
 
-; bank : any/c
+; bank : fight-bank?
 ;   Original fighter artwork and tables used to compare normal and Christmas presentation.
 (define bank (load-fight-bank))
 
-; hats : any/c
+; hats : (vectorof (or/c #f hat-patch?))
 ;   Per-pose Santa-hat placements loaded from the packaged Christmas artwork.
 (define hats (christmas-art-hats (load-christmas-art)))
 
-; masks : any/c
+; masks : masks?
 ;   Original visible collision coverage, shared by themed and unthemed replay sessions.
 (define masks (load-visible-collision-masks))
 
@@ -55,7 +55,7 @@
        (make-scenery-world (make-background-world) (make-ambient-world))
        (make-water-world) (make-foam-world)))
 
-; step! : any/c any/c -> any/c
+; step! : run? (vectorof (integer-in 0 31)) -> campaign-service?
 ;   Advances decoration and campaign once, servicing scenery with the campaign's original timing
 ;   context.
 (define (step! r codes)
@@ -65,7 +65,8 @@
                   (lambda (context)
                     (scenery-service! (run-scenery r) context (run-water r) (run-foam r)))))
 
-; model-view : any/c -> list?
+; model-view : run? -> (listof (or/c list? #f fight-contact? bonus-summary?
+;     exact-nonnegative-integer?))
 ;   Extracts gameplay and scenery diagnostics while excluding decorative state, so theme changes
 ;   cannot mask simulation differences.
 (define (model-view r)
@@ -85,7 +86,7 @@
 ;; Seed 49 and this input sequence play through both bonuses. The same
 ;; opening is used by the campaign's keyboard/controller replay.
 
-; fight-code : any/c -> exact-integer?
+; fight-code : exact-nonnegative-integer? -> (integer-in 0 31)
 ;   Seed 49 and this input sequence play through both bonuses.
 (define (fight-code tick)
   (cond [(< tick 76) 15] [(< tick 190) 7]

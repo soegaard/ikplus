@@ -72,13 +72,13 @@
 (struct fight-demo-finished () #:transparent)
 ;; Marker emitted when the computer demonstration finishes; it carries no fields.
 
-; fight-bonus-pending : any/c -> any/c
+; fight-bonus-pending : fight-state? -> (or/c #f fight-bonus-handoff?)
 ;   Returns the active bonus handoff, or #f when no bonus is awaiting completion.
 (define (fight-bonus-pending state)
   (define gate (fight-state-bonus-gate state))
   (and gate (bonus-gate-handoff gate)))
 
-; open-bonus! : any/c any/c -> any/c
+; open-bonus! : fight-state? (or/c 'ball 'bomb) -> void?
 ;   Captures the bonus participants and campaign state, clears pending fight presentation/sounds and
 ;   requests the bonus scene.
 (define (open-bonus! state kind)
@@ -98,19 +98,20 @@
   (set-fight-state-bonus-gate! state (bonus-gate handoff (make-vector 3 0)))
   (set-fight-state-scene-request! state handoff))
 
-; active-bonus? : any/c any/c -> any/c
+; active-bonus? : fight-state? symbol? -> boolean?
 ;   Tests whether a token identifies the currently active bonus handoff.
 (define (active-bonus? state token)
   (define pending (fight-bonus-pending state))
   (and pending (eq? token (fight-bonus-handoff-token pending))))
 
-; fight-cancel-bonus! : any/c -> any/c
+; fight-cancel-bonus! : fight-state? -> void?
 ;   Invalidates the active bonus handoff and clears any pending scene request.
 (define (fight-cancel-bonus! state)
   (set-fight-state-bonus-gate! state #f)
   (set-fight-state-scene-request! state #f))
 
-; fight-accept-bonus-award! : any/c any/c any/c any/c any/c -> any/c
+; fight-accept-bonus-award! : fight-state? symbol? (integer-in 0 2) exact-positive-integer? (or/c #x01
+;     #x50) -> boolean?
 ;   Applies the next valid award for an active bonus participant, ignores duplicates and rejects
 ;   sequence gaps.
 (define (fight-accept-bonus-award! state token slot sequence hundreds)
@@ -136,7 +137,7 @@
                 (publish-belts! state)
                 #t]))))
 
-; fight-resume-after-bonus! : any/c any/c -> any/c
+; fight-resume-after-bonus! : fight-state? symbol? -> boolean?
 ;   Validates the handoff token, advances to the next ordinary round and publishes its initial fighter
 ;   frame and belts.
 (define (fight-resume-after-bonus! state token)
@@ -151,9 +152,10 @@
          (set-fight-state-presented! state (make-picture! state))
          #t)))
 
-; make-fight-session : any/c [#:seed exact-integer?] [#:humans list?] [#:rules symbol?] [#:speed
-;     exact-integer?] [#:random-source any/c] [#:effects? boolean?] [#:restart-effect? boolean?] ->
-;     any/c
+; make-fight-session : fight-bank? [#:seed (integer-in 0 #xffffffff)] [#:humans (or/c (listof
+;     (integer-in 0 1)) (vectorof (integer-in 0 1)))] [#:rules (or/c 'retail 'local)] [#:speed
+;     (integer-in 0 4)] [#:random-source (or/c #f (-> (integer-in 0 #xffff)))] [#:effects? boolean?]
+;     [#:restart-effect? boolean?] -> fight-state?
 ;   Creates and resets a deterministic fight session with the requested roster, rules, speed and
 ;   effect settings.
 (define (make-fight-session bank #:seed [seed #x1988] #:humans [humans '(1 0 0)]
@@ -170,19 +172,19 @@
   (fight-reset! state #:restart-effect? restart-effect?)
   state)
 
-; fight-speed : any/c
+; fight-speed : (-> fight-state? (integer-in 0 4))
 ;   Public accessor for the selected fight speed, an index from 0 through 4.
 (define fight-speed fight-state-speed)
 
-; fight-last-contact : any/c
+; fight-last-contact : (-> fight-state? (or/c #f fight-contact?))
 ;   Public accessor for the most recently resolved hit, or #f before a contact occurs.
 (define fight-last-contact fight-state-last-contact)
 
-; fight-pause-active? : any/c -> any/c
+; fight-pause-active? : fight-state? -> boolean?
 ;   Reports whether the animated pause choreography currently owns the fighter display.
 (define (fight-pause-active? state) (and (fight-state-pause state) #t))
 
-; fight-request-pause! : any/c -> boolean?
+; fight-request-pause! : fight-state? -> boolean?
 ;   Queues pause entry or exit for a publication boundary when the phase and cooldown permit it.
 (define (fight-request-pause! state)
   (cond [(or (positive? (fight-state-pause-cooldown state))
@@ -195,23 +197,24 @@
          #t]
         [else #f]))
 
-; fight-toggle-pause-effects! : any/c -> any/c
+; fight-toggle-pause-effects! : fight-state? -> void?
 ;   Toggles sound effects for the active pause choreography.
 (define (fight-toggle-pause-effects! state) (toggle-pause-effects! state))
 
-; fight-cancel-pause-request! : any/c -> any/c
+; fight-cancel-pause-request! : fight-state? -> (or/c #f 'enter 'exit)
 ;   Removes and returns a queued pause transition, if one exists.
 (define (fight-cancel-pause-request! state)
   (define pending (fight-state-pause-request state))
   (set-fight-state-pause-request! state #f)
   pending)
 
-; fight-pause-effects? : any/c -> any/c
+; fight-pause-effects? : fight-state? -> boolean?
 ;   Reports whether the active pause choreography may emit sound effects.
 (define (fight-pause-effects? state)
   (and (fight-state-pause state) (pause-display-effects? (fight-state-pause state))))
 
-; fight-pause-diagnostics : any/c -> list?
+; fight-pause-diagnostics : fight-state? -> (list/c (or/c 'animated 'running)
+;     exact-nonnegative-integer? (or/c #f 'enter 'exit) (or/c #f (listof byte?)) boolean?)
 ;   Collects pause mode, debounce cooldown, pending transition, choreography cursors and effect enable
 ;   state.
 (define (fight-pause-diagnostics state)
@@ -222,19 +225,19 @@
              (vector->list (pause-display-cursors (fight-state-pause state))))
         (fight-pause-effects? state)))
 
-; fight-set-sound! : any/c boolean? -> any/c
+; fight-set-sound! : fight-state? boolean? -> void?
 ;   Changes effect enable state by replacing sound queues and pose tracking with a fresh sound state.
 (define (fight-set-sound! state enabled?)
   (set-fight-state-sound! state (make-fight-sound enabled?)))
 
-; fight-set-speed! : any/c any/c -> any/c
+; fight-set-speed! : fight-state? (integer-in 0 4) -> void?
 ;   Validates and sets the speed-table index from 0 through 4.
 (define (fight-set-speed! state speed)
   (unless (memv speed '(0 1 2 3 4))
     (raise-argument-error 'fight-set-speed! "fight speed from 0 to 4" speed))
   (set-fight-state-speed! state speed))
 
-; update-pending-belts! : any/c -> void?
+; update-pending-belts! : fight-state? -> void?
 ;   Recomputes score-derived fighter belt colors for the next palette publication.
 (define (update-pending-belts! state)
   (define b (fight-state-bank state))
@@ -245,13 +248,13 @@
   (unless (equal? colors (fight-state-pending-belts state))
     (set-fight-state-pending-belts! state colors)))
 
-; publish-belts! : any/c -> any/c
+; publish-belts! : fight-state? -> void?
 ;   Recomputes belt colors and makes them immediately available to the presented HUD/palette.
 (define (publish-belts! state)
   (update-pending-belts! state)
   (set-fight-state-belts! state (fight-state-pending-belts state)))
 
-; fight-reset! : any/c [#:restart-effect? boolean?] -> void?
+; fight-reset! : fight-state? [#:restart-effect? boolean?] -> void?
 ;   Restores the initial roster, random source, clocks and first round, optionally queuing the restart
 ;   effect.
 (define (fight-reset! state #:restart-effect? [restart-effect? #t])
@@ -279,7 +282,7 @@
   (set-fight-state-presented! state (make-picture! state))
   (when restart-effect? (fight-sound-request! state 'foreground #x0f 'restart)))
 
-; fight-report-belt! : any/c -> void?
+; fight-report-belt! : fight-state? -> void?
 ;   Shows the appropriate original or three-player belt message for 150 service ticks during a fight.
 (define (fight-report-belt! state)
   (define r (fight-state-round state))
@@ -290,7 +293,7 @@
                                [else (if (positive? (fighter-human (fighter-at state 0))) 1 2)]))
     (set-fight-round-aux-ticks! r 150)))
 
-; fight-request-trousers! : any/c -> any/c
+; fight-request-trousers! : fight-state? -> boolean?
 ;   Latches the trousers gag during an unpaused fight before level five, returning whether the request
 ;   was accepted.
 (define (fight-request-trousers! state)
@@ -300,7 +303,7 @@
        (< (fight-round-number r) #x05)
        (begin (set-fight-round-trousers-request?! r #t) #t)))
 
-; make-picture! : any/c -> fight-picture?
+; make-picture! : fight-state? -> fight-picture?
 ;   Captures ordered fighter drawings, hit markers, messages and round/time values for a foreground
 ;   publication.
 (define (make-picture! state)
@@ -329,7 +332,7 @@
                       (fight-round-aux-id r))
                  (fight-round-number r) (fight-round-time r)))
 
-; copy-fight-presentation : any/c -> any/c
+; copy-fight-presentation : fight-state? -> fight-state?
 ;   Copies mutable fighter, round, random and pause state for isolated presentation work, with sounds
 ;   and external events disabled.
 (define (copy-fight-presentation state)
@@ -348,12 +351,12 @@
     [speaker (make-speaker)]
     [prepared #f] [event-sink #f] [scene-request #f] [bonus-gate #f]))
 
-; refresh-fight-picture! : any/c -> any/c
+; refresh-fight-picture! : fight-state? -> void?
 ;   Immediately replaces the presented picture with a snapshot of current fighter and message state.
 (define (refresh-fight-picture! state)
   (set-fight-state-presented! state (make-picture! state)))
 
-; fight-presented-frame : any/c -> fight-display?
+; fight-presented-frame : fight-state? -> fight-display?
 ;   Combines the published foreground picture with current scores, human markers, belts and pause/HUD
 ;   state.
 (define (fight-presented-frame state)
@@ -369,7 +372,7 @@
                             (values-by-slot fighter-total-score)
                             (values-by-slot fighter-marker-ticks) (fight-state-belts state))))
 
-; tick-fight-feedback! : any/c -> void?
+; tick-fight-feedback! : fight-state? -> void?
 ;   Decrements award visibility, hit delay and subsequent recovery-wait counters for each fighter.
 (define (tick-fight-feedback! state)
   (for ([f (in-vector (fight-state-fighters state))])
@@ -380,7 +383,7 @@
           [(positive? (fighter-wait-ticks f))
            (set-fighter-wait-ticks! f (sub1 (fighter-wait-ticks f)))])))
 
-; tick-fight-markers! : any/c -> void?
+; tick-fight-markers! : fight-state? -> void?
 ;   Decrements active human-player marker timers once every four master ticks.
 (define (tick-fight-markers! state)
   (when (zero? (bitwise-and (fight-state-master state) 3))
@@ -388,7 +391,7 @@
       (when (and (positive? (fighter-human f)) (positive? (fighter-marker-ticks f)))
         (set-fighter-marker-ticks! f (sub1 (fighter-marker-ticks f)))))))
 
-; update-fighters! : any/c any/c any/c -> void?
+; update-fighters! : fight-state? (vectorof (integer-in 0 31)) symbol? -> void?
 ;   Translates human input and advances each fighter's AI/animation, consuming a pending trousers
 ;   request once.
 (define (update-fighters! state codes phase)
@@ -402,7 +405,7 @@
     (when fighting? (update-ai! state f))
     (update-animation! state f #:trousers? trousers?)))
 
-; begin-time-or-finish! : any/c -> any/c
+; begin-time-or-finish! : fight-state? -> void?
 ;   Starts the remaining-time award announcement, or goes directly to the final hold when the clock is
 ;   empty.
 (define (begin-time-or-finish! state)
@@ -413,7 +416,7 @@
         (set-fight-round-message-number! r (fight-round-time r))
         (hold-round-phase! state 'time-intro 50 #x10))))
 
-; begin-announcement-exit! : any/c -> any/c
+; begin-announcement-exit! : fight-state? -> void?
 ;   Chooses time awards, idle-player messages or the final result hold according to local/original
 ;   rules.
 (define (begin-announcement-exit! state)
@@ -432,7 +435,7 @@
        [(1) (hold-round-phase! state 'idle-player 200 #x25)]
        [else (begin-time-or-finish! state)])]))
 
-; after-publication! : any/c -> any/c
+; after-publication! : fight-state? -> void?
 ;   Resolves fight contacts or completed result phases after a frame becomes visible, including bonus
 ;   and high-score handoffs.
 (define (after-publication! state)
@@ -480,7 +483,7 @@
             (set-fight-state-scene-request!
              state (fight-match-over slot (fighter-total-score (fighter-at state slot)))))]))]))
 
-; prepare-foreground! : any/c any/c -> any/c
+; prepare-foreground! : fight-state? (vectorof (integer-in 0 31)) -> void?
 ;   Advances fighters or time awards and builds the next picture without publishing it yet.
 (define (prepare-foreground! state codes)
   (define r (fight-state-round state))
@@ -506,7 +509,8 @@
          (dispatch-pose-sounds! state)))
      (set-fight-state-prepared! state (make-picture! state))]))
 
-; fight-service-step! : any/c any/c [#:scenery-step! any/c] [#:trace any/c] -> any/c
+; fight-service-step! : fight-state? (vectorof (integer-in 0 31)) [#:scenery-step! (or/c (-> any/c)
+;     (-> service-context? any/c))] [#:trace (or/c #f (-> symbol? any/c any/c))] -> fight-step?
 ;   Normalizes player controls and performs one fight service, returning no work while a bonus owns
 ;   the campaign.
 (define (fight-service-step! state codes #:scenery-step! [scenery-step! void] #:trace [trace #f])
@@ -517,7 +521,8 @@
       (fight-step #f #f)
       (service-fight! state normalized scenery-step! trace)))
 
-; service-fight! : any/c any/c any/c any/c -> fight-step?
+; service-fight! : fight-state? (vector/c (integer-in 0 31) (integer-in 0 31) (integer-in 0 31)) (or/c
+;     (-> any/c) (-> service-context? any/c)) (or/c #f (-> symbol? any/c any/c)) -> fight-step?
 ;   Runs one 50 Hz service, advances scenery and timers, and publishes prepared fighter frames at the
 ;   selected speed interval.
 (define (service-fight! state codes scenery-step! trace)
@@ -597,7 +602,8 @@
   (set-fight-state-event-sink! state #f)
   (fight-step intent transition))
 
-; fight-session-diagnostics : any/c -> list?
+; fight-session-diagnostics : fight-state? -> (list/c exact-nonnegative-integer? symbol? byte? byte?
+;     byte? byte? (listof (listof exact-nonnegative-integer?)))
 ;   Collects service clocks, round state and per-fighter animation, hit and score values for trace
 ;   comparison.
 (define (fight-session-diagnostics state)

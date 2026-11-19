@@ -21,11 +21,11 @@
 ;; Runs real device reservations without a GUI. Gain zero keeps the probe
 ;; silent while exercising the music renderer and Core Audio writes.
 
-; count : any/c
+; count : exact-positive-integer?
 ;   Number of restart/collection cycles requested for the audio stress test.
 (define count 20)
 
-; gain : any/c
+; gain : (real-in 0 1)
 ;   Linear output gain; zero keeps the restart stress test silent while still exercising audio output.
 (define gain 0)
 (command-line
@@ -42,7 +42,7 @@
 ;   Asynchronous queue carrying audio readiness, event and diagnostic reports to the test driver.
 (define reports (make-async-channel))
 
-; engine : any/c
+; engine : effects-engine?
 ;   Audio engine running music during repeated restart and garbage-collection checks.
 (define engine
   (make-effects-engine #:gain gain #:music? #t

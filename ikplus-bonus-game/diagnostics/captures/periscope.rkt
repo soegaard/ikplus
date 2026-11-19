@@ -94,39 +94,39 @@
   ;   Shared access to the top-level game frame.
   (define-state-link window window-ref window-set!)
 
-  ; periscope-showcase-state : any/c
+  ; periscope-showcase-state : (or/c #f periscope-showcase?)
   ;   The independent periscope scripts shown together in capture mode.
   (define periscope-showcase-state #f)
 
-  ; periscope-recording : any/c
+  ; periscope-recording : (or/c #f (vectorof (or/c #f captured-periscope-frame?)))
   ;   The recorded periscope frames awaiting playback or PNG export.
   (define periscope-recording #f)
 
-  ; periscope-recorded-count : any/c
+  ; periscope-recorded-count : exact-nonnegative-integer?
   ;   The number of periscope frames recorded so far.
   (define periscope-recorded-count 0)
 
-  ; periscope-export-directory : any/c
+  ; periscope-export-directory : (or/c #f path?)
   ;   Destination directory reserved for the current periscope recording and its exported files.
   (define periscope-export-directory #f)
 
-  ; periscope-export-index : any/c
+  ; periscope-export-index : exact-nonnegative-integer?
   ;   Zero-based index of the next recorded periscope frame to export as PNG.
   (define periscope-export-index 0)
 
-  ; periscope-export-surface : any/c
+  ; periscope-export-surface : (or/c #f surface?)
   ;   Reusable raster surface on which recorded periscope frames are composed for PNG export.
   (define periscope-export-surface #f)
 
-  ; periscope-export-timer : any/c
+  ; periscope-export-timer : (or/c #f (is-a?/c timer%))
   ;   The GUI timer that exports recorded periscope frames incrementally.
   (define periscope-export-timer #f)
 
-  ; periscope-capture-status : any/c
+  ; periscope-capture-status : string?
   ;   The progress text for recording and exporting periscope frames.
   (define periscope-capture-status "Periscope capture: idle")
 
-  ; set-periscope-capture-status! : any/c -> any/c
+  ; set-periscope-capture-status! : string? -> void?
   ;   Changes capture progress text and refreshes the diagnostics labels.
   (define (set-periscope-capture-status! message)
     (set! periscope-capture-status message)
@@ -164,7 +164,7 @@
       ;; Preserve any already written frames: never remove partial captures.
       (set-periscope-capture-status! "Periscope capture: canceled")))
 
-  ; next-periscope-output-directory : -> any/c
+  ; next-periscope-output-directory : -> path?
   ;   Finds an unused numbered directory under the selected periscope capture root without overwriting
   ;   an earlier recording.
   (define (next-periscope-output-directory)
@@ -178,7 +178,7 @@
           (loop (add1 serial))
           directory)))
 
-  ; write-periscope-csv! : any/c -> any/c
+  ; write-periscope-csv! : path-string? -> void?
   ;   Writes each recorded periscope location, script pose, screen position and wake frame to
   ;   frames.csv.
   (define (write-periscope-csv! directory)
@@ -202,7 +202,7 @@
                      (if p (periscope-view-wake p) "")))))
       #:exists 'error))
 
-  ; draw-captured-periscope-frame! : any/c -> any/c
+  ; draw-captured-periscope-frame! : captured-periscope-frame? -> void?
   ;   Replay the exact same pre-masked Skia atlas rectangles and recorded shoreline/sun variants,
   ;   onto the 320x200 CPU surface.
   (define (draw-captured-periscope-frame! frame)
@@ -221,7 +221,7 @@
      canvas (art-set-font cpu-art)
      (captured-periscope-frame-views frame)))
 
-  ; finish-periscope-export! : [any/c] -> any/c
+  ; finish-periscope-export! : [(or/c #f exn:fail?)] -> void?
   ;   Releases export resources and reports completion or failure, resuming interactive play or
   ;   exiting an automatic capture run.
   (define (finish-periscope-export! [failure #f])
@@ -278,7 +278,7 @@
       (when (= periscope-export-index periscope-capture-length)
         (finish-periscope-export!))))
 
-  ; begin-periscope-export! : -> any/c
+  ; begin-periscope-export! : -> void?
   ;   Freeze the 50 Hz timer during deferred PNG encoding, then restore it.
   (define (begin-periscope-export!)
     ;; Freeze the 50 Hz timer during deferred PNG encoding, then restore it.
@@ -330,42 +330,42 @@
                  periscope-export-directory)
         (request-frame!))))
 
-  ; periscope-showcase-state-ref : -> any/c
+  ; periscope-showcase-state-ref : -> (or/c #f periscope-showcase?)
   ;   Returns the independent periscope scripts shown together in capture mode.
   (define (periscope-showcase-state-ref) periscope-showcase-state)
 
-  ; periscope-showcase-state-set! : any/c -> void?
+  ; periscope-showcase-state-set! : (or/c #f periscope-showcase?) -> void?
   ;   Replaces the independent periscope scripts shown together in capture mode.
   (define (periscope-showcase-state-set! value) (set! periscope-showcase-state value))
 
-  ; periscope-recording-ref : -> any/c
+  ; periscope-recording-ref : -> (or/c #f (vectorof (or/c #f captured-periscope-frame?)))
   ;   Returns the recorded periscope frames awaiting playback or PNG export.
   (define (periscope-recording-ref) periscope-recording)
 
-  ; periscope-recording-set! : any/c -> void?
+  ; periscope-recording-set! : (or/c #f (vectorof (or/c #f captured-periscope-frame?))) -> void?
   ;   Replaces the recorded periscope frames awaiting playback or PNG export.
   (define (periscope-recording-set! value) (set! periscope-recording value))
 
-  ; periscope-recorded-count-ref : -> any/c
+  ; periscope-recorded-count-ref : -> exact-nonnegative-integer?
   ;   Returns the number of periscope frames recorded so far.
   (define (periscope-recorded-count-ref) periscope-recorded-count)
 
-  ; periscope-recorded-count-set! : any/c -> void?
+  ; periscope-recorded-count-set! : exact-nonnegative-integer? -> void?
   ;   Replaces the number of periscope frames recorded so far.
   (define (periscope-recorded-count-set! value) (set! periscope-recorded-count value))
 
-  ; periscope-export-timer-ref : -> any/c
+  ; periscope-export-timer-ref : -> (or/c #f (is-a?/c timer%))
   ;   Returns the GUI timer that exports recorded periscope frames incrementally.
   (define (periscope-export-timer-ref) periscope-export-timer)
 
-  ; periscope-export-timer-set! : any/c -> void?
+  ; periscope-export-timer-set! : (or/c #f (is-a?/c timer%)) -> void?
   ;   Replaces the GUI timer that exports recorded periscope frames incrementally.
   (define (periscope-export-timer-set! value) (set! periscope-export-timer value))
 
-  ; periscope-capture-status-ref : -> any/c
+  ; periscope-capture-status-ref : -> string?
   ;   Returns the progress text for recording and exporting periscope frames.
   (define (periscope-capture-status-ref) periscope-capture-status)
 
-  ; periscope-capture-status-set! : any/c -> void?
+  ; periscope-capture-status-set! : string? -> void?
   ;   Replaces the progress text for recording and exporting periscope frames.
   (define (periscope-capture-status-set! value) (set! periscope-capture-status value)))

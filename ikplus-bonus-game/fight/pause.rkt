@@ -50,7 +50,7 @@
 ;   Additional coarse X offsets for the second copy of each pause dancer.
 (define copy-offsets '#(30 68 104))
 
-; enter-pause! : any/c -> any/c
+; enter-pause! : fight-state? -> pause-display?
 ;   Saves fighter placement, starts the pause choreography and applies the original random animation
 ;   stagger.
 (define (enter-pause! state)
@@ -71,7 +71,7 @@
     (update-animation! state (fighter-at state 1)))
   pause)
 
-; advance-pause! : any/c -> void?
+; advance-pause! : fight-state? -> void?
 ;   Selects each dancer's next scripted move at an interruptible frame and advances all three
 ;   animations.
 (define (advance-pause! state)
@@ -87,7 +87,7 @@
       (vector-set! (pause-display-cursors pause) slot (modulo (add1 cursor) 13))))
   (for ([slot '(2 1 0)]) (update-animation! state (fighter-at state slot))))
 
-; pause-picture! : any/c -> fight-picture?
+; pause-picture! : fight-state? -> fight-picture?
 ;   Builds the six-body pause display from two copies of each fighter and advances applicable
 ;   hit-marker phases.
 (define (pause-picture! state)
@@ -107,7 +107,7 @@
                  (fight-round-number (fight-state-round state))
                  (fight-round-time (fight-state-round state))))
 
-; leave-pause! : any/c -> void?
+; leave-pause! : fight-state? -> void?
 ;   Returns fighters to idle at their saved positions and facings, then clears the pause state.
 (define (leave-pause! state)
   (define pause (fight-state-pause state))
@@ -120,7 +120,7 @@
       (set-fighter-facing! f (cdr (vector-ref (pause-display-saved pause) slot))))
     (set-fight-state-pause! state #f)))
 
-; toggle-pause-effects! : any/c -> void?
+; toggle-pause-effects! : fight-state? -> void?
 ;   Enables or disables sound effects for the currently active pause choreography.
 (define (toggle-pause-effects! state)
   (define pause (fight-state-pause state))

@@ -100,51 +100,51 @@
   ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
-  ; ambient-showcase-state : any/c
+  ; ambient-showcase-state : (or/c #f ambient-showcase?)
   ;   The independent creature animations used by ambient capture panels.
   (define ambient-showcase-state #f)
 
-  ; ambient-recording : any/c
+  ; ambient-recording : (or/c #f (vectorof (or/c #f captured-ambient-frame?)))
   ;   The recorded ambient frames awaiting playback or PNG export.
   (define ambient-recording #f)
 
-  ; ambient-capture-target : any/c
+  ; ambient-capture-target : exact-positive-integer?
   ;   The number of frames requested for the current ambient capture.
   (define ambient-capture-target ambient-capture-length)
 
-  ; ambient-recorded-count : any/c
+  ; ambient-recorded-count : exact-nonnegative-integer?
   ;   The number of ambient frames recorded so far.
   (define ambient-recorded-count 0)
 
-  ; ambient-export-directory : any/c
+  ; ambient-export-directory : (or/c #f path?)
   ;   Destination directory reserved for the current ambient recording and its exported files.
   (define ambient-export-directory #f)
 
-  ; ambient-export-index : any/c
+  ; ambient-export-index : exact-nonnegative-integer?
   ;   Zero-based index of the next recorded ambient frame to export as PNG.
   (define ambient-export-index 0)
 
-  ; ambient-export-surface : any/c
+  ; ambient-export-surface : (or/c #f surface?)
   ;   Reusable raster surface on which recorded ambient frames are composed for PNG export.
   (define ambient-export-surface #f)
 
-  ; ambient-export-timer : any/c
+  ; ambient-export-timer : (or/c #f (is-a?/c timer%))
   ;   The GUI timer that exports recorded ambient frames incrementally.
   (define ambient-export-timer #f)
 
-  ; ambient-capture-status : any/c
+  ; ambient-capture-status : string?
   ;   The progress text for recording and exporting ambient frames.
   (define ambient-capture-status "Ambient capture: idle")
 
-  ; ambient-panel-order : any/c
+  ; ambient-panel-order : (listof symbol?)
   ;   The ordered panel names included in the ambient capture.
   (define ambient-panel-order standard-ambient-panels)
 
-  ; leaf-panel-backgrounds : any/c
+  ; leaf-panel-backgrounds : (or/c #f (vectorof background-world?))
   ;   The precomposited backgrounds used by the leaf-eater capture panels.
   (define leaf-panel-backgrounds #f)
 
-  ; set-ambient-capture-status! : any/c -> any/c
+  ; set-ambient-capture-status! : string? -> void?
   ;   Changes capture progress text and refreshes the diagnostics labels.
   (define (set-ambient-capture-status! message)
     (set! ambient-capture-status message)
@@ -184,7 +184,7 @@
       ;; A canceled export never overwrites or deletes its partial files.
       (set-ambient-capture-status! "Ambient capture: canceled")))
 
-  ; next-ambient-output-directory : -> any/c
+  ; next-ambient-output-directory : -> path?
   ;   Finds an unused numbered directory under the selected ambient capture root without overwriting
   ;   an earlier recording.
   (define (next-ambient-output-directory)
@@ -209,7 +209,7 @@
           (loop (add1 serial))
           directory)))
 
-  ; write-ambient-csv! : any/c -> any/c
+  ; write-ambient-csv! : path-string? -> void?
   ;   Writes per-frame creature positions, atlas poses and spider-thread coordinates for each capture
   ;   panel.
   (define (write-ambient-csv! directory)
@@ -251,7 +251,7 @@ ead_x,thread_start_y,thread_end_y_exclusive"
                        (if silk (third silk) ""))))))
       #:exists 'error))
 
-  ; draw-captured-ambient-frame! : any/c -> void?
+  ; draw-captured-ambient-frame! : captured-ambient-frame? -> void?
   ;   Four independent 320x200 panels for fish/spiders/crawlers, bird silhouettes, or the four
   ;   retail Pac-Man travel phases.
   (define (draw-captured-ambient-frame! frame)
@@ -294,7 +294,7 @@ ead_x,thread_start_y,thread_end_y_exclusive"
                             [(leaf-3) "CONTROL SITE 7"])
                           4 2))))
 
-  ; finish-ambient-export! : [any/c] -> any/c
+  ; finish-ambient-export! : [(or/c #f exn:fail?)] -> void?
   ;   Releases export resources and reports completion or failure, resuming interactive play or
   ;   exiting an automatic capture run.
   (define (finish-ambient-export! [failure #f])
@@ -352,7 +352,7 @@ ead_x,thread_start_y,thread_end_y_exclusive"
       (when (= ambient-export-index ambient-capture-target)
         (finish-ambient-export!))))
 
-  ; begin-ambient-export! : -> any/c
+  ; begin-ambient-export! : -> void?
   ;   Stops simulation, writes capture metadata and viewer files, then starts incremental PNG export
   ;   on a reusable four-panel surface.
   (define (begin-ambient-export!)
@@ -435,66 +435,66 @@ ead_x,thread_start_y,thread_end_y_exclusive"
          ambient-export-directory)
         (request-frame!))))
 
-  ; ambient-showcase-state-ref : -> any/c
+  ; ambient-showcase-state-ref : -> (or/c #f ambient-showcase?)
   ;   Returns the independent creature animations used by ambient capture panels.
   (define (ambient-showcase-state-ref) ambient-showcase-state)
 
-  ; ambient-showcase-state-set! : any/c -> void?
+  ; ambient-showcase-state-set! : (or/c #f ambient-showcase?) -> void?
   ;   Replaces the independent creature animations used by ambient capture panels.
   (define (ambient-showcase-state-set! value) (set! ambient-showcase-state value))
 
-  ; ambient-recording-ref : -> any/c
+  ; ambient-recording-ref : -> (or/c #f (vectorof (or/c #f captured-ambient-frame?)))
   ;   Returns the recorded ambient frames awaiting playback or PNG export.
   (define (ambient-recording-ref) ambient-recording)
 
-  ; ambient-recording-set! : any/c -> void?
+  ; ambient-recording-set! : (or/c #f (vectorof (or/c #f captured-ambient-frame?))) -> void?
   ;   Replaces the recorded ambient frames awaiting playback or PNG export.
   (define (ambient-recording-set! value) (set! ambient-recording value))
 
-  ; ambient-capture-target-ref : -> any/c
+  ; ambient-capture-target-ref : -> exact-positive-integer?
   ;   Returns the number of frames requested for the current ambient capture.
   (define (ambient-capture-target-ref) ambient-capture-target)
 
-  ; ambient-capture-target-set! : any/c -> void?
+  ; ambient-capture-target-set! : exact-positive-integer? -> void?
   ;   Replaces the number of frames requested for the current ambient capture.
   (define (ambient-capture-target-set! value) (set! ambient-capture-target value))
 
-  ; ambient-recorded-count-ref : -> any/c
+  ; ambient-recorded-count-ref : -> exact-nonnegative-integer?
   ;   Returns the number of ambient frames recorded so far.
   (define (ambient-recorded-count-ref) ambient-recorded-count)
 
-  ; ambient-recorded-count-set! : any/c -> void?
+  ; ambient-recorded-count-set! : exact-nonnegative-integer? -> void?
   ;   Replaces the number of ambient frames recorded so far.
   (define (ambient-recorded-count-set! value) (set! ambient-recorded-count value))
 
-  ; ambient-export-timer-ref : -> any/c
+  ; ambient-export-timer-ref : -> (or/c #f (is-a?/c timer%))
   ;   Returns the GUI timer that exports recorded ambient frames incrementally.
   (define (ambient-export-timer-ref) ambient-export-timer)
 
-  ; ambient-export-timer-set! : any/c -> void?
+  ; ambient-export-timer-set! : (or/c #f (is-a?/c timer%)) -> void?
   ;   Replaces the GUI timer that exports recorded ambient frames incrementally.
   (define (ambient-export-timer-set! value) (set! ambient-export-timer value))
 
-  ; ambient-capture-status-ref : -> any/c
+  ; ambient-capture-status-ref : -> string?
   ;   Returns the progress text for recording and exporting ambient frames.
   (define (ambient-capture-status-ref) ambient-capture-status)
 
-  ; ambient-capture-status-set! : any/c -> void?
+  ; ambient-capture-status-set! : string? -> void?
   ;   Replaces the progress text for recording and exporting ambient frames.
   (define (ambient-capture-status-set! value) (set! ambient-capture-status value))
 
-  ; ambient-panel-order-ref : -> any/c
+  ; ambient-panel-order-ref : -> (listof symbol?)
   ;   Returns the ordered panel names included in the ambient capture.
   (define (ambient-panel-order-ref) ambient-panel-order)
 
-  ; ambient-panel-order-set! : any/c -> void?
+  ; ambient-panel-order-set! : (listof symbol?) -> void?
   ;   Replaces the ordered panel names included in the ambient capture.
   (define (ambient-panel-order-set! value) (set! ambient-panel-order value))
 
-  ; leaf-panel-backgrounds-ref : -> any/c
+  ; leaf-panel-backgrounds-ref : -> (or/c #f (vectorof background-world?))
   ;   Returns the precomposited backgrounds used by the leaf-eater capture panels.
   (define (leaf-panel-backgrounds-ref) leaf-panel-backgrounds)
 
-  ; leaf-panel-backgrounds-set! : any/c -> void?
+  ; leaf-panel-backgrounds-set! : (or/c #f (vectorof background-world?)) -> void?
   ;   Replaces the precomposited backgrounds used by the leaf-eater capture panels.
   (define (leaf-panel-backgrounds-set! value) (set! leaf-panel-backgrounds value)))

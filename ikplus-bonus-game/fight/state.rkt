@@ -229,8 +229,8 @@
 ;;   Per-slot belt changes waiting for publication.
 ;; speaker : (or/c #f message-speaker?)
 ;;   Mutable speaker-placement and decoration state used when preparing message pictures.
-;; event-sink : (or/c #f procedure?)
-;;   Optional callback for deterministic model events and diagnostics.
+;; event-sink : (or/c #f (-> symbol? any/c any/c))
+;;   Receives a model-event kind and its kind-specific payload; the return value is ignored.
 ;; scene-request : (or/c #f (or/c symbol? fight-bonus-handoff? fight-match-over?
 ;;     fight-demo-finished?))
 ;;   Pending transition result, or #f.
@@ -340,7 +340,7 @@
 ;;     fight-demo-finished?))
 ;;   Pending transition result, or #f.
 
-; make-fighter : any/c any/c -> fighter?
+; make-fighter : (integer-in 0 2) (integer-in 0 1) -> fighter?
 ;   Creates a fighter with the specified slot and human flag and cleared animation, score and
 ;   hit-feedback state.
 (define (make-fighter slot human)
@@ -348,12 +348,12 @@
            0 0 0 0 0 #f 0 #f 0 0 0 0 0 0 0
            0 #f 0 0 0 0 0 0))
 
-; fighter-at : any/c any/c -> any/c
+; fighter-at : fight-state? (integer-in 0 2) -> fighter?
 ;   Returns the mutable fighter record occupying a numbered slot in the session.
 (define (fighter-at state slot)
   (vector-ref (fight-state-fighters state) slot))
 
-; pair-geometry : any/c any/c -> (values number? integer?)
+; pair-geometry : fighter? fighter? -> (values (integer-in 0 7) (integer-in 0 32))
 ;   Returns a facing/relative-side code and facing-anchor distance divided by four, using byte-wrapped
 ;   separation.
 (define (pair-geometry actor target)
@@ -365,6 +365,6 @@
   (values (+ (if (negative? signed) 0 4) (* 2 facing-a) facing-t)
           (quotient (abs signed) 4)))
 
-; fighters-facing? : any/c -> any/c
+; fighters-facing? : (integer-in 0 7) -> boolean?
 ;   Recognizes orientation codes 1 and 6, where the two fighters face each other.
 (define (fighters-facing? geometry) (or (= geometry 1) (= geometry 6)))

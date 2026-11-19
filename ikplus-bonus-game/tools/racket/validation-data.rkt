@@ -22,7 +22,7 @@
 ;   Root used to locate model modules whose lookup tables are exported.
 (define-runtime-path game-root "../..")
 
-; table-modules : list?
+; table-modules : (listof (cons/c symbol? (cons/c path-string? (listof symbol?))))
 ;   Export specification pairing table groups with their Racket modules and binding names for
 ;   validation tools.
 (define table-modules
@@ -47,6 +47,7 @@
 
 ; json-value : any/c -> any/c
 ;   Converts vectors, lists and coordinate pairs to arrays, and hash keys to JSON object names.
+;   Leaves other values unchanged; the caller supplies JSON-compatible atoms. This is not a validator.
 (define (json-value value)
   (cond [(vector? value) (map json-value (vector->list value))]
         [(list? value) (map json-value value)]
@@ -56,7 +57,7 @@
            (values (string->symbol (format "~a" key)) (json-value item)))]
         [else value]))
 
-; runtime-tables : -> hash?
+; runtime-tables : -> (hash/c symbol? (hash/c symbol? jsexpr?))
 ;   Loads only the named model modules and returns their evaluated lookup data.
 (define (runtime-tables)
   (for/hash ([spec (in-list table-modules)])

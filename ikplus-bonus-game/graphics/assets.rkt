@@ -82,7 +82,7 @@
 ;; foam : image?
 ;;   Copper-indexed foam palette.
 
-; close-art-set! : any/c -> void?
+; close-art-set! : (or/c #f art-set?) -> void?
 ;   Closes every image in a loaded art set; accepts #f before a successful load.
 (define (close-art-set! art)
   (when art
@@ -96,7 +96,7 @@
     (for ([im (in-vector (art-set-shields art))]) (skia-close! im))
     (for ([im (in-hash-values (art-set-fighters art))]) (skia-close! im))))
 
-; upload-art-set : any/c any/c -> art-set?
+; upload-art-set : gpu-context? art-set? -> art-set?
 ;   Uploads shared images in the active GPU context and rolls back partial uploads on failure.
 (define (upload-art-set context art)
   ;; Called once, on the GPU canvas's first frame, within its active context.
@@ -125,7 +125,7 @@
              (upload (art-set-ambient art))
              (upload (art-set-foam art)))))
 
-; load-art-set : any/c -> art-set?
+; load-art-set : (listof byte?) -> art-set?
 ;   Loads shared CPU images; closes already loaded images if a later image cannot be loaded.
 (define (load-art-set poses)
   (define loaded '())

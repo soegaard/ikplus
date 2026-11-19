@@ -85,7 +85,7 @@
   ;   Shared access to the top-level game frame.
   (define-state-link window window-ref window-set!)
 
-  ; start-game! : -> any/c
+  ; start-game! : -> (is-a?/c frame%)
   ;   Loads art, opens windows and input, then starts the timer after every component is linked.
   (define (start-game!)
     (with-handlers ([exn:fail? (lambda (failure)

@@ -24,21 +24,21 @@
 ;   Original courtyard PNG used as the background for seasonal presentation checks.
 (define-runtime-path courtyard "../../assets/game_background.png")
 
-; bank : any/c
+; bank : fight-bank?
 ;   Original fighter artwork and tables used to compare normal and Christmas presentation.
 (define bank (load-fight-bank))
 
-; hats : any/c
+; hats : (vectorof (or/c #f hat-patch?))
 ;   Per-pose Santa-hat placements loaded from the packaged Christmas artwork.
 (define hats (christmas-art-hats (load-christmas-art)))
 
-; body : any/c any/c any/c any/c -> fight-body?
+; body : (integer-in 0 2) byte? (integer-in 0 1) byte? -> fight-body?
 ;   Creates a fighter presentation record with the requested slot, position, facing and pose and no
 ;   special overlays.
 (define (body slot x facing pose)
   (fight-body slot x facing pose 0 0 0 0 0 0 0 #f 0))
 
-; frame-with : any/c -> any/c
+; frame-with : (listof fight-body?) -> fight-display?
 ;   Replaces the bodies in a fresh fight frame and removes messages and the speaker for isolated
 ;   rendering checks.
 (define (frame-with bodies)
@@ -47,16 +47,16 @@
     [picture (struct-copy fight-picture (fight-display-picture base)
                [message #f] [speaker #f] [bodies bodies])]))
 
-; indexed : any/c [any/c] -> any/c
+; indexed : fight-display? [(or/c #f (vectorof (or/c #f hat-patch?)))] -> bytes?
 ;   Composes a fight into a fresh 320-by-200 palette-index buffer with optional hats.
 (define (indexed frame [costume hats])
   (compose-fight-indices! bank frame (make-bytes (* 320 200)) #:hats costume))
 
-; at : any/c any/c any/c -> byte?
+; at : bytes? (integer-in 0 319) (integer-in 0 199) -> byte?
 ;   Reads one pixel from a row-major 320-pixel-wide index buffer.
 (define (at pixels x y) (bytes-ref pixels (+ x (* y 320))))
 
-; ink? : any/c -> boolean?
+; ink? : byte? -> boolean?
 ;   Reports whether a palette index belongs to the reserved hat-color range.
 (define (ink? value) (<= hat-first-index value (sub1 palette-width)))
 
@@ -119,7 +119,7 @@
      (check-equal? (image->rgba-bytes (fight-renderer-image! r frame #t)) original))
    (lambda () (fight-renderer-close! r))))
 
-; paint : any/c any/c any/c any/c [any/c] -> any/c
+; paint : canvas? christmas-renderer? fight-renderer? fight-display? [(or/c #f gpu-context?)] -> void?
 ;   Draws a fixed festive scene containing tree lights, snow, a mirrored hat and a bauble for
 ;   raster/GPU comparisons.
 (define (paint canvas holiday frame-renderer frame [context #f])

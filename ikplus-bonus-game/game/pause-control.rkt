@@ -30,7 +30,7 @@
 ;   Creates a running controller with no freeze reason and revision zero.
 (define (make-pause-control) (pause-control #f #f 0))
 
-; pause-control-freeze! : any/c any/c -> void?
+; pause-control-freeze! : pause-control? symbol? -> void?
 ;   Freezes simulation for the given reason; repeated requests for the same freeze do not change its
 ;   revision.
 (define (pause-control-freeze! control reason)
@@ -40,7 +40,7 @@
     (set-pause-control-reason! control reason)
     (set-pause-control-revision! control (add1 (pause-control-revision control)))))
 
-; pause-control-resume! : any/c -> void?
+; pause-control-resume! : pause-control? -> void?
 ;   Clears an active freeze and its reason, incrementing the revision only when previously frozen.
 (define (pause-control-resume! control)
   (when (pause-control-frozen? control)
@@ -48,14 +48,14 @@
     (set-pause-control-reason! control #f)
     (set-pause-control-revision! control (add1 (pause-control-revision control)))))
 
-; pause-control-reset! : any/c [any/c] -> any/c
+; pause-control-reset! : pause-control? [(or/c #f symbol?)] -> void?
 ;   Starts a new pause-control revision, frozen only when a reason is supplied.
 (define (pause-control-reset! control [reason #f])
   (set-pause-control-frozen?! control (and reason #t))
   (set-pause-control-reason! control reason)
   (set-pause-control-revision! control (add1 (pause-control-revision control))))
 
-; pause-control-mode : any/c boolean? -> symbol?
+; pause-control-mode : pause-control? boolean? -> (or/c 'running 'animated 'frozen 'frozen-animation)
 ;   Combines the freeze flag and animated-pause flag into running, animated, frozen or
 ;   frozen-animation.
 (define (pause-control-mode control animated?)

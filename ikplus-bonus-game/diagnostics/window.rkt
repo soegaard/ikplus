@@ -294,117 +294,118 @@
   ;   Shared access to the top-level game frame.
   (define-state-link window window-ref window-set!)
 
-  ; pause-button : any/c
+  ; pause-button : (or/c #f (is-a?/c button%))
   ;   The diagnostics button whose label alternates between Pause and Resume.
   (define pause-button #f)
 
-  ; pause-effects-control : any/c
+  ; pause-effects-control : (or/c #f (is-a?/c check-box%))
   ;   Checkbox enabling pose effects during the fight's animated pause.
   (define pause-effects-control #f)
 
-  ; restart-button : any/c
+  ; restart-button : (or/c #f (is-a?/c button%))
   ;   Button whose caption identifies whether restart affects title, campaign, idle loop or practice.
   (define restart-button #f)
 
-  ; bonus-controls-panel : any/c
+  ; bonus-controls-panel : (or/c #f (is-a?/c vertical-panel%))
   ;   Container enabled only while the ball bonus is displayed.
   (define bonus-controls-panel #f)
 
-  ; practice-controls-panel : any/c
+  ; practice-controls-panel : (or/c #f (is-a?/c vertical-panel%))
   ;   Container for debug actions restricted to standalone ball practice.
   (define practice-controls-panel #f)
 
-  ; selection-box-control : any/c
+  ; selection-box-control : (or/c #f (is-a?/c check-box%))
   ;   The diagnostics checkbox for the selected-ball outline.
   (define selection-box-control #f)
 
-  ; fps-control : any/c
+  ; fps-control : (or/c #f (is-a?/c check-box%))
   ;   The diagnostics checkbox for the FPS overlay.
   (define fps-control #f)
 
-  ; background-animation-control : any/c
+  ; background-animation-control : (or/c #f (is-a?/c check-box%))
   ;   The diagnostics checkbox enabling animated scenery.
   (define background-animation-control #f)
 
-  ; tick-label : any/c
+  ; tick-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widgets displaying scene timing, phase, score and sound status.
   (define tick-label #f)
 
-  ; ball-label : any/c
+  ; ball-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widgets displaying the selected projectile or last fight contact.
   (define ball-label #f)
 
-  ; shield-label : any/c
+  ; shield-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widgets displaying shield placement or per-fighter animation details.
   (define shield-label #f)
 
-  ; help-label : any/c
+  ; help-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widgets listing commands applicable to the active scene.
   (define help-label #f)
 
-  ; controller-label : any/c
+  ; controller-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widgets displaying controller runtime, polling and player assignments.
   (define controller-label #f)
 
-  ; controller-help-label : any/c
+  ; controller-help-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widgets listing actions supported by the currently eligible controllers.
   (define controller-help-label #f)
 
-  ; background-label : any/c
+  ; background-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widgets displaying leaf, periscope and creature animation state.
   (define background-label #f)
 
-  ; scenery-label : any/c
+  ; scenery-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widgets displaying original scenery scheduler state and pending requests.
   (define scenery-label #f)
 
-  ; periscope-capture-label : any/c
+  ; periscope-capture-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widget displaying periscope recording/export progress.
   (define periscope-capture-label #f)
 
-  ; periscope-button : any/c
+  ; periscope-button : (or/c #f (is-a?/c button%))
   ;   The diagnostics button that starts the periscope capture.
   (define periscope-button #f)
 
-  ; ambient-capture-label : any/c
+  ; ambient-capture-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widget displaying creature recording/export progress.
   (define ambient-capture-label #f)
 
-  ; ambient-button : any/c
+  ; ambient-button : (or/c #f (is-a?/c button%))
   ;   The diagnostics button that starts the ambient-animation capture.
   (define ambient-button #f)
 
-  ; bird-button : any/c
+  ; bird-button : (or/c #f (is-a?/c button%))
   ;   The diagnostics button that starts the bird capture.
   (define bird-button #f)
 
-  ; pacman-button : any/c
+  ; pacman-button : (or/c #f (is-a?/c button%))
   ;   The diagnostics button that starts the Pac-Man capture.
   (define pacman-button #f)
 
-  ; leaf-button : any/c
+  ; leaf-button : (or/c #f (is-a?/c button%))
   ;   The diagnostics button that starts the leaf-eater capture.
   (define leaf-button #f)
 
-  ; perf-label : any/c
+  ; perf-label : (or/c #f (vectorof (is-a?/c message%)))
   ;   Message widgets displaying renderer, frame-gap, catch-up and GC measurements.
   (define perf-label #f)
 
-  ; debug-window : any/c
+  ; debug-window : (or/c #f (is-a?/c frame%))
   ;   The optional diagnostics window, separate from the game window.
   (define debug-window #f)
 
-  ; last-diagnostics-refresh-ms : any/c
+  ; last-diagnostics-refresh-ms : real?
   ;   Monotonic timestamp of the last routine text refresh, used to throttle GUI label work.
   (define last-diagnostics-refresh-ms -inf.0)
 
-  ; make-diagnostic-lines : any/c any/c -> vector?
+  ; make-diagnostic-lines : (is-a?/c area-container<%>) exact-nonnegative-integer? -> (vectorof
+  ;     (is-a?/c message%))
   ;   Allocates a fixed vector of auto-sized one-line message widgets for a diagnostics block.
   (define (make-diagnostic-lines parent count)
     (for/vector ([_ (in-range count)])
       (new message% [parent parent] [label " "] [auto-resize #t])))
 
-  ; set-diagnostic-lines! : any/c any/c -> void?
+  ; set-diagnostic-lines! : (vectorof (is-a?/c message%)) string? -> void?
   ;   Splits text across existing widgets, clears unused lines and updates only changed labels; excess
   ;   lines raise an error.
   (define (set-diagnostic-lines! controls content)
@@ -418,12 +419,12 @@
       (unless (string=? (send control get-label) visible-line)
         (send control set-label visible-line))))
 
-  ; diagnostics-visible? : -> any/c
+  ; diagnostics-visible? : -> boolean?
   ;   Reports whether the optional diagnostics frame exists and is currently shown.
   (define (diagnostics-visible?)
     (and debug-window (send debug-window is-shown?)))
 
-  ; update-scene-controls! : -> any/c
+  ; update-scene-controls! : -> void?
   ;   Enables scene-appropriate debug controls and updates restart, FPS and keyboard-help labels.
   (define (update-scene-controls!)
     (send bonus-controls-panel enable (bonus-scene?))
@@ -571,7 +572,7 @@ Timer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: \
                                   (if (christmas-view-enabled? holiday) "ON" "OFF")
                                   (christmas-view-weather-tick holiday)))))))
 
-  ; controller-action-available? : any/c -> any/c
+  ; controller-action-available? : (-> pad-profile? exact-nonnegative-integer?) -> boolean?
   ;   Checks whether an eligible sampled controller exposes any button mapped to the requested action.
   (define (controller-action-available? accessor)
     (and pad
@@ -583,7 +584,7 @@ Timer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: \
            (pad-pressed? (controller-sample-available sample)
                          (accessor (controller-sample-profile sample))))))
 
-  ; assigned-source-name : any/c -> any/c
+  ; assigned-source-name : (or/c #f 'keyboard exact-positive-integer?) -> string?
   ;   Formats Keyboard or the sampled controller's device name, with a generic controller fallback.
   (define (assigned-source-name source)
     (cond [(eq? source 'keyboard) "Keyboard"]
@@ -648,7 +649,7 @@ Timer gap max: ~a ms\nCatch-up ticks: ~a (~a bursts)\nGC CPU since R: \
             "\n")
            ""))))
 
-  ; refresh-fight-labels! : -> any/c
+  ; refresh-fight-labels! : -> void?
   ;   Displays fight timing, per-fighter state and the last contact, or the current campaign error.
   (define (refresh-fight-labels!)
     (for ([labels (in-list (list background-label
@@ -696,7 +697,7 @@ ince swap: ~a~nRound ~a   Time ~a~nSpeed: ~a / 4~nAudio: ~a~a"
              (fight-contact-delta hit) (fight-contact-width hit))
             ""))]))
 
-  ; refresh-bonus-labels! : -> any/c
+  ; refresh-bonus-labels! : -> void?
   ;   Shows a campaign error or delegates to the live ball/shield diagnostics.
   (define (refresh-bonus-labels!)
     (cond [fight-error
@@ -879,7 +880,7 @@ aw: ~a\nVY raw\
         (trace-gui-span! trace-state 'diagnostics-refresh
                          began (current-inexact-milliseconds)))))
 
-  ; debug-window% : any/c
+  ; debug-window% : (subclass?/c frame%)
   ;   Diagnostics frame that hides on close without shutting down the game.
   (define debug-window%
     (class frame%
@@ -888,7 +889,7 @@ aw: ~a\nVY raw\
       ;; The F1 key in the game canvas reopens this window.
       (define/augment (on-close) (send this show #f))))
 
-  ; open-diagnostics-window! : -> any/c
+  ; open-diagnostics-window! : -> void?
   ;   Builds the controls and fixed-size text blocks, wiring their callbacks to the application
   ;   subsystems.
   (define (open-diagnostics-window!)
@@ -1019,82 +1020,82 @@ unverified)"]
     (set! controller-help-label (make-diagnostic-lines side 3))
     (update-scene-controls!))
 
-  ; pause-button-ref : -> any/c
+  ; pause-button-ref : -> (or/c #f (is-a?/c button%))
   ;   Returns the diagnostics button whose label alternates between Pause and Resume.
   (define (pause-button-ref) pause-button)
 
-  ; pause-button-set! : any/c -> void?
+  ; pause-button-set! : (or/c #f (is-a?/c button%)) -> void?
   ;   Replaces the diagnostics button whose label alternates between Pause and Resume.
   (define (pause-button-set! value) (set! pause-button value))
 
-  ; selection-box-control-ref : -> any/c
+  ; selection-box-control-ref : -> (or/c #f (is-a?/c check-box%))
   ;   Returns the diagnostics checkbox for the selected-ball outline.
   (define (selection-box-control-ref) selection-box-control)
 
-  ; selection-box-control-set! : any/c -> void?
+  ; selection-box-control-set! : (or/c #f (is-a?/c check-box%)) -> void?
   ;   Replaces the diagnostics checkbox for the selected-ball outline.
   (define (selection-box-control-set! value) (set! selection-box-control value))
 
-  ; fps-control-ref : -> any/c
+  ; fps-control-ref : -> (or/c #f (is-a?/c check-box%))
   ;   Returns the diagnostics checkbox for the FPS overlay.
   (define (fps-control-ref) fps-control)
 
-  ; fps-control-set! : any/c -> void?
+  ; fps-control-set! : (or/c #f (is-a?/c check-box%)) -> void?
   ;   Replaces the diagnostics checkbox for the FPS overlay.
   (define (fps-control-set! value) (set! fps-control value))
 
-  ; background-animation-control-ref : -> any/c
+  ; background-animation-control-ref : -> (or/c #f (is-a?/c check-box%))
   ;   Returns the diagnostics checkbox enabling animated scenery.
   (define (background-animation-control-ref) background-animation-control)
 
-  ; background-animation-control-set! : any/c -> void?
+  ; background-animation-control-set! : (or/c #f (is-a?/c check-box%)) -> void?
   ;   Replaces the diagnostics checkbox enabling animated scenery.
   (define (background-animation-control-set! value) (set! background-animation-control value))
 
-  ; periscope-button-ref : -> any/c
+  ; periscope-button-ref : -> (or/c #f (is-a?/c button%))
   ;   Returns the diagnostics button that starts the periscope capture.
   (define (periscope-button-ref) periscope-button)
 
-  ; periscope-button-set! : any/c -> void?
+  ; periscope-button-set! : (or/c #f (is-a?/c button%)) -> void?
   ;   Replaces the diagnostics button that starts the periscope capture.
   (define (periscope-button-set! value) (set! periscope-button value))
 
-  ; ambient-button-ref : -> any/c
+  ; ambient-button-ref : -> (or/c #f (is-a?/c button%))
   ;   Returns the diagnostics button that starts the ambient-animation capture.
   (define (ambient-button-ref) ambient-button)
 
-  ; ambient-button-set! : any/c -> void?
+  ; ambient-button-set! : (or/c #f (is-a?/c button%)) -> void?
   ;   Replaces the diagnostics button that starts the ambient-animation capture.
   (define (ambient-button-set! value) (set! ambient-button value))
 
-  ; bird-button-ref : -> any/c
+  ; bird-button-ref : -> (or/c #f (is-a?/c button%))
   ;   Returns the diagnostics button that starts the bird capture.
   (define (bird-button-ref) bird-button)
 
-  ; bird-button-set! : any/c -> void?
+  ; bird-button-set! : (or/c #f (is-a?/c button%)) -> void?
   ;   Replaces the diagnostics button that starts the bird capture.
   (define (bird-button-set! value) (set! bird-button value))
 
-  ; pacman-button-ref : -> any/c
+  ; pacman-button-ref : -> (or/c #f (is-a?/c button%))
   ;   Returns the diagnostics button that starts the Pac-Man capture.
   (define (pacman-button-ref) pacman-button)
 
-  ; pacman-button-set! : any/c -> void?
+  ; pacman-button-set! : (or/c #f (is-a?/c button%)) -> void?
   ;   Replaces the diagnostics button that starts the Pac-Man capture.
   (define (pacman-button-set! value) (set! pacman-button value))
 
-  ; leaf-button-ref : -> any/c
+  ; leaf-button-ref : -> (or/c #f (is-a?/c button%))
   ;   Returns the diagnostics button that starts the leaf-eater capture.
   (define (leaf-button-ref) leaf-button)
 
-  ; leaf-button-set! : any/c -> void?
+  ; leaf-button-set! : (or/c #f (is-a?/c button%)) -> void?
   ;   Replaces the diagnostics button that starts the leaf-eater capture.
   (define (leaf-button-set! value) (set! leaf-button value))
 
-  ; debug-window-ref : -> any/c
+  ; debug-window-ref : -> (or/c #f (is-a?/c frame%))
   ;   Returns the optional diagnostics window, separate from the game window.
   (define (debug-window-ref) debug-window)
 
-  ; debug-window-set! : any/c -> void?
+  ; debug-window-set! : (or/c #f (is-a?/c frame%)) -> void?
   ;   Replaces the optional diagnostics window, separate from the game window.
   (define (debug-window-set! value) (set! debug-window value)))

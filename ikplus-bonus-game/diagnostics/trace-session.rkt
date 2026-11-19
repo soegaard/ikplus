@@ -109,19 +109,19 @@
   ;   Shared access to the title animation model, or #f when its presentation is not active.
   (define-state-link title title-ref title-set!)
 
-  ; trace-state : any/c
+  ; trace-state : (or/c #f tracer?)
   ;   The active GUI event-timing recorder.
   (define trace-state #f)
 
-  ; trace-output-path : any/c
+  ; trace-output-path : (or/c #f path?)
   ;   Actual output path chosen for the current recording without overwriting earlier trace files.
   (define trace-output-path #f)
 
-  ; trace-auto-save-timer : any/c
+  ; trace-auto-save-timer : (or/c #f (is-a?/c timer%))
   ;   Timer that ends and saves the bounded trace session after its configured duration.
   (define trace-auto-save-timer #f)
 
-  ; audio-trace-state : any/c
+  ; audio-trace-state : (or/c #f audio-trace?)
   ;   The collector for audio timing and buffer-depth diagnostics.
   (define audio-trace-state #f)
 
@@ -132,7 +132,7 @@
       (send trace-auto-save-timer stop)
       (set! trace-auto-save-timer #f)))
 
-  ; next-trace-output-path : any/c -> any/c
+  ; next-trace-output-path : path-string? -> path?
   ;   A repeated restart must preserve already captured evidence.
   (define (next-trace-output-path path)
     ;; A repeated restart must preserve already captured evidence.  Keep the
@@ -183,8 +183,9 @@
                     (save-event-trace!))]))
       (send trace-auto-save-timer start trace-ms #t)))
 
-  ; trace-input! : any/c any/c [any/c] [any/c] [#:code any/c] [#:codes any/c] [#:slot any/c]
-  ;     [#:device any/c] -> void?
+  ; trace-input! : symbol? any/c [(or/c #f real?)] [(or/c #f real?)] [#:code (or/c #f (integer-in 0
+  ;     31))] [#:codes (or/c #f (vectorof (integer-in 0 31)))] [#:slot (or/c #f (integer-in 0 2))]
+  ;     [#:device (or/c #f exact-positive-integer?)] -> void?
   ;   Records scene input with device identity, connection/sample serials, sample age and per-player
   ;   assignments/codes.
   (define (trace-input! name detail [began #f] [finished #f]
@@ -213,7 +214,7 @@
                                             (define s (pad-sample (input-source i)))
                                             (and s (controller-sample-generation s))))))))
 
-  ; trace-title-span! : any/c any/c any/c -> any/c
+  ; trace-title-span! : symbol? real? real? -> void?
   ;   Records a timed title operation with its animation stage, tick, preview frame and publication
   ;   revision.
   (define (trace-title-span! name start end)
@@ -221,7 +222,9 @@
                      (list 'title (title-state-stage title) (title-state-tick title)
                            (title-state-preview-frame title) (title-frame-revision title))))
 
-  ; trace-bonus-sound! : any/c any/c any/c any/c any/c any/c any/c any/c -> any/c
+  ; trace-bonus-sound! : symbol? (or/c #f byte?) (or/c #f symbol?) (or/c #f symbol?) (or/c #f
+  ;     exact-nonnegative-integer?) exact-nonnegative-integer? exact-nonnegative-integer?
+  ;     exact-nonnegative-integer? -> void?
   ;   Records a bonus sound request using the active campaign or practice tick and current audio
   ;   generation.
   (define (trace-bonus-sound! phase id context source slot impact deflection delay)
@@ -232,7 +235,7 @@
                         (effects-engine-generation effects)
                         phase id context source slot impact deflection delay))
 
-  ; trace-campaign-event! : any/c any/c -> any/c
+  ; trace-campaign-event! : symbol? any/c -> void?
   ;   Routes fight events to their specialized trace and formats progression events with decimal
   ;   scores and bonus metadata.
   (define (trace-campaign-event! kind detail)
@@ -248,7 +251,7 @@
                                             difficulty slot phase (map bcd->integer totals)
                                             ball-difficulty bomb-difficulty payload)))))
 
-  ; trace-fight-event! : any/c any/c -> void?
+  ; trace-fight-event! : symbol? any/c -> void?
   ;   Records fight publication, phase, contact and pause events, routing sound requests to the audio
   ;   trace when enabled.
   (define (trace-fight-event! kind detail)
@@ -279,7 +282,7 @@
                           (effects-engine-generation effects) phase id lane source slot
                           #f #f delay)))
 
-  ; record-attract! : any/c [any/c] -> void?
+  ; record-attract! : symbol? [any/c] -> void?
   ;   Records idle-loop phase, generation, cycle and seed, and forwards the same observation to an
   ;   optional test callback.
   (define (record-attract! kind [detail #f])
@@ -299,7 +302,7 @@
       (when on-attract-event
         (on-attract-event (attract-event kind phase generation cycles scene tick seed detail)))))
 
-  ; trace-highscore! : any/c any/c [any/c] -> void?
+  ; trace-highscore! : symbol? any/c [(or/c #f string?)] -> void?
   ;   Records a score-screen event with its attempt ID, fighter slot and controlling device.
   (define (trace-highscore! event detail [id #f])
     (when trace-state
@@ -339,18 +342,18 @@
                                   (exn-message exn)))])
         (finish-gui-event-tracer! active-trace))))
 
-  ; trace-state-ref : -> any/c
+  ; trace-state-ref : -> (or/c #f tracer?)
   ;   Returns the active GUI event-timing recorder.
   (define (trace-state-ref) trace-state)
 
-  ; trace-state-set! : any/c -> void?
+  ; trace-state-set! : (or/c #f tracer?) -> void?
   ;   Replaces the active GUI event-timing recorder.
   (define (trace-state-set! value) (set! trace-state value))
 
-  ; audio-trace-state-ref : -> any/c
+  ; audio-trace-state-ref : -> (or/c #f audio-trace?)
   ;   Returns the collector for audio timing and buffer-depth diagnostics.
   (define (audio-trace-state-ref) audio-trace-state)
 
-  ; audio-trace-state-set! : any/c -> void?
+  ; audio-trace-state-set! : (or/c #f audio-trace?) -> void?
   ;   Replaces the collector for audio timing and buffer-depth diagnostics.
   (define (audio-trace-state-set! value) (set! audio-trace-state value)))

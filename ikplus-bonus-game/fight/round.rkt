@@ -30,7 +30,7 @@
   (fight-round 0 #x30 25 0 0 0 0 0 0 #f 'fight 'fight 0
                '(0 1 2) 0 0 #f #f 0 #f #xff 0 0 #f))
 
-; advance-round! : any/c -> any/c
+; advance-round! : fight-state? -> (or/c 'fight 'ball 'bomb)
 ;   Clears per-round scores, advances level and AI settings, and selects the next fight or alternating
 ;   bonus destination.
 (define (advance-round! state)
@@ -85,7 +85,7 @@
 ;; $6394 is reached only on the ordinary-fight branch of AdvanceRoundCycle.
 ;; In particular a bonus must not consume these three starting-position draws.
 
-; initialize-fighters! : any/c -> any/c
+; initialize-fighters! : fight-state? -> void?
 ;   $6394 is reached only on the ordinary-fight branch of AdvanceRoundCycle.
 (define (initialize-fighters! state)
   (define r (fight-state-round state))
@@ -108,7 +108,7 @@
   (set-fight-state-foreground! state 0)
   (set-fight-round-first-attack! r #xff))
 
-; fight-continues? : any/c -> any/c
+; fight-continues? : fight-state? -> boolean?
 ;   Reports whether the clock's end grace period remains and every fighter has fewer than six round
 ;   points.
 (define (fight-continues? state)
@@ -116,7 +116,7 @@
   (and (not (and (zero? (fight-round-time r)) (< (s8 (fight-round-divider r)) 20)))
        (for/and ([f (in-vector (fight-state-fighters state))]) (< (s8 (fighter-points f)) 6))))
 
-; advance-fight-clock! : any/c -> void?
+; advance-fight-clock! : fight-round? -> void?
 ;   Counts 50 Hz services and decrements the packed-BCD seconds when the divider expires.
 (define (advance-fight-clock! r)
   (define divider (u8 (sub1 (fight-round-divider r))))
@@ -125,18 +125,18 @@
     (set-fight-round-time! r (bcd-sub1 (fight-round-time r)))
     (set-fight-round-divider! r 50)))
 
-; standing-key : any/c -> number?
+; standing-key : fighter? -> exact-nonnegative-integer?
 ;   Compare the unsigned round point byte, then the two unsigned BCD bytes.
 (define (standing-key f)
   ;; Compare the unsigned round point byte, then the two unsigned BCD bytes.
   (+ (arithmetic-shift (fighter-points f) 16) (fighter-round-score f)))
 
-; rank-fighters : any/c -> any/c
+; rank-fighters : fight-state? -> (listof (integer-in 0 2))
 ;   Orders fighter slots by their combined round-point and round-score standing key.
 (define (rank-fighters state)
   (rank-by-score (lambda (i) (standing-key (fighter-at state i)))))
 
-; result-index : any/c any/c -> (values number? any/c)
+; result-index : fight-state? (listof (integer-in 0 2)) -> (values (integer-in 0 28) (integer-in 0 7))
 ;   Encodes top/bottom ties and ranked human flags into the original result-table index.
 (define (result-index state standings)
   (define (key i) (standing-key (fighter-at state i)))
@@ -147,7 +147,8 @@
       (+ (* 2 mask) (fighter-human (fighter-at state slot)))))
   (values (+ (if first-tie? 14 0) (if last-tie? 7 0) ranked-mask) ranked-mask))
 
-; hold-round-phase! : any/c any/c any/c any/c -> void?
+; hold-round-phase! : fight-state? symbol? exact-nonnegative-integer? (or/c #f byte? local-result?) ->
+;     void?
 ;   Enters a round phase with its delay and message, clears the trousers request and emits a phase
 ;   trace event.
 (define (hold-round-phase! state phase ticks message)
@@ -159,7 +160,7 @@
   (define sink (fight-state-event-sink state))
   (when sink (sink 'round-phase (list phase (fight-round-number r) ticks message))))
 
-; begin-results! : any/c -> any/c
+; begin-results! : fight-state? -> void?
 ;   Ranks fighters, selects the local or original result and starts the recovery period before the
 ;   announcement.
 (define (begin-results! state)
@@ -195,7 +196,7 @@
    r (eqv? (fight-sound-state-delayed-id (fight-state-sound state)) 6))
   (hold-round-phase! state 'recover 100 #f))
 
-; idle-participant! : any/c -> any/c
+; idle-participant! : fight-state? -> (or/c #f 'both (integer-in 0 1))
 ;   Applies the original low-score/no-input elimination rule and reports which human slots were
 ;   removed.
 (define (idle-participant! state)
@@ -218,13 +219,13 @@
                (< (s16 (arithmetic-shift (fighter-total-score f) -8)) #x50)
                (begin (set-fighter-human! f 0) (fighter-slot f))))]))))
 
-; apply-retention! : any/c -> any/c
+; apply-retention! : fight-state? -> (or/c 'fight 'demo 'match-over)
 ;   Keeps all local multiplayer participants or applies the original campaign's ranked elimination
 ;   rules.
 (define (apply-retention! state)
   (if (eq? (fight-state-rules state) 'local) 'fight (apply-retail-retention! state)))
 
-; apply-retail-retention! : any/c -> symbol?
+; apply-retail-retention! : fight-state? -> (or/c 'fight 'demo 'match-over)
 ;   Applies the result table's human-retention mask and chooses another fight, demo exit or
 ;   match-over.
 (define (apply-retail-retention! state)
@@ -242,7 +243,7 @@
          'fight
          'match-over)]))
 
-; prepare-time-award! : any/c -> boolean?
+; prepare-time-award! : fight-state? -> boolean?
 ;   Converts one remaining BCD second into 100 points for the winner, returning #f when no time
 ;   remains.
 (define (prepare-time-award! state)

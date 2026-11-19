@@ -119,35 +119,35 @@
   ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
-  ; match-sources : any/c
+  ; match-sources : (or/c #f (vectorof (or/c #f 'keyboard exact-positive-integer?)))
   ;   The vector assigning each human fighter a keyboard or controller source.
   (define match-sources #f)
 
-  ; recovery-slot : any/c
+  ; recovery-slot : (or/c #f (integer-in 0 2))
   ;   The human fighter slot waiting for a replacement input device, or #f.
   (define recovery-slot #f)
 
-  ; input : any/c
+  ; input : player-input?
   ;   The held keyboard controls and input-edge state for the local player.
   (define input (make-player-input))
 
-  ; pad : any/c
+  ; pad : (or/c #f controller?)
   ;   The controller manager responsible for polling SDL devices and tracking connections.
   (define pad #f)
 
-  ; solo-pad : any/c
+  ; solo-pad : (or/c #f exact-positive-integer?)
   ;   The SDL instance ID of the controller selected for solo play, or #f.
   (define solo-pad #f)
 
-  ; solo-pad-guid : any/c
+  ; solo-pad-guid : (or/c #f string?)
   ;   Remembers the solo controller's model GUID so reconnection prefers the same device type.
   (define solo-pad-guid #f)
 
-  ; controller-disconnected? : any/c
+  ; controller-disconnected? : boolean?
   ;   The flag recording a controller loss that requires play to pause.
   (define controller-disconnected? #f)
 
-  ; input-source : any/c -> any/c
+  ; input-source : (integer-in 0 2) -> (or/c #f 'keyboard exact-positive-integer?)
   ;   Resolves a fighter slot to its match/setup assignment, no input during attract playback, or the
   ;   solo fallback.
   (define (input-source slot)
@@ -156,7 +156,7 @@
           [(attract-playback?) #f]
           [else (and (= slot 0) (or solo-pad 'keyboard))]))
 
-  ; pad-sample : any/c -> any/c
+  ; pad-sample : (or/c #f symbol? exact-positive-integer?) -> (or/c #f controller-sample?)
   ;   Finds the latest sample for a particular SDL instance ID, or returns #f.
   (define (pad-sample id)
     (and pad id (findf (lambda (s) (eqv? (controller-sample-id s) id)) (controller-samples pad))))
@@ -187,13 +187,13 @@
           (ensure-controller-paused! #f)))
       (trace-input! 'controller-focus (if active? 'active 'inactive))))
 
-  ; select-solo-pad! : any/c -> void?
+  ; select-solo-pad! : controller-sample? -> void?
   ;   Remembers the selected controller's instance ID and model GUID.
   (define (select-solo-pad! sample)
     (set! solo-pad (controller-sample-id sample))
     (set! solo-pad-guid (controller-device-guid (controller-sample-device sample))))
 
-  ; update-solo-pad! : any/c any/c -> boolean?
+  ; update-solo-pad! : (listof controller-sample?) (listof exact-positive-integer?) -> boolean?
   ;   Detects loss of the solo device and selects an eligible replacement, preserving the remembered
   ;   model preference.
   (define (update-solo-pad! samples lost)
@@ -210,19 +210,19 @@
            #f]
           [else #f]))
 
-  ; missing-match-slots : -> any/c
+  ; missing-match-slots : -> (listof (integer-in 0 2))
   ;   Lists human fighter slots whose input device assignment is missing.
   (define (missing-match-slots)
     (if match-sources (missing-source-slots player-count match-sources) '()))
 
-  ; select-recovery-slot! : any/c -> void?
+  ; select-recovery-slot! : (integer-in 0 2) -> void?
   ;   Chooses an unassigned human slot for the next device-rejoin action and refreshes the display.
   (define (select-recovery-slot! slot)
     (when (memv slot (missing-match-slots))
       (set! recovery-slot slot)
       (request-frame!)))
 
-  ; claim-player-source! : any/c -> any/c
+  ; claim-player-source! : (or/c 'keyboard exact-positive-integer?) -> boolean?
   ;   Assigns the joining device to the requested human slot while preserving other assignments.
   (define (claim-player-source! source)
     (and recovery-slot (not (source-slot match-sources source))
@@ -236,13 +236,14 @@
            (request-frame!)
            #t)))
 
-  ; first-missing-match-slot : -> any/c
+  ; first-missing-match-slot : -> (or/c #f (integer-in 0 2))
   ;   Returns the first human slot needing a replacement input source, or #f.
   (define (first-missing-match-slot)
     (define missing (missing-match-slots))
     (and (pair? missing) (car missing)))
 
-  ; service-match-controllers! : any/c any/c boolean? -> any/c
+  ; service-match-controllers! : (listof source-edge?) (listof exact-positive-integer?) boolean? ->
+  ;     (or/c boolean? void?)
   ;   Handles lost assignments, rejoin requests and assigned players' scene commands without sharing
   ;   gameplay input between slots.
   (define (service-match-controllers! edges lost solo-lost?)
@@ -272,7 +273,7 @@
                             #:slot (source-slot assigned (cdr command)))
               (dispatch-scene-action! (car command))])]))
 
-  ; service-score-controller! : any/c boolean? -> void?
+  ; service-score-controller! : (listof source-edge?) boolean? -> (or/c boolean? void?)
   ;   Routes score-screen commands from its selected controller and freezes entry when that device
   ;   disappears.
   (define (service-score-controller! edges solo-lost?)
@@ -289,7 +290,7 @@
                       (dispatch-scene-action! action)
                       #t)))])))
 
-  ; service-attract-controller! : any/c -> void?
+  ; service-attract-controller! : (listof source-edge?) -> void?
   ;   Routes controller Start/Fire to human play and Select to the title during the idle loop.
   (define (service-attract-controller! edges)
     (define command (controller-action-for-attract edges))
@@ -298,7 +299,7 @@
         [(title) (enter-title! #:reason (cdr command))]
         [(play) (start-selected-game! (cdr command))])))
 
-  ; service-controller! : -> any/c
+  ; service-controller! : -> (or/c boolean? void?)
   ;   Polls device state and routes edges to the active scene or recovery flow.
   (define (service-controller!)
     (cond
@@ -329,7 +330,7 @@
              [(highscore-scene?) (service-score-controller! (input-batch-edges batch) solo-lost?)]
              [else (service-match-controllers! (input-batch-edges batch) lost solo-lost?)])]))
 
-  ; close-controller! : -> void?
+  ; close-controller! : -> (or/c void? input-batch?)
   ;   Closes the current controller owner and clears its polling resources.
   (define (close-controller!)
     (when pad
@@ -337,14 +338,14 @@
         (controller-close! pad))
       (player-input-observe! input '())))
 
-  ; consume-scene-input! : [symbol?] -> any/c
+  ; consume-scene-input! : [symbol?] -> void?
   ;   Consumes held input at a scene boundary so it cannot leak into the next scene.
   (define (consume-scene-input! [reason 'scene])
     (christmas-reset-prefix! christmas-activation)
     (player-input-consume! input)
     (trace-input! 'input-boundary reason))
 
-  ; service-title-controllers! : any/c any/c -> any/c
+  ; service-title-controllers! : (listof source-edge?) (listof exact-positive-integer?) -> boolean?
   ;   Handles joining and confirming assignments, or title actions such as play, scores and
   ;   player-count selection.
   (define (service-title-controllers! edges lost)
@@ -370,7 +371,7 @@
            [else (choose-player-count! action)])
          #t)]))
 
-  ; dispatch-scene-action! : any/c [any/c] -> any/c
+  ; dispatch-scene-action! : (or/c #f symbol?) [(or/c #f char? symbol?)] -> (or/c boolean? void?)
   ;   Executes a normalized scene command, updating the corresponding model, diagnostics or window
   ;   state.
   (define (dispatch-scene-action! action [key #f])
@@ -414,7 +415,7 @@
        (refresh-labels!)
        (request-frame!)]))
 
-  ; keyboard-action! : any/c -> any/c
+  ; keyboard-action! : (or/c char? symbol?) -> (or/c boolean? void?)
   ;   Updates held keys and dispatches a fresh keyboard command to the active scene.
   (define (keyboard-action! key)
     (cond
@@ -454,50 +455,50 @@
     (when (controller-error pad)
       (eprintf "IK+ controller: ~a\n" (controller-error pad))))
 
-  ; input-ref : -> any/c
+  ; input-ref : -> player-input?
   ;   Returns the held keyboard controls and input-edge state for the local player.
   (define (input-ref) input)
 
-  ; input-set! : any/c -> void?
+  ; input-set! : player-input? -> void?
   ;   Replaces the held keyboard controls and input-edge state for the local player.
   (define (input-set! value) (set! input value))
 
-  ; pad-ref : -> any/c
+  ; pad-ref : -> (or/c #f controller?)
   ;   Returns the controller manager responsible for polling SDL devices and tracking connections.
   (define (pad-ref) pad)
 
-  ; pad-set! : any/c -> void?
+  ; pad-set! : (or/c #f controller?) -> void?
   ;   Replaces the controller manager responsible for polling SDL devices and tracking connections.
   (define (pad-set! value) (set! pad value))
 
-  ; solo-pad-ref : -> any/c
+  ; solo-pad-ref : -> (or/c #f exact-positive-integer?)
   ;   Returns the SDL instance ID of the controller selected for solo play, or #f.
   (define (solo-pad-ref) solo-pad)
 
-  ; solo-pad-set! : any/c -> void?
+  ; solo-pad-set! : (or/c #f exact-positive-integer?) -> void?
   ;   Replaces the SDL instance ID of the controller selected for solo play, or #f.
   (define (solo-pad-set! value) (set! solo-pad value))
 
-  ; controller-disconnected?-ref : -> any/c
+  ; controller-disconnected?-ref : -> boolean?
   ;   Returns the flag recording a controller loss that requires play to pause.
   (define (controller-disconnected?-ref) controller-disconnected?)
 
-  ; controller-disconnected?-set! : any/c -> void?
+  ; controller-disconnected?-set! : boolean? -> void?
   ;   Replaces the flag recording a controller loss that requires play to pause.
   (define (controller-disconnected?-set! value) (set! controller-disconnected? value))
 
-  ; recovery-slot-ref : -> any/c
+  ; recovery-slot-ref : -> (or/c #f (integer-in 0 2))
   ;   Returns the human fighter slot waiting for a replacement input device, or #f.
   (define (recovery-slot-ref) recovery-slot)
 
-  ; recovery-slot-set! : any/c -> void?
+  ; recovery-slot-set! : (or/c #f (integer-in 0 2)) -> void?
   ;   Replaces the human fighter slot waiting for a replacement input device, or #f.
   (define (recovery-slot-set! value) (set! recovery-slot value))
 
-  ; match-sources-ref : -> any/c
+  ; match-sources-ref : -> (or/c #f (vectorof (or/c #f 'keyboard exact-positive-integer?)))
   ;   Returns the vector assigning each human fighter a keyboard or controller source.
   (define (match-sources-ref) match-sources)
 
-  ; match-sources-set! : any/c -> void?
+  ; match-sources-set! : (or/c #f (vectorof (or/c #f 'keyboard exact-positive-integer?))) -> void?
   ;   Replaces the vector assigning each human fighter a keyboard or controller source.
   (define (match-sources-set! value) (set! match-sources value)))

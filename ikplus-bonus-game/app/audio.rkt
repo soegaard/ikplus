@@ -75,24 +75,24 @@
   ;   Shared access to the monotonic deadline for starting the title animation in sync with audio.
   (define-state-link title-start-ms title-start-ms-ref title-start-ms-set!)
 
-  ; sounds? : any/c
+  ; sounds? : boolean?
   ;   The flag enabling audible sound effects.
   (define sounds? sound?)
 
-  ; music? : any/c
+  ; music? : boolean?
   ;   The flag enabling music playback independently of effect volume.
   (define music? initial-music?)
 
-  ; music-available? : any/c
+  ; music-available? : boolean?
   ;   Tracks whether music initialization succeeded, so diagnostics can distinguish effects-only
   ;   playback.
   (define music-available? #t)
 
-  ; eventspace : any/c
+  ; eventspace : eventspace?
   ;   The GUI eventspace to which asynchronous audio reports are delivered.
   (define eventspace (current-eventspace))
 
-  ; effects : any/c
+  ; effects : effects-engine?
   ;   The audio engine that sends music and sound-effect commands to its worker.
   (define effects
     (make-effects-engine
@@ -132,11 +132,11 @@
                 [(ready) (refresh-labels!)])))
           #f)))))
 
-  ; audio-paused? : any/c
+  ; audio-paused? : boolean?
   ;   Last pause state sent to the worker, used to avoid redundant pause publications.
   (define audio-paused? #f)
 
-  ; audio-status : -> any/c
+  ; audio-status : -> string?
   ;   Formats the current mute, capture, startup or playback condition for the diagnostics window.
   (define (audio-status)
     (cond [(not sounds?) "OFF"]
@@ -161,7 +161,7 @@
       (when (and sounds? (not (capture-active?))) (effects-start! effects))
       (refresh-labels!)))
 
-  ; toggle-music! : -> any/c
+  ; toggle-music! : -> void?
   ;   Toggles independent music playback and refreshes its diagnostics label.
   (define (toggle-music!)
     (set! music? (not music?))
@@ -178,34 +178,34 @@
       (set! audio-paused? wanted)
       (effects-pause! effects wanted)))
 
-  ; sounds?-ref : -> any/c
+  ; sounds?-ref : -> boolean?
   ;   Returns the flag enabling audible sound effects.
   (define (sounds?-ref) sounds?)
 
-  ; sounds?-set! : any/c -> void?
+  ; sounds?-set! : boolean? -> void?
   ;   Replaces the flag enabling audible sound effects.
   (define (sounds?-set! value) (set! sounds? value))
 
-  ; music?-ref : -> any/c
+  ; music?-ref : -> boolean?
   ;   Returns the flag enabling music playback independently of effect volume.
   (define (music?-ref) music?)
 
-  ; music?-set! : any/c -> void?
+  ; music?-set! : boolean? -> void?
   ;   Replaces the flag enabling music playback independently of effect volume.
   (define (music?-set! value) (set! music? value))
 
-  ; effects-ref : -> any/c
+  ; effects-ref : -> effects-engine?
   ;   Returns the audio engine that sends music and sound-effect commands to its worker.
   (define (effects-ref) effects)
 
-  ; effects-set! : any/c -> void?
+  ; effects-set! : effects-engine? -> void?
   ;   Replaces the audio engine that sends music and sound-effect commands to its worker.
   (define (effects-set! value) (set! effects value))
 
-  ; eventspace-ref : -> any/c
+  ; eventspace-ref : -> eventspace?
   ;   Returns the GUI eventspace to which asynchronous audio reports are delivered.
   (define (eventspace-ref) eventspace)
 
-  ; eventspace-set! : any/c -> void?
+  ; eventspace-set! : eventspace? -> void?
   ;   Replaces the GUI eventspace to which asynchronous audio reports are delivered.
   (define (eventspace-set! value) (set! eventspace value)))

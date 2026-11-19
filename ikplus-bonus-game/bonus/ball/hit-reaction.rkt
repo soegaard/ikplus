@@ -170,7 +170,7 @@
 ;; finished? : boolean?
 ;;   Whether the animation has reached a frame carrying the terminal recovery flag.
 
-; make-hit-reaction : any/c any/c -> reaction?
+; make-hit-reaction : shield? exact-integer? -> reaction?
 ;   Chooses a knockdown move from the defender's facing and incoming ball direction, preserving its
 ;   initial placement.
 (define (make-hit-reaction defender incoming-vx)
@@ -181,11 +181,11 @@
   (reaction move facing (vector-ref fighter-coarse-xs state)
             (shield-fighter-frame defender) 0 #f))
 
-; u8 : any/c -> exact-integer?
+; u8 : exact-integer? -> byte?
 ;   Wraps an integer to its low eight bits, matching Amiga byte arithmetic.
 (define (u8 n) (bitwise-and n #xff))
 
-; move-anchor : any/c any/c any/c any/c -> any/c
+; move-anchor : byte? exact-integer? byte? (integer-in 0 1) -> byte?
 ;   Forward path of $9CF6..$9DE8.
 (define (move-anchor x dx span facing)
   ;; Forward path of $9CF6..$9DE8. Extents wrap before the comparisons.
@@ -199,7 +199,7 @@
           [else next]))
   (if (>= corrected 208) 16 corrected))
 
-; reaction-step! : any/c -> void?
+; reaction-step! : reaction? -> void?
 ;   Advances one knockdown frame, applies bounded body displacement and latches the terminal flag.
 (define (reaction-step! state)
   (unless (reaction-finished? state)
@@ -214,7 +214,7 @@
     (set-reaction-cursor! state (add1 index))
     (when (bitwise-bit-set? flags 5) (set-reaction-finished?! state #t))))
 
-; reaction-placement : any/c -> fighter-placement?
+; reaction-placement : reaction? -> fighter-placement?
 ;   Converts the reaction's coarse anchor and facing into a screen-space fighter placement.
 (define (reaction-placement state)
   (fighter-placement (reaction-pose state) (- (* 2 (reaction-x state)) 32) 96

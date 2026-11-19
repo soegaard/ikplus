@@ -22,31 +22,31 @@
            "../session.rkt" "../../highscore/store.rkt"
            "../../input/controller.rkt" "../../input/profiles.rkt" "../../input/tests/fixtures.rkt")
 
-  ; press : any/c any/c -> any/c
+  ; press : (is-a?/c canvas%) (or/c char? symbol?) -> void?
   ;   Activates the test window and delivers a synthetic key-down event to its canvas.
   (define (press canvas key)
     (send (send canvas get-top-level-window) on-activate #t)
     (send canvas on-char (new key-event% [key-code key])))
 
-  ; release : any/c any/c -> any/c
+  ; release : (is-a?/c canvas%) (or/c char? symbol?) -> void?
   ;   Delivers a synthetic release event for the specified key.
   (define (release canvas key)
     (define event (new key-event% [key-code 'release]))
     (send event set-key-release-code key)
     (send canvas on-char event))
 
-  ; tap : any/c any/c -> any/c
+  ; tap : (is-a?/c canvas%) (or/c char? symbol?) -> void?
   ;   Sends one key-down and key-up pair through the canvas event handler.
   (define (tap canvas key)
     (press canvas key)
     (release canvas key))
 
-  ; in-scene? : any/c any/c -> any/c
+  ; in-scene? : (is-a?/c frame%) regexp? -> boolean?
   ;   Matches the window title against a scene-identifying regular expression.
   (define (in-scene? window text)
     (regexp-match? text (send window get-label)))
 
-  ; await : any/c any/c [exact-integer?] -> void?
+  ; await : (-> any/c) string? [real?] -> void?
   ;   Yields to GUI events until a predicate succeeds or the deadline fails the test.
   (define (await predicate message [seconds 5])
     (define deadline (+ (current-inexact-monotonic-milliseconds) (* seconds 1000)))
@@ -56,13 +56,13 @@
         (sleep/yield 0.02)
         (loop))))
 
-  ; step-through : any/c any/c any/c any/c -> any/c
+  ; step-through : (is-a?/c frame%) (is-a?/c canvas%) regexp? exact-nonnegative-integer? -> void?
   ;   Sends bounded manual-step key taps and verifies the expected scene appears.
   (define (step-through window canvas scene limit)
     (for ([_ (in-range limit)] #:break (in-scene? window scene)) (tap canvas #\n))
     (check-true (in-scene? window scene) (format "Expected ~a" scene)))
 
-  ; freezes : hash?
+  ; freezes : (hash/c (is-a?/c frame%) (->* (boolean?) (#:reason symbol?) void?))
   ;   Associates live test windows with their explicit full-freeze controls.
   (define freezes (make-weak-hasheq))
 
@@ -71,8 +71,11 @@
   (define (freeze-window! window)
     ((hash-ref freezes window) #t))
 
-  ; with-window : any/c [#:demo? boolean?] [#:players exact-integer?] [#:controller any/c] [#:store
-  ;     any/c] [#:damaged-scores? boolean?] -> any/c
+  ; with-window : (-> (is-a?/c frame%) (is-a?/c canvas%) (-> (listof attract-event?)) path? path?
+  ;     any/c) [#:demo? boolean?] [#:players (integer-in 1 3)] [#:controller (or/c #f (-> #:mode (or/c
+  ;     'auto 'off) #:guid (or/c #f string?) #:mappings (or/c #f path-string?) #:all? boolean?
+  ;     controller?))] [#:store (-> path-string? (vectorof score-row?) (-> highscore-update? any/c)
+  ;     async-channel?)] [#:damaged-scores? boolean?] -> any/c
   ;   Runs a test with an isolated score file, trace and configurable controller/store hooks, then
   ;   closes the window and removes its files.
   (define (with-window run #:demo? [demo? #t] #:players [players 1]
@@ -117,7 +120,8 @@
   ;;   Callback invoked before each fake device poll, allowing tests to inject timed connection
   ;;   changes.
 
-  ; opener : any/c -> procedure?
+  ; opener : pad-rig? -> (-> #:mode (or/c 'auto 'off) #:guid (or/c #f string?) #:mappings (or/c #f
+  ;     path-string?) #:all? boolean? controller?)
   ;   Builds a controller-opening procedure backed by the mutable fake device and button state.
   (define (opener rig)
     (lambda (#:mode mode #:guid guid #:mappings mappings #:all? all?)
@@ -138,7 +142,7 @@
             (values state (pad-mask 'up 'down 'left 'right 'south 'east 'start 'back)))
           (lambda (_) #f) void void)))))
 
-  ; set-pad! : any/c any/c -> any/c
+  ; set-pad! : pad-rig? exact-nonnegative-integer? -> void?
   ;   Changes the fake button mask and waits until the game has sampled that exact device and mask.
   (define (set-pad! rig mask)
     (set-pad-rig-last-sample! rig #f)
@@ -148,12 +152,13 @@
                                                                             rig)) mask)))
            "Controller was not sampled"))
 
-  ; start-event : any/c -> any/c
+  ; start-event : (-> (listof attract-event?)) -> (or/c #f attract-event?)
   ;   Finds the first attract-start observation in the collected chronological event list.
   (define (start-event events)
     (findf (lambda (event) (eq? (attract-event-kind event) 'attract-start)) (events)))
 
-  ; delay-store-load : any/c -> procedure?
+  ; delay-store-load : async-channel? -> (-> path-string? (vectorof score-row?) (-> highscore-update?
+  ;     any/c) async-channel?)
   ;   Wraps the score store so normal replies are queued as callbacks while shutdown replies pass
   ;   through immediately.
   (define (delay-store-load pending)
@@ -164,7 +169,7 @@
                                    (report update)
                                    (async-channel-put pending (lambda () (report update))))))))
 
-  ; checks : any/c
+  ; checks : rackunit-test-suite?
   ;   Checks native idle-loop interruption, multiplayer joining, asynchronous score loading and
   ;   recovery after missing assets.
   (define checks
@@ -311,7 +316,7 @@
   ;   Semaphore posted when the GUI-eventspace test run finishes.
   (define done (make-semaphore))
 
-  ; failures : any/c
+  ; failures : (or/c #f exact-nonnegative-integer?)
   ;   Result of the GUI test-suite run, or #f before the queued callback completes.
   (define failures #f)
   (queue-callback

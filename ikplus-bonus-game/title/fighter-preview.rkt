@@ -62,23 +62,23 @@
 ;   Byte displacement from the ordinary fighter mask bank to the title capture region.
 (define capture-offset #x1180)
 
-; make-fighter-preview : any/c -> preview?
+; make-fighter-preview : title-bank? -> preview?
 ;   Allocates three fighter states and an empty silhouette buffer using the supplied asset bank.
 (define (make-fighter-preview bank)
   (preview (build-vector 3 (lambda (_) (fighter 0 0 #x57 0 0 0 0 0 0 #f)))
            bank (make-bytes (* capture-row-bytes 88))))
 
-; stream-byte : any/c any/c -> byte?
+; stream-byte : title-bank? exact-nonnegative-integer? -> byte?
 ;   Reads a move-stream byte by its original Amiga address, relative to $9E0A.
 (define (stream-byte bank address)
   (bytes-ref (title-bank-data bank 'FighterMoveStreams) (- address #x9e0a)))
 
-; ai-byte : any/c any/c -> byte?
+; ai-byte : title-bank? exact-nonnegative-integer? -> byte?
 ;   Reads an AI-table byte by its original Amiga address, relative to $72A2.
 (define (ai-byte bank address)
   (bytes-ref (title-bank-data bank 'FighterAI) (- address #x72a2)))
 
-; initialize-cursors! : any/c any/c any/c -> any/c
+; initialize-cursors! : fighter? title-bank? byte? -> void?
 ;   Selects a move and resets its stream cursors, frame flags and recovery latch.
 (define (initialize-cursors! f bank move)
   (define start (stream-byte bank (+ #x9e0a move)))
@@ -89,13 +89,13 @@
   (set-fighter-recovery?! f #f))
 ;; The retained threat flag survives cursor initialization.
 
-; force-move! : any/c any/c any/c -> any/c
+; force-move! : fighter? title-bank? byte? -> void?
 ;   Starts the requested move and seeds its idle counter with the move ID.
 (define (force-move! f bank move)
   (set-fighter-idle! f move)
   (initialize-cursors! f bank move))
 
-; fighter-preview-reset! : any/c any/c -> void?
+; fighter-preview-reset! : preview? title-random? -> void?
 ;   Restores starting positions and facings, applies the original random X jitter and starts move $1C.
 (define (fighter-preview-reset! p rng)
   (define start (title-bank-data (preview-bank p) 'FighterStart))
@@ -110,7 +110,7 @@
     (set-fighter-threat! f 0)
     (force-move! f (preview-bank p) #x1c)))
 
-; fighter-preview-release! : any/c -> void?
+; fighter-preview-release! : preview? -> void?
 ;   Releases the three fighters from their initial poses when the title preview begins.
 (define (fighter-preview-release! p)
   (for ([slot (in-range 2 -1 -1)])
@@ -119,7 +119,7 @@
     (force-move! f (preview-bank p) (if (= slot 2) 0 #x57))
     (set-fighter-pose! f #x57)))
 
-; choose-requested! : any/c any/c any/c any/c -> any/c
+; choose-requested! : fighter? title-bank? title-random? byte? -> void?
 ;   Starts a requested move, or advances the idle counter and occasionally selects an idle variation.
 (define (choose-requested! f bank rng request)
   (cond
@@ -134,14 +134,14 @@
            (initialize-cursors! f bank #x20))
          (initialize-cursors! f bank 0))]))
 
-; title-ai-settings : any/c -> (values exact-integer? exact-integer? exact-integer? exact-integer?)
+; title-ai-settings : exact-nonnegative-integer? -> (values byte? byte? byte? byte?)
 ;   Returns title-preview difficulty, target bias, response level and initiative, including their
 ;   tick-driven variations.
 (define (title-ai-settings tick)
   (values 5 (if (bitwise-bit-set? tick 3) 0 6)
           (if (bitwise-bit-set? tick 6) 5 1) 5))
 
-; pair-geometry : any/c any/c -> (values number? exact-integer?)
+; pair-geometry : fighter? fighter? -> (values (integer-in 0 7) (integer-in 0 32))
 ;   Returns an orientation-table index and the distance between facing-dependent reference points,
 ;   divided by four.
 (define (pair-geometry acting target)
@@ -150,7 +150,7 @@
   (values (+ (if (negative? dx) 0 4) (* 2 (fighter-facing acting)) (fighter-facing target))
           (arithmetic-shift (abs dx) -2)))
 
-; bounded-index : any/c any/c -> any/c
+; bounded-index : title-random? exact-positive-integer? -> (integer-in 0 31)
 ;   Draws an AI table index below the bound using the original five-bit and four-bit rejection
 ;   sequence.
 (define (bounded-index rng bound)
@@ -161,7 +161,8 @@
     (define narrow (bitwise-and sample 15))
     (cond [(< wide bound) wide] [(< narrow bound) narrow] [else (loop (sub1 budget))])))
 
-; proactive-move : any/c any/c any/c any/c any/c -> any/c
+; proactive-move : title-bank? title-random? (integer-in 0 7) exact-nonnegative-integer? byte? ->
+;     byte?
 ;   Selects an attack or approach move from the original AI tables using orientation, distance and
 ;   difficulty.
 (define (proactive-move bank rng geometry q difficulty)
@@ -178,7 +179,7 @@
      (define bound (ai-byte bank (+ #x72b4 difficulty)))
      (ai-byte bank (+ #x7367 row (bounded-index rng bound)))]))
 
-; response-move : any/c any/c any/c any/c any/c -> any/c
+; response-move : title-bank? title-random? (integer-in 0 7) byte? exact-integer? -> (or/c #f byte?)
 ;   The extracted byte window includes the class and move-list aliases and the following opcode
 ;   bytes that those lookups can actually read.
 (define (response-move bank rng geometry target-move response-level)
@@ -196,7 +197,8 @@
               (let ([folded (if (< geometry 4) geometry (- 7 geometry))])
                 (ai-byte bank (+ #x7327 (u8 (+ (* 8 (+ (* 2 folded) class)) choice)))))))))
 
-; update-ai! : any/c any/c any/c any/c any/c any/c any/c -> void?
+; update-ai! : preview? fighter? (integer-in 0 2) title-random? byte? exact-integer? exact-integer? ->
+;     void?
 ;   Lets an idle or interruptible fighter respond to its assigned opponent or initiate a move.
 (define (update-ai! p f slot rng difficulty response-level initiative)
   (define bank (preview-bank p))
@@ -219,7 +221,7 @@
     ;; observes its new move and zero requested move.
     (when move (choose-requested! f bank rng move))))
 
-; fighter-displaced-x : any/c any/c any/c any/c -> any/c
+; fighter-displaced-x : byte? (integer-in 0 1) exact-integer? byte? -> byte?
 ;   Applies facing-relative animation displacement and clamps the resulting body span to the preview
 ;   arena.
 (define (fighter-displaced-x x facing delta span)
@@ -233,7 +235,7 @@
           [else anchor]))
   (if (>= bounded 208) 16 bounded))
 
-; update-animation! : any/c any/c any/c -> any/c
+; update-animation! : fighter? title-bank? title-random? -> void?
 ;   Consumes one move-stream frame, updating the pose, facing, position, threat and recovery state.
 (define (update-animation! f bank rng)
   (cond
@@ -261,7 +263,7 @@
      (set-fighter-x! f (fighter-displaced-x (fighter-x f) (fighter-facing f) delta span))
      (set-fighter-next! f (u8 (add1 i)))]))
 
-; draw-body-mask! : any/c any/c any/c -> void?
+; draw-body-mask! : fighter? title-bank? bytes? -> void?
 ;   ORs the selected normal or mirrored pose strips into the capture buffer at the fighter's
 ;   horizontal anchor.
 (define (draw-body-mask! f bank mask)
@@ -288,7 +290,7 @@
           (unless (zero? b)
             (bytes-set! mask j (bitwise-ior (bytes-ref mask j) b))))))))
 
-; fighter-preview-step! : any/c any/c any/c any/c boolean? -> void?
+; fighter-preview-step! : preview? title-random? byte? exact-nonnegative-integer? boolean? -> void?
 ;   Updates AI and animation for all three fighters and optionally captures the silhouettes released
 ;   so far.
 (define (fighter-preview-step! p rng master-tick frame capture?)
@@ -304,7 +306,7 @@
     (when (and capture? (>= group slot))
       (draw-body-mask! f bank mask))))
 
-; fighter-preview-snapshot : any/c -> list?
+; fighter-preview-snapshot : preview? -> (listof (hash/c symbol? (or/c exact-integer? boolean?)))
 ;   Returns fighter positions, poses and animation cursors for deterministic trace comparison.
 (define (fighter-preview-snapshot p)
   (for/list ([f (in-vector (preview-fighters p))])

@@ -20,7 +20,7 @@
 ;; The blitter's X is twice the coarse value plus the fractional high bit;
 ;; the actual sprite lies 32 screen pixels to its left ($1BB5C/$1BD04).
 
-; p : any/c
+; p : ball?
 ;   Gravity-free projectile with whole-unit horizontal speed, used to verify raw 8.8 movement.
 (define p (make-ball #:x 4 #:vx-raw #x0100 #:gravity 0))
 (check-equal? (ball-blitter-x p) 8)
@@ -36,7 +36,7 @@
 ;; 1.125 coarse units/tick -> 2.25 screen pixels/tick, exactly; the
 ;; on-screen one-pixel quantization makes individual frame steps alternate.
 
-; q : any/c
+; q : ball?
 ;   Gravity-free projectile with a fractional horizontal speed, used to verify accumulated subunit
 ;   motion.
 (define q (make-ball #:x 4 #:vx-raw #x0120 #:gravity 0))
@@ -46,7 +46,7 @@
 
 ;; Reflection uses a coarse-byte y mirror; the fractional byte is preserved.
 
-; bounce : any/c
+; bounce : ball?
 ;   Projectile just above the floor, used to verify reflection on the next step.
 (define bounce (make-ball #:y 84 #:vy-raw #x0100 #:gravity 0))
 (ball-step! bounce 1)
@@ -56,7 +56,7 @@
 
 ;; Special ($31) ball: first rebound has half speed; second has double speed.
 
-; special : any/c
+; special : ball?
 ;   Damped, flashing projectile just above the floor, used to verify flag-specific bounce behavior.
 (define special (make-ball #:y 84 #:vy-raw #x0100
                            #:gravity 0 #:flags #x31 #:sprite 1))
@@ -73,7 +73,7 @@
 
 ;; Left-moving objects rotate the opposite way.
 
-; left : any/c
+; left : ball?
 ;   Left-moving projectile used to check direction-dependent animation.
 (define left (make-ball #:x 50 #:vx-raw (- #x0100) #:gravity 0
                         #:phase 0))
@@ -82,7 +82,7 @@
 
 ;; A shield deflection reverses horizontal velocity and changes ball state.
 
-; w : any/c
+; w : world?
 ;   Seeded world used to check spawning and subsequent projectile behavior.
 (define w (make-world #:seed 1234))
 (vector-set! (world-balls w) 0 (make-ball #:vx-raw #x0140))
@@ -92,11 +92,11 @@
 
 ;; Same replacement PRNG seed produces a reproducible progression.
 
-; wa : any/c
+; wa : world?
 ;   First seed-42 world in the deterministic replay comparison.
 (define wa (make-world #:seed 42))
 
-; wb : any/c
+; wb : world?
 ;   Independently created seed-42 world expected to match wa tick for tick.
 (define wb (make-world #:seed 42))
 (for ([i (in-range 300)]) (world-step! wa) (world-step! wb))
@@ -106,7 +106,7 @@
 
 ;; Opaque-bit test: bit 15 is the left pixel; the test checks scene occupancy.
 
-; small-mask : vector?
+; small-mask : (vectorof (integer-in 0 #xffff))
 ;   Two one-pixel mask rows arranged diagonally for exact intersection checks.
 (define small-mask (vector #x8000 #x4000))
 (check-true (mask-intersects? small-mask 140 100
@@ -114,7 +114,7 @@
 (check-false (mask-intersects? small-mask 140 100
                                (lambda (x y) (and (= x 142) (= y 101)))))
 
-; all-masks : any/c
+; all-masks : (vectorof (vectorof (vectorof (integer-in 0 #xffff))))
 ;   Packaged original ball mask rows used for design/phase coverage checks.
 (define all-masks (load-candidate-ball-masks))
 (check-equal? (vector-length all-masks) 8)
@@ -126,7 +126,7 @@
 ;; words zero and master ticks 1..16.  Set IKPLUS_IMAGE to test the original
 ;; image; no copyrighted image is bundled with this archive.
 
-; image-path : any/c
+; image-path : (or/c #f string?)
 ;   Optional Amiga memory image selected by IKPLUS_IMAGE for retail-entropy checks.
 (define image-path (getenv "IKPLUS_IMAGE"))
 (when image-path

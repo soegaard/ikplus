@@ -47,7 +47,7 @@
   (bomb-renderer (make-bytes (* 320 200)) (make-bytes (* 320 200 4))
                  #f #f #f #f #f))
 
-; bomb-renderer-close! : any/c -> any/c
+; bomb-renderer-close! : bomb-renderer? -> void?
 ;   Releases the cached Skia image and clears its frame key and GPU context.
 (define (bomb-renderer-close! r)
   (when (bomb-renderer-image r)
@@ -56,7 +56,7 @@
   (set-bomb-renderer-key! r #f)
   (set-bomb-renderer-context! r #f))
 
-; make-display : any/c any/c any/c -> fight-display?
+; make-display : bomb-session? fight-hud? exact-nonnegative-integer? -> fight-display?
 ;   Adapts the published bomb actor, blasts and turn message to the shared fight compositor's display
 ;   model.
 (define (make-display s hud round)
@@ -82,27 +82,27 @@
      [humans (for/list ([i (in-range 3)]) (if (= i slot) 1 0))]
      [markers '(0 0 0)])))
 
-; put! : any/c any/c any/c any/c -> void?
+; put! : bytes? exact-integer? exact-integer? byte? -> void?
 ;   Writes a palette index at a logical screen coordinate, ignoring pixels outside the display.
 (define (put! dest x y index)
   (when (and (<= 0 x 319) (<= 0 y 199))
     (bytes-set! dest (+ x (* y 320)) index)))
 
-; blit-monochrome! : any/c any/c any/c any/c any/c -> void?
+; blit-monochrome! : bytes? bytes? exact-integer? exact-integer? exact-nonnegative-integer? -> void?
 ;   Draws nonzero pixels from a 16-pixel-wide silhouette as palette index zero.
 (define (blit-monochrome! dest pixels x y height)
   (for* ([dy (in-range height)] [dx (in-range 16)]
                                 #:when (positive? (bytes-ref pixels (+ (* dy 16) dx))))
     (put! dest (+ x dx) (+ y dy) 0)))
 
-; blit-fuse! : any/c any/c any/c any/c -> void?
+; blit-fuse! : bytes? bytes? exact-integer? exact-integer? -> void?
 ;   Copies nontransparent pixels from a 16-by-13 fuse frame into the scene.
 (define (blit-fuse! dest pixels x y)
   (for* ([dy (in-range 13)] [dx (in-range 16)])
     (define value (bytes-ref pixels (+ (* dy 16) dx)))
     (when (positive? value) (put! dest (+ x dx) (+ y dy) value))))
 
-; paint-objects! : any/c any/c -> void?
+; paint-objects! : bytes? bomb-session? -> void?
 ;   Composes intact bombs, their floor shadows and fuses, or spinning fragments over the shared
 ;   scenery.
 (define (paint-objects! dest s)
@@ -131,7 +131,8 @@
                                           (bomb-drawing-phase drawing))
                            x y 9)]))))
 
-; bomb-renderer-image! : any/c any/c any/c any/c boolean? [any/c] [#:hats any/c] -> any/c
+; bomb-renderer-image! : bomb-renderer? bomb-session? fight-hud? exact-nonnegative-integer? boolean?
+;     [(or/c #f gpu-context?)] [#:hats (or/c #f (vectorof (or/c #f hat-patch?)))] -> image?
 ;   Reuses a matching cached frame or recomposes the bomb scene, updates belt colors and uploads it
 ;   when a GPU context is supplied.
 (define (bomb-renderer-image! r s hud round paused? [context #f] #:hats [hats #f])

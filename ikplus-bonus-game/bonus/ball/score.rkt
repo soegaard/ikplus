@@ -35,14 +35,14 @@
 (define (make-bonus-score)
   (bonus-score 0 0 #f))
 
-; bonus-score-deflection! : any/c -> any/c
+; bonus-score-deflection! : bonus-score? -> bonus-score?
 ;   Adds 100 points and increments the successful-deflection count.
 (define (bonus-score-deflection! s)
   (set-bonus-score-points! s (+ (bonus-score-points s) 100))
   (set-bonus-score-deflections! s (add1 (bonus-score-deflections s)))
   s)
 
-; bonus-score-update-end! : any/c any/c -> any/c
+; bonus-score-update-end! : bonus-score? world? -> boolean?
 ;   Awards 5,000 points once when all balls finish without a player hit; returns whether an award was
 ;   made.
 (define (bonus-score-update-end! s world)

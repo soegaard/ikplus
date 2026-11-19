@@ -19,10 +19,10 @@
 (provide (rename-out [make-title-random make-fight-random])
          random-reset! random-state random-byte! bounded-choice!)
 
-;; Both masks are applied to the same draw. A bad fixture must not park the UI.
-
-; bounded-choice! : any/c any/c -> any/c
-;   Both masks are applied to the same draw.
+; bounded-choice! : title-random? exact-positive-integer? -> (integer-in 0 31)
+;   Advances the mutable title-random record and returns an index strictly below the positive bound.
+;   Tries the low five bits, then the low four bits of each byte drawn; the result is at most 31.
+;   Raises after 4096 unsuccessful draws so a faulty injected random source cannot stall the GUI.
 (define (bounded-choice! rng bound)
   (let loop ([tries 4096])
     (when (zero? tries) (error 'bounded-choice! "no Amiga AI choice below ~a" bound))

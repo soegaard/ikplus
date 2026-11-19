@@ -77,8 +77,9 @@
 ;; difficulty : (or/c #f (integer-in 0 7))
 ;;   Optional 0..7 difficulty gate override; #f keeps the entropy-derived gate.
 
-; make-world : [#:seed exact-integer?] [#:initial-frame exact-integer?] [#:difficulty any/c]
-;     [#:spawn-distance exact-integer?] [#:retail-entropy any/c] -> world?
+; make-world : [#:seed exact-integer?] [#:initial-frame exact-nonnegative-integer?] [#:difficulty
+;     (or/c #f (integer-in 0 7))] [#:spawn-distance (integer-in 0 #xffff)] [#:retail-entropy (or/c #f
+;     retail-entropy?)] -> world?
 ;   Creates empty slots and original initial speed/gravity, with optional replay entropy.
 (define (make-world #:seed [seed #x1988]
                     #:initial-frame [initial-frame 0]
@@ -245,7 +246,7 @@
   (and (or (world-hit? w) (world-stopped? w))
        (for/and ([b (in-vector (world-balls w))]) (not b))))
 
-; world-snapshot : world? -> (listof hash?)
+; world-snapshot : world? -> (listof (hash/c symbol? exact-integer?))
 ;   Copies occupied slots into screen-coordinate diagnostics without advancing the simulation.
 (define (world-snapshot w)
   (for/list ([b (in-vector (world-balls w))] [i (in-naturals)] #:when b)

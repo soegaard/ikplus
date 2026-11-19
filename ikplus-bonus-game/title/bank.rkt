@@ -52,12 +52,12 @@
 ;; rows : bytes?
 ;;   Consecutive big-endian sixteen-bit mask rows for one fighter strip.
 
-; invalid : any/c ... -> any/c
+; invalid : string? any/c ... -> none/c
 ;   Raises a title-bank loading error with a formatted asset-validation message.
 (define (invalid format-string . args)
   (apply error 'load-title-bank format-string args))
 
-; hex : any/c -> any/c
+; hex : bytes? -> string?
 ;   Encodes bytes as lowercase hexadecimal for asset digest comparisons.
 (define (hex bs)
   (define digits "0123456789abcdef")
@@ -65,16 +65,16 @@
    (for*/list ([byte (in-bytes bs)] [shift (in-list '(4 0))])
      (string-ref digits (bitwise-and 15 (arithmetic-shift byte (- shift)))))))
 
-; title-bank-data : any/c any/c -> any/c
+; title-bank-data : title-bank? symbol? -> bytes?
 ;   Retrieves an extracted byte table by its original source label.
 (define (title-bank-data bank name) (hash-ref (title-bank-tables bank) name))
 
-; title-bank-words : any/c any/c -> any/c
+; title-bank-words : title-bank? symbol? -> (vectorof (integer-in 0 #xffff))
 ;   Retrieves a predecoded sixteen-bit table by its original source label.
 (define (title-bank-words bank name) (hash-ref (title-bank-words-table bank) name))
 ;; Symbols in this table follow the names in the R66 listing.
 
-; palette-tables : list?
+; palette-tables : (listof symbol?)
 ;   Source labels of the sixteen-color palettes required by title animation stages.
 (define palette-tables
   '(TitleBlackPalette TitleParticleBasePalette TitleCurrentPalette
@@ -84,7 +84,7 @@
                       TitleHiddenCreditPalette
                       TitleIsolatedCreditPalette TitlePuzzlePalette))
 
-; required-sizes : list?
+; required-sizes : (listof (cons/c symbol? exact-positive-integer?))
 ;   Expected byte counts for every required title and preview table.
 (define required-sizes
   (append (map (lambda (name) (cons name 32)) palette-tables)
@@ -106,7 +106,7 @@
                                (FighterStart . 6) (FighterOpponents . 6) (FighterEdgeSpans . 80)
                                (FighterMoveStreams . #x312) (FighterAI . #x185))))
 
-; word-tables : list?
+; word-tables : (listof symbol?)
 ;   Source tables decoded once into sixteen-bit vectors for repeated animation lookup.
 (define word-tables
   (append palette-tables
@@ -121,7 +121,8 @@
                                       TitleHelpColorLeadIn
                                       TitleHelpColorStream)))
 
-; load-strips : any/c any/c any/c -> any/c
+; load-strips : bytes? exact-nonnegative-integer? exact-nonnegative-integer? -> (cons/c (listof
+;     strip?) (listof strip?))
 ;   Validates packed fighter strips and builds normal and horizontally mirrored mask lists.
 (define (load-strips data start end)
   (let loop ([cursor start] [normal '()] [mirrored '()])
@@ -144,7 +145,7 @@
        (loop after (cons (strip offset (subbytes data first after)) normal)
              (cons (strip (+ (* y 160) (- 8 x)) reflection) mirrored))])))
 
-; load-title-bank : [any/c] -> title-bank?
+; load-title-bank : [path-string?] -> title-bank?
 ;   Verifies manifest layout, hashes and table sizes, then decodes palettes, miniature placements and
 ;   all ninety-six fighter masks.
 (define (load-title-bank [directory default-assets])

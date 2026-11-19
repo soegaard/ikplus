@@ -22,7 +22,7 @@
 (provide prepare-score-browser! place-initials-fighter! publish-score-fighters!
          deactivate-score-fighter!)
 
-; deactivate-score-fighter! : any/c any/c -> any/c
+; deactivate-score-fighter! : fight-state? (integer-in 0 2) -> void?
 ;   Clears a fighter's human flag and marker, then refreshes the belt colors.
 (define (deactivate-score-fighter! state slot)
   (define f (fighter-at state slot))
@@ -30,14 +30,14 @@
   (set-fighter-marker-ticks! f 0)
   (refresh-belts! state))
 
-; refresh-belts! : any/c -> any/c
+; refresh-belts! : fight-state? -> void?
 ;   Recomputes the white and red fighters' belt colors from their current scores and flags.
 (define (refresh-belts! state)
   (set-fight-state-belts!
    state (for/list ([slot (in-range 2)])
            (belt-color (fight-state-bank state) (fighter-at state slot)))))
 
-; prepare-score-browser! : any/c -> any/c
+; prepare-score-browser! : fight-state? -> boolean?
 ;   Arranges the score-screen fighters, sets their animation/AI parameters and chooses whether blue
 ;   overlaps the table.
 (define (prepare-score-browser! state)
@@ -62,7 +62,7 @@
   (refresh-belts! state)
   (odd? (random-byte! (fight-state-random state))))
 
-; place-initials-fighter! : any/c any/c any/c -> any/c
+; place-initials-fighter! : fight-state? (integer-in 0 2) byte? -> void?
 ;   Hides the other fighter poses and places the candidate at the left edge facing right.
 (define (place-initials-fighter! state slot pose)
   (for ([f (in-vector (fight-state-fighters state))])
@@ -71,7 +71,7 @@
   (set-fighter-facing! candidate 0)
   (set-fighter-x! candidate 20))
 
-; publish-score-fighters! : any/c any/c [#:animate? boolean?] -> any/c
+; publish-score-fighters! : fight-state? (or/c #f byte?) [#:animate? boolean?] -> void?
 ;   Sets the score-screen message, optionally advances red and blue animation, then publishes a new
 ;   fight picture.
 (define (publish-score-fighters! state message #:animate? [animate? #f])

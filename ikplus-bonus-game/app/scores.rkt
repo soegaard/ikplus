@@ -97,51 +97,51 @@
   ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
-  ; score-assets : any/c
+  ; score-assets : (or/c #f highscore-bank?)
   ;   The decoded Top 50 font, border and presentation assets.
   (define score-assets #f)
 
-  ; score-store : any/c
+  ; score-store : (or/c #f async-channel?)
   ;   The asynchronous service that loads and persists the Top 50 table.
   (define score-store #f)
 
-  ; score-table : any/c
+  ; score-table : (or/c #f (vectorof score-row?))
   ;   Most recent table loaded or merged by the storage service, or #f before its first reply.
   (define score-table #f)
 
-  ; score-session : any/c
+  ; score-session : (or/c #f highscore-session?)
   ;   The Top 50 browsing and joystick initials-entry state.
   (define score-session #f)
 
-  ; score-handoff : any/c
+  ; score-handoff : (or/c #f campaign-match-over? attract-score?)
   ;   The campaign or attract-demo result waiting for the high-score screen to initialize.
   (define score-handoff #f)
 
-  ; score-origin : any/c
+  ; score-origin : (or/c 'manual 'campaign 'attract)
   ;   The reason for showing the Top 50: manual browsing, campaign completion or attract mode.
   (define score-origin 'manual)
 
-  ; score-source : any/c
+  ; score-source : (or/c #f 'solo 'pad 'keyboard)
   ;   The input source allowed to control high-score browsing or initials entry.
   (define score-source 'solo)
 
-  ; score-serial : any/c
+  ; score-serial : exact-nonnegative-integer?
   ;   The latest high-score store request serial used to reject stale replies.
   (define score-serial 0)
 
-  ; score-error : any/c
+  ; score-error : (or/c #f string?)
   ;   The latest high-score loading, saving or presentation error.
   (define score-error #f)
 
-  ; score-displaced? : any/c
+  ; score-displaced? : boolean?
   ;   The flag indicating that a submitted entry fell outside the Top 50 during the store update.
   (define score-displaced? #f)
 
-  ; score-closing? : any/c
+  ; score-closing? : boolean?
   ;   The flag holding window shutdown until the high-score store has finished saving.
   (define score-closing? #f)
 
-  ; receive-score-update! : any/c -> void?
+  ; receive-score-update! : highscore-update? -> void?
   ;   Accepts nonstale store replies, updates browsing/errors and completes a pending window close on
   ;   the final reply.
   (define (receive-score-update! update)
@@ -164,7 +164,7 @@
         (request-frame!)))
     (when (highscore-update-closing? update) (close-window-now!)))
 
-  ; ensure-score-store! : -> any/c
+  ; ensure-score-store! : -> (or/c #f async-channel?)
   ;   Loads score assets and starts the persistent-table worker once, routing its replies back to the
   ;   GUI eventspace.
   (define (ensure-score-store!)
@@ -181,7 +181,7 @@
                                       (lambda () (receive-score-update! update)) #f)))))))
     score-store)
 
-  ; initialize-highscore-session! : -> any/c
+  ; initialize-highscore-session! : -> boolean?
   ;   Builds a manual browser, campaign initials entry or generation-checked attract browser once the
   ;   table is available.
   (define (initialize-highscore-session!)
@@ -220,7 +220,8 @@
                  #t]
                 [else #f]))))
 
-  ; enter-highscores! : [symbol?] [#:origin symbol?] [#:handoff any/c] -> void?
+  ; enter-highscores! : [(or/c symbol? exact-positive-integer?)] [#:origin (or/c 'manual 'campaign
+  ;     'attract)] [#:handoff (or/c #f campaign-match-over? attract-score?)] -> void?
   ;   Selects the score-screen input source and origin, prepares persistence and switches presentation
   ;   after preserving any handoff.
   (define (enter-highscores! [source 'keyboard] #:origin [origin 'manual] #:handoff [handoff #f])
@@ -247,7 +248,7 @@
             [(eq? origin 'attract) (fail-attract! 'scores score-error)]
             [else (finish-scene-change! 'highscores)])))
 
-  ; submit-highscore! : any/c -> any/c
+  ; submit-highscore! : score-attempt? -> void?
   ;   Merges an attempt into the local table and queues persistence under a new request serial.
   (define (submit-highscore! attempt)
     (set! score-serial (add1 score-serial))
@@ -275,12 +276,12 @@
     (set! score-handoff #f)
     (set! score-origin 'manual))
 
-  ; browse-direction : any/c -> (or/c boolean? symbol?)
+  ; browse-direction : controls? -> (or/c #f 'up 'down)
   ;   Converts normalized Up/Down controls to a table-scroll direction, or #f when neutral.
   (define (browse-direction controls)
     (cond [(controls-up? controls) 'up] [(controls-down? controls) 'down] [else #f]))
 
-  ; attract-browse-direction : -> any/c
+  ; attract-browse-direction : -> (or/c #f 'up 'down)
   ;   Allows a focused keyboard or any sampled controller to scroll the idle score browser.
   (define (attract-browse-direction)
     (and (player-input-focused? input)
@@ -326,85 +327,85 @@
             [(eq? outcome 'title) (enter-title!)]
             [(score-attempt? outcome) (submit-highscore! outcome)])))
 
-  ; score-assets-ref : -> any/c
+  ; score-assets-ref : -> (or/c #f highscore-bank?)
   ;   Returns the decoded Top 50 font, border and presentation assets.
   (define (score-assets-ref) score-assets)
 
-  ; score-assets-set! : any/c -> void?
+  ; score-assets-set! : (or/c #f highscore-bank?) -> void?
   ;   Replaces the decoded Top 50 font, border and presentation assets.
   (define (score-assets-set! value) (set! score-assets value))
 
-  ; score-store-ref : -> any/c
+  ; score-store-ref : -> (or/c #f async-channel?)
   ;   Returns the asynchronous service that loads and persists the Top 50 table.
   (define (score-store-ref) score-store)
 
-  ; score-store-set! : any/c -> void?
+  ; score-store-set! : (or/c #f async-channel?) -> void?
   ;   Replaces the asynchronous service that loads and persists the Top 50 table.
   (define (score-store-set! value) (set! score-store value))
 
-  ; score-session-ref : -> any/c
+  ; score-session-ref : -> (or/c #f highscore-session?)
   ;   Returns the Top 50 browsing and joystick initials-entry state.
   (define (score-session-ref) score-session)
 
-  ; score-session-set! : any/c -> void?
+  ; score-session-set! : (or/c #f highscore-session?) -> void?
   ;   Replaces the Top 50 browsing and joystick initials-entry state.
   (define (score-session-set! value) (set! score-session value))
 
-  ; score-handoff-ref : -> any/c
+  ; score-handoff-ref : -> (or/c #f campaign-match-over? attract-score?)
   ;   Returns the campaign or attract-demo result waiting for the high-score screen to initialize.
   (define (score-handoff-ref) score-handoff)
 
-  ; score-handoff-set! : any/c -> void?
+  ; score-handoff-set! : (or/c #f campaign-match-over? attract-score?) -> void?
   ;   Replaces the campaign or attract-demo result waiting for the high-score screen to initialize.
   (define (score-handoff-set! value) (set! score-handoff value))
 
-  ; score-origin-ref : -> any/c
+  ; score-origin-ref : -> (or/c 'manual 'campaign 'attract)
   ;   Returns the reason for showing the Top 50: manual browsing, campaign completion or attract mode.
   (define (score-origin-ref) score-origin)
 
-  ; score-origin-set! : any/c -> void?
+  ; score-origin-set! : (or/c 'manual 'campaign 'attract) -> void?
   ;   Replaces the reason for showing the Top 50: manual browsing, campaign completion or attract
   ;   mode.
   (define (score-origin-set! value) (set! score-origin value))
 
-  ; score-source-ref : -> any/c
+  ; score-source-ref : -> (or/c #f 'solo 'pad 'keyboard)
   ;   Returns the input source allowed to control high-score browsing or initials entry.
   (define (score-source-ref) score-source)
 
-  ; score-source-set! : any/c -> void?
+  ; score-source-set! : (or/c #f 'solo 'pad 'keyboard) -> void?
   ;   Replaces the input source allowed to control high-score browsing or initials entry.
   (define (score-source-set! value) (set! score-source value))
 
-  ; score-serial-ref : -> any/c
+  ; score-serial-ref : -> exact-nonnegative-integer?
   ;   Returns the latest high-score store request serial used to reject stale replies.
   (define (score-serial-ref) score-serial)
 
-  ; score-serial-set! : any/c -> void?
+  ; score-serial-set! : exact-nonnegative-integer? -> void?
   ;   Replaces the latest high-score store request serial used to reject stale replies.
   (define (score-serial-set! value) (set! score-serial value))
 
-  ; score-error-ref : -> any/c
+  ; score-error-ref : -> (or/c #f string?)
   ;   Returns the latest high-score loading, saving or presentation error.
   (define (score-error-ref) score-error)
 
-  ; score-error-set! : any/c -> void?
+  ; score-error-set! : (or/c #f string?) -> void?
   ;   Replaces the latest high-score loading, saving or presentation error.
   (define (score-error-set! value) (set! score-error value))
 
-  ; score-displaced?-ref : -> any/c
+  ; score-displaced?-ref : -> boolean?
   ;   Returns the flag indicating that a submitted entry fell outside the Top 50 during the store
   ;   update.
   (define (score-displaced?-ref) score-displaced?)
 
-  ; score-displaced?-set! : any/c -> void?
+  ; score-displaced?-set! : boolean? -> void?
   ;   Replaces the flag indicating that a submitted entry fell outside the Top 50 during the store
   ;   update.
   (define (score-displaced?-set! value) (set! score-displaced? value))
 
-  ; score-closing?-ref : -> any/c
+  ; score-closing?-ref : -> boolean?
   ;   Returns the flag holding window shutdown until the high-score store has finished saving.
   (define (score-closing?-ref) score-closing?)
 
-  ; score-closing?-set! : any/c -> void?
+  ; score-closing?-set! : boolean? -> void?
   ;   Replaces the flag holding window shutdown until the high-score store has finished saving.
   (define (score-closing?-set! value) (set! score-closing? value)))

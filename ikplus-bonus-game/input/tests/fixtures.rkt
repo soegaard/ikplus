@@ -23,7 +23,7 @@
   (controller-device 1 "NES30 Joystick" "03001eb0c82d000012ab000001000000"
                      #x2dc8 #xab12 1 #t))
 
-; profile : any/c
+; profile : pad-profile?
 ;   IK+ button mapping selected for the recorded NES30 USB identity.
 (define profile (profile-for-device (controller-device-name nes30)
                                     (controller-device-vendor nes30)
@@ -33,14 +33,15 @@
 ;   Supported fixture controls: four directions, two face buttons, Start and Back.
 (define available (pad-mask 'up 'down 'left 'right 'south 'east 'start 'back))
 
-; nes30-sample : any/c [exact-integer?] [#:device any/c] [#:generation exact-integer?] ->
-;     controller-sample?
+; nes30-sample : exact-nonnegative-integer? [exact-nonnegative-integer?] [#:device controller-device?]
+;     [#:generation exact-nonnegative-integer?] -> controller-sample?
 ;   Builds a deterministic NES30 sample with configurable buttons, connection generation and device
 ;   identity.
 (define (nes30-sample seq [buttons 0] #:device [dev nes30] #:generation [generation 1])
   (controller-sample generation dev seq (* 16.0 seq) profile buttons available #f))
 
-; make-input-feed : any/c any/c -> procedure?
+; make-input-feed : game-input? (or/c 'controller 'keyboard) -> (-> exact-nonnegative-integer? (or/c
+;     void? pad-observation?))
 ;   Returns a feeder that translates the same button mask into either controller samples or equivalent
 ;   keyboard events.
 (define (make-input-feed input source)

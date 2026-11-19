@@ -14,15 +14,15 @@
 
 (require rackunit "../bank.rkt" "../session.rkt" "../state.rkt")
 
-; bank : any/c
+; bank : fight-bank?
 ;   Original fighter poses and tables shared by the deterministic fight fixtures.
 (define bank (load-fight-bank))
 
-; neutral : any/c
+; neutral : (vectorof (integer-in 0 31))
 ;   Active-low neutral control codes for the original two human input slots.
 (define neutral #(#x0f #x0f))
 
-; step! : any/c -> any/c
+; step! : fight-state? -> fight-step?
 ;   Advances one 50 Hz fight service with neutral input for every player.
 (define (step! s) (fight-service-step! s neutral))
 

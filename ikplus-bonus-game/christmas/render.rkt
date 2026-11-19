@@ -44,7 +44,7 @@
 ;   Number of pose-hat cells placed across the decoration atlas.
 (define hat-columns 16)
 
-; sheet-width : number?
+; sheet-width : exact-positive-integer?
 ;   Decoration atlas width in pixels, covering sixteen hat cells.
 (define sheet-width (* hat-columns hat-cell-size))
 
@@ -52,11 +52,11 @@
 ;   First atlas row reserved for hats, below the 320-by-200 scenery overlay.
 (define hats-y 200)
 
-; stamps-y : number?
+; stamps-y : exact-nonnegative-integer?
 ;   First atlas row containing the small snowfall stamps, after the six rows of hat cells.
 (define stamps-y (+ hats-y (* 6 hat-cell-size)))
 
-; bulbs-y : number?
+; bulbs-y : exact-nonnegative-integer?
 ;   First atlas row containing the four tree-light phases.
 (define bulbs-y (+ stamps-y 2))
 
@@ -68,7 +68,7 @@
 ;   Screen Y of the rectangle containing the animated tree bulbs.
 (define tree-top 16)
 
-; tree-width : number?
+; tree-width : exact-positive-integer?
 ;   Pixel width of one light-phase rectangle, extending from the tree's left edge to the screen edge.
 (define tree-width (- 320 tree-left))
 
@@ -76,37 +76,39 @@
 ;   Pixel height of one light-phase rectangle.
 (define tree-height 75)
 
-; sheet-height : number?
+; sheet-height : exact-positive-integer?
 ;   Total atlas height through the final bulb-animation row.
 (define sheet-height (+ bulbs-y tree-height))
 
-; hat-source : any/c -> (values number? number?)
+; hat-source : (integer-in 0 95) -> (values exact-nonnegative-integer? exact-nonnegative-integer?)
 ;   Returns the atlas X and Y coordinates of the requested fighter pose's hat cell.
 (define (hat-source pose)
   (values (* (modulo pose hat-columns) hat-cell-size)
           (+ hats-y (* (quotient pose hat-columns) hat-cell-size))))
 
-; hues : symbol?
+; hues : (hash/c symbol? (integer-in 0 3))
 ;   Maps the four bulb color names to palette indices.
 (define hues '#hash((red . 0) (amber . 1) (green . 2) (white . 3)))
 
-; dim-light-colours : vector?
+; dim-light-colours : (vectorof (integer-in 0 #xfff))
 ;   Twelve-bit RGB colors used while a bulb's twinkle group is dim.
 (define dim-light-colours '#(#xb25 #xb74 #x297 #x99a))
 
-; bright-light-colours : vector?
+; bright-light-colours : (vectorof (integer-in 0 #xfff))
 ;   Twelve-bit RGB colors used while a bulb's twinkle group is bright.
 (define bright-light-colours '#(#xf45 #xfda #x7fd #xfff))
 
-; snow-src : list?
+; snow-src : (list/c exact-nonnegative-integer? exact-nonnegative-integer? exact-positive-integer?
+;     exact-positive-integer?)
 ;   Atlas rectangle for the one-pixel distant snow stamp.
 (define snow-src (list 0 stamps-y 1 1))
 
-; near-snow-src : list?
+; near-snow-src : (list/c exact-nonnegative-integer? exact-nonnegative-integer?
+;     exact-positive-integer? exact-positive-integer?)
 ;   Atlas rectangle for the two-by-two foreground snow stamp.
 (define near-snow-src (list 1 stamps-y 2 2))
 
-; make-decorations : any/c -> any/c
+; make-decorations : christmas-art? -> image?
 ;   Builds a transparent RGBA atlas from the snow ledges, wires, positioned hats and four bulb phases.
 (define (make-decorations art)
   (define bytes (make-bytes (* sheet-width sheet-height 4)))
@@ -158,7 +160,7 @@
     (put! (add1 x) (+ y 3) (vector-ref dim-light-colours hue)))
   (rgba-bytes->image sheet-width sheet-height bytes #:premultiplied? #t))
 
-; make-christmas-renderer : [any/c] -> christmas-renderer?
+; make-christmas-renderer : [christmas-art?] -> christmas-renderer?
 ;   Builds decoration images and loads the validated bauble atlas, cleaning up allocated images on
 ;   failure.
 (define (make-christmas-renderer [art (load-christmas-art)])
@@ -170,18 +172,18 @@
       (error 'make-christmas-renderer "expected a 144x88 bauble atlas"))
     (christmas-renderer art (holiday-images decorations baubles) #f #f)))
 
-; christmas-renderer-hats : any/c -> any/c
+; christmas-renderer-hats : christmas-renderer? -> (vectorof (or/c #f hat-patch?))
 ;   Returns the pose-indexed hat patches for use by fighter compositing.
 (define (christmas-renderer-hats renderer)
   (christmas-art-hats (christmas-renderer-art renderer)))
 
-; close-images! : any/c -> any/c
+; close-images! : holiday-images? -> void?
 ;   Releases both Skia images in a holiday image set.
 (define (close-images! images)
   (skia-close! (holiday-images-baubles images))
   (skia-close! (holiday-images-decorations images)))
 
-; christmas-renderer-close-gpu! : any/c -> void?
+; christmas-renderer-close-gpu! : christmas-renderer? -> void?
 ;   Releases uploaded images and clears their owning-context reference.
 (define (christmas-renderer-close-gpu! renderer)
   (when (christmas-renderer-gpu renderer)
@@ -189,13 +191,13 @@
     (set-christmas-renderer-gpu! renderer #f)
     (set-christmas-renderer-context! renderer #f)))
 
-; christmas-renderer-close! : any/c -> any/c
+; christmas-renderer-close! : christmas-renderer? -> void?
 ;   Releases both uploaded and raster Christmas images.
 (define (christmas-renderer-close! renderer)
   (christmas-renderer-close-gpu! renderer)
   (close-images! (christmas-renderer-cpu renderer)))
 
-; images-for : any/c any/c -> any/c
+; images-for : christmas-renderer? (or/c #f gpu-context?) -> holiday-images?
 ;   Returns raster images or lazily uploads them to the requested GPU context, replacing an obsolete
 ;   upload cache.
 (define (images-for renderer context)
@@ -212,12 +214,13 @@
          (set-christmas-renderer-context! renderer context)))
      (christmas-renderer-gpu renderer)]))
 
-; christmas-bauble-image : any/c [any/c] -> any/c
+; christmas-bauble-image : christmas-renderer? [(or/c #f gpu-context?)] -> image?
 ;   Returns the ornament atlas suitable for the requested raster or GPU context.
 (define (christmas-bauble-image renderer [context #f])
   (holiday-images-baubles (images-for renderer context)))
 
-; draw-christmas-hat! : any/c any/c any/c any/c any/c boolean? [any/c] -> void?
+; draw-christmas-hat! : canvas? christmas-renderer? (integer-in 0 95) exact-integer? exact-integer?
+;     boolean? [(or/c #f gpu-context?)] -> void?
 ;   Draws the requested pose's hat at the fighter's position, mirroring its pixels and skipping
 ;   hatless poses.
 (define (draw-christmas-hat! canvas renderer pose x y mirrored? [context #f])
@@ -235,7 +238,8 @@
           (draw-image-subrect canvas im sx sy w h 0 0 w h #:sampling 'nearest))
         (draw-image-subrect canvas im sx sy w h dx dy w h #:sampling 'nearest))))
 
-; draw-christmas-tree! : any/c any/c any/c [any/c] -> any/c
+; draw-christmas-tree! : canvas? christmas-renderer? exact-nonnegative-integer? [(or/c #f
+;     gpu-context?)] -> void?
 ;   Draws static snow ledges and wires, then overlays the current twinkling bulb phase.
 (define (draw-christmas-tree! canvas renderer tick [context #f])
   (define im (holiday-images-decorations (images-for renderer context)))
@@ -244,7 +248,8 @@
   (draw-image-subrect canvas im (* phase tree-width) bulbs-y tree-width tree-height
                       tree-left tree-top tree-width tree-height #:sampling 'nearest))
 
-; draw-christmas-snow! : any/c any/c any/c [any/c] [#:background? boolean?] -> void?
+; draw-christmas-snow! : canvas? christmas-renderer? exact-nonnegative-integer? [(or/c #f
+;     gpu-context?)] [#:background? (or/c #f (-> exact-integer? exact-integer? boolean?))] -> void?
 ;   Draws the deterministic flakes that pass the optional background mask or the default courtyard
 ;   bounds.
 (define (draw-christmas-snow! canvas renderer tick [context #f] #:background? [background? #f])

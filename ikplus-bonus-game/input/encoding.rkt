@@ -17,7 +17,7 @@
 
 (provide fight-controller-code joystick-nibble)
 
-; fight-controller-code : boolean? boolean? boolean? boolean? boolean? -> number?
+; fight-controller-code : boolean? boolean? boolean? boolean? boolean? -> (integer-in 0 31)
 ;   Encodes directions and Fire as the original fight control byte.
 (define (fight-controller-code up? down? left? right? fire?)
   (+ (if (and up? (not down?)) 0 1)
@@ -31,7 +31,7 @@
 ;; 15=neutral, 10/11/9=left up/middle/down,
 ;; 6/7/5=right up/middle/down, 14=up only, 13=down only.
 
-; joystick-nibble : boolean? boolean? boolean? boolean? -> exact-integer?
+; joystick-nibble : boolean? boolean? boolean? boolean? -> (integer-in 0 15)
 ;   Encodes held directions as the original active-low four-bit joystick value.
 (define (joystick-nibble left? right? up? down?)
   (define h (cond [(and left? (not right?)) 'left]

@@ -16,7 +16,7 @@
 
 (require rackunit racket/list "../options.rkt")
 
-; option : any/c any/c -> any/c
+; option : launch-command? keyword? -> any/c
 ;   Looks up a parsed launch argument by its position in the matching keyword list.
 (define (option command key)
   (list-ref (launch-command-arguments command)

@@ -20,15 +20,15 @@
          "../../fight/bank.rkt" "../../fight/composite.rkt"
          "../../fight/render.rkt" "../../fight/session.rkt" "../../fight/state.rkt")
 
-; assets : any/c
+; assets : highscore-bank?
 ;   Original Top-50 fonts, border sprites and initial score data.
 (define assets (load-highscore-bank))
 
-; bank : any/c
+; bank : fight-bank?
 ;   Original fighter data used to animate and compose the high-score presentation.
 (define bank (load-fight-bank))
 
-; defaults : any/c
+; defaults : (vectorof score-row?)
 ;   Original Top-50 table used as the baseline for qualification, entry or persistence checks.
 (define defaults (make-default-highscore-table assets))
 
@@ -36,7 +36,7 @@
 ;   Courtyard PNG beneath the high-score presentation fixtures.
 (define-runtime-path stage "../../assets/game_background.png")
 
-; browser-view : -> any/c
+; browser-view : -> highscore-view?
 ;   Produces a reproducible all-computer score-browser frame after eighty updates.
 (define (browser-view)
   (define fight (make-fight-session bank #:humans '(0 0 0)))
@@ -44,7 +44,7 @@
   (for ([_ (in-range 80)]) (highscore-step! s #x0f))
   (highscore-presented-view s))
 
-; initials-view : -> any/c
+; initials-view : -> highscore-view?
 ;   Produces a candidate-entry frame after confirming the first initial and moving the second
 ;   selection.
 (define (initials-view)
@@ -54,7 +54,7 @@
   (for ([_ (in-range 10)]) (highscore-step! s #x07))
   (highscore-presented-view s))
 
-; put-blue-over-table : any/c -> any/c
+; put-blue-over-table : highscore-view? -> highscore-view?
 ;   Moves the blue fighter across the table area so drawing-order behavior is visible in pixel
 ;   comparisons.
 (define (put-blue-over-table view)
@@ -113,7 +113,7 @@
    (for*/or ([y (in-range selected-y (+ selected-y 5))] [x (in-range 136 144)])
      (= (bytes-ref comparison (+ x (* y 320))) (highscore-view-color v)))))
 
-; paint : any/c any/c any/c -> any/c
+; paint : canvas? image? image? -> void?
 ;   Draws the courtyard and transparent score-screen image at native resolution with nearest sampling.
 (define (paint canvas background image)
   (draw-image-rect canvas background 0 0 320 200 #:sampling 'nearest)
@@ -166,7 +166,7 @@
 
 ;; The PNGs use the same logical raster and assets as the application.
 
-; preview-directory : any/c
+; preview-directory : (or/c #f string?)
 ;   Optional directory from IKPLUS_TOP50_PREVIEWS for retaining rendered comparison images.
 (define preview-directory (getenv "IKPLUS_TOP50_PREVIEWS"))
 (when preview-directory

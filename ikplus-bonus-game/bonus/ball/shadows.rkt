@@ -16,7 +16,7 @@
 (require "hit-reaction.rkt" "../../graphics/shadows.rkt")
 (provide fighter-floor-shadow-runs)
 
-; fighter-shadow-hex : vector?
+; fighter-shadow-hex : (hash/c byte? (vectorof string?))
 ;   Original 80-bit shadow rows, encoded as hexadecimal strings and indexed by held-shield body pose.
 (define fighter-shadow-hex
   (hash
@@ -53,7 +53,8 @@
          "3ff800007fe000000000"
          "1ffc0001ffe000000000")))
 
-; fighter-floor-shadow-runs : any/c boolean? any/c -> any/c
+; fighter-floor-shadow-runs : byte? boolean? exact-integer? -> (listof (list/c exact-integer?
+;     exact-integer? exact-positive-integer?))
 ;   Selects held-shield or knockdown shadow rows and converts them to positioned, optionally mirrored
 ;   pixel runs.
 (define (fighter-floor-shadow-runs pose mirrored? origin-x)

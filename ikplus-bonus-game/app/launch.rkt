@@ -41,16 +41,22 @@
          "startup.rkt")
 (provide launch)
 
-; launch : [symbol?] [symbol?] [any/c] [boolean?] [boolean?] [any/c] [boolean?] [boolean?]
-;     [boolean?] [boolean?] [#:audio-trace any/c] [#:audio-gain real?] [#:music? boolean?]
-;     [#:music-gain real?] [#:sound? boolean?] [#:christmas? boolean?] [#:skip-title?
-;     boolean?] [#:fight? boolean?] [#:demo? boolean?] [#:fight-speed exact-integer?] [#:fight-seed
-;     exact-integer?] [#:high-scores? boolean?] [#:high-scores-file any/c] [#:bomb? boolean?]
-;     [#:bomb-difficulty exact-integer?] [#:bomb-seed exact-integer?] [#:players exact-integer?]
-;     [#:controller symbol?] [#:controller-guid any/c] [#:controller-mappings any/c]
-;     [#:on-attract-event any/c] [#:inspect-frame any/c] [#:test-controls any/c]
-;     [#:trace-ms exact-integer?]
-;     [#:open-controller any/c] [#:start-score-store any/c] -> (is-a?/c frame%)
+; launch : [(or/c 'auto 'gpu 'raster)] [(or/c 'auto 'metal 'opengl 'direct3d)] [(or/c #f
+;     path-string?)] [boolean?] [boolean?] [(or/c #f 'fish 'spider 'crawler 'leaf-eater 'bird
+;     'pacman)] [boolean?] [boolean?] [boolean?] [boolean?] [#:audio-trace (or/c #f path-string?)]
+;     [#:audio-gain (real-in 0 1)] [#:music? boolean?] [#:music-gain (real-in 0 1)] [#:sound?
+;     boolean?] [#:christmas? boolean?] [#:skip-title? boolean?] [#:fight? boolean?] [#:demo?
+;     boolean?] [#:fight-speed (integer-in 0 4)] [#:fight-seed (integer-in 0 #xffffffff)]
+;     [#:high-scores? boolean?] [#:high-scores-file path-string?] [#:bomb? boolean?]
+;     [#:bomb-difficulty (integer-in 0 7)] [#:bomb-seed (integer-in 0 #xffffffff)] [#:players
+;     (integer-in 1 3)] [#:controller (or/c 'auto 'off)] [#:controller-guid (or/c #f string?)]
+;     [#:controller-mappings (or/c #f path-string?)] [#:on-attract-event (or/c #f (-> attract-event?
+;     void?))] [#:inspect-frame (or/c #f (-> symbol? christmas-view? boolean? boolean? (or/c #f (->
+;     bytes?)) void?))] [#:test-controls (or/c #f (-> (->* (boolean?) (#:reason symbol?) void?)
+;     any/c))] [#:trace-ms exact-positive-integer?] [#:open-controller (->* () (#:mode (or/c 'auto
+;     'off) #:guid (or/c #f string?) #:mappings (or/c #f path-string?) #:all? boolean?) controller?)]
+;     [#:start-score-store (-> path-string? (vectorof score-row?) (-> highscore-update? any/c)
+;     async-channel?)] -> (is-a?/c frame%)
 ;   Creates one independently owned game window; closes acquired resources if startup fails.
 (define (launch [renderer 'auto] [backend 'auto] [event-trace-path #f]
                 [start-fullscreen? #f] [auto-periscope-capture? #f]

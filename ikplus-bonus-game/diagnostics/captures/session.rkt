@@ -42,7 +42,8 @@
   ;   Shared access to the recorded periscope frames awaiting playback or PNG export.
   (define-state-link periscope-recording periscope-recording-ref periscope-recording-set!)
 
-  ; capture-active? : -> any/c
+  ; capture-active? : -> (or/c #f (vectorof (or/c #f captured-periscope-frame?
+  ;     captured-ambient-frame?)) (is-a?/c timer%))
   ;   Reports whether either showcase owns an active recording or export.
   (define (capture-active?)
     (or periscope-recording periscope-export-timer ambient-recording ambient-export-timer)))

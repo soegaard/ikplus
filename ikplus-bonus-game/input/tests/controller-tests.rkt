@@ -32,7 +32,7 @@
 ;   Creates an empty fake inventory with zero time, no pressed buttons and no injected failures.
 (define (make-rig) (rig '() '() #f 0 0.0 '()))
 
-; fake-driver : any/c -> controller-driver?
+; fake-driver : rig? -> controller-driver?
 ;   Builds driver callbacks over the mutable fixture, logging resource operations and simulating
 ;   polling failures.
 (define (fake-driver r)
@@ -55,24 +55,24 @@
    (lambda (id) (log! (list 'close id)))
    (lambda () (log! 'quit))))
 
-; connect : any/c [#:guid any/c] [#:inspect? boolean?] -> any/c
+; connect : rig? [#:guid (or/c #f string?)] [#:inspect? boolean?] -> controller?
 ;   Opens a controller manager against the fake driver and its controllable clock.
 (define (connect r #:guid [guid #f] #:inspect? [inspect? #f])
   (open-controller #:guid guid #:inspect? inspect? #:driver (lambda (_) (fake-driver r))
                    #:clock (lambda () (rig-time r))))
 
-; tick! : any/c any/c [real?] -> any/c
+; tick! : rig? controller? [real?] -> (or/c #f controller-sample?)
 ;   Advances the fake clock and polls the controller once.
 (define (tick! r c [ms 250.0])
   (set-rig-time! r (+ (rig-time r) ms))
   (controller-poll! c))
 
-; other : any/c
+; other : controller-device?
 ;   A second controller identity with a different instance ID and GUID for device-selection tests.
 (define other
   (struct-copy controller-device nes30 [id 9] [name "Other Pad"] [guid (make-string 32 #\a)]))
 
-; replacement : any/c
+; replacement : controller-device?
 ;   The NES30 identity with a new instance ID, representing reconnection of the same model.
 (define replacement (struct-copy controller-device nes30 [id 10]))
 

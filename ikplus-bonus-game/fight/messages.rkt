@@ -38,7 +38,7 @@
 ;   Creates an unplaced message speaker with empty decoration slots and no respawn budget.
 (define (make-speaker) (message-speaker #f 0 (make-vector 8 #f)))
 
-; speaker-column : any/c any/c -> number?
+; speaker-column : fight-bank? (listof fight-body?) -> exact-nonnegative-integer?
 ;   Finds space between visible fighters for a six-column speaker, using the original fallback
 ;   placement rules.
 (define (speaker-column bank bodies)
@@ -76,7 +76,7 @@
          (min 33 (max 0 (if (and (< 0 start) (< right 40) (= 3 (bytes-ref occupied right)))
                             (sub1 start) start)))]))
 
-; message-left-column : any/c any/c -> any/c
+; message-left-column : exact-integer? exact-nonnegative-integer? -> exact-integer?
 ;   Positions a message box relative to its speaker, aligning it near screen edges or centering it
 ;   elsewhere.
 (define (message-left-column col width)
@@ -84,7 +84,8 @@
         [(>= col 27) (- (+ col 4) width)]
         [else (- (+ col 3) (quotient width 2))]))
 
-; prepare-speaker-view! : any/c any/c any/c any/c any/c any/c any/c -> (or/c boolean? speaker-view?)
+; prepare-speaker-view! : message-speaker? fight-bank? title-random? (listof fight-body?) (or/c #f
+;     byte?) exact-nonnegative-integer? byte? -> (or/c #f speaker-view?)
 ;   Chooses initial speaker placement, advances its talking pose and decoration particles, and returns
 ;   the visible message state.
 (define (prepare-speaker-view! speaker bank rng viewed-bodies id frame-counter wait-count)

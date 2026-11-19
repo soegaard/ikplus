@@ -35,7 +35,7 @@
 ;   Height in pixels of the eight-design-tall sprite atlases.
 (define atlas-height 88)
 
-; read-atlas : any/c -> any/c
+; read-atlas : path-string? -> bytes?
 ;   Validates an atlas's expected dimensions and returns decoded RGBA pixels.
 (define (read-atlas path)
   (with-skia ([im (image-from-file path)])
@@ -43,11 +43,12 @@
       (error 'build-christmas-assets "expected a 144x88 atlas at ~a" path))
     (image->rgba-bytes im)))
 
-; offset : any/c any/c -> number?
+; offset : (integer-in 0 143) (integer-in 0 87) -> exact-nonnegative-integer?
 ;   Computes the first RGBA byte offset of a pixel in the 144-pixel-wide atlas.
 (define (offset x y) (* 4 (+ x (* y atlas-width))))
 
-; lerp-rgb : any/c any/c any/c -> any/c
+; lerp-rgb : (integer-in 0 #xffffff) (integer-in 0 #xffffff) (integer-in 0 8) -> (integer-in 0
+;     #xffffff)
 ;   Interpolates RGB components with an integer weight measured in eighths.
 (define (lerp-rgb from to amount)
   (for/fold ([out 0]) ([shift '(16 8 0)])
@@ -56,7 +57,8 @@
     (define b (component to))
     (bitwise-ior out (arithmetic-shift (+ a (quotient (* (- b a) amount) 8)) shift))))
 
-; base-colour : any/c any/c any/c any/c -> any/c
+; base-colour : (integer-in 0 7) (integer-in 0 #xffffff) (integer-in 0 15) (integer-in 0 10) ->
+;     (integer-in 0 #xffffff)
 ;   Maps original ball colors to festive colors, with design-specific shading and face details.
 (define (base-colour design rgb x y)
   (case rgb
@@ -74,7 +76,7 @@
          (if (= rgb #xaa6644) #xb07562 #xe8a18e))]
     [else (error 'build-christmas-assets "unexpected opaque atlas colour #x~x" rgb)]))
 
-; make-bauble-rgba : any/c -> any/c
+; make-bauble-rgba : bytes? -> bytes?
 ;   Recolors opaque ball pixels and adds caps and highlights while preserving every frame's original
 ;   alpha coverage.
 (define (make-bauble-rgba original)
@@ -107,7 +109,7 @@
         (bytes-set! pixels (+ i j) (bitwise-and (arithmetic-shift rgb (- shift)) #xff)))))
   pixels)
 
-; hex-digest : any/c -> any/c
+; hex-digest : bytes? -> string?
 ;   Encodes SHA-256 bytes as lowercase hexadecimal text for the generated asset manifest.
 (define (hex-digest bytes)
   (define chars "0123456789abcdef")
@@ -118,17 +120,17 @@
 
 (module+ main
 
-  ; check? : any/c
+  ; check? : boolean?
   ;   Whether to verify generated assets against existing files instead of writing replacements.
   (define check? #f)
   (command-line #:once-each [("--check") "Verify the packaged Christmas assets"
                                          (set! check? #t)] #:args () (void))
 
-  ; art : any/c
+  ; art : christmas-art?
   ;   Loaded Santa-hat placements and tree-light strands validated alongside the bauble atlas.
   (define art (load-christmas-art))
 
-  ; bank : any/c
+  ; bank : fight-bank?
   ;   Original fighter-pose bank used to validate Christmas hat placement data.
   (define bank (load-fight-bank))
   (for ([patch (in-vector (christmas-art-hats art))] [id (in-naturals)])
@@ -137,15 +139,15 @@
                       (not (<= #x49 id #x51))))
       (error 'build-christmas-assets "hat classification disagrees with pose ~a" id)))
 
-  ; original : any/c
+  ; original : bytes?
   ;   Decoded RGBA pixels from the original ball atlas.
   (define original (read-atlas original-path))
 
-  ; festive : any/c
+  ; festive : bytes?
   ;   Generated RGBA bauble atlas with the original ball masks preserved.
   (define festive (make-bauble-rgba original))
 
-  ; art-manifest : hash?
+  ; art-manifest : (hash/c symbol? jsexpr?)
   ;   Provenance, dimensions, hashes and artwork counts written with the generated Christmas assets.
   (define art-manifest
     (hasheq 'schema "ikplus.christmas.v1"

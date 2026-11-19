@@ -60,7 +60,7 @@
 ;; input-metadata : boolean?
 ;;   #t once an input event includes source assignment and controller sampling fields.
 
-; remember-event! : any/c any/c -> void?
+; remember-event! : tracer? (vector/c symbol? string? any/c (or/c #f symbol?)) -> void?
 ;   Stores a completed span and its metadata, replacing the oldest ring entry when full.
 (define (remember-event! state packet)
   (define datum (vector-ref packet 2))
@@ -99,7 +99,7 @@
     (set-tracer-next! state (modulo (add1 index) capacity))
     (set-tracer-count! state (min capacity (add1 (tracer-count state))))))
 
-; start-gui-event-tracer : any/c -> any/c
+; start-gui-event-tracer : path-string? -> tracer?
 ;   Starts a receiver thread that retains completed GUI spans in a bounded ring.
 (define (start-gui-event-tracer path)
   ;; The GUI's own logs and our named spans use the same log receiver.
@@ -115,8 +115,9 @@
   (set-tracer-worker! state worker)
   state)
 
-; trace-gui-span! : any/c any/c any/c any/c [any/c] [#:fight any/c] [#:campaign any/c] [#:input
-;     any/c] -> void?
+; trace-gui-span! : (or/c #f tracer?) symbol? real? real? [(or/c #f (listof any/c))] [#:fight (or/c #f
+;     (listof any/c))] [#:campaign (or/c #f (listof any/c))] [#:input (or/c #f (listof any/c))] ->
+;     void?
 ;   Logs a completed span with optional scene, fight, campaign or input metadata.
 (define (trace-gui-span! state name start-ms end-ms [fields #f] #:fight [fight-fields #f]
                          #:campaign [campaign-fields #f] #:input [input-fields #f])
@@ -137,7 +138,7 @@
 (define (csv-field value)
   (format "\"~a\"" (regexp-replace* #rx"\"" (format "~a" value) "\"\"")))
 
-; finish-gui-event-tracer! : any/c -> void?
+; finish-gui-event-tracer! : (or/c #f tracer?) -> void?
 ;   Retires the log receiver, drains its pending tail and writes a new CSV without overwriting.
 (define (finish-gui-event-tracer! state)
   (when state
@@ -203,7 +204,7 @@ input_p3_code"
     (eprintf "IK+ event trace saved: ~a (~a completed events)\n"
              (tracer-path state) count)))
 
-; discard-gui-event-tracer! : any/c -> void?
+; discard-gui-event-tracer! : (or/c #f tracer?) -> void?
 ;   Retires the trace worker without saving an unfinished recording.
 (define (discard-gui-event-tracer! state)
   ;; A restart replaces an unfinished capture.  Stop its receiver without

@@ -30,7 +30,8 @@
 ;; fighter : fighter?
 ;;   The participating fighter whose moves and poses are driven by the bomb bonus.
 
-; make-bomb-actor : any/c any/c any/c [#:random any/c] -> bomb-actor?
+; make-bomb-actor : fight-bank? (integer-in 0 2) (integer-in 0 #xffffffff) [#:random title-random?] ->
+;     bomb-actor?
 ;   Build only the animation context.
 (define (make-bomb-actor bank slot seed #:random [random (make-fight-random seed)])
   ;; Build only the animation context. A fight round would consume position
@@ -48,7 +49,7 @@
   (force-move! state actor 0)
   (bomb-actor state actor))
 
-; bomb-actor-input! : any/c any/c -> void?
+; bomb-actor-input! : bomb-actor? (integer-in 0 31) -> void?
 ;   Converts a control code relative to the fighter's facing into a requested move, without Fire
 ;   actions.
 (define (bomb-actor-input! a code)
@@ -60,14 +61,14 @@
   (set-fighter-request! f move)
   (unless (zero? move) (set-fighter-last-request! f move)))
 
-; bomb-actor-advance! : any/c -> any/c
+; bomb-actor-advance! : bomb-actor? -> void?
 ;   Limits the idle variation counter and advances the fighter by one animation visit.
 (define (bomb-actor-advance! a)
   (define f (bomb-actor-fighter a))
   (set-fighter-idle! f (bitwise-and (fighter-idle f) #x0f))
   (update-animation! (bomb-actor-state a) f))
 
-; bomb-actor-hit! : any/c any/c -> any/c
+; bomb-actor-hit! : bomb-actor? byte? -> void?
 ;   Marks the fighter as hit and immediately forces the selected knockdown move.
 (define (bomb-actor-hit! a move)
   (define f (bomb-actor-fighter a))
@@ -77,19 +78,19 @@
   (set-fighter-request! f move)
   (force-move! (bomb-actor-state a) f move))
 
-; bomb-actor-pose : any/c -> any/c
+; bomb-actor-pose : bomb-actor? -> byte?
 ;   Returns the participating fighter's current body sprite ID.
 (define (bomb-actor-pose a) (fighter-pose (bomb-actor-fighter a)))
 
-; bomb-actor-x : any/c -> exact-integer?
+; bomb-actor-x : bomb-actor? -> byte?
 ;   Returns the participating fighter's horizontal anchor in two-pixel units.
 (define (bomb-actor-x a) (fighter-x (bomb-actor-fighter a)))
 
-; bomb-actor-facing : any/c -> any/c
+; bomb-actor-facing : bomb-actor? -> (integer-in 0 1)
 ;   Returns the body orientation: 0 normal, 1 horizontally mirrored.
 (define (bomb-actor-facing a) (fighter-facing (bomb-actor-fighter a)))
 
-; bomb-actor-hold : any/c -> any/c
+; bomb-actor-hold : bomb-actor? -> exact-nonnegative-integer?
 ;   Returns the number of animation visits spent holding the current pose, used to delimit kick
 ;   contact.
 (define (bomb-actor-hold a) (fighter-hold (bomb-actor-fighter a)))

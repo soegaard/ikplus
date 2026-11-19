@@ -59,7 +59,7 @@
 ;; pixels : bytes?
 ;;   Row-major palette-index bytes, one byte per sprite pixel.
 
-; digest-hex : any/c -> any/c
+; digest-hex : bytes? -> string?
 ;   Encodes a byte string's SHA-256 digest as lowercase hexadecimal text.
 (define (digest-hex data)
   (define digits "0123456789abcdef")
@@ -68,12 +68,12 @@
                [n (in-list (list (arithmetic-shift b -4) (bitwise-and b 15)))])
      (string-ref digits n))))
 
-; validate : any/c ... -> any/c
+; validate : any/c string? any/c ... -> void?
 ;   Raises a load-fight-bank error with the supplied explanation when an asset check fails.
 (define (validate ok? message . args)
   (unless ok? (apply error 'load-fight-bank message args)))
 
-; load-fight-bank : [any/c] -> fight-bank?
+; load-fight-bank : [path-string?] -> fight-bank?
 ;   Validates the reference image, hashes and segment layout, then loads original tables, body poses
 ;   and auxiliary sprites.
 (define (load-fight-bank [directory default-directory])
@@ -130,33 +130,33 @@
   (fight-bank (hash-remove segments 'bodies) poses sprites
               (hash-ref manifest 'shadow_filter_widths)))
 
-; bank-bytes : any/c any/c -> any/c
+; bank-bytes : fight-bank? symbol? -> bytes?
 ;   Returns the immutable bytes of a named original asset segment.
 (define (bank-bytes bank key)
   (segment-bytes (hash-ref (fight-bank-segments bank) key)))
 
-; bank-u8 : any/c any/c any/c -> byte?
+; bank-u8 : fight-bank? symbol? exact-nonnegative-integer? -> byte?
 ;   Reads one unsigned table byte using its original Amiga address.
 (define (bank-u8 bank key address)
   (define s (hash-ref (fight-bank-segments bank) key))
   (bytes-ref (segment-bytes s) (- address (segment-address s))))
 
-; bank-u16 : any/c any/c any/c -> number?
+; bank-u16 : fight-bank? symbol? exact-nonnegative-integer? -> (integer-in 0 #xffff)
 ;   Reads an unsigned big-endian word using its original Amiga address.
 (define (bank-u16 bank key address)
   (+ (arithmetic-shift (bank-u8 bank key address) 8) (bank-u8 bank key (add1 address))))
 
-; bank-pose : any/c any/c -> any/c
+; bank-pose : fight-bank? (integer-in 0 95) -> pose-data?
 ;   Returns a decoded body pose by ID, rejecting IDs outside the packaged pose table.
 (define (bank-pose bank index)
   (unless (< -1 index (vector-length (fight-bank-poses bank)))
     (error 'fighter-pose "unsupported Amiga pose $~x" index))
   (vector-ref (fight-bank-poses bank) index))
 
-; bank-sprites : any/c
+; bank-sprites : (-> fight-bank? (hash/c symbol? sprite-data?))
 ;   Public accessor for the hash of named auxiliary sprite records.
 (define bank-sprites fight-bank-sprites)
 
-; bank-shadow-filter-widths : any/c
+; bank-shadow-filter-widths : (-> fight-bank? (listof (listof exact-nonnegative-integer?)))
 ;   Public accessor for the extracted fighter-shadow filter widths.
 (define bank-shadow-filter-widths fight-bank-shadow-filter-widths)

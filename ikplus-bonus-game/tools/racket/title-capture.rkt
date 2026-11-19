@@ -21,14 +21,14 @@
          json
          "../../title/bank.rkt" "../../title/model.rkt")
 
-; digest : any/c -> any/c
+; digest : bytes? -> string?
 ;   Formats a byte string's SHA-256 digest for capture manifests and frame comparisons.
 (define (digest data)
   (apply string-append
          (for/list ([b (in-bytes (sha256-bytes data))])
            (~r b #:base 16 #:min-width 2 #:pad-string "0"))))
 
-; number-argument : any/c any/c any/c any/c -> any/c
+; number-argument : string? string? exact-integer? exact-integer? -> exact-integer?
 ;   Parses an integer command-line option and rejects values outside its inclusive limits.
 (define (number-argument who value low high)
   (define n (string->number value))
@@ -36,7 +36,7 @@
     (raise-user-error 'title-capture "~a must be an integer from ~a through ~a" who low high))
   n)
 
-; bitmap-from-rgba : any/c -> any/c
+; bitmap-from-rgba : bytes? -> (is-a?/c bitmap%)
 ;   Converts a logical 320-by-200 RGBA frame to an opaque Racket bitmap using ARGB byte order.
 (define (bitmap-from-rgba rgba)
   (define pixels (bytes-copy rgba))
@@ -49,13 +49,14 @@
   (send bitmap set-argb-pixels 0 0 320 200 pixels)
   bitmap)
 
-; save-png : any/c any/c -> void?
+; save-png : (is-a?/c bitmap%) path-string? -> void?
 ;   Writes a bitmap as PNG and raises an error if the encoder cannot save it.
 (define (save-png bitmap file)
   (unless (send bitmap save-file file 'png)
     (error 'title-capture "could not write ~a" file)))
 
-; checkpoint? : any/c any/c any/c any/c boolean? -> any/c
+; checkpoint? : (integer-in 0 32) exact-nonnegative-integer? exact-nonnegative-integer?
+;     exact-nonnegative-integer? boolean? -> (or/c boolean? (listof exact-nonnegative-integer?))
 ;   Selects script boundaries and known particle, puzzle, preview and help milestones for frame
 ;   capture.
 (define (checkpoint? stage tick frame exit preview-advanced?)
@@ -68,7 +69,8 @@
       (and preview-advanced? (= exit 18))
       (= exit 19)))
 
-; contact-frame? : any/c any/c -> any/c
+; contact-frame? : (integer-in 0 32) exact-nonnegative-integer? -> (or/c boolean? (listof
+;     exact-nonnegative-integer?))
 ;   Selects representative title-stage ticks for the visual contact sheet.
 (define (contact-frame? stage tick)
   (or (and (= stage 2) (memv tick '(100 300 390)))
@@ -79,7 +81,7 @@
       (and (= stage 27) (= tick 113))
       (and (= stage 31) (memv tick '(60 210 440 720)))))
 
-; write-contact-sheet : any/c any/c -> any/c
+; write-contact-sheet : (listof (cons/c path-string? string?)) path-string? -> void?
 ;   Arranges captured frames and labels into a three-column PNG sheet.
 (define (write-contact-sheet entries path)
   (define columns 3)
@@ -101,27 +103,27 @@
 
 (module+ main
 
-  ; seed : any/c
+  ; seed : (integer-in 0 #xffffffff)
   ;   Command-line random seed used to reproduce the captured title sequence.
   (define seed #x1988)
 
-  ; layout : any/c
+  ; layout : (or/c 'A 'B)
   ;   Puzzle layout selector, A or B, for this capture.
   (define layout 'A)
 
-  ; pattern : any/c
+  ; pattern : (integer-in 0 3)
   ;   Opening particle launch-pattern selector from 0 through 3.
   (define pattern 0)
 
-  ; limit : any/c
+  ; limit : exact-positive-integer?
   ;   Maximum number of 50 Hz title services before capture stops.
   (define limit 3200)
 
-  ; all? : any/c
+  ; all? : boolean?
   ;   Whether to save every tick as a PNG instead of only selected checkpoints.
   (define all? #f)
 
-  ; output : any/c
+  ; output : string?
   ;   Command-line destination directory for frame PNGs, metadata and the contact sheet.
   (define output
     (command-line
@@ -142,11 +144,11 @@
      #:args (directory)
      directory))
 
-  ; bank : any/c
+  ; bank : title-bank?
   ;   Validated original title assets used by the capture simulation.
   (define bank (load-title-bank))
 
-  ; title : any/c
+  ; title : title-state?
   ;   Deterministic title simulation configured from the command-line options.
   (define title (make-title-state bank #:seed seed #:layout layout #:particle-start pattern))
 
@@ -154,15 +156,15 @@
   ;   Reusable 320-by-200 RGBA buffer for rendered capture frames.
   (define rgba (make-bytes (* 320 200 4)))
 
-  ; previous-preview-frame : any/c
+  ; previous-preview-frame : exact-nonnegative-integer?
   ;   Previous miniature-fighter frame counter, used to detect a newly advanced preview.
   (define previous-preview-frame 0)
 
-  ; frames : any/c
+  ; frames : (listof (hash/c symbol? jsexpr?))
   ;   Captured frame metadata accumulated for the output manifest.
   (define frames '())
 
-  ; contact-frames : any/c
+  ; contact-frames : (listof (cons/c path? string?))
   ;   Captured PNG paths and labels selected for the contact sheet.
   (define contact-frames '())
   (make-directory output)

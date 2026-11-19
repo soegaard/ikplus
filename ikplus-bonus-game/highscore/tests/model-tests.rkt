@@ -22,11 +22,11 @@
          "../../input/actions.rkt" "../../input/players.rkt" "../../input/profiles.rkt"
          "../../input/tests/fixtures.rkt" "../../input/keyboard.rkt")
 
-; defaults : any/c
+; defaults : (vectorof score-row?)
 ;   Original Top-50 table used as the baseline for qualification, entry or persistence checks.
 (define defaults (make-default-highscore-table (load-highscore-bank)))
 
-; bank : any/c
+; bank : fight-bank?
 ;   Original fighter data used to animate and compose the high-score presentation.
 (define bank (load-fight-bank))
 
@@ -38,19 +38,20 @@
 ;   Control byte with Fire pressed and all directions released.
 (define fire #x1f)
 
-; fresh-entry : [exact-integer?] -> any/c
+; fresh-entry : [exact-nonnegative-integer?] -> highscore-session?
 ;   Creates a white-player initials attempt against the retail default table with a configurable total
 ;   score.
 (define (fresh-entry [total #x8900])
   (make-highscore-entry defaults (make-fight-session bank) "candidate" 0 total))
 
-; advance! : any/c any/c [any/c] -> any/c
+; advance! : highscore-session? exact-nonnegative-integer? [(integer-in 0 31)] -> (or/c #f 'title
+;     score-attempt?)
 ;   Runs a fixed number of score-screen services, retaining the latest non-false result.
 (define (advance! s n [code neutral])
   (for/fold ([result #f]) ([_ (in-range n)])
     (or (highscore-step! s code) result)))
 
-; enter-initials! : any/c [any/c] -> any/c
+; enter-initials! : highscore-session? [(integer-in 0 31)] -> void?
 ;   Advances through qualification and verifies that the initials editor is active.
 (define (enter-initials! s [code neutral])
   (advance! s 205 code)

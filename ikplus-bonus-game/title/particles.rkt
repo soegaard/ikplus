@@ -36,17 +36,17 @@
 ;;   Address of the previous pixel's word relative to bitplane 0; drawing adds 120 bytes to reach
 ;;   bitplane 3.
 
-; make-particles : -> any/c
+; make-particles : -> (vectorof particle?)
 ;   Allocates three hundred reusable particle records with empty previous-pixel masks.
 (define (make-particles)
   (build-vector 300 (lambda (_) (particle 0 0 0 0 0 0))))
 
-; candidate : any/c -> number?
+; candidate : (integer-in 0 #xffff) -> (integer-in -256 255)
 ;   Converts a random word's low byte and sign bit into the original signed velocity candidate.
 (define (candidate word)
   (- (u8 word) (if (bitwise-bit-set? word 15) 256 0)))
 
-; particles-reset! : any/c any/c any/c any/c -> void?
+; particles-reset! : (vectorof particle?) title-bank? title-random? (integer-in 0 3) -> void?
 ;   Places particles in the selected original start pattern and draws bounded random velocities,
 ;   clearing previous-pixel bookkeeping.
 (define (particles-reset! particles bank rng selector)
@@ -73,7 +73,7 @@
     (set-particle-mask! p 0)
     (set-particle-offset! p 0)))
 
-; particles-redirect! : any/c any/c any/c -> void?
+; particles-redirect! : (vectorof particle?) title-bank? title-random? -> void?
 ;   Redirects the first twenty-five particles using either sign-preserving random speeds or one of two
 ;   original direction tables.
 (define (particles-redirect! particles bank rng)
@@ -95,14 +95,15 @@
        (set-particle-dx! p (s16 (vector-ref directions i)))
        (set-particle-dy! p (s16 (vector-ref directions (add1 i)))))]))
 
-; position-step : any/c any/c any/c any/c -> (or/c (values any/c any/c) (values any/c number?))
+; position-step : exact-integer? exact-integer? exact-integer? exact-integer? -> (values
+;     exact-integer? exact-integer?)
 ;   Moves within a half-open coordinate interval, or keeps the old position and reverses velocity at a
 ;   boundary.
 (define (position-step p v low high)
   (define candidate (+ p v))
   (if (<= low candidate (sub1 high)) (values candidate v) (values p (- v))))
 
-; particles-step! : any/c any/c any/c any/c -> void?
+; particles-step! : (vectorof particle?) title-bank? bytes? exact-integer? -> void?
 ;   Erases previous pixels and advances reflected motion; later stages retain only twenty-five
 ;   particles and then leave trails.
 (define (particles-step! particles bank screen stage-tick)

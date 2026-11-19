@@ -47,7 +47,7 @@
 ;; changed? : boolean?
 ;;   #t when the device connection changed, including disconnection.
 
-; gameplay-keys : list?
+; gameplay-keys : (listof (or/c char? symbol?))
 ;   Keyboard keys consumed at scene boundaries to prevent held movement or Fire carrying into the next
 ;   scene.
 (define gameplay-keys '(up down left right #\space))
@@ -75,7 +75,7 @@
 ;   activation.
 (define (make-pad-input [focused? #f]) (pad-input focused? #f 0 0 #f #f 0 0))
 
-; pad-input-rearm! : any/c -> any/c
+; pad-input-rearm! : pad-input? -> void?
 ;   Suppressed output is never evidence that the physical controls released.
 (define (pad-input-rearm! pad)
   ;; Suppressed output is never evidence that the physical controls released.
@@ -83,19 +83,19 @@
   (set-pad-input-raw! pad 0)
   (set-pad-input-blocked! pad 0))
 
-; pad-input-focus! : any/c boolean? -> void?
+; pad-input-focus! : pad-input? boolean? -> void?
 ;   Changes focus and rearms the controller so held buttons cannot leak across activation changes.
 (define (pad-input-focus! pad focused?)
   (unless (eq? focused? (pad-input-focused? pad))
     (set-pad-input-focused?! pad focused?)
     (pad-input-rearm! pad)))
 
-; pad-input-consume! : any/c -> any/c
+; pad-input-consume! : pad-input? -> void?
 ;   Blocks all currently held controller buttons until they are released.
 (define (pad-input-consume! pad)
   (set-pad-input-blocked! pad (bitwise-ior (pad-input-blocked pad) (pad-input-raw pad))))
 
-; visible-pad : any/c -> exact-integer?
+; visible-pad : (or/c #f pad-input?) -> exact-nonnegative-integer?
 ;   Returns held action bits only when focused and armed, excluding buttons consumed by a transition.
 (define (visible-pad pad)
   (if (and pad (pad-input-focused? pad) (pad-input-ready? pad))
@@ -106,7 +106,7 @@
 ;   Empty observation used when no connection change or new accepted input occurred.
 (define no-observation (pad-observation 0 #f #f #f))
 
-; pad-input-observe! : any/c any/c -> any/c
+; pad-input-observe! : pad-input? (or/c #f controller-sample?) -> pad-observation?
 ;   Rejects stale samples, tracks connection changes and emits new button edges only after focus and
 ;   neutral-input gating.
 (define (pad-input-observe! pad sample)
@@ -152,7 +152,8 @@
         (pad-observation (if held-fire? (bitwise-and pressed (bitwise-not fire-mask)) pressed)
                          profile lost? fresh-connection?)])]))
 
-; read-controls : any/c any/c -> controls?
+; read-controls : (or/c #f (hash/c (or/c char? symbol?) (or/c 'held 'consumed))) (or/c #f pad-input?)
+;     -> controls?
 ;   Combines the requested keyboard/controller inputs, cancels opposite directions and maps the
 ;   profile's Fire buttons.
 (define (read-controls keys pad)
@@ -180,47 +181,47 @@
 ;   Creates the solo input adapter with an empty keyboard state and a disconnected controller state.
 (define (make-game-input) (game-input (make-hasheq) (make-pad-input)))
 
-; game-input-press-key! : any/c any/c -> any/c
+; game-input-press-key! : game-input? (or/c char? symbol?) -> boolean?
 ;   Records a key-down event in the solo adapter's keyboard state.
 (define (game-input-press-key! input key) (press-key! (game-input-keys input) key))
 
-; game-input-release-key! : any/c any/c -> any/c
+; game-input-release-key! : game-input? (or/c char? symbol?) -> void?
 ;   Releases a key in the solo adapter's keyboard state.
 (define (game-input-release-key! input key) (release-key! (game-input-keys input) key))
 
-; game-input-clear-keys! : any/c -> any/c
+; game-input-clear-keys! : game-input? -> void?
 ;   Clears all held and release-blocked keyboard entries in the solo adapter.
 (define (game-input-clear-keys! input) (hash-clear! (game-input-keys input)))
 
-; game-input-pad-connected? : any/c -> any/c
+; game-input-pad-connected? : game-input? -> boolean?
 ;   Reports whether the solo adapter currently tracks a controller instance.
 (define (game-input-pad-connected? input) (and (pad-input-device-id (game-input-pad input)) #t))
 
-; game-input-pad-ready? : any/c -> any/c
+; game-input-pad-ready? : game-input? -> boolean?
 ;   Reports whether the solo controller has passed its connection/release readiness gate.
 (define (game-input-pad-ready? input) (pad-input-ready? (game-input-pad input)))
 
-; game-input-focused? : any/c -> any/c
+; game-input-focused? : game-input? -> boolean?
 ;   Returns the solo controller's current window-focus gate.
 (define (game-input-focused? input) (pad-input-focused? (game-input-pad input)))
 
-; game-input-focus! : any/c boolean? -> any/c
+; game-input-focus! : game-input? boolean? -> void?
 ;   Applies window focus changes to the solo controller's input gate.
 (define (game-input-focus! input active?) (pad-input-focus! (game-input-pad input) active?))
 
-; game-input-rearm! : any/c -> any/c
+; game-input-rearm! : game-input? -> void?
 ;   Requires fresh neutral controller input before the solo adapter exposes held actions again.
 (define (game-input-rearm! input) (pad-input-rearm! (game-input-pad input)))
 
-; game-input-observe! : any/c any/c -> any/c
+; game-input-observe! : game-input? (or/c #f controller-sample?) -> pad-observation?
 ;   Incorporates a controller observation into the solo adapter and returns its input-edge result.
 (define (game-input-observe! input sample) (pad-input-observe! (game-input-pad input) sample))
 
-; game-input-controls : any/c -> any/c
+; game-input-controls : game-input? -> controls?
 ;   Combines visible keyboard and controller controls for solo play, cancelling opposing directions.
 (define (game-input-controls input) (read-controls (game-input-keys input) (game-input-pad input)))
 
-; game-input-consume! : any/c -> any/c
+; game-input-consume! : game-input? -> void?
 ;   Blocks currently held gameplay keys and controller buttons until release at a scene transition.
 (define (game-input-consume! input)
   (consume-control-keys! (game-input-keys input) gameplay-keys)

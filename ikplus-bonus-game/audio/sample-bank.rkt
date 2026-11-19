@@ -30,11 +30,11 @@
 ;   Packaged PCM samples needed by fight effects beyond the ball/shield set.
 (define-runtime-path fight-samples-dir "../assets/sounds/fight-pcm")
 
-; effect-ids : list?
+; effect-ids : (listof (integer-in 0 17))
 ;   Original sound IDs required by the ball and shield bonus.
 (define effect-ids '(#x03 #x0b #x0d #x0e #x0f #x11))
 
-; fight-effect-ids : list?
+; fight-effect-ids : (listof (integer-in 0 17))
 ;   Remaining IDs from the original eighteen-effect bank, loaded when fight sounds are requested.
 (define fight-effect-ids
   (for/list ([id (in-range 18)] #:unless (memv id effect-ids)) id))
@@ -47,13 +47,13 @@
 ;   PCM output sample rate in frames per second.
 (define output-rate 48000)
 
-; effect-period : any/c any/c -> exact-integer?
+; effect-period : exact-nonnegative-integer? exact-nonnegative-integer? -> (integer-in 0 #xffff)
 ;   Computes the original bonus pitch period from spawned-object count and the low three master-tick
 ;   bits.
 (define (effect-period spawned master-tick)
   (bitwise-and (+ 420 (* -2 spawned) (bitwise-and master-tick 7)) #xffff))
 
-; read-bank : any/c any/c -> any/c
+; read-bank : path-string? (listof (integer-in 0 17)) -> (hash/c (integer-in 0 17) bytes?)
 ;   Loads signed eight-bit effect samples and verifies their IDs, lengths and hashes against the
 ;   manifest.
 (define (read-bank directory ids)
@@ -77,7 +77,7 @@
     (error 'read-sample-bank "missing effects in ~a" directory))
   bank)
 
-; read-sample-bank : [#:fight? boolean?] -> any/c
+; read-sample-bank : [#:fight? boolean?] -> (hash/c (integer-in 0 17) bytes?)
 ;   Loads the bonus sample set, optionally adding the remaining fight effects.
 (define (read-sample-bank #:fight? [fight? #f])
   (define bonus (read-bank samples-dir effect-ids))
@@ -87,7 +87,7 @@
         (hash-set out id sample))
       bonus))
 
-; bytes->hex : any/c -> any/c
+; bytes->hex : bytes? -> string?
 ;   Encodes each input byte as two lowercase hexadecimal digits, preserving leading zeroes.
 (define (bytes->hex data)
   (define digits "0123456789abcdef")
@@ -95,7 +95,7 @@
    (for*/list ([b (in-bytes data)] [n (in-list (list (quotient b 16) (remainder b 16)))])
      (string-ref digits n))))
 
-; signed8->signed16 : any/c -> any/c
+; signed8->signed16 : bytes? -> bytes?
 ;   Expands signed eight-bit PCM to native-endian signed 16-bit PCM by multiplying each sample by 256.
 (define (signed8->signed16 samples)
   (define wide (make-bytes (* 2 (bytes-length samples))))
@@ -104,7 +104,9 @@
                             2 #t (system-big-endian?) wide (* 2 i)))
   wide)
 
-; resample-pcm : any/c any/c any/c -> any/c
+; resample-pcm : (-> bytes? (and/c real? positive?) (and/c real? positive?) exact-positive-integer?
+;     #:input-format symbol? #:output-format symbol? #:quality symbol? #:no-dither? boolean? (values
+;     bytes? exact-nonnegative-integer?)) bytes? (and/c real? positive?) -> bytes?
 ;   Converts mono signed sixteen-bit PCM to the output rate with libsoxr and normalizes its length to
 ;   the expected frame count.
 (define (resample-pcm resample-bytes samples input-rate)
@@ -122,7 +124,8 @@
         [(> reported-frames frames) (subbytes converted 0 (* 2 frames))]
         [else converted]))
 
-; prepare-effect-bank : [#:fight? boolean?] -> any/c
+; prepare-effect-bank : [#:fight? boolean?] -> (hash/c (cons/c (integer-in 0 17) (integer-in 292 427))
+;     bytes?)
 ;   Precomputes output-rate PCM for each supported sound ID and pitch period so playback needs no
 ;   resampling.
 (define (prepare-effect-bank #:fight? [fight? #f])

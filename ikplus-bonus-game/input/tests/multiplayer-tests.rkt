@@ -19,14 +19,15 @@
 (require rackunit "fixtures.rkt" "../actions.rkt" "../controller.rkt" "../players.rkt"
          "../profiles.rkt" "../../title/player-setup.rkt" "../keyboard.rkt")
 
-; sample : any/c any/c [exact-integer?] -> any/c
+; sample : exact-positive-integer? exact-nonnegative-integer? [exact-nonnegative-integer?] ->
+;     controller-sample?
 ;   These devices share a GUID, but each has its own state.
 (define (sample id sequence [mask 0])
   ;; These devices share a GUID, but each has its own state.
   (nes30-sample sequence mask #:device (struct-copy controller-device nes30 [id id])
                 #:generation id))
 
-; input-fixture : -> any/c
+; input-fixture : -> player-input?
 ;   Creates focused player input with three controllers observed in their neutral state.
 (define (input-fixture)
   (define input (make-player-input))
@@ -34,7 +35,8 @@
   (player-input-observe! input (for/list ([id '(1 2 3)]) (sample id 1)))
   input)
 
-; codes : any/c any/c -> vector?
+; codes : player-input? (vectorof (or/c #f 'keyboard exact-positive-integer?)) -> (vectorof
+;     (integer-in 0 31))
 ;   Converts each assigned source's controls into the original five-bit fight input code.
 (define (codes input sources)
   (for/vector ([source (in-vector sources)])

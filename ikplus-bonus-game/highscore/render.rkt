@@ -18,7 +18,8 @@
 
 (provide highscore-renderer-image!)
 
-; highscore-renderer-image! : any/c any/c any/c boolean? [any/c] [#:hats any/c] -> any/c
+; highscore-renderer-image! : fight-renderer? highscore-bank? highscore-view? boolean? [(or/c #f
+;     gpu-context?)] [#:hats (or/c #f (vectorof (or/c #f hat-patch?)))] -> image?
 ;   Composes and caches the score-screen image, retaining only the master-tick bits needed for paused
 ;   HUD blinking.
 (define (highscore-renderer-image! renderer assets view paused? [context #f] #:hats [hats #f])

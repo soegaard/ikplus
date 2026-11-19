@@ -36,14 +36,14 @@
 ;   Duration of one normal audio-worker output block in milliseconds.
 (define pcm-block-ms 10)
 
-; pcm-block-frames : integer?
+; pcm-block-frames : exact-positive-integer?
 ;   Number of PCM frames in a ten-millisecond block at the configured output rate.
 (define pcm-block-frames (quotient (* output-rate pcm-block-ms) 1000))
 
 ;; libao's file sink leaves a maximum-length WAV header on this host.
 ;; The PCM is complete, so set the actual RIFF/data lengths after close.
 
-; finish-wave-file! : any/c -> void?
+; finish-wave-file! : path-string? -> (or/c void? exact-nonnegative-integer?)
 ;   libao's file sink leaves a maximum-length WAV header on this host.
 (define (finish-wave-file! path)
   (define length (file-size path))
@@ -76,7 +76,8 @@
         (file-position out (- data-start 4))
         (write-bytes (integer->integer-bytes (- length data-start) 4 #f #f) out)))))
 
-; open-pcm-backend : [#:file any/c] [#:buffer-ms exact-integer?] -> pcm-backend?
+; open-pcm-backend : [#:file (or/c #f path-string?)] [#:buffer-ms exact-positive-integer?] ->
+;     pcm-backend?
 ;   Opens a racket-audio PCM sink, preferring stereo and falling back to mono, with callbacks for
 ;   writing and closing it.
 (define (open-pcm-backend #:file [file #f] #:buffer-ms [buffer-ms 100])
@@ -98,7 +99,8 @@
 ;; Copy up to one mono block, applying gain and duplicating frames for stereo.
 ;; Playback counts complete frames. The live stream can pad its final block.
 
-; scale-pcm-block : any/c any/c any/c any/c any/c [#:pad? boolean?] -> any/c
+; scale-pcm-block : bytes? exact-nonnegative-integer? exact-nonnegative-integer? (or/c 1 2) (real-in 0
+;     1) [#:pad? boolean?] -> bytes?
 ;   Copy up to one mono block, applying gain and duplicating frames for stereo.
 (define (scale-pcm-block source start frames channels gain #:pad? [pad? #f])
   (define actual (min frames (- (quotient (bytes-length source) 2) start)))

@@ -23,19 +23,19 @@
          "../input.rkt" "../../game/number.rkt" "../random.rkt" "../round.rkt" "../score.rkt"
          "../session.rkt" "../sound.rkt" "../state.rkt")
 
-; bank : any/c
+; bank : fight-bank?
 ;   Original fighter poses and tables shared by the deterministic fight fixtures.
 (define bank (load-fight-bank))
 
-; neutral : any/c
+; neutral : (vectorof (integer-in 0 31))
 ;   Active-low neutral control codes for the original two human input slots.
 (define neutral #(#x0f #x0f))
 
-; fresh : -> any/c
+; fresh : -> fight-state?
 ;   Creates a deterministic fight fixture with effects disabled.
 (define (fresh) (make-fight-session bank #:effects? #f))
 
-; put-fighter! : any/c any/c any/c any/c any/c -> any/c
+; put-fighter! : fight-state? (integer-in 0 2) byte? byte? (integer-in 0 1) -> fighter?
 ;   Sets one fixture fighter's pose, coarse X anchor and facing, returning the mutable fighter.
 (define (put-fighter! state slot pose x facing)
   (define f (fighter-at state slot))

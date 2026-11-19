@@ -24,7 +24,7 @@
 
 (module+ test
 
-  ; bank : any/c
+  ; bank : music-bank?
   ;   Original addressed score and sample bank shared by the music test cases.
   (define bank (load-music-bank))
   (test-case "rendered music is independent of PCM block boundaries"

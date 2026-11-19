@@ -16,11 +16,11 @@
          "../state.rkt"
          "../bank.rkt" "../score.rkt" "../../game/players.rkt")
 
-; bank : any/c
+; bank : fight-bank?
 ;   Original fighter poses and tables shared by the deterministic fight fixtures.
 (define bank (load-fight-bank))
 
-; neutral : vector?
+; neutral : (vectorof (integer-in 0 31))
 ;   Active-low neutral control codes for all three local players.
 (define neutral '#(15 15 15))
 
@@ -58,7 +58,7 @@
   (check-equal? (fight-state-tick state) 0)
   (check-exn exn:fail:contract? (lambda () (make-fight-session bank #:humans '(1 1 1)))))
 
-; orderings : any/c
+; orderings : (listof (listof (integer-in 0 2)))
 ;   Canonical three-fighter score patterns covering every ordering and tie arrangement without gaps in
 ;   rank values.
 (define orderings

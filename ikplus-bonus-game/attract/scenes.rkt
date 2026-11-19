@@ -28,7 +28,7 @@
 ;; presentation : fight-state?
 ;;   Independent fight-state copy used to present Top 50 after the demo.
 
-; attract-title-step! : any/c any/c -> any/c
+; attract-title-step! : attract-session? title-state? -> (or/c #f 'begin-demo)
 ;   Advances the title once and requests a demo fight only if the title finishes in the current
 ;   generation.
 (define (attract-title-step! attract title)
@@ -36,14 +36,16 @@
   (title-step! title)
   (and (title-finished? title) (attract-complete! attract generation 'title-complete)))
 
-; make-attract-fight : any/c any/c any/c boolean? -> any/c
+; make-attract-fight : attract-session? fight-bank? (integer-in 0 4) boolean? -> fight-state?
 ;   Creates an all-computer fight using the attract seed and original rules, without a restart sound.
 (define (make-attract-fight attract bank speed sounds?)
   (make-fight-session bank #:humans '(0 0 0) #:rules 'retail
                       #:speed speed #:seed (attract-session-seed attract)
                       #:effects? sounds? #:restart-effect? #f))
 
-; attract-fight-step! : any/c any/c [#:scenery-step! any/c] [#:trace any/c] -> (values any/c any/c)
+; attract-fight-step! : attract-session? fight-state? [#:scenery-step! (or/c (-> any/c) (->
+;     service-context? any/c))] [#:trace (or/c #f (-> symbol? any/c void?))] -> (values (or/c #f
+;     effect-intent?) (or/c #f 'begin-score-browser))
 ;   Services the computer fight with neutral human inputs, returning its sound intent and any
 ;   transition to score browsing.
 (define (attract-fight-step! attract fight #:scenery-step! [scenery-step! void] #:trace [trace #f])
@@ -53,18 +55,20 @@
           (and (fight-demo-finished? (fight-step-scene-request step))
                (attract-complete! attract generation 'demo-complete))))
 
-; capture-attract-score : any/c any/c -> attract-score?
+; capture-attract-score : attract-session? fight-state? -> attract-score?
 ;   Copies the finished fight presentation and tags it with the current attract generation.
 (define (capture-attract-score attract fight)
   (attract-score (attract-session-generation attract) (copy-fight-presentation fight)))
 
-; make-attract-browser : any/c any/c any/c -> any/c
+; make-attract-browser : attract-session? attract-score? (vectorof score-row?) -> (or/c #f
+;     highscore-session?)
 ;   Creates a Top 50 browser only when the captured handoff still belongs to the current scores phase.
 (define (make-attract-browser attract handoff table)
   (and (attract-current? attract 'scores (attract-score-generation handoff))
        (make-highscore-browser table (attract-score-presentation handoff))))
 
-; attract-browser-step! : any/c any/c any/c [#:scenery-step! any/c] -> any/c
+; attract-browser-step! : attract-session? highscore-session? (or/c 'up 'down #f) [#:scenery-step!
+;     (or/c (-> any/c) (-> service-context? any/c))] -> (or/c #f 'begin-title)
 ;   Advances automatic score browsing and, on completion, carries its final random state into the next
 ;   title cycle.
 (define (attract-browser-step! attract scores direction #:scenery-step! [scenery-step! void])

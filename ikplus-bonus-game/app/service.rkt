@@ -262,11 +262,11 @@
   ;   Shared access to the row phases and wave deltas used by the sun reflection and shoreline.
   (define-state-link water-state water-state-ref water-state-set!)
 
-  ; ticker : any/c
+  ; ticker : (or/c #f (is-a?/c timer%))
   ;   The GUI timer driving input polling, simulation and frame requests.
   (define ticker #f)
 
-  ; bonus-single-step! : any/c -> void?
+  ; bonus-single-step! : (integer-in 0 31) -> (or/c void? #f effect-intent?)
   ;   Advances practice scenery/captures and ball physics, discards practice awards and returns the
   ;   tick's sound intent.
   (define (bonus-single-step! code)
@@ -342,7 +342,7 @@
         (record-attract! 'attract-complete 'title)
         (enter-demo!))))
 
-  ; mark-fight-error! : any/c -> void?
+  ; mark-fight-error! : exn:fail? -> void?
   ;   Records the first campaign failure, clears pending audio and refreshes the recoverable error
   ;   screen.
   (define (mark-fight-error! e)
@@ -353,7 +353,7 @@
       (refresh-labels!)
       (request-frame!)))
 
-  ; campaign-single-step! : any/c -> any/c
+  ; campaign-single-step! : (vectorof (integer-in 0 31)) -> (or/c #f effect-intent?)
   ;   Services progression and installs each fight, bonus or initials-entry transition, returning the
   ;   tick's sound intent.
   (define (campaign-single-step! codes)
@@ -393,7 +393,7 @@
               (finish-scene-change! 'fight #:automatic? #t)])
            (campaign-service-intent result))))
 
-  ; demo-single-step! : -> any/c
+  ; demo-single-step! : -> (or/c #f effect-intent?)
   ;   Advances the all-computer fight and transfers its presentation to automatic score browsing when
   ;   finished.
   (define (demo-single-step!)
@@ -409,7 +409,7 @@
              #f]
             [else intent])))
 
-  ; game-single-step! : -> any/c
+  ; game-single-step! : -> (or/c void? #f effect-intent?)
   ;   Routes each player's assigned controls to the active campaign or practice model and services one
   ;   simulation tick.
   (define (game-single-step!)
@@ -439,7 +439,7 @@
              [(practice-bonus?) (bonus-single-step! code)]
              [else #f])]))
 
-  ; service-single-step! : -> any/c
+  ; service-single-step! : -> (or/c void? #f effect-intent?)
   ;   Advances one logical service tick and publishes the resulting scene state.
   (define (service-single-step!)
     (unless (capture-active?)
@@ -589,10 +589,10 @@
                                             trace-start
                                             (current-inexact-milliseconds))))])))
 
-  ; ticker-ref : -> any/c
+  ; ticker-ref : -> (or/c #f (is-a?/c timer%))
   ;   Returns the GUI timer driving input polling, simulation and frame requests.
   (define (ticker-ref) ticker)
 
-  ; ticker-set! : any/c -> void?
+  ; ticker-set! : (or/c #f (is-a?/c timer%)) -> void?
   ;   Replaces the GUI timer driving input polling, simulation and frame requests.
   (define (ticker-set! value) (set! ticker value)))

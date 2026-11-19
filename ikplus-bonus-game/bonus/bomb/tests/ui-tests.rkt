@@ -18,7 +18,7 @@
   (require racket/class racket/file racket/gui/base racket/runtime-path
            rackunit rackunit/text-ui (submod "../../../main.rkt" test-support))
 
-  ; tap : any/c any/c -> any/c
+  ; tap : (is-a?/c canvas%) (or/c char? symbol?) -> void?
   ;   Runs against rendered pixels rather than evaluating functions taken from main.rkt.
   (define (tap canvas key)
     (send canvas on-char (new key-event% [key-code key]))
@@ -26,14 +26,14 @@
     (send release set-key-release-code key)
     (send canvas on-char release))
 
-  ; fps-pixels : any/c -> any/c
+  ; fps-pixels : bytes? -> bytes?
   ;   Runs against rendered pixels rather than evaluating functions taken from main.rkt.
   (define (fps-pixels rgba)
     (apply bytes-append
            (for/list ([y (in-range 18 26)])
              (subbytes rgba (* 4 (+ (* y 320) 4)) (* 4 (+ (* y 320) 76))))))
 
-  ; checks : any/c
+  ; checks : rackunit-test-suite?
   ;   Checks the FPS shortcut against rendered bomb-scene pixels while simulation is frozen.
   (define checks
     (test-suite
@@ -72,7 +72,7 @@
   ;   Semaphore posted when the GUI-eventspace test run finishes.
   (define done (make-semaphore))
 
-  ; failures : any/c
+  ; failures : (or/c #f exact-nonnegative-integer?)
   ;   Result of the GUI test-suite run, or #f before the queued callback completes.
   (define failures #f)
   (queue-callback

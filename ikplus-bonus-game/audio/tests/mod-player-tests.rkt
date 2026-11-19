@@ -20,7 +20,7 @@
 ;; Two patterns with a looping sample, a cut, a break into a nonzero row,
 ;; and a jump back to the start. The tempo and speed are set independently.
 
-; fixture : -> any/c
+; fixture : -> bytes?
 ;   Two patterns with a looping sample, a cut, a break into a nonzero row, and a jump back to the
 ;   start.
 (define (fixture)
@@ -40,7 +40,7 @@
   (bytes-copy! data (+ 1084 (* 2 1024)) (bytes 16 16 32 32 32 32 96 96))
   data)
 
-; read-fixture : any/c -> any/c
+; read-fixture : bytes? -> mod-score?
 ;   Loads test bytes through a temporary MOD file and deletes the file even if parsing fails.
 (define (read-fixture data)
   (define path (make-temporary-file "ikplus-mod-~a.mod"))

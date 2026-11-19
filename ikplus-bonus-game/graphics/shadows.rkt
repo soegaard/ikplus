@@ -30,7 +30,7 @@
 ;; Row 192 is untouched; later rows accumulate outward displacements of
 ;; 1, 3, 5, 6, 7, 8 and 9 pixels respectively.
 
-; shadow-filter-widths : vector?
+; shadow-filter-widths : (vectorof (listof exact-positive-integer?))
 ;   Original horizontal shift widths applied to each fighter-shadow row to create floor perspective.
 (define shadow-filter-widths
   '#(()
@@ -45,14 +45,14 @@
 ;; $C14C, with the eight preceding zero words supplied by $C13C..$C14B.
 ;; The retail painter reads an eight-word window beginning at 8-height.
 
-; ball-shadow-height-words : vector?
+; ball-shadow-height-words : (vectorof (integer-in 0 #xffff))
 ;   Sixteen-bit ellipse rows, prefixed with blank rows to shorten shadows as objects rise.
 (define ball-shadow-height-words
   '#(#x0000 #x0000 #x0000 #x0000 #x0000 #x0000 #x0000 #x0000
             #x0fc0 #x3ff0 #x7ff8 #xfffc #xfffc #xfffc #xfffc #x7ff8
             #x3ff0 #x0fc0))
 
-; hex-digit-value : any/c -> any/c
+; hex-digit-value : char? -> (integer-in 0 15)
 ;   Decodes one hexadecimal mask digit, rejecting characters outside 0-9, a-f and A-F.
 (define (hex-digit-value char)
   (cond [(char<=? #\0 char #\9) (- (char->integer char) (char->integer #\0))]
@@ -60,19 +60,19 @@
         [(char<=? #\A char #\F) (+ 10 (- (char->integer char) (char->integer #\A)))]
         [else (error 'fighter-floor-shadow-runs "bad shadow hex digit: ~a" char)]))
 
-; hex-row-bit? : any/c any/c -> boolean?
+; hex-row-bit? : string? exact-nonnegative-integer? -> boolean?
 ;   Reads a left-to-right pixel bit from a row stored as hexadecimal digits.
 (define (hex-row-bit? row x)
   (define nibble (hex-digit-value (string-ref row (quotient x 4))))
   (not (zero? (bitwise-and nibble
                            (arithmetic-shift 1 (- 3 (remainder x 4)))))))
 
-; word-bit? : any/c any/c -> boolean?
+; word-bit? : (integer-in 0 #xffff) (integer-in 0 15) -> boolean?
 ;   Reads pixel x from a sixteen-bit row, with the leftmost pixel in bit 15.
 (define (word-bit? word x)
   (not (zero? (bitwise-and word (arithmetic-shift 1 (- 15 x))))))
 
-; shift-left-prefix! : any/c any/c -> void?
+; shift-left-prefix! : (vectorof boolean?) (integer-in 1 320) -> void?
 ;   [a b c d] becomes [b c d d].
 (define (shift-left-prefix! pixels width)
   ;; [a b c d] becomes [b c d d].  Iterating left-to-right deliberately
@@ -80,7 +80,7 @@
   (for ([x (in-range (sub1 width))])
     (vector-set! pixels x (vector-ref pixels (add1 x)))))
 
-; shift-right-suffix! : any/c any/c -> void?
+; shift-right-suffix! : (vectorof boolean?) (integer-in 1 320) -> void?
 ;   [a b c d] becomes [a a b c].
 (define (shift-right-suffix! pixels width)
   ;; [a b c d] becomes [a a b c].  Work right-to-left for the matching ROXR
@@ -89,7 +89,7 @@
   (for ([x (in-range (sub1 screen-width) start -1)])
     (vector-set! pixels x (vector-ref pixels (sub1 x)))))
 
-; filter-floor-shadow-row! : any/c any/c -> void?
+; filter-floor-shadow-row! : (vectorof boolean?) (integer-in 0 7) -> void?
 ;   Applies the row's original inward edge shifts to the full-width fighter-shadow mask.
 (define (filter-floor-shadow-row! pixels row)
   (for ([width (in-list (vector-ref shadow-filter-widths row))])
@@ -97,7 +97,8 @@
   (for ([width (in-list (vector-ref shadow-filter-widths row))])
     (shift-right-suffix! pixels width)))
 
-; pixels->runs : any/c any/c -> any/c
+; pixels->runs : (vectorof boolean?) exact-integer? -> (listof (list/c exact-integer? exact-integer?
+;     exact-positive-integer?))
 ;   Groups adjacent true pixels in a 320-pixel row into ordered (x y width) drawing spans.
 (define (pixels->runs pixels y)
   (let loop ([x 0] [runs '()])
@@ -111,7 +112,8 @@
                    next)))
            (loop end (cons (list x y (- end x)) runs))])))
 
-; fighter-shadow-rows->runs : any/c boolean? any/c -> any/c
+; fighter-shadow-rows->runs : (vectorof string?) boolean? exact-integer? -> (listof (list/c
+;     exact-integer? exact-integer? exact-positive-integer?))
 ;   Positions and optionally mirrors eight 80-bit shadow rows, applies the original floor filter and
 ;   returns screen-space spans.
 (define (fighter-shadow-rows->runs rows mirrored? origin-x)
@@ -126,7 +128,8 @@
      (filter-floor-shadow-row! pixels row)
      (pixels->runs pixels (+ shadow-top row)))))
 
-; object-floor-shadow-runs : any/c any/c any/c -> any/c
+; object-floor-shadow-runs : exact-integer? exact-integer? exact-integer? -> (listof (list/c
+;     exact-integer? exact-integer? exact-positive-integer?))
 ;   $C1F2: ($55 - y) chooses a window only for 0..7.
 (define (object-floor-shadow-runs x-integer y-integer baseline)
   ;; $C1F2: ($55 - y) chooses a window only for 0..7.  The source painter
@@ -147,13 +150,15 @@
                 (vector-set! pixels shadow-x #t)))
             (pixels->runs pixels (+ shadow-top row))))]))
 
-; ball-floor-shadow-runs : any/c any/c -> any/c
+; ball-floor-shadow-runs : exact-integer? exact-integer? -> (listof (list/c exact-integer?
+;     exact-integer? exact-positive-integer?))
 ;   Returns horizontal shadow runs for a ball within seven height units of the floor and inside the
 ;   visible X range.
 (define (ball-floor-shadow-runs x-integer y-integer)
   (object-floor-shadow-runs x-integer y-integer #x55))
 
-; bomb-floor-shadow-runs : any/c any/c -> any/c
+; bomb-floor-shadow-runs : exact-integer? exact-integer? -> (listof (list/c exact-integer?
+;     exact-integer? exact-positive-integer?))
 ;   Bomb entry uses $B6, one pixel lower than the ball entry's $B5.
 (define (bomb-floor-shadow-runs x-integer y-integer)
   ;; Bomb entry uses $B6, one pixel lower than the ball entry's $B5.

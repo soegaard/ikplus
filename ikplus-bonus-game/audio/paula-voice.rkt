@@ -49,12 +49,13 @@
 ;; countdown : exact-integer?
 ;;   Remaining sample duration in clock/output-rate units.
 
-; make-paula-voice : any/c -> paula-voice?
+; make-paula-voice : music-bank? -> paula-voice?
 ;   Creates an inactive sample voice with period 428 and zero volume.
 (define (make-paula-voice bank)
   (paula-voice bank 0 0 428 0 #f 0 0 0 0))
 
-; paula-write! : any/c any/c any/c -> any/c
+; paula-write! : paula-voice? (or/c 'address 'length 'period 'volume) exact-nonnegative-integer? ->
+;     void?
 ;   Writes a Paula-style register, preserving phase for period and volume changes.
 (define (paula-write! ch register value)
   (case register
@@ -65,7 +66,7 @@
                                               64 (bitwise-and value 63)))]
     [else (error 'paula-write! "unknown register ~a" register)]))
 
-; fetch! : any/c -> any/c
+; fetch! : paula-voice? -> void?
 ;   Reloads an exhausted segment if needed, fetches the next signed eight-bit sample and restarts its
 ;   period countdown.
 (define (fetch! ch)
@@ -80,7 +81,7 @@
   (set-paula-voice-cursor! ch (add1 (paula-voice-cursor ch)))
   (set-paula-voice-countdown! ch (* (paula-voice-period ch) output-rate)))
 
-; paula-start! : any/c -> void?
+; paula-start! : paula-voice? -> void?
 ;   Starts an inactive voice and fetches the first sample byte from its programmed span.
 (define (paula-start! ch)
   (unless (paula-voice-active? ch)
@@ -89,14 +90,14 @@
     (set-paula-voice-end! ch 0)
     (fetch! ch)))
 
-; paula-stop! : any/c -> any/c
+; paula-stop! : paula-voice? -> void?
 ;   Disables the voice and clears its held sample and countdown.
 (define (paula-stop! ch)
   (set-paula-voice-active?! ch #f)
   (set-paula-voice-current! ch 0)
   (set-paula-voice-countdown! ch 0))
 
-; paula-frame : any/c -> any/c
+; paula-frame : paula-voice? -> (integer-in -32768 32767)
 ;   Produces one output sample while advancing DMA even when the voice volume is zero.
 (define (paula-frame ch)
   (if (or (not (paula-voice-active? ch)) (zero? (paula-voice-volume ch)))
@@ -105,7 +106,7 @@
         (if (paula-voice-active? ch) (advance-frame! ch #f) 0))
       (advance-frame! ch #t)))
 
-; advance-frame! : any/c boolean? -> any/c
+; advance-frame! : paula-voice? boolean? -> (integer-in -32768 32767)
 ;   Integrates the held Paula sample over one output frame and advances source-byte boundaries.
 (define (advance-frame! ch audible?)
   (let loop ([remaining pal-clock] [area 0])

@@ -17,7 +17,8 @@
 
 (provide scene-key-action scene-click-action)
 
-; scene-key-action : any/c any/c boolean? [#:campaign? boolean?] [#:attract? boolean?] -> any/c
+; scene-key-action : symbol? (or/c char? symbol?) boolean? [#:campaign? boolean?] [#:attract?
+;     boolean?] -> (or/c #f symbol?)
 ;   Maps a key to a global or scene-specific command, applying pause, campaign and attract-mode
 ;   restrictions.
 (define (scene-key-action scene key paused? #:campaign? [campaign? #f] #:attract? [attract? #f])
@@ -75,7 +76,7 @@
           [(#\0 #\1 #\2 #\3) 'select]
           [else #f])])]))
 
-; scene-click-action : any/c -> (or/c boolean? symbol?)
+; scene-click-action : symbol? -> (or/c #f 'play 'inspect)
 ;   Maps a title click to play and a ball-bonus click to inspection; other scenes ignore clicks.
 (define (scene-click-action scene)
   (case scene [(title) 'play] [(bonus) 'inspect] [else #f]))

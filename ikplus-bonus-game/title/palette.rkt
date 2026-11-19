@@ -54,7 +54,7 @@
 ;; help-delay : exact-integer?
 ;;   Countdown controlling when the help stream advances or rotates its colors.
 
-; make-title-palette : any/c -> title-palette?
+; make-title-palette : title-bank? -> title-palette?
 ;   Decodes copper wipe bands and allocates zeroed working, visible and RGBA palettes.
 (define (make-title-palette bank)
   (define copper (title-bank-data bank 'TitleWipeCopper))
@@ -66,7 +66,7 @@
   (title-palette (make-vector 16 0) (make-vector 16 0) (make-bytes 64)
                  bands (- (bytes-ref copper 44) start-line) #f 0 0 0 0 0))
 
-; palette-reset! : any/c any/c -> any/c
+; palette-reset! : title-palette? (vectorof (integer-in 0 #xffff)) -> void?
 ;   Restores both palettes to the supplied black palette and clears wipe, fade and help-animation
 ;   progress.
 (define (palette-reset! p black)
@@ -77,7 +77,7 @@
   (set-title-palette-help-delay! p 0)
   (palette-start-help! p))
 
-; palette-publish! : any/c any/c -> any/c
+; palette-publish! : title-palette? (vectorof (integer-in 0 #xffff)) -> (or/c #f #t exact-integer?)
 ;   Copies working colors into the visible palette, disables the wipe and reports whether presentation
 ;   changed.
 (define (palette-publish! p words)
@@ -88,26 +88,26 @@
   (vector-copy! visible 0 words)
   changed?)
 
-; palette-install! : any/c any/c [exact-integer?] [exact-nonnegative-integer?] [exact-integer?] ->
-;     any/c
+; palette-install! : title-palette? (vectorof (integer-in 0 #xffff)) [exact-nonnegative-integer?]
+;     [exact-nonnegative-integer?] [exact-nonnegative-integer?] -> void?
 ;   Copies a selected range of palette words into the working palette without publishing them.
 (define (palette-install! p words [start 0] [end (vector-length words)] [dest 0])
   (vector-copy! (title-palette-current p) dest words start end))
 
-; palette-direct! : any/c any/c any/c -> any/c
+; palette-direct! : title-palette? (integer-in 0 15) (integer-in 0 #xffff) -> void?
 ;   Writes one color into both working and visible palettes immediately.
 (define (palette-direct! p index word)
   (vector-set! (title-palette-visible p) index word)
   (vector-set! (title-palette-current p) index word))
 
-; palette-set-wipe! : any/c any/c -> any/c
+; palette-set-wipe! : title-palette? exact-integer? -> void?
 ;   Enables the scanline wipe at the copper-derived first row plus the requested offset.
 (define (palette-set-wipe! p offset)
   (set-title-palette-wipe! p (+ offset (title-palette-first-band-row p))))
 
 ;; Return true on the admitted visit that finds no differing RGB components.
 
-; palette-fade! : any/c any/c any/c -> any/c
+; palette-fade! : title-palette? (vectorof (integer-in 0 #xffff)) exact-integer? -> boolean?
 ;   Return true on the admitted visit that finds no differing RGB components.
 (define (palette-fade! p target interval)
   (define counter (bitwise-and (add1 (title-palette-fade-counter p)) #xf))
@@ -128,7 +128,7 @@
            (vector-set! current i word))
          (not changed?))))
 
-; palette-cycle-puzzle! : any/c any/c -> void?
+; palette-cycle-puzzle! : title-palette? exact-nonnegative-integer? -> void?
 ;   Rotates colors 9 through 15 once every four master ticks.
 (define (palette-cycle-puzzle! p master-tick)
   (when (zero? (bitwise-and master-tick 3))
@@ -137,14 +137,15 @@
     (for ([i (in-range 15 9 -1)]) (vector-set! words i (vector-ref words (sub1 i))))
     (vector-set! words 9 last)))
 
-; palette-start-help! : any/c -> any/c
+; palette-start-help! : title-palette? -> void?
 ;   Rewinds the help color-stream cursor and clears pending rotations.
 (define (palette-start-help! p)
   (set-title-palette-help-cursor! p 0)
   (set-title-palette-help-cycles! p 0)
   (set-title-palette-help-steps! p 0))
 
-; palette-step-help! : any/c any/c any/c -> any/c
+; palette-step-help! : title-palette? (vectorof (integer-in 0 #xffff)) (vectorof (integer-in 0
+;     #xffff)) -> boolean?
 ;   Advances the delayed help color stream or its requested rotations, reporting completion at the end
 ;   of the stream.
 (define (palette-step-help! p prefix stream)
@@ -178,7 +179,7 @@
               (set-title-palette-help-steps! p 8))
             #f]))))
 
-; write-colors! : any/c any/c -> void?
+; write-colors! : bytes? (vectorof (integer-in 0 #xffff)) -> void?
 ;   Expands twelve-bit RGB words to opaque eight-bit-per-channel RGBA entries.
 (define (write-colors! rgba words)
   (for ([word (in-vector words)] [i (in-range 0 (* 4 (vector-length words)) 4)])
@@ -187,7 +188,7 @@
     (bytes-set! rgba (+ i 2) (* 17 (bitwise-and #xf word)))
     (bytes-set! rgba (+ i 3) 255)))
 
-; palette-write-rgba! : any/c any/c any/c -> any/c
+; palette-write-rgba! : title-palette? bytes? bytes? -> void?
 ;   Converts a planar title frame using the visible colors and any scanline-dependent copper wipe
 ;   bands.
 (define (palette-write-rgba! p screen dst)

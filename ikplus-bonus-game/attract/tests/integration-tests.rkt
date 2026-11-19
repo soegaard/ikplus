@@ -21,11 +21,11 @@
          "../../fight/random.rkt" "../../audio/protocol.rkt"
          "../../highscore/bank.rkt" "../../highscore/session.rkt" "../../highscore/table.rkt")
 
-; fight-bank : any/c
+; fight-bank : fight-bank?
 ;   Original fighter data used to simulate the computer-fight portion of the idle loop.
 (define fight-bank (load-fight-bank))
 
-; table : any/c
+; table : (vectorof score-row?)
 ;   Original Top-50 defaults used by the idle browser without persistent storage.
 (define table (make-default-highscore-table (load-highscore-bank)))
 

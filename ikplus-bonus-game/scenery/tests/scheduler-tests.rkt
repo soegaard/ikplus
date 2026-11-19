@@ -18,7 +18,7 @@
          "../ambient.rkt" "../background.rkt"
          "../water.rkt" "../foam.rkt")
 
-; world : [list?] -> world?
+; world : [(listof byte?)] -> scenery-world?
 ;   Creates an idle scheduler with a finite scripted random stream that fails on unexpected extra
 ;   draws.
 (define (world [draws '(0 0 0 0)])
@@ -29,7 +29,7 @@
   (make-scenery-world (make-background-world) (make-ambient-world)
                       #:random-source next))
 
-; service! : any/c any/c any/c [boolean?] -> any/c
+; service! : scenery-world? byte? byte? [boolean?] -> void?
 ;   Runs one scheduler update with the requested mode and border flag, using fresh water and foam
 ;   models.
 (define (service! s master mode [border? #f])

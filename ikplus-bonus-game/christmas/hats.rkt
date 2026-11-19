@@ -18,7 +18,7 @@
 
 ;; Inks 1..4 are red, dark red, white and trim shadow. Ink 0 is transparent.
 
-; hat-rgb12 : vector?
+; hat-rgb12 : (vectorof (integer-in 0 #xfff))
 ;   Four twelve-bit RGB colors for hat inks 1 through 4: bright red, dark red, white and shading.
 (define hat-rgb12 '#(#xd12 #x813 #xfff #xabc))
 (struct hat-patch (x y width height inks) #:transparent)
@@ -33,7 +33,8 @@
 ;; inks : bytes?
 ;;   Row-major hat color indices; zero leaves the underlying fighter pixel unchanged.
 
-; hat-draw-origin : any/c any/c any/c boolean? -> (values number? number?)
+; hat-draw-origin : hat-patch? exact-integer? exact-integer? boolean? -> (values exact-integer?
+;     exact-integer?)
 ;   Converts a pose-relative hat offset to screen coordinates, reflecting it across the fighter's
 ;   80-pixel width when mirrored.
 (define (hat-draw-origin patch body-x body-y mirrored?)
@@ -41,7 +42,8 @@
   (values (+ body-x (if mirrored? (- 80 x (hat-patch-width patch)) x))
           (+ body-y (hat-patch-y patch))))
 
-; paint-hat! : any/c any/c any/c boolean? any/c -> void?
+; paint-hat! : hat-patch? exact-integer? exact-integer? boolean? (-> exact-integer? exact-integer?
+;     (integer-in 1 4) any/c) -> void?
 ;   Sends each opaque hat pixel to the supplied writer, applying the fighter's screen position and
 ;   mirroring.
 (define (paint-hat! patch body-x body-y mirrored? put!)

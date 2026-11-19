@@ -66,8 +66,9 @@
 ;; awards : (listof bonus-award?)
 ;;   Undrained score awards in reverse chronological order.
 
-; make-bonus-session : any/c [#:seed exact-integer?] [#:sound? boolean?] [#:sound-state any/c]
-;     [#:difficulty any/c] [#:spawn-distance exact-integer?] -> bonus-session?
+; make-bonus-session : (or/c #f masks?) [#:seed exact-integer?] [#:sound? boolean?] [#:sound-state
+;     sound?] [#:difficulty (or/c #f (integer-in 0 7))] [#:spawn-distance (integer-in 0 #xffff)] ->
+;     bonus-session?
 ;   Creates a ball world, defender, score tally and optional collision cache with the requested seed
 ;   and difficulty.
 (define (make-bonus-session masks #:seed [seed #x1988] #:sound? [sound? #f]
@@ -80,7 +81,7 @@
   (bonus-session (make-world #:seed seed #:difficulty difficulty #:spawn-distance distance)
                  defender (make-bonus-score) sound masks targets 0 'playing 0 #f #f 0 '()))
 
-; note-award! : any/c any/c any/c -> any/c
+; note-award! : bonus-session? symbol? exact-nonnegative-integer? -> void?
 ;   Queues a campaign score award with a new sequence ID and an amount in packed-BCD hundreds.
 (define (note-award! session kind hundreds)
   (define sequence (add1 (bonus-session-award-sequence session)))
@@ -89,19 +90,19 @@
                              (cons (bonus-award sequence kind hundreds)
                                    (bonus-session-awards session))))
 
-; bonus-take-awards! : any/c -> list?
+; bonus-take-awards! : bonus-session? -> (listof bonus-award?)
 ;   Returns pending score awards in chronological order and clears the queue.
 (define (bonus-take-awards! session)
   (define awards (bonus-session-awards session))
   (set-bonus-session-awards! session '())
   (reverse awards))
 
-; bonus-finished? : any/c -> boolean?
+; bonus-finished? : bonus-session? -> boolean?
 ;   Reports whether the turn has drained its active balls and entered the finished phase.
 (define (bonus-finished? session)
   (eq? (bonus-session-phase session) 'finished))
 
-; bonus-fighter : any/c -> any/c
+; bonus-fighter : bonus-session? -> fighter-placement?
 ;   Returns the current held-shield body placement or the active knockdown placement.
 (define (bonus-fighter session)
   (define reaction (bonus-session-reaction session))
@@ -109,7 +110,7 @@
       (reaction-placement reaction)
       (held-fighter-placement (bonus-session-defender session))))
 
-; bonus-shield : any/c -> any/c
+; bonus-shield : bonus-session? -> (or/c #f shield-placement?)
 ;   Returns the held or falling shield's visible placement, or #f once the loose shield has
 ;   disappeared.
 (define (bonus-shield session)
@@ -122,7 +123,9 @@
                                 (ball-screen-y object)))]
         [else #f]))
 
-; begin-hit! : any/c any/c any/c any/c -> any/c
+; begin-hit! : bonus-session? (integer-in 0 3) ball? (or/c #f (-> symbol? (or/c #f byte?) (or/c #f
+;     symbol?) (or/c #f symbol?) (or/c #f exact-nonnegative-integer?) exact-nonnegative-integer?
+;     exact-nonnegative-integer? exact-nonnegative-integer? void?)) -> void?
 ;   Starts the knockdown animation, releases a bouncing shield and queues the initial body-hit sound.
 (define (begin-hit! session slot b trace)
   (define defender (bonus-session-defender session))
@@ -135,11 +138,14 @@
   (set-bonus-session-phase! session 'recovering)
   (sound-note-first-hit! (bonus-session-sound session) slot #:trace trace))
 
-; empty-contacts : vector?
+; empty-contacts : (vectorof #f)
 ;   Four no-contact entries used when collision processing is disabled.
 (define empty-contacts '#(#f #f #f #f))
 
-; step-objects! : any/c any/c boolean? boolean? any/c -> void?
+; step-objects! : bonus-session? (or/c #f (vectorof (or/c #f 'shield 'player))) boolean? boolean?
+;     (or/c #f (-> symbol? (or/c #f byte?) (or/c #f symbol?) (or/c #f symbol?) (or/c #f
+;     exact-nonnegative-integer?) exact-nonnegative-integer? exact-nonnegative-integer?
+;     exact-nonnegative-integer? void?)) -> void?
 ;   Samples contacts, advances balls and the loose shield, records awards and detects turn completion.
 (define (step-objects! session overrides collisions? player-hit? trace)
   (define world (bonus-session-world session))
@@ -195,7 +201,9 @@
     (when (bonus-score-update-end! (bonus-session-score session) world)
       (note-award! session 'completion #x50))))
 
-; foreground! : any/c any/c any/c -> any/c
+; foreground! : bonus-session? (integer-in 0 15) (or/c #f (-> symbol? (or/c #f byte?) (or/c #f
+;     symbol?) (or/c #f symbol?) (or/c #f exact-nonnegative-integer?) exact-nonnegative-integer?
+;     exact-nonnegative-integer? exact-nonnegative-integer? void?)) -> (or/c void? shield?)
 ;   Advances the knockdown animation after a hit, otherwise applies the player's shield direction.
 (define (foreground! session nibble trace)
   (define reaction (bonus-session-reaction session))
@@ -212,8 +220,11 @@
 ;; comes from the previous foreground pass, so the new input affects the
 ;; following tick's collisions. Audio services continue at the result screen.
 
-; bonus-step! : any/c any/c [#:collisions? boolean?] [#:player-hit? boolean?] [#:contacts any/c]
-;     [#:trace any/c] -> any/c
+; bonus-step! : bonus-session? (integer-in 0 15) [#:collisions? boolean?] [#:player-hit? boolean?]
+;     [#:contacts (or/c #f (vectorof (or/c #f 'shield 'player)))] [#:trace (or/c #f (-> symbol? (or/c
+;     #f byte?) (or/c #f symbol?) (or/c #f symbol?) (or/c #f exact-nonnegative-integer?)
+;     exact-nonnegative-integer? exact-nonnegative-integer? exact-nonnegative-integer? void?))] ->
+;     (or/c #f effect-intent?)
 ;   One 50 Hz VBlank and the following foreground service.
 (define (bonus-step! session nibble #:collisions? [collisions? #t]
                      #:player-hit? [player-hit? #t]
@@ -222,12 +233,15 @@
 
 ;; Intro input and delayed audio can advance without servicing any objects.
 
-; bonus-hold-step! : any/c [any/c] [#:trace any/c] -> any/c
+; bonus-hold-step! : bonus-session? [(or/c #f (integer-in 0 15))] [#:trace (or/c #f (-> symbol? (or/c
+;     #f byte?) (or/c #f symbol?) (or/c #f symbol?) (or/c #f exact-nonnegative-integer?)
+;     exact-nonnegative-integer? exact-nonnegative-integer? exact-nonnegative-integer? void?))] ->
+;     (or/c #f effect-intent?)
 ;   Intro input and delayed audio can advance without servicing any objects.
 (define (bonus-hold-step! session [preview-nibble #f] #:trace [trace #f])
   (service-bonus! session preview-nibble #f #f #f #f trace))
 
-; bonus-clear-presentation! : any/c -> any/c
+; bonus-clear-presentation! : bonus-session? -> void?
 ;   Clears the cached fighter/shield collision planes and removes any loose shield at a scene handoff.
 (define (bonus-clear-presentation! session)
   (define targets (bonus-session-targets session))
@@ -235,7 +249,10 @@
     (update-collision-targets! targets (bonus-session-masks session) #f #f))
   (set-bonus-session-loose-shield! session #f))
 
-; service-bonus! : any/c any/c boolean? boolean? boolean? any/c any/c -> any/c
+; service-bonus! : bonus-session? (or/c #f (integer-in 0 15)) boolean? boolean? boolean? (or/c #f
+;     (vectorof (or/c #f 'shield 'player))) (or/c #f (-> symbol? (or/c #f byte?) (or/c #f symbol?)
+;     (or/c #f symbol?) (or/c #f exact-nonnegative-integer?) exact-nonnegative-integer?
+;     exact-nonnegative-integer? exact-nonnegative-integer? void?)) -> (or/c #f effect-intent?)
 ;   Services sound, optional ball motion and optional foreground input; shield-hit requests can be
 ;   promoted on this same tick.
 (define (service-bonus! session nibble objects? collisions? player-hit? overrides trace)

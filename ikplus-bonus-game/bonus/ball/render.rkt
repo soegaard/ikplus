@@ -104,7 +104,7 @@
   ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
-  ; draw-scene : any/c any/c [any/c] -> any/c
+  ; draw-scene : canvas? art-set? [(or/c #f gpu-context?)] -> void?
   ;   Every scene is rendered at the Amiga's native 320x200 resolution.
   (define (draw-scene canvas art [context #f])
     ;; Every scene is rendered at the Amiga's native 320x200 resolution.

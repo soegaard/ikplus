@@ -16,7 +16,7 @@
 (require (except-in skia make-font))
 (provide raw-fixed-integer draw-shadow-runs)
 
-; raw-fixed-integer : any/c -> exact-integer?
+; raw-fixed-integer : exact-integer? -> byte?
 ;   Bonus-object shadows consume the integer byte only ($C1EA/$C21E): their horizontal position
 ;   intentionally ignores the visible sprite's half-pixel fraction.
 (define (raw-fixed-integer fixed)
@@ -25,7 +25,8 @@
   ;; fraction.
   (bitwise-and (arithmetic-shift fixed -8) #xff))
 
-; draw-shadow-runs : any/c any/c any/c -> void?
+; draw-shadow-runs : canvas? (listof (list/c exact-integer? exact-integer? exact-positive-integer?))
+;     paint? -> void?
 ;   Each run is an exact one-pixel-high span from the retail one-bit mask.
 (define (draw-shadow-runs canvas runs paint)
   ;; Each run is an exact one-pixel-high span from the retail one-bit mask.

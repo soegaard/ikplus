@@ -89,8 +89,9 @@
 ;;   Counter incremented when display pixels or published colors change, for render-cache
 ;;   invalidation.
 
-; make-title-state : any/c [#:seed exact-integer?] [#:layout symbol?] [#:particle-start
-;     exact-integer?] [#:random-words any/c] -> any/c
+; make-title-state : title-bank? [#:seed (integer-in 0 #xffffffff)] [#:layout (or/c 'A 'B)]
+;     [#:particle-start (integer-in 0 3)] [#:random-words (or/c #f (-> (integer-in 0 #xffff)))] ->
+;     title-state?
 ;   Allocates the planar screen and title subsystems, validates layout options and resets the
 ;   sequence.
 (define (make-title-state bank #:seed [seed #x1988] #:layout [layout 'A]
@@ -107,32 +108,32 @@
   (title-reset! state)
   state)
 
-; data : any/c any/c -> any/c
+; data : title-state? symbol? -> bytes?
 ;   Retrieves a named byte table from this title state's asset bank.
 (define (data state name) (title-bank-data (title-state-bank state) name))
 
-; words : any/c any/c -> any/c
+; words : title-state? symbol? -> (vectorof (integer-in 0 #xffff))
 ;   Retrieves a named 16-bit word table from this title state's asset bank.
 (define (words state name) (title-bank-words (title-state-bank state) name))
 
-; screen : any/c -> any/c
+; screen : title-state? -> bytes?
 ;   Returns the mutable planar display buffer used by title painters.
 (define (screen state) (title-state-screen state))
 
-; palette : any/c -> any/c
+; palette : title-state? -> title-palette?
 ;   Returns the palette animation state associated with the title display.
 (define (palette state) (title-state-palette state))
 
-; advance! : any/c -> any/c
+; advance! : title-state? -> void?
 ;   Requests a transition to the next script stage on the following service.
 (define (advance! state) (set-title-state-advance?! state #t))
 
-; dirty! : any/c -> any/c
+; dirty! : title-state? -> void?
 ;   Invalidates cached title images by incrementing the display revision.
 (define (dirty! state)
   (set-title-state-revision! state (add1 (title-state-revision state))))
 
-; title-reset! : any/c [#:master exact-integer?] -> any/c
+; title-reset! : title-state? [#:master exact-integer?] -> void?
 ;   Restores title clocks, script position, random state, fighters, palette and display to their
 ;   startup values.
 (define (title-reset! state #:master [master 0])
@@ -157,7 +158,7 @@
   (puzzle-reset! (title-state-puzzle state) 7)
   (dirty! state))
 
-; prepare-title! : any/c -> any/c
+; prepare-title! : title-state? -> void?
 ;   Initializes the opening particles, paints the logo and requests the first animation stage.
 (define (prepare-title! state)
   (particles-reset! (title-state-particles state) (title-state-bank state)
@@ -167,14 +168,14 @@
   (advance! state)
   (dirty! state))
 
-; initialize-points! : any/c -> any/c
+; initialize-points! : title-state? -> void?
 ;   Restarts the particle palette wipe and color ramp, then requests the animation stage.
 (define (initialize-points! state)
   (set-title-state-raster! state #x23)
   (set-title-state-ramp-cursor! state 0)
   (advance! state))
 
-; paint-points! : any/c -> any/c
+; paint-points! : title-state? -> void?
 ;   Advances and draws the opening particles for the current stage tick, then invalidates the image
 ;   cache.
 (define (paint-points! state)
@@ -182,7 +183,7 @@
                    (screen state) (title-state-tick state))
   (dirty! state))
 
-; animate-points! : any/c -> any/c
+; animate-points! : title-state? -> void?
 ;   Runs the opening particle wipe, color ramp and late redirection until its 450-tick stage ends.
 (define (animate-points! state)
   (define tick (s16 (title-state-tick state)))
@@ -212,28 +213,28 @@
         (define offset (if (>= tick 390) 8 0))
         (for ([i (in-range 8)]) (palette-direct! p (+ i 8) (vector-ref late (+ offset i))))])]))
 
-; fade! : any/c any/c any/c -> void?
+; fade! : title-state? symbol? exact-integer? -> void?
 ;   Steps toward a named palette and requests the next stage when the fade finishes.
 (define (fade! state target interval)
   (when (palette-fade! (palette state) (words state target) interval) (advance! state)))
 
-; point-fade : any/c any/c -> procedure?
+; point-fade : symbol? exact-integer? -> (-> title-state? void?)
 ;   Builds a stage callback that fades toward a named palette while continuing particle animation.
 (define ((point-fade target interval) state)
   (fade! state target interval)
   (paint-points! state))
 
-; color-fade : any/c any/c -> procedure?
+; color-fade : symbol? exact-integer? -> (-> title-state? void?)
 ;   Builds a stage callback that advances after reaching a named palette at the specified fade
 ;   interval.
 (define ((color-fade target interval) state) (fade! state target interval))
 
-; hold : any/c -> procedure?
+; hold : exact-nonnegative-integer? -> (-> title-state? void?)
 ;   Builds a stage callback that waits until its local tick count reaches the requested duration.
 (define ((hold n) state)
   (when (>= (s16 (title-state-tick state)) n) (advance! state)))
 
-; draw-panel : any/c -> procedure?
+; draw-panel : (-> bytes? bytes? any/c) -> (-> title-state? void?)
 ;   Builds a stage callback that paints a title-art panel, invalidates the image and immediately
 ;   requests the next stage.
 (define ((draw-panel paint) state)
@@ -241,7 +242,7 @@
   (dirty! state)
   (advance! state))
 
-; release-preview! : any/c -> void?
+; release-preview! : title-state? -> void?
 ;   Fades in preview colors and schedules the first fighter update when that fade completes.
 (define (release-preview! state)
   (fade! state 'TitlePreviewReadyPalette 2)
@@ -249,7 +250,7 @@
     (fighter-preview-release! (title-state-preview state))
     (set-title-state-next-preview-service! state (title-state-service-count state))))
 
-; isolate-credits! : any/c -> any/c
+; isolate-credits! : title-state? -> void?
 ;   Draws the isolated credits with their dedicated palette and requests the following stage.
 (define (isolate-credits! state)
   (title-isolated-credits!
@@ -259,7 +260,7 @@
   (dirty! state)
   (advance! state))
 
-; clear-center! : any/c -> any/c
+; clear-center! : title-state? -> void?
 ;   Clears the central title panel and its upper palette entries before requesting the next stage.
 (define (clear-center! state)
   (title-center! (screen state) (data state 'TitleBlackPalette))
@@ -267,7 +268,7 @@
   (dirty! state)
   (advance! state))
 
-; init-puzzle! : any/c -> any/c
+; init-puzzle! : title-state? -> void?
 ;   Chooses an original reveal stride, resets the tile puzzle and installs its palette.
 (define (init-puzzle! state)
   (define selector (bitwise-and (random-byte! (title-state-rng state)) 6))
@@ -277,12 +278,12 @@
   (palette-install! (palette state) (words state 'TitlePuzzlePalette))
   (advance! state))
 
-; cycle-puzzle! : any/c -> any/c
+; cycle-puzzle! : title-state? -> void?
 ;   Advances puzzle palette cycling according to the wrapping master clock.
 (define (cycle-puzzle! state)
   (palette-cycle-puzzle! (palette state) (title-state-master state)))
 
-; reveal-puzzle! : any/c -> any/c
+; reveal-puzzle! : title-state? -> void?
 ;   Reveals the next puzzle tiles while cycling colors, advancing the script when the card is
 ;   complete.
 (define (reveal-puzzle! state)
@@ -292,7 +293,7 @@
     (advance! state))
   (dirty! state))
 
-; slide-puzzle! : any/c -> any/c
+; slide-puzzle! : title-state? -> void?
 ;   Moves the puzzle tiles one animation step and advances the script when the slide sequence
 ;   finishes.
 (define (slide-puzzle! state)
@@ -301,7 +302,7 @@
     (advance! state))
   (dirty! state))
 
-; split-puzzle! : any/c -> any/c
+; split-puzzle! : title-state? -> void?
 ;   Animates the puzzle card splitting apart and advances the script when all passes finish.
 (define (split-puzzle! state)
   (cycle-puzzle! state)
@@ -311,7 +312,7 @@
 
 ;; The handler index is the position in the R66 table at $2B02.
 
-; stages : vector?
+; stages : (vectorof (-> title-state? void?))
 ;   Ordered callbacks for the particle opening, credits, fighter preview, puzzle and help sequence.
 (define stages
   (vector
@@ -352,7 +353,7 @@
                                (words s 'TitleHelpColorStream))
        (advance! s)))))
 
-; stage-names : vector?
+; stage-names : (vectorof string?)
 ;   Diagnostic labels corresponding to script callbacks and the final preview stage.
 (define stage-names
   '#("Setup" "Particle setup" "Particle wipe" "Final points" "Point colors" "Fade to black"
@@ -363,27 +364,27 @@
              "Puzzle colors" "Split setup" "Split card" "Clear card" "Help setup"
              "Controls panel" "Help colors" "Final preview"))
 
-; title-stage-name : any/c -> any/c
+; title-stage-name : title-state? -> string?
 ;   Returns the diagnostic label for the currently active title stage.
 (define (title-stage-name state) (vector-ref stage-names (title-state-stage state)))
 
-; title-finished? : any/c -> boolean?
+; title-finished? : title-state? -> boolean?
 ;   Reports whether all 19 closing preview updates have completed.
 (define (title-finished? state) (= (title-state-exit-visits state) 19))
 
-; title-frame-revision : any/c -> any/c
+; title-frame-revision : title-state? -> exact-nonnegative-integer?
 ;   Returns the display revision used to decide whether a cached title image is stale.
 (define (title-frame-revision state) (title-state-revision state))
 
-; title-frame-bytes : any/c -> bytes?
+; title-frame-bytes : title-state? -> bytes?
 ;   Copies the planar title display into immutable bytes for capture or comparison.
 (define (title-frame-bytes state) (bytes->immutable-bytes (screen state)))
 
-; title-visible-words : any/c -> list?
+; title-visible-words : title-state? -> (listof (integer-in 0 #xffff))
 ;   Returns the currently published Amiga palette words as a list.
 (define (title-visible-words state) (vector->list (title-palette-visible (palette state))))
 
-; title-vblank! : any/c [#:frozen? boolean?] -> void?
+; title-vblank! : title-state? [#:frozen? boolean?] -> void?
 ;   Advances service clocks, publishes palette changes and visits the current script stage unless
 ;   frozen.
 (define (title-vblank! state #:frozen? [frozen? #f])
@@ -405,7 +406,7 @@
         (set-title-state-script-finished?! state #t)
         (unless frozen? ((vector-ref stages stage) state)))))
 
-; title-preview-visit! : any/c -> void?
+; title-preview-visit! : title-state? -> void?
 ;   Runs a due miniature-fighter update, captures and draws replica history, and counts closing
 ;   preview visits.
 (define (title-preview-visit! state)
@@ -427,7 +428,7 @@
       (set-title-state-preview-frame! state (u16 (add1 frame)))
       (dirty! state))))
 
-; title-step! : any/c -> void?
+; title-step! : title-state? -> void?
 ;   Performs one 50 Hz title service, including the startup delay or a due preview update.
 (define (title-step! state)
   (unless (title-finished? state)
@@ -439,12 +440,12 @@
        (when (zero? remaining) (prepare-title! state))]
       [else (title-preview-visit! state)])))
 
-; title-write-rgba! : any/c any/c -> any/c
+; title-write-rgba! : title-state? bytes? -> void?
 ;   Converts the planar title screen and its raster-dependent colors into the caller's RGBA buffer.
 (define (title-write-rgba! state pixels)
   (palette-write-rgba! (palette state) (screen state) pixels))
 
-; title-snapshot : any/c -> hash?
+; title-snapshot : title-state? -> (hash/c symbol? jsexpr?)
 ;   Collects script, palette, puzzle and fighter state for deterministic diagnostics.
 (define (title-snapshot state)
   (define p (palette state))

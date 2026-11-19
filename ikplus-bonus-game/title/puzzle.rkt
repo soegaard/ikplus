@@ -65,7 +65,7 @@
 ;; direction : exact-integer?
 ;;   Slide direction code: 0 right, 1 down, 2 left, 3 up.
 
-; make-puzzle : any/c -> puzzle?
+; make-puzzle : title-bank? -> puzzle?
 ;   Decodes both original move schedules and initializes reveal, slide and split counters.
 (define (make-puzzle bank)
   (define schedules
@@ -80,7 +80,7 @@
                 (move x y length dir)))))
   (puzzle schedules 0 0 7 0 0 80 2))
 
-; puzzle-reset! : any/c any/c -> any/c
+; puzzle-reset! : puzzle? exact-positive-integer? -> void?
 ;   Restarts reveal and slide progress with the selected modular tile stride and two fresh split
 ;   passes.
 (define (puzzle-reset! p stride)
@@ -91,7 +91,7 @@
   (set-puzzle-move-pixels! p 0)
   (puzzle-start-split! p))
 
-; puzzle-reveal! : any/c any/c any/c any/c -> boolean?
+; puzzle-reveal! : puzzle? bytes? title-bank? (or/c 'A 'B) -> boolean?
 ;   Copies one mapped tile into the card, advances the modular destination and reports completion
 ;   after sixty tiles.
 (define (puzzle-reveal! p screen bank layout)
@@ -109,7 +109,7 @@
 ;; A horizontal carry starts at the exposed edge and continues through
 ;; the receiving tile. Each row and plane gets its own zero carry.
 
-; shift-row! : any/c any/c any/c boolean? -> any/c
+; shift-row! : bytes? exact-nonnegative-integer? exact-positive-integer? boolean? -> byte?
 ;   A horizontal carry starts at the exposed edge and continues through the receiving tile.
 (define (shift-row! screen start width right?)
   (define step (if right? 1 -1))
@@ -123,7 +123,7 @@
       [else (bytes-set! screen i (bitwise-ior carry (u8 (arithmetic-shift byte 1))))
             (arithmetic-shift byte -7)])))
 
-; slide-move! : any/c any/c -> any/c
+; slide-move! : bytes? move? -> (or/c 13 16)
 ;   Shifts the selected tile strip by one pixel and returns the pixel count needed to finish that
 ;   move.
 (define (slide-move! screen m)
@@ -156,7 +156,7 @@
      13]
     [else (error 'puzzle-slide! "invalid strip direction")]))
 
-; puzzle-slide! : any/c any/c any/c -> boolean?
+; puzzle-slide! : puzzle? bytes? (or/c 'A 'B) -> boolean?
 ;   Advances one pixel of the scheduled slide, moving to the next command at a full tile displacement.
 (define (puzzle-slide! p screen layout)
   (define moves (hash-ref (puzzle-moves p) layout))
@@ -171,13 +171,13 @@
          (set-puzzle-move-pixels! p count))
      #f]))
 
-; puzzle-start-split! : any/c -> any/c
+; puzzle-start-split! : puzzle? -> void?
 ;   Resets the two eighty-update outward/inward separation passes.
 (define (puzzle-start-split! p)
   (set-puzzle-split-left! p 80)
   (set-puzzle-split-passes! p 2))
 
-; split-vertical! : any/c boolean? -> any/c
+; split-vertical! : bytes? boolean? -> void?
 ;   Moves the selected bitplane's upper and lower card halves one row apart or together, clearing
 ;   exposed rows.
 (define (split-vertical! screen inward?)
@@ -195,7 +195,7 @@
   (when inward? (bytes-copy! screen (at 0) zero-row))
   (bytes-copy! screen (at 39) zero-row))
 
-; puzzle-split! : any/c any/c any/c -> boolean?
+; puzzle-split! : puzzle? bytes? exact-nonnegative-integer? -> boolean?
 ;   Shifts horizontal card halves each update and vertical halves on odd ticks, reporting completion
 ;   after both passes.
 (define (puzzle-split! p screen master-tick)

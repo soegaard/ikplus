@@ -22,18 +22,18 @@
 
 (provide fight-controller-code translate-human-controls! translate-fighter-controls! input-move)
 
-; input-move : any/c any/c any/c boolean? -> any/c
+; input-move : fight-bank? (integer-in 0 31) (integer-in 0 1) boolean? -> byte?
 ;   Maps a five-bit control code to a move using facing and the normal or close-threat control table.
 (define (input-move bank code facing context?)
   (unless (and (exact-integer? code) (<= 0 code 31))
     (raise-argument-error 'input-move "integer in [0,31]" code))
   (bank-u8 bank 'controls (+ #x6e6c code (* facing 32) (if context? 64 0))))
 
-; ordered-opponents : vector?
+; ordered-opponents : (vectorof (vector/c (integer-in 0 2) (integer-in 0 2)))
 ;   The two other fighter slots, in the order used by close-threat input lookup.
 (define ordered-opponents '#(#(1 2) #(0 2) #(0 1)))
 
-; context-map? : any/c any/c -> any/c
+; context-map? : fight-state? fighter? -> boolean?
 ;   Reports whether a nearby facing opponent's threat should select the alternate human control table.
 (define (context-map? state f)
   (define opponents (vector-ref ordered-opponents (fighter-slot f)))
@@ -45,7 +45,7 @@
              (let-values ([(g q) (pair-geometry f (fighter-at state (vector-ref opponents 1)))])
                (and (fighters-facing? g) (< q 8)))))))
 
-; translate-human-controls! : any/c any/c [#:results? boolean?] -> any/c
+; translate-human-controls! : fight-state? (vectorof (integer-in 0 31)) [#:results? boolean?] -> void?
 ;   Normalizes controller codes into fighter slots and translates them into move requests for play or
 ;   results.
 (define (translate-human-controls! state controller-codes #:results? [results? #f])
@@ -57,7 +57,8 @@
 
 ;; The simulation calls this only after validating the tick snapshot.
 
-; translate-fighter-controls! : any/c any/c [#:results? boolean?] -> void?
+; translate-fighter-controls! : fight-state? (vector/c (integer-in 0 31) (integer-in 0 31) (integer-in
+;     0 31)) [#:results? boolean?] -> void?
 ;   The simulation calls this only after validating the tick snapshot.
 (define (translate-fighter-controls! state controller-codes #:results? [results? #f])
   (for ([f (in-vector (fight-state-fighters state))] [code (in-vector controller-codes)])

@@ -17,7 +17,7 @@
          "../../campaign/session.rkt" "../../campaign/tests/fixtures.rkt"
          "../../fight/state.rkt" "../../fight/session.rkt")
 
-; defaults : any/c
+; defaults : (vectorof score-row?)
 ;   Original Top-50 table used as the baseline for qualification, entry or persistence checks.
 (define defaults (make-default-highscore-table (load-highscore-bank)))
 

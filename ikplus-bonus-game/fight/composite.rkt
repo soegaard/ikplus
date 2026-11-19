@@ -21,8 +21,8 @@
 (provide compose-fight-indices! fight-indices->rgba! make-fight-palette
          fight-width fight-height transparent-index)
 
-; compose-fight-indices! : any/c any/c any/c [#:paused? boolean?] [#:bonus-shadows? boolean?]
-;     [#:hats any/c] -> any/c
+; compose-fight-indices! : fight-bank? fight-display? bytes? [#:paused? boolean?] [#:bonus-shadows?
+;     boolean?] [#:hats (or/c #f (vectorof (or/c #f hat-patch?)))] -> bytes?
 ;   Builds the palette-index overlay in drawing order: bodies, scene message, shadow filter, belt
 ;   message and HUD.
 (define (compose-fight-indices! bank frame dest #:paused? [paused? #f]
@@ -38,7 +38,7 @@
   (draw-fight-hud! bank frame put! sprite! paused?)
   dest)
 
-; make-fight-palette : any/c any/c [#:bomb? boolean?] -> any/c
+; make-fight-palette : fight-bank? (listof (integer-in 0 #xfff)) [#:bomb? boolean?] -> bytes?
 ;   Builds per-scanline RGBA palettes with score-derived belts, floor-shadow colors and local
 ;   player/cosmetic extensions.
 (define (make-fight-palette bank belts #:bomb? [bomb? #f])
@@ -67,7 +67,7 @@
                   (* 17 (bitwise-and (arithmetic-shift rgb12 shift) 15)))))
   rgba)
 
-; fight-indices->rgba! : any/c any/c any/c -> any/c
+; fight-indices->rgba! : bytes? bytes? bytes? -> bytes?
 ;   Converts indexed pixels through their scanline palette, writing transparent RGBA for the
 ;   untouched-pixel sentinel.
 (define (fight-indices->rgba! pixels palette rgba)

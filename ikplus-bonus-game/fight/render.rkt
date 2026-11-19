@@ -39,14 +39,14 @@
 ;; image : (or/c #f image?)
 ;;   Cached composed Skia image, or #f when no image has been allocated.
 
-; make-fight-renderer : any/c -> fight-renderer?
+; make-fight-renderer : fight-bank? -> fight-renderer?
 ;   Allocates reusable overlay buffers and an empty palette/image cache for the supplied fight bank.
 (define (make-fight-renderer bank)
   (define size (* fight-width fight-height))
   (fight-renderer bank (make-bytes size) (make-bytes (* 4 size))
                   #f #f #f #f #f))
 
-; fight-renderer-close! : any/c -> any/c
+; fight-renderer-close! : fight-renderer? -> void?
 ;   Releases the cached Skia image and clears its frame key and GPU context.
 (define (fight-renderer-close! renderer)
   (when (fight-renderer-image renderer)
@@ -55,7 +55,8 @@
   (set-fight-renderer-key! renderer #f)
   (set-fight-renderer-context! renderer #f))
 
-; fight-renderer-image! : any/c any/c boolean? [any/c] [#:hats any/c] -> any/c
+; fight-renderer-image! : fight-renderer? fight-display? boolean? [(or/c #f gpu-context?)] [#:hats
+;     (or/c #f (vectorof (or/c #f hat-patch?)))] -> image?
 ;   Builds a cache key from the visible fight state, pause blink phase and hats, then returns the
 ;   composed image.
 (define (fight-renderer-image! renderer frame paused? [context #f] #:hats [hats #f])
@@ -74,7 +75,8 @@
                                                      #:paused? display-paused? #:hats hats))
                            context))
 
-; fight-renderer-compose! : any/c any/c any/c any/c any/c -> any/c
+; fight-renderer-compose! : fight-renderer? any/c (listof (integer-in 0 #xfff)) (-> fight-bank? bytes?
+;     any/c) (or/c #f gpu-context?) -> image?
 ;   Reuses a matching image or invokes the painter, refreshes belt colors and creates a CPU or GPU
 ;   image from the result.
 (define (fight-renderer-compose! renderer key belts paint! context)

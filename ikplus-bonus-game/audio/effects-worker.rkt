@@ -46,7 +46,7 @@
     "../assets/jingle-bells.mod"
     "../assets/good-king-wenceslas.mod"))
 
-; load-christmas-mods : [any/c] -> list?
+; load-christmas-mods : [(-> exn:fail? any/c)] -> (listof mod-score?)
 ;   Loads the seasonal scores in playlist order, reporting and skipping any score that fails to load.
 (define (load-christmas-mods [on-error raise])
   (for/list ([path (in-list christmas-mod-paths)]
@@ -56,7 +56,7 @@
              #:when score)
     score))
 
-; start-effects-worker : any/c -> any/c
+; start-effects-worker : place-channel? -> void?
 ;   Prepares samples and music, opens and primes the audio device, then runs the worker with
 ;   guaranteed device cleanup.
 (define (start-effects-worker channel)
@@ -95,7 +95,7 @@
 ;; transients in that window. Catch up to the intended sample position
 ;; after a real stall, and discard clips that would already be over.
 
-; start-frame : any/c any/c -> any/c
+; start-frame : play-effect? real? -> exact-nonnegative-integer?
 ;   Normal GUI timer jitter plus one PCM block fits in 30 ms.
 (define (start-frame command time)
   (define late (- time (play-effect-due-ms command)))
@@ -105,7 +105,8 @@
 
 ;; The worker owns the device and writes one block per service during play.
 
-; run-effects-worker : any/c any/c any/c [any/c] -> void?
+; run-effects-worker : place-channel? pcm-backend? (hash/c (cons/c (integer-in 0 17) (integer-in 292
+;     427)) bytes?) [(or/c #f music-mixer?)] -> void?
 ;   The worker owns the device and writes one block per service during play.
 (define (run-effects-worker channel backend bank [mixer #f])
   (define write! (pcm-backend-write! backend))

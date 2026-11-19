@@ -51,7 +51,7 @@
       (and passed? success?))))
 (module+ main
 
-  ; group : any/c
+  ; group : (or/c #f "model" "presentation" "native")
   ;   Required test-group selector; #f means no --model, --presentation or --native option was
   ;   supplied.
   (define group #f)

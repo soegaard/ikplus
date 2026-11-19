@@ -21,23 +21,23 @@
 ;;   racket tools/racket/ball-demo.rkt [ticks=800] [random-seed=6536] > trajectories.csv
 ;; All x/y output values are reconstructed original display pixel positions.
 
-; argv : any/c
+; argv : (vectorof string?)
 ;   Positional command-line arguments specifying tick limit and optional random seed.
 (define argv (current-command-line-arguments))
 
-; ticks : any/c
+; ticks : exact-nonnegative-integer?
 ;   Number of ball-world services to simulate, defaulting to 800.
 (define ticks (if (positive? (vector-length argv))
                   (or (string->number (vector-ref argv 0)) 800)
                   800))
 
-; seed : any/c
+; seed : exact-integer?
 ;   Deterministic spawn seed from the second argument, defaulting to $1988.
 (define seed (if (> (vector-length argv) 1)
                  (or (string->number (vector-ref argv 1)) #x1988)
                  #x1988))
 
-; w : any/c
+; w : world?
 ;   Ball simulation whose spawns and motion are printed by this command-line demo.
 (define w (make-world #:seed seed))
 (displayln "tick,time_seconds,slot,x,y,vx_raw,vy_raw,sprite,phase,flags,bounces")

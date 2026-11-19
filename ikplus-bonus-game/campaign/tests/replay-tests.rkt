@@ -23,13 +23,14 @@
 ;; then make repeated down-right shin-kick requests. This is an input-only
 ;; replay: no round, score, time, collision, or ball state is injected.
 
-; fight-buttons : any/c -> any/c
+; fight-buttons : exact-nonnegative-integer? -> exact-nonnegative-integer?
 ;   Seed 49, speed NORMAL, white fighter.
 (define (fight-buttons tick)
   (cond [(< tick 76) 0] [(< tick 190) pad-right]
         [(< (modulo tick 35) 23) (bitwise-ior pad-down pad-right)] [else 0]))
 
-; replay : any/c any/c boolean? -> (values list? list? any/c)
+; replay : (or/c 'keyboard 'controller) exact-positive-integer? boolean? -> (values (listof list?)
+;     (listof list?) fight-display?)
 ;   Replays fixed fight inputs through round seven, collecting bonus transitions and awards while
 ;   varying input source, batching and view reads.
 (define (replay source batch-size read-views?)

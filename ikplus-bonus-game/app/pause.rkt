@@ -95,19 +95,19 @@
   ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
-  ; fight-pause-start-ms : any/c
+  ; fight-pause-start-ms : (or/c #f real?)
   ;   The monotonic reference time used for paused HUD blinking.
   (define fight-pause-start-ms #f)
 
-  ; fight-pause-phase? : any/c
+  ; fight-pause-phase? : boolean?
   ;   The latched bit-4 phase used for paused HUD blinking.
   (define fight-pause-phase? #f)
 
-  ; paused? : any/c
+  ; paused? : boolean?
   ;   The application freeze flag checked before simulation updates.
   (define paused? #f)
 
-  ; pause-control : any/c
+  ; pause-control : pause-control?
   ;   The controller for manual pause, animated fight pause and forced freezes.
   (define pause-control (make-pause-control))
 
@@ -142,7 +142,7 @@
                (request-frame!))]
             [else (change-pause! #t)])))
 
-  ; change-pause! : boolean? [#:reason symbol?] -> any/c
+  ; change-pause! : boolean? [#:reason symbol?] -> void?
   ;   Applies a pause request with its reason and synchronizes input, clock and audio gates.
   (define (change-pause! pause? #:reason [reason 'manual])
     (set! paused? pause?)
@@ -163,7 +163,7 @@
     (refresh-labels!)
     (request-frame!))
 
-  ; advance-one! : -> any/c
+  ; advance-one! : -> void?
   ;   Performs one permitted manual simulation step while paused and refreshes the frame and
   ;   diagnostics.
   (define (advance-one!)
@@ -194,7 +194,7 @@
       (refresh-labels!)
       (request-frame!)))
 
-  ; reset-pause! : -> any/c
+  ; reset-pause! : -> void?
   ;   Clears pause state unless a device-recovery slot requires a freeze, then synchronizes the button
   ;   label and audio.
   (define (reset-pause!)
@@ -205,7 +205,7 @@
     (when pause-button (send pause-button set-label (if paused? "Resume" "Pause")))
     (sync-audio-pause!))
 
-  ; fight-pause-tick : -> any/c
+  ; fight-pause-tick : -> (or/c #f exact-nonnegative-integer?)
   ;   Selects the active fight, campaign-bonus or attract-score counter used for pause-HUD blinking.
   (define (fight-pause-tick)
     (cond [(and campaign (or (bonus-scene?) (bomb-scene?))) (campaign-tick campaign)]
@@ -221,34 +221,34 @@
     (set! fight-pause-start-ms (and base (current-inexact-monotonic-milliseconds)))
     (set! fight-pause-phase? (and base (bitwise-bit-set? base 4))))
 
-  ; paused?-ref : -> any/c
+  ; paused?-ref : -> boolean?
   ;   Returns the application freeze flag checked before simulation updates.
   (define (paused?-ref) paused?)
 
-  ; paused?-set! : any/c -> void?
+  ; paused?-set! : boolean? -> void?
   ;   Replaces the application freeze flag checked before simulation updates.
   (define (paused?-set! value) (set! paused? value))
 
-  ; pause-control-ref : -> any/c
+  ; pause-control-ref : -> pause-control?
   ;   Returns the controller for manual pause, animated fight pause and forced freezes.
   (define (pause-control-ref) pause-control)
 
-  ; pause-control-set! : any/c -> void?
+  ; pause-control-set! : pause-control? -> void?
   ;   Replaces the controller for manual pause, animated fight pause and forced freezes.
   (define (pause-control-set! value) (set! pause-control value))
 
-  ; fight-pause-start-ms-ref : -> any/c
+  ; fight-pause-start-ms-ref : -> (or/c #f real?)
   ;   Returns the monotonic reference time used for paused HUD blinking.
   (define (fight-pause-start-ms-ref) fight-pause-start-ms)
 
-  ; fight-pause-start-ms-set! : any/c -> void?
+  ; fight-pause-start-ms-set! : (or/c #f real?) -> void?
   ;   Replaces the monotonic reference time used for paused HUD blinking.
   (define (fight-pause-start-ms-set! value) (set! fight-pause-start-ms value))
 
-  ; fight-pause-phase?-ref : -> any/c
+  ; fight-pause-phase?-ref : -> boolean?
   ;   Returns the latched bit-4 phase used for paused HUD blinking.
   (define (fight-pause-phase?-ref) fight-pause-phase?)
 
-  ; fight-pause-phase?-set! : any/c -> void?
+  ; fight-pause-phase?-set! : boolean? -> void?
   ;   Replaces the latched bit-4 phase used for paused HUD blinking.
   (define (fight-pause-phase?-set! value) (set! fight-pause-phase? value)))

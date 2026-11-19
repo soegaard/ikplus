@@ -25,7 +25,7 @@
 ;   Game source root whose maintained Racket files are checked for house-style conformance.
 (define-runtime-path game-root "../..")
 
-; ignored-directories : list?
+; ignored-directories : (listof string?)
 ;   Generated or repository-metadata directories excluded from maintained Racket source discovery.
 (define ignored-directories '("compiled" "__pycache__" ".git"))
 
@@ -40,7 +40,7 @@
               #:when (equal? (path-get-extension path) #".rkt")) path)
    path<?))
 
-; definition-forms : any/c -> any/c
+; definition-forms : syntax? -> (listof syntax?)
 ;   Finds module, submodule and unit definitions without treating local expressions as APIs.
 (define (definition-forms stx)
   (define elements (syntax->list stx))
@@ -60,7 +60,7 @@
                          define-signature define-state-link))
             (list stx) '())])]))
 
-; binding-name : any/c -> any/c
+; binding-name : syntax? -> symbol?
 ;   Returns the documented binding name for a variable, function or grouped definition.
 (define (binding-name stx)
   (define value (syntax->datum stx))
@@ -162,11 +162,11 @@
 (define (check-file path) (check-source (file->string path) path))
 (module+ main
 
-  ; paths : any/c
+  ; paths : (listof path?)
   ;   Maintained Racket source files selected for this house-style check.
   (define paths (maintained-racket-files game-root))
 
-  ; failures : any/c
+  ; failures : (listof string?)
   ;   Style violations collected across all checked source files.
   (define failures (append-map check-file paths))
   (for-each displayln failures)

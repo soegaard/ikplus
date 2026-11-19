@@ -22,78 +22,77 @@
   (import)
   (export pause^)
 
-  ; paused? : any/c
+  ; paused? : boolean?
   ;   Test-controlled freeze flag used to exclude paused frames from timing measurements.
   (define paused? #f)
 
-  ; paused?-ref : -> any/c
+  ; paused?-ref : -> boolean?
   ;   Returns the fixture's freeze flag for the timing unit.
   (define (paused?-ref) paused?)
 
-  ; paused?-set! : any/c -> void?
+  ; paused?-set! : boolean? -> void?
   ;   Changes the fixture's freeze flag without running any gameplay pause logic.
   (define (paused?-set! value) (set! paused? value))
 
-  ; advance-one! : any/c
+  ; advance-one! : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never single-step simulation.
   (define advance-one! void)
 
-  ; cancel-fight-pause-request! : any/c
+  ; cancel-fight-pause-request! : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never cancel an animated pause request.
   (define cancel-fight-pause-request! void)
 
-  ; change-pause! : any/c
+  ; change-pause! : (->* () () #:rest list? void?)
   ;   Inert pause-change callback required by the unit signature; timing checks do not exercise pause
   ;   transitions.
   (define change-pause! void)
 
-  ; fight-pause-phase?-ref : any/c
+  ; fight-pause-phase?-ref : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never read the pause blink phase.
   (define fight-pause-phase?-ref void)
 
-  ; fight-pause-phase?-set! : any/c
+  ; fight-pause-phase?-set! : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never update the pause blink phase.
   (define fight-pause-phase?-set! void)
 
-  ; fight-pause-start-ms-ref : any/c
+  ; fight-pause-start-ms-ref : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never read the pause blink timestamp.
   (define fight-pause-start-ms-ref void)
 
-  ; fight-pause-start-ms-set! : any/c
+  ; fight-pause-start-ms-set! : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never update the pause blink timestamp.
   (define fight-pause-start-ms-set! void)
 
-  ; fight-pause-tick : any/c
+  ; fight-pause-tick : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never compute a pause display tick.
   (define fight-pause-tick void)
 
-  ; next-spawn! : any/c
+  ; next-spawn! : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never advance to a spawn.
   (define next-spawn! void)
 
-  ; pause-control-ref : any/c
+  ; pause-control-ref : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never read the pause controller.
   (define pause-control-ref void)
 
-  ; pause-control-set! : any/c
+  ; pause-control-set! : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never replace the pause controller.
   (define pause-control-set! void)
 
-  ; reset-pause! : any/c
+  ; reset-pause! : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never reset pause state.
   (define reset-pause! void)
 
-  ; reset-pause-hud! : any/c
+  ; reset-pause-hud! : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never reset the paused HUD.
   (define reset-pause-hud! void)
 
-  ; toggle-pause! : any/c
+  ; toggle-pause! : (->* () () #:rest list? void?)
   ;   No-op signature stub: these timing tests never toggle pause.
   (define toggle-pause! void)
   )
 
-; export : any/c any/c any/c -> any/c
-;   Validates clock resets, the bounded gap ring and pause exclusions via unit interfaces.
+;; Link the real clock/timing units to the pause fixture and expose their bindings to the tests.
 (define-values/invoke-unit/infer
   (export clock^ timing^ pause^)
   (link clock@ pause-fixture@ timing@))

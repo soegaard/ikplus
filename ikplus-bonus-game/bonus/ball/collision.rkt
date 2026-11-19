@@ -89,7 +89,7 @@
 ;; A native 320x200 bitplane contains 8,000 bytes. The leftmost pixel of each
 ;; byte is bit 7, matching the 68000's big-endian longword intersections.
 
-; mark-coverage! : any/c any/c any/c any/c [#:mirror? boolean?] -> void?
+; mark-coverage! : bytes? coverage? exact-integer? exact-integer? [#:mirror? boolean?] -> void?
 ;   A native 320x200 bitplane contains 8,000 bytes.
 (define (mark-coverage! plane shape left top #:mirror? [mirror? #f])
   (for* ([y (in-range (coverage-height shape))]
@@ -105,7 +105,8 @@
                   (bitwise-ior (bytes-ref plane offset)
                                (arithmetic-shift #x80 (- (remainder pixel-x 8))))))))
 
-; refresh-targets! : any/c any/c any/c any/c any/c -> any/c
+; refresh-targets! : collision-targets? (vectorof coverage?) (hash/c exact-nonnegative-integer?
+;     coverage?) (or/c #f fighter-placement?) (or/c #f shield-placement?) -> collision-planes?
 ;   Repaints each collision plane whose fighter or shield placement differs from the cached placement.
 (define (refresh-targets! targets shields fighters fighter shield)
   (define planes (collision-targets-planes targets))
@@ -126,14 +127,16 @@
     (set-collision-targets-shield! targets shield))
   planes)
 
-; update-collision-targets! : any/c any/c any/c any/c -> void?
+; update-collision-targets! : collision-targets? masks? (or/c #f fighter-placement?) (or/c #f
+;     shield-placement?) -> void?
 ;   Refreshes the fighter and shield collision planes from the supplied visible placements.
 (define (update-collision-targets! targets collisions fighter shield)
   (refresh-targets! targets (masks-shields collisions) (masks-fighters collisions)
                     fighter shield)
   (void))
 
-; make-planes : any/c any/c any/c -> collision-planes?
+; make-planes : (vectorof coverage?) (hash/c exact-nonnegative-integer? coverage?) (integer-in 0 6) ->
+;     collision-planes?
 ;   Builds immutable fighter and shield collision planes for one shield-state table entry.
 (define (make-planes shields fighters state)
   (define held (shield state))
@@ -143,13 +146,14 @@
   (collision-planes (bytes->immutable-bytes (collision-planes-fighter planes))
                     (bytes->immutable-bytes (collision-planes-shield planes))))
 
-; read-coverage : any/c -> coverage?
+; read-coverage : (hash/c symbol? (or/c exact-positive-integer? (listof exact-nonnegative-integer?)))
+;     -> coverage?
 ;   Decodes a JSON mask's dimensions and row bitsets into a coverage record.
 (define (read-coverage h)
   (coverage (hash-ref h 'width) (hash-ref h 'height)
             (list->vector (hash-ref h 'rows))))
 
-; load-visible-collision-masks : [any/c] -> masks?
+; load-visible-collision-masks : [path-string?] -> masks?
 ;   Loads ball, shield and fighter coverage and precomputes collision planes for every held-shield
 ;   state.
 (define (load-visible-collision-masks [path saved-masks])
@@ -170,7 +174,7 @@
          (for/vector ([state (in-range shield-table-state-count)])
            (make-planes shields fighters state))))
 
-; opaque-at? : any/c any/c any/c [boolean?] -> any/c
+; opaque-at? : coverage? exact-integer? exact-integer? [boolean?] -> boolean?
 ;   Tests a local mask pixel, returning #f outside its bounds and optionally reflecting it
 ;   horizontally.
 (define (opaque-at? shape x y [mirrored? #f])
@@ -179,7 +183,8 @@
        (bitwise-bit-set? (vector-ref (coverage-rows shape) y)
                          (if mirrored? x (- (coverage-width shape) 1 x)))))
 
-; mask-contact? : any/c any/c any/c any/c any/c any/c [#:mirror-b? boolean?] -> any/c
+; mask-contact? : coverage? exact-integer? exact-integer? coverage? exact-integer? exact-integer?
+;     [#:mirror-b? boolean?] -> boolean?
 ;   Tests whether two positioned coverage masks share an opaque screen pixel.
 (define (mask-contact? a ax ay b bx by #:mirror-b? [mirror-b? #f])
   (for/or ([y (in-range (max ay by)
@@ -195,7 +200,7 @@
 ;; Horizontal clipping is included for direct tests. The retail [119,270)
 ;; eligibility gate guarantees an in-bounds aligned 32-pixel read in play.
 
-; plane-word : any/c any/c any/c -> any/c
+; plane-word : bytes? exact-integer? exact-integer? -> (integer-in 0 #xffffffff)
 ;   Four native bitplane bytes form one big-endian 32-bit collision word.
 (define (plane-word plane y aligned-x)
   (for/fold ([word 0]) ([part (in-range 4)])
@@ -214,7 +219,8 @@
 ;; The original loops over twelve rows, even though the provisional visible
 ;; atlas supplies only eleven. Its unknown twelfth row is currently zero.
 
-; buffer-intersection-bits : any/c any/c any/c any/c -> any/c
+; buffer-intersection-bits : coverage? exact-integer? exact-integer? collision-planes? -> (values
+;     (integer-in 0 #xffffffff) (integer-in 0 #xffffffff))
 ;   Returns the actual D0 (fighter) and D1 (shield) intersection bitfields.
 (define (buffer-intersection-bits projectile blitter-x top scene)
   (define aligned-x (- (* 16 (quotient blitter-x 16)) 32))
@@ -236,7 +242,8 @@
                                       (plane-word (collision-planes-shield scene)
                                                   y aligned-x))))))
 
-; contact-bits : any/c any/c any/c -> any/c
+; contact-bits : ball? masks? collision-planes? -> (values (integer-in 0 #xffffffff) (integer-in 0
+;     #xffffffff))
 ;   $C3B0 checks the X assembled for the blitter, before -32 correction.
 (define (contact-bits b collisions planes)
   ;; $C3B0 checks the X assembled for the blitter, before -32 correction.
@@ -249,12 +256,14 @@
        blitter-x (ball-screen-y b)
        planes)))
 
-; retail-collision-bits : any/c any/c any/c -> any/c
+; retail-collision-bits : ball? shield? masks? -> (values (integer-in 0 #xffffffff) (integer-in 0
+;     #xffffffff))
 ;   Samples fighter and shield contact bits using the defender's precomputed shield-state planes.
 (define (retail-collision-bits b defender collisions)
   (contact-bits b collisions (vector-ref (masks-planes collisions) (shield-state defender))))
 
-; snapshot-bonus-contacts : any/c any/c any/c [#:player-hit? boolean?] -> vector?
+; snapshot-bonus-contacts : world? masks? (or/c shield? collision-targets?) [#:player-hit? boolean?]
+;     -> (vectorof (or/c #f 'shield 'player))
 ;   Classifies each eligible ball's contact before movement, giving shield coverage priority over the
 ;   fighter.
 (define (snapshot-bonus-contacts world collisions targets #:player-hit? [player-hit? #t])
@@ -270,7 +279,8 @@
                  [(and player-hit? (not (zero? fighter-bits))) 'player]
                  [else #f])))))
 
-; apply-retail-buffer-collisions! : any/c any/c any/c [#:player-hit? boolean?] -> list?
+; apply-retail-buffer-collisions! : world? shield? masks? [#:player-hit? boolean?] -> (listof (list/c
+;     (or/c 'shield 'player) (integer-in 0 3)))
 ;   Visits balls in descending slot order, applies shield deflections or body hits and returns the
 ;   resulting events.
 (define (apply-retail-buffer-collisions! world defender collisions
@@ -296,7 +306,8 @@
 ;; $BAE2 bypasses tests for
 ;; deflected ($13) projectiles; $BAEA handles shield D1 before fighter D0.
 
-; apply-visible-collisions! : any/c any/c any/c [#:player-hit? boolean?] -> list?
+; apply-visible-collisions! : world? shield? masks? [#:player-hit? boolean?] -> (listof (list/c (or/c
+;     'shield 'player) (integer-in 0 3)))
 ;   Returns events as an ordered list '(shield SLOT) or '(player SLOT).
 (define (apply-visible-collisions! world shield collisions
                                    #:player-hit? [player-hit? #t])

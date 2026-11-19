@@ -57,7 +57,7 @@
 ;   Version tag written to and required from persistent Top 50 files.
 (define schema "ikplus.top50.v1")
 
-; max-file-size : number?
+; max-file-size : exact-positive-integer?
 ;   Largest score file accepted by the reader, in bytes.
 (define max-file-size (* 64 1024))
 
@@ -66,7 +66,7 @@
 (define (default-highscore-path)
   (build-path (find-system-path 'pref-dir) "ikplus" "top50-v1.json"))
 
-; make-score-id : -> any/c
+; make-score-id : -> string?
 ;   Generates a 128-bit random attempt identifier encoded as thirty-two lowercase hexadecimal
 ;   characters.
 (define (make-score-id)
@@ -77,11 +77,11 @@
                 [shift (in-list '(4 0))])
       (string-ref digits (bitwise-and 15 (arithmetic-shift byte (- shift))))))))
 
-; backup-path : any/c -> any/c
+; backup-path : path-string? -> path?
 ;   Appends the backup extension to the primary score-file path.
 (define (backup-path path) (path-add-extension path #".bak" #"."))
 
-; read-scores : any/c -> saved-scores?
+; read-scores : path-string? -> saved-scores?
 ;   Parses one bounded JSON document and validates schema, revision, unique IDs, BCD scores, initials
 ;   and descending order.
 (define (read-scores path)
@@ -124,7 +124,7 @@
     (error 'highscores "scores are out of order"))
   (saved-scores rev (vector->immutable-vector table)))
 
-; try-read : any/c -> any/c
+; try-read : path-string? -> (or/c #f saved-scores? exn:fail?)
 ;   Returns validated scores, #f for a missing file or a recoverable exception; unsupported schema
 ;   versions still raise.
 (define (try-read path)
@@ -133,7 +133,8 @@
                        [exn:fail? values])
          (read-scores path))))
 
-; load-scores : any/c any/c -> (or/c (values any/c any/c any/c) (values any/c any/c boolean?))
+; load-scores : path-string? (vectorof score-row?) -> (values saved-scores? (or/c #f saved-scores?
+;     exn:fail?) (or/c #f string?))
 ;   Loads the primary table, falling back to its backup or retail defaults and returning a recovery
 ;   message when needed.
 (define (load-scores path defaults)
@@ -151,7 +152,7 @@
                        [backup detail]
                        [else #f]))]))
 
-; write-scores! : any/c any/c -> any/c
+; write-scores! : path-string? saved-scores? -> void?
 ;   Atomically writes the revision and score rows as the versioned JSON format.
 (define (write-scores! path scores)
   (call-with-atomic-output-file
@@ -167,13 +168,13 @@
       out)
      (newline out))))
 
-; apply-attempts : any/c any/c -> any/c
+; apply-attempts : (vectorof score-row?) (listof score-attempt?) -> (vectorof score-row?)
 ;   Merges pending attempts in order, using stable IDs to avoid duplicate entries.
 (define (apply-attempts table attempts)
   (for/fold ([current table]) ([attempt (in-list attempts)])
     (apply-highscore-attempt current attempt)))
 
-; commit-scores! : any/c any/c any/c -> any/c
+; commit-scores! : path? (vectorof score-row?) (listof score-attempt?) -> saved-scores?
 ;   Locks and reloads the table, merges attempts, preserves a backup or damaged copy, and atomically
 ;   saves a changed revision.
 (define (commit-scores! path defaults attempts)
@@ -198,7 +199,8 @@
 ;; The worker owns pending writes. Report callbacks are marshalled to the
 ;; eventspace by the caller. Only immutable score tables cross this boundary.
 
-; start-highscore-store : any/c any/c any/c -> any/c
+; start-highscore-store : path-string? (vectorof score-row?) (-> highscore-update? any/c) ->
+;     async-channel?
 ;   The worker owns pending writes.
 (define (start-highscore-store file defaults report!)
   (define path (path->complete-path file))
@@ -244,17 +246,17 @@
                      (and attempt (not (exn:fail:score-version? outcome)) #t)))])]))))
   inbox)
 
-; highscore-store-submit! : any/c any/c any/c -> any/c
+; highscore-store-submit! : async-channel? exact-nonnegative-integer? score-attempt? -> void?
 ;   Queues a score attempt with its request serial for the storage worker.
 (define (highscore-store-submit! store serial attempt)
   (async-channel-put store (store-command serial attempt #f)))
 
-; highscore-store-retry! : any/c any/c -> any/c
+; highscore-store-retry! : async-channel? exact-nonnegative-integer? -> void?
 ;   Queues another load/save attempt without adding a new score.
 (define (highscore-store-retry! store serial)
   (async-channel-put store (store-command serial #f #f)))
 
-; highscore-store-close! : any/c any/c -> any/c
+; highscore-store-close! : async-channel? exact-nonnegative-integer? -> void?
 ;   Queues a final persistence attempt and requests a closing reply.
 (define (highscore-store-close! store serial)
   (async-channel-put store (store-command serial #f #t)))

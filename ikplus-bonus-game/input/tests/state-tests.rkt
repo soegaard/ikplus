@@ -131,7 +131,7 @@
 ;   Saved NES30 USB observations used to check input normalization and release gating.
 (define-runtime-path nes30-record "fixtures/nes30-usb.json")
 
-; wired-observations : any/c
+; wired-observations : jsexpr?
 ;   Decoded NES30 USB diagnostic recording used to replay physical button and direction changes.
 (define wired-observations (call-with-input-file nes30-record read-json))
 (test-case "Recorded NES30 controls produce the expected held bits and menu actions"

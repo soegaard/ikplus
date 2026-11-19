@@ -63,7 +63,7 @@
 
 ;; $C4BE: low four bits of hardware joystick byte -> 0..8 input command.
 
-; input-codes : vector?
+; input-codes : (vectorof (integer-in 0 8))
 ;   Maps the four direction bits to one of nine shield transition commands.
 (define input-codes '#(0 0 0 0 0 6 4 5 0 2 0 1 0 8 7 3))
 
@@ -71,7 +71,7 @@
 ;; High-bit entries ($80/$82) preserve the existing left/right side while
 ;; selecting the upper or lower shield position.
 
-; transitions : vector?
+; transitions : (vectorof byte?)
 ;   Nine transition bytes per shield state; high-bit entries encode a pose relative to the current
 ;   side.
 (define transitions
@@ -88,19 +88,19 @@
 ;; x to double-width game pixels and adds 96 to y. Those are BLIT origins, not
 ;; the left edges of the visible, tightly cropped shield PNGs (see below).
 
-; views : vector?
+; views : (vectorof (integer-in 0 2))
 ;   Shield artwork selector for each of the seven shield states.
 (define views '#(0 0 0 1 2 2 2))
 
-; coarse-xs : vector?
+; coarse-xs : (vectorof byte?)
 ;   Horizontal shield anchors in two-pixel units, indexed by shield state.
 (define coarse-xs '#(88 88 88 88 104 104 104))
 
-; coarse-ys : vector?
+; coarse-ys : (vectorof byte?)
 ;   Vertical shield offsets in pixels relative to screen row 96, indexed by shield state.
 (define coarse-ys '#(32 53 74 53 32 53 74))
 
-; side-bits : vector?
+; side-bits : (vectorof (integer-in 0 1))
 ;   Fighter mirroring flags by shield state, also used to resolve relative-side transitions.
 (define side-bits '#(1 1 1 1 0 0 0)) ; $C529 -> $683+d2
 
@@ -116,11 +116,11 @@
 ;; include the discarded *source-column* padding. This was the Stage 3
 ;; right-facing shield alignment bug; left-facing placement was already right.
 
-; visible-x-offsets : vector?
+; visible-x-offsets : (vectorof exact-nonnegative-integer?)
 ;   Pixel offsets from each shield view's blitter anchor to the visible artwork.
 (define visible-x-offsets '#(0 4 12))
 
-; shield-art-x-offset : any/c -> any/c
+; shield-art-x-offset : (integer-in 0 2) -> exact-nonnegative-integer?
 ;   Returns the visible artwork's horizontal offset from its blitter anchor for a shield view.
 (define (shield-art-x-offset view) (vector-ref visible-x-offsets view))
 
@@ -130,11 +130,11 @@
 ;; The original renderer at $93C8 uses the mirrored sprite-pointer table
 ;; $57820 when side-bits is 1; otherwise it uses $48220.
 
-; fighter-coarse-xs : vector?
+; fighter-coarse-xs : (vectorof byte?)
 ;   Horizontal body anchors in two-pixel units, indexed by shield state.
 (define fighter-coarse-xs '#(72 72 72 72 88 88 88))
 
-; fighter-poses : vector?
+; fighter-poses : (vectorof byte?)
 ;   Body sprite IDs corresponding to the seven held-shield states.
 (define fighter-poses '#(24 35 34 58 24 35 34))
 
@@ -155,7 +155,7 @@
   ;; $B7A2-$B7B2 initializes the pose byte to 3 before calling $C3EC.
   (shield 3))
 
-; shield-step! : any/c any/c -> any/c
+; shield-step! : shield? (integer-in 0 15) -> shield?
 ;   Resolves a direction nibble through the original transition tables and updates the held-shield
 ;   state.
 (define (shield-step! s nibble)
@@ -174,7 +174,7 @@
   (set-shield-state! s next)
   s)
 
-; shield-screen-x : any/c -> number?
+; shield-screen-x : shield? -> exact-integer?
 ;   Converts the current shield anchor and artwork padding to a logical screen X coordinate.
 (define (shield-screen-x s)
   (define state (shield-state s))
@@ -182,22 +182,22 @@
         (vector-ref visible-x-offsets (vector-ref views state)))
      retail-blit-x-adjustment))
 
-; shield-screen-y : any/c -> number?
+; shield-screen-y : shield? -> exact-integer?
 ;   Adds the current shield's vertical offset to its screen-row-96 origin.
 (define (shield-screen-y s)
   (+ 96 (vector-ref coarse-ys (shield-state s))))
 
-; shield-view-index : any/c -> any/c
+; shield-view-index : shield? -> (integer-in 0 2)
 ;   Selects left-edge, front-face or right-edge shield artwork for the current state.
 (define (shield-view-index s)
   (vector-ref views (shield-state s)))
 
-; shield-fighter-frame : any/c -> any/c
+; shield-fighter-frame : shield? -> (or/c 24 35 34 58)
 ;   Returns the body sprite ID paired with the current held-shield pose.
 (define (shield-fighter-frame s)
   (vector-ref fighter-poses (shield-state s)))
 
-; shield-fighter-screen-x : any/c -> number?
+; shield-fighter-screen-x : shield? -> exact-integer?
 ;   The 80-wide PNGs retain original sprite padding.
 (define (shield-fighter-screen-x s)
   ;; The 80-wide PNGs retain original sprite padding.  Mirroring is across
@@ -205,7 +205,7 @@
   (- (* 2 (vector-ref fighter-coarse-xs (shield-state s)))
      retail-blit-x-adjustment))
 
-; shield-fighter-screen-y : any/c -> exact-integer?
+; shield-fighter-screen-y : shield? -> exact-integer?
 ;   Vertical component of $3BFC is 96 scanlines of 160 bytes each; the four-byte horizontal
 ;   correction is applied above.
 (define (shield-fighter-screen-y _s)
@@ -213,18 +213,18 @@
   ;; the four-byte horizontal correction is applied above.
   96)
 
-; shield-fighter-mirrored? : any/c -> boolean?
+; shield-fighter-mirrored? : shield? -> boolean?
 ;   Reports whether the current held-shield pose uses a horizontally reflected fighter sprite.
 (define (shield-fighter-mirrored? s)
   (not (zero? (vector-ref side-bits (shield-state s)))))
 
-; held-fighter-placement : any/c -> fighter-placement?
+; held-fighter-placement : shield? -> fighter-placement?
 ;   Packages the body pose, screen coordinates and mirroring for rendering and collision lookup.
 (define (held-fighter-placement s)
   (fighter-placement (shield-fighter-frame s) (shield-fighter-screen-x s)
                      (shield-fighter-screen-y s) (shield-fighter-mirrored? s)))
 
-; held-shield-placement : any/c -> shield-placement?
+; held-shield-placement : shield? -> shield-placement?
 ;   Packages the shield view and visible screen coordinates for rendering and collision lookup.
 (define (held-shield-placement s)
   (shield-placement (shield-view-index s) (shield-screen-x s) (shield-screen-y s)))

@@ -27,19 +27,19 @@
 ;;   Immutable white/red/blue input assignments; each is keyboard, a controller instance ID or #f when
 ;;   unassigned.
 
-; make-player-setup : any/c [any/c] -> player-setup?
+; make-player-setup : (integer-in 2 3) [(or/c #f 'keyboard exact-positive-integer?)] -> player-setup?
 ;   Creates a two- or three-human assignment screen, optionally assigning the initiating source to
 ;   white.
 (define (make-player-setup count [source #f])
   (unless (memv count '(2 3)) (raise-argument-error 'make-player-setup "2 or 3 players" count))
   (player-setup count (vector-immutable source #f #f)))
 
-; player-setup-ready? : any/c -> boolean?
+; player-setup-ready? : player-setup? -> boolean?
 ;   Reports whether every requested human slot has an input source.
 (define (player-setup-ready? setup)
   (null? (missing-source-slots (player-setup-count setup) (player-setup-sources setup))))
 
-; player-setup-clear : any/c any/c -> any/c
+; player-setup-clear : player-setup? (integer-in 0 2) -> player-setup?
 ;   Returns an assignment copy with the selected slot empty, or the existing setup if already empty.
 (define (player-setup-clear setup slot)
   (if (vector-ref (player-setup-sources setup) slot)
@@ -47,8 +47,8 @@
                                                                    setup) slot #f)])
       setup))
 
-; player-setup-act : any/c any/c any/c -> (or/c (or/c (values any/c any/c) (values any/c boolean?))
-;     (values any/c boolean?))
+; player-setup-act : player-setup? (or/c 'keyboard exact-positive-integer?) symbol? -> (values
+;     player-setup? boolean?)
 ;   Applies a device's join, clear or confirm action and reports whether a fully assigned match should
 ;   start.
 (define (player-setup-act setup source action)
@@ -67,7 +67,7 @@
            [else (values setup #f)])]
     [else (values setup #f)]))
 
-; next-player-count : any/c any/c -> any/c
+; next-player-count : (integer-in 1 3) symbol? -> (integer-in 1 3)
 ;   Cycles the title selection through one, two and three humans in the requested direction.
 (define (next-player-count count action)
   (case action

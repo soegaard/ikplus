@@ -82,7 +82,7 @@
   ;   Shared access to the row phases and wave deltas used by the sun reflection and shoreline.
   (define-state-link water-state water-state-ref water-state-set!)
 
-  ; draw-periscope-views : any/c any/c any/c -> void?
+  ; draw-periscope-views : canvas? image? (listof periscope-view?) -> void?
   ;   One common blit path for live GPU/raster rendering and the frame exporter.
   (define (draw-periscope-views canvas effects views)
     ;; One common blit path for live GPU/raster rendering and the frame
@@ -107,7 +107,7 @@
                           (if (= pose #xfe) 1 9))))
        #:sampling 'nearest)))
 
-  ; draw-periscope-location-numbers : any/c any/c any/c -> void?
+  ; draw-periscope-location-numbers : canvas? image? (listof periscope-view?) -> void?
   ;   Only the diagnostic annotates the eight locations / script IDs.
   (define (draw-periscope-location-numbers canvas font views)
     ;; Only the diagnostic annotates the eight locations / script IDs.
@@ -117,7 +117,9 @@
                         (- (periscope-view-x p) 32)
                         (- (periscope-view-y p) 12))))
 
-  ; draw-leaf-parts : any/c any/c any/c -> void?
+  ; draw-leaf-parts : canvas? image? (listof (list/c exact-integer? exact-integer?
+  ;     exact-nonnegative-integer? exact-nonnegative-integer? exact-positive-integer?
+  ;     exact-positive-integer?)) -> void?
   ;   Draws the surviving leaf fragments from their destination coordinates and atlas rectangles.
   (define (draw-leaf-parts canvas effects parts)
     (unless (null? parts)
@@ -128,7 +130,7 @@
                     (drop part 2))
                   #:sampling 'nearest)))
 
-  ; draw-background-effects : any/c any/c -> void?
+  ; draw-background-effects : canvas? art-set? -> void?
   ;   Draws falling and surviving grounded leaves, periscopes with wakes, and the optional diagnostic
   ;   worm.
   (define (draw-background-effects canvas art)
@@ -175,7 +177,7 @@
           (draw-rect canvas xx yy 2 2 body))
         (draw-rect canvas (add1 wx) 176 1 1 eye))))
 
-  ; draw-ambient-views : any/c any/c any/c -> void?
+  ; draw-ambient-views : canvas? art-set? (listof ambient-view?) -> void?
   ;   Original sprite masks/colors are prebaked in the atlas.
   (define (draw-ambient-views canvas art views)
     ;; Original sprite masks/colors are prebaked in the atlas. The spider's
@@ -206,7 +208,7 @@
                     (ambient-source-rect view))
                   #:sampling 'nearest)))
 
-  ; draw-retail-ambient : any/c any/c -> any/c
+  ; draw-retail-ambient : canvas? art-set? -> void?
   ;   Draws either the active creature or all creatures in the selected capture panels.
   (define (draw-retail-ambient canvas art)
     (define views
@@ -218,7 +220,7 @@
             (if view (list view) '()))))
     (draw-ambient-views canvas art views))
 
-  ; draw-ambient-location-numbers : any/c any/c any/c -> void?
+  ; draw-ambient-location-numbers : canvas? image? (listof ambient-view?) -> void?
   ;   Labels capture sprites with their original scenery-site indices.
   (define (draw-ambient-location-numbers canvas font views)
     (for ([view (in-list views)])
@@ -227,21 +229,24 @@
                         (+ 14 (ambient-view-x view))
                         (- (ambient-view-y view) 9))))
 
-  ; recorded-water-reflection : any/c -> any/c
+  ; recorded-water-reflection : (or/c captured-periscope-frame? captured-ambient-frame?) -> (vectorof
+  ;     (integer-in 0 8))
   ;   Reads the saved reflection-row frames from either supported capture record type.
   (define (recorded-water-reflection frame)
     (if (captured-periscope-frame? frame)
         (captured-periscope-frame-reflection frame)
         (captured-ambient-frame-reflection frame)))
 
-  ; recorded-water-shore : any/c -> any/c
+  ; recorded-water-shore : (or/c captured-periscope-frame? captured-ambient-frame?) -> (vectorof
+  ;     (integer-in 0 8))
   ;   Reads the saved shoreline frames from either supported capture record type.
   (define (recorded-water-shore frame)
     (if (captured-periscope-frame? frame)
         (captured-periscope-frame-shore frame)
         (captured-ambient-frame-shore frame)))
 
-  ; draw-water-effects : any/c any/c [any/c] [#:shore? boolean?] [#:reflection? boolean?] -> void?
+  ; draw-water-effects : canvas? art-set? [(or/c #f captured-periscope-frame?
+  ;     captured-ambient-frame?)] [#:shore? boolean?] [#:reflection? boolean?] -> void?
   ;   Draws the eighteen shoreline patches and twenty-one reflection rows from live or captured wave
   ;   phases.
   (define (draw-water-effects canvas art [recorded-frame #f]
@@ -274,7 +279,7 @@
                                           row 64 1))
                                   #:sampling 'nearest)))
 
-  ; draw-foam-effects : any/c any/c -> any/c
+  ; draw-foam-effects : canvas? art-set? -> void?
   ;   Retail $18F44 alters the least-significant bitplane byte at twelve moving water addresses.
   (define (draw-foam-effects canvas art)
     ;; Retail $18F44 alters the least-significant bitplane byte at twelve
@@ -297,7 +302,8 @@
                   (list (third point) (second point) 1 1))
                 #:sampling 'nearest))
 
-  ; draw-courtyard! : any/c any/c any/c any/c [#:animate? boolean?] -> void?
+  ; draw-courtyard! : canvas? art-set? (or/c #f gpu-context?) (or/c #f christmas-renderer?)
+  ;     [#:animate? boolean?] -> void?
   ;   Composes the courtyard, water, scenery visitors and optional Christmas decorations in drawing
   ;   order.
   (define (draw-courtyard! canvas art context holiday #:animate? [animate? #t])

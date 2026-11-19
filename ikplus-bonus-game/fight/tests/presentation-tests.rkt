@@ -17,11 +17,11 @@
 (require rackunit skia skia/gpu "../bank.rkt" "../composite.rkt" "../render.rkt"
          "../rules.rkt" "../session.rkt" "../state.rkt")
 
-; bank : any/c
+; bank : fight-bank?
 ;   Original fighter poses and tables shared by the deterministic fight fixtures.
 (define bank (load-fight-bank))
 
-; fixture : any/c -> any/c
+; fixture : (listof (list/c (integer-in 0 2) byte? (integer-in 0 1) byte?)) -> fight-display?
 ;   Builds a published fight frame with the requested body placements and all hit-feedback fields
 ;   cleared.
 (define (fixture bodies)
@@ -35,17 +35,17 @@
         (for/list ([spec (in-list bodies)])
           (apply fight-body (append spec '(0 0 0 0 0 0 0 #f 0))))])]))
 
-; paint : any/c -> any/c
+; paint : fight-display? -> bytes?
 ;   Composes a fixture frame into a fresh logical-screen palette-index buffer.
 (define (paint frame)
   (compose-fight-indices! bank frame (make-bytes (* fight-width fight-height))))
 
-; pixel : any/c any/c any/c -> byte?
+; pixel : bytes? (integer-in 0 319) (integer-in 0 199) -> byte?
 ;   Reads a palette index at a logical pixel in a 320-pixel-wide composed fixture.
 (define (pixel frame x y)
   (bytes-ref frame (+ (* 320 y) x)))
 
-; with-blue-player : any/c [exact-integer?] -> any/c
+; with-blue-player : fight-display? [(integer-in 0 #xfff)] -> fight-display?
 ;   Changes a fixture HUD to three humans and assigns the requested belt color to the blue player.
 (define (with-blue-player frame [belt #x0f0])
   (struct-copy fight-display frame

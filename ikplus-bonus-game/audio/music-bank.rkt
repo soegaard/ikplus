@@ -26,7 +26,7 @@
 ;; memory : (vectorof (or/c #f byte?))
 ;;   Address-indexed sample/score bytes; #f marks an unmapped address.
 
-; hex : any/c -> any/c
+; hex : bytes? -> string?
 ;   Encodes bytes as lowercase hexadecimal for comparison with manifest digests.
 (define (hex bs)
   (define digits "0123456789abcdef")
@@ -34,7 +34,7 @@
    (for*/list ([b (in-bytes bs)] [v (in-list (list (quotient b 16) (remainder b 16)))])
      (string-ref digits v))))
 
-; load-music-bank : [any/c] -> any/c
+; load-music-bank : [path-string?] -> music-bank?
 ;   Validates manifest hashes, segment coverage, pattern lists and sample descriptors, then
 ;   reconstructs the original addressed music memory.
 (define (load-music-bank [directory music-assets])
@@ -98,7 +98,7 @@
       (music-byte bank (+ start size -1))))
   bank)
 
-; music-byte : any/c any/c -> any/c
+; music-byte : music-bank? exact-nonnegative-integer? -> byte?
 ;   Reads one mapped music byte, rejecting out-of-range or unmapped addresses.
 (define (music-byte bank address)
   (define memory (music-bank-memory bank))
@@ -107,12 +107,12 @@
     (error 'music-byte "no music data at $~x" address))
   (vector-ref memory address))
 
-; music-word : any/c any/c -> number?
+; music-word : music-bank? exact-nonnegative-integer? -> (integer-in 0 #xffff)
 ;   Reads an unsigned big-endian sixteen-bit value from the reconstructed music memory.
 (define (music-word bank address)
   (+ (* 256 (music-byte bank address)) (music-byte bank (+ address 1))))
 
-; music-long : any/c any/c -> number?
+; music-long : music-bank? exact-nonnegative-integer? -> (integer-in 0 #xffffffff)
 ;   Reads an unsigned big-endian thirty-two-bit value from the reconstructed music memory.
 (define (music-long bank address)
   (+ (* 65536 (music-word bank address)) (music-word bank (+ address 2))))

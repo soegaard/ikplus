@@ -45,19 +45,19 @@
 ;; byte-8e8 : exact-integer?
 ;;   Snapshot byte accepted for compatibility; the current entropy calculations do not read it.
 
-; u8 : any/c -> exact-integer?
+; u8 : exact-integer? -> byte?
 ;   Wraps an integer to its low eight bits.
 (define (u8 n) (bitwise-and n #xff))
 
-; u16 : any/c -> exact-integer?
+; u16 : exact-integer? -> (integer-in 0 #xffff)
 ;   Wraps an integer to its low 16 bits.
 (define (u16 n) (bitwise-and n #xffff))
 
-; signed16 : any/c -> any/c
+; signed16 : exact-integer? -> (integer-in -32768 32767)
 ;   Interprets the low 16 bits as a signed two's-complement value.
 (define (signed16 n) (if (>= (u16 n) #x8000) (- (u16 n) #x10000) (u16 n)))
 
-; make-retail-entropy : any/c [#:counter exact-integer?] [#:word-a exact-integer?] [#:word-b
+; make-retail-entropy : bytes? [#:counter exact-integer?] [#:word-a exact-integer?] [#:word-b
 ;     exact-integer?] [#:word-c exact-integer?] [#:byte-18869 exact-integer?] [#:byte-1886c
 ;     exact-integer?] [#:byte-1886f exact-integer?] [#:byte-8e8 exact-integer?] -> retail-entropy?
 ;   Creates an original-game random source from a memory image and width-normalized register
@@ -79,7 +79,7 @@
                   (u8 byte-18869) (u8 byte-1886c)
                   (u8 byte-1886f) (u8 byte-8e8)))
 
-; read-runtime-byte : any/c any/c -> byte?
+; read-runtime-byte : retail-entropy? exact-nonnegative-integer? -> byte?
 ;   Translates an Amiga address to the supplied image, failing if the snapshot does not cover it.
 (define (read-runtime-byte e addr)
   (define index (- addr #x600))
@@ -104,7 +104,7 @@ ly a live RAM snapshot"
 ;; Note: MOVE.B to D0 preserves its upper byte.  The second address therefore
 ;; depends on the high counter byte as well as on the newly calculated low byte.
 
-; retail-random-byte! : any/c any/c -> any/c
+; retail-random-byte! : retail-entropy? exact-nonnegative-integer? -> byte?
 ;   Advances the original counter and accumulators, mixes two image bytes with the frame counter and
 ;   returns one random byte.
 (define (retail-random-byte! e frame)
@@ -129,7 +129,7 @@ ly a live RAM snapshot"
 ;; then add the byte at $1886C.  The resulting bit 7 chooses right/left;
 ;; the bottom three bits select the eight-entry initial-height table.
 
-; retail-spawn-choice : any/c any/c -> any/c
+; retail-spawn-choice : retail-entropy? exact-nonnegative-integer? -> byte?
 ;   $BFD0-$BFEA: frame ROR.B #4, xor the byte at $18869, then add the byte at $1886C.
 (define (retail-spawn-choice e frame)
   (define tick (u8 frame))
@@ -140,7 +140,7 @@ ly a live RAM snapshot"
 
 ;; $C0EE-$C11C: no PRNG call is made for the special ball's height.
 
-; retail-special-height-index : any/c any/c -> exact-integer?
+; retail-special-height-index : retail-entropy? exact-nonnegative-integer? -> (integer-in 0 1)
 ;   $C0EE-$C11C: no PRNG call is made for the special ball's height.
 (define (retail-special-height-index e frame)
   (bitwise-and (+ frame (retail-entropy-byte-1886f e)) 1))

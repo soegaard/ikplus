@@ -21,7 +21,8 @@
 
 (provide compose-highscore-indices!)
 
-; draw-table! : any/c any/c any/c any/c -> void?
+; draw-table! : fight-bank? highscore-bank? highscore-view? (-> exact-integer? exact-integer? byte?
+;     void?) -> void?
 ;   Paints headings and up to six score rows, replacing the active initials cell with its flashing
 ;   selection glyph.
 (define (draw-table! bank assets view put!)
@@ -61,7 +62,8 @@
       (cell! (- byte #x30) (+ cell i) 9))
     (number! total 6 (+ cell 21))))
 
-; draw-border! : any/c any/c any/c -> void?
+; draw-border! : highscore-bank? exact-nonnegative-integer? (-> exact-integer? exact-integer? byte?
+;     void?) -> void?
 ;   Paints twelve moving IK+ logos around the table using the original eight color patterns.
 (define (draw-border! assets ticks put!)
   (define phase (modulo (* ticks 2) 64))
@@ -80,7 +82,8 @@
   (for ([i (in-range 4)]) (piece! (+ 6 i) (- 336 phase (* 64 i)) 184))
   (for ([i (in-range 2)]) (piece! (+ 10 i) 80 (- 184 half (* 32 i)))))
 
-; compose-highscore-indices! : any/c any/c any/c any/c [#:paused? boolean?] [#:hats any/c] -> any/c
+; compose-highscore-indices! : fight-bank? highscore-bank? highscore-view? bytes? [#:paused? boolean?]
+;     [#:hats (or/c #f (vectorof (or/c #f hat-patch?)))] -> bytes?
 ;   Composes fighters, table, HUD and moving border into an index buffer, respecting the chosen
 ;   blue-fighter overlap order.
 (define (compose-highscore-indices! bank assets view dest #:paused? [paused? #f] #:hats [hats #f])

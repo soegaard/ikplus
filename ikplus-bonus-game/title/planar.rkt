@@ -36,48 +36,49 @@
 ;   Bytes for all four bitplanes of one screen row, stored consecutively.
 (define screen-row-bytes 160)
 
-; raster-bytes : number?
+; raster-bytes : exact-positive-integer?
 ;   Total bytes in the row-interleaved four-plane title screen.
 (define raster-bytes (* screen-row-bytes raster-height))
 
-; u8 : any/c -> exact-integer?
+; u8 : exact-integer? -> byte?
 ;   Wraps an integer to its low eight bits.
 (define (u8 n) (bitwise-and n #xff))
 
-; u16 : any/c -> exact-integer?
+; u16 : exact-integer? -> (integer-in 0 #xffff)
 ;   Wraps an integer to its low sixteen bits.
 (define (u16 n) (bitwise-and n #xffff))
 
-; s8 : any/c -> number?
+; s8 : exact-integer? -> (integer-in -128 127)
 ;   Interprets the low eight bits as a signed two's-complement integer.
 (define (s8 n) (- (bitwise-xor (u8 n) #x80) #x80))
 
-; s16 : any/c -> number?
+; s16 : exact-integer? -> (integer-in -32768 32767)
 ;   Interprets the low sixteen bits as a signed two's-complement integer.
 (define (s16 n) (- (bitwise-xor (u16 n) #x8000) #x8000))
 
-; be16 : any/c any/c -> exact-integer?
+; be16 : bytes? exact-nonnegative-integer? -> (integer-in 0 #xffff)
 ;   Reads an unsigned big-endian sixteen-bit word from a byte offset.
 (define (be16 data i)
   (bitwise-ior (arithmetic-shift (bytes-ref data i) 8) (bytes-ref data (add1 i))))
 
-; be32 : any/c any/c -> exact-integer?
+; be32 : bytes? exact-nonnegative-integer? -> (integer-in 0 #xffffffff)
 ;   Reads an unsigned big-endian thirty-two-bit value from a byte offset.
 (define (be32 data i)
   (bitwise-ior (arithmetic-shift (be16 data i) 16) (be16 data (+ i 2))))
 
-; be16-set! : any/c any/c any/c -> any/c
+; be16-set! : bytes? exact-nonnegative-integer? exact-integer? -> void?
 ;   Writes the low 16 bits of an integer as two big-endian bytes at the specified offset.
 (define (be16-set! data i n)
   (bytes-set! data i (u8 (arithmetic-shift n -8)))
   (bytes-set! data (add1 i) (u8 n)))
 
-; planar-offset : any/c any/c any/c -> number?
+; planar-offset : exact-nonnegative-integer? (integer-in 0 3) exact-nonnegative-integer? ->
+;     exact-nonnegative-integer?
 ;   Computes a byte address from screen row, bitplane index and horizontal byte column.
 (define (planar-offset y plane x-byte)
   (+ (* y screen-row-bytes) (* plane plane-row-bytes) x-byte))
 
-; reversed-bytes : any/c
+; reversed-bytes : bytes?
 ;   Lookup table mapping each byte to the same eight bits in reverse order.
 (define reversed-bytes
   (list->bytes
@@ -85,17 +86,19 @@
      (for/fold ([result 0]) ([bit (in-range 8)])
        (+ (* result 2) (if (bitwise-bit-set? byte bit) 1 0))))))
 
-; reverse-byte : any/c -> byte?
+; reverse-byte : byte? -> byte?
 ;   Reverses the order of the eight bits in a byte.
 (define (reverse-byte n) (bytes-ref reversed-bytes n))
 
-; reverse-word : any/c -> exact-integer?
+; reverse-word : (integer-in 0 #xffff) -> (integer-in 0 #xffff)
 ;   Reverses all sixteen bits of a word for horizontal mask reflection.
 (define (reverse-word n)
   (bitwise-ior (arithmetic-shift (reverse-byte (u8 n)) 8)
                (reverse-byte (arithmetic-shift n -8))))
 
-; planar-rect-copy! : any/c any/c any/c any/c any/c any/c any/c any/c [#:masked? boolean?] -> void?
+; planar-rect-copy! : bytes? exact-nonnegative-integer? exact-nonnegative-integer? bytes?
+;     exact-nonnegative-integer? exact-nonnegative-integer? exact-nonnegative-integer?
+;     exact-nonnegative-integer? [#:masked? boolean?] -> void?
 ;   Copies a byte-aligned rectangle across four bitplanes, optionally preserving destination pixels
 ;   where all source planes are zero.
 (define (planar-rect-copy! dst dx dy src sx sy width height #:masked? [masked? #f])
@@ -119,13 +122,15 @@
        (define from (planar-offset (+ sy y) plane sx))
        (bytes-copy! dst (planar-offset (+ dy y) plane dx) src from (+ from width)))]))
 
-; planar-rect-fill! : any/c any/c any/c any/c any/c [list?] -> void?
+; planar-rect-fill! : bytes? exact-nonnegative-integer? exact-nonnegative-integer?
+;     exact-nonnegative-integer? bytes? [(listof (integer-in 0 3))] -> void?
 ;   Writes the supplied byte pattern on each requested row and plane of a rectangular area.
 (define (planar-rect-fill! dst x y rows pattern [planes '(0 1 2 3)])
   (for* ([row (in-range y (+ y rows))] [plane (in-list planes)])
     (bytes-copy! dst (planar-offset row plane x) pattern)))
 
-; planar-promote! : any/c any/c any/c any/c any/c -> void?
+; planar-promote! : bytes? exact-nonnegative-integer? exact-nonnegative-integer?
+;     exact-nonnegative-integer? exact-nonnegative-integer? -> void?
 ;   Sets bitplane 3 wherever any plane is set, moving nonzero pixels into the upper palette half.
 (define (planar-promote! dst x y width height)
   (for* ([row (in-range y (+ y height))] [column (in-range x (+ x width))])
@@ -136,7 +141,7 @@
 
 ;; Each byte contributes one bit to each of eight packed palette nibbles.
 
-; expanded-bytes : vector?
+; expanded-bytes : (vectorof (integer-in 0 #xffffffff))
 ;   Lookup table spreading eight mask bits into separate four-bit palette-index positions.
 (define expanded-bytes
   (for/vector ([byte (in-range 256)])
@@ -145,7 +150,7 @@
           (bitwise-ior packed (arithmetic-shift 1 (* i 4)))
           packed))))
 
-; write-planar-rgba! : any/c any/c any/c [any/c] -> void?
+; write-planar-rgba! : bytes? bytes? bytes? [(-> (integer-in 0 199) any/c)] -> void?
 ;   Expands four interleaved bitplanes into RGBA pixels, allowing a callback to change the palette
 ;   before each row.
 (define (write-planar-rgba! dst screen colors [begin-row! void])

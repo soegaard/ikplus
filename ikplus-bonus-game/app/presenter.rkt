@@ -183,64 +183,64 @@
   ;   Shared access to the game canvas receiving input events and frame requests.
   (define-state-link view view-ref view-set!)
 
-  ; gpu? : any/c
+  ; gpu? : boolean?
   ;   The flag selecting GPU presentation instead of raster presentation.
   (define gpu? (if (eq? renderer 'auto) (eq? (system-type 'os) 'macosx)
                    (eq? renderer 'gpu)))
 
-  ; cpu-art : any/c
+  ; cpu-art : (or/c #f art-set?)
   ;   The courtyard, font and sprite images loaded for raster rendering.
   (define cpu-art #f)
 
-  ; gpu-art : any/c
+  ; gpu-art : (or/c #f art-set?)
   ;   The courtyard, font and sprite images loaded for GPU rendering.
   (define gpu-art #f)
 
-  ; gpu-scene : any/c
+  ; gpu-scene : (or/c #f surface?)
   ;   The offscreen GPU surface holding the native-resolution scene.
   (define gpu-scene #f)
 
-  ; raster-scene : any/c
+  ; raster-scene : (or/c #f surface?)
   ;   The native-resolution raster surface used to compose the courtyard scene.
   (define raster-scene #f)
 
-  ; raster-title : any/c
+  ; raster-title : (or/c #f surface?)
   ;   The raster surface used to compose the title presentation.
   (define raster-title #f)
 
-  ; raster-present : any/c
+  ; raster-present : (or/c #f surface?)
   ;   The window-sized raster surface used to scale the finished scene.
   (define raster-present #f)
 
-  ; raster-present-size : any/c
+  ; raster-present-size : (or/c #f (cons/c exact-positive-integer? exact-positive-integer?))
   ;   Width/height pair of the current scaled raster surface, or #f before allocation.
   (define raster-present-size #f)
 
-  ; title-renderer : any/c
+  ; title-renderer : (or/c #f title-renderer?)
   ;   The cached logo, particle and title-panel drawing resources.
   (define title-renderer #f)
 
-  ; fight-renderer : any/c
+  ; fight-renderer : (or/c #f fight-renderer?)
   ;   The cached fighter drawing resources shared by fights and score presentations.
   (define fight-renderer #f)
 
-  ; bomb-renderer : any/c
+  ; bomb-renderer : (or/c #f bomb-renderer?)
   ;   The cached bomb sprites and drawing resources.
   (define bomb-renderer #f)
 
-  ; fight-fps-visible? : any/c
+  ; fight-fps-visible? : boolean?
   ;   The flag enabling the FPS overlay on fight scenes.
   (define fight-fps-visible? #f)
 
-  ; fps-visible? : any/c
+  ; fps-visible? : boolean?
   ;   The flag enabling the FPS overlay outside fight scenes.
   (define fps-visible? #t)
 
-  ; title-fps-visible? : any/c
+  ; title-fps-visible? : boolean?
   ;   Enables the optional FPS overlay on the title presentation.
   (define title-fps-visible? #f)
 
-  ; current-scale : any/c
+  ; current-scale : (and/c real? (>/c 0))
   ;   Most recently computed ratio of window pixels to native scene pixels.
   (define current-scale 1)
 
@@ -263,14 +263,14 @@
       (skia-close! raster-title)
       (set! raster-title #f)))
 
-  ; active-fps-visible? : -> any/c
+  ; active-fps-visible? : -> boolean?
   ;   Reads the FPS toggle associated with the current title, campaign or practice scene.
   (define (active-fps-visible?)
     (cond [(title-scene?) title-fps-visible?]
           [(or campaign (fight-scene?) (bomb-scene?) (highscore-scene?)) fight-fps-visible?]
           [else fps-visible?]))
 
-  ; set-fps-visible! : boolean? -> any/c
+  ; set-fps-visible! : boolean? -> void?
   ;   Updates the current scene’s FPS toggle, synchronizes its checkbox and requests a repaint.
   (define (set-fps-visible! enabled?)
     (cond
@@ -281,12 +281,12 @@
     (when fps-control (send fps-control set-value enabled?))
     (request-frame!))
 
-  ; toggle-fps-visible! : -> any/c
+  ; toggle-fps-visible! : -> void?
   ;   Toggles the FPS overlay for whichever scene is currently active.
   (define (toggle-fps-visible!)
     (set-fps-visible! (not (active-fps-visible?))))
 
-  ; present-scene : any/c any/c any/c any/c any/c any/c -> any/c
+  ; present-scene : canvas? image? real? real? real? real? -> void?
   ;   Scales a logical frame once using nearest sampling and the display backing scales.
   (define (present-scene canvas snapshot width height backing-x backing-y)
     ;; A single nearest-neighbour upscale makes one game pixel a uniform
@@ -301,7 +301,7 @@
                      (* scene-height scale backing-y)
                      #:sampling 'nearest))
 
-  ; draw-title-scene : any/c any/c [any/c] -> void?
+  ; draw-title-scene : canvas? image? [(or/c #f gpu-context?)] -> void?
   ;   Draws the animated title, help or player setup, optional snow and music credits, and the
   ;   selected overlays.
   (define (draw-title-scene canvas font [context #f])
@@ -341,7 +341,7 @@
       (draw-retail-text canvas font
                         (format "~a FPS" (inexact->exact (round callback-rate))) 4 4)))
 
-  ; paused-frame : any/c -> any/c
+  ; paused-frame : fight-display? -> fight-display?
   ;   Builds the current paused presentation without advancing model state.
   (define (paused-frame frame)
     (if paused?
@@ -350,7 +350,7 @@
                  [master (if fight-pause-phase? 16 0)])])
         frame))
 
-  ; draw-highscores-scene : any/c any/c any/c -> any/c
+  ; draw-highscores-scene : canvas? art-set? (or/c #f gpu-context?) -> void?
   ;   Draws the courtyard and score presentation, including storage-status messages, seasonal hats and
   ;   optional FPS.
   (define (draw-highscores-scene canvas art context)
@@ -381,7 +381,7 @@
         (draw-retail-text canvas font
                           (format "~a FPS" (inexact->exact (round callback-rate))) 4 18))))
 
-  ; draw-fight-scene : any/c any/c [any/c] -> any/c
+  ; draw-fight-scene : canvas? art-set? [(or/c #f gpu-context?)] -> void?
   ;   Draws the courtyard and current fight snapshot, or a recoverable campaign-error message.
   (define (draw-fight-scene canvas art [context #f])
     (define font (art-set-font art))
@@ -408,7 +408,7 @@
            (draw-retail-text canvas font
                              (format "~a FPS" (inexact->exact (round callback-rate))) 4 18))])))
 
-  ; bomb-practice-score-bcd : any/c -> any/c
+  ; bomb-practice-score-bcd : exact-nonnegative-integer? -> (integer-in 0 #x999999)
   ;   Packs six decimal score digits into the HUD’s hexadecimal BCD representation.
   (define (bomb-practice-score-bcd points)
     (for/fold ([out 0] [remaining points] #:result out)
@@ -416,7 +416,7 @@
       (values (bitwise-ior out (arithmetic-shift (remainder remaining 10) (* digit 4)))
               (quotient remaining 10))))
 
-  ; draw-bomb-scene : any/c any/c [any/c] -> any/c
+  ; draw-bomb-scene : canvas? art-set? [(or/c #f gpu-context?)] -> void?
   ;   Draws the bomb session with campaign or practice scores and any practice result message.
   (define (draw-bomb-scene canvas art [context #f])
     (define s bomb-current)
@@ -450,7 +450,7 @@
            (draw-retail-text canvas (art-set-font art)
                              (format "~a FPS" (inexact->exact (round callback-rate))) 4 18))])))
 
-  ; present-title-gpu : any/c any/c any/c any/c any/c any/c any/c -> any/c
+  ; present-title-gpu : canvas? image? real? real? real? real? gpu-context? -> void?
   ;   Fits and centers the title in the window, applying backing-pixel scale before drawing it on the
   ;   GPU canvas.
   (define (present-title-gpu canvas font width height backing-x backing-y context)
@@ -461,7 +461,7 @@
       (canvas-scale! canvas (* scale backing-x) (* scale backing-y))
       (draw-title-scene canvas font context)))
 
-  ; present-title-raster : any/c any/c any/c -> any/c
+  ; present-title-raster : (is-a?/c dc<%>) exact-positive-integer? exact-positive-integer? -> boolean?
   ;   Transfer the native-size scene to Racket's DC and scale there.
   (define (present-title-raster dc width height)
     ;; Transfer the native-size scene to Racket's DC and scale there. Copying
@@ -473,7 +473,8 @@
     (draw-title-scene (surface-canvas raster-title) (art-set-font cpu-art))
     (present-logical-bitmap dc (surface->bitmap raster-title) width height content-height))
 
-  ; present-logical-bitmap : any/c any/c any/c any/c any/c -> any/c
+  ; present-logical-bitmap : (is-a?/c dc<%>) (is-a?/c bitmap%) real? real? exact-positive-integer? ->
+  ;     boolean?
   ;   Fits a native-resolution bitmap into the window with nearest scaling, restoring the drawing
   ;   context afterward.
   (define (present-logical-bitmap dc bitmap width height content-height)
@@ -496,7 +497,7 @@
        (send dc set-smoothing smoothing)
        (send dc set-background background))))
 
-  ; draw-live-scene : any/c any/c [any/c] -> any/c
+  ; draw-live-scene : canvas? art-set? [(or/c #f gpu-context?)] -> void?
   ;   Dispatches the active courtyard scene and adds multiplayer turn or disconnected-device recovery
   ;   overlays.
   (define (draw-live-scene canvas art [context #f])
@@ -533,7 +534,7 @@
        (draw-retail-text canvas font hint (quotient (- scene-width (* 8 (string-length
                                                                          hint))) 2) 98)]))
 
-  ; inspect-current-frame! : any/c -> void?
+  ; inspect-current-frame! : (or/c #f gpu-context?) -> void?
   ;   Calls the optional test probe while the render callback still owns its readable surface.
   (define (inspect-current-frame! context)
     (when inspect-frame
@@ -548,7 +549,7 @@
       (inspect-frame scene (christmas-snapshot christmas) sounds?
                      (and fight (fight-pause-active? fight)) read-pixels)))
 
-  ; paint-raster : any/c any/c -> void?
+  ; paint-raster : (is-a?/c canvas%) (is-a?/c dc<%>) -> void?
   ;   Renders the active scene to raster surfaces, presents it at window size and records frame timing
   ;   and optional inspection data.
   (define (paint-raster widget dc)
@@ -580,7 +581,7 @@
                              trace-start (current-inexact-milliseconds)))
           (inspect-current-frame! #f)))))
 
-  ; render-gpu : any/c -> void?
+  ; render-gpu : gpu-frame? -> void?
   ;   This callback runs with the presenter's GPU context active.
   (define (render-gpu frame)
     ;; This callback runs with the presenter's GPU context active. Nothing
@@ -625,106 +626,106 @@
     (set! cpu-art (load-art-set (append '(24 34 35 58) reaction-pose-ids)))
     (set! raster-scene (and (not gpu?) (make-surface scene-width scene-height))))
 
-  ; gpu?-ref : -> any/c
+  ; gpu?-ref : -> boolean?
   ;   Returns the flag selecting GPU presentation instead of raster presentation.
   (define (gpu?-ref) gpu?)
 
-  ; gpu?-set! : any/c -> void?
+  ; gpu?-set! : boolean? -> void?
   ;   Replaces the flag selecting GPU presentation instead of raster presentation.
   (define (gpu?-set! value) (set! gpu? value))
 
-  ; cpu-art-ref : -> any/c
+  ; cpu-art-ref : -> (or/c #f art-set?)
   ;   Returns the courtyard, font and sprite images loaded for raster rendering.
   (define (cpu-art-ref) cpu-art)
 
-  ; cpu-art-set! : any/c -> void?
+  ; cpu-art-set! : (or/c #f art-set?) -> void?
   ;   Replaces the courtyard, font and sprite images loaded for raster rendering.
   (define (cpu-art-set! value) (set! cpu-art value))
 
-  ; gpu-art-ref : -> any/c
+  ; gpu-art-ref : -> (or/c #f art-set?)
   ;   Returns the courtyard, font and sprite images loaded for GPU rendering.
   (define (gpu-art-ref) gpu-art)
 
-  ; gpu-art-set! : any/c -> void?
+  ; gpu-art-set! : (or/c #f art-set?) -> void?
   ;   Replaces the courtyard, font and sprite images loaded for GPU rendering.
   (define (gpu-art-set! value) (set! gpu-art value))
 
-  ; gpu-scene-ref : -> any/c
+  ; gpu-scene-ref : -> (or/c #f surface?)
   ;   Returns the offscreen GPU surface holding the native-resolution scene.
   (define (gpu-scene-ref) gpu-scene)
 
-  ; gpu-scene-set! : any/c -> void?
+  ; gpu-scene-set! : (or/c #f surface?) -> void?
   ;   Replaces the offscreen GPU surface holding the native-resolution scene.
   (define (gpu-scene-set! value) (set! gpu-scene value))
 
-  ; raster-scene-ref : -> any/c
+  ; raster-scene-ref : -> (or/c #f surface?)
   ;   Returns the native-resolution raster surface used to compose the courtyard scene.
   (define (raster-scene-ref) raster-scene)
 
-  ; raster-scene-set! : any/c -> void?
+  ; raster-scene-set! : (or/c #f surface?) -> void?
   ;   Replaces the native-resolution raster surface used to compose the courtyard scene.
   (define (raster-scene-set! value) (set! raster-scene value))
 
-  ; raster-title-ref : -> any/c
+  ; raster-title-ref : -> (or/c #f surface?)
   ;   Returns the raster surface used to compose the title presentation.
   (define (raster-title-ref) raster-title)
 
-  ; raster-title-set! : any/c -> void?
+  ; raster-title-set! : (or/c #f surface?) -> void?
   ;   Replaces the raster surface used to compose the title presentation.
   (define (raster-title-set! value) (set! raster-title value))
 
-  ; raster-present-ref : -> any/c
+  ; raster-present-ref : -> (or/c #f surface?)
   ;   Returns the window-sized raster surface used to scale the finished scene.
   (define (raster-present-ref) raster-present)
 
-  ; raster-present-set! : any/c -> void?
+  ; raster-present-set! : (or/c #f surface?) -> void?
   ;   Replaces the window-sized raster surface used to scale the finished scene.
   (define (raster-present-set! value) (set! raster-present value))
 
-  ; current-scale-ref : -> any/c
+  ; current-scale-ref : -> (and/c real? (>/c 0))
   ;   Returns the current logical-scene-to-window scale used by presentation diagnostics.
   (define (current-scale-ref) current-scale)
 
-  ; current-scale-set! : any/c -> void?
+  ; current-scale-set! : (and/c real? (>/c 0)) -> void?
   ;   Records the logical-scene-to-window scale calculated during presentation.
   (define (current-scale-set! value) (set! current-scale value))
 
-  ; title-renderer-ref : -> any/c
+  ; title-renderer-ref : -> (or/c #f title-renderer?)
   ;   Returns the cached logo, particle and title-panel drawing resources.
   (define (title-renderer-ref) title-renderer)
 
-  ; title-renderer-set! : any/c -> void?
+  ; title-renderer-set! : (or/c #f title-renderer?) -> void?
   ;   Replaces the cached logo, particle and title-panel drawing resources.
   (define (title-renderer-set! value) (set! title-renderer value))
 
-  ; fight-renderer-ref : -> any/c
+  ; fight-renderer-ref : -> (or/c #f fight-renderer?)
   ;   Returns the cached fighter drawing resources shared by fights and score presentations.
   (define (fight-renderer-ref) fight-renderer)
 
-  ; fight-renderer-set! : any/c -> void?
+  ; fight-renderer-set! : (or/c #f fight-renderer?) -> void?
   ;   Replaces the cached fighter drawing resources shared by fights and score presentations.
   (define (fight-renderer-set! value) (set! fight-renderer value))
 
-  ; bomb-renderer-ref : -> any/c
+  ; bomb-renderer-ref : -> (or/c #f bomb-renderer?)
   ;   Returns the cached bomb sprites and drawing resources.
   (define (bomb-renderer-ref) bomb-renderer)
 
-  ; bomb-renderer-set! : any/c -> void?
+  ; bomb-renderer-set! : (or/c #f bomb-renderer?) -> void?
   ;   Replaces the cached bomb sprites and drawing resources.
   (define (bomb-renderer-set! value) (set! bomb-renderer value))
 
-  ; fight-fps-visible?-ref : -> any/c
+  ; fight-fps-visible?-ref : -> boolean?
   ;   Returns the flag enabling the FPS overlay on fight scenes.
   (define (fight-fps-visible?-ref) fight-fps-visible?)
 
-  ; fight-fps-visible?-set! : any/c -> void?
+  ; fight-fps-visible?-set! : boolean? -> void?
   ;   Replaces the flag enabling the FPS overlay on fight scenes.
   (define (fight-fps-visible?-set! value) (set! fight-fps-visible? value))
 
-  ; fps-visible?-ref : -> any/c
+  ; fps-visible?-ref : -> boolean?
   ;   Returns the flag enabling the FPS overlay outside fight scenes.
   (define (fps-visible?-ref) fps-visible?)
 
-  ; fps-visible?-set! : any/c -> void?
+  ; fps-visible?-set! : boolean? -> void?
   ;   Replaces the flag enabling the FPS overlay outside fight scenes.
   (define (fps-visible?-set! value) (set! fps-visible? value)))

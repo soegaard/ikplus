@@ -20,12 +20,12 @@
          "../score.rkt" "../../common/sound.rkt" "../collision.rkt"
          "../../../audio/protocol.rkt")
 
-; put-ball! : any/c any/c any/c -> any/c
+; put-ball! : bonus-session? (integer-in 0 3) ball? -> void?
 ;   Installs a fixture projectile in a session's chosen ball slot.
 (define (put-ball! session slot b)
   (vector-set! (world-balls (bonus-session-world session)) slot b))
 
-; id : any/c -> any/c
+; id : (or/c #f effect-intent?) -> (or/c #f byte?)
 ;   Extracts a returned sound command's effect ID, preserving #f when no command was emitted.
 (define (id command) (and command (effect-intent-id command)))
 

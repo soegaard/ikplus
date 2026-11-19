@@ -27,12 +27,12 @@
 ;   Game entry module whose test-support launcher opens an isolated native smoke-test window.
 (define-runtime-path game "../../main.rkt")
 
-; ensure : any/c any/c -> void?
+; ensure : any/c string? -> void?
 ;   Raises a named smoke-test error when a pause or scenery invariant fails.
 (define (ensure condition message)
   (unless condition (error 'pause-scenery-smoke "~a" message)))
 
-; replay : any/c -> any/c
+; replay : (integer-in 0 #xffff) -> void?
 ;   Checks each pause-stagger branch, clock/placement preservation and scenery admission across pause,
 ;   bonus and Top-50 modes.
 (define (replay branch)
@@ -104,7 +104,7 @@
   (printf "branch ~a: ~a fight services, ~a pause scenery services, ~a draws\n"
           branch services pause-mode-services (scenery-world-draws scenery)))
 
-; run-native : any/c -> any/c
+; run-native : (or/c 'raster 'metal) -> void?
 ;   Opens a native fight window, sends pause/effect-toggle/resume input and verifies that the window
 ;   remains responsive.
 (define (run-native kind)
@@ -156,7 +156,7 @@
 
 (module+ main
 
-  ; native : any/c
+  ; native : (or/c #f 'raster 'metal)
   ;   Optional native renderer selection; #f leaves the test in headless replay mode.
   (define native #f)
   (command-line #:once-each

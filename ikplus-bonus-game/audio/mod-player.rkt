@@ -33,11 +33,11 @@
 ;   Number of tracker rows stored in each pattern.
 (define rows-per-pattern 64)
 
-; cells-per-pattern : number?
+; cells-per-pattern : exact-positive-integer?
 ;   Number of channel events in one pattern: four voices across sixty-four rows.
 (define cells-per-pattern (* rows-per-pattern channels))
 
-; pattern-bytes : number?
+; pattern-bytes : exact-positive-integer?
 ;   Encoded pattern size, with four bytes per channel event.
 (define pattern-bytes (* 4 cells-per-pattern))
 
@@ -99,7 +99,7 @@
 ;; and the Bxx, Cxx, Dxx and Fxx effects. E0x is the Amiga's analogue
 ;; filter switch. It is accepted as a hardware marker in the digital mix.
 
-; load-mod : any/c -> mod-score?
+; load-mod : path-string? -> mod-score?
 ;   The reader accepts 31-instrument, four-channel MODs with note playback and the Bxx, Cxx, Dxx and
 ;   Fxx effects.
 (define (load-mod path)
@@ -209,11 +209,11 @@
 
 ;; MOD tempo is expressed in beats per minute with 2.5 / BPM seconds per tick.
 
-; tick-duration : any/c -> number?
+; tick-duration : exact-positive-integer? -> (and/c rational? exact? positive?)
 ;   MOD tempo is expressed in beats per minute with 2.5 / BPM seconds per tick.
 (define (tick-duration bpm) (/ (* 5 output-rate) (* 2 bpm)))
 
-; make-mod-player : any/c [#:loop? boolean?] -> mod-player?
+; make-mod-player : mod-score? [#:loop? boolean?] -> mod-player?
 ;   Creates four Paula voices at speed 6 and tempo 125; nonlooping playback tracks visited rows to
 ;   detect the end.
 (define (make-mod-player score #:loop? [loop? #t])
@@ -224,13 +224,13 @@
                                                                 (mod-score-orders score)))))
               0 0 0 0 6 (tick-duration 125) 0 0 #f))
 
-; set-loop! : any/c any/c -> any/c
+; set-loop! : paula-voice? mod-instrument? -> void?
 ;   Programs the sample address and word count that the Paula voice reloads after its current segment.
 (define (set-loop! voice instrument)
   (paula-write! voice 'address (mod-instrument-loop-address instrument))
   (paula-write! voice 'length (mod-instrument-loop-words instrument)))
 
-; start-note! : any/c any/c any/c -> any/c
+; start-note! : paula-voice? mod-instrument? exact-positive-integer? -> void?
 ;   Applies instrument finetune to the period, starts the attack segment, then programs the repeat
 ;   segment.
 (define (start-note! voice instrument period)
@@ -245,7 +245,7 @@
   (paula-start! voice)
   (set-loop! voice instrument))
 
-; play-row! : any/c -> any/c
+; play-row! : mod-player? -> void?
 ;   Applies all four channel events, handles jump, volume, break and tempo commands, and advances the
 ;   pattern cursor.
 (define (play-row! player)
@@ -289,7 +289,7 @@
     [else (set-mod-player-row! player (add1 row))])
   (set-mod-player-ticks-left! player (sub1 (mod-player-speed player))))
 
-; advance-tick! : any/c -> any/c
+; advance-tick! : mod-player? -> void?
 ;   Counts down row ticks, processes the next row when due and schedules the next PCM-frame boundary.
 (define (advance-tick! player)
   (cond
@@ -313,8 +313,8 @@
   (set-mod-player-tick-position! player next)
   (set-mod-player-next-tick! player (ceiling next)))
 
-; mod-next-frame! : any/c -> (or/c (values any/c any/c any/c any/c) (values exact-integer?
-;     exact-integer? exact-integer? exact-integer?))
+; mod-next-frame! : mod-player? -> (values (integer-in -32768 32767) (integer-in -32768 32767)
+;     (integer-in -32768 32767) (integer-in -32768 32767))
 ;   Services a due tracker tick and returns one sample from each voice, or four zeros after playback
 ;   finishes.
 (define (mod-next-frame! player)
@@ -342,20 +342,21 @@
 ;; completed-frames : exact-nonnegative-integer?
 ;;   PCM frames already emitted by preceding tunes.
 
-; make-mod-playlist : any/c -> mod-playlist?
+; make-mod-playlist : (and/c pair? (listof mod-score?)) -> mod-playlist?
 ;   Starts the first score of a nonempty playlist, with each tune played once before advancing.
 (define (make-mod-playlist scores)
   (unless (pair? scores)
     (raise-argument-error 'make-mod-playlist "nonempty list of MOD scores" scores))
   (mod-playlist (list->vector scores) 0 (make-mod-player (car scores) #:loop? #f) 0))
 
-; mod-playlist-frame : any/c -> number?
+; mod-playlist-frame : mod-playlist? -> exact-nonnegative-integer?
 ;   Returns total PCM frames played across completed tunes and the current tune.
 (define (mod-playlist-frame playlist)
   (define player (mod-playlist-player playlist))
   (+ (mod-playlist-completed-frames playlist) (if player (mod-player-frame player) 0)))
 
-; mod-playlist-next-frame! : any/c -> any/c
+; mod-playlist-next-frame! : mod-playlist? -> (values (integer-in -32768 32767) (integer-in -32768
+;     32767) (integer-in -32768 32767) (integer-in -32768 32767))
 ;   Produces four voice samples, moving to the next tune at completion and wrapping the playlist.
 (define (mod-playlist-next-frame! playlist)
   (define scores (mod-playlist-scores playlist))

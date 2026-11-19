@@ -29,12 +29,14 @@
 ;   Headless Christmas regression suite run before optional native checks.
 (define-runtime-path replay "../../christmas/tests/replay-tests.rkt")
 
-; ensure : boolean? any/c -> void?
+; ensure : any/c string? -> void?
 ;   Raises a named smoke-test error when an expected condition is false.
 (define (ensure ok? message)
   (unless ok? (error 'christmas-smoke "~a" message)))
 
-; verify-window : any/c any/c any/c any/c -> any/c
+; verify-window : (-> (or/c char? symbol?) void?) (->* ((-> any/c) string?) (real?) void?) (->
+;     (vector/c symbol? christmas-view? boolean? boolean?)) (->* (string?) ((or/c #f char? symbol?))
+;     void?) -> void?
 ;   Exercises XMAS activation, stepping, sound shortcuts and scene transitions while checking
 ;   weather-clock continuity.
 (define (verify-window tap await sample capture!)
@@ -126,7 +128,7 @@
     (ensure (christmas-view-enabled? (view)) "idle transition dropped the theme"))
   (ensure (> (- (tick) before-cycle) 5000) "idle loop reset or skipped the weather clock"))
 
-; run-native : any/c any/c boolean? boolean? -> void?
+; run-native : (or/c 'raster 'metal) path-string? boolean? boolean? -> void?
 ;   Runs GUI Christmas checks with captures, or compares 30-second regular/Christmas timing traces on
 ;   the requested renderer.
 (define (run-native kind directory benchmark? fullscreen?)
@@ -225,20 +227,20 @@
 
 (module+ main
 
-  ; native : any/c
+  ; native : (or/c #f 'raster 'metal)
   ;   Native renderer selected for the GUI check or timing benchmark.
   (define native #f)
 
-  ; out : any/c
+  ; out : (or/c #f path-string?)
   ;   Requested output directory for captures, traces and the isolated score file.
   (define out #f)
 
-  ; benchmark? : any/c
+  ; benchmark? : boolean?
   ;   Whether to collect regular-versus-Christmas timing traces instead of running the interaction
   ;   checks.
   (define benchmark? #f)
 
-  ; fullscreen? : any/c
+  ; fullscreen? : boolean?
   ;   Whether the native test windows should start in fullscreen.
   (define fullscreen? #f)
   (command-line

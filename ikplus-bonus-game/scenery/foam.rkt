@@ -121,7 +121,7 @@
   (vector-set! positions 7 32)
   (foam-world 0 seed positions (vector-copy positions) (make-vector 8 0)))
 
-; wave-mask : any/c any/c -> any/c
+; wave-mask : water-world? (integer-in 0 41) -> byte?
 ;   Selects one of 42 live wave bytes: 21 low bytes followed by 21 high bytes.
 (define (wave-mask state index)
   (if (< index 21)
@@ -137,7 +137,7 @@
   '#((19 . 41) (17 . 39) (38 . 40) (6 . 32)
                (15 . 16) (16 . 17) (16 . 37) (17 . 40)))
 
-; foam-mask-byte : any/c any/c -> any/c
+; foam-mask-byte : water-world? (integer-in 0 7) -> byte?
 ;   XORs the stream's two wave bytes and applies its retail inversion or masking rule.
 (define (foam-mask-byte water stream)
   (define sites (vector-ref mask-indices stream))
@@ -148,14 +148,15 @@
     [(6) (bitwise-and bits #xdf)]
     [else bits]))
 
-; rol8 : any/c any/c -> exact-integer?
+; rol8 : byte? (integer-in 0 8) -> byte?
 ;   Rotates the low eight bits left, wrapping shifted-out bits back into the byte.
 (define (rol8 x bits)
   (bitwise-and #xff
                (bitwise-ior (arithmetic-shift x bits)
                             (arithmetic-shift x (- bits 8)))))
 
-; new-foam-position : any/c any/c any/c any/c -> any/c
+; new-foam-position : foam-world? water-world? (integer-in 0 7) exact-nonnegative-integer? ->
+;     exact-nonnegative-integer?
 ;   Selects a stream offset from the master byte, live wave phases and water counter.
 (define (new-foam-position state water stream master)
   (define n (bitwise-and master #xff))
@@ -173,7 +174,7 @@
                       [else bottom-offsets]))
   (vector-ref table (bitwise-and (sub1 (vector-length table)) sample)))
 
-; foam-step! : any/c any/c [any/c] -> void?
+; foam-step! : foam-world? water-world? [(or/c #f exact-nonnegative-integer?)] -> void?
 ;   Latches current masks and offsets, choosing a new offset only when a stream's mask becomes zero.
 (define (foam-step! state water [master #f])
   (set-foam-world-tick! state (add1 (foam-world-tick state)))
@@ -189,14 +190,14 @@
                    (new-foam-position state water stream supplied-master))))
   (void))
 
-; byte-patch : any/c any/c -> foam-patch?
+; byte-patch : exact-nonnegative-integer? byte? -> foam-patch?
 ;   Converts a 160-byte-stride planar address and mask to screen coordinates.
 (define (byte-patch address value)
   (define x (* 8 (remainder address 160)))
   (define y (quotient address 160))
   (foam-patch x y value))
 
-; foam-current-patches : any/c -> list?
+; foam-current-patches : foam-world? -> (listof foam-patch?)
 ;   $18F44 writes four bytes at two mirrored locations, then $1906A writes two bytes near the right
 ;   bank and $190FE writes two left-bank bytes.
 (define (foam-current-patches state)
@@ -215,7 +216,7 @@
      (byte-patch (+ #x30c0 (vector-ref (foam-world-render-positions state) stream))
                  (vector-ref (foam-world-bytes state) stream)))))
 
-; shore-sites : any/c
+; shore-sites : (vectorof (or/c #f (cons/c (integer-in 0 17) (integer-in 0 7))))
 ;   Screen-pixel lookup of shoreline site and bit offset; #f means the pixel is outside those sites.
 (define shore-sites
   ;; The shore renderer changes planes 1 and 2 before $18F44 changes plane
@@ -227,7 +228,8 @@
         (vector-set! map (+ (* 320 y) x dx) (cons point dx))))
     map))
 
-; foam-pixel-index : any/c any/c any/c any/c -> exact-integer?
+; foam-pixel-index : water-world? (integer-in 0 319) (integer-in 0 199) (integer-in 0 1) ->
+;     (integer-in 0 15)
 ;   Reconstructs the shoreline color first, then replaces its lowest palette-index bit with foam.
 (define (foam-pixel-index water x y bit)
   (define address (+ (* 320 y) x))
@@ -245,20 +247,20 @@
 (module+ test
   (require rackunit)
 
-  ; wave : any/c
+  ; wave : water-world?
   ;   Live water model shared by the two deterministic foam fixtures.
   (define wave (make-water-world))
 
-  ; a : any/c
+  ; a : foam-world?
   ;   First foam model used to verify initial offsets, deterministic updates and patch bounds.
   (define a (make-foam-world #:seed 17))
 
-  ; b : any/c
+  ; b : foam-world?
   ;   Identically seeded foam model expected to match a after 600 updates.
   (define b (make-foam-world #:seed 17))
   (check-equal? (vector->list (foam-world-positions a)) '(0 0 0 0 0 0 32 32))
 
-  ; original-seed : any/c
+  ; original-seed : exact-integer?
   ;   Seed snapshot used to assert that foam updates do not consume random numbers.
   (define original-seed (foam-world-seed a))
   (for ([_ (in-range 600)])

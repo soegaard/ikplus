@@ -117,7 +117,7 @@
 (define (make-background-world #:seed [seed #x1988])
   (background-world 0 seed '() '() #f 0 #f))
 
-; rand! : any/c any/c -> integer?
+; rand! : background-world? exact-positive-integer? -> exact-nonnegative-integer?
 ;   Demo-only deterministic entropy, separate from the ball game's RNG.
 (define (rand! bg limit)
   ;; Demo-only deterministic entropy, separate from the ball game's RNG.
@@ -162,12 +162,12 @@
 ;   Sixteen signed word deltas at $19C84, in horizontal pixels per falling-leaf update.
 (define leaf-drift '#(0 0 -2 -1 -1 -1 -1 -1 1 1 1 1 1 2 0 0))
 
-; start-leaf! : any/c -> any/c
+; start-leaf! : background-world? -> void?
 ;   Chooses one of the sixteen spawn sites using the diagnostic random generator.
 (define (start-leaf! bg)
   (background-start-leaf! bg (rand! bg 16)))
 
-; background-start-leaf! : any/c any/c -> any/c
+; background-start-leaf! : background-world? (integer-in 0 15) -> void?
 ;   Replaces the falling leaf with a fresh leaf at the selected retail spawn site.
 (define (background-start-leaf! bg site)
   (define pos (vector-ref leaf-starts site))
@@ -177,7 +177,7 @@
 ;; Eight periscope scripts from $1A080..$1A141. High-bit poses pause;
 ;; $FE selects the special one-scanline probe cell, and $FF ends the event.
 
-; periscope-scripts : vector?
+; periscope-scripts : (vectorof (vectorof byte?))
 ;   Eight retail pose-command sequences, including hold, probe and end markers.
 (define periscope-scripts
   (vector
@@ -215,13 +215,13 @@
   (for/vector ([x (in-vector periscope-start-x)] [y (in-vector periscope-start-y)])
     (cons (+ x 32) y)))
 
-; background-force-periscope! : any/c -> any/c
+; background-force-periscope! : background-world? -> void?
 ;   Starts a diagnostic appearance with independently chosen script and destination indices.
 (define (background-force-periscope! bg)
   (define position-index (rand! bg 8))
   (background-start-periscope! bg (rand! bg 8) position-index))
 
-; background-start-periscope! : any/c any/c any/c -> any/c
+; background-start-periscope! : background-world? (integer-in 0 7) (integer-in 0 7) -> void?
 ;   Installs a periscope at the selected destination with its script cursor and timers reset.
 (define (background-start-periscope! bg script-index position-index)
   (define pos (vector-ref periscope-positions position-index))
@@ -229,36 +229,37 @@
   (set-background-world-periscope!
    bg (periscope (car pos) (cdr pos) position-index script 0 0 #xfe 0 0)))
 
-; background-periscope-frame : any/c -> any/c
+; background-periscope-frame : background-world? -> (or/c #f byte?)
 ;   Returns the active periscope pose or $FE probe marker; #f means no periscope is active.
 (define (background-periscope-frame bg)
   (define p (background-world-periscope bg))
   (and p (periscope-frame p)))
 
-; background-periscope-position : any/c -> any/c
+; background-periscope-position : background-world? -> (or/c #f (cons/c exact-integer?
+;     exact-integer?))
 ;   Returns the active periscope's blitter-coordinate pair, or #f when absent.
 (define (background-periscope-position bg)
   (define p (background-world-periscope bg))
   (and p (cons (periscope-x p) (periscope-y p))))
 
-; background-periscope-location-index : any/c -> any/c
+; background-periscope-location-index : background-world? -> (or/c #f (integer-in 0 7))
 ;   Returns the active destination index, or #f between periscope appearances.
 (define (background-periscope-location-index bg)
   (define p (background-world-periscope bg))
   (and p (periscope-location-index p)))
 
-; background-periscope-wake-frame : any/c -> any/c
+; background-periscope-wake-frame : background-world? -> (or/c #f (integer-in 0 6))
 ;   Returns the active wake-animation frame, or #f when no periscope is present.
 (define (background-periscope-wake-frame bg)
   (define p (background-world-periscope bg))
   (and p (periscope-wake p)))
 
-; background-periscope-probe? : any/c -> boolean?
+; background-periscope-probe? : background-world? -> boolean?
 ;   Reports whether the active periscope is displaying the $FE probe image.
 (define (background-periscope-probe? bg)
   (equal? (background-periscope-frame bg) #xfe))
 
-; advance-periscope! : any/c any/c -> any/c
+; advance-periscope! : periscope? exact-nonnegative-integer? -> boolean?
 ;   The same tick/hold/wake logic drives both the natural one-sprite event and the eight-sprite
 ;   diagnostic.
 (define (advance-periscope! p tick)
@@ -287,7 +288,7 @@
       (set-periscope-wake! p (modulo (add1 (periscope-wake p)) 7))))
   alive?)
 
-; step-periscope! : any/c any/c -> void?
+; step-periscope! : background-world? exact-nonnegative-integer? -> void?
 ;   Advances the active script and removes the periscope when its end marker is reached.
 (define (step-periscope! bg tick)
   (define p (background-world-periscope bg))
@@ -308,7 +309,7 @@
                 (vector-ref periscope-scripts location)
                 0 0 #xfe 0 0))))
 
-; periscope-showcase-step! : any/c -> void?
+; periscope-showcase-step! : periscope-showcase? -> void?
 ;   Advances all eight diagnostic scripts once and clears completed slots.
 (define (periscope-showcase-step! state)
   (define tick (add1 (periscope-showcase-tick state)))
@@ -319,7 +320,7 @@
       (vector-set! (periscope-showcase-sprites state) location #f)))
   (void))
 
-; periscope-showcase-views : any/c -> list?
+; periscope-showcase-views : periscope-showcase? -> (listof periscope-view?)
 ;   Immutable records can be saved as frame snapshots while the eight mutable sprite states continue
 ;   stepping at the original 50 Hz.
 (define (periscope-showcase-views state)
@@ -331,13 +332,13 @@
                     (periscope-x p) (periscope-y p)
                     (periscope-frame p) (periscope-wake p))))
 
-; take-last-16 : any/c -> any/c
+; take-last-16 : (listof any/c) -> (listof any/c)
 ;   Keeps the newest sixteen list entries, preserving their chronological order.
 (define (take-last-16 items)
   (define extra (- (length items) 16))
   (if (positive? extra) (list-tail items extra) items))
 
-; commit-grounded-leaf! : any/c any/c -> any/c
+; commit-grounded-leaf! : background-world? grounded-leaf? -> void?
 ;   Adds a landed leaf and reproduces pixel erasure when reusing the oldest of sixteen slots.
 (define (commit-grounded-leaf! bg leaf)
   (define history (background-world-grounded bg))
@@ -356,7 +357,7 @@
     (set-grounded-leaf-mask! leaf bits))
   (set-background-world-grounded! bg (take-last-16 (append history (list leaf)))))
 
-; step-leaf! : any/c any/c [any/c] -> void?
+; step-leaf! : background-world? exact-nonnegative-integer? [(or/c #f (-> exact-integer?))] -> void?
 ;   Applies sampled horizontal drift and odd-tick descent, then records the leaf when it lands.
 (define (step-leaf! bg tick [sample #f])
   (when (pair? (background-world-flying bg))
@@ -381,7 +382,7 @@
         (commit-grounded-leaf!
          bg (grounded-leaf (flying-leaf-x leaf) (flying-leaf-y leaf) #xffffffff))))))
 
-; background-force-leaf-pile! : any/c -> any/c
+; background-force-leaf-pile! : background-world? -> void?
 ;   Reproducible diagnosis: all 16 original tree-side spawn columns, placed at retail landing
 ;   heights.
 (define (background-force-leaf-pile! bg)
@@ -393,7 +394,7 @@
    bg (for/list ([entry (in-vector leaf-starts)] [n (in-naturals)])
         (grounded-leaf (car entry) (+ 108 (remainder n 4)) #xffffffff))))
 
-; background-erase-crawler-trail! : any/c any/c any/c -> void?
+; background-erase-crawler-trail! : background-world? exact-integer? exact-integer? -> void?
 ;   Retail $19904 restores the five scanlines of the previous type-3 sprite via $19B92.
 (define (background-erase-crawler-trail! bg x y)
   ;; Retail $19904 restores the five scanlines of the previous type-3 sprite
@@ -420,7 +421,9 @@
       (set-grounded-leaf-mask! leaf bits)))
   (void))
 
-; grounded-leaf-visible-parts : any/c -> any/c
+; grounded-leaf-visible-parts : grounded-leaf? -> (listof (list/c exact-integer? exact-integer?
+;     exact-nonnegative-integer? exact-nonnegative-integer? exact-positive-integer?
+;     exact-positive-integer?))
 ;   Each element is (destination-x destination-y source-x source-y width height), suitable for
 ;   draw-atlas, with the vanished pixels cut out.
 (define (grounded-leaf-visible-parts leaf)
@@ -442,7 +445,7 @@
           (+ (grounded-leaf-y leaf) row)
           (+ 128 column) (+ 162 row) (- end column) 1)))
 
-; background-force-worm! : any/c -> any/c
+; background-force-worm! : background-world? -> void?
 ;   Stage 15's larger *leaf-eater* diagnostic is intentionally unchanged.
 (define (background-force-worm! bg)
   ;; Stage 15's larger *leaf-eater* diagnostic is intentionally unchanged.
@@ -455,7 +458,7 @@
   (set-background-world-worm-x! bg 318)
   (set-background-world-worm-age! bg 0))
 
-; background-step! : any/c -> void?
+; background-step! : background-world? -> void?
 ;   Runs the standalone capture scheduler, including random spawns and the diagnostic leaf-eater.
 (define (background-step! bg)
   (define tick (add1 (background-world-tick bg)))
@@ -485,7 +488,7 @@
   (step-periscope! bg tick)
   (void))
 
-; background-step-active! : any/c any/c any/c any/c -> void?
+; background-step-active! : background-world? exact-nonnegative-integer? byte? (-> byte?) -> void?
 ;   Advances existing leaf and periscope animations using the production scheduler's clock and draws.
 (define (background-step-active! bg scenery-tick master sample)
   (set-background-world-tick! bg scenery-tick)
@@ -496,11 +499,11 @@
 (module+ test
   (require rackunit racket/list)
 
-  ; b1 : any/c
+  ; b1 : background-world?
   ;   First seeded model used to compare two identical 600-tick diagnostic runs.
   (define b1 (make-background-world #:seed 123))
 
-  ; b2 : any/c
+  ; b2 : background-world?
   ;   Independently created model with the same seed, expected to reproduce b1 exactly.
   (define b2 (make-background-world #:seed 123))
   (for ([_ (in-range 600)])
@@ -512,7 +515,7 @@
   (check-true (pair? (background-periscope-position b1)))
   (check-true (<= 0 (background-periscope-location-index b1) 7))
 
-  ; saw-periscope-end? : any/c
+  ; saw-periscope-end? : boolean?
   ;   Records whether the forced periscope finishes within the bounded test run.
   (define saw-periscope-end? #f)
   (for ([_ (in-range 600)])
@@ -527,7 +530,7 @@
   ;; All eight retail scripts run simultaneously, at distinct original
   ;; locations, and finish within the 512-tick capture window.
 
-  ; showcase : any/c
+  ; showcase : periscope-showcase?
   ;   Eight-script diagnostic model used to verify destinations, visible poses and eventual
   ;   completion.
   (define showcase (make-periscope-showcase))
@@ -536,7 +539,7 @@
                      (periscope-showcase-views showcase))
                 '(0 1 2 3 4 5 6 7))
 
-  ; seen-poses : vector?
+  ; seen-poses : (vectorof boolean?)
   ;   Per-destination flags recording whether a non-probe periscope pose was observed.
   (define seen-poses (make-vector 8 #f))
   (for ([_ (in-range 512)])
@@ -549,7 +552,7 @@
   ;; The site-3 trail initially misses the leaf at X=235, then its next
   ;; aligned 32-pixel restore rectangle eats both rows at landing Y=108.
 
-  ; leaf-test : any/c
+  ; leaf-test : background-world?
   ;   Two landed leaves used to check complete and partial erasure by a crawler trail.
   (define leaf-test (make-background-world))
   (set-background-world-grounded!
@@ -566,7 +569,7 @@
                 '((235 113 128 163 16 1)))
   ;; The same sprite at Y=100 cannot erase landed leaves at Y=108.
 
-  ; control : any/c
+  ; control : background-world?
   ;   Forced leaf pile used to verify that a nonoverlapping crawler leaves all pixels intact.
   (define control (make-background-world))
   (background-force-leaf-pile! control)
@@ -575,7 +578,7 @@
                       (background-world-grounded control)))
   ;; The source compares the wrapped X word as signed before its +3 nudge.
 
-  ; raw : any/c
+  ; raw : background-world?
   ;   Falling-leaf fixture whose X has bit 15 set, exercising signed comparison after word wrapping.
   (define raw (make-background-world))
   (set-background-world-flying! raw (list (flying-leaf #x8000 50 0 0 0)))
@@ -583,7 +586,7 @@
   (check-equal? (flying-leaf-x (car (background-world-flying raw))) #x8003)
   ;; Reusing a slot that covers the freshly landed leaf removes its pixels.
 
-  ; overlap : any/c
+  ; overlap : background-world?
   ;   Full sixteen-leaf history arranged so reusing the oldest slot erases the newly landed leaf.
   (define overlap (make-background-world))
   (set-background-world-grounded!

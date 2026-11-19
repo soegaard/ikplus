@@ -39,10 +39,10 @@
                                      status worker closed? generation sequence gain tracing?
                                      music? music-gain paused? christmas?)
   #:mutable)
-;; start-worker : procedure?
+;; start-worker : (-> place?)
 ;;   Factory for the audio place; tests may supply a fake worker.
-;; report : procedure?
-;;   Callback receiving worker status and optional trace observations.
+;; report : (-> symbol? any/c any/c)
+;;   Receives an event kind and its payload (status, error or trace record); its result is ignored.
 ;; desired : playback-state?
 ;;   Latest complete playback-state; unsent updates coalesce here.
 ;; wake : semaphore?
@@ -70,8 +70,9 @@
 ;; christmas? : boolean?
 ;;   Whether the desired music source is the seasonal playlist.
 
-; make-effects-engine : [#:start-worker procedure?] [#:report any/c] [#:gain real?] [#:music?
-;     boolean?] [#:music-gain real?] [#:christmas? boolean?] -> effects-engine?
+; make-effects-engine : [#:start-worker (-> place?)] [#:report (-> symbol? any/c any/c)] [#:gain
+;     (real-in 0 1)] [#:music? boolean?] [#:music-gain (real-in 0 1)] [#:christmas? boolean?] ->
+;     effects-engine?
 ;   Creates an idle audio supervisor with the requested gains and music settings; worker startup is
 ;   deferred.
 (define (make-effects-engine #:start-worker [start-worker
@@ -92,14 +93,14 @@
 ;; Only the GUI (or a headless client) publishes desired state. Coalesce
 ;; changes here and allow only one unacknowledged message to the place.
 
-; wake! : any/c -> void?
+; wake! : effects-engine? -> void?
 ;   Only the GUI (or a headless client) publishes desired state.
 (define (wake! engine)
   (define signal (effects-engine-wake engine))
   (unless (sync/timeout 0 (semaphore-peek-evt signal))
     (semaphore-post signal)))
 
-; publish! : any/c any/c [any/c] -> any/c
+; publish! : effects-engine? (or/c #f play-effect?) [(or/c #f restart-prefill?)] -> void?
 ;   Replaces the desired playback snapshot and wakes the supervisor to forward the latest state.
 (define (publish! engine play [prefill #f])
   (set-effects-engine-desired!
@@ -112,7 +113,7 @@
                           (effects-engine-christmas? engine)))
   (wake! engine))
 
-; effects-start! : any/c -> void?
+; effects-start! : effects-engine? -> void?
 ;   Starts the supervisor thread unless the engine is closed or already has a live supervisor.
 (define (effects-start! engine)
   (when (and (not (effects-engine-closed? engine))
@@ -121,7 +122,7 @@
     (set-effects-engine-status! engine 'starting)
     (set-effects-engine-worker! engine (thread (lambda () (supervise engine))))))
 
-; effects-reset! : any/c [#:before-gc? boolean?] -> any/c
+; effects-reset! : effects-engine? [#:before-gc? boolean?] -> (or/c #f real?)
 ;   Starts a new audio generation and optionally waits for pre-GC silence to be queued.
 (define (effects-reset! engine #:before-gc? [before-gc? #f])
   (set-effects-engine-generation! engine (add1 (effects-engine-generation engine)))
@@ -150,7 +151,7 @@
         #f])]
     [else (publish! engine #f) #f]))
 
-; effects-submit! : any/c any/c any/c -> void?
+; effects-submit! : effects-engine? effect-intent? real? -> void?
 ;   Submits an effect intent with its due time to the current worker generation.
 (define (effects-submit! engine intent due-ms)
   (when (eq? (effects-engine-status engine) 'ready)
@@ -159,13 +160,13 @@
     (publish! engine
               (play-effect (effects-engine-generation engine) sequence intent due-ms))))
 
-; effects-trace! : any/c boolean? -> any/c
+; effects-trace! : effects-engine? boolean? -> void?
 ;   Publishes a change to worker timing reports while preserving the pending effect.
 (define (effects-trace! engine tracing?)
   (set-effects-engine-tracing?! engine tracing?)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
-; effects-configure-music! : any/c boolean? [any/c] -> any/c
+; effects-configure-music! : effects-engine? boolean? [(real-in 0 1)] -> void?
 ;   Validates and publishes the independent music enable flag and gain.
 (define (effects-configure-music! engine enabled? [gain (effects-engine-music-gain engine)])
   (unless (and (real? gain) (<= 0 gain 1))
@@ -174,20 +175,20 @@
   (set-effects-engine-music-gain! engine gain)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
-; effects-set-christmas! : any/c boolean? -> any/c
+; effects-set-christmas! : effects-engine? boolean? -> void?
 ;   Publishes a switch between the original music and the seasonal MOD playlist.
 (define (effects-set-christmas! engine enabled?)
   (set-effects-engine-christmas?! engine enabled?)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
-; effects-pause! : any/c boolean? -> any/c
+; effects-pause! : effects-engine? boolean? -> void?
 ;   Publishes the desired playback pause state without blocking the GUI audio path.
 (define (effects-pause! engine paused?)
   (set-effects-engine-paused?! engine paused?)
   (when paused? (set-effects-engine-generation! engine (add1 (effects-engine-generation engine))))
   (publish! engine (if paused? #f (playback-state-play (effects-engine-desired engine)))))
 
-; effects-set-gain! : any/c any/c -> any/c
+; effects-set-gain! : effects-engine? (real-in 0 1) -> void?
 ;   Validates and publishes effect gain without replacing the current effect intent.
 (define (effects-set-gain! engine gain)
   (unless (and (real? gain) (<= 0 gain 1))
@@ -195,7 +196,7 @@
   (set-effects-engine-gain! engine gain)
   (publish! engine (playback-state-play (effects-engine-desired engine))))
 
-; effects-close! : any/c -> void?
+; effects-close! : effects-engine? -> (or/c #f void?)
 ;   Retires the audio worker and prevents further playback from the old generation.
 (define (effects-close! engine)
   (unless (effects-engine-closed? engine)
@@ -203,7 +204,7 @@
     (set-effects-engine-status! engine 'stopped)
     (effects-reset! engine)))
 
-; supervise : any/c -> any/c
+; supervise : effects-engine? -> any/c
 ;   Starts the audio place, forwards acknowledged state updates and reports events; requests shutdown
 ;   and kills a worker that will not exit.
 (define (supervise engine)

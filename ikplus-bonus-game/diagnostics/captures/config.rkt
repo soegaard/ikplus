@@ -88,23 +88,23 @@
 ;   Maximum four-panel ambient PNGs written by one export callback.
 (define ambient-export-batch 2)
 
-; standard-ambient-panels : list?
+; standard-ambient-panels : (listof symbol?)
 ;   Four-panel ordering for left/right fish, spiders and crawlers.
 (define standard-ambient-panels '(fish-left fish-right spider crawler))
 
-; bird-ambient-panels : list?
+; bird-ambient-panels : (listof symbol?)
 ;   Four-panel ordering of bird art variants.
 (define bird-ambient-panels '(bird-0 bird-1 bird-2 bird-3))
 
-; pacman-ambient-panels : list?
+; pacman-ambient-panels : (listof symbol?)
 ;   Four-panel ordering of Pac-Man traversal paths.
 (define pacman-ambient-panels '(pacman-0 pacman-1 pacman-2 pacman-3))
 
-; leaf-ambient-panels : list?
+; leaf-ambient-panels : (listof symbol?)
 ;   Four-panel ordering for the leaf-eater and comparison crawler sites.
 (define leaf-ambient-panels '(leaf-0 leaf-1 leaf-2 leaf-3))
 
-; leaf-ambient-sites : list?
+; leaf-ambient-sites : (listof (integer-in 0 7))
 ;   Original crawler sites shown in leaf-panel order: two leaf-eating sites followed by two controls.
 (define leaf-ambient-sites '(3 6 4 7))
 

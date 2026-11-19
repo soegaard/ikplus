@@ -39,7 +39,7 @@
 (define (make-title-renderer)
   (title-renderer (make-bytes (* raster-width raster-height 4)) #f #f #f))
 
-; title-renderer-close! : any/c -> any/c
+; title-renderer-close! : title-renderer? -> void?
 ;   Releases the cached image and invalidates its context and revision while retaining the staging
 ;   buffer.
 (define (title-renderer-close! cache)
@@ -49,7 +49,8 @@
   (set-title-renderer-context! cache #f)
   (set-title-renderer-revision! cache #f))
 
-; title-renderer-image! : any/c any/c [any/c] [#:trace any/c] -> any/c
+; title-renderer-image! : title-renderer? title-state? [(or/c #f gpu-context?)] [#:trace (or/c #f (->
+;     symbol? real? real? any/c))] -> image?
 ;   Reuses an unchanged frame or decodes and uploads a new one, optionally tracing decode, copy and
 ;   upload durations.
 (define (title-renderer-image! cache state [context #f] #:trace [trace #f])
@@ -81,7 +82,7 @@
 ;; Check the decoded CPU frame at the few points snow can touch. A margin
 ;; around the two-pixel stamp keeps flakes out of glyph holes and edges.
 
-; title-renderer-empty-background? : any/c any/c any/c -> any/c
+; title-renderer-empty-background? : title-renderer? exact-integer? exact-integer? -> boolean?
 ;   Check the decoded CPU frame at the few points snow can touch.
 (define (title-renderer-empty-background? cache x y)
   (and (title-renderer-image cache)
@@ -94,7 +95,7 @@
                 (zero? (bytes-ref pixels (+ i 1)))
                 (zero? (bytes-ref pixels (+ i 2))))))))
 
-; help-sections : list?
+; help-sections : (listof (listof string?))
 ;   Application-specific help headings and keyboard/controller commands shown over the original title
 ;   help stage.
 (define help-sections
@@ -113,7 +114,8 @@
      "M SOUND   F3 MUSIC"
      "F1 DIAGNOSTICS   F FPS")))
 
-; draw-title-help! : any/c any/c any/c [#:show? boolean?] -> void?
+; draw-title-help! : canvas? title-state? (-> string? exact-integer? exact-integer? paint? any/c)
+;     [#:show? boolean?] -> void?
 ;   Stage 30 copies the Amiga help bitmap.
 (define (draw-title-help! canvas state draw-text #:show? [show? #t])
   ;; Stage 30 copies the Amiga help bitmap. Its palette in slots 8–15

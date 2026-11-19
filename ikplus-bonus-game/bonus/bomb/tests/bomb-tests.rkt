@@ -22,15 +22,15 @@
          "../../ball/session.rkt"
          "../../../game/random.rkt")
 
-; bank : any/c
+; bank : bomb-bank?
 ;   Validated original bomb artwork and motion tables shared by the test fixtures.
 (define bank (load-bomb-bank))
 
-; fight-bank : any/c
+; fight-bank : fight-bank?
 ;   Original fighter poses and animation streams used by the bomb-turn actor fixtures.
 (define fight-bank (load-fight-bank))
 
-; hex-digest : any/c -> any/c
+; hex-digest : bytes? -> string?
 ;   Formats a byte string's SHA-256 digest for comparison with recorded fixture hashes.
 (define (hex-digest data)
   (define digits "0123456789abcdef")

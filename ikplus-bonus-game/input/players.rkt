@@ -53,25 +53,25 @@
 ;   Creates empty keyboard and controller latches in an unfocused state.
 (define (make-player-input) (player-input (make-hasheq) (make-hasheqv) #f 0))
 
-; player-input-press-key! : any/c any/c -> any/c
+; player-input-press-key! : player-input? (or/c char? symbol?) -> boolean?
 ;   Records a key-down edge, returning #f for repeated presses of an already latched key.
 (define (player-input-press-key! input key) (press-key! (player-input-keys input) key))
 
-; player-input-release-key! : any/c any/c -> any/c
+; player-input-release-key! : player-input? (or/c char? symbol?) -> void?
 ;   Removes a key from the shared keyboard latch.
 (define (player-input-release-key! input key) (release-key! (player-input-keys input) key))
 
-; player-input-clear-keys! : any/c -> any/c
+; player-input-clear-keys! : player-input? -> void?
 ;   Clears all keyboard state, including consumed keys.
 (define (player-input-clear-keys! input) (hash-clear! (player-input-keys input)))
 
-; consume-keys! : any/c -> any/c
+; consume-keys! : player-input? -> void?
 ;   Marks every currently latched key consumed until its release event.
 (define (consume-keys! input)
   (define keys (player-input-keys input))
   (consume-control-keys! keys (hash-keys keys)))
 
-; player-input-focus! : any/c boolean? [#:consume-keys? boolean?] -> void?
+; player-input-focus! : player-input? boolean? [#:consume-keys? boolean?] -> void?
 ;   Propagates focus to controllers and clears or consumes keyboard state on focus loss.
 (define (player-input-focus! input active? #:consume-keys? [consume-keys? #f])
   (set-player-input-focused?! input active?)
@@ -82,24 +82,24 @@
   (for ([pad (in-hash-values (player-input-pads input))])
     (pad-input-focus! pad active?)))
 
-; player-input-rearm! : any/c -> void?
+; player-input-rearm! : player-input? -> void?
 ;   Requires every known controller to return to neutral before accepting further input.
 (define (player-input-rearm! input)
   (for ([pad (in-hash-values (player-input-pads input))]) (pad-input-rearm! pad)))
 
-; player-input-consume! : any/c -> void?
+; player-input-consume! : player-input? -> void?
 ;   Blocks held keyboard and controller actions until release at a scene boundary.
 (define (player-input-consume! input)
   (consume-keys! input)
   (for ([pad (in-hash-values (player-input-pads input))]) (pad-input-consume! pad)))
 
-; player-input-pad-ready? : any/c any/c -> any/c
+; player-input-pad-ready? : player-input? (or/c #f exact-positive-integer?) -> boolean?
 ;   Reports whether the named controller has passed its neutral-input arming gate.
 (define (player-input-pad-ready? input id)
   (define pad (hash-ref (player-input-pads input) id #f))
   (and pad (pad-input-ready? pad)))
 
-; player-input-observe! : any/c any/c -> input-batch?
+; player-input-observe! : player-input? (listof controller-sample?) -> input-batch?
 ;   Updates independent device latches, removes missing devices and returns new action edges plus
 ;   connection changes.
 (define (player-input-observe! input samples)
@@ -130,24 +130,28 @@
 ;; Supplying a solo pad combines it with the single keyboard state. Local
 ;; multiplayer passes one source per slot, including #f for computer slots.
 
-; player-input-controls : any/c any/c [any/c] -> any/c
+; player-input-controls : player-input? (or/c #f 'keyboard exact-positive-integer?) [(or/c #f
+;     exact-positive-integer?)] -> controls?
 ;   Supplying a solo pad combines it with the single keyboard state.
 (define (player-input-controls input source [solo-pad #f])
   (read-controls (and (eq? source 'keyboard) (player-input-keys input))
                  (hash-ref (player-input-pads input)
                            (if (eq? source 'keyboard) solo-pad source) #f)))
 
-; source-slot : any/c any/c -> any/c
+; source-slot : (vectorof (or/c #f 'keyboard exact-positive-integer?)) (or/c #f 'keyboard
+;     exact-positive-integer?) -> (or/c #f exact-nonnegative-integer?)
 ;   Finds the human slot assigned to an input source, or returns #f if unassigned.
 (define (source-slot sources source)
   (and source (vector-member source sources)))
 
-; missing-source-slots : any/c any/c -> list?
+; missing-source-slots : (integer-in 1 3) (vectorof (or/c #f 'keyboard exact-positive-integer?)) ->
+;     (listof (integer-in 0 2))
 ;   Lists human slots without an assigned keyboard or controller source.
 (define (missing-source-slots count sources)
   (for/list ([slot (in-range count)] #:unless (vector-ref sources slot)) slot))
 
-; set-player-source : any/c any/c any/c -> vector?
+; set-player-source : (vectorof (or/c #f 'keyboard exact-positive-integer?)) (integer-in 0 2) (or/c #f
+;     'keyboard exact-positive-integer?) -> (vectorof (or/c #f 'keyboard exact-positive-integer?))
 ;   Returns an immutable assignment vector with one slot changed, rejecting a device already assigned
 ;   elsewhere.
 (define (set-player-source sources slot source)
@@ -157,14 +161,16 @@
   (vector-set! copy slot source)
   (vector->immutable-vector copy))
 
-; remove-player-sources : any/c any/c -> any/c
+; remove-player-sources : (vectorof (or/c #f 'keyboard exact-positive-integer?)) (listof
+;     exact-positive-integer?) -> (vectorof (or/c #f 'keyboard exact-positive-integer?))
 ;   Clears assignments for disconnected controller IDs while preserving the other players' sources.
 (define (remove-player-sources sources lost)
   (for/fold ([current sources]) ([id (in-list lost)])
     (define slot (source-slot current id))
     (if slot (set-player-source current slot #f) current)))
 
-; controller-action-for-players : any/c any/c any/c boolean? -> any/c
+; controller-action-for-players : (listof source-edge?) (vectorof (or/c #f 'keyboard
+;     exact-positive-integer?)) symbol? boolean? -> (or/c #f (cons/c symbol? exact-positive-integer?))
 ;   Find the highest priority action against one pre-dispatch pause state.
 (define (controller-action-for-players edges sources scene paused?)
   ;; Find the highest priority action against one pre-dispatch pause state.
@@ -178,7 +184,8 @@
       (cons action (source-edge-id edge))))
   (or (assq 'title requests) (and (pair? requests) (car requests))))
 
-; controller-action-for-attract : any/c -> any/c
+; controller-action-for-attract : (listof source-edge?) -> (or/c #f (cons/c (or/c 'title 'play)
+;     exact-positive-integer?))
 ;   Polling provides instance order.
 (define (controller-action-for-attract edges)
   ;; Polling provides instance order. A return takes priority over any start.

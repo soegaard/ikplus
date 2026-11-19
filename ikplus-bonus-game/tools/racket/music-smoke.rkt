@@ -21,39 +21,39 @@
          "../../audio/music-bank.rkt" "../../audio/music-mixer.rkt"
          "../../audio/pcm-backend.rkt" "../../audio/sample-bank.rkt")
 
-; output : any/c
+; output : (or/c #f path-string?)
 ;   Optional WAV destination for offline music rendering.
 (define output #f)
 
-; live? : any/c
+; live? : boolean?
 ;   Whether to play the generated music through the native audio device.
 (define live? #f)
 
-; seconds : any/c
+; seconds : (or/c #f (and/c real? positive?))
 ;   Optional playback/render duration in seconds when a tick count is not supplied.
 (define seconds #f)
 
-; ticks : any/c
+; ticks : (or/c #f exact-positive-integer?)
 ;   Optional number of 50 Hz music ticks to render, taking precedence over seconds.
 (define ticks #f)
 
-; solo : any/c
+; solo : (or/c #f (integer-in 0 4))
 ;   Optional voice to isolate: original music voices 0 through 3, or effects voice 4.
 (define solo #f)
 
-; trace-path : any/c
+; trace-path : (or/c #f path-string?)
 ;   Optional CSV destination for emulated Paula register writes.
 (define trace-path #f)
 
-; effect-script : any/c
+; effect-script : (or/c #f path-string?)
 ;   Optional JSON path scheduling effects during the music render.
 (define effect-script #f)
 
-; gain : any/c
+; gain : (real-in 0 1)
 ;   Linear master gain applied to the mixed output.
 (define gain 1/4)
 
-; music-gain : any/c
+; music-gain : (real-in 0 1)
 ;   Additional linear gain applied to the music voices.
 (define music-gain 1)
 (command-line
@@ -86,12 +86,12 @@
                                               (path->complete-path output)))))
   (error 'music-smoke "trace path exists or conflicts with WAV output: ~a" trace-path))
 
-; frames : any/c
+; frames : exact-nonnegative-integer?
 ;   Total 48 kHz output frames computed from the requested tick count or duration.
 (define frames (if ticks (* ticks 960)
                    (inexact->exact (round (* (or seconds 30) output-rate)))))
 
-; events : any/c
+; events : (listof (hash/c symbol? jsexpr?))
 ;   Effect events loaded from the optional JSON script, or an empty schedule.
 (define events
   (if effect-script
@@ -112,20 +112,21 @@
                       (exact-integer? volume) (<= 0 volume 64))))
     (error 'music-smoke "invalid, unsorted, or out-of-range effect event: ~e" row)))
 
-; effect-bank : any/c
+; effect-bank : (or/c #f (hash/c (cons/c (integer-in 0 17) (integer-in 292 427)) bytes?))
 ;   Prepared effect samples when the schedule contains events, otherwise #f.
 (define effect-bank (and (pair? events) (prepare-effect-bank)))
 
-; trace-port : any/c
+; trace-port : (or/c #f output-port?)
 ;   Open CSV output port for register tracing, or #f when tracing is disabled.
 (define trace-port (and trace-path (open-output-file trace-path #:exists 'error)))
 
-; trace-write : any/c any/c any/c any/c -> void?
+; trace-write : exact-nonnegative-integer? (integer-in 0 4) symbol? exact-nonnegative-integer? ->
+;     void?
 ;   Writes one frame/voice/register/value observation to the optional trace CSV.
 (define (trace-write frame voice register value)
   (when trace-port (fprintf trace-port "~a,~a,~a,~a\n" frame voice register value)))
 
-; mixer : any/c
+; mixer : music-mixer?
 ;   Original IK+ music mixer configured for optional solo-voice output and register tracing.
 (define mixer
   (make-music-mixer (load-music-bank) #:solo solo

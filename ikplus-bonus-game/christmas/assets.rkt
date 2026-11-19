@@ -60,16 +60,16 @@
 ;; origin-y : exact-integer?
 ;;   Template row used as the brim attachment point and rotation origin.
 
-; hat-inks : hash?
+; hat-inks : (hash/c char? (integer-in 0 4))
 ;   Mapping from ASCII-art characters to transparency or one of the four hat ink indices.
 (define hat-inks (hash #\. 0 #\R 1 #\r 2 #\w 3 #\g 4))
 
-; require-art : any/c ... -> any/c
+; require-art : any/c string? any/c ... -> void?
 ;   Raises a named asset-loading error when an artwork invariant fails.
 (define (require-art ok? message . args)
   (unless ok? (apply error 'load-christmas-art message args)))
 
-; decode-template : any/c -> (values any/c template?)
+; decode-template : (listof (or/c symbol? exact-integer? string?)) -> (values symbol? template?)
 ;   Validates an ASCII hat template and returns its name and flattened ink pixels with a brim origin.
 (define (decode-template spec)
   (match-define (list name x y rows ...) spec)
@@ -84,14 +84,16 @@
                        (for*/list ([row (in-list rows)] [ch (in-string row)])
                          (hash-ref hat-inks ch))) x y)))
 
-; in-clear-rect? : any/c any/c any/c -> any/c
+; in-clear-rect? : exact-integer? exact-integer? (listof (list/c exact-integer? exact-integer?
+;     exact-positive-integer? exact-positive-integer?)) -> boolean?
 ;   Reports whether a pixel lies inside any half-open exclusion rectangle.
 (define (in-clear-rect? x y rectangles)
   (for/or ([r (in-list rectangles)])
     (match-define (list left top width height) r)
     (and (<= left x) (< x (+ left width)) (<= top y) (< y (+ top height)))))
 
-; position-hat : any/c any/c any/c any/c any/c -> hat-patch?
+; position-hat : template? exact-integer? exact-integer? real? (listof (list/c exact-integer?
+;     exact-integer? exact-positive-integer? exact-positive-integer?)) -> hat-patch?
 ;   Rotates a hat about its brim, removes excluded pixels and returns a tightly bounded patch relative
 ;   to the fighter art.
 (define (position-hat source brim-x brim-y degrees rectangles)
@@ -132,7 +134,7 @@
     (bytes-set! inks (+ (- x left) (* (- y top) width)) ink))
   (hat-patch left top width height (bytes->immutable-bytes inks)))
 
-; load-christmas-art : [any/c] -> christmas-art?
+; load-christmas-art : [path-string?] -> christmas-art?
 ;   Validates the asset specification and decodes the ninety-six hat decisions, light strands and snow
 ;   ledges.
 (define (load-christmas-art [path art-path])

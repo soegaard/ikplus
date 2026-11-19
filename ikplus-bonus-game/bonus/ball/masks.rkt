@@ -28,7 +28,7 @@
 ;   Extracted original ball-bitplane mask rows, indexed by design and animation phase.
 (define-runtime-path packaged-masks "../../assets/bonus/ball/retail-ball-masks.json")
 
-; load-candidate-ball-masks : [any/c] -> vector?
+; load-candidate-ball-masks : [path-string?] -> (vectorof (vectorof (vectorof (integer-in 0 #xffff))))
 ;   Decodes hexadecimal mask rows from JSON into nested design, animation-phase and row vectors.
 (define (load-candidate-ball-masks [path packaged-masks])
   (define doc (call-with-input-file path read-json))
@@ -40,13 +40,13 @@
          (for/list ([row (in-list phase)])
            (string->number row 16))))))))
 
-;; scene-occupied? : screen-x screen-y -> any/c
 ;; Four 16-bit source bitplanes are ORed, as at $1BE9C-$1BEB2.
 ;; Horizontal MSB is the leftmost source pixel.
 
-; mask-intersects? : any/c any/c any/c boolean? -> any/c
-;   scene-occupied? : screen-x screen-y -> any/c Four 16-bit source bitplanes are ORed, as at
-;   $1BE9C-$1BEB2.
+; mask-intersects? : (vectorof (integer-in 0 #xffff)) exact-integer? exact-integer? (-> exact-integer?
+;     exact-integer? boolean?) -> boolean?
+;   Tests visible pixels in the placed 16-pixel-wide mask against the scene coverage predicate.
+;   Calls scene-occupied? with integer screen coordinates inside 320 by 200; #t means occupied.
 (define (mask-intersects? mask16rows x0 y0 scene-occupied?)
   (for/or ([row (in-vector mask16rows)] [dy (in-naturals)])
     (for/or ([dx (in-range 16)])
@@ -60,8 +60,9 @@
 ;; Pixel-mask scenes can be taken from emulator RAM buffers ($96CC,$96D0)
 ;; or constructed by a Skia/Racket scene compositor.
 
-; ball-collision-hits : any/c any/c boolean? boolean? [#:apply-range-gate? boolean?] -> (or/c
-;     (values any/c any/c) (values boolean? boolean?))
+; ball-collision-hits : ball? (vectorof (vectorof (vectorof (integer-in 0 #xffff)))) (->
+;     exact-integer? exact-integer? boolean?) (-> exact-integer? exact-integer? boolean?)
+;     [#:apply-range-gate? boolean?] -> (values boolean? boolean?)
 ;   Separate D0 (fighter) / D1 (shield) contact booleans, in that order.
 (define (ball-collision-hits b masks fighter-occupied? shield-occupied?
                              #:apply-range-gate? [gate? #t])
@@ -81,7 +82,8 @@
 ;; Call before world-step!; $BA8E performs collision dispatch before motion.
 ;; Shield contact takes priority over fighter contact at $BAEA-$BB50.
 
-; world-apply-mask-collisions! : any/c any/c boolean? boolean? -> any/c
+; world-apply-mask-collisions! : world? (vectorof (vectorof (vectorof (integer-in 0 #xffff)))) (->
+;     exact-integer? exact-integer? boolean?) (-> exact-integer? exact-integer? boolean?) -> world?
 ;   Call before world-step!; $BA8E performs collision dispatch before motion.
 (define (world-apply-mask-collisions! w masks fighter-occupied? shield-occupied?)
   (for ([slot (in-range 3 -1 -1)])

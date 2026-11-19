@@ -87,15 +87,15 @@
   ;   Shared access to the ball physics world belonging to the installed bonus session.
   (define-state-link simulation simulation-ref simulation-set!)
 
-  ; view : any/c
+  ; view : (or/c #f (is-a?/c canvas%))
   ;   The game canvas receiving input events and frame requests.
   (define view #f)
 
-  ; window : any/c
+  ; window : (or/c #f (is-a?/c frame%))
   ;   The top-level game frame.
   (define window #f)
 
-  ; window% : any/c
+  ; window% : (subclass?/c frame%)
   ;   Game frame subclass forwarding focus changes to input handling and close requests to resource
   ;   cleanup.
   (define window%
@@ -106,7 +106,8 @@
         (note-game-activation! active?))
       (define/augment (on-close) (close-window!))))
 
-  ; logical-mouse-coordinates : any/c any/c any/c -> (values number? number?)
+  ; logical-mouse-coordinates : (is-a?/c canvas%) (is-a?/c mouse-event%) exact-positive-integer? ->
+  ;     (values real? real?)
   ;   Removes viewport offsets and scale to convert window mouse coordinates into native scene
   ;   coordinates.
   (define (logical-mouse-coordinates widget event content-height)
@@ -114,7 +115,7 @@
     (define-values (scale ox oy) (viewport width height content-height))
     (values (/ (- (send event get-x) ox) scale) (/ (- (send event get-y) oy) scale)))
 
-  ; input-canvas-mixin : any/c -> any/c
+  ; input-canvas-mixin : (subclass?/c canvas%) -> (subclass?/c canvas%)
   ;   Keyboard and controller dispatch the same actions, from separate inputs.
   (define (input-canvas-mixin base%)
     ;; Keyboard and controller dispatch the same actions, from separate inputs.
@@ -180,11 +181,11 @@
                (refresh-labels!)
                (request-frame!))])))))
 
-  ; raster-input-canvas% : any/c
+  ; raster-input-canvas% : (subclass?/c canvas%)
   ;   Raster canvas with the game's keyboard, focus and mouse event handling mixed in.
   (define raster-input-canvas% (input-canvas-mixin canvas%))
 
-  ; gpu-input-canvas% : any/c
+  ; gpu-input-canvas% : (subclass?/c gpu-canvas%)
   ;   GPU canvas with the same game input handling as the raster canvas.
   (define gpu-input-canvas% (input-canvas-mixin gpu-canvas%))
 
@@ -207,18 +208,18 @@
                    [min-width 320] [min-height 200]
                    [paint-callback paint-raster]))))
 
-  ; window-ref : -> any/c
+  ; window-ref : -> (or/c #f (is-a?/c frame%))
   ;   Returns the top-level game frame.
   (define (window-ref) window)
 
-  ; window-set! : any/c -> void?
+  ; window-set! : (or/c #f (is-a?/c frame%)) -> void?
   ;   Replaces the top-level game frame.
   (define (window-set! value) (set! window value))
 
-  ; view-ref : -> any/c
+  ; view-ref : -> (or/c #f (is-a?/c canvas%))
   ;   Returns the game canvas receiving input events and frame requests.
   (define (view-ref) view)
 
-  ; view-set! : any/c -> void?
+  ; view-set! : (or/c #f (is-a?/c canvas%)) -> void?
   ;   Replaces the game canvas receiving input events and frame requests.
   (define (view-set! value) (set! view value)))

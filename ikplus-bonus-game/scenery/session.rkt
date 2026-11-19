@@ -75,20 +75,21 @@
 ;   Sixteen event IDs from $19C74, indexed by the random byte's low nibble.
 (define extended '#(5 5 5 5 5 5 5 5 6 5 5 5 7 7 5 5))
 
-; make-scenery-world : any/c any/c [#:seed exact-integer?] [#:random-source any/c] -> scenery-world?
+; make-scenery-world : background-world? ambient-world? [#:seed exact-integer?] [#:random-source (or/c
+;     #f (-> exact-integer?))] -> scenery-world?
 ;   Links the creature and background models to a new idle scheduler with empty request flags.
 (define (make-scenery-world background ambient #:seed [seed #x1988]
                             #:random-source [supplied #f])
   (scenery-world background ambient 0 seed supplied 0 0 #f 0 0 0 0
                  (make-vector 4 #f) (make-weak-hasheq) #f))
 
-; scenery-visible-grounded : any/c -> any/c
+; scenery-visible-grounded : scenery-world? -> (listof grounded-leaf?)
 ;   Returns landed leaves except those hidden when scenery was cancelled.
 (define (scenery-visible-grounded s)
   (filter (lambda (leaf) (not (hash-ref (scenery-world-hidden-leaves s) leaf #f)))
           (background-world-grounded (scenery-world-background s))))
 
-; draw! : any/c -> exact-integer?
+; draw! : scenery-world? -> byte?
 ;   Consumes and counts one random byte, using the external source when present.
 (define (draw! s)
   (set-scenery-world-draws! s (add1 (scenery-world-draws s)))
@@ -100,27 +101,27 @@
         (set-scenery-world-seed! s next)
         (bitwise-and #xff (arithmetic-shift next -16)))))
 
-; request-index : any/c -> any/c
+; request-index : (or/c 'visitor 'periscope 'fish 'bird) -> (integer-in 0 3)
 ;   Maps a request kind to its flag slot, rejecting unsupported kinds.
 (define (request-index kind)
   (case kind [(visitor) 0] [(periscope) 1] [(fish) 2] [(bird) 3]
     [else (raise-argument-error 'scenery-request! "visitor, periscope, fish, or bird" kind)]))
 
-; requested? : any/c any/c -> any/c
+; requested? : scenery-world? (or/c 'visitor 'periscope 'fish 'bird) -> boolean?
 ;   Reports whether the named scenery request is pending.
 (define (requested? s kind) (vector-ref (scenery-world-requests s) (request-index kind)))
 
-; clear-request! : any/c any/c -> any/c
+; clear-request! : scenery-world? (or/c 'visitor 'periscope 'fish 'bird) -> void?
 ;   Clears the flag for the named scenery request.
 (define (clear-request! s kind)
   (vector-set! (scenery-world-requests s) (request-index kind) #f))
 
-; scenery-request! : any/c any/c -> any/c
+; scenery-request! : scenery-world? (or/c 'visitor 'periscope 'fish 'bird) -> void?
 ;   Latches a request for a visitor, periscope, fish or bird until the scheduler can handle it.
 (define (scenery-request! s kind)
   (vector-set! (scenery-world-requests s) (request-index kind) #t))
 
-; scenery-force-preview! : any/c any/c -> any/c
+; scenery-force-preview! : scenery-world? (or/c 'bird 'spider 'crawler 'fish 'visitor) -> void?
 ;   Diagnostics can display one event even in ball practice (mode 5).
 (define (scenery-force-preview! s kind)
   ;; Diagnostics can display one event even in ball practice (mode 5).
@@ -137,7 +138,8 @@
     [else (raise-argument-error 'scenery-force-preview!
                                 "bird, spider, crawler, fish, or visitor" kind)]))
 
-; select! : any/c any/c [exact-integer?] [exact-integer?] -> any/c
+; select! : scenery-world? (integer-in 0 7) [exact-nonnegative-integer?] [exact-nonnegative-integer?]
+;     -> void?
 ;   Records an event code, site and art bank, deferring animation initialization to the next service.
 (define (select! s event [location 0] [bank 0])
   (set-scenery-world-event! s event)
@@ -145,7 +147,7 @@
   (set-scenery-world-bank! s bank)
   (set-scenery-world-initialized?! s #f))
 
-; basic! : any/c any/c -> any/c
+; basic! : scenery-world? byte? -> void?
 ;   Decodes a basic creature choice, cycles crawler sites and draws the bird-art bank.
 (define (basic! s choice)
   (define group (arithmetic-shift (bitwise-and choice #x1f) -3))
@@ -157,7 +159,7 @@
   (define bank (if (bitwise-bit-set? sample 6) 0 (* 40 (bitwise-and sample 3))))
   (select! s (add1 group) location bank))
 
-; select-next! : any/c any/c -> any/c
+; select-next! : scenery-world? service-context? -> void?
 ;   Honors pending requests before the retail random selection gates; bonus modes and the score border
 ;   block new events.
 (define (select-next! s context)
@@ -176,7 +178,7 @@
            (basic! s (bitwise-and decision #x1f))
            (select! s (vector-ref extended (bitwise-and (draw! s) 15)))))]))
 
-; initialize! : any/c -> any/c
+; initialize! : scenery-world? -> void?
 ;   Creates the selected animation and consumes its required random parameters once.
 (define (initialize! s)
   (define event (scenery-world-event s))
@@ -198,7 +200,7 @@
      (background-start-periscope! bg script position)])
   (set-scenery-world-initialized?! s #t))
 
-; advance! : any/c any/c any/c -> void?
+; advance! : scenery-world? byte? water-world? -> void?
 ;   Initializes if necessary, advances the selected animation and releases the scenery slot on
 ;   completion.
 (define (advance! s master water)
@@ -222,7 +224,8 @@
                (not (background-periscope-frame bg)))
        (set-scenery-world-event! s 0))]))
 
-; scenery-service! : any/c any/c any/c any/c [#:trace any/c] -> void?
+; scenery-service! : scenery-world? service-context? water-world? foam-world? [#:trace (or/c #f (->
+;     symbol? (listof exact-nonnegative-integer?) any/c))] -> void?
 ;   Updates water, foam and the scenery slot, erases crawler trails and optionally reports scheduler
 ;   transitions.
 (define (scenery-service! s context water foam #:trace [trace #f])
@@ -257,7 +260,7 @@
                 (scenery-world-initialized? s)) (trace 'scenery-initialized detail)]))
   (void))
 
-; scenery-cancel-event! : any/c -> any/c
+; scenery-cancel-event! : scenery-world? -> void?
 ;   Stops the active creature, leaf or periscope and hides already-landed leaves without consuming
 ;   random draws.
 (define (scenery-cancel-event! s)

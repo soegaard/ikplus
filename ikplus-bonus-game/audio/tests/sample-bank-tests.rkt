@@ -21,7 +21,7 @@
   (check-equal? (map (lambda (id) (bytes-length (hash-ref bank id))) effect-ids)
                 '(3864 2716 6064 5148 6032 2256)))
 
-; signed-samples : any/c -> list?
+; signed-samples : bytes? -> (listof (integer-in -32768 32767))
 ;   Decodes native-endian sixteen-bit PCM into a list of signed sample values.
 (define (signed-samples data)
   (for/list ([i (in-range 0 (bytes-length data) 2)])

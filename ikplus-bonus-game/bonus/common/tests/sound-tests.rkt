@@ -16,11 +16,11 @@
 
 (require rackunit "../sound.rkt" "../../../audio/protocol.rkt")
 
-; enabled : -> any/c
+; enabled : -> sound?
 ;   Creates a fresh sound-request state with sound enabled for each test.
 (define (enabled) (make-sound-state #:enabled? #t))
 
-; pop-id : any/c -> any/c
+; pop-id : sound? -> (or/c #f byte?)
 ;   Promotes one queued sound request and returns its effect ID, or #f when both slots are empty.
 (define (pop-id s)
   (define intent (sound-program (sound-promote! s) 0 1 1))

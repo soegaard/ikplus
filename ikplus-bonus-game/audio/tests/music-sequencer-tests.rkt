@@ -23,34 +23,34 @@
 
 (module+ test
 
-  ; bank : any/c
+  ; bank : music-bank?
   ;   Original addressed score and sample bank shared by the music test cases.
   (define bank (load-music-bank))
 
-  ; player : any/c
+  ; player : music-player?
   ;   Original score sequencer advanced through the reference service trace.
   (define player (make-music-player bank))
 
-  ; cycles : any/c
+  ; cycles : (listof jsexpr?)
   ;   Per-voice expected execution counts and final states from the reconstruction's runtime
   ;   contracts.
   (define cycles (hash-ref (hash-ref (call-with-input-file contracts read-json)
                                      'catalog_checks) 'cycles))
 
-  ; paths : vector?
+  ; paths : (vectorof (hash/c (or/c 'decode 'finish 'loop 'continue) exact-positive-integer?))
   ;   Per-voice counters recording which sequencer execution paths the replay visits.
   (define paths (for/vector ([_ (in-range 4)]) (make-hash)))
 
-  ; writes : vector?
+  ; writes : (vectorof (hash/c symbol? exact-positive-integer?))
   ;   Per-voice counters of emitted Paula register writes for comparison with the reference trace.
   (define writes (for/vector ([_ (in-range 4)]) (make-hash)))
 
-  ; bump! : any/c any/c -> any/c
+  ; bump! : (hash/c any/c exact-nonnegative-integer?) any/c -> void?
   ;   Increments a hash counter, treating an absent key as zero.
   (define (bump! table key)
     (hash-set! table key (add1 (hash-ref table key 0))))
 
-  ; hex : any/c -> any/c
+  ; hex : bytes? -> string?
   ;   Encodes bytes as lowercase hexadecimal for deterministic output comparisons.
   (define (hex bs)
     (define digits "0123456789abcdef")

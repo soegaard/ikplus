@@ -37,7 +37,7 @@
 (define (make-christmas-activation)
   (christmas-activation 0 #f))
 
-; christmas-reset-prefix! : any/c -> any/c
+; christmas-reset-prefix! : christmas-activation? -> void?
 ;   Discards a partial XMAS match and its timing reference.
 (define (christmas-reset-prefix! activation)
   (set-christmas-activation-length! activation 0)
@@ -46,7 +46,8 @@
 ;; Call for fresh key-down events. 'prefix and 'toggle consume the key;
 ;; 'pass sends it to the ordinary scene shortcuts.
 
-; christmas-key! : any/c any/c any/c [#:modified? boolean?] -> symbol?
+; christmas-key! : christmas-activation? (or/c char? symbol?) real? [#:modified? boolean?] -> (or/c
+;     'pass 'toggle 'prefix)
 ;   Call for fresh key-down events.
 (define (christmas-key! activation raw-key now #:modified? [modified? #f])
   (define last (christmas-activation-last-ms activation))

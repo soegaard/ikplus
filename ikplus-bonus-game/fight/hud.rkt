@@ -26,8 +26,9 @@
 ;; put! writes one destination palette index. paint-sprite! draws indexed
 ;; masked artwork at logical screen coordinates.
 
-; draw-glyph! : any/c any/c any/c any/c any/c any/c any/c [#:replace? boolean?] [#:scale-y
-;     exact-integer?] [#:outline? boolean?] -> void?
+; draw-glyph! : (-> exact-integer? exact-integer? byte? void?) bytes? exact-positive-integer?
+;     exact-nonnegative-integer? exact-integer? exact-integer? byte? [#:replace? boolean?] [#:scale-y
+;     exact-positive-integer?] [#:outline? boolean?] -> void?
 ;   put! writes one destination palette index.
 (define (draw-glyph! put! font rows code x y color
                      #:replace? [replace? #f] #:scale-y [scale-y 1] #:outline? [outline? #f])
@@ -46,7 +47,8 @@
         (for ([dy (in-range scale-y)])
           (put! (+ x dx) (+ y (* row scale-y) dy) ink))))))
 
-; draw-fight-hud! : any/c any/c any/c any/c boolean? -> any/c
+; draw-fight-hud! : fight-bank? fight-display? (-> exact-integer? exact-integer? byte? void?) (->
+;     symbol? exact-integer? exact-integer? void?) boolean? -> void?
 ;   Draws round points, cumulative scores, human markers, level, time/status and speed using the
 ;   original HUD font and sprites.
 (define (draw-fight-hud! bank frame put! paint-sprite! paused?)
@@ -103,7 +105,8 @@
   (paint-sprite! 'fixed-badge 256 10)
   (paint-sprite! (string->symbol (format "speed-~a" (fight-hud-speed h))) 288 10))
 
-; draw-local-line! : any/c any/c any/c any/c -> void?
+; draw-local-line! : fight-bank? (-> exact-integer? exact-integer? byte? void?) string? exact-integer?
+;     -> void?
 ;   Centers a local message on a black backing rectangle using the HUD font and dedicated text color.
 (define (draw-local-line! bank put! text y)
   (define width (* 8 (string-length text)))
@@ -116,7 +119,8 @@
     (define code (if (char=? c #\space) #x0a (- (char->integer c) #x30)))
     (draw-glyph! put! font 8 code (+ left (* x 8)) y local-ink-index)))
 
-; draw-scene-message! : any/c any/c any/c any/c any/c -> any/c
+; draw-scene-message! : fight-bank? fight-picture? (-> exact-integer? exact-integer? byte? void?) (->
+;     symbol? exact-integer? exact-integer? void?) (-> byte? exact-integer? void?) -> void?
 ;   Draws a local multiplayer result or delegates an original message to the scripted message
 ;   renderer.
 (define (draw-scene-message! bank picture put! paint-sprite! paint-speaker!)
@@ -130,7 +134,8 @@
                        82)]
     [else (draw-retail-message! bank picture put! paint-sprite! paint-speaker!)]))
 
-; draw-retail-message! : any/c any/c any/c any/c any/c -> void?
+; draw-retail-message! : fight-bank? fight-picture? (-> exact-integer? exact-integer? byte? void?) (->
+;     symbol? exact-integer? exact-integer? void?) (-> byte? exact-integer? void?) -> void?
 ;   Interprets an original message script, including ranked names, numbers and doubled text, and
 ;   paints its speaker and decorations.
 (define (draw-retail-message! bank picture put! paint-sprite! paint-speaker!)
@@ -202,7 +207,8 @@
       (define y (+ 140 (caddr mark)))
       (paint-sprite! (string->symbol (format "decoration-~a" phase)) x y))))
 
-; draw-belt-message! : any/c any/c any/c -> any/c
+; draw-belt-message! : fight-bank? fight-display? (-> exact-integer? exact-integer? byte? void?) ->
+;     void?
 ;   Draws all three local players' belt names or an original auxiliary belt message.
 (define (draw-belt-message! bank frame put!)
   (define id (fight-picture-aux-id (fight-display-picture frame)))
@@ -215,7 +221,8 @@
                          (+ 38 (* slot 14))))]
     [else (draw-retail-belt-message! bank frame put! id)]))
 
-; draw-retail-belt-message! : any/c any/c any/c any/c -> void?
+; draw-retail-belt-message! : fight-bank? fight-display? (-> exact-integer? exact-integer? byte?
+;     void?) (or/c #f byte?) -> void?
 ;   Interprets an original auxiliary text script with cursor movement and score-derived belt-name
 ;   substitutions.
 (define (draw-retail-belt-message! bank frame put! id)

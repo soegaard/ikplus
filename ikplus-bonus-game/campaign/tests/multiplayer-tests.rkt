@@ -21,11 +21,11 @@
          (only-in (submod "../../bonus/bomb/session.rkt" test-support) set-bomb-session-spawned!)
          (only-in "../../game/number.rkt" bcd->integer))
 
-; neutral3 : vector?
+; neutral3 : (vectorof (integer-in 0 31))
 ;   Active-low neutral control codes for all three local human slots.
 (define neutral3 '#(15 15 15))
 
-; run-until3! : any/c boolean? [exact-integer?] -> any/c
+; run-until3! : campaign? (-> any/c) [exact-nonnegative-integer?] -> exact-nonnegative-integer?
 ;   Advances a three-human campaign with neutral inputs until the predicate succeeds or the bounded
 ;   fixture fails.
 (define (run-until3! c done? [limit 1800])

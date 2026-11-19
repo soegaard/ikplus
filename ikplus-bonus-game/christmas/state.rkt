@@ -61,14 +61,14 @@
 ;; near? : boolean?
 ;;   Selects the larger foreground stamp instead of the one-pixel distant stamp.
 
-; make-christmas-state : [boolean?] -> any/c
+; make-christmas-state : [boolean?] -> christmas-state?
 ;   Creates a fresh decorative clock and applies the requested initial activation state.
 (define (make-christmas-state [enabled? #f])
   (define state (christmas-state #f 0 0 0))
   (christmas-set-enabled! state enabled?)
   state)
 
-; christmas-set-enabled! : any/c boolean? -> void?
+; christmas-set-enabled! : christmas-state? boolean? -> void?
 ;   Changes the mode, increments its revision and starts a notice; enabling also restarts the weather
 ;   clock.
 (define (christmas-set-enabled! state enabled?)
@@ -80,7 +80,7 @@
 
 ;; The caller owns the 50 Hz service boundary, including explicit single steps.
 
-; christmas-step! : any/c [#:weather? boolean?] -> void?
+; christmas-step! : christmas-state? [#:weather? boolean?] -> void?
 ;   The caller owns the 50 Hz service boundary, including explicit single steps.
 (define (christmas-step! state #:weather? [weather? #t])
   (when (and weather? (christmas-state-enabled? state))
@@ -88,7 +88,7 @@
   (define left (christmas-state-notice-left state))
   (when (positive? left) (set-christmas-state-notice-left! state (sub1 left))))
 
-; christmas-snapshot : any/c -> christmas-view?
+; christmas-snapshot : christmas-state? -> christmas-view?
 ;   Copies theme state into an immutable view and chooses the still-active announcement text.
 (define (christmas-snapshot state)
   (define enabled? (christmas-state-enabled? state))
@@ -99,7 +99,7 @@
 ;; One unit is 1/16 of a native pixel. Each flake follows a fixed route,
 ;; so missed or repeated paints have no effect on the next positions.
 
-; flakes : list?
+; flakes : (listof snowflake?)
 ;   Forty-eight reproducible snow trajectories generated from a private seed without consuming
 ;   gameplay randomness.
 (define flakes
@@ -111,11 +111,11 @@
                  (- (random 5) 2) (+ (if near? 5 3) (random 3))
                  (random 16) near?))))
 
-; sway : vector?
+; sway : (vectorof exact-integer?)
 ;   Sixteen-step horizontal oscillation table; each unit contributes half a screen pixel.
 (define sway '#(0 1 2 3 4 4 3 2 0 -1 -2 -3 -4 -4 -3 -2))
 
-; christmas-snowfall : any/c -> list?
+; christmas-snowfall : exact-nonnegative-integer? -> (listof snow-pixel?)
 ;   Computes wrapped pixel positions from fixed trajectories and the weather tick without mutating
 ;   gameplay state.
 (define (christmas-snowfall tick)
@@ -129,7 +129,7 @@
                 (modulo (arithmetic-shift y -4) 200)
                 (snowflake-near? flake))))
 
-; christmas-light-phase : any/c -> integer?
+; christmas-light-phase : exact-nonnegative-integer? -> (integer-in 0 3)
 ;   Selects one of four bulb phases, changing every twenty-five weather ticks.
 (define (christmas-light-phase tick)
   (modulo (quotient tick 25) 4))

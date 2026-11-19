@@ -75,7 +75,7 @@
 ;; raw : (or/c #f controller-raw?)
 ;;   Raw joystick observation; #f when inspection is disabled or unavailable.
 
-; controller-sample-id : any/c -> any/c
+; controller-sample-id : controller-sample? -> exact-positive-integer?
 ;   Reads the SDL instance ID from a sample's device descriptor.
 (define (controller-sample-id sample) (controller-device-id (controller-sample-device sample)))
 (struct controller-raw (connection mapping axes button-count buttons hats) #:transparent)
@@ -92,25 +92,27 @@
 ;; hats : (listof exact-nonnegative-integer?)
 ;;   SDL direction bit masks in native hat order.
 ;; A driver owns all native resources. Only the facade holds its opaque handles.
+;; The handle type is intentionally unrestricted for injected drivers. Results of update! and
+;; close callbacks are ignored; open-device instead returns #f on failure or a driver-owned handle.
 (struct controller-driver (info update! list-devices open-device connected?
                                 read-buttons read-raw close-device! close!) #:transparent)
 ;; info : controller-runtime?
 ;;   Native runtime details reported by this driver.
-;; update! : procedure?
+;; update! : (-> any/c)
 ;;   No-argument callback that refreshes native device state.
-;; list-devices : procedure?
+;; list-devices : (-> (listof controller-device?))
 ;;   No-argument callback returning a list of controller-device records.
-;; open-device : procedure?
+;; open-device : (-> controller-device? boolean? any/c)
 ;;   Opens a device with an inspection flag; returns an opaque handle or #f on failure.
-;; connected? : procedure?
+;; connected? : (-> any/c boolean?)
 ;;   Tests whether the device identified by an opaque handle is still connected.
-;; read-buttons : procedure?
+;; read-buttons : (-> any/c (values exact-nonnegative-integer? exact-nonnegative-integer?))
 ;;   Returns pressed and available logical button masks for an opaque handle.
-;; read-raw : procedure?
+;; read-raw : (-> any/c (or/c #f controller-raw?))
 ;;   Returns a controller-raw observation for an opaque handle, or #f when unavailable.
-;; close-device! : procedure?
+;; close-device! : (-> any/c any/c)
 ;;   Releases the native resources held by an opaque device handle.
-;; close! : procedure?
+;; close! : (-> any/c)
 ;;   No-argument callback that shuts down the driver.
 (struct connection (handle device profile generation) #:transparent)
 ;; handle : any/c
@@ -166,7 +168,8 @@
 ;   Minimum interval between normal controller inventory scans, in milliseconds.
 (define discovery-interval-ms 250.0)
 
-; normalize-controller-options : any/c any/c any/c [symbol?] -> (values any/c any/c)
+; normalize-controller-options : (or/c 'auto 'off) (or/c #f string?) (or/c #f path-string?) [symbol?]
+;     -> (values (or/c #f string?) (or/c #f path?))
 ;   Validates mode, optional GUID and mapping file, returning a lowercase selector and complete file
 ;   path.
 (define (normalize-controller-options mode guid mappings [who 'ikplus])
@@ -181,13 +184,14 @@
     (raise-user-error who "controller mapping file does not exist: ~a" path))
   (values (and guid (string-downcase guid)) path))
 
-; load-driver : any/c -> any/c
+; load-driver : (or/c #f path-string?) -> controller-driver?
 ;   Dynamically loads the SDL adapter so disabled controller support needs no native library.
 (define (load-driver mappings)
   ((dynamic-require sdl-driver-path 'open-sdl-driver) mappings))
 
-; open-controller : [#:mode symbol?] [#:guid any/c] [#:mappings any/c] [#:inspect? boolean?] [#:all?
-;     boolean?] [#:driver any/c] [#:clock any/c] -> any/c
+; open-controller : [#:mode (or/c 'auto 'off)] [#:guid (or/c #f string?)] [#:mappings (or/c #f
+;     path-string?)] [#:inspect? boolean?] [#:all? boolean?] [#:driver (-> (or/c #f path?)
+;     controller-driver?)] [#:clock (-> real?)] -> controller?
 ;   Creates a manager and optionally opens its driver, recording startup failures as unavailable
 ;   instead of raising into gameplay.
 (define (open-controller #:mode [mode 'auto] #:guid [guid #f] #:mappings [mappings #f]
@@ -205,32 +209,32 @@
       (set-controller-state! c 'waiting)))
   c)
 
-; controller-runtime-info : any/c -> any/c
+; controller-runtime-info : controller? -> (or/c #f controller-runtime?)
 ;   Returns native-driver version and platform diagnostics when a driver is open.
 (define (controller-runtime-info c)
   (and (controller-driver-ref c)
        (controller-driver-info (controller-driver-ref c))))
 
-; controller-latest : any/c -> any/c
+; controller-latest : controller? -> (or/c #f controller-sample?)
 ;   Returns the first sample from the latest poll, or #f when no device was sampled.
 (define (controller-latest c)
   (define samples (controller-samples c))
   (and (pair? samples) (car samples)))
 
-; controller-assigned-device : any/c -> any/c
+; controller-assigned-device : controller? -> (or/c #f controller-device?)
 ;   Returns the device descriptor of the current single-controller sample, or #f.
 (define (controller-assigned-device c)
   (define sample (controller-latest c))
   (and sample (controller-sample-device sample)))
 
-; drop-device! : any/c any/c any/c -> any/c
+; drop-device! : controller? controller-driver? exact-positive-integer? -> any/c
 ;   Removes a connection from the manager and closes its native device handle.
 (define (drop-device! c d id)
   (define owned (hash-ref (controller-connections c) id))
   (hash-remove! (controller-connections c) id)
   ((controller-driver-close-device! d) (connection-handle owned)))
 
-; release-driver! : any/c any/c -> void?
+; release-driver! : controller? controller-driver? -> void?
 ;   Retire references before closing; repeat shutdown is harmless.
 (define (release-driver! c d)
   ;; Retire references before closing; repeat shutdown is harmless.
@@ -246,14 +250,14 @@
    (controller-driver-close! d))
   (when problem (raise problem)))
 
-; controller-close! : any/c -> void?
+; controller-close! : controller? -> void?
 ;   Marks the manager closed and releases all device and driver resources.
 (define (controller-close! c)
   (define d (controller-driver-ref c))
   (set-controller-state! c 'closed)
   (when d (release-driver! c d)))
 
-; handle-failure! : any/c any/c any/c -> list?
+; handle-failure! : controller? controller-driver? exn:fail? -> null?
 ;   Records a driver failure, releases resources best-effort and returns an empty sample list.
 (define (handle-failure! c d e)
   (set-controller-error! c (exn-message e))
@@ -262,7 +266,7 @@
   (with-handlers ([exn:fail? void]) (release-driver! c d))
   '())
 
-; wanted? : any/c any/c -> any/c
+; wanted? : controller? controller-device? -> boolean?
 ;   Checks the GUID selection and mapping requirements, allowing unmapped devices only in inspection
 ;   mode.
 (define (wanted? c dev)
@@ -270,7 +274,7 @@
   (and (or (not expected) (equal? expected (controller-device-guid dev)))
        (or (controller-device-mapped? dev) (controller-inspect? c))))
 
-; discover! : any/c any/c any/c -> void?
+; discover! : controller? controller-driver? real? -> void?
 ;   Refreshes inventory and opens eligible devices, preferring mapped gamepads and assigning each
 ;   connection a new generation.
 (define (discover! c d began)
@@ -300,13 +304,13 @@
         (unless all? (set-controller-preferred-guid! c (controller-device-guid dev)))
         (set-controller-state! c 'connected)))))
 
-; controller-poll! : any/c -> any/c
+; controller-poll! : controller? -> (or/c #f controller-sample?)
 ;   Polls every managed device and returns the first resulting sample for single-controller callers.
 (define (controller-poll! c)
   (controller-poll-all! c)
   (controller-latest c))
 
-; controller-poll-all! : any/c -> any/c
+; controller-poll-all! : controller? -> (listof controller-sample?)
 ;   Updates SDL state, closes lost devices, performs due discovery and samples all connections with
 ;   timing diagnostics.
 (define (controller-poll-all! c)

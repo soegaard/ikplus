@@ -17,7 +17,7 @@
 (require (except-in skia make-font))
 (provide retail-character-index draw-retail-text)
 
-; retail-character-index : any/c -> exact-nonnegative-integer?
+; retail-character-index : char? -> (integer-in 0 45)
 ;   Returns the retail atlas cell for a supported character; raises for unsupported glyphs.
 (define (retail-character-index char)
   (define code (char->integer (char-upcase char)))
@@ -31,7 +31,7 @@
         [(char=? char #\/) 45]
         [else (error 'draw-retail-text "unsupported retail glyph: ~s" char)]))
 
-; draw-retail-text : any/c any/c any/c any/c any/c [#:paint any/c] -> any/c
+; draw-retail-text : canvas? image? string? real? real? [#:paint (or/c #f paint?)] -> void?
 ;   Draws one 8x8 atlas cell per character with nearest sampling and optional paint.
 (define (draw-retail-text canvas font-atlas str x y #:paint [paint #f])
   ;; One 8x8 atlas tile per character. No antialiasing or font substitution.

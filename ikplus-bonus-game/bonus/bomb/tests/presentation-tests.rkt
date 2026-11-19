@@ -17,11 +17,11 @@
          (submod "../session.rkt" test-support)
          "../../../fight/bank.rkt" "../../../fight/state.rkt")
 
-; bank : any/c
+; bank : fight-bank?
 ;   Original fighter artwork and palettes used by the bomb-scene compositor fixtures.
 (define bank (load-fight-bank))
 
-; session : any/c
+; session : bomb-session?
 ;   Fresh bomb turn whose published geometry is rendered by the pixel-level checks.
 (define session (make-bomb-session (load-bomb-bank) bank))
 (for ([_ (in-range 185)]) (bomb-step! session 15))
@@ -32,7 +32,7 @@
   (fight-hud 'bonus 0 1 1 0 '(1 0 0) '(0 0 0) '(0 0 0) '(0 0 0)
              '(#x888 #x888)))
 
-; pixel : any/c any/c any/c -> bytes?
+; pixel : bytes? (integer-in 0 319) (integer-in 0 199) -> bytes?
 ;   Extracts the four RGBA bytes at a logical pixel in a 320-pixel-wide test image.
 (define (pixel data x y)
   (define start (* 4 (+ x (* 320 y))))

@@ -15,7 +15,7 @@
 (require rackunit "fixtures.rkt" "../session.rkt" "../../bonus/bomb/session.rkt"
          "../../fight/state.rkt")
 
-; enter-bomb! : any/c -> any/c
+; enter-bomb! : campaign? -> void?
 ;   Positions a fight at the round-five continuation and verifies that its next service enters the
 ;   round-six bomb bonus.
 (define (enter-bomb! c)

@@ -55,35 +55,35 @@
   ;   Shared access to the active GUI event-timing recorder.
   (define-state-link trace-state trace-state-ref trace-state-set!)
 
-  ; background-state : any/c
+  ; background-state : background-world?
   ;   The falling leaves, grounded leaves and periscope animation.
   (define background-state (make-background-world #:seed #x1988))
 
-  ; ambient-state : any/c
+  ; ambient-state : ambient-world?
   ;   The active bird, fish, spider, crawler or Pac-Man animation.
   (define ambient-state (make-ambient-world #:seed #x1992))
 
-  ; water-state : any/c
+  ; water-state : water-world?
   ;   The row phases and wave deltas used by the sun reflection and shoreline.
   (define water-state (make-water-world))
 
-  ; foam-state : any/c
+  ; foam-state : foam-world?
   ;   The eight foam streams whose masks produce shoreline patches.
   (define foam-state (make-foam-world #:seed #x18f44))
 
-  ; scenery-state : any/c
+  ; scenery-state : scenery-world?
   ;   The scheduler selecting and advancing one original scenery event at a time.
   (define scenery-state (make-scenery-world background-state ambient-state))
 
-  ; scenery? : any/c
+  ; scenery? : boolean?
   ;   The flag enabling the courtyard background image.
   (define scenery? #t)
 
-  ; background-animations? : any/c
+  ; background-animations? : boolean?
   ;   The flag enabling scenery animation updates.
   (define background-animations? #t)
 
-  ; scenery-service-step! : [any/c] -> any/c
+  ; scenery-service-step! : [(or/c #f service-context?)] -> void?
   ;   Adapts the active scene's master counter to scenery service, using separate update paths for
   ;   captures and forced previews.
   (define (scenery-service-step! [context #f])
@@ -119,7 +119,7 @@
     (set! foam-state (make-foam-world #:seed #x18f44))
     (set! scenery-state (make-scenery-world background-state ambient-state)))
 
-  ; set-background-animations! : boolean? -> any/c
+  ; set-background-animations! : boolean? -> void?
   ;   Changes the scenery-animation flag and synchronizes its diagnostics checkbox and frame.
   (define (set-background-animations! enabled?)
     (set! background-animations? enabled?)
@@ -128,14 +128,14 @@
     (refresh-labels!)
     (request-frame!))
 
-  ; preview-worm! : -> any/c
+  ; preview-worm! : -> void?
   ;   Forces the diagnostic worm animation and refreshes the displayed scene.
   (define (preview-worm!)
     (background-force-worm! background-state)
     (refresh-labels!)
     (request-frame!))
 
-  ; preview-retail-leaf-eater! : -> any/c
+  ; preview-retail-leaf-eater! : -> void?
   ;   Places a leaf pile and starts crawler site 3 with background animation enabled.
   (define (preview-retail-leaf-eater!)
     (background-force-leaf-pile! background-state)
@@ -144,58 +144,58 @@
     (refresh-labels!)
     (request-frame!))
 
-  ; background-state-ref : -> any/c
+  ; background-state-ref : -> background-world?
   ;   Returns the falling leaves, grounded leaves and periscope animation.
   (define (background-state-ref) background-state)
 
-  ; background-state-set! : any/c -> void?
+  ; background-state-set! : background-world? -> void?
   ;   Replaces the falling leaves, grounded leaves and periscope animation.
   (define (background-state-set! value) (set! background-state value))
 
-  ; ambient-state-ref : -> any/c
+  ; ambient-state-ref : -> ambient-world?
   ;   Returns the active bird, fish, spider, crawler or Pac-Man animation.
   (define (ambient-state-ref) ambient-state)
 
-  ; ambient-state-set! : any/c -> void?
+  ; ambient-state-set! : ambient-world? -> void?
   ;   Replaces the active bird, fish, spider, crawler or Pac-Man animation.
   (define (ambient-state-set! value) (set! ambient-state value))
 
-  ; water-state-ref : -> any/c
+  ; water-state-ref : -> water-world?
   ;   Returns the row phases and wave deltas used by the sun reflection and shoreline.
   (define (water-state-ref) water-state)
 
-  ; water-state-set! : any/c -> void?
+  ; water-state-set! : water-world? -> void?
   ;   Replaces the row phases and wave deltas used by the sun reflection and shoreline.
   (define (water-state-set! value) (set! water-state value))
 
-  ; foam-state-ref : -> any/c
+  ; foam-state-ref : -> foam-world?
   ;   Returns the eight foam streams whose masks produce shoreline patches.
   (define (foam-state-ref) foam-state)
 
-  ; foam-state-set! : any/c -> void?
+  ; foam-state-set! : foam-world? -> void?
   ;   Replaces the eight foam streams whose masks produce shoreline patches.
   (define (foam-state-set! value) (set! foam-state value))
 
-  ; scenery-state-ref : -> any/c
+  ; scenery-state-ref : -> scenery-world?
   ;   Returns the scheduler selecting and advancing one original scenery event at a time.
   (define (scenery-state-ref) scenery-state)
 
-  ; scenery-state-set! : any/c -> void?
+  ; scenery-state-set! : scenery-world? -> void?
   ;   Replaces the scheduler selecting and advancing one original scenery event at a time.
   (define (scenery-state-set! value) (set! scenery-state value))
 
-  ; scenery?-ref : -> any/c
+  ; scenery?-ref : -> boolean?
   ;   Returns the flag enabling the courtyard background image.
   (define (scenery?-ref) scenery?)
 
-  ; scenery?-set! : any/c -> void?
+  ; scenery?-set! : boolean? -> void?
   ;   Replaces the flag enabling the courtyard background image.
   (define (scenery?-set! value) (set! scenery? value))
 
-  ; background-animations?-ref : -> any/c
+  ; background-animations?-ref : -> boolean?
   ;   Returns the flag enabling scenery animation updates.
   (define (background-animations?-ref) background-animations?)
 
-  ; background-animations?-set! : any/c -> void?
+  ; background-animations?-set! : boolean? -> void?
   ;   Replaces the flag enabling scenery animation updates.
   (define (background-animations?-set! value) (set! background-animations? value)))

@@ -37,29 +37,29 @@
 ;; skip : exact-integer?
 ;;   Byte counter used by the timing-adjustment service-skipping rule.
 
-; u16 : any/c -> exact-integer?
+; u16 : exact-integer? -> (integer-in 0 #xffff)
 ;   Wraps an integer to its low sixteen bits, matching unsigned word arithmetic.
 (define (u16 n) (bitwise-and n #xffff))
 
-; read-word : any/c any/c -> any/c
+; read-word : bytes? exact-nonnegative-integer? -> (integer-in 0 #xffff)
 ;   Reads an unsigned big-endian sixteen-bit field from a channel-state byte string.
 (define (read-word s offset) (integer-bytes->integer s #f #t offset (+ offset 2)))
 
-; read-long : any/c any/c -> any/c
+; read-long : bytes? exact-nonnegative-integer? -> (integer-in 0 #xffffffff)
 ;   Reads an unsigned big-endian thirty-two-bit field from a channel-state byte string.
 (define (read-long s offset) (integer-bytes->integer s #f #t offset (+ offset 4)))
 
-; put-word! : any/c any/c any/c -> any/c
+; put-word! : bytes? exact-nonnegative-integer? exact-integer? -> bytes?
 ;   Stores the low sixteen bits in big-endian order in a channel-state byte string.
 (define (put-word! s offset value)
   (integer->integer-bytes (u16 value) 2 #f #t s offset))
 
-; put-long! : any/c any/c any/c -> any/c
+; put-long! : bytes? exact-nonnegative-integer? (integer-in 0 #xffffffff) -> bytes?
 ;   Stores an unsigned thirty-two-bit field in big-endian order in a channel-state byte string.
 (define (put-long! s offset value)
   (integer->integer-bytes value 4 #f #t s offset))
 
-; make-music-player : any/c -> music-player?
+; make-music-player : music-bank? -> music-player?
 ;   Copies the four original 62-byte channel records and enables the sequencer at full volume scale.
 (define (make-music-player bank)
   (music-player bank
@@ -70,18 +70,18 @@
                   state)
                 #t 15 0 0))
 
-; music-player-state-bytes : any/c any/c -> any/c
+; music-player-state-bytes : music-player? (integer-in 0 3) -> bytes?
 ;   Returns a copy of one channel's state bytes for inspection without exposing mutable playback
 ;   state.
 (define (music-player-state-bytes player voice)
   (bytes-copy (vector-ref (music-player-states player) voice)))
 
-; music-player-set-enabled! : any/c any/c -> any/c
+; music-player-set-enabled! : music-player? boolean? -> void?
 ;   Sets whether the sequencer advances and emits Paula register writes.
 (define (music-player-set-enabled! player value)
   (set-music-player-enabled?! player value))
 
-; music-player-set-volume-scale! : any/c any/c -> any/c
+; music-player-set-volume-scale! : music-player? (integer-in 0 15) -> void?
 ;   Changes the sequencer's global volume multiplier used when programming voice volumes.
 (define (music-player-set-volume-scale! player value)
   (set-music-player-volume-scale! player value))
@@ -89,7 +89,8 @@
 ;; The sink accepts a channel, register symbol and value. Borrowed AUD3
 ;; register writes are sent with a 'dummy- prefix; its DMA bits are omitted.
 
-; music-service! : any/c any/c [#:borrowed-3? boolean?] -> void?
+; music-service! : music-player? (-> (integer-in 0 3) symbol? exact-nonnegative-integer? any/c)
+;     [#:borrowed-3? boolean?] -> void?
 ;   The sink accepts a channel, register symbol and value.
 (define (music-service! player sink #:borrowed-3? [borrowed? #f])
   (define skip?
