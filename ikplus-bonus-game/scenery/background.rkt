@@ -6,8 +6,6 @@
 ;; Retail scenery geometry. Production timing and selection live in
 ;; scenery/session.rkt; the independent driver below is for captures.
 
-(require racket/vector "../game/control-tables.rkt")
-
 (provide make-background-world
          background-step!
          background-step-active! background-start-leaf! background-start-periscope!
@@ -120,27 +118,38 @@
   (set-background-world-seed! bg next)
   (remainder (arithmetic-shift next -16) limit))
 
+;;; Retail Leaf and Periscope Tables
+;; The fixed vectors below are embedded from assets/scenery/manifest.json.
+;; That file remains an offline extraction reference, including original hashes.
+;; Addresses are Amiga runtime addresses; source words are big-endian 16-bit values.
+;; All X/Y coordinates in these tables use full pixels, unlike the creature half-width X.
+
+; leaf-start-x : (vectorof exact-nonnegative-integer?)
+;   Sixteen word X coordinates at $19CA4, before initialization adds 32 pixels.
+(define leaf-start-x '#(235 250 260 290 295 304 308 310 307 303 305 280 255 262 270 278))
+
+; leaf-start-y : (vectorof exact-nonnegative-integer?)
+;   Sixteen word screen rows at $19CC4, paired by site with leaf-start-x.
+(define leaf-start-y '#(30 25 20 25 30 40 44 47 50 45 40 35 40 75 78 83))
+
 ;; $19CA4/$19CC4: 16 leaf starting positions after the initial +32 X.
 ;; These are coordinates passed INTO $1BAFE.  Both $1BAFE and $1BB12
 ;; eventually call $1BB5C, which subtracts four bitplane bytes (32px)
 ;; from the final destination.  The renderer handles this shared offset;
 ;; the simulation intentionally retains the original X for its thresholds.
 
-; leaf-starts : vector?
+; leaf-starts : (vectorof (cons/c exact-nonnegative-integer? exact-nonnegative-integer?))
 ;   Sixteen retail spawn positions, with 32 added to X for the blitter coordinate system.
 (define leaf-starts
-  (let ([xs (scenery-table 'LeafInitialXPositions)]
-        [ys (scenery-table 'LeafInitialYPositions)])
-    (for/vector ([x (in-vector xs)] [y (in-vector ys)])
-      (cons (+ x 32) y))))
+  (for/vector ([x (in-vector leaf-start-x)] [y (in-vector leaf-start-y)])
+    (cons (+ x 32) y)))
 
-;; Signed movement table $19C84, sampled once per update.
+;; Original $FFFE/$FFFF words are decoded as -2/-1. The random source selects an
+;; index 0..15 once per falling-leaf update; duplicate entries preserve the weighting.
 
-; leaf-drift : vector?
-;   Signed horizontal deltas decoded from the original sixteen-entry leaf drift table.
-(define leaf-drift
-  (for/vector ([word (in-vector (scenery-table 'LeafDriftDeltas))])
-    (if (>= word #x8000) (- word #x10000) word)))
+; leaf-drift : (vectorof (integer-in -2 2))
+;   Sixteen signed word deltas at $19C84, in horizontal pixels per falling-leaf update.
+(define leaf-drift '#(0 0 -2 -1 -1 -1 -1 -1 1 1 1 1 1 2 0 0))
 
 ; start-leaf! : any/c -> any/c
 ;   Chooses one of the sixteen spawn sites using the diagnostic random generator.
@@ -175,19 +184,25 @@
    '#(#xfe 21 20 19 10 9 8 7 6 5 4 15 14 13 12 11 10
            9 8 #x87 #x87 #x87 6 5 #x84 #x84 #x84 3 2 1 0 #xfe #xff)))
 
-;; $1A162 initializes half-width X = (table-x >> 1) + 16. Unlike the leaf's
+; periscope-start-x : (vectorof exact-nonnegative-integer?)
+;   Eight word X coordinates at $1A162, before initialization adds 32 pixels.
+(define periscope-start-x '#(32 0 96 128 208 224 240 298))
+
+; periscope-start-y : (vectorof exact-nonnegative-integer?)
+;   Eight word screen rows at $1A172, paired by site with periscope-start-x.
+(define periscope-start-y '#(88 84 88 90 82 90 86 84))
+
+;; Initialization reads $1A162 and sets half-width X = (table-x >> 1) + 16. Unlike the leaf's
 ;; $1BAFE, the periscope uses $1BB12, which doubles its X when calculating
 ;; the blitter address/shift. These are the PRE-(-32px) address coordinates,
 ;; also needed to look up the retail silhouette masks; the visible sprite
-;; is positioned 32px to the left in main.rkt.
+;; is positioned 32px to the left by scenery/render.rkt.
 
-; periscope-positions : vector?
+; periscope-positions : (vectorof (cons/c exact-nonnegative-integer? exact-nonnegative-integer?))
 ;   Eight retail destinations, with X expressed in blitter coordinates.
 (define periscope-positions
-  (let ([xs (scenery-table 'PeriscopeXPositions)]
-        [ys (scenery-table 'PeriscopeYPositions)])
-    (for/vector ([x (in-vector xs)] [y (in-vector ys)])
-      (cons (+ x 32) y))))
+  (for/vector ([x (in-vector periscope-start-x)] [y (in-vector periscope-start-y)])
+    (cons (+ x 32) y)))
 
 ; background-force-periscope! : any/c -> any/c
 ;   Starts a diagnostic appearance with independently chosen script and destination indices.

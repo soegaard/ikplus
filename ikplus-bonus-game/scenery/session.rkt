@@ -3,7 +3,7 @@
 ;;; Scenery / Session
 ;; Single-event scenery selection, random draw order and mode gates.
 
-(require "../game/control-tables.rkt" "ambient.rkt" "background.rkt"
+(require "ambient.rkt" "background.rkt"
          "water.rkt" "foam.rkt"
          "../game/service-context.rkt")
 
@@ -50,9 +50,15 @@
 ;; blocked-reported? : boolean?
 ;;   Suppresses repeated trace messages while a pending request remains blocked by the scene.
 
-; extended : any/c
-;   Sixteen-entry retail choice table for leaf, visitor and periscope events.
-(define extended (scenery-table 'ExtendedSceneryChoiceTable))
+;; $19C74: the low four bits of a random byte select one of these sixteen bytes.
+;; Values are event IDs: 5 leaf, 6 Pac-Man visitor, 7 periscope. Repeated IDs weight
+;; the choice (13 leaf, 1 visitor, 2 periscope); selection gates still apply separately.
+;; The original bytes and their provenance remain in assets/scenery/manifest.json
+;; for offline validation. The runtime uses only this immutable vector.
+
+; extended : (vectorof (integer-in 5 7))
+;   Sixteen event IDs from $19C74, indexed by the random byte's low nibble.
+(define extended '#(5 5 5 5 5 5 5 5 6 5 5 5 7 7 5 5))
 
 ; make-scenery-world : any/c any/c [#:seed exact-integer?] [#:random-source any/c] -> scenery-world?
 ;   Links the creature and background models to a new idle scheduler with empty request flags.

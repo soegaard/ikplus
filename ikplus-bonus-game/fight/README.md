@@ -21,7 +21,7 @@ Three-fighter combat, original animation/AI/contact rules, scoring and frame pub
 | [messages.rkt](messages.rkt) | Speaker/message state and published text placement. |
 | [painter.rkt](painter.rkt) | Indexed fighter/sprite drawing and combined floor-shadow filtering. |
 | [palette-indices.rkt](palette-indices.rkt) | Named extra palette indices used by fighter composition. |
-| [pause.rkt](pause.rkt) | Original animated pause script, saved positions and six-body presentation. |
+| [pause.rkt](pause.rkt) | Embedded pause anchors/choreography, saved positions and six-body presentation. |
 | [random.rkt](random.rkt) | Fight-specific bounded random selection over the shared word generator. |
 | [render.rkt](render.rkt) | Cache composed fighter images and present raster/GPU resources. |
 | [round.rkt](round.rkt) | Round clock, phase changes, results and continuation rules. |
@@ -31,3 +31,12 @@ Three-fighter combat, original animation/AI/contact rules, scoring and frame pub
 | [sound.rkt](sound.rkt) | Fight sound requests, priority and promotion. |
 | [state.rkt](state.rkt) | Fighter, round, state and published-display structures. |
 | [tests/](tests/README.md) | Regression checks for the fight subsystem; production code is in the parent folder. |
+
+## Pause tables
+
+`pause.rkt` embeds three starting anchors and thirteen move IDs as immutable
+vectors, with their original addresses, indexing and units documented beside them.
+The anchors use two-pixel units. Each dancer advances its choreography cursor at
+an interruptible animation frame, then wraps at the end of the move list.
+[The scenery manifest](../assets/scenery/manifest.json) retains the extracted
+bytes and hashes for offline validation; pausing does not load that JSON file.

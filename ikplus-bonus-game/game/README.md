@@ -11,7 +11,6 @@ Scene-independent numeric rules, timing, player definitions and service context.
 | Name | Description |
 | --- | --- |
 | [README.md](README.md) | Subsystem responsibility, immediate file inventory and navigation. |
-| [control-tables.rkt](control-tables.rkt) | Reads shared original control tables without depending on fight or scenery state. |
 | [number.rkt](number.rkt) | Implements byte/word wrapping and packed-BCD arithmetic. |
 | [pause-control.rkt](pause-control.rkt) | Coordinate full freezes and explicit resume requirements. |
 | [players.rkt](players.rkt) | Player-count rules, roster/color definitions and input-code validation. |

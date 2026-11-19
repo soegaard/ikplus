@@ -39,6 +39,83 @@ def extract_racket_table(table, name):
     return table[name]
 
 
+def check_scenery_control_tables():
+    reference = json.loads((HERE / "assets/scenery/manifest.json").read_text())
+    extractor = import_module("scenery.extract_retail_scenery")
+    assert reference["schema"] == "ikplus.retail-scenery.v1"
+    assert reference["reference_image_sha256"] == extractor.IMAGE_SHA
+    assert reference["source_listing_sha256"] == extractor.LISTING_SHA
+    original = reference["tables"]
+    # Preserve the source's byte/word/longword widths when checking extraction hashes.
+    for name, values in original.items():
+        spec = reference["provenance"][name]
+        width, remainder = divmod(spec["bytes"], len(values))
+        assert remainder == 0 and width in (1, 2, 4), name
+        encoded = b"".join(value.to_bytes(width, "big") for value in values)
+        assert hashlib.sha256(encoded).hexdigest() == spec["sha256"], name
+    embedded = tables()
+    for group, binding, source, start, stop in (
+        ("ambient", "fish-start-x", "FishStartXPositions", None, None),
+        ("ambient", "fish-start-y", "FishStartYPositions", None, None),
+        ("ambient", "fish-repeat-flags", "FishRepeatCounts", None, None),
+        ("ambient", "spider-start-x", "SceneryCandidateX", 8, 16),
+        ("ambient", "spider-start-y", "SceneryCandidateY", 8, 16),
+        ("ambient", "spider-frame-limits", "SpiderPhaseLimits", None, None),
+        ("ambient", "spider-color-bit", "SceneryCandidateColor", 8, 16),
+        ("ambient", "crawler-start-x", "SceneryCandidateX", 16, 24),
+        ("ambient", "crawler-start-y", "SceneryCandidateY", 16, 24),
+        ("ambient", "crawler-end-x", "CrawlerAnimationEndX", None, None),
+        ("ambient", "bird-start-x", "BirdInitialX", None, None),
+        ("ambient", "bird-start-y", "BirdInitialY", None, None),
+        ("ambient", "bird-color-bit", "SceneryCandidateColor", 0, 8),
+        ("ambient", "bird-left", "BirdTravelDirections", None, None),
+        ("ambient", "bird-end-x", "BirdEndXPositions", None, None),
+        ("ambient", "pacman-start-x", "PacmanStartXPositions", None, None),
+        ("ambient", "pacman-end-x", "PacmanEndXPositions", None, None),
+        ("ambient", "pacman-start-y", "PacmanYPositions", None, None),
+        ("background", "leaf-start-x", "LeafInitialXPositions", None, None),
+        ("background", "leaf-start-y", "LeafInitialYPositions", None, None),
+        ("background", "periscope-start-x", "PeriscopeXPositions", None, None),
+        ("background", "periscope-start-y", "PeriscopeYPositions", None, None),
+        ("scenery", "extended", "ExtendedSceneryChoiceTable", None, None),
+        ("pause", "anchors", "PauseStartPositions", None, None),
+        ("pause", "script", "PauseMoveSequence", None, None),
+    ):
+        assert embedded[group][binding] == original[source][start:stop], (group, binding)
+    # Signed source words and blitter coordinate adjustments have explicit representations.
+    for group, binding, source in (
+        ("background", "leaf-drift", "LeafDriftDeltas"),
+        ("ambient", "pacman-dx", "PacmanPathSteps"),
+    ):
+        signed = [value if value < 0x8000 else value - 0x10000 for value in original[source]]
+        assert embedded[group][binding] == signed, (group, binding)
+    for binding, x_source, y_source in (
+        ("leaf-starts", "LeafInitialXPositions", "LeafInitialYPositions"),
+        ("periscope-positions", "PeriscopeXPositions", "PeriscopeYPositions"),
+    ):
+        expected = [[x + 32, y] for x, y in zip(original[x_source], original[y_source])]
+        assert embedded["background"][binding] == expected, binding
+    print("PASS: embedded scenery/pause tables match reference arrays and consumed slices")
+    print("PASS: signed drift, path steps and +32-pixel placement conversions match the source")
+
+
+def check_reaction_tables():
+    reference = json.loads((HERE / "assets/fighters/reactions.json").read_text())
+    assert reference["schema_version"] == 1 and reference["source"] == "Amiga R66"
+    embedded = tables()["reaction"]
+    expected_streams = {}
+    for move in reference["moves"]:
+        assert len(move["poses"]) == len(move["deltas"]) == len(move["flags"]) == 7
+        expected_streams[str(move["id"])] = [list(step) for step in zip(
+            move["poses"], move["deltas"], move["flags"])]
+    assert embedded["streams"] == expected_streams
+    assert embedded["pose-spans"] == {str(row["id"]): row["span"] for row in reference["poses"]}
+    assert embedded["pose-shadows"] == {
+        str(row["id"]): row["shadow"] for row in reference["poses"]}
+    assert embedded["reaction-pose-ids"] == sorted(row["id"] for row in reference["poses"])
+    print("PASS: both seven-step reactions, eight pose spans and 64 shadow rows match the JSON")
+
+
 def check_shield_tables():
     src = tables()["shield"]
     retail = HERE.parent / "retail_ikplus_unpacked.bin"
@@ -951,6 +1028,8 @@ def check_leaf_eating_crawler():
 def main():
     test_arithmetic()
     check_shield_tables()
+    check_scenery_control_tables()
+    check_reaction_tables()
     atlas = Image.open(HERE / "assets/balls_and_head_atlas.png")
     scenery = Image.open(HERE / "assets/game_background.png")
     assert atlas.size == (9 * 16, 8 * 11), atlas.size

@@ -8,8 +8,6 @@
 ;; Production timing and selection are owned by scenery/session.rkt.
 ;; The capture/showcase driver below remains separate from that schedule.
 
-(require racket/vector "../game/control-tables.rkt")
-
 (provide make-ambient-world
          ambient-step!
          ambient-step-active! ambient-start-basic! ambient-start-visitor!
@@ -103,51 +101,59 @@
 ;; pacmans : (vectorof (vectorof ambient-world?))
 ;;   Four capture groups, each containing the single animation for one Pac-Man path.
 
-;; $199D4, $199E4, $199F4.
+;;; Retail Creature Tables
+;; These immutable vectors hold the consumed entries from assets/scenery/manifest.json.
+;; The JSON remains an offline extraction reference; it is not loaded by the game.
+;; Addresses are Amiga runtime addresses in the retail image loaded at $600.
+;; Parallel vectors use the same zero-based site index: 0..15 for fish and 0..7
+;; for birds, spiders and crawlers. Creature X is in two-pixel units before the
+;; shared -32-pixel blitter adjustment; Y is a screen row. Pac-Man uses full-pixel X.
+;;
+;; The original candidate arrays at $19376/$19396/$193B6 contain adjacent groups
+;; of eight. Only the slices consumed by each creature are embedded below.
 
-; fish-start-x : any/c
-;   Original half-width X coordinates for the sixteen fish sites.
-(define fish-start-x (scenery-table 'FishStartXPositions))
+; fish-start-x : (vectorof byte?)
+;   Sixteen half-width X coordinates from the bytes at $199D4, in fish-site order.
+(define fish-start-x '#(20 20 32 36 48 64 84 112 122 132 144 164 70 104 128 36))
 
-; fish-start-y : any/c
-;   Screen rows for the sixteen fish sites.
-(define fish-start-y (scenery-table 'FishStartYPositions))
+; fish-start-y : (vectorof byte?)
+;   Sixteen starting screen rows from $199E4, paired with fish-start-x.
+(define fish-start-y '#(74 85 78 90 84 80 81 79 80 85 76 78 82 82 88 91))
 
-; fish-repeat-flags : any/c
-;   Extra jumps allowed at each fish site when the random repeat test succeeds.
-(define fish-repeat-flags (scenery-table 'FishRepeatCounts))
+;; A successful random repeat test adds one to this count for the initial jump;
+;; otherwise the fish makes just one jump. Zero therefore still permits one jump.
 
-;; $19376/19396 entries 8..15, $1936E frame limits, $193B6 pixel bit.
+; fish-repeat-flags : (vectorof (integer-in 0 3))
+;   Sixteen extra-jump counts from the bytes at $199F4, indexed by fish site.
+(define fish-repeat-flags '#(0 0 1 1 1 2 1 2 1 2 1 0 3 2 2 1))
 
-; spider-start-x : any/c
-;   Half-width X coordinates for scenery candidate entries 8 through 15.
-(define spider-start-x (vector-copy (scenery-table 'SceneryCandidateX) 8 16))
+; spider-start-x : (vectorof byte?)
+;   Eight half-width X coordinates from $19376 candidate entries 8..15 ($1937E).
+(define spider-start-x '#(60 132 149 162 114 90 98 80))
 
-; spider-start-y : any/c
-;   Thread attachment rows for the eight spider sites.
-(define spider-start-y (vector-copy (scenery-table 'SceneryCandidateY) 8 16))
+; spider-start-y : (vectorof byte?)
+;   Eight thread attachment rows from $19396 candidate entries 8..15 ($1939E).
+(define spider-start-y '#(42 42 67 62 58 58 57 43))
 
-; spider-frame-limits : any/c
-;   Maximum descent frame at each spider site before the spider starts climbing.
-(define spider-frame-limits (scenery-table 'SpiderPhaseLimits))
+; spider-frame-limits : (vectorof byte?)
+;   Eight descent-frame limits at $1936E; reaching a site's limit starts the return climb.
+(define spider-frame-limits '#(35 39 19 29 19 19 19 19))
 
 ; spider-color-bit : vector?
 ;   Bitplane used for each site's vertical thread pixels.
 (define spider-color-bit '#(0 1 1 1 0 0 0 0))
 
-;; $19376/19396 entries 16..23 and $199CC crawl end points.
+; crawler-start-x : (vectorof byte?)
+;   Eight half-width X coordinates from $19376 candidate entries 16..23 ($19386).
+(define crawler-start-x '#(16 76 96 115 164 79 115 164))
 
-; crawler-start-x : any/c
-;   Half-width X coordinates for scenery candidate entries 16 through 23.
-(define crawler-start-x (vector-copy (scenery-table 'SceneryCandidateX) 16 24))
+; crawler-start-y : (vectorof byte?)
+;   Eight screen rows from $19396 candidate entries 16..23 ($193A6).
+(define crawler-start-y '#(108 50 50 108 100 108 108 98))
 
-; crawler-start-y : any/c
-;   Screen rows for the eight crawler paths.
-(define crawler-start-y (vector-copy (scenery-table 'SceneryCandidateY) 16 24))
-
-; crawler-end-x : any/c
-;   Half-width X thresholds at which the eight crawlers disappear.
-(define crawler-end-x (scenery-table 'CrawlerAnimationEndX))
+; crawler-end-x : (vectorof byte?)
+;   Eight half-width X removal thresholds from the bytes at $199CC, in crawler-site order.
+(define crawler-end-x '#(75 92 112 160 174 112 155 174))
 ;; Number of complete twelve-pose cycles per location. Each moves six
 ;; physical screen pixels (3 half-width units).
 
@@ -163,45 +169,45 @@
 ;; $19376/$19396/$193B6 [0:8], $193D6 and $193DE: type-1 bird.
 ;; The four 5-row raster silhouettes live at $1944A; the phase is X & 3.
 
-; bird-start-x : any/c
-;   Initial half-width X coordinates for the eight bird paths.
-(define bird-start-x (scenery-table 'BirdInitialX))
+; bird-start-x : (vectorof byte?)
+;   Eight half-width X coordinates at $19376, the first candidate group.
+(define bird-start-x '#(0 174 174 0 0 0 174 174))
 
-; bird-start-y : any/c
-;   Screen rows for the eight bird paths.
-(define bird-start-y (scenery-table 'BirdInitialY))
+; bird-start-y : (vectorof byte?)
+;   Eight screen rows at $19396, paired with bird-start-x.
+(define bird-start-y '#(20 18 69 32 37 68 61 47))
 
-; bird-color-bit : any/c
-;   Original pixel bitplane selection for each bird site; retained here as source table data.
-(define bird-color-bit (vector-copy (scenery-table 'SceneryCandidateColor) 0 8))
+; bird-color-bit : (vectorof (integer-in 0 1))
+;   Eight bitplane selectors at $193B6; their effect is baked into the position-specific bird atlas.
+(define bird-color-bit '#(0 1 0 1 1 1 1 0))
 
-; bird-left : any/c
-;   Direction flags for the eight bird paths: 1 moves left, 0 moves right.
-(define bird-left (scenery-table 'BirdTravelDirections))
+; bird-left : (vectorof (integer-in 0 1))
+;   Eight direction bytes at $193D6: 1 moves left and 0 moves right.
+(define bird-left '#(0 1 1 0 0 0 1 1))
 
-; bird-end-x : any/c
-;   Half-width X coordinates at which birds leave their paths.
-(define bird-end-x (scenery-table 'BirdEndXPositions))
+; bird-end-x : (vectorof byte?)
+;   Eight half-width X removal thresholds at $193DE, paired with each bird's start and direction.
+(define bird-end-x '#(178 4 4 178 178 178 4 4))
 
 ;; $19E68..$19E86: the PAC code also forces this $19ED8 type-6 event.
 ;; It traverses one phase, then advances a four-phase sequence for next time.
 ;; Full-pixel X, eight rows, ten original mouth/source frames at $19E88.
 
-; pacman-dx : vector?
-;   Signed one-pixel horizontal step for each of the four Pac-Man paths.
+; pacman-dx : (vectorof (or/c -1 1))
+;   Four signed word steps at $19E68, in pixels per update; original $FFFF is decoded as -1.
 (define pacman-dx '#(1 -1 -1 1))
 
-; pacman-start-x : any/c
-;   Original full-pixel starting coordinates, including the 32-pixel blitter offset.
-(define pacman-start-x (scenery-table 'PacmanStartXPositions))
+; pacman-start-x : (vectorof exact-nonnegative-integer?)
+;   Four word X coordinates at $19E70, in pixels before the -32-pixel blitter adjustment.
+(define pacman-start-x '#(16 96 352 306))
 
-; pacman-end-x : any/c
-;   Original full-pixel coordinates at which each Pac-Man traversal ends.
-(define pacman-end-x (scenery-table 'PacmanEndXPositions))
+; pacman-end-x : (vectorof exact-nonnegative-integer?)
+;   Four word X endpoints at $19E78, in the same coordinate system as pacman-start-x.
+(define pacman-end-x '#(96 16 322 352))
 
-; pacman-start-y : any/c
-;   Screen row for each of the four Pac-Man paths.
-(define pacman-start-y (scenery-table 'PacmanYPositions))
+; pacman-start-y : (vectorof exact-nonnegative-integer?)
+;   Four word screen-row coordinates at $19E80, paired with the four Pac-Man paths.
+(define pacman-start-y '#(108 108 100 100))
 
 ; pacman-prefixes : vector?
 ;   First atlas slot for each path's position-specific mouth frames.

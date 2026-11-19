@@ -21,24 +21,33 @@
             side-bits fighter-poses)
     (ambient "scenery/ambient.rkt"
              fish-start-x fish-start-y fish-repeat-flags spider-start-x spider-start-y
-             spider-frame-limits crawler-start-x crawler-start-y crawler-end-x
+             spider-frame-limits spider-color-bit crawler-start-x crawler-start-y crawler-end-x
              crawler-cycles bird-start-x bird-start-y bird-color-bit bird-left bird-end-x
              crawler-prefixes pacman-dx pacman-start-x pacman-end-x pacman-start-y pacman-prefixes)
-    (background "scenery/background.rkt" periscope-scripts)
+    (background "scenery/background.rkt"
+                leaf-start-x leaf-start-y leaf-starts leaf-drift
+                periscope-start-x periscope-start-y periscope-positions periscope-scripts)
+    (scenery "scenery/session.rkt" extended)
+    (pause "fight/pause.rkt" anchors script)
+    (reaction "bonus/ball/hit-reaction.rkt" pose-spans pose-shadows streams reaction-pose-ids)
     (water "scenery/water.rkt"
            initial-phases phase-deltas phase-levels low-masks high-masks row-variants
            shore-offsets shore-sources reseed-deltas)
     (foam "scenery/foam.rkt" top-offsets middle-offsets bottom-offsets)))
 
 ; json-value : any/c -> any/c
-;   Converts nested vectors and lists to JSON-compatible arrays without changing their values.
+;   Converts vectors, lists and coordinate pairs to arrays, and hash keys to JSON object names.
 (define (json-value value)
   (cond [(vector? value) (map json-value (vector->list value))]
         [(list? value) (map json-value value)]
+        [(pair? value) (list (json-value (car value)) (json-value (cdr value)))]
+        [(hash? value)
+         (for/hash ([(key item) (in-hash value)])
+           (values (string->symbol (format "~a" key)) (json-value item)))]
         [else value]))
 
 ; runtime-tables : -> hash?
-;   Loads only the named model modules and returns their evaluated numeric lookup tables.
+;   Loads only the named model modules and returns their evaluated lookup data.
 (define (runtime-tables)
   (for/hash ([spec (in-list table-modules)])
     (define path (build-path game-root (cadr spec)))

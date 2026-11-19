@@ -11,13 +11,32 @@ Original ambient scheduler and water, foam, leaf, periscope and creature animati
 | Name | Description |
 | --- | --- |
 | [README.md](README.md) | Subsystem responsibility, immediate file inventory and navigation. |
-| [ambient.rkt](ambient.rkt) | Fish, spiders, birds, crawlers, visitors and their recorded views. |
-| [background.rkt](background.rkt) | Leaf and periscope animation state, original scripts and showcase views. |
+| [ambient.rkt](ambient.rkt) | Creature/visitor animation, documented retail site tables and recorded views. |
+| [background.rkt](background.rkt) | Leaf/periscope animation, documented retail position/drift tables and scripts. |
 | [foam.rkt](foam.rkt) | Foam byte updates, documented retail offset vectors and indexed backdrop access. |
 | [render.rkt](render.rkt) | Draws courtyard layers and recorded scenery views through explicit application interfaces. |
-| [session.rkt](session.rkt) | Single-event scenery selection, random draw order and mode gates. |
+| [session.rkt](session.rkt) | Single-event scheduling, the embedded event-choice table, random draw order and mode gates. |
 | [water.rkt](water.rkt) | Water state and documented retail phase, shape, mask and shoreline vectors. |
 | [tests/](tests/README.md) | Regression checks for the scenery subsystem; production code is in the parent folder. |
+
+## Scenery control tables
+
+The original site, movement and selection tables are immutable literals beside
+their consumers. `ambient.rkt` documents shared site indices, two-pixel creature
+X coordinates, full-pixel Pac-Man X coordinates, screen rows, repeat counts and
+direction/bitplane flags. Only the consumed slices of the original candidate
+arrays are embedded. `background.rkt` documents the leaf/periscope word tables,
+the +32-pixel initialization adjustment and the signed leaf-drift words.
+`session.rkt` documents the sixteen-entry choice table, its random index and the
+three event IDs. The original addresses and element widths are recorded beside
+the definitions.
+
+[assets/scenery/manifest.json](../assets/scenery/manifest.json) remains the offline
+reference, including source hashes and extraction-only tables. The game no longer
+loads it or uses a shared manifest reader. The two pause tables live separately
+in [fight/pause.rkt](../fight/pause.rkt), beside their animation consumer.
+`python3 tools/python/run.py validate`, run from the game root, checks the embedded
+values against the reference, including slices, signed words and derived placements.
 
 ## Water and foam table formats
 

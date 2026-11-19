@@ -41,7 +41,7 @@ Runtime assets use module-relative paths. Original bytes and the three-MOD playl
 | [font/](font/README.md) | Original 8x8 retail glyph bytes and their atlas/manifest. |
 | [highscore/](highscore/README.md) | Original initials, headings, border artwork and their provenance manifest. |
 | [music/](music/README.md) | The original IK+ music bank and addressed pattern/sample descriptors. |
-| [scenery/](scenery/README.md) | Control-table provenance for original scenery scheduling. |
+| [scenery/](scenery/README.md) | Offline extraction reference for embedded scenery and pause tables. |
 | [shields/](shields/README.md) | Shield sprites and their original front/side variants. |
 | [sounds/](sounds/README.md) | Legacy WAV reference renders; live playback reads the PCM banks in the child folders. |
 | [title/](title/README.md) | Original title art, scripts, particle/fighter/puzzle tables and provenance hashes. |

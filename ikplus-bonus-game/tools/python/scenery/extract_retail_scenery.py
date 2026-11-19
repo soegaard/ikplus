@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Package the R66 pause and scenery control tables for runtime use."""
+"""Extract the offline R66 reference for the embedded pause and scenery tables.
+
+The game keeps its consumed tables beside their Racket callers. This manifest
+preserves all extracted tables and provenance; the validation command compares
+the evaluated Racket constants with their original arrays and slices.
+"""
 
 from common.paths import GAME_ROOT, TOOL_ROOT
 import argparse

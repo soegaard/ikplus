@@ -4,7 +4,7 @@
 ;; Original animated pause script, saved positions and six-body presentation.
 
 ;; $5B30..$5CC8: the pause routine borrows the live animation interpreter.
-(require "animation.rkt" "../game/number.rkt" "random.rkt" "state.rkt" "../game/control-tables.rkt")
+(require "animation.rkt" "../game/number.rkt" "random.rkt" "state.rkt")
 
 (provide (struct-out pause-display) enter-pause! advance-pause! pause-picture!
          leave-pause! toggle-pause-effects!)
@@ -17,13 +17,22 @@
 ;; effects? : boolean?
 ;;   Whether the pause animation is allowed to emit sound effects.
 
-; anchors : any/c
-;   Original horizontal starting anchors for the three pause dancers, in two-pixel units.
-(define anchors (scenery-table 'PauseStartPositions))
+;;; Retail Pause Tables
+;; These are the sixteen bytes at Amiga runtime addresses $5B30..$5B3F.
+;; assets/scenery/manifest.json retains the extraction and hashes for offline checks;
+;; the runtime reads these immutable vectors directly.
 
-; script : any/c
-;   Original repeating sequence of move IDs used by the animated pause screen.
-(define script (scenery-table 'PauseMoveSequence))
+; anchors : (vectorof byte?)
+;   Three bytes at $5B30, indexed by fighter slot 0..2, giving X anchors in two-pixel units.
+(define anchors '#(76 56 36))
+
+;; Entries are move IDs for the existing fighter animation interpreter. Each fighter
+;; advances its own cursor only when animation flag bit 4 permits a move change,
+;; then wraps from entry 12 to entry 0. These are moves, not one pose per service tick.
+
+; script : (vectorof (integer-in 0 34))
+;   Thirteen move-ID bytes at $5B33, in the repeating pause choreography's execution order.
+(define script '#(22 22 22 22 0 4 12 23 4 0 34 10 22))
 
 ; copy-offsets : vector?
 ;   Additional coarse X offsets for the second copy of each pause dancer.

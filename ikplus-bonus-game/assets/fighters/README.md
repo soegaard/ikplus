@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-Prepared shield/hit fighter poses and shadow/reaction metadata.
+Prepared shield/hit fighter poses and offline shadow/reaction reference data.
 
 [Parent directory](../README.md) · [Game overview](../../README.md)
 
@@ -23,4 +23,4 @@ Prepared shield/hit fighter poses and shadow/reaction metadata.
 | [fighter_046.png](fighter_046.png) | Prepared retail fighter pose 46 with alpha transparency. |
 | [fighter_047.png](fighter_047.png) | Prepared retail fighter pose 47 with alpha transparency. |
 | [fighter_058.png](fighter_058.png) | Prepared retail fighter pose 58 with alpha transparency. |
-| [reactions.json](reactions.json) | Reactions lookup/provenance data. |
+| [reactions.json](reactions.json) | Offline reference for embedded reaction steps, spans and shadow rows, plus PNG raster hashes; not loaded by gameplay. |
