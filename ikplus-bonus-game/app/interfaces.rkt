@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; App / Interfaces
-;; Declares the private application interfaces and each component’s owned state accessors.
+;;; Application / Unit Signatures and State Ownership
+
+;; Declares the private interfaces used to link one game's application units. Signatures make
+;; callback dependencies and mutable-state ownership explicit, including the circular relationships
+;; between scene transitions, input, rendering and shutdown.
+;;
+;; Each exported name ending in ^ is a Racket signature, not a running service. configuration^
+;; carries launch values and injectable factories. Component signatures group commands with
+;; owner-supplied name-ref/name-set! pairs; state-link.rkt turns those pairs into lexical aliases
+;; inside consumers. Clock, audio, scenes, scores, input, pause, scenery and presentation retain
+;; their own state rather than a global application record.
+;;
+;; launch.rkt links units against these signatures and calls startup^ only after their callbacks are
+;; connected. Renderer/capture/diagnostic signatures expose specialized painters and lifecycle
+;; operations without moving resource ownership into their callers.
+
 (require racket/unit)
 (provide configuration^ clock^ audio^ scores^ input^ pause^ lifecycle^ theme^ scenery^
          timing^ trace^ periscope^ ambient^ captures^ diagnostics^ window^ presenter^

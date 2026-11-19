@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Input / Keyboard
-;; Tracks held and consumed keyboard keys without depending on a scene implementation.
+;;; Input / Held and Consumed Keyboard Keys
+
+;; Maintains the keyboard latch used by gameplay without depending on a particular scene or GUI event
+;; class. The caller supplies the key hash and forwards press/release events.
+;;
+;; An entry distinguishes an active held key from one consumed at a scene boundary. A consumed key
+;; remains recorded until physical release, preventing OS repeat events or a held direction from
+;; triggering the next scene. An absent key is released.
+;;
+;; press-key! records a new press and reports whether it was an edge; release-key! removes either
+;; held or consumed state. shield-key-down? exposes only active holds. clear-shield-input! and
+;; consume-control-keys! suppress existing holds until release, despite the historical
+;; shield-specific names being used by broader game input.
 
 (provide press-key! release-key! clear-shield-input! consume-control-keys! shield-key-down?)
 

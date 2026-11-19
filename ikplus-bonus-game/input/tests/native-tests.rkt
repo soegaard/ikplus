@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Input / Tests / Native Tests
-;; Native SDL/mapping checks using the recorded NES30 fixture.
+;;; Input / Native SDL Mapping Replay
+
+;; Validates the actual SDL3 adapter and packaged NES30 mapping using virtual joysticks populated
+;; from the saved USB recording. Unlike the pure input tests, this module exercises the FFI and
+;; native device lifecycle.
+;;
+;; A virtual-device descriptor mirrors the SDL ABI. Recorded signed axis values and pressed
+;; raw-button indices are written into SDL, then the normal controller manager polls them back as raw
+;; observations and logical button masks. The test also supplies a directional Fire chord,
+;; disconnects while held, reconnects under a new instance ID and samples several identical devices
+;; independently.
+;;
+;; Run through the native test path with SDL3 available. Assertions check main-thread initialization,
+;; absence of SDL video/audio ownership and unwanted queued joystick events; cleanup detaches virtual
+;; devices and closes native handles even on failure.
 
 (require ffi/unsafe json rackunit racket/file racket/list racket/runtime-path racket/string
          "../controller.rkt" "../profiles.rkt" "../sdl3.rkt")

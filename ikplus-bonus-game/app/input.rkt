@@ -1,7 +1,21 @@
 #lang racket
 
-;;; App / Input
-;; Routes keyboard and controller edges to the active scene and assigned human player.
+;;; Application / Scene Input and Device Recovery
+
+;; Routes keyboard events and polled controllers to the active scene, preserving each human player's
+;; device ownership across fights and bonus turns. The exported input@ unit supplies input^ and owns
+;; the controller manager, player-input latches and source assignments.
+;;
+;; A source is the keyboard, an SDL instance ID or #f. Local matches use a per-slot assignment
+;; vector; solo play can combine keyboard and a selected pad. Fresh observations drive commands while
+;; held controls are sampled later by the service loop. Lost devices clear their assignments and
+;; freeze active human play until a neutral replacement explicitly rejoins. Focus changes use the
+;; same safety mechanism without stopping titles, demos or captures.
+;;
+;; open-game-input! and close-controller! manage polling resources. service-controller! dispatches
+;; each poll according to title/setup, campaign, scores or attract mode. keyboard-action! handles
+;; fresh keys, input-source resolves a slot, and consume-scene-input! prevents held actions leaking
+;; across transitions. Recovery helpers choose and reclaim missing slots.
 
 (require "../input/scene-actions.rkt")
 (require racket/class

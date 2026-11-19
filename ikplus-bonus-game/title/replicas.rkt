@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Title / Replicas
-;; Retain/draw title fighter replicas.
+;;; Title / Delayed Miniature Fighter History
+
+;; Turns the preview's full-size one-bit silhouettes into the small fighters surrounding the title
+;; artwork. A sixteen-frame history lets each replica show a differently delayed pose without
+;; simulating another fighter.
+;;
+;; replica-history owns half-size and quarter-size byte rings and reflected copies. Reduction samples
+;; alternating source columns and rows, then mirrors the whole reduced image for the reflected
+;; variants. Each original replica placement selects a size, phase offset and destination in the
+;; title's planar screen.
+;;
+;; make-replica-history allocates the rings and replica-history-reset! clears them. replicas-capture!
+;; reduces the current preview mask into the frame-indexed slot. replicas-draw! selects each delayed
+;; slot and stamps it into the original destination bitplane, keeping history update separate from
+;; presentation.
 
 (require "bank.rkt" "planar.rkt")
 

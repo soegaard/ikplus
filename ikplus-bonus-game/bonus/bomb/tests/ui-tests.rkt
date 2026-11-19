@@ -1,11 +1,19 @@
 #lang racket/base
 
-;;; Bonus / Bomb / Tests / Ui Tests
-;; Checks the bomb FPS toggle using actual native-window pixels.
+;;; Bomb Bonus / Native FPS Shortcut Check
 
-;;; Bomb HUD Window Checks
-;; Runs against rendered pixels rather than evaluating functions taken from main.rkt.
-;; Invoke directly in the native group; ordinary raco test opens no window.
+;; Tests the bomb scene's FPS toggle through actual window key events and rendered pixels. The
+;; simulation is frozen so a changed overlay can be distinguished from unrelated movement in the
+;; scene.
+;;
+;; The fixture taps F and compares the HUD pixel region while verifying that the rest of the frozen
+;; presentation remains intact. It uses the application eventspace and an explicit completion
+;; semaphore to report the GUI test result.
+;;
+;; Invoke this file directly through the native test group. Ordinary raco test does not open its
+;; window; the check intentionally follows the real application input/render path rather than
+;; extracting procedures from the launcher.
+
 (module+ main
   (require racket/class racket/file racket/gui/base racket/runtime-path
            rackunit rackunit/text-ui (submod "../../../main.rkt" test-support))

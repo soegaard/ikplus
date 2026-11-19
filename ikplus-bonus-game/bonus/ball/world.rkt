@@ -1,7 +1,22 @@
 #lang racket
 
-;;; Bonus / Ball / World
-;; Owns four ball slots, spawn scheduling and speed/gravity ramps above shared projectile motion.
+;;; Ball Bonus / Four-Slot Projectile World
+
+;; Owns ball spawning and difficulty progression above the shared projectile motion in
+;; bonus/common/projectile.rkt. A world has four reusable slots, serviced from 3 down to 0 at 50 Hz,
+;; followed by the spawn pass.
+;;
+;; Positions and velocities retain the original 8.8 representation. The world's speed and gravity
+;; describe the next birth, while existing balls retain their own values. A wrapped distance
+;; accumulator schedules births, choosing the highest free slot and ramping later speed/gravity
+;; through difficulty gates. Spawning stops after 64 balls or a body hit; already active balls
+;; continue draining. Entropy can come from a supplied Amiga snapshot or the independent seeded
+;; generator.
+;;
+;; make-world creates a turn. world-step! runs a complete tick; world-begin-step!, world-step-slot!
+;; and world-spawn! expose its ordered parts to the session. world-deflect! and world-player-hit!
+;; apply classified contacts. world-finished? requires empty slots, and world-snapshot copies
+;; screen-coordinate diagnostics without advancing motion.
 
 (require "../common/projectile.rkt")
 

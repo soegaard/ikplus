@@ -1,7 +1,21 @@
 #lang racket
 
-;;; App / Scores
-;; Coordinates the asynchronous score store with scene entry, submission and shutdown.
+;;; Application / High-Score Scene and Persistence Bridge
+
+;; Connects the Top 50/initials model to asynchronous disk storage and scene navigation. The exported
+;; scores@ unit supplies scores^, owning the latest table, score session, controlling input source
+;; and pending campaign or attract handoff.
+;;
+;; Store replies return through the GUI eventspace. Request serials reject stale replies; attract
+;; generations separately reject an obsolete automatic browser handoff. The origin distinguishes
+;; manual browsing, solo qualification and attract playback. A completed attempt is merged locally
+;; for prompt display and queued for persistence; a later store merge can report that concurrent
+;; scores displaced it from the Top 50.
+;;
+;; ensure-score-store! loads assets and starts storage. enter-highscores! prepares the correct
+;; session once a table is available. highscore-single-step! routes its selected controls and handles
+;; model results. finalize-highscore! submits once, and leave-highscores! retires presentation state.
+;; Closing can wait for the final store reply before lifecycle releases the window.
 
 (require racket/gui/base
          "../attract/scenes.rkt"

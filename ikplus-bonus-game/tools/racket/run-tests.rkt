@@ -1,10 +1,21 @@
 #lang racket/base
 
-;;; Tools / Racket / Run Tests
-;; Runs explicitly classified model, presentation or native tests with the selected Racket.
+;;; Tools / Racket / Subsystem Test Runner
 
-;;; Subsystem Test Runner
-;; Uses this Racket executable for every child and makes native opt-ins explicit.
+;; Runs the explicitly classified model, presentation or native suites in tests/suites.json. Each
+;; registry row gives a relative module path, a group, and whether the entry point is the script's
+;; main module or its raco test submodule. The runner resolves paths against the game tree.
+;;
+;; All children use the current Racket executable and a copy of the current environment, preserving
+;; the chosen runtime and collection paths. Native runs additionally enable the SDL
+;; virtual-controller test gate and announce their GUI, Skia and SDL3 requirements. Suites run
+;; sequentially; a failed child contributes to the final failure result without preventing the
+;; remaining registered suites from running.
+;;
+;; The exported run-group accepts a group name and returns true only if all selected children
+;; succeed. The command-line entry point requires exactly one of --model, --presentation or --native
+;; and maps the result to its process exit status. It never chooses native tests implicitly.
+
 (require json racket/cmdline racket/file racket/list racket/path racket/runtime-path racket/system)
 (provide run-group)
 

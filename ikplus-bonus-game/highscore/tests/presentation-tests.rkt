@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Highscore / Tests / Presentation Tests
-;; Table text, border colors and fighter drawing.
+;;; High Scores / Table and Border Pixel Tests
+
+;; Renders reproducible browser and initials-entry views over the original courtyard to check text,
+;; cursor colors, moving-logo patterns and fighter overlap. Fixtures can move blue across the table
+;; to expose layer-order differences.
+;;
+;; The images use the same logical assets and composition path as the application. Pixel comparisons
+;; check raster versus Metal at native size and reuse the shared renderer across a scene change,
+;; covering cache/resource behavior as well as colors. IKPLUS_TOP50_PREVIEWS optionally retains PNGs
+;; for visual comparison.
+;;
+;; Run with raco test using the game Skia collections. The suite renders model snapshots without
+;; driving a live campaign or modifying saved scores.
 
 (require rackunit racket/class racket/runtime-path skia skia/bitmap skia/gpu
          "../bank.rkt" "../composite.rkt" "../render.rkt" "../session.rkt" "../table.rkt"

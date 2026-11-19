@@ -1,7 +1,20 @@
 #lang racket
 
-;;; App / Theme
-;; Coordinates XMAS activation, seasonal assets and title/scene presentation.
+;;; Application / Christmas Activation and Presentation
+
+;; Connects the XMAS key sequence and launch preference to seasonal models, drawing assets and the
+;; music source. The exported theme@ unit supplies theme^ and owns the activation matcher, decorative
+;; clock/state and lazily created Christmas renderer.
+;;
+;; Theme state is separate from gameplay random streams and physics. visible-christmas suppresses
+;; seasonal drawing during reference captures and forced scenery previews, keeping their pixels
+;; comparable with the original assets. Title height includes additional music-credit rows only when
+;; the seasonal presentation requires them.
+;;
+;; toggle-christmas! loads artwork on demand, changes the theme and audio playlist and refreshes
+;; tracing/presentation. christmas-tick exposes decorative time from the snapshot, and
+;; title-content-height selects the presentation extent. State/resource accessors connect input,
+;; service, rendering and shutdown to the same theme owner.
 
 (require "../christmas/activation.rkt"
          "../christmas/render.rkt"

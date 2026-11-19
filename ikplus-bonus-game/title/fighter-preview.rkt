@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Title / Fighter Preview
-;; Title miniature fighter animation and original placement.
+;;; Title / Miniature Fight Simulation
+
+;; Simulates the three fighters whose silhouettes feed the title's delayed miniature replicas. It
+;; uses the original move streams and title-specific AI settings, without ordinary fight scoring,
+;; contact progression or human input.
+;;
+;; Each fighter keeps byte-wrapped coarse X, facing, move/pose cursors, flags, idle/threat and
+;; recovery state. The preview owns three such records and an 88-row one-bit capture buffer with a
+;; 40-byte stride. Table-driven AI uses relative geometry, probability thresholds and the original
+;; bounded draw order, including reachable alias bytes. Animation displacement clamps the body span
+;; before normal or mirrored strips are ORed into the capture buffer.
+;;
+;; make-fighter-preview allocates state; reset/release operations establish the opening poses and
+;; begin motion. fighter-preview-step! performs a scheduled AI/animation visit and optional capture.
+;; preview-mask supplies the silhouettes and fighter-preview-snapshot exposes replay state. Exported
+;; AI/displacement helpers support reference tests; the title model controls visit cadence.
 
 (require "bank.rkt" "planar.rkt" "../game/random.rkt")
 

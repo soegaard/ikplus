@@ -1,9 +1,21 @@
 #lang racket/base
 
-;;; Tools / Racket / Build Christmas Assets
-;; Build seasonal art from the maintained source manifest.
+;;; Tools / Racket / Christmas Asset Builder
 
-;; Build a second atlas from original coverage and Christmas colours.
+;; Builds and validates the Christmas ball atlas from the original ball artwork and the maintained
+;; seasonal art data. It also checks Santa-hat classifications against all decoded fighter poses.
+;; Generated files belong in assets/christmas; this development tool is not part of game startup.
+;;
+;; Both atlases are 144 by 88 RGBA pixels: nine 16-pixel animation columns and eight 11-pixel design
+;; rows. Recolouring changes only RGB bytes at originally opaque pixels. Caps, highlights and beard
+;; details therefore preserve every original alpha mask, so festive balls keep the same collision
+;; silhouette. Hat entries are either a placement patch or an explicit omission; their presence must
+;; agree with the fighter pose classification.
+;;
+;; The command-line entry point normally writes the generated atlas and a manifest of provenance,
+;; dimensions, hashes and artwork counts. --check instead compares those results with the packaged
+;; assets and reports a mismatch. Skia is used only to decode and encode the artwork.
+
 (require json racket/cmdline racket/file racket/runtime-path racket/match skia
          "../../christmas/assets.rkt" "../../fight/bank.rkt")
 

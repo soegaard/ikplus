@@ -1,7 +1,22 @@
 #lang racket
 
-;;; App / Service
-;; Services controller input, 50 Hz scene steps and frame requests in their original order.
+;;; Application / GUI Timer and 50 Hz Services
+
+;; Turns irregular GUI timer callbacks into ordered game services and frame requests. The exported
+;; service@ unit supplies service^; scene models remain responsible for their own rules and
+;; publication cadence.
+;;
+;; The timer polls controllers first, including while paused, because an input command can reset the
+;; clock or change scenes. Monotonic elapsed time accumulates in 20 ms units, capped at 100 ms/five
+;; steps per callback after a stall. Each catch-up batch snapshots scene, campaign, attract, pause
+;; and clock generations and stops if a transition invalidates them. Intermediate model ticks may
+;; share one repaint; only the latest eligible effect intent is submitted with its calculated due
+;; time.
+;;
+;; make-game-timer! creates this callback. service-single-step! advances the active title, demo,
+;; campaign, practice or score model and installs transitions. step-without-playback! supports manual
+;; diagnostics, while mark-fight-error! turns model failures into a recoverable screen. Timing/trace
+;; updates record catch-up and dropped elapsed time separately from rendering.
 
 (require racket/class
          racket/gui/base

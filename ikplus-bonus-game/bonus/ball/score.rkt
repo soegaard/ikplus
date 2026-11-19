@@ -1,12 +1,18 @@
 #lang racket
 
-;;; Bonus / Ball / Score
-;; Ball deflection/completion scoring state.
+;;; Ball Bonus / Deflection and Survival Tally
 
-;; IK+ Amiga shield bonus: scoring and end-of-stage award.
-;; $BB2E records BCD one scoring unit per shield deflection; $B80E-$B81E
-;; awards BCD $50 (50 units) after all 64 balls finish without a fighter hit.
-;; One scoring unit equals 100 points in the player score display.
+;; Tracks the ball turn's earned points independently of the campaign score. The original $BB2E
+;; deflection award corresponds to 100 points, and $B80E..$B81E adds 5000 when all 64 balls finish
+;; without a body hit.
+;;
+;; bonus-score stores ordinary decimal points, deflection count and a survival-awarded latch. These
+;; values are suitable for the bonus HUD; session.rkt separately emits packed-BCD hundreds for
+;; campaign transfer. Completion requires a stopped, fully drained world, not merely the last spawn.
+;;
+;; make-bonus-score starts an empty tally. bonus-score-deflection! credits one successful shield
+;; contact. bonus-score-update-end! examines world completion and adds the survival award at most
+;; once, returning whether it did so.
 
 (require "world.rkt")
 

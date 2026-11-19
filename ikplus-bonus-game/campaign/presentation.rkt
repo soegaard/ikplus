@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Campaign / Presentation
-;; Build campaign bonus bodies, messages and HUD presentation data.
+;;; Campaign / Bonus Display Adaptation
+
+;; Builds a bonus presentation compatible with the shared fight compositor, preserving campaign
+;; scores and participant identity while the ordinary fight is suspended. It is a pure adapter; bonus
+;; physics, phase changes and score credit happen in session.rkt.
+;;
+;; A ball defender's fighter-placement uses screen pixels and mirroring, while a fight-body uses a
+;; coarse two-pixel anchor and facing. bonus-bodies converts between those representations and omits
+;; the body during cleanup. bonus-message-id selects the original intro/success message or #f.
+;;
+;; make-campaign-bonus-display combines those bodies and messages with the retained fight HUD,
+;; marking the active bonus participant. Callers can therefore reuse fighter colors, belt updates and
+;; score rendering throughout a campaign.
 
 (require "../fight/state.rkt"
          "../bonus/ball/shield.rkt")

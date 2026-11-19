@@ -1,11 +1,21 @@
 #lang racket/base
 
-;;; Tools / Racket / Validation Data
-;; Exports evaluated private lookup tables for independent Python asset oracles.
+;;; Tools / Racket / Runtime Table Export for Offline Validation
 
-;;; Runtime Validation Data
-;; Exposes evaluated lookup tables to the independent Python asset oracles.
-;; This development tool reads private bindings without expanding the game API.
+;; Exports evaluated lookup tables for independent Python validation of the reconstructed Amiga data.
+;; This development command reads private bindings from named model modules, allowing offline checks
+;; to compare the actual embedded values without adding validation-only exports to the game API.
+;;
+;; The table specification groups module paths and binding names for shield poses, ambient/background
+;; actors, scenery scheduling, pause, ball-hit reactions, water and foam. Each module is
+;; instantiated, then its namespace supplies the listed bindings. Conversion turns vectors and lists
+;; into JSON arrays, coordinate pairs into two-element arrays, and hash keys into JSON object names.
+;; The listed modules are model/data modules, so the command does not initialise a game window.
+;;
+;; The main entry point writes one JSON object to standard output. The private runtime-tables helper
+;; assembles its groups, and json-value performs the representation conversion. The JSON is an
+;; offline interchange format; the running game continues to use its native Racket tables.
+
 (require json racket/runtime-path)
 
 ; game-root : path?

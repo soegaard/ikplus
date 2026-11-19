@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Tools / Racket / Audio Smoke
-;; Effect playback/device probe and PCM/WAV smoke output.
+;;; Tools / Racket / Sound Effect Smoke Test
+
+;; Checks the actual PCM output path separately from gameplay. --wav PATH tests libao's file driver,
+;; while --live plays the six original effects on the audio device and exercises replacement, reset
+;; and shutdown. This is an explicit device/file probe, not a module imported by the game.
+;;
+;; The WAV probe submits a complete PCM block followed by a short final block and checks the closed
+;; file. The live probe uses the effects-engine supervisor and prepared sample bank, collecting
+;; asynchronous readiness and playback reports. Its timing observations measure
+;; command-to-native-submission delay; they do not measure the time until sound reaches the listener.
+;;
+;; The command-line entry point requires --live or --wav and accepts --gain for live playback. The
+;; probes fail if output or worker lifecycle checks fail, and report playback timing so changes to
+;; buffering can be compared without a GUI workload.
 
 (require racket/async-channel racket/cmdline racket/list
          "../../audio/effects-engine.rkt"

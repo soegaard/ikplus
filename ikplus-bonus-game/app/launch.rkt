@@ -1,7 +1,21 @@
 #lang racket
 
-;;; App / Launch
-;; Assembles per-window units and starts them only after their callbacks are linked.
+;;; Application / Per-Window Composition
+
+;; Assembles the complete desktop application from Racket units, creating a fresh set of state owners
+;; for every window. It is the public programmatic launch boundary used by the command line and
+;; native integration tests.
+;;
+;; Launch arguments become a configuration@ unit implementing configuration^. The remaining units
+;; import/export the signatures in interfaces.rkt, allowing scene, input, presentation and lifecycle
+;; callbacks to refer to one another without global storage. Controller and score-store factories,
+;; frame inspection and test controls are injectable; normal callers use their production defaults.
+;;
+;; launch validates configuration, links the units and then calls start-game!, returning the native
+;; frame. Resource acquisition happens only after linking, with startup rollback handled by
+;; startup/lifecycle. Renderer, fullscreen, scene, audio and player options therefore reach the same
+;; initialization path in tests and normal play.
+
 (require racket/unit "interfaces.rkt" "options.rkt" "../game/players.rkt"
          "../input/controller.rkt" "../highscore/store.rkt"
          "clock.rkt"

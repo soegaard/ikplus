@@ -1,7 +1,19 @@
 #lang racket
 
-;;; Diagnostics / Timing
-;; Records bounded frame gaps, timer catch-up and GC correlation outside the model.
+;;; Diagnostics / Render Gaps and Catch-Up Metrics
+
+;; Collects timing observations outside the game models so diagnostics do not become a source of
+;; simulation time. The exported timing@ unit supplies timing^ for one window.
+;;
+;; Render gaps are monotonic millisecond intervals between completed unpaused callbacks, stored in a
+;; bounded ring. Render duration and callback rate are separate measurements. Cumulative GC-time
+;; differences count long gaps over 30 ms that coincide with collection; this is correlation, not
+;; proof of causation. The service unit also updates maximum timer gap and extra catch-up tick/burst
+;; counters through the signature.
+;;
+;; record-render! records a completed frame and excludes paused gaps. reset-timing-diagnostics!
+;; clears history and GC baselines after restart. recent-frame-gap-stats returns retained p95/maximum
+;; gaps or #f when absent, and format-milliseconds formats optional measurements for the window.
 
 (require racket/list)
 (require racket/unit

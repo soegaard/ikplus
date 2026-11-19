@@ -1,7 +1,20 @@
 #lang racket
 
-;;; App / Window
-;; Creates the native game window and connects its keyboard, focus and close callbacks.
+;;; Application / Native Frame and Input Canvas
+
+;; Creates the Racket GUI frame and selected raster or GPU canvas, wiring native events into
+;; application services. The exported window@ unit implements window^ and owns the frame/view
+;; references for one launch.
+;;
+;; A shared canvas mixin handles keyboard, focus and mouse events for both rendering backends.
+;; Held-key updates and fresh scene commands use the same application input dispatcher as
+;; controllers. Mouse positions are converted from window coordinates through the centered viewport
+;; and backing scale into logical scene pixels; setup, title and ball-inspection clicks then use
+;; those coordinates.
+;;
+;; open-game-window! constructs the frame/canvas and connects paint, render-error, activation and
+;; close callbacks. Frame close delegates to lifecycle cleanup, and focus changes feed the input
+;; safety gates. Getter/setter pairs expose the owned window objects to the linked units.
 
 (require "../input/scene-actions.rkt")
 (require racket/class

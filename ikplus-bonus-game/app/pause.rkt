@@ -1,7 +1,20 @@
 #lang racket
 
-;;; App / Pause
-;; Coordinates whole-window freezes, animated fight pause, single stepping and resume gates.
+;;; Application / Pause, Freeze and Manual Stepping
+
+;; Coordinates two different pauses: the fight model's continuing animated dance and a complete
+;; application freeze. The exported pause@ unit supplies pause^, synchronizing those modes with input
+;; release gates, audio and elapsed-time accumulation.
+;;
+;; pause-control records full-freeze reason/revision, while fight pause requests are latched until a
+;; publication boundary. Missing player devices prevent resume. A separate wall-clock reference can
+;; blink the pause HUD without stepping a frozen model. Scene changes reset these clocks so
+;; accumulated time cannot become an unintended catch-up burst.
+;;
+;; toggle-pause! chooses animated or full pause; change-pause! applies a reasoned freeze/resume.
+;; advance-one! performs one permitted silent manual service, and next-spawn! advances bounded
+;; ball-practice steps to the next birth. reset-pause!, cancel-fight-pause-request! and the pause-HUD
+;; helpers restore consistent transition state.
 
 (require racket/class
          "../game/pause-control.rkt"

@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Tools / Racket / Attract Smoke
-;; Bounded deterministic/native idle-loop smoke runs.
+;;; Tools / Racket / Idle Demo Smoke Test
+
+;; Exercises the complete title, computer-fight and Top 50 idle loop without human input. The default
+;; command runs the scene models headlessly; --native raster or --native metal opens a bounded game
+;; window to check the same transitions through the application.
+;;
+;; The replay uses real title, fight, score-browser and scenery state, with a supplied fight seed and
+;; speed. It records attract-event values containing scene, phase, generation, cycle, tick and seed.
+;; Optional presentation reads are interleaved with services to check that observing a frame does not
+;; advance the models. A service limit catches a loop that never returns to the title.
+;;
+;; The exported replay-idle-loop returns the ordered event list and can report each event to an
+;; observer. The command-line entry point prints transitions and accepts --cycles to bound the run.
+;; Native runs create an isolated saved-score fixture, verify scene order and ensure the demo leaves
+;; that file unchanged.
 
 (require racket/async-channel racket/class racket/cmdline racket/file racket/list
          racket/runtime-path

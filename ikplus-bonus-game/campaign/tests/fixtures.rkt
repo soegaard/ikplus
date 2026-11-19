@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Campaign / Tests / Fixtures
-;; Reusable deterministic campaign sessions and phase-driving helpers.
+;;; Campaign / Deterministic Progression Fixtures
+
+;; Shares validated fighter data, collision masks and bounded stepping helpers between campaign
+;; tests. The exported neutral input vector represents no held directions or Fire, and fixtures use
+;; deterministic campaign state so turn/score outcomes can be reproduced.
+;;
+;; step! advances a fixed number of services. run-until! drives scripted input until a predicate
+;; holds, failing with diagnostics when its tick budget expires. set-continuation! and
+;; enter-fixture-bonus! position an already qualified fight at the progression boundary rather than
+;; replaying combat; separate replay tests cover actual qualification.
+;;
+;; bonus-world, put-ball! and clear-balls! construct precise bonus contact scenarios. totals reads
+;; the presented cumulative scores, letting tests verify the complete award-transfer path rather than
+;; only a bonus's local tally.
 
 (require rackunit "../session.rkt" "../../fight/bank.rkt" "../../fight/state.rkt"
          "../../bonus/ball/collision.rkt" "../../bonus/ball/world.rkt"

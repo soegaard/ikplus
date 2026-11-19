@@ -1,7 +1,19 @@
 #lang racket
 
-;;; App / Startup
-;; Opens resources in order, starts the timer and rolls back a failed startup.
+;;; Application / Ordered Resource Startup
+
+;; Starts a fully linked application and rolls back resources if any acquisition step fails. The
+;; exported startup@ unit implements startup^; constructing the unit alone does not start callbacks.
+;;
+;; start-game! loads art, initializes the selected scene, creates game/diagnostic windows, opens
+;; input and constructs the timer in that order. It prepares attract/high-score dependencies where
+;; needed, hides diagnostics initially, applies fullscreen and focus, resets the simulation clock and
+;; starts the GUI timer. Title audio startup uses a monotonic deadline until the worker supplies a
+;; synchronization reference or the fallback timeout expires.
+;;
+;; Configured scenery previews and capture modes start after the window exists. Audio starts only
+;; when appropriate for the active mode. On failure, close-window-now! retires all acquired resources
+;; before the original exception is raised again.
 
 (require racket/class
          "../attract/session.rkt"

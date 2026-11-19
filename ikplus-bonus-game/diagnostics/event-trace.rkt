@@ -1,10 +1,20 @@
 #lang racket
 
-;;; Diagnostics / Event Trace
-;; Bounded GUI-event tracing, log collection and CSV output.
+;;; Diagnostics / Bounded GUI Event Recording
 
-;; Optional GUI event trace. No disk writes occur until capture stops.
-;; See Racket's GUI manual, "Event Dispatching and Eventspaces / Logging".
+;; Records completed Racket GUI handler timings and application spans without writing to disk during
+;; capture. It subscribes to the GUI logging payload described by Racket's eventspace logging
+;; interface, alongside explicitly logged game events.
+;;
+;; A prefab gui-event contains epoch-millisecond start/end times and a name or metadata payload;
+;; begin-only events are not completed spans. A receiver thread stores rows in a bounded ring,
+;; overwriting oldest events. Optional scene, fight, campaign and input metadata determine which CSV
+;; columns are emitted. These timestamps differ from the monotonic clocks used for game scheduling.
+;;
+;; start-gui-event-tracer creates the subscription/worker. trace-gui-span! publishes an application
+;; measurement. finish-gui-event-tracer! stops the receiver, drains queued tail events and writes
+;; chronological CSV with overwrite protection. discard-gui-event-tracer! retires an unfinished
+;; recording without saving it.
 
 (provide start-gui-event-tracer
          trace-gui-span!

@@ -1,7 +1,25 @@
 #lang racket/base
 
-;;; Fight / Session
-;; 50 Hz fight service, published frames and fight-level commands.
+;;; Fight / Service Loop and Published Frames
+
+;; Coordinates AI, human moves, animation, contact, scoring, results and animated pause for one fight
+;; session. It separates 50 Hz service work from the slower, speed-dependent publication of fighter
+;; pictures, preserving the original order in which hits and reactions become visible.
+;;
+;; The mutable fight-state holds three fighters, round/sound state, clocks and prepared/presented
+;; pictures. Input is a normalized per-slot vector of five-bit controls: directions are active-low
+;; and Fire is active-high. Renderers receive immutable fight-display records instead of live
+;; fighters. A fight-step returns the service's sound intent and optional scene transition. Bonus
+;; handoffs carry a unique token and per-player award sequence numbers so obsolete or duplicate
+;; awards cannot change scores.
+;;
+;; make-fight-session and fight-reset! establish deterministic initial state. fight-service-step!
+;; advances timers/scenery, prepares animation, publishes at the selected speed threshold, then
+;; resolves contacts and phase changes. fight-presented-frame exposes the visible result without
+;; advancing it. Pause, speed, sound, belt and trousers commands modify session requests. The
+;; fight-bonus-* and fight-resume-after-bonus! operations suspend and resume progression around
+;; validated bonus awards; diagnostic and presentation-copy functions support inspection without
+;; changing the live fight.
 
 (require racket/vector "ai.rkt" "animation.rkt" "bank.rkt" "contact.rkt" "input.rkt"
          "../game/number.rkt" "pause.rkt"

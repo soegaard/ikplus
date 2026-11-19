@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Input / Tests / Fixtures
-;; Fake devices and reusable input event fixtures.
+;;; Input / Recorded NES30 and Keyboard Fixtures
+
+;; Provides shared input observations for tests that must compare physical-controller semantics with
+;; keyboard semantics. nes30 is the recorded USB identity represented as a mapped controller-device,
+;; with its normal game profile and supported direction/action mask.
+;;
+;; nes30-sample constructs immutable observations with configurable buttons, generation and device
+;; identity, allowing reconnection and stale-sample scenarios. make-input-feed returns a feeder that
+;; turns a logical button mask into either controller samples or equivalent keyboard
+;; presses/releases.
+;;
+;; Consumers use these exported fixtures to replay the same intended controls through different input
+;; paths without requiring a connected NES30 or synthesizing operating-system events.
 
 (require "../controller.rkt" "../profiles.rkt" "../state.rkt")
 (provide nes30 make-input-feed nes30-sample)

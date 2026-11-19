@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Tools / Racket / Christmas Contact Sheet
-;; Draw a reference sheet for seasonal sprite placement.
+;;; Tools / Racket / Christmas Artwork Contact Sheets
+
+;; Exports visual comparison sheets for reviewing Santa-hat placement and the Christmas ball
+;; recolouring. The tool loads original fighter poses and the Christmas renderer, draws offscreen,
+;; and writes labelled PNGs to the supplied output directory without starting a game.
+;;
+;; Fighter examples use 80-by-96 transparent RGBA images. The hat sheets cover all 96 pose IDs in
+;; groups of twelve, showing normal and mirrored poses with and without the overlay. The bauble sheet
+;; compares the original and festive sprite designs across their animation frames, making silhouette
+;; and phase differences visible.
+;;
+;; The command-line entry point accepts the directory and optional --double for larger hat sheets.
+;; Skia supplies the sprite rendering and racket/draw supplies sheet composition and labels. The
+;; renderer is closed after export, including when an output operation fails; this module exports no
+;; runtime functions.
 
 (require racket/class racket/cmdline racket/file racket/format racket/runtime-path
          (prefix-in draw: racket/draw)

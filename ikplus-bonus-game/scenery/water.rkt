@@ -1,12 +1,21 @@
 #lang racket/base
 
-;;; Scenery / Water
-;; Sun-reflection and shoreline displacement state.
+;;; Scenery / Reflection and Shoreline Waves
 
-;; IK+ retail Amiga's continually animated sea, reconstructed from
-;; $18A1E, $18C7E, $18CE2 and $18DC2.  Fixed 50 Hz simulation; the phase
-;; table advances on every second tick, like the original $18C54 branch.
-;; Rendering is a sequence of 21 sun-row and 18 shoreline atlas copies.
+;; Reconstructs the continually animated water from $18A1E, $18C7E, $18CE2 and $18DC2. It derives
+;; both sun-reflection artwork variants and shoreline mask bytes from the same live phases, allowing
+;; foam to reuse exactly those masks.
+;;
+;; water-world owns twenty-one five-bit row phases, current variants/low/high masks and byte
+;; counters. Embedded tables map phase to level to row variant. On even master ticks, phases advance
+;; modulo 32 and masks are published; a wrapping update counter then perturbs phases for subsequent
+;; visits using the era-dependent reseed table. Shore sites are original row-interleaved planar byte
+;; offsets, not pixel pairs.
+;;
+;; make-water-world initializes the tables. water-step! accepts the scene master byte or uses its
+;; local service count. Reflection/shore accessors expose current variants, positions and masks
+;; without advancing them; water-sun-x/y identify the reflection origin. The retained JSON tables are
+;; offline validation references only.
 
 (require racket/vector)
 

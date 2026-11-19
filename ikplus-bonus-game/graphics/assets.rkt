@@ -1,7 +1,20 @@
 #lang racket
 
-;;; Graphics / Assets
-;; Loads, uploads and closes shared image banks, including partial-load cleanup.
+;;; Graphics / Shared Image Resources
+
+;; Loads the packaged raster art used across courtyard scenes and manages corresponding GPU uploads.
+;; An art-set groups ball, background, leaf/periscope, water, shield, fighter, font, ambient and foam
+;; images under one lifecycle owner.
+;;
+;; Shield images are a left/front/right vector and fighter images are keyed by original pose ID; the
+;; remaining fields are shared atlases or complete backgrounds. CPU images act as upload sources,
+;; while uploaded images belong to the supplied active GPU context. Partial failure must release
+;; images already acquired so a missing late asset does not leak earlier native resources.
+;;
+;; load-art-set creates the CPU collection, upload-art-set creates a GPU collection and
+;; close-art-set! releases every image, accepting #f before successful initialization. Callers retire
+;; GPU collections before their context.
+
 (require racket/runtime-path (except-in skia make-font) skia/gpu)
 (provide (struct-out art-set) close-art-set! upload-art-set load-art-set)
 

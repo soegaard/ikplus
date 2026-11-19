@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Game / Random
-;; Implements the original 16-bit random recurrence; consumers retain their own streams.
+;;; Game / Reproducible Random Word Source
+
+;; Supplies independent, resettable random streams for reconstructed game subsystems. The Amiga
+;; sampled live memory; this implementation preserves the consumers' draw boundaries using a private
+;; reproducible generator, or accepts recorded words from an injected supplier.
+;;
+;; A title-random record retains the initial and current unsigned 32-bit states and an optional
+;; word-producing procedure. The local generator uses a 32-bit linear congruential recurrence and
+;; returns its high 16 bits. An injected supplier must return an unsigned 16-bit value and bypasses
+;; that recurrence. This is a deterministic substitute for the original memory source, not an
+;; emulation of its changing contents.
+;;
+;; make-title-random constructs a stream. random-word! consumes one word; random-byte! consumes a
+;; word and takes its low byte. random-state exposes the local state for replay comparisons.
+;; random-reset! restores the seed but cannot rewind an external supplier.
 
 (provide make-title-random random-reset! random-word! random-byte! random-state)
 

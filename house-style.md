@@ -29,8 +29,31 @@ reformatting separate from functional changes.
 | `;` | Function and constant contracts |
 | `;   ` | Short purpose sentence following a contract |
 
-Put the module description before the imports. Group related definitions
-under a section heading when it helps a reader find them.
+Put a substantive module introduction before the imports. Explain the file's
+purpose and its role in the surrounding subsystem, rather than only expanding
+the filename into a sentence. Give readers enough context to understand the
+code before they work through individual definitions:
+
+- Describe the important data representations, including types, units,
+  encodings, coordinate systems, sentinel values and mutable versus published
+  state where these affect behavior. Explain imported representations when
+  understanding them is necessary to use this module.
+- Explain the significant algorithms and ordering rules: how the result is
+  obtained, why a particular step matters, and any assumptions or limitations.
+  Preserve verified Amiga provenance and distinguish reconstruction from
+  emulator observations or deliberate local adaptations.
+- Introduce the main exported operations and how a caller uses them together.
+  Describe their results and significant side effects. For units, name the
+  exported unit, its signature and the principal operations it supplies.
+- For tests, describe the scenarios, fixtures and invariants being checked.
+  For executable tools, describe inputs, outputs and invocation or resource
+  requirements. Do not invent a public API for a module that has none.
+
+Scale the introduction to the module. Small conversion or value modules may
+need only a few paragraphs; interpreters, state machines and service loops
+need more detail. Avoid filler sections or a mechanical list of every export.
+Keep the introduction consistent with the implementation when changing it.
+Group related definitions under section headings when they help navigation.
 
 Give each top-level function and constant a contract comment and a brief
 purpose sentence. Leave a blank line above the contract and keep the
@@ -72,7 +95,15 @@ scenario or invariant they exercise.
 ;;; Game Timing
 ;;;
 
-;; Converts ticks from the 50 Hz simulation to elapsed time.
+;; Converts the game model's 50 Hz tick counts to elapsed milliseconds for
+;; diagnostics and scheduling. It does not read a clock or advance simulation.
+;;
+;; Tick counts are exact nonnegative integers. Each tick represents 20 ms;
+;; these values are distinct from the speed-dependent fighter picture count.
+;;
+;; ticks->milliseconds performs the conversion by multiplication, returning an
+;; exact millisecond count. Callers supply elapsed service ticks, not a frame
+;; counter or an absolute wall-clock timestamp.
 
 (provide ticks->milliseconds)
 

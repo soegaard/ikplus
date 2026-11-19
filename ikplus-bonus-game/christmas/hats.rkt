@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Christmas / Hats
-;; Pure hat patch placement, mirroring and palette inks.
+;;; Christmas / Pose-Relative Hat Pixels
+
+;; Defines the pure hat geometry shared by indexed fighter composition and Skia decoration drawing. A
+;; hat-patch stores a cropped rectangle relative to the unmirrored 80-pixel fighter canvas and a
+;; row-major byte string of ink indices.
+;;
+;; Ink zero is transparent; inks 1..4 select red, dark red, white and trim shading from hat-rgb12.
+;; Mirroring must reflect the placement across the full fighter width as well as reverse the patch
+;; pixels, rather than reflecting only the cropped hat rectangle.
+;;
+;; hat-draw-origin computes the screen origin for normal or mirrored placement. paint-hat! visits
+;; each opaque pixel through a supplied writer, allowing different renderers to share placement and
+;; transparency without depending on Skia or modifying collision masks.
 
 (provide (struct-out hat-patch) hat-rgb12 hat-draw-origin paint-hat!)
 

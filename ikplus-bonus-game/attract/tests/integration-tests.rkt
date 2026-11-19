@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Attract / Tests / Integration Tests
-;; Idle-loop integration with title/fight/high-score models.
+;;; Attract Mode / Model Integration Replays
+
+;; Exercises the idle adapters with real title, fight and Top 50 assets and models. The fixture uses
+;; the original default table in memory, avoiding persistent score writes during automatic
+;; demonstrations.
+;;
+;; Cases check the title's exit visits and setup hold, the demo result delay and copied score
+;; presentation, stale handoff rejection after takeover and the distinction between human restart
+;; sounds and demo startup. A ten-cycle replay varies presentation-read frequency while comparing
+;; transitions and evolving seeds.
+;;
+;; Run with raco test. These checks establish that the idle loop follows the models' timing and
+;; changes its next demonstration seed without depending on GUI repaint cadence.
 
 (require rackunit racket/list "../session.rkt" "../scenes.rkt"
          "../../tools/racket/attract-smoke.rkt"

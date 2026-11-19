@@ -1,7 +1,20 @@
 #lang racket
 
-;;; Diagnostics / Captures / Config
-;; Defines capture lengths, portable output/viewer paths and immutable frame records.
+;;; Captures / Output Paths and Frozen Frame Values
+
+;; Defines shared capture sizes, output/viewer locations and the snapshot records used between
+;; real-time recording and deferred PNG export. Exporters need copied scene values so later
+;; simulation cannot alter an earlier recorded frame.
+;;
+;; captured-periscope-frame contains frozen views and reflection/shore variants.
+;; captured-ambient-frame adds ordered panel views and optional surviving leaf parts. Panel-name/site
+;; lists distinguish ordinary creatures, bird variants, four Pac-Man paths and leaf-eater/control
+;; sites. Frame counts are 512 for periscopes, 1024 for ordinary/bird captures, 256 for Pac-Man and
+;; 768 for leaf captures, all sampled at 50 Hz.
+;;
+;; Exported paths locate capture roots and HTML viewers. Batch limits bound PNG work per GUI callback
+;; to four periscope or two four-panel ambient frames, allowing event handling between batches.
+
 (require racket/runtime-path)
 (provide periscope-capture-root periscope-viewer-path ambient-capture-root
          ambient-viewer-path bird-capture-root bird-viewer-path pacman-capture-root

@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Campaign / Tests / Multiplayer Tests
-;; All-human continuation, bonus participant order and score ownership.
+;;; Campaign / All-Human Turn Ownership Tests
+
+;; Exercises two- and three-player campaign progression with persistent local-human rules. Three-slot
+;; control vectors and bounded stepping helpers carry the campaign through repeated fights and both
+;; bonus kinds.
+;;
+;; Assertions verify that every human receives a distinct turn through round nine, input targets the
+;; active participant and earned awards affect only that slot. Additional cases deliver duplicate
+;; awards and retain old handoffs across restart to ensure blue's score is protected by the same
+;; sequence/token checks as white and red.
+;;
+;; Run with raco test. Original banks and restricted boundary fixtures make long progression paths
+;; practical without replacing the award or transition implementations.
 
 (require rackunit racket/list "fixtures.rkt" "../session.rkt"
          "../../game/players.rkt" "../../fight/session.rkt" "../../fight/state.rkt"

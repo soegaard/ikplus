@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Input / Profiles
-;; Button masks, supported profiles and controller mapping policy.
+;;; Input / Logical Button Layouts
+
+;; Defines the stable button-mask vocabulary shared by the SDL adapter, input latches and scene
+;; command mapping. Physical contributors remain separate bits until release/consumption handling,
+;; even when two face buttons both mean Fire.
+;;
+;; pad-profile contains a diagnostic name and masks for Fire, Start and Select. The standard and
+;; NES30 profiles use the lower/right face buttons for Fire, Start for play/pause and Back for
+;; Select. Direction bits belong to the common layout; Guide is excluded from normal gameplay
+;; commands.
+;;
+;; pad-mask constructs masks from names, pad-buttons decodes a mask and pad-pressed? tests
+;; membership. profile-for-device selects the supported layout using identity information, including
+;; the NES30 identities macOS may expose. profile-action-mask gives the relevant direction/action
+;; bits for input gating.
 
 (require racket/list)
 (provide (struct-out pad-profile) pad-mask pad-buttons pad-pressed?

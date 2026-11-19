@@ -1,7 +1,17 @@
 #lang racket/base
 
-;;; Highscore / Tests / Campaign Tests
-;; Solo campaign completion and high-score eligibility handoff.
+;;; High Scores / Solo Qualification Handoff
+
+;; Checks which completed campaigns may submit a Top 50 candidate. Fixtures use real campaign/fight
+;; state and the original default table, placing progression at completion while retaining the
+;; initial roster identity.
+;;
+;; The solo case verifies that the original human still owns the score after result processing clears
+;; live human flags. Multiplayer and demo cases must not emit an eligible solo match-over handoff; a
+;; zero-human caller receives the browse-only demo completion instead.
+;;
+;; Run with raco test. These tests protect the campaign-to-score boundary independently of initials
+;; editing or disk persistence.
 
 (require rackunit "../bank.rkt" "../session.rkt" "../table.rkt"
          "../../campaign/session.rkt" "../../campaign/tests/fixtures.rkt"

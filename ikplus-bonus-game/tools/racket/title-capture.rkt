@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Tools / Racket / Title Capture
-;; Capture title animation reference frames.
+;;; Tools / Racket / Deterministic Title Capture
+
+;; Exports a reproducible title-screen sequence for comparing the reconstructed animation with the
+;; original game. The command runs the title model and its RGBA compositor offscreen; it does not
+;; launch the application or depend on display refresh timing.
+;;
+;; A supplied 32-bit seed, layout A/B and particle starting pattern determine the replay. Each 50 Hz
+;; service produces a model snapshot in timeline.jsonl. Selected stage checkpoints and
+;; miniature-fighter advances produce PNGs, with separate hashes for planar frame bytes and the
+;; 320-by-200 RGBA result. The manifest records inputs, asset fingerprint, completion and
+;; captured-frame metadata, and a contact sheet collects representative stages.
+;;
+;; The command-line entry point requires a new output directory and accepts --seed, --layout,
+;; --particle-start and --limit. --all writes every tick as a PNG instead of only checkpoints.
+;; Rendering reads the current state before the next title-step!, preserving the same service/frame
+;; relationship used by the game.
 
 (require racket/class racket/cmdline racket/draw racket/file racket/format racket/list
          json

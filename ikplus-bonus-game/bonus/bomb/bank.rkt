@@ -1,7 +1,17 @@
 #lang racket/base
 
-;;; Bonus / Bomb / Bank
-;; Load original bomb tables and indexed artwork.
+;;; Bomb Bonus / Original Tables and Artwork
+
+;; Loads the packaged bomb-specific data separately from the shared fighter bank. Manifest schema,
+;; file/segment digests, layout and required lengths are checked before the turn can use the assets.
+;;
+;; A bomb-bank maps segment names to immutable byte strings. Table access uses offsets within those
+;; segments; signed words are big-endian. Decoded artwork includes the 16-by-10 monochrome bomb body,
+;; a kick-contact strip, fuse frames and four fragment designs with spin phases.
+;;
+;; load-bomb-bank validates and constructs the bank. bomb-bytes, bomb-u8 and bomb-s16 expose table
+;; data. bomb-body and bomb-kick-strip supply fixed masks, while bomb-fuse and bomb-fragment select
+;; animation artwork with the original phase masking/clamping rules.
 
 (require json racket/file racket/runtime-path)
 

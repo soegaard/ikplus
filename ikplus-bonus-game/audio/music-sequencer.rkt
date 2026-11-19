@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Audio / Music Sequencer
-;; Interpret the original IK+ score and its 50 Hz service commands.
+;;; Audio / Original IK+ Score Interpreter
+
+;; Reconstructs the original music service, translating score commands and instrument evolution into
+;; Paula-style register writes. It does not render PCM or own an output device; the mixer supplies
+;; the 50 Hz service clock and register sink.
+;;
+;; music-player holds four mutable 62-byte channel records in the Amiga layout, plus enable, volume
+;; and timing controls. Fields contain big-endian pointers, periods, counters and envelope/pitch
+;; state. The interpreter advances pattern lists and command streams, applies pitch/envelope changes
+;; and programs note starts while retaining the original word arithmetic. A borrowed-channel option
+;; exposes the original fourth-channel effect-sharing behavior through dummy register writes; normal
+;; game mixing uses an independent effect voice.
+;;
+;; make-music-player copies initial channel records from a music-bank. music-service! advances one
+;; service and sends channel/register/value triples to its sink. Enable and volume-scale setters
+;; configure playback; music-player-state-bytes returns a copy for reference-trace comparisons.
 
 (require "music-bank.rkt")
 

@@ -1,7 +1,19 @@
 #lang racket
 
-;;; App / Clock
-;; Owns the elapsed-time accumulator and revision used to discard stale catch-up work.
+;;; Application / Elapsed-Time Accumulator
+
+;; Owns the timing state used by the GUI timer to turn irregular callbacks into 20 ms simulation
+;; services. The exported clock@ unit supplies clock^ for one window; it does not create or run the
+;; timer itself.
+;;
+;; previous-ms is a monotonic timestamp, remainder-ms is elapsed time not yet consumed by whole
+;; simulation ticks, and clock-revision identifies the current timing generation. A restart or scene
+;; change must invalidate a catch-up batch already in progress, otherwise that batch could advance
+;; the new scene using elapsed time from the old one.
+;;
+;; reset-clock! clears the remainder, samples a fresh timestamp and increments the revision together.
+;; The exported getter/setter pairs let service.rkt accumulate and consume time while checking that
+;; its saved revision is still current.
 
 (require racket/unit
          "interfaces.rkt")

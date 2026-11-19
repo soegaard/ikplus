@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Audio / Tests / Effects Engine Tests
-;; Audio worker protocol, generations and lifecycle using a self-loaded fake place.
+;;; Audio / Worker Protocol and Timing Tests
+
+;; Exercises the real supervisor/place protocol against an observable fake output device. test-worker
+;; is exported so the module can load itself in a separate place; probes and report channels expose
+;; writes, readiness and shutdown without opening hardware.
+;;
+;; Tests schedule timestamped effects to check stale-request rejection and transient preservation
+;; under ordinary jitter. Restart cases verify reserve-write acknowledgement, upcoming music during
+;; prefill, expiry and worker retirement. Other cases cover music-start reporting, sequencer
+;; fallback, warm-up cancellation, write failure and a blocked sink that must not block normal state
+;; publication or shutdown.
+;;
+;; Run with raco test. The fixtures use bounded waits and inspect message/PCM outcomes rather than
+;; relying on audible output.
 
 (require racket/async-channel racket/match racket/place racket/runtime-path
          "../effects-engine.rkt" "../effects-worker.rkt" "../pcm-backend.rkt" "../protocol.rkt"

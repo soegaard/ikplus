@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Title / Particles
-;; Title particle paths and wipe state.
+;;; Title / Opening Particle Motion
+
+;; Recreates the title's opening point effect directly in the planar screen. Three hundred reusable
+;; particle records avoid rebuilding the collection each tick, while later stages reduce the active
+;; set to twenty-five and eventually retain trails.
+;;
+;; Particle positions and velocities use sixty-fourths of a logical pixel. Each record also keeps the
+;; previous pixel's word offset and bit mask for erasure. Reset chooses an original start pattern and
+;; bounded random velocities; reflected motion reverses velocity at half-open boundaries without
+;; moving beyond them. Late redirection uses sign-preserving random speeds or original direction
+;; tables.
+;;
+;; make-particles allocates records, particles-reset! initializes a launch pattern,
+;; particles-redirect! changes the active paths, and particles-step! erases/draws according to the
+;; stage tick. The title model owns palette wipes and the service schedule around this pixel effect.
 
 (require "bank.rkt" "planar.rkt" "../game/random.rkt")
 

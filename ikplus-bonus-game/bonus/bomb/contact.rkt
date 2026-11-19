@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Bonus / Bomb / Contact
-;; Published fighter and kick-mask contacts for bombs/fragments.
+;;; Bomb Bonus / Published Body and Kick Coverage
+
+;; Keeps bomb collision geometry synchronized with visible fighter publications. Intact bombs test
+;; the published kick strip; fragments test published body coverage. Preparing the next animation
+;; frame must not change either contact target before that frame is shown.
+;;
+;; bomb-contacts holds two published and two spare one-bit 320-by-200 buffers, each with a 40-byte
+;; row stride, plus a publication generation. Fighter anchors use coarse two-pixel X converted by
+;; 2*x-32. Original blitter normalization, source alignment and screen clipping affect overlap tests,
+;; including the special left-edge case.
+;;
+;; make-bomb-contacts allocates the buffers. bomb-contacts-prepare! paints spare body/kick masks, and
+;; bomb-contacts-publish! swaps them into use. bomb-overlap? samples object coverage against a plane;
+;; bomb-mask-bit? and bomb-coarse->pixel expose the primitive conventions used by tests and
+;; rendering.
 
 (require "actor.rkt" "bank.rkt" "../../fight/bank.rkt")
 

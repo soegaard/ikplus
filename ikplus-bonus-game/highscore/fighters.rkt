@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Highscore / Fighters
-;; Fighter placement/animation for browsing and initials entry.
+;;; High Scores / Fighter Presentation Adapter
+
+;; Arranges and animates the fighter figures surrounding the Top 50 or an initials-entry attempt. It
+;; reuses original fight poses, AI and animation on the score session's private fight-state, so
+;; browsing does not mutate a live campaign.
+;;
+;; The setup determines human markers, belt colors, facing, coarse placement and whether blue is
+;; drawn in front of the table. Initials entry hides other poses and places the candidate at the
+;; left, facing the editor. Publication combines current bodies with the score-screen message rather
+;; than running combat contact or progression.
+;;
+;; prepare-score-browser! configures browsing, place-initials-fighter! stages entry, and
+;; publish-score-fighters! optionally advances red/blue before publishing a picture.
+;; deactivate-score-fighter! removes a participant marker and refreshes belt colors after its entry
+;; sequence.
 
 (require "../fight/ai.rkt" "../fight/animation.rkt" "../game/number.rkt"
          "../fight/random.rkt" "../fight/score.rkt" "../fight/session.rkt" "../fight/state.rkt")

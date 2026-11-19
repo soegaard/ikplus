@@ -1,7 +1,22 @@
 #lang racket/base
 
-;;; Title / Model
-;; Title-stage timing and model state.
+;;; Title / Script and Publication State Machine
+
+;; Runs the complete title sequence: particle/logo opening, fades and credits, miniature fighters,
+;; production-card puzzle, help colors and final preview drain. It owns model time and planar pixels;
+;; drawing the current frame does not advance the sequence.
+;;
+;; A title-state combines a four-plane 320-by-200 screen, working/published palettes, particles,
+;; puzzle, preview fighters and replica history. Script-stage ticks, an incremented master byte,
+;; unbounded 50 Hz service count and preview-frame count are distinct. Preview updates occur every
+;; five services (10 Hz), and nineteen closing visits finish the sequence. A revision changes when
+;; pixels or visible colors need recomposition. Deferred stage changes preserve palette publication
+;; order.
+;;
+;; make-title-state and title-reset! initialize the shared seeded sequence. title-step! performs one
+;; service; title-vblank! and title-preview-visit! expose its separate phases for tests.
+;; title-finished? signals attract progression. title-write-rgba! decodes visible pixels, while frame
+;; bytes, palette words and title-snapshot provide copied diagnostic state.
 
 (require "bank.rkt" "planar.rkt" "palette.rkt" "panels.rkt" "particles.rkt" "puzzle.rkt"
          "../game/random.rkt" "fighter-preview.rkt" "replicas.rkt")

@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Input / Encoding
-;; Encodes direction and Fire booleans into the original fight byte and shield nibble.
+;;; Input / Original Direction and Fire Codes
+
+;; Converts logical booleans into the small integer encodings consumed by the original fight and
+;; ball-shield tables. This boundary lets keyboard and controller input share exactly the same model
+;; behavior.
+;;
+;; fight-controller-code places Up, Down, Left and Right in active-low bits 0..3 and Fire in
+;; active-high bit 4. Neutral is 15, and neutral with Fire is 31. Opposed directions cancel on each
+;; axis instead of producing an impossible diagonal.
+;;
+;; joystick-nibble encodes directions alone using the JOYDAT interpretation at $1B8E: 15 is neutral;
+;; 10/11/9 are left-up/middle/down; 6/7/5 are the corresponding right directions; 14 and 13 mean
+;; vertical-only Up and Down. Both exported functions are pure conversions and keep no held-key
+;; state.
 
 (provide fight-controller-code joystick-nibble)
 

@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Audio / Music Mixer
-;; Combine the original/MOD music players with the effects voice.
+;;; Audio / Music and Independent Effect Mixing
+
+;; Combines four original IK+ or Christmas MOD music voices with a separate fifth effect voice.
+;; Effects therefore do not steal the Amiga soundtrack's fourth music channel; both sources can
+;; remain audible during gameplay.
+;;
+;; The mixer retains sequencer/Paula state, PCM frame clocks, an optional MOD playlist and a mono
+;; signed-16-bit effect buffer/cursor. Original music service runs every 960 output frames at 48 kHz,
+;; independent of the caller's block size. Music channels 0/3 go left and 1/2 go right; effects feed
+;; both sides. Gains are applied before rounding and signed-16-bit clipping, with averaging for mono
+;; output.
+;;
+;; make-music-mixer initializes playback. mixer-render returns any requested frame count, holding
+;; cursors and emitting silence when paused. Effect start/clear operations replace only the effect
+;; slot. Music enable/gain and Christmas setters control the score source; frame/cursor accessors and
+;; optional solo/register tracing support diagnostics.
 
 (require "mod-player.rkt" "music-bank.rkt" "music-sequencer.rkt" "paula-voice.rkt"
          "sample-bank.rkt")

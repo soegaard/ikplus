@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Campaign / Tests / Progression Tests
-;; Fight qualification and automatic bonus transitions.
+;;; Campaign / Ordered Bonus Progression Regressions
+
+;; Checks campaign transitions, scoring and cleanup around the ordinary fight/bonus boundary. Shared
+;; fixtures place qualified results and controlled ball contacts so phase timing and award delivery
+;; can be asserted directly.
+;;
+;; Scenarios cover alternating ball/bomb rounds, eligibility before handoff, suspended fight state,
+;; separate intro/result/cleanup holds and per-human turns sharing one difficulty. Awards must
+;; survive sound arbitration, carry correctly in BCD, reject duplicates/stale tokens and preserve
+;; points after a hit. Complete 64-ball runs exercise all difficulty gates; restart/abort cases
+;; invalidate work from every timed phase. Input checks keep practice-only mutations out of campaign
+;; play.
+;;
+;; Run with raco test; controller replay tests separately establish qualification from actual move
+;; input.
 
 (require "../../input/scene-actions.rkt")
 

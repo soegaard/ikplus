@@ -1,7 +1,22 @@
 #lang racket
 
-;;; Diagnostics / Captures / Periscope
-;; Records and exports the 512-tick periscope showcase with cancellation and cleanup.
+;;; Captures / Periscope Recording and Export
+
+;; Records all eight original periscope scripts together, then exports the frozen sequence for
+;; frame-by-frame comparison. The exported periscope@ unit supplies periscope^ and owns showcase
+;; state, retained snapshots, progress and export resources.
+;;
+;; The application service records 512 captured-periscope-frame values, including periscope/wake
+;; views and water variants. Export replays them through the shared scenery painters onto a reusable
+;; 320-by-200 CPU surface. An unused output directory receives frames.csv, viewer files and numbered
+;; PNGs. Simulation stops during deferred encoding, with small GUI-timer batches keeping export
+;; cancellable.
+;;
+;; preview-periscope! starts recording and disables competing capture controls.
+;; begin-periscope-export! starts the deferred write phase. cancel-periscope-capture! and
+;; completion/error paths retire the timer/surface and restore interactive service; automatic capture
+;; runs report their result and exit. Accessors expose recording storage and progress to
+;; service/rendering.
 
 (require racket/class
          racket/file

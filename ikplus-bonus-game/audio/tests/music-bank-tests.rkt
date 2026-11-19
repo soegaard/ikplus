@@ -1,7 +1,15 @@
 #lang racket/base
 
-;;; Audio / Tests / Music Bank Tests
-;; Original music bank integrity and loading failure checks.
+;;; Audio / Original Music Asset Validation
+
+;; Checks that the addressed music bank rejects corrupt or inconsistent packaged data rather than
+;; allowing invalid pointers into playback. Tests copy the original asset directory into temporary
+;; fixtures before modifying manifests or binary contents.
+;;
+;; Assertions cover sample guard bytes, digest mismatches, invalid pattern pointers and overlapping
+;; memory segments. The valid bank establishes the expected mapping; damaged copies exercise
+;; load-time checks and error paths. Run with raco test. These are file-integrity tests and do not
+;; start a sequencer or native output device.
 
 (require json rackunit racket/file racket/runtime-path "../music-bank.rkt")
 

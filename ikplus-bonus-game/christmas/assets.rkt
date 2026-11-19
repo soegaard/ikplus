@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Christmas / Assets
-;; Load seasonal art, hat patches and tree-light data.
+;;; Christmas / Hat and Tree Art Specification
+
+;; Loads and validates the seasonal decoration specification before any Skia image construction. The
+;; data describes pose-specific Santa hats, ordered tree-light strands and snow ledges; bauble
+;; artwork is supplied by a generated atlas with original ball coverage.
+;;
+;; ASCII hat templates decode to indexed pixels with a brim origin. Per-pose placement rotates around
+;; that origin, removes exclusion rectangles and crops a tightly bounded hat-patch relative to the
+;; fighter canvas. A christmas-art record contains ninety-six hat decisions, tree-light points with
+;; hue/twinkle group, and (x y width) snow caps.
+;;
+;; load-christmas-art performs this decoding and validation. The exported structure accessors feed
+;; renderer construction; christmas-bauble-path and hat-cell-size identify the packaged ball
+;; replacement and atlas-cell convention. Animation timing remains in state.rkt.
 
 (require racket/list racket/match racket/math racket/runtime-path
          "hats.rkt")

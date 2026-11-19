@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Title / Planar
-;; Original title planar bitmap storage and drawing primitives.
+;;; Title / Bitplane Storage and Pixel Conversion
+
+;; Provides byte-level operations for the Amiga-style title screen. Four one-bit planes are
+;; interleaved within each 320-pixel row: forty bytes per plane, 160 bytes per screen row and 200
+;; rows total. Bits at corresponding positions form a four-bit palette index.
+;;
+;; Big-endian word access and explicit byte/word wrapping preserve original address arithmetic.
+;; Precomputed bit-reversal tables support mirrored masks. RGBA conversion expands each source byte
+;; into separate palette-index nibbles and combines the four planes, with an optional row callback
+;; for copper-derived colors.
+;;
+;; planar-offset locates data. planar-rect-copy!/fill! operate on byte-aligned rectangles, and
+;; planar-promote! moves occupied pixels into the upper palette half. write-planar-rgba! writes
+;; caller-owned output bytes. Exported dimensions and numeric/bit helpers keep panel, puzzle,
+;; particle and replica code consistent.
 
 (provide raster-width raster-height raster-bytes plane-row-bytes screen-row-bytes
          u8 u16 s8 s16 be16 be32 be16-set! planar-offset reverse-byte reverse-word

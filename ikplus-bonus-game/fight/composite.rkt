@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Fight / Composite
-;; Compose fighter frames and build their raster-dependent palette.
+;;; Fight / Indexed Frame Composition
+
+;; Combines a published fight display with original artwork to produce the logical 320-by-200
+;; foreground overlay. Drawing remains independent of the window and of simulation advancement so the
+;; same display can be composed repeatedly.
+;;
+;; The destination is one palette-index byte per pixel, with a sentinel for untouched scenery. A
+;; separate RGBA palette varies by scanline to reproduce the original raster colors; extra indices
+;; distinguish the third human's clothing, local text and Christmas hats. Body order, message
+;; placement and the combined floor-shadow filter are applied before belt messages and the HUD.
+;;
+;; compose-fight-indices! fills the overlay from a fight-display. make-fight-palette builds the
+;; scanline palettes from the bank and current belts. fight-indices->rgba! converts the overlay
+;; through those palettes, making sentinel pixels transparent for composition over scenery.
 
 (require "bank.rkt" "hud.rkt" "painter.rkt" "palette-indices.rkt" "state.rkt"
          "../christmas/hats.rkt")

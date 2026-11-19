@@ -1,7 +1,20 @@
 #lang racket
 
-;;; App / Options
-;; Parses and validates launch arguments without creating windows or audio devices.
+;;; Application / Pure Launch Configuration
+
+;; Parses and validates startup settings without opening a window, controller or audio device. This
+;; keeps command-line errors and default selection testable separately from native application
+;; startup.
+;;
+;; launch-command stores positional arguments plus sorted keyword and value lists for keyword-apply.
+;; Options cover rendering/backend, initial scene, players/devices, audio, Christmas mode, tracing
+;; and reference captures. Validation rejects incompatible direct modes, multiplayer combinations and
+;; seasonal reference captures. initial-scene gives capture/preview requests precedence over ordinary
+;; title/fight selection.
+;;
+;; parse-launch-command accepts an argument vector and returns the command value.
+;; invoke-launch-command applies it to a supplied launcher, enabling tests to inspect arguments
+;; without launching. check-christmas-options exposes the capture/theme compatibility check.
 
 (provide initial-scene)
 

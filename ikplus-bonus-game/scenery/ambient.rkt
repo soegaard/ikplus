@@ -1,12 +1,22 @@
 #lang racket/base
 
-;;; Scenery / Ambient
-;; Fish, spiders, birds, crawlers, visitors and their recorded views.
+;;; Scenery / Creature and Visitor Animations
 
-;; IK+ Amiga type-1 bird, type-2 spider, type-3 tiny crawler, type-4 fish,
-;; and type-6 Pac-Man cameo.
-;; Production timing and selection are owned by scenery/session.rkt.
-;; The capture/showcase driver below remains separate from that schedule.
+;; Implements bird, spider, crawler, fish and Pac-Man motion/pose sequences. Production event choice
+;; and timing belong to scenery/session.rkt; standalone clocks and showcase constructors support
+;; repeatable diagnostic captures.
+;;
+;; An ambient-world holds one mutable event and the retained fish timer. Embedded tables describe
+;; original sites, directions, endpoints and repeats. Most creatures use half-width X before
+;; conversion to screen pixels; Pac-Man uses full-pixel X. An immutable ambient-view exposes the
+;; visible pose/site and atlas position. Some atlases contain position-specific masked artwork, so
+;; frame selection can depend on travel progress as well as animation phase. Original timing includes
+;; four-tick creature gates and blank visits between repeated fish jumps.
+;;
+;; ambient-start-basic!/visitor! install scheduler-selected events and ambient-step-active! advances
+;; them. ambient-current-view, ambient-source-rect and ambient-spider-thread supply drawing data.
+;; Force/showcase functions and ambient-step! provide isolated previews; showcase views can be
+;; recorded while their independent models continue stepping.
 
 (provide make-ambient-world
          ambient-step!

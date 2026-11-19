@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Title / Puzzle
-;; Production-card puzzle reveal and tile movement.
+;;; Title / Production-Card Tile Animation
+
+;; Animates the production card's reveal, scripted sliding strips and bitplane split. It modifies the
+;; same planar title screen used by the surrounding script, using original schedules for layouts A
+;; and B.
+;;
+;; The card is a ten-column, six-row grid of sixty tiles. Reveal advances a modular destination index
+;; by a selected stride. Decoded move records specify column, row, strip length and direction;
+;; horizontal slides propagate bit carries and vertical slides move rows one pixel at a time. Two
+;; eighty-update split passes separate and reunite horizontal/vertical halves with the original
+;; plane-specific edge behavior.
+;;
+;; make-puzzle decodes schedules and puzzle-reset! restarts progress. puzzle-reveal!, puzzle-slide!
+;; and puzzle-split! each perform one animation visit and report completion; puzzle-start-split!
+;; resets its passes. Progress accessors support title-stage diagnostics and reference hashes.
 
 (require "bank.rkt" "planar.rkt")
 

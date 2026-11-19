@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Tools / Racket / Music Smoke
-;; Render/probe the original score and individual music voices.
+;;; Tools / Racket / Original Music Render and Playback Probe
+
+;; Renders the original IK+ music outside the GUI for listening, register tracing and comparison with
+;; reference captures. The command can write a stereo WAV file or play through the live PCM backend,
+;; with an optional schedule of sound effects mixed alongside the music.
+;;
+;; The sequencer services music at 50 Hz and the mixer produces 48 kHz signed 16-bit stereo PCM. A
+;; solo selector isolates one of the four music voices or the independent effect voice. Optional
+;; effect JSON rows identify a 48 kHz output-frame offset, effect ID, Paula period and volume; the
+;; script rejects unsorted or out-of-range events before playback. Register traces are CSV rows of
+;; frame, voice, register and value.
+;;
+;; The command-line entry point selects --wav or --live, duration, gains, solo voice and optional
+;; effect/trace files. It drives the mixer in PCM blocks, splitting at scheduled effect boundaries,
+;; and closes the output backend after the last block. This makes the original score and effect
+;; arbitration inspectable without application timing or scene transitions.
 
 (require json racket/cmdline racket/file
          "../../audio/music-bank.rkt" "../../audio/music-mixer.rkt"

@@ -1,10 +1,20 @@
 #lang racket/base
 
-;;; Game / Pause Control
-;; Coordinate full freezes and explicit resume requirements.
+;;; Game / Full Freeze and Resume Gate
 
-;; A full freeze has an independent reason and revision. The fight model owns
-;; animated pause, so a safety freeze can suspend either fight mode intact.
+;; Tracks a complete simulation freeze independently of the fight model's animated pause. Focus loss
+;; or a missing controller can stop service even while a pause dance was active; clearing that safety
+;; freeze must leave the underlying fight mode intact.
+;;
+;; A mutable pause-control stores a frozen flag, an optional symbolic reason and a revision counter.
+;; Repeating the same freeze does not change the revision, allowing observers to detect actual
+;; transitions. Reset establishes a new revision even if the resulting mode is unchanged.
+;;
+;; make-pause-control starts unfrozen. pause-control-freeze!, pause-control-resume! and
+;; pause-control-reset! manage the gate. pause-control-mode combines it with the caller's
+;; animated-pause flag and returns running, animated, frozen or frozen-animation for scheduling and
+;; presentation.
+
 (provide make-pause-control pause-control-freeze! pause-control-resume!
          pause-control-reset! pause-control-mode (struct-out pause-control))
 

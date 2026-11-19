@@ -1,9 +1,20 @@
 #lang racket/base
 
-;;; Attract / Tests / Window Tests
-;; Native GUI integration and bounded idle-loop lifecycle tests.
+;;; Attract Mode / Native Interruption and Lifetime Checks
 
-;; Run directly to exercise the real GUI without opening windows in raco test.
+;; Exercises the actual desktop idle loop with synthetic key events, a fake controller driver and
+;; controllable score-store replies. Windows use isolated temporary score/trace files and bounded
+;; eventspace waits.
+;;
+;; Scenarios cover controller takeover into multiplayer, keyboard joining, paused-demo interruption
+;; and fresh Fire near browser expiry. Delayed table loads must not install a browser after takeover
+;; or close; disconnect/focus changes must not freeze passive browsing. Missing dependencies suspend
+;; automatic looping until an explicit retry.
+;;
+;; Run this module directly in the native test group; ordinary raco test opens no window. Helpers
+;; freeze and manually step scenes where needed, then close each window and remove its temporary
+;; files.
+
 (module+ main
   (require racket/async-channel racket/class racket/file racket/gui/base racket/list
            rackunit rackunit/text-ui

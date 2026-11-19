@@ -1,7 +1,17 @@
 #lang racket/base
 
-;;; Christmas / Tests / Presentation Tests
-;; Hat/bauble/light/snow placement and rendered output.
+;;; Christmas / Cosmetic Pixels and Resource Tests
+
+;; Checks hat placement, ornament artwork, lights and snow through the same painters used by
+;; gameplay. Fixtures isolate fighter bodies and compare indexed or RGBA output with seasonal art
+;; enabled and disabled.
+;;
+;; Tests verify reflection across the full fighter canvas, preservation of original floor rows and
+;; bomb props, and that opaque hat pixels do not expand collision coverage. A frozen-frame toggle
+;; must invalidate its image cache. The combined festive scene is compared on raster and two
+;; successive Metal contexts, exercising upload replacement as well as pixel equality.
+;;
+;; Run with raco test using Skia. No live campaign or audio playback is required.
 
 (require rackunit racket/runtime-path skia skia/gpu
          "../assets.rkt" "../hats.rkt" "../render.rkt"

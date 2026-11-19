@@ -1,7 +1,21 @@
 #lang racket
 
-;;; Diagnostics / Window
-;; Owns the optional diagnostics window and throttles its labels to 250 ms.
+;;; Diagnostics / Optional Inspection Window
+
+;; Builds the separate diagnostics window for model state, input devices, frame pacing and capture
+;; controls. The exported diagnostics@ unit supplies diagnostics^; closing this window hides it
+;; without closing the game.
+;;
+;; Widget references belong to the unit, while displayed values are read from linked scene owners.
+;; Text blocks use fixed vectors of single-line widgets and update only changed labels. Routine
+;; refreshes are throttled to 250 ms and skipped while hidden, reducing GUI work during play.
+;; Controls are enabled according to scene, campaign/practice status and capture ownership, keeping
+;; debug mutations out of campaign progression.
+;;
+;; open-diagnostics-window! constructs and wires the UI. refresh-labels! performs an explicit
+;; refresh; maybe-refresh-labels! applies visibility/time gating. update-scene-controls! updates
+;; command availability. assigned-source-name and controller-action-available? support device labels,
+;; while exported widget accessors let related application units synchronize their controls.
 
 (require racket/class
          racket/gui/base

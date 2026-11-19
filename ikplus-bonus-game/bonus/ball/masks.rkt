@@ -1,15 +1,21 @@
 #lang racket
 
-;;; Bonus / Ball / Masks
-;; Load candidate ball opacity masks and perform mask-related geometry checks.
+;;; Ball Bonus / Candidate Mask Research Adapter
 
-;; Research-only pixel-mask collision adapter for retail IK+ ball graphics.
-;; $C32C calls $1BDBA to intersect each ball's four-plane opaque silhouette
-;; with TWO separate 1-bit scene masks, yielding D0 and D1 contact results.
+;; Provides a research adapter for comparing ball silhouettes against caller-supplied scene
+;; occupancy. The original $C32C/$1BDBA path intersects a four-plane ball silhouette with two
+;; separate one-bit screens, returning fighter and shield results.
 ;;
-;; IMPORTANT: masks extracted from the unpacked retail image are provisional:
-;; bitmap memory may be further modified as the game initializes.  Validate
-;; silhouettes against an emulator memory snapshot before pixel-perfect use.
+;; Loaded data is a nested design/animation-phase/row vector of integer bit masks, with the leftmost
+;; source pixel in the high bit. These silhouettes come from the unpacked retail image and remain
+;; provisional: initialization may modify bitmap memory, so pixel-perfect claims require comparison
+;; with a live emulator snapshot.
+;;
+;; load-candidate-ball-masks decodes the packaged rows. mask-intersects? tests one positioned
+;; silhouette against an occupancy procedure. ball-collision-hits returns separate fighter/shield
+;; booleans; world-apply-mask-collisions! applies the resulting contacts before world-step!, matching
+;; the original collision-before-motion order. The gameplay plane reconstruction lives in
+;; collision.rkt.
 
 (require json racket/runtime-path "world.rkt")
 

@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Audio / Music Bank
-;; Load and access the packaged original IK+ music image.
+;;; Audio / Addressed Original Music Data
+
+;; Loads the original IK+ score, instrument descriptors and samples into an address space usable by
+;; the reconstructed sequencer. Preserving original addresses makes pointer-based score and
+;; instrument operations directly comparable with the Amiga source.
+;;
+;; music-bank contains a vector indexed by byte address, with #f for unmapped locations. Loading
+;; verifies the manifest hashes, segment coverage, pattern lists and sample descriptors before
+;; constructing that memory. An unmapped byte is an error rather than implicit silence, so bad
+;; pointers are detected close to their use.
+;;
+;; load-music-bank creates the validated bank. music-byte reads one mapped byte; music-word and
+;; music-long assemble unsigned big-endian 16-bit and 32-bit values. The structure interface also
+;; supports small synthetic banks for voice tests and decoded MOD samples.
 
 (require json racket/file racket/runtime-path)
 

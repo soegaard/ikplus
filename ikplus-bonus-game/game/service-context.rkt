@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Game / Service Context
-;; Published master byte, original mode and border-gate context.
+;;; Game / Scenery Service Context
+
+;; Carries the timing and mode information a scene publishes to the shared scenery scheduler. Passing
+;; this record prevents scenery from guessing its own clock phase or starting animations that the
+;; active scene should suppress.
+;;
+;; The exported service-context structure contains the owner's master byte after its 50 Hz increment,
+;; the original numeric game-mode code and a high-score-border flag. Scenery uses the byte for parity
+;; and bit-mask timing gates. Modes 5 and 7 identify ball and bomb bonuses, and the border flag
+;; blocks new scenery events while the high-score decoration is active.
+;;
+;; Scene service functions construct this value once per tick; scenery consumers inspect it without
+;; changing the owning scene's counters.
 
 (provide (struct-out service-context))
 

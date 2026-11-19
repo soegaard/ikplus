@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Bonus / Bomb / Tests / Bomb Tests
-;; Bomb session phases, spawning, fuses, awards and completion.
+;;; Bomb Bonus / Turn and Publication Regressions
+
+;; Checks the bomb model's object schedule and foreground publication against original behavior.
+;; Fixtures use validated bomb/fighter banks, seeded random streams and the session's restricted
+;; test-support boundary helpers.
+;;
+;; Tests distinguish work masks from published masks, verify the first birth and following draw, and
+;; allow intro movement without spawning. Movement/kick cases ensure one parent earns one award. Hit
+;; and end-of-turn cases preserve earned points, drain fragments, clear the final blast on
+;; publication and award completion once after all 32 births. A shared-random-stream case checks
+;; actor/object draw ordering.
+;;
+;; Run with raco test; model state and exact mask digests provide evidence without a window or
+;; physical controller.
 
 (require rackunit "../actor.rkt" "../bank.rkt" "../contact.rkt" "../session.rkt"
          (submod "../session.rkt" test-support)

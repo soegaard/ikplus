@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Attract / Scenes
-;; Adapters that service title, computer fight and high-score attract scenes.
+;;; Attract Mode / Scene Model Adapters
+
+;; Connects the idle-loop state machine to the existing title, fight and high-score models. The
+;; adapters service those models rather than maintaining a separate demonstration implementation, so
+;; ordinary animation and result timing also apply during idle playback.
+;;
+;; The demo is an all-computer fight with neutral human input and no human restart sound. Its
+;; finished presentation is copied into an attract-score handoff tagged with the current generation.
+;; Score browsing uses that isolated copy and never creates a qualifying score entry. Final browser
+;; random state seeds the next loop.
+;;
+;; attract-title-step!, attract-fight-step! and attract-browser-step! advance each phase and validate
+;; completion. make-attract-fight creates the demo; capture-attract-score and make-attract-browser
+;; transfer presentation only while the matching scores phase is still current.
 
 (require "session.rkt" "../title/model.rkt" "../fight/session.rkt" "../fight/state.rkt"
          "../fight/random.rkt" "../highscore/session.rkt")

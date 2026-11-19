@@ -1,7 +1,14 @@
 #lang racket/base
 
-;;; Game / Tests / Pause Control Tests
-;; Full-freeze reasons and explicit resume gating.
+;;; Game / Freeze and Resume Regression
+
+;; Tests the full-freeze controller separately from the fight's animated-pause model. The fixture
+;; enters a recovery freeze and combines that gate with both running and animated fight states.
+;;
+;; Assertions verify the resulting mode symbols, reason/revision changes and the requirement for
+;; explicit resume. Repeated requests must not manufacture extra transitions, and unfreezing an
+;; animation must preserve its animated identity. Run with raco test; the test uses only the small
+;; pause-control record and needs no GUI resources.
 
 (require rackunit "../pause-control.rkt")
 

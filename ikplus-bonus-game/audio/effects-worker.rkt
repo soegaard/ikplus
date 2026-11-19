@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Audio / Effects Worker
-;; Audio-place service loop, playback and Christmas MOD loading.
+;;; Audio / PCM Rendering Place
+
+;; Runs audio independently of GUI callbacks, preloading sample variants and music before opening the
+;; racket-audio backend. It owns the device and maintains the playback submission clock, normally
+;; writing 10 ms PCM blocks with limited headroom.
+;;
+;; Incoming playback-state snapshots carry generation, gain, music/pause settings and an optional
+;; timestamped effect. Older generations and duplicate sequences are ignored. Ordinary lateness up to
+;; 30 ms preserves a sample's attack; after a larger stall the cursor catches up to the intended
+;; position, discarding effects already over. Restart prefill temporarily queues a larger reserve of
+;; upcoming music or silence before acknowledging that garbage collection may begin.
+;;
+;; start-effects-worker prepares resources and guarantees device cleanup. run-effects-worker services
+;; channel messages and output deadlines, with a fallback effect path if music rendering fails.
+;; load-christmas-mods reads the packaged Rudolph, Jingle Bells and Good King Wenceslas scores in
+;; playlist order, reporting and skipping failed loads.
 
 (require (for-syntax racket/base)
          racket/place racket/runtime-path

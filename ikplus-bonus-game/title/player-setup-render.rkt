@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Title / Player Setup Render
-;; Draw player-count selection, device joining and recovery prompts.
+;;; Title / Player Assignment and Recovery Panels
+
+;; Draws the local player-count selector, device assignments and missing-controller recovery prompts
+;; over the game's logical canvas. It shares the white/red/blue slot convention with player-setup and
+;; the input assignment layer.
+;;
+;; Panels use native 320-pixel screen coordinates and fixed-width text. Source labels are normalized
+;; and shortened to the supported font, while row geometry is shared with pointer hit tests. Recovery
+;; highlights the selected missing slot; bonus presentation can identify whose turn is active.
+;;
+;; draw-player-selector!, draw-player-setup! and draw-player-recovery! paint the corresponding model
+;; views. setup-clear-at and recovery-seat-at convert logical mouse coordinates into row/slot
+;; selections. draw-bonus-participant! adds a centered turn label without changing assignment or
+;; campaign state.
 
 (require skia racket/string "../game/players.rkt" "../input/players.rkt" "player-setup.rkt")
 

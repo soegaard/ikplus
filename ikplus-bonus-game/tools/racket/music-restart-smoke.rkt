@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Tools / Racket / Music Restart Smoke
-;; Exercise audio/music continuity through repeated restarts.
+;;; Tools / Racket / Music Restart and Collection Probe
+
+;; Exercises live audio continuity through repeated restart and garbage-collection cycles without a
+;; GUI. The effects engine renders music to the actual device. Gain defaults to zero so the probe is
+;; silent while still testing the renderer, output writes and queue reservations.
+;;
+;; Each iteration requests an effects-reset! reservation with #:before-gc? enabled, requires a
+;; returned monotonic deadline, performs a garbage collection, then waits until shortly before the
+;; reservation drains. The probe checks that the worker remains ready and reports the maximum
+;; reservation-preparation and collection durations. These are host timings; readiness alone cannot
+;; establish whether a listener heard a discontinuity.
+;;
+;; The script accepts --count for the number of cycles and --gain for audible playback. It waits for
+;; asynchronous startup readiness and, on exit or failure, closes the engine and verifies that the
+;; worker thread terminates within a bounded wait. It has no exported library functions.
 
 (require racket/async-channel racket/cmdline "../../audio/effects-engine.rkt")
 

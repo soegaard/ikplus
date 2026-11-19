@@ -1,7 +1,20 @@
 #lang racket
 
-;;; App / Scenery
-;; Adapts scenery service contexts, previews and scene resets to the application.
+;;; Application / Scenery Models and Service Adapter
+
+;; Owns the courtyard animation models used across scenes and adapts each scene's service context to
+;; their shared scheduler. The exported scenery@ unit supplies scenery^ with background, ambient,
+;; water, foam and scheduler state plus visibility/animation settings.
+;;
+;; Normal gameplay passes the owner's incremented master byte, original mode and border gate through
+;; service-context. Reference captures and forced previews have separate update paths so they can
+;; inspect selected animations without normal random scheduling. The scenery-visible flag controls
+;; drawing independently of whether animation is enabled.
+;;
+;; scenery-service-step! advances the appropriate models, reset-scenery! rebuilds their seeded
+;; initial state, and set-background-animations! synchronizes the setting with
+;; diagnostics/presentation. preview-worm! and preview-retail-leaf-eater! prepare reproducible
+;; diagnostic scenes; model accessors supply the shared scenery painters.
 
 (require racket/class
          "../game/service-context.rkt"

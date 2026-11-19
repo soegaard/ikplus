@@ -1,7 +1,22 @@
 #lang racket/base
 
-;;; Bonus / Bomb / Session
-;; Bomb spawning, motion, contact order, awards and turn completion.
+;;; Bomb Bonus / Turn and Object Scheduler
+
+;; Runs one bomb bonus turn from intro through play, success or hit hold, and final completion. It
+;; coordinates the shared fighter interpreter, persistent bomb/fragment slots, contact publication,
+;; effects and campaign awards.
+;;
+;; Ten slots reserve two parent bombs and four fragments for each parent. A slot combines fixed-point
+;; projectile motion with the original waiting/burning/blast/fragment state, fuse counters and last
+;; drawn geometry. Contacts use that latched drawing and the published fighter/kick masks before
+;; movement. Foreground preparation and publication are separate, so pending poses and blasts cannot
+;; affect contacts early. Spawning accelerates toward a quota of 32 parents; a hit stops births while
+;; objects drain.
+;;
+;; make-bomb-session sets difficulty, participant, seed and optional reused slots. bomb-step!
+;; performs one 50 Hz service and phase transition. bomb-take-awards! drains numbered BCD awards;
+;; bomb-finished? includes result holds, and bomb-abort! clears pending work. Published geometry,
+;; result and diagnostic accessors support rendering, campaign progression and deterministic tests.
 
 (require "actor.rkt" "bank.rkt" "contact.rkt"
          "../../audio/protocol.rkt" "../../fight/bank.rkt" (only-in "../../game/number.rkt" s8)

@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Audio / Paula Voice
-;; Software sample voice with Paula-style period and register behavior.
+;;; Audio / Paula Sample Voice
+
+;; Models one Amiga sample channel for original music and MOD playback. The voice reads signed
+;; eight-bit samples from an addressed music-bank and produces samples at the game's output rate
+;; without a native audio device.
+;;
+;; Programmed address and word length form the next DMA reload span; cursor/end describe the span
+;; already playing. Changing reload registers therefore does not truncate the current attack. Period
+;; sets source-byte duration, volume is 0..64, and a countdown retains phase between output frames.
+;; Rendering integrates the held source sample over each output frame and continues DMA even at zero
+;; volume.
+;;
+;; make-paula-voice creates an inactive channel. paula-write! programs registers, paula-start! starts
+;; fetching, and paula-stop! silences DMA. paula-frame produces the next output sample; active/volume
+;; accessors expose state to playback and tests.
 
 (require "music-bank.rkt" "sample-bank.rkt")
 

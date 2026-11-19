@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Audio / Tests / Music Sequencer Tests
-;; Original score sequencing against R66 runtime reference contracts.
+;;; Audio / Amiga Sequencer Reference Replay
+
+;; Compares the reconstructed music interpreter with the R66 runtime contracts for original channel
+;; state and register writes. The fixture advances the packaged music bank through the reference
+;; service sequence while a sink records per-voice operations.
+;;
+;; Expected cycle/path counts, write counts and final 62-byte channel records come from the
+;; reconstruction data. State bytes are compared through deterministic hexadecimal representations,
+;; while counters establish that the relevant interpreter paths were actually visited.
+;;
+;; Run with raco test. This validates the score interpreter independently of sample resampling,
+;; stereo mixing and output-device timing, so a mismatch can be traced to command execution or
+;; channel-state updates.
 
 (require json rackunit racket/runtime-path "../music-bank.rkt" "../music-sequencer.rkt")
 

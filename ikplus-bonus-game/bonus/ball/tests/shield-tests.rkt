@@ -1,7 +1,18 @@
 #lang racket
 
-;;; Bonus / Ball / Tests / Shield Tests
-;; Shield transitions, placement and collision plane regressions.
+;;; Ball Bonus / Shield Tables and Collision Geometry
+
+;; Checks the reconstructed shield transition tables and screen placement against the original pose
+;; and blitter conventions. Exhaustive direction/state cases verify valid transitions, neutral
+;; holding and preservation of the selected side under vertical-only input.
+;;
+;; Collision fixtures construct separate 320-by-200 fighter and shield bitplanes and place balls over
+;; known overlapping pixels. They verify shield priority, one-time deflection, body-only failure,
+;; continued draining, correct mirroring and the optional player-hit gate. Edge cases distinguish the
+;; unadjusted blitter eligibility coordinate from the visible screen X.
+;;
+;; Run with raco test using the packaged collision masks; no native renderer is needed.
+
 (require rackunit
          "../shield.rkt"
          "../world.rkt"

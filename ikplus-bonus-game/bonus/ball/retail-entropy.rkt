@@ -1,14 +1,20 @@
 #lang racket
 
-;;; Bonus / Ball / Retail Entropy
-;; Reference RAM-based entropy and original ball-spawn choices.
+;;; Ball Bonus / Reference Amiga Entropy
 
-;; Original 68000 $785C/$786A random-byte routine and the *other*,
-;; frame-and-RAM-driven decisions made by the retail ball spawner.
+;; Reproduces the $785C/$786A random-byte routine and the separate frame/RAM calculations used by the
+;; original ball spawner. This is the reference-image path; ordinary seeded game sessions may use
+;; their independent demonstration generator instead.
 ;;
-;; The generator reads bytes of the live game's address space.  Use the
-;; decompressed retail image as a baseline and update live bytes as needed;
-;; initial image bytes alone cannot reproduce a whole recorded playthrough.
+;; retail-entropy contains a memory byte string based at runtime address $600, a wrapping 16-bit
+;; counter, three arithmetic accumulators and selected live-memory snapshot bytes. The routine mixes
+;; addressed bytes, accumulator arithmetic and the frame value. Spawn side/height and special-ball
+;; height use additional formulas that do not all consume a random draw. A static decompressed image
+;; alone cannot reproduce a full playthrough whose live RAM changes.
+;;
+;; make-retail-entropy normalizes the supplied state. retail-random-byte! advances the original draw
+;; state, retail-spawn-choice derives side/height selection, and retail-special-height-index
+;; implements the special-height choice without advancing that generator.
 
 (provide (struct-out retail-entropy)
          make-retail-entropy

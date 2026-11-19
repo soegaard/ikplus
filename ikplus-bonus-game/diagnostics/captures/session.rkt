@@ -1,7 +1,18 @@
 #lang racket
 
-;;; Diagnostics / Captures / Session
-;; Reports whether a reference capture currently owns the scene service.
+;;; Captures / Presentation Ownership Query
+
+;; Combines the two capture controllers into the application's shared busy query. The exported
+;; captures@ unit supplies captures^ and observes ambient/periscope recording and export-timer
+;; references through state links.
+;;
+;; capture-active? reports whether either controller still owns an active recording or export.
+;; Recording is represented by retained frame storage, while deferred export has its own GUI timer;
+;; checking both covers the transition from simulation sampling to PNG writing.
+;;
+;; Other units use this query to suppress ordinary playback, input or cosmetic changes while
+;; reference capture owns presentation. This module neither starts a capture nor allocates or retires
+;; export resources.
 
 (require racket/unit
          "../../app/interfaces.rkt"

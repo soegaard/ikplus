@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Title / Tests / Title Tests
-;; Title stages, assets, planar drawing, animation and controls.
+;;; Title / Original Animation Regression Tests
+
+;; Checks the title's extracted assets, planar operations and staged timing against reconstruction
+;; fixtures. Tests use the validated bank and deterministic random inputs, with pixel/card digests
+;; where exact bitplane output matters.
+;;
+;; Cases cover transparent panel overlays, palette publication and copper rows, help-stream
+;; termination, particle rejection sampling, puzzle reveal/slide/split edges, preview AI aliases and
+;; miniature reduction/mirroring. The preview must advance every five VBlanks. Full-cycle replays
+;; check every script stage and closing visit, with and without RGBA conversion, proving
+;; repaint-independent progression and reset reproducibility.
+;;
+;; Run with raco test. Additional routing/release checks prevent held keys carrying across scene
+;; changes, and damaged-asset tests verify that the packaged loader fails cleanly without needing a
+;; research checkout.
 
 (require "../../app/options.rkt" "../../input/scene-actions.rkt")
 

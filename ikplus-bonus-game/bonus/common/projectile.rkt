@@ -1,7 +1,21 @@
 #lang racket
 
-;;; Bonus / Common / Projectile
-;; Implements shared 16-bit projectile motion and 8.8 fixed-point screen coordinates.
+;;; Bonus / Shared Fixed-Point Projectile Motion
+
+;; Implements the original bouncing-object arithmetic reused by balls, the dropped shield and bomb
+;; fragments. The ball structure is the common motion record even when the object is not drawn as a
+;; ball.
+;;
+;; X/Y positions are unsigned wrapped 8.8 words and velocities are signed 8.8 values per 50 Hz tick.
+;; Horizontal units are half-width: screen X doubles the coarse value, keeps its fractional carry and
+;; subtracts 32 pixels; screen Y adds 96 to the coarse byte. Motion applies gravity, vertical
+;; reflection and horizontal movement in the original order. Floor reflection preserves the
+;; fractional Y byte, with flag-dependent signed halving and other rebound behavior.
+;;
+;; make-ball constructs motion state. ball-motion-step! advances geometry and reports floor
+;; contact/retirement; ball-step! also advances ball rotation and flashing. Coordinate helpers expose
+;; drawing positions. u16/s16 and byte helpers make the wrapping rules explicit, including signed
+;; interpretation of unmasked inputs.
 
 (provide (struct-out ball) make-ball ball-blitter-x ball-screen-x ball-screen-y
          ball-motion-step! ball-step! u16 s16 high-byte low-byte mask?)

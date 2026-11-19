@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Bonus / Common / Tests / Sound Tests
-;; Bonus sound priority, delays and same-service shield promotion.
+;;; Bonus / Sound Arbitration Tests
+
+;; Checks bonus effect selection without an audio device by inspecting queued requests and emitted
+;; effect-intent values. Each scenario starts with fresh enabled latches so priority, cooldown and
+;; delayed-request behavior can be measured in service ticks.
+;;
+;; Assertions cover pitch across spawn counts/master residues, foreground preference, retained
+;; interrupt requests and reaction delays. They also exercise same-service overwrites, bomb versus
+;; shield cooldowns, nonzero floor-reflection gating and desktop mute. These checks distinguish
+;; request queuing from later promotion, which determines when a cry or collision sound reaches the
+;; worker.
+;;
+;; Run with raco test; the suite validates game-side ordering rather than PCM rendering.
 
 (require rackunit "../sound.rkt" "../../../audio/protocol.rkt")
 

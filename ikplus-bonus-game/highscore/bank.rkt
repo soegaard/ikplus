@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Highscore / Bank
-;; Load original high-score tables and border artwork.
+;;; High Scores / Original Presentation Assets
+
+;; Loads the extracted data needed to reproduce the Amiga Top 50 screen. Fighter artwork and the
+;; shared font/palette machinery remain in the fight bank; this bank supplies score-screen-specific
+;; text, placement and border patterns.
+;;
+;; highscore-bank holds initials seed bytes for fifty rows plus insertion workspace, six big-endian
+;; text-cell addresses, heading character bytes and eight 16-by-3 indexed IK+ logo patterns. The
+;; loader verifies the expected retail-image identity, section layout and hashes before exposing
+;; slices of the packaged blob.
+;;
+;; load-highscore-bank returns the validated record. Its exported structure accessors supply table
+;; initialization, initials placement and moving-border composition without repeated file reads.
 
 (require json racket/file racket/runtime-path)
 

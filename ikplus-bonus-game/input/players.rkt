@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Input / Players
-;; Per-player device ownership, input sampling and recovery.
+;;; Input / Per-Player Device Ownership
+
+;; Keeps one keyboard latch and independent controller latches, then samples only the source assigned
+;; to each human fighter. This is what prevents the keyboard from also controlling a controller-owned
+;; bonus turn in local multiplayer.
+;;
+;; The assignment vector uses 'keyboard, a controller instance ID or #f per slot. A player-input
+;; holds the latches and focus/generation gates. Polling returns an input-batch containing per-device
+;; source-edge observations, lost IDs and a connection-change flag. Identical GUIDs still produce
+;; distinct players because ownership uses connection instance IDs.
+;;
+;; player-input-observe! incorporates a poll; player-input-controls reads one assigned source, with
+;; an optional keyboard/pad combination for solo play. Focus, consume and rearm operations require
+;; releases across transitions. Source helpers validate assignments and remove lost devices.
+;; controller-action-for-players and controller-action-for-attract arbitrate simultaneous commands
+;; against one pre-dispatch state, giving a return-to-title request priority.
 
 (require racket/vector "actions.rkt" "controller.rkt" "state.rkt" "keyboard.rkt")
 

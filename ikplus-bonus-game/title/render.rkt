@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Title / Render
-;; Title image presentation and the current help/Christmas credit overlays.
+;;; Title / Cached Images and Current Help Overlay
+
+;; Converts the title model's planar pixels and visible palette into a Skia image, then provides the
+;; current game's help overlay for the original help-card stage. Model advancement remains entirely
+;; in title/model.rkt.
+;;
+;; A title-renderer owns a reusable 320-by-200 RGBA buffer and cached image tagged with model
+;; revision and GPU context. Unchanged revisions reuse the image; context changes require a new
+;; resource. The decoded CPU bytes also support checking whether snow may occupy background locations
+;; without covering title artwork.
+;;
+;; make-title-renderer allocates staging state, title-renderer-image! decodes/uploads when needed and
+;; can report timing spans, and title-renderer-close! releases the cache.
+;; title-renderer-empty-background? supplies the decorative occupancy query. draw-title-help!
+;; overlays the application-specific keyboard/controller commands during the original help
+;; presentation.
 
 (require skia skia/gpu
          "model.rkt" "planar.rkt")

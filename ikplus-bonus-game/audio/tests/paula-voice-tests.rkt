@@ -1,7 +1,15 @@
 #lang racket/base
 
-;;; Audio / Tests / Paula Voice Tests
-;; Voice sample positions, periods and register behavior.
+;;; Audio / DMA Reload and Stop Tests
+
+;; Tests a software Paula voice over synthetic addressed sample memory. Small known byte sequences
+;; make the difference between the currently playing attack and the programmed repeat span visible in
+;; output samples.
+;;
+;; The first case changes loop registers while playback is active and verifies that the current
+;; segment finishes before the new span is reloaded. The second stops DMA and checks both silence and
+;; retention of programmed register values. Run with raco test; no music score, GUI or native audio
+;; device is required.
 
 (require rackunit "../music-bank.rkt" "../paula-voice.rkt")
 

@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Bonus / Bomb / Render
-;; Draw bombs, fuses, fragments, blasts, fighter and bonus HUD.
+;;; Bomb Bonus / Cached Scene Composition
+
+;; Composes the bomb turn using the shared fight painter for the actor, messages and explosions, then
+;; adds intact bombs, floor marks, fuses and spinning fragments. Model publication determines
+;; fighter/blast visibility; repainting only consumes that state.
+;;
+;; The renderer owns reusable 320-by-200 index/RGBA buffers, a scanline palette and a cached CPU/GPU
+;; image. A cache key includes session revision, HUD and cosmetic inputs; belt or context changes
+;; refresh the corresponding resources. Bomb silhouettes use opaque black pixels, while fragment/fuse
+;; and blast colors follow their distinct original palette roles.
+;;
+;; make-bomb-renderer allocates the cache. bomb-renderer-image! returns a matching image or composes
+;; and uploads a new one. bomb-renderer-close! releases the cached Skia image and clears its key and
+;; owning GPU context.
 
 (require skia skia/gpu
          "bank.rkt" "contact.rkt" "session.rkt"

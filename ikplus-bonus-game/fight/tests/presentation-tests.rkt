@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Fight / Tests / Presentation Tests
-;; Fighter/HUD/palette composition and presentation output.
+;;; Fight / Indexed and Skia Presentation Tests
+
+;; Verifies that immutable fight displays reproduce the original body colors, mirror placement, floor
+;; shadows and HUD, including the third human's separate belt palette. Fixtures describe body
+;; placement and HUD values, then compose a 320-by-200 palette-index buffer for exact pixel checks.
+;;
+;; Tests compare original pose pixels and shadow filtering, exercise overlapping painter order and
+;; the six visible point cells, and ensure repeated rendering neither mutates simulation nor
+;; invalidates an unchanged cached image. The backend comparison checks native-size raster and Metal
+;; output for equality where the GPU is available.
+;;
+;; Run with raco test using the game's Skia collection paths. Unlike model-only tests, this module
+;; uses Skia resources to validate the final image path.
 
 (require rackunit skia skia/gpu "../bank.rkt" "../composite.rkt" "../render.rkt"
          "../rules.rkt" "../session.rkt" "../state.rkt")

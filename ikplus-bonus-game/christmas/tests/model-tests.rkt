@@ -1,7 +1,17 @@
 #lang racket/base
 
-;;; Christmas / Tests / Model Tests
-;; XMAS activation and seasonal model behavior.
+;;; Christmas / Activation and Weather Tests
+
+;; Tests XMAS recognition and decorative timing without rendering or game models. Timed fresh-key
+;; sequences cover Shift, ordinary M handling, expired prefixes, modifier rejection and
+;; interrupted/restarted matches.
+;;
+;; Theme-state checks advance accepted service ticks and inspect immutable snapshots, snow positions,
+;; light phases and notice expiry. The decorative clock and temporary notification have separate
+;; lifetimes, and enabling the mode restarts weather predictably.
+;;
+;; Run with raco test. These checks ensure the easter egg is an explicit input sequence and its
+;; animation is driven by services rather than repaint frequency.
 
 (require rackunit "../activation.rkt" "../state.rkt")
 

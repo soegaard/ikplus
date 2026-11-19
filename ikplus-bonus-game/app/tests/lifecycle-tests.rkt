@@ -1,7 +1,16 @@
 #lang racket/base
 
-;;; Application Lifetime Tests
-;; Exercises a failed startup after art/window allocation and a subsequent normal close.
+;;; Application / Startup Rollback and Close Test
+
+;; Exercises a startup failure after art and window resources have been acquired, then verifies that
+;; a later independent launch can still open and close normally. Injected launcher dependencies
+;; provoke the failure through the real composition/startup path.
+;;
+;; The test retains the original error and inspects lifecycle behavior rather than replacing cleanup
+;; with a stub. It uses temporary storage and Racket GUI resources, so it belongs to the native
+;; application checks. Run with the game's collection paths and a GUI-capable environment; success
+;; establishes that rollback does not leave callbacks or resources preventing a fresh window.
+
 (require rackunit racket/class racket/file racket/gui/base "../launch.rkt")
 
 (test-case "Startup rollback preserves the error and does not prevent a fresh window"

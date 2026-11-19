@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Fight / Messages
-;; Speaker/message state and published text placement.
+;;; Fight / Message Speaker Presentation
+
+;; Places and animates the small speaker and decorations accompanying original fight announcements.
+;; This state is advanced when a foreground picture is prepared, keeping message motion tied to
+;; fighter publication rather than repaint frequency.
+;;
+;; message-speaker stores an optional eight-pixel column, a finite respawn budget and eight
+;; decoration slots. Each decoration has a sprite phase and offsets in coarse horizontal units and
+;; pixel rows. Placement searches the gaps between visible fighters, then uses the original fallback
+;; positions; message alignment changes near the screen edges.
+;;
+;; make-speaker creates empty presentation state. prepare-speaker-view! chooses placement, advances
+;; the speaking pose and decoration phases and returns a speaker-view for the immutable picture.
+;; message-left-column computes the corresponding text-box column.
 
 (require "bank.rkt" "../game/number.rkt" "random.rkt" "state.rkt")
 

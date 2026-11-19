@@ -1,7 +1,16 @@
 #lang racket
 
-;;; Bonus / Ball / Tests / Score Tests
-;; Deflection and successful-completion score awards.
+;;; Ball Bonus / Award Gating Tests
+
+;; Checks that deflections and successful completion contribute the intended decimal bonus points. A
+;; mutable world fixture is moved through active, stopped and fully drained conditions to distinguish
+;; reaching the spawn limit from actually completing the turn.
+;;
+;; Two deflections establish the incremental tally. Completion checks verify that the last projectile
+;; must clear and the 5000-point award happens only once. A separate body-hit world confirms that
+;; failure preserves already earned deflection points but never receives the survival award.
+;;
+;; Run with raco test; no sprite assets, audio playback or GUI loop are required.
 
 (require rackunit "../world.rkt" "../score.rkt")
 

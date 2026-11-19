@@ -1,7 +1,18 @@
 #lang racket
 
-;;; Graphics / Drawing
-;; Draws indexed floor-shadow runs and converts raw fixed-point coordinates.
+;;; Graphics / Floor-Shadow Drawing Primitives
+
+;; Bridges the pure shadow-run geometry to Skia and preserves the original fixed-point convention
+;; used for object shadows. Visible projectile sprites may retain a half-pixel X carry, but floor
+;; marks use only the integer byte at $C1EA/$C21E.
+;;
+;; raw-fixed-integer extracts that unsigned byte from an 8.8 value. draw-shadow-runs consumes a list
+;; of (x y width) spans and a caller-supplied paint, drawing each as an exact one-pixel-high
+;; rectangle in logical screen coordinates.
+;;
+;; Integer spans keep the same mask pixels on the CPU scene and the 320-by-200 GPU scene. These
+;; helpers neither calculate collision coverage nor advance projectile motion.
+
 (require (except-in skia make-font))
 (provide raw-fixed-integer draw-shadow-runs)
 

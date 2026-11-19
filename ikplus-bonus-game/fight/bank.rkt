@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Fight / Bank
-;; Original fighter art, move tables and addressed data access.
+;;; Fight / Original Asset Bank
+
+;; Loads the extracted Amiga fighter artwork and lookup tables into the representations used by
+;; simulation and drawing. This is the boundary between packaged files and the fight model; other
+;; fight modules query the bank instead of decoding assets themselves.
+;;
+;; Named segments pair immutable byte strings with their original Amiga base addresses. pose-data
+;; contains availability metadata and an 80-by-96 row-major palette-index canvas; sprite-data adds
+;; dimensions for auxiliary artwork. The bank also retains the shadow-filter widths. Loading checks
+;; the source-image identity, asset hashes and segment layout before exposing them.
+;;
+;; load-fight-bank constructs a validated bank. bank-u8 and bank-u16 read bytes and big-endian words
+;; using original addresses, while bank-bytes returns a whole segment. bank-pose, bank-sprites and
+;; bank-shadow-filter-widths supply decoded presentation data. Address translation keeps the
+;; reconstructed routines' table references recognizable.
 
 (require json racket/file racket/runtime-path)
 

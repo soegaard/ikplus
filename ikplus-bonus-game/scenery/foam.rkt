@@ -1,14 +1,22 @@
 #lang racket/base
 
-;;; Scenery / Foam
-;; Foam byte updates and prepared indexed background data.
+;;; Scenery / Foam Bitplane Replacement
 
-;; Retail IK+ water foam/sparkle bytes at $18F44..$1918E.
-;; Data-table displacements and byte mask equations are exact. Replacing
-;; bitplane zero is reproduced on the CPU as palette-index lookups in a tiny
-;; GPU-resident 16x200 color LUT. Offset selection uses the supplied master
-;; byte and live water phases; standalone captures use the local call count
-;; as the master byte.
+;; Reproduces the water sparkle/foam byte writes at $18F44..$1918E. The effect replaces bitplane zero
+;; at selected water addresses while preserving the other color bits, rather than painting an
+;; independent opaque sprite.
+;;
+;; Eight streams retain mask bytes and current/latched byte offsets; four streams paint two anchors,
+;; producing twelve patches. Embedded 64/32/64-word displacement tables use the original 160-byte
+;; planar row stride. Masks combine live water bytes, and a new position is chosen only when the mask
+;; becomes zero. The old position is latched first so that clearing still occurs at its prior
+;; location. Selection uses the scene master byte and water phases, with a local clock fallback for
+;; captures.
+;;
+;; make-foam-world initializes state and foam-step! updates it. foam-current-patches converts
+;; addresses to eight-pixel screen patches; foam-pixel-index reconstructs shoreline colors and
+;; replaces their low bit using the indexed backdrop. The renderer uses a 16-by-200 scanline color
+;; lookup for those indices.
 
 (require racket/file racket/runtime-path racket/vector "water.rkt")
 

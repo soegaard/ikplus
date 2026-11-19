@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Title / Panels
-;; Title logo, credit panels and source panel operations.
+;;; Title / Original Planar Panel Operations
+
+;; Paints the fixed logo, credits and help artwork into the title's row-interleaved four-plane
+;; screen. These operations are called by script stages; they do not own animation timing or Skia
+;; resources.
+;;
+;; The central panel is 160 pixels wide, represented as twenty bytes per bitplane row. Logo/help
+;; copying replaces the relevant region, while upper/lower credit overlays preserve destination
+;; pixels where the source's four planes are all zero. Isolated credits also install their palette
+;; and promote nonzero indices into the upper palette half.
+;;
+;; The title-logo!, title-upper-credits!, title-lower-credits!, title-isolated-credits! and
+;; title-help! painters implement those stage operations. title-center! fills the middle region and
+;; clear-logo-high-plane! clears only plane 3. The application's current help text is overlaid later
+;; by title/render.rkt.
 
 (require "planar.rkt")
 

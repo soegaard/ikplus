@@ -1,7 +1,16 @@
 #lang racket/base
 
-;;; Fight / Tests / Multiplayer Tests
-;; Local human roster, ranking and continuation rules.
+;;; Fight / Three-Slot Multiplayer Tests
+
+;; Checks the fight model's local multiplayer extensions using the original bank and three-slot
+;; neutral/control vectors. The same per-fighter input translation must work for white, red and blue
+;; in both facings and in the close-threat context.
+;;
+;; Generated score patterns cover every ordering and tie arrangement. The tests verify that local
+;; result processing retains all human slots, awards remaining time only to an outright winner and
+;; gives blue the complete score-derived belt progression. These are headless RackUnit checks run
+;; with raco test; the assertions distinguish local rules from the solo campaign's elimination
+;; policy.
 
 (require rackunit racket/list "../input.rkt" "../round.rkt" "../rules.rkt" "../session.rkt"
          "../state.rkt"

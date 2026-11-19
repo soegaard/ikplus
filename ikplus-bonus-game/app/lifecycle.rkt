@@ -1,7 +1,20 @@
 #lang racket
 
-;;; App / Lifecycle
-;; Retires input, timers, audio and rendering resources in dependency order on shutdown.
+;;; Application / Shutdown and Failure Gates
+
+;; Retires the resources owned by one game window and prevents late callbacks from using them. The
+;; exported lifecycle@ unit supplies lifecycle^, including distinct closed and renderer-failed flags
+;; plus the scene-open? gate.
+;;
+;; A normal close may first finalize initials entry and wait for the asynchronous high-score store's
+;; last reply. Immediate cleanup stops the timer, closes input/audio, abandons campaign/capture work
+;; and releases drawing resources. GPU images and surfaces are closed before their owning
+;; presenter/context. Repeated close requests are guarded so resources are retired once.
+;;
+;; close-window! initiates the save-aware path; close-window-now! performs ordered cleanup and saves
+;; the trace. render-error stops servicing/input/audio and records a diagnostic failure while
+;; retaining close handling. Automated capture failures additionally terminate their run with an
+;; error status.
 
 (require racket/class
          (except-in skia make-font)

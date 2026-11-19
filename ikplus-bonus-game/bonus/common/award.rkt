@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Bonus / Common / Award
-;; Defines the award value shared by both bonus games and campaign progression.
+;;; Bonus / Campaign Award Value
+
+;; Defines the score-transfer value shared by ball turns, bomb turns and campaign progression. A
+;; bonus keeps its own decimal HUD tally but emits awards in the fight score's original decimal
+;; encoding.
+;;
+;; The exported bonus-award structure contains a monotonically increasing sequence number, a symbolic
+;; reason and packed-BCD hundreds. For example, one hundred points is represented by a hundreds value
+;; of 1; campaign scoring appends two zero digits. The receiver uses the sequence within the active
+;; turn/handoff to avoid duplicate credit.
+;;
+;; This module only defines the value interface. The bonus sessions enqueue awards, and the campaign
+;; drains and validates them before applying fight scores.
 
 (provide (struct-out bonus-award))
 

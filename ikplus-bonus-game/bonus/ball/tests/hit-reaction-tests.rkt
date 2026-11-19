@@ -1,7 +1,15 @@
 #lang racket/base
 
-;;; Bonus / Ball / Tests / Hit Reaction Tests
-;; Reaction poses, placements and floor-shadow rows.
+;;; Ball Bonus / Knockdown Placement Tests
+
+;; Verifies both original knockdown directions from the held-shield defender through the complete
+;; pose streams. Fixtures select incoming direction and facing, then advance reaction-step! while
+;; observing pose IDs, completion and screen placement.
+;;
+;; The checks cover coarse-anchor conversion and mirroring, together with the floor-shadow rows/runs
+;; associated with reaction poses. This ensures the falling fighter's drawing, bounds and shadow use
+;; the same original placement conventions. Run with raco test; the tests inspect model and run
+;; geometry without rendering a window.
 
 (require "../shadows.rkt")
 

@@ -1,10 +1,21 @@
 #lang racket/base
 
-;;; Scenery / Background
-;; Leaf and periscope animation state, original scripts and showcase views.
+;;; Scenery / Leaves and Periscope Scripts
 
-;; Retail scenery geometry. Production timing and selection live in
-;; scenery/session.rkt; the independent driver below is for captures.
+;; Implements falling/landed leaves and the scripted periscope appearances. Production scheduling is
+;; external in scenery/session.rkt; the independent background-step! driver and force/showcase
+;; operations exist for captures and diagnostic previews.
+;;
+;; Leaf X is a wrapped word including the 32-pixel blitter offset. Signed drift and odd-master-tick
+;; descent come from original tables. Grounded leaves retain two rows of surviving pixels because
+;; crawler erasure permanently restores the backdrop under crossed areas; only the newest sixteen
+;; ordinary marks remain. Periscopes interpret eight byte scripts with pose/hold commands, $FE probes
+;; and $FF termination, plus an independent wake timer.
+;;
+;; make-background-world creates state. background-start-leaf!/periscope! and background-step-active!
+;; serve production events. Placement/frame accessors and grounded-leaf-visible-parts supply drawing
+;; data; background-erase-crawler-trail! applies erasure. Periscope showcase functions capture all
+;; eight scripts, while the larger worm remains a separate diagnostic effect.
 
 (provide make-background-world
          background-step!

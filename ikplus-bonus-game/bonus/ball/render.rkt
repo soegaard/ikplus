@@ -1,7 +1,21 @@
 #lang racket
 
-;;; Bonus / Ball / Render
-;; Draws the ball bonus, its fighter and shield, HUD and opt-in diagnostics.
+;;; Ball Bonus / Scene Drawing Unit
+
+;; Draws the ball bonus at the Amiga's logical 320-by-200 resolution before the application scales
+;; the result. It combines scenery, fighter/shield placement, moving balls, floor shadows, HUD and
+;; optional Christmas decorations and diagnostics.
+;;
+;; The exported ball-render@ unit imports shared application state through signatures and state
+;; links. It reads the installed bonus-session, physics world and score model, plus cached artwork
+;; and rendering resources. Published placements supply pixel coordinates and mirroring; projectile
+;; coordinates are converted from their fixed-point representation. Diagnostic outlines and FPS
+;; information are opt-in presentation layers.
+;;
+;; The unit provides draw-scene to the application presenter. Drawing consumes current model values
+;; without servicing physics or input, allowing repeated CPU/GPU repaint requests to show the same
+;; state consistently.
+
 (require "shadows.rkt")
 
 (require (except-in skia make-font)

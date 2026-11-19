@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Bonus / Ball / Hit Reaction
-;; Original hit-reaction animation, placement and reaction shadow rows.
+;;; Ball Bonus / Knockdown Animation
+
+;; Animates the defender after the first ball/body hit, using the two original knockdown streams and
+;; their floor-shadow rows. The session advances these foreground frames while balls and the dropped
+;; shield continue their object services.
+;;
+;; A reaction retains move $11 or $12, facing, a byte-wrapped two-pixel X anchor, pose, stream cursor
+;; and completion flag. Embedded entries are pose/displacement/flag triples: displacement is signed
+;; and facing-dependent, and bit $20 ends the stream. Pose spans clamp movement at arena edges.
+;; Shadow data contains eight 80-bit rows per reaction pose, separate from visible sprite pixels.
+;;
+;; make-hit-reaction chooses the stream from facing and incoming ball direction. reaction-step!
+;; advances one frame and its bounded displacement. reaction-placement supplies screen-space body
+;; placement; pose/move/finished accessors expose state. reaction-shadow-rows returns copied rows for
+;; rendering, and reaction-pose-ids lists required artwork.
 
 (require racket/vector "shield.rkt")
 

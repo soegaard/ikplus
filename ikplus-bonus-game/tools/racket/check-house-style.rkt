@@ -1,7 +1,22 @@
 #lang racket/base
 
-;;; Tools / Racket / Check House Style
-;; Reads Racket source locations and reports missing documentation or formatting violations.
+;;; Tools / Racket / House Style Checker
+
+;; Checks the mechanically verifiable parts of house-style.md across maintained Racket source. It
+;; reads syntax with source locations rather than instantiating the inspected modules, so checking a
+;; GUI, audio or command-line module does not run that module.
+;;
+;; The checker traverses definitions, units and submodules and inspects structure declarations,
+;; including local structures; quoted fixture data is excluded. Source lines provide the adjacent
+;; comments needed to check contracts, purpose descriptions and typed field explanations. Separate
+;; checks cover introductory comments, heading placement, blank lines, tabs and the 102-character
+;; line limit. These checks establish documentation structure; explaining purpose, representations
+;; and algorithms accurately still requires review.
+;;
+;; check-source checks supplied text and returns issues, check-file reads and checks a path, and
+;; maintained-racket-files enumerates the source tree while excluding generated/cache directories.
+;; The command-line entry point reports issues for the maintained game tree and exits unsuccessfully
+;; when any are found.
 
 (require racket/file racket/list racket/path racket/port racket/runtime-path racket/string)
 (provide check-source check-file maintained-racket-files)

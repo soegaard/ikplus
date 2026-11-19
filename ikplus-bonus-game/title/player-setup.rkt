@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Title / Player Setup
-;; Multiplayer join/confirm/clear setup model.
+;;; Title / Multiplayer Join Model
+
+;; Models the local two- or three-player assignment screen without GUI or device polling. A
+;; player-setup contains the requested human count and an immutable white/red/blue source vector;
+;; entries are 'keyboard, controller instance IDs or #f.
+;;
+;; Joining fills a requested slot while source-assignment helpers prevent one device from owning two
+;; players. The last join does not itself start play: confirmation must be a fresh action after the
+;; setup was already complete. Clearing a slot returns a new setup value.
+;;
+;; make-player-setup optionally assigns the initiating source to white. player-setup-act applies
+;; join/clear/confirm and returns the new model plus a start flag. player-setup-ready? checks all
+;; human slots, player-setup-clear empties one, and next-player-count cycles the title selector
+;; through one, two and three.
 
 (require "../input/players.rkt")
 

@@ -1,7 +1,16 @@
 #lang racket/base
 
-;;; Campaign / Tests / Bomb Tests
-;; Bomb difficulty, campaign scheduling and score handoff.
+;;; Campaign / Bomb Handoff and Award Tests
+
+;; Checks automatic bomb progression at the round-five continuation into round six. A helper places
+;; an already qualified fight at that boundary, then advances the real campaign and bomb session.
+;;
+;; The tests verify that kick awards reach the guarded cumulative fight score and that completion
+;; resumes fight seven. A two-human case checks separate red/white turns at one frozen bonus
+;; difficulty, preventing participant changes from restarting progression or sharing score ownership.
+;;
+;; Run with raco test. These fixtures isolate campaign handoff behavior; bomb motion and contact edge
+;; cases are covered by the bomb subsystem's own tests.
 
 (require rackunit "fixtures.rkt" "../session.rkt" "../../bonus/bomb/session.rkt"
          "../../fight/state.rkt")

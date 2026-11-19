@@ -1,7 +1,23 @@
 #lang racket/base
 
-;;; Audio / Mod Player
-;; MOD parsing, tracker sequencing and sample playback state.
+;;; Audio / Four-Channel MOD Player
+
+;; Parses and plays the tracker scores used by Christmas mode, producing four voice samples for the
+;; shared music mixer. It supports 31-instrument, four-channel MODs with note playback and Bxx jump,
+;; Cxx volume, Dxx pattern-break and Fxx speed/tempo commands. E0x is accepted as a hardware filter
+;; marker without changing the digital mix; other tracker effects are unsupported.
+;;
+;; A mod-score holds order bytes, decoded pattern/row/channel cells, instrument descriptors and
+;; addressed signed sample memory. Instrument attack/repeat addresses are byte addresses and their
+;; lengths are 16-bit word counts; periods and signed finetune set pitch. Each mod-voice combines a
+;; Paula emulator with its selected instrument. Tracker tick boundaries accumulate exact rational
+;; output-frame durations, avoiding drift when tempo does not divide the sample rate.
+;;
+;; load-mod validates and decodes a file. make-mod-player creates looping or one-pass playback;
+;; mod-next-frame! services due ticks and returns four samples. One-pass mode detects revisited
+;; order/row positions as completion. make-mod-playlist and mod-playlist-next-frame! play each score
+;; once, advance at exact frame boundaries and wrap the list. Frame/finished accessors expose
+;; progress without advancing it.
 
 (require racket/file racket/format racket/match
          "music-bank.rkt" "paula-voice.rkt" "sample-bank.rkt")

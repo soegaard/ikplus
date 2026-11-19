@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Game / Number
-;; Implements byte/word wrapping and packed-BCD arithmetic.
+;;; Game / Amiga Integer and Decimal Arithmetic
+
+;; Provides the small numeric operations needed to preserve the original machine's byte arithmetic
+;; and decimal score representation in Racket's unbounded integers. Callers choose explicitly between
+;; binary wrapping, signed interpretation and packed-BCD arithmetic.
+;;
+;; u8 keeps the low eight bits. s8 and s16 interpret an already masked byte or word as signed; they
+;; do not first wrap an arbitrary integer. flag? tests a bit mask. Packed BCD stores one decimal
+;; digit per nibble, so ordinary binary addition would produce incorrect score and time carries.
+;;
+;; bcd+ adds valid packed-BCD operands with a fresh carry chain and a specified digit limit. bcd-sub1
+;; decrements a nonzero two-digit clock byte; callers must handle zero. bcd->integer converts the
+;; encoded digits for ordinary numeric comparisons or display outside the original representation.
 
 (provide u8 s8 s16 flag? bcd+ bcd-sub1 bcd->integer)
 

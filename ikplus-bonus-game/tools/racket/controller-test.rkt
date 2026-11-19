@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Tools / Racket / Controller Test
-;; Interactive controller probe and saved event recording.
+;;; Tools / Racket / Controller Diagnostic and Recorder
+
+;; Inspects SDL controller discovery and input independently of gameplay. The default entry point
+;; opens a guided test window for D-pad directions, buttons, combined input and reconnects. --list
+;; instead polls and reports devices and current state in the terminal.
+;;
+;; The controller driver supplies both raw joystick observations and mapped game input. A recording
+;; retains distinct observations with monotonic time offsets, device/runtime information and a
+;; bounded event count; unchanged polls are omitted and truncation is reported. This keeps the JSON
+;; useful for reproducing a mapping without recording an unbounded polling stream.
+;;
+;; Use --record PATH to save the trace and --seconds to bound the session. The controller mode, GUID
+;; and mapping-file options pass through the same validation used by the game. Existing recording
+;; files are rejected before the session starts. GUI callbacks or the terminal polling loop own the
+;; driver lifetime and save the recording when the run ends; there is no public game API here.
 
 (require json racket/class racket/cmdline racket/format racket/list racket/string
          "../../input/controller.rkt" "../../input/profiles.rkt")

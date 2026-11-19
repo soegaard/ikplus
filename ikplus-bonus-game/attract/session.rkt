@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Attract / Session
-;; Idle-loop phases, delays, generations and interruption state.
+;;; Attract Mode / Idle-Loop State Machine
+
+;; Owns the automatic title -> computer fight -> Top 50 -> title cycle independently of any GUI or
+;; scene implementation. Human takeover cancels the loop; a reset restores its initial deterministic
+;; seed and cycle count.
+;;
+;; An attract-session stores inactive/title/demo/scores phase, a generation incremented at every
+;; phase change, completed cycles and the seed carried forward. Completion must match both phase and
+;; generation, preventing a delayed score-load or scene callback from resurrecting an older loop.
+;; attract-event is an immutable trace value carrying phase/generation and optional scene
+;; timing/detail.
+;;
+;; make-attract-session creates an inactive loop. attract-activate!, attract-cancel! and
+;; attract-reset! control its lifetime. attract-current? validates pending work, and
+;; attract-complete! accepts a current completion and returns the next scene action. Accessors let
+;; adapters observe progression without owning its transitions.
 
 (provide make-attract-session attract-session-phase attract-session-generation
          attract-session-cycles attract-session-seed attract-current?

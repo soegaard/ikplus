@@ -1,7 +1,17 @@
 #lang racket/base
 
-;;; Input / Tests / Replay Tests
-;; Controller replay behavior and action routing.
+;;; Input / Keyboard and Controller Bonus Equivalence
+
+;; Replays matching logical input through the keyboard and NES30 fixture paths into real ball and
+;; bomb models. This verifies that common input encoding produces the same gameplay, beyond merely
+;; matching sampled button bits.
+;;
+;; The ball case checks all D-pad diagonals against the shield state machine's resulting poses. The
+;; bomb case uses a seeded session and Down presses separated by releases to compare accepted kicks.
+;; Fixtures use original banks where required and avoid physical devices or GUI events.
+;;
+;; Run with raco test. A mismatch indicates that input translation, release gating or bonus input
+;; consumption differs between the two supported control sources.
 
 (require rackunit racket/list
          "fixtures.rkt" "../actions.rkt" "../profiles.rkt" "../state.rkt"

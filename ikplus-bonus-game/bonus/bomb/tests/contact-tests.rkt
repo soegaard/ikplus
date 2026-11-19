@@ -1,7 +1,17 @@
 #lang racket/base
 
-;;; Bonus / Bomb / Tests / Contact Tests
-;; Bomb/kick/fighter contact geometry regressions.
+;;; Bomb Bonus / Blitter Contact Edge Cases
+
+;; Tests bomb-mask overlap at positions where a simple geometric rectangle would differ from the
+;; original blitter addressing. A fixture helper marks chosen bits in a 40-byte-stride one-bit plane,
+;; and real bomb silhouettes supply source pixels.
+;;
+;; Cases cover the left-edge address behavior, interior and horizontally clipped alignment,
+;; raw-coordinate normalization/rejection and clipping at the bottom of the screen. These assertions
+;; protect the address arithmetic independently of the turn scheduler and fighter animation.
+;;
+;; Run with raco test. All contacts are computed from in-memory masks; no renderer or GUI is
+;; required.
 
 (require rackunit "../bank.rkt" "../contact.rkt")
 

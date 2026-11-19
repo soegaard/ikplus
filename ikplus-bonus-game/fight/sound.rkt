@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Fight / Sound
-;; Fight sound requests, priority and promotion.
+;;; Fight / Pose Effects and Request Priority
+
+;; Converts fight pose changes and delayed reactions into original sound-effect intents. It performs
+;; game-side selection and arbitration; the audio worker later renders the selected sample.
+;;
+;; fight-sound-state tracks prior poses, a delayed-effect timer and separate foreground/service
+;; request slots. Each request carries effect ID, priority lane, diagnostic source and optional
+;; fighter slot. The original pose matrix distinguishes ordinary actions, dealt hits and received
+;; hits. Scanning order and overwrites matter because only the highest-priority queued request is
+;; promoted.
+;;
+;; make-fight-sound creates cleared tracking state. dispatch-pose-sounds! examines changed poses;
+;; pose-sound-selection exposes the table lookup. fight-sound-request! queues an effect,
+;; fight-delay-step! services a follow-up timer, and fight-promote-sound! removes the winning request
+;; and supplies its original randomized period in an effect-intent.
 
 (require "../audio/protocol.rkt" "bank.rkt" "../game/number.rkt" "random.rkt" "state.rkt")
 

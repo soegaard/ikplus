@@ -1,7 +1,17 @@
 #lang racket/base
 
-;;; Bonus / Bomb / Tests / Presentation Tests
-;; Bomb pixels, shadows and palette presentation checks.
+;;; Bomb Bonus / Pixels, Palette and Layering
+
+;; Checks the final bomb image using a fresh turn, a minimal fight HUD and the original fighter/bomb
+;; banks. Pixel assertions operate on RGBA output at logical 320-pixel screen width.
+;;
+;; The tests verify opaque black bomb bodies, floor marks, red blast colors above the floor,
+;; explosion overlap over the fighter and the third human's independent blue clothing. A backend
+;; comparison checks native-size raster and Metal output for equality when GPU rendering is
+;; available.
+;;
+;; Run with raco test using the game's Skia collections. These are rendering checks rather than
+;; contact-mask or object-motion tests.
 
 (require rackunit skia skia/gpu "../bank.rkt" "../session.rkt" "../render.rkt"
          (submod "../session.rkt" test-support)

@@ -1,7 +1,17 @@
 #lang racket/base
 
-;;; Audio / Tests / Sample Bank Tests
-;; Effect bank validation, resampling and backend fixtures.
+;;; Audio / Effect Conversion and Resampling Tests
+
+;; Checks the original effect ranges and the PCM conversion boundary used before playback. Known
+;; signed samples verify eight-to-sixteen-bit expansion, gain scaling, stereo duplication and padding
+;; of a final output block.
+;;
+;; The ordinary tests are device-free. A separately enabled native resampling case checks fractional
+;; Paula source rates and the final frame count after draining libsoxr, preventing pitch/duration
+;; errors caused by rounding or an omitted resampler tail.
+;;
+;; Run with raco test for the default checks; the native smoke workflow enables the optional
+;; resampling path with the game's audio dependencies.
 
 (require rackunit "../sample-bank.rkt" "../pcm-backend.rkt")
 

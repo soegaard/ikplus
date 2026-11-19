@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Input / State
-;; Held controls, consumption, focus, release gates and connection generations.
+;;; Input / Release Gates and Logical Controls
+
+;; Turns sampled buttons and held keys into safe gameplay controls and fresh command edges. Focus
+;; changes, reconnects and scene transitions must not turn an already held button into an unintended
+;; new action.
+;;
+;; pad-input tracks device identity, connection generation, sample sequence, raw button bits and a
+;; blocked mask. A controller must be observed neutral while focused before it is armed. Stale
+;; samples are rejected, and consumed contributors remain hidden until their actual release.
+;; pad-observation reports newly pressed bits and connection changes; controls is a five-boolean
+;; direction/Fire snapshot with opposed directions cancelled.
+;;
+;; make-pad-input and the pad-input-* operations expose the per-controller latch. read-controls
+;; combines the requested keyboard/pad inputs. The game-input-* functions wrap one keyboard and one
+;; pad for solo play and replay fixtures; multiplayer uses the independent latches managed by
+;; players.rkt.
 
 (require "controller.rkt" "profiles.rkt" "keyboard.rkt")
 

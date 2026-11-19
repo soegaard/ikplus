@@ -1,7 +1,23 @@
 #lang racket/base
 
-;;; Campaign / Session
-;; Campaign rounds, qualification, scores and per-human bonus turns.
+;;; Campaign / Fight and Bonus Progression
+
+;; Connects qualifying fight rounds to alternating ball and bomb bonuses and back to the retained
+;; fight. Solo campaigns follow original elimination; local multiplayer keeps every human and gives
+;; each a separate bonus turn.
+;;
+;; A campaign owns the fight, independent ball/bomb/message random streams, separate bonus
+;; difficulties and a shared master service byte. Active ball-run or bomb-run records retain the
+;; authorized fight handoff, remaining participants, current turn and result holds. Generations
+;; invalidate resets/aborts; revisions mark scene or participant boundaries for the GUI catch-up
+;; loop. Awards carry BCD hundreds and sequence numbers, checked against the handoff token before
+;; crediting the active slot.
+;;
+;; make-campaign-session initializes progression. campaign-step! services one fight or active bonus
+;; participant and returns a campaign-service with sound/transition results. campaign-view adapts
+;; current presentation to the fight compositor. Reset/abort operations invalidate pending work;
+;; accessors expose phase, participant, difficulty and summaries. Bonus completion retains entropy,
+;; advances that bonus's difficulty modulo eight and resumes the matching fight handoff.
 
 (require "presentation.rkt"
          "../bonus/bomb/bank.rkt" "../bonus/bomb/session.rkt"

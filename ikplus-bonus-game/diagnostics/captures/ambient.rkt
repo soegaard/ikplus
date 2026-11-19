@@ -1,7 +1,21 @@
 #lang racket
 
-;;; Diagnostics / Captures / Ambient
-;; Records and exports ambient, bird, Pac-Man and leaf-eater showcase frames.
+;;; Captures / Creature and Leaf-Eater Export
+
+;; Records four-panel showcases for fish/spiders/crawlers, bird variants, Pac-Man paths or
+;; leaf-eating crawlers and controls. The exported ambient@ unit supplies ambient^ and owns selected
+;; panel order, independent models, snapshots and export state.
+;;
+;; captured-ambient-frame values freeze each panel's views, water phases and optional surviving leaf
+;; pieces. Leaf panels retain separate backgrounds so one crawler's erasure cannot affect another's
+;; comparison. Export paints the same masked atlases as live rendering onto a reusable four-panel CPU
+;; surface, writing coordinate/pose/thread CSV data, viewer files and numbered PNGs in an unused
+;; directory.
+;;
+;; preview-ambient! chooses and starts the showcase. begin-ambient-export! stops normal simulation
+;; and encodes a bounded batch per GUI callback. cancel-ambient-capture! or finalization releases the
+;; timer/surface and restores interactive service, or exits an automatic run. Progress and recording
+;; accessors connect to the service and diagnostics units.
 
 (require racket/class
          racket/file

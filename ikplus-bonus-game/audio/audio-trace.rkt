@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Audio / Audio Trace
-;; Audio request, promotion and submission trace records.
+;;; Audio / Request-to-Output Trace
+
+;; Correlates a sound's model request, application scheduling and worker output so collision-to-sound
+;; delay can be inspected. The trace stores measurements; it does not schedule playback or change the
+;; audio clocks.
+;;
+;; An audio-trace owns a bounded 4096-row ring with a monotonically increasing ordinal and scene
+;; label. Rows combine simulation tick/context with monotonic millisecond timestamps, worker
+;; generation and command sequence where available. Wrapping discards the oldest rows while
+;; preserving event numbering.
+;;
+;; make-audio-trace creates a recording. audio-trace-model!, audio-trace-program! and
+;; audio-trace-output! record the three stages; set-audio-trace-scene! updates the label.
+;; save-audio-trace! writes chronological CSV rows. The application detaches a recording before
+;; handing it to a writer thread so saving does not race with further recording.
 
 (require racket/format racket/list racket/path "protocol.rkt")
 

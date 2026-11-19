@@ -1,11 +1,24 @@
 #lang racket
 
-;;; Tools / Racket / Ball Demo
-;; Command-line demonstration of deterministic ball motion.
+;;; Tools / Racket / Ball Trajectory Export
+
+;; Runs the deterministic ball world without a window and writes its motion to CSV for plotting or
+;; comparison. From the game directory, run racket tools/racket/ball-demo.rkt [ticks] [seed] and
+;; redirect standard output to a file. Defaults are 800 services and seed 6536 ($1988).
+;;
+;; Each service advances the world once at 50 Hz, then emits one row per live ball. Rows contain the
+;; service tick and seconds, slot, reconstructed display-pixel x/y, raw fixed-point velocities,
+;; sprite variant, animation phase, flags and bounce count. Pixel coordinates are presentation
+;; values; vx_raw and vy_raw retain the world's original arithmetic units.
+;;
+;; This script has no public library API. Its top-level loop stops at the requested limit or when the
+;; world finishes, writes a header before the rows, and sends the final tick/spawn/finished/hit
+;; summary to standard error so it does not corrupt the CSV stream.
+
 (require "../../bonus/ball/world.rkt")
 
 ;; Usage:
-;;   racket demo.rkt [ticks=800] [random-seed=6536] > trajectories.csv
+;;   racket tools/racket/ball-demo.rkt [ticks=800] [random-seed=6536] > trajectories.csv
 ;; All x/y output values are reconstructed original display pixel positions.
 
 ; argv : any/c

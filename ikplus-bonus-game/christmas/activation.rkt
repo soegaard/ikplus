@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Christmas / Activation
-;; Recognize the XMAS activation sequence and reset partial input.
+;;; Christmas / XMAS Key-Sequence Matcher
+
+;; Recognizes the seasonal easter egg from fresh key-down events without stealing unrelated scene
+;; shortcuts. The matcher keeps a prefix length and timestamp; callers decide whether the resulting
+;; command should toggle the theme.
+;;
+;; Matching is case-insensitive, permits Shift and expires a partial sequence after a two-second gap.
+;; Modified ordinary input or an interruption resets the prefix, while a new X can start again
+;; immediately. The result is 'prefix or 'toggle when the key is consumed, and 'pass when normal
+;; shortcut handling should continue. Thus M only stops being the sound shortcut while it belongs to
+;; a valid XMAS prefix.
+;;
+;; make-christmas-activation creates the latch, christmas-key! processes one timed key, and
+;; christmas-reset-prefix! clears it at scene/focus boundaries.
 
 (provide make-christmas-activation christmas-reset-prefix! christmas-key!)
 

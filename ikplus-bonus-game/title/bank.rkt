@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Title / Bank
-;; Original title art, tables, poses and integrity metadata.
+;;; Title / Validated Original Artwork and Tables
+
+;; Loads the original title assets and the fighter data needed for its miniature combat preview. The
+;; runtime consumes this packaged bank rather than requiring the reconstructed source checkout.
+;;
+;; The bank maps source labels to immutable byte tables and caches selected big-endian word vectors
+;; for palettes and scripts. Twenty-two replica records describe phase offsets, reflection, size and
+;; planar destinations. Ninety-six body poses contain normal/mirrored lists of 16-pixel mask strips
+;; with offsets in the original 160-byte row layout. A fingerprint identifies the validated binary
+;; blob.
+;;
+;; load-title-bank verifies manifest layout, digests and expected table sizes, then decodes those
+;; structures. title-bank-data and title-bank-words expose named tables; replica/pose/fingerprint
+;; accessors supply preview composition and deterministic capture checks.
 
 (require json racket/file racket/runtime-path
          "planar.rkt")

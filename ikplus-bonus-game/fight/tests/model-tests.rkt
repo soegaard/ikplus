@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Fight / Tests / Model Tests
-;; Fight model, moves, scoring and trousers regressions.
+;;; Fight / Original Model Regression Tests
+
+;; Exercises the reconstructed fight rules against original table behavior and observed examples,
+;; without a GUI event loop. Fixtures load the packaged fight bank and create seeded sessions with
+;; sound playback disabled; tests can place fighter poses, facings and coarse anchors directly.
+;;
+;; The checks cover control-map selection, held/reversed animation, AI target aliases and random draw
+;; order, contact endpoints, BCD carries, score latches, belt thresholds and result rankings.
+;; Service-loop cases distinguish 50 Hz time from fighter publication, ensuring a newly scored hit
+;; does not expose its reaction too early. Additional replays check sound priority, bonus suspension,
+;; trousers activation and independence from batching or extra presentation reads.
+;;
+;; Run with raco test. RackUnit failures identify the specific original rule or ordering invariant
+;; that changed.
 
 (require "../../app/options.rkt" "../../input/scene-actions.rkt")
 

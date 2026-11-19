@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Highscore / Table
-;; Default table, candidate qualification and score insertion.
+;;; High Scores / Ranking and Candidate Insertion
+
+;; Implements the Top 50's data rules independently of scene animation, joystick input and
+;; persistence. A table is an immutable vector of 51 score-row records: fifty visible entries and the
+;; original insertion workspace row.
+;;
+;; Scores are four packed-BCD digits in hundreds, with two trailing display zeros omitted. Initials
+;; are three original-font glyph bytes. Stable row/attempt IDs support save retries without duplicate
+;; insertion. Candidate preparation uses stable descending ordering and preserves the original
+;; wrapped score-byte-sum special case when deciding qualification.
+;;
+;; make-default-highscore-table builds the retail defaults. prepare-highscore-candidate returns the
+;; working table, index and outcome; apply-highscore-attempt merges a completed attempt idempotently.
+;; set-highscore-initials copies an edited row. highscore-rank, highscore-visible-rows and
+;; highscore-candidate-viewport provide the visible ranking and six-row window; validators define
+;; accepted BCD/glyph values.
 
 (require racket/list racket/vector "bank.rkt" "../game/number.rkt")
 

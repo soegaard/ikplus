@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Title / Palette
-;; Title palette streams and publication.
+;;; Title / Working, Visible and Raster Colors
+
+;; Implements title color fades, cycling and copper-style scanline wipes separately from planar
+;; bitmap drawing. This preserves the original distinction between palette values being prepared and
+;; colors already visible in a frame.
+;;
+;; A title-palette contains sixteen working and visible RGB12 words, an RGBA lookup buffer, eight
+;; decoded wipe bands and counters for fades/help-stream rotations. Publication copies working
+;; colors; direct writes update both immediately. Fades move channel components toward a target on
+;; admitted visits, puzzle colors rotate under master-bit timing, and the help stream controls
+;; delayed rotations.
+;;
+;; make-title-palette/reset initialize state. palette-install!, palette-direct! and palette-publish!
+;; implement the two update paths. Fade, wipe, puzzle and help operations advance their respective
+;; effects. palette-write-rgba! converts a planar frame using visible colors and optional per-row
+;; wipe palettes.
 
 (require "bank.rkt" "planar.rkt")
 

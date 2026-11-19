@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Fight / Animation
-;; Original fighter move/pose interpreter and displacement.
+;;; Fight / Fighter Animation Interpreter
+
+;; Interprets the original move streams that turn a fighter's requested action into poses,
+;; displacement, turns and recovery. It mutates fighter records in fight-state; the session decides
+;; when the resulting poses become visible.
+;;
+;; A move ID selects a range in parallel byte streams for pose IDs, displacement and flags. Each
+;; fighter retains current/next cursors, hold and reversal state, and a coarse X anchor in two-pixel
+;; units. Flag bits control turning, painter order, held frames, interruption and recovery. Byte
+;; wrapping and edge clamps reproduce the original movement rules, including movement when a
+;; reversible stream is traversed backward.
+;;
+;; force-move! starts a specified stream immediately. select-request! starts the requested move or an
+;; idle variation, including the trousers gag. update-animation! advances, holds, reverses or
+;; recovers one fighter according to input and flags. displaced-x exposes the horizontal wrapping and
+;; arena-boundary calculation for callers and regression tests.
 
 (require "bank.rkt" "../game/number.rkt" "random.rkt" "state.rkt")
 

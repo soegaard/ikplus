@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Christmas / State
-;; Seasonal enablement and deterministic animation state.
+;;; Christmas / Independent Decorative Clock
+
+;; Tracks seasonal activation, its temporary notice and deterministic snow/light animation without
+;; consuming gameplay entropy. The application advances this clock at accepted service boundaries, so
+;; pause and manual stepping remain consistent with other presentation.
+;;
+;; christmas-state contains enablement, a cache revision, weather tick and notice countdown.
+;; christmas-snapshot returns an immutable christmas-view. Forty-eight flakes follow fixed privately
+;; seeded trajectories in sixteenths of a pixel, with a small sway table and wrapping into the
+;; 320-by-200 courtyard; ten near flakes use larger stamps. Four light phases change every
+;; twenty-five weather ticks.
+;;
+;; make-christmas-state and christmas-set-enabled! initialize/toggle the mode, restarting weather on
+;; enable. christmas-step! advances time and notice lifetime. christmas-snowfall computes visible
+;; snow-pixel values and christmas-light-phase chooses the bulb frame without mutating game models.
 
 (provide make-christmas-state christmas-set-enabled! christmas-step!
          christmas-state-enabled? christmas-snapshot

@@ -1,9 +1,21 @@
 #lang racket/base
 
-;;; Fight / Pause
-;; Original animated pause script, saved positions and six-body presentation.
+;;; Fight / Animated Pause Choreography
 
-;; $5B30..$5CC8: the pause routine borrows the live animation interpreter.
+;; Recreates the Amiga pause dance by borrowing the live fighter animation interpreter, as in the
+;; routines at $5B30..$5CC8. The fight session calls this at its normal publication boundaries while
+;; the round clock is held.
+;;
+;; pause-display saves each fighter's coarse X anchor and facing, three cursors into a 13-move
+;; script, and an effects-enable flag. The embedded anchors use two-pixel units; script entries are
+;; move IDs. Each dancer advances to the next scripted move only at an interruptible animation frame.
+;; Two displaced copies of each fighter make the six-body display.
+;;
+;; enter-pause! saves placement and starts staggered choreography. advance-pause! advances its moves,
+;; and pause-picture! publishes the duplicated bodies. leave-pause! restores saved placement and idle
+;; animation. toggle-pause-effects! controls whether the session may dispatch pose sounds during the
+;; dance.
+
 (require "animation.rkt" "../game/number.rkt" "random.rkt" "state.rkt")
 
 (provide (struct-out pause-display) enter-pause! advance-pause! pause-picture!

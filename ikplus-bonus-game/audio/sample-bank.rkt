@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Audio / Sample Bank
-;; Load, verify and prepare original effect sample banks.
+;;; Audio / Verified and Resampled Effects
+
+;; Loads the extracted original sound effects and prepares every supported pitch variant before
+;; real-time playback begins. Keeping decoding and resampling out of the worker's normal write loop
+;; avoids a burst of computation at each collision.
+;;
+;; Source samples are signed eight-bit PCM verified against manifest IDs, lengths and hashes.
+;; Playback periods represent Paula clock divisors, so pitch changes the effective source rate.
+;; Prepared entries are mono native-endian signed-16-bit PCM at output-rate, keyed by effect ID and
+;; period. The optional fight set extends the bonus-only sample collection.
+;;
+;; read-sample-bank validates the source bytes. effect-period implements the bonus spawn/tick pitch
+;; rule. signed8->signed16 expands samples, resample-pcm uses libsoxr and normalizes the final frame
+;; count, and prepare-effect-bank builds the playback lookup. pal-clock, output-rate and effect-ids
+;; expose the shared timing and sample conventions.
 
 (require json racket/file racket/runtime-path)
 

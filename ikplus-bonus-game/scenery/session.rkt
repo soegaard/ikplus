@@ -1,7 +1,22 @@
 #lang racket/base
 
-;;; Scenery / Session
-;; Single-event scenery selection, random draw order and mode gates.
+;;; Scenery / Single-Event Production Scheduler
+
+;; Selects and services the original courtyard events, keeping one production animation slot shared
+;; between creatures, leaves, visitors and periscopes. Water and foam continue alongside that slot.
+;;
+;; scenery-world tracks event code 0..7, deferred initialization, location/art parameters, request
+;; flags, random draw count and cycling crawler/visitor indices. service-context supplies the owner's
+;; incremented master byte, game mode and score-border gate. Bonus modes and an active border block
+;; new selection while requests remain pending. Request priority precedes random selection; even
+;; failed timing gates consume the original preliminary random draw. Selecting and initializing an
+;; event occur on separate services.
+;;
+;; make-scenery-world links background/ambient models and entropy. scenery-service! updates water,
+;; foam, active events and crawler leaf erasure. scenery-request! latches supported requests;
+;; scenery-force-preview! bypasses normal scene selection for diagnostics. scenery-cancel-event!
+;; stops animation and hides retained leaves without random draws, and scenery-visible-grounded
+;; supplies surviving presentation marks.
 
 (require "ambient.rkt" "background.rkt"
          "water.rkt" "foam.rkt"

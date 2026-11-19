@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Input / Tests / State Tests
-;; Held/consumed controls, fresh edges, focus and release gates.
+;;; Input / Held State and Fresh Edge Tests
+
+;; Tests input normalization and release gating with constructed samples and the recorded NES30 USB
+;; observations. Logical direction/Fire snapshots are checked separately from the fresh edges used
+;; for menus and pause commands.
+;;
+;; Cases cover the Amiga bit encodings, opposed directions, independent keyboard/pad releases and
+;; separate Fire contributors. Transition tests ensure one press toggles pause once, Select sees the
+;; pre-existing pause state, and attach/reconnect/focus changes require observed neutral input. The
+;; recorded fixture then checks that physical NES30 directions and buttons produce the expected held
+;; controls and commands.
+;;
+;; Run with raco test; the recording is replayed as data and does not open a native controller.
 
 (require json rackunit racket/file racket/list racket/runtime-path
          "fixtures.rkt" "../actions.rkt" "../controller.rkt" "../profiles.rkt" "../state.rkt")

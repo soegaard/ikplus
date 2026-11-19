@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Fight / Contact
-;; Resolve fighter contact and attacks.
+;;; Fight / Attack Contact Resolution
+
+;; Resolves attacks between the three fighters using the original pose and collision tables. A
+;; contact is a model event: this module decides its score and reaction, while the session's
+;; publication order controls when that reaction is shown.
+;;
+;; fight-contact records the attacker and target slots, attack/shape indices, first overlapping
+;; vertical lane, coarse horizontal geometry, packed-BCD score and reaction descriptor. Coordinates
+;; and reach use two-pixel units with byte wrapping. Eligible attack poses are searched in reverse
+;; table order, then up to six enabled lanes are tested against the target's collision shape.
+;;
+;; resolve-contact performs one candidate test and returns a fight-contact or #f. check-contacts!
+;; scans the original directed pair order, applies accepted hits and follows the post-hit skip table.
+;; Committing a hit updates points, score latches, recovery and impact/award markers and emits the
+;; diagnostic contact event.
 
 (require racket/vector "animation.rkt" "bank.rkt" "../game/number.rkt" "score.rkt" "state.rkt")
 

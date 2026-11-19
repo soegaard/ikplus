@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Input / Tests / Multiplayer Tests
-;; Device-to-player ownership and recovery/reassignment.
+;;; Input / Multiplayer Assignment Tests
+
+;; Checks device ownership, command arbitration and recovery with several simulated controllers,
+;; including devices sharing a GUID. Connection instance IDs and per-device latches must keep their
+;; controls distinct from one another and from the keyboard.
+;;
+;; The fixtures arm neutral devices, assign sources and feed held/action masks across scene changes.
+;; Tests verify independent fighter codes, a single pre-dispatch pause state for simultaneous
+;; commands, explicit rejoining after loss and a fresh Start press after the final player joins.
+;; Attract-mode cases distinguish demo navigation from human campaign commands.
+;;
+;; Run with raco test; all device observations are injected and no native controller access is
+;; needed.
 
 (require "../scene-actions.rkt")
 

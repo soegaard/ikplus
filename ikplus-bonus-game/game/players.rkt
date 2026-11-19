@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Game / Players
-;; Player-count rules, roster/color definitions and input-code validation.
+;;; Game / Player Slots and Rule Validation
+
+;; Defines the shared roster conventions used by startup, input assignment and fight progression.
+;; Human counts range from one to three, and slots always follow white, red, blue order. Solo play
+;; uses original campaign elimination; local multiplayer retains its human participants.
+;;
+;; Rosters are three-element vectors of human flags, normalized to immutable vectors. Control
+;; snapshots carry five-bit integers: the low four direction bits are active-low and bit 4 is
+;; active-high Fire. Two-element legacy snapshots receive a neutral blue entry when permitted; an
+;; active third human requires its own input.
+;;
+;; player-roster, player-rules and player-color derive settings from counts or slots.
+;; validate-player-options rejects unsupported launch combinations. normalize-roster and
+;; normalize-player-codes validate the vectors at subsystem boundaries rather than leaving malformed
+;; input to individual fighter routines.
 
 (provide player-count? player-roster player-rules player-color validate-player-options
          normalize-roster normalize-player-codes)

@@ -1,7 +1,21 @@
 #lang racket
 
-;;; App / Audio
-;; Owns the audio engine and coordinates sound, music and pause state with the GUI.
+;;; Application / Audio State and GUI Reports
+
+;; Connects the application's sound/music preferences and pause state to the audio supervisor. The
+;; exported audio@ unit supplies audio^ and owns the effects-engine reference, enable flags and the
+;; eventspace used for worker reports.
+;;
+;; Worker notifications are delivered back to the GUI eventspace before changing UI state.
+;; Readiness/failure information feeds diagnostics; the music-start reference aligns title animation
+;; with audible playback. Effect generation in the active fight/bonus model is coordinated with
+;; output gain, while the independent music enable flag remains separate. A cached audio-paused?
+;; value avoids publishing unchanged pause state repeatedly.
+;;
+;; toggle-sounds! and toggle-music! update their preferences and engine configuration.
+;; sync-audio-pause! reconciles full freeze/capture state with playback, and audio-status describes
+;; mute, startup, capture or effects-only conditions for diagnostics. Engine/eventspace accessors
+;; support startup and shutdown.
 
 (require racket/gui/base
          "../fight/session.rkt"

@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Audio / Protocol
-;; Shared audio intent and worker-message data definitions.
+;;; Audio / Cross-Place Playback Messages
+
+;; Defines the immutable prefab records exchanged between simulation, the application audio
+;; supervisor and the worker place. These records keep game decisions separate from wall-clock
+;; scheduling and can cross place channels without sharing mutable model state.
+;;
+;; An effect-intent carries the simulation tick, original sound ID, bonus spawn context, period and
+;; volume. play-effect adds a restart generation, sequence number and monotonic due time.
+;; playback-state is a complete desired-state snapshot, allowing unsent configuration updates to
+;; coalesce while retaining the pending effect. restart-prefill carries a deadline and reply channel
+;; for the pre-GC reserve handshake.
+;;
+;; audio-output-event reports a worker observation with its timestamp and request identity. The
+;; exported structure constructors, predicates and accessors are the interface; this module performs
+;; no playback, clock reads or message dispatch.
 
 (provide (struct-out effect-intent)
          (struct-out play-effect)

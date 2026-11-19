@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Fight / Palette Indices
-;; Named extra palette indices used by fighter composition.
+;;; Fight / Extended Palette Layout
+
+;; Defines the extra palette slots needed when original fighter graphics share a frame with local
+;; multiplayer text and Christmas hats. Keeping their allocation here prevents the body painter and
+;; scanline-palette builder from assigning different meanings to the same byte.
+;;
+;; Indices 0..15 retain the original scene colors. blue-gi-index and blue-belt-index separate the
+;; third human's clothing and belt from scenery colors; local-ink-index supplies readable local
+;; messages. hat-first-index begins the hat-art color range, whose size comes from
+;; christmas/hats.rkt.
+;;
+;; These exported constants are the module's interface. palette-width gives the total entries per
+;; scanline after the extensions, for buffer allocation and RGBA lookup.
 
 (require "../christmas/hats.rkt")
 

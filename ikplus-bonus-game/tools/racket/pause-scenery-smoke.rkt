@@ -1,10 +1,22 @@
 #lang racket/base
 
-;;; Tools / Racket / Pause Scenery Smoke
-;; Bounded animated-pause and scenery native checks.
+;;; Tools / Racket / Pause and Scenery Smoke Test
 
-;; Bounded model replay through the same fight/scenery service adapters as the
-;; desktop loop. Sparse reads exercise the snapshot boundary during pause.
+;; Exercises animated pause and scenery scheduling across model services and, optionally, a real game
+;; window. The default run replays both pause clock branches headlessly. Sparse presentation reads
+;; are included so that observation cannot silently become a second source of model advancement.
+;;
+;; The replay uses actual fight, pause and scenery state, then supplies service contexts for ball
+;; bonus and Top 50 modes. Assertions cover paused service ordering, actor placement and the
+;; admission of queued scenery events, including suppression while the initials border is active.
+;; These checks distinguish the master 50 Hz service clock from fight movement and presentation
+;; counters rather than treating every displayed frame as a simulation tick.
+;;
+;; The command-line entry point always performs the model replays. --native raster or --native metal
+;; additionally opens the application through its test-support launcher, exercises pause and resume,
+;; and checks responsiveness. It prints success only after the requested checks finish and exports no
+;; game runtime API.
+
 (require racket/class racket/cmdline racket/file racket/runtime-path
          "../../fight/bank.rkt" "../../fight/session.rkt" "../../fight/state.rkt"
          "../../scenery/session.rkt" "../../game/service-context.rkt"

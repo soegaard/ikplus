@@ -1,7 +1,22 @@
 #lang racket/base
 
-;;; Highscore / Session
-;; Browser scrolling, initials input, timeout and finalization.
+;;; High Scores / Browsing and Joystick Initials
+
+;; Runs the original qualification messages, three-character initials editor, acknowledgement and
+;; scrolling Top 50 browser. It uses a private fight presentation for the surrounding fighters,
+;; leaving the completed campaign untouched.
+;;
+;; highscore-session retains the immutable working table, optional mutable initials-entry, phase/hold
+;; counters, master-byte wraps and published scroll position. Initials use glyph bytes for space/A-Z
+;; with dot placeholders, repeated left/right selection and release-gated Fire confirmation. Timing
+;; separates 50 Hz services from speed-dependent fighter/table publications; wrap counts drive
+;; entry/browser timeouts. highscore-view copies the visible rows, fighter frame, cursor and border
+;; state for rendering.
+;;
+;; make-highscore-browser starts browsing; make-highscore-entry prepares a solo candidate.
+;; highscore-step! services one tick and input. highscore-disarm! requires Fire release, and
+;; highscore-finalize! emits at most one score-attempt. highscore-refresh-table! updates only a
+;; browsing session; highscore-presented-view reads presentation without advancing it.
 
 (require "fighters.rkt" "table.rkt" "../fight/bank.rkt" "../game/number.rkt"
          "../fight/session.rkt" "../fight/state.rkt" "../game/service-context.rkt")

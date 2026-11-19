@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Highscore / Tests / Model Tests
-;; Table insertion, browser and joystick initials entry.
+;;; High Scores / Ranking and Initials Replays
+
+;; Tests table qualification, browsing and joystick initials entry against original boundary
+;; behavior. Fixtures use the default Top 50, a private fight presentation and five-bit input codes,
+;; with bounded helpers advancing through message phases.
+;;
+;; Checks cover stable insertion, all wrapped score-byte-sum bypasses and the recorded Amiga sequence
+;; entering AEX for 8900 points. Editor tests distinguish held/released Fire, repeat timing, space/Z
+;; wrapping and masked clocks. Timeout must win over a simultaneous new press and save only the
+;; accepted prefix. NES30 fixtures verify A/B share the editor's Fire latch and only the assigned
+;; source edits initials.
+;;
+;; Run with raco test; no native controller, window or persistent score file is used.
 
 (require "../../input/scene-actions.rkt")
 

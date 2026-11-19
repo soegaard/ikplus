@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Fight / Painter
-;; Indexed fighter/sprite drawing and combined floor-shadow filtering.
+;;; Fight / Body, Sprite and Shadow Painters
+
+;; Provides low-level indexed painters used to compose fight frames and bonus presentations. It
+;; translates original body canvases and auxiliary sprites into a reusable logical-screen buffer,
+;; including mirroring, player colors and hit feedback.
+;;
+;; The overlay is 320 by 200 palette-index bytes. Fighter anchors are byte-wrapped two-pixel
+;; coordinates converted with 2*x-32; body art occupies an 80-by-96 canvas. Original indices coexist
+;; with local blue-player and hat entries. Fighter shadow masks are combined in the eight-row floor
+;; strip before the original width filter is applied, preserving overlaps between bodies.
+;;
+;; make-fight-painters! clears the overlay and returns pixel, sprite, body and shadow-filter
+;; procedures bound to its buffers and bank. paint-fight-body! uses those procedures to draw a
+;; published body or prop plus its score marker, knockdown marks and impact burst. Exported geometry
+;; and index constants keep the compositor consistent with these painters.
 
 (require "bank.rkt" "../game/number.rkt" "palette-indices.rkt" "state.rkt"
          "../christmas/hats.rkt")

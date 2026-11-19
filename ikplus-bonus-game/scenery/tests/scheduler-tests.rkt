@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Scenery / Tests / Scheduler Tests
-;; Scenery priority, gates, random draw order and active-event lifetime.
+;;; Scenery / Selection and Draw-Order Tests
+
+;; Tests production scenery scheduling with a finite scripted random source that fails on unexpected
+;; extra draws. A helper supplies explicit game mode and border state with fresh water/foam models,
+;; making timing and suppression gates deterministic.
+;;
+;; Cases verify retained requests during bonuses or initials borders, the discarded draw before an
+;; unsuccessful tick gate, and deferred initialization draws for fish. They also cover invisible
+;; fish-repeat boundaries, periscope script/location selection, leaf-site indexing and cancellation
+;; of retained marks. Forced diagnostic previews must still own only one event while bypassing
+;; ordinary ball-practice selection gates.
+;;
+;; Run with raco test; no graphics backend or native window is required.
 
 (require rackunit "../session.rkt" "../../game/service-context.rkt"
          "../ambient.rkt" "../background.rkt"

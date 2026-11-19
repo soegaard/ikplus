@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Audio / Pcm Backend
-;; Open/write/prime/close the racket-audio PCM device backend.
+;;; Audio / racket-audio Output Adapter
+
+;; Opens the native PCM sink and supplies the block-format operations needed by the audio worker.
+;; Device-specific details stay here rather than in the sequencer or game model.
+;;
+;; pcm-backend packages write/close callbacks, driver identity, channel count and startup-buffer
+;; duration. Output is native-endian signed 16-bit PCM at the shared output rate, preferably stereo
+;; with mono fallback. pcm-block-ms and pcm-block-frames define the normal 10 ms submission unit.
+;; File output receives a finalized WAV length on close because the underlying file sink can leave a
+;; placeholder header.
+;;
+;; open-pcm-backend creates the racket-audio sink. scale-pcm-block copies a mono effect range,
+;; applies gain, duplicates it for stereo when requested and optionally pads the final block. The
+;; backend's close callback releases the device and finalizes file output.
 
 (require racket/file "sample-bank.rkt")
 

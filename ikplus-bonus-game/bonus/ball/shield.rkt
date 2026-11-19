@@ -1,7 +1,21 @@
 #lang racket
 
-;;; Bonus / Ball / Shield
-;; Shield stance machine and fighter/shield placement; extract joystick encoding.
+;;; Ball Bonus / Shield Pose State Machine
+
+;; Implements the original seven-state shield selector and the paired fighter/shield placements used
+;; by drawing and collision. Direction input is interpreted relative to the previous side, so
+;; vertical-only movement preserves a left/right stance rather than selecting an unrelated absolute
+;; pose.
+;;
+;; shield stores a transition-table row 0..6. The joystick nibble maps through nine input commands
+;; into the seven-by-nine transition table; high-bit entries encode side-relative results. Separate
+;; tables select body pose, mirroring, shield view and anchors. Coarse X uses two-pixel units with
+;; the original 32-pixel screen correction; visible shield artwork also has view-specific padding.
+;;
+;; make-shield initializes the retail pose and shield-step! applies one direction nibble.
+;; held-fighter-placement and held-shield-placement package pixel coordinates for renderers and
+;; collision masks. Individual coordinate/view accessors and the exported original tables support
+;; validation; joystick-nibble re-exports the shared boolean encoder.
 
 (require "../../input/encoding.rkt")
 

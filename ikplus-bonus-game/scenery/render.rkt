@@ -1,7 +1,21 @@
 #lang racket
 
-;;; Scenery / Render
-;; Draws courtyard layers and recorded scenery views through explicit application interfaces.
+;;; Scenery / Shared Courtyard Painters
+
+;; Composes the courtyard background, water, foam, leaves, creatures and optional Christmas trim for
+;; gameplay and reference export. The exported scenery-render@ unit supplies scenery-render^ through
+;; explicit application state interfaces.
+;;
+;; Live models and immutable capture records share screen placements and atlas rectangles. Water
+;; contributes twenty-one reflection rows and eighteen shore sites; foam uses scanline-dependent
+;; palette lookup after low-bit replacement. Position-specific creature/periscope masking is already
+;; baked into atlas art. Landed leaf parts omit pixels erased by crawlers. Capture site numbers are
+;; separate diagnostic overlays.
+;;
+;; draw-courtyard! paints the complete ordered scenery. draw-water-effects, draw-periscope-views,
+;; draw-ambient-views and draw-leaf-parts also serve exporters, ensuring captured and live sprites
+;; use the same blit rules. These painters read animation state; scheduler/service modules alone
+;; advance it.
 
 (require racket/list
          (except-in skia make-font)

@@ -1,7 +1,22 @@
 #lang racket/base
 
-;;; Fight / State
-;; Fighter, round, state and published-display structures.
+;;; Fight / Mutable State and Published Views
+
+;; Defines the records shared by fight simulation and presentation, and the coordinate helpers used
+;; by AI and contact detection. Mutable fighter, fight-round, fight-sound-state and fight-state
+;; records hold ongoing simulation; immutable body, picture, HUD and display records describe what a
+;; renderer may show.
+;;
+;; Slots 0..2 identify white, red and blue. Fighter X anchors use two-pixel units before the
+;; renderer's 32-pixel subtraction, facing is a bit, and pose/move/cursor values refer to original
+;; byte tables. Round time, level and scores use packed BCD where documented below. Service ticks and
+;; published frame counters are separate clocks. Published records contain copied values rather than
+;; references to mutable fighters or rounds.
+;;
+;; The exported structure interfaces let subsystem modules update or inspect their specific fields.
+;; make-fighter creates cleared fighter state and fighter-at selects a slot. pair-geometry computes
+;; an orientation code and distance bucket from byte-wrapped facing anchors; fighters-facing?
+;; recognizes the two mutually facing codes.
 
 (require "../game/number.rkt")
 

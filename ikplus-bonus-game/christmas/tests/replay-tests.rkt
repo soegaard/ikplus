@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Christmas / Tests / Replay Tests
-;; Deterministic seasonal input and state replays.
+;;; Christmas / Gameplay Independence Replays
+
+;; Runs matching seeded campaigns with Christmas mode on and off to prove that decoration does not
+;; alter combat, bonus progression or scenery scheduling. Each fixture pairs campaign state with
+;; independent Christmas, scenery, water and foam models.
+;;
+;; A fixed seed-49 input sequence reaches both bonus games. Services advance theme time alongside the
+;; campaign, and comparisons deliberately omit decorative fields while retaining gameplay/scenery
+;; diagnostics. Rendering hats and toggling the theme therefore cannot hide changes in random draws,
+;; score, contacts or turn ordering.
+;;
+;; Run with raco test. These deterministic replays validate cosmetic isolation beyond the pixel-level
+;; checks in presentation-tests.rkt.
 
 (require rackunit
          "../assets.rkt" "../state.rkt"

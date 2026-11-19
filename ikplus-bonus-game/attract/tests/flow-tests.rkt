@@ -1,7 +1,16 @@
 #lang racket/base
 
-;;; Attract / Tests / Flow Tests
-;; Idle-loop phase, timeout and interruption tests.
+;;; Attract Mode / Phase and Generation Tests
+
+;; Checks the idle-loop controller without creating title, fight or score models. The fixture
+;; advances phases with explicit saved generations, making current and stale completion requests easy
+;; to distinguish.
+;;
+;; Assertions verify the title/demo/scores cycle, rejection of old or wrong-phase work, cancellation
+;; on manual takeover and deterministic reset behavior. This protects the transition protocol used by
+;; asynchronous application callbacks independently of scene rendering or timing.
+;;
+;; Run with raco test; the tests use only attract-session values and returned scene actions.
 
 (require rackunit "../session.rkt")
 

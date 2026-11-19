@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Audio / Tests / Music Mixer Tests
-;; Music/effects mixing, gains and player state checks.
+;;; Audio / PCM Mixing and Playlist Tests
+
+;; Checks the final software mix using original score data and packaged Christmas MODs, without
+;; sending PCM to hardware. Results are signed-16-bit frame sequences, allowing exact comparisons
+;; across different render block sizes.
+;;
+;; Tests verify that the fifth effect voice leaves all four music channels running, that pause holds
+;; cursors while writing silence, and that solo selection preserves stereo routing and playback
+;; state. Effect replacement/end boundaries, independent music disable and Christmas switching are
+;; checked at exact output frames. The complete seasonal playlist is also exercised across tune
+;; boundaries and wrapping.
+;;
+;; Run with raco test; deterministic PCM comparisons catch both sequencing and channel/gain
+;; regressions.
 
 (require rackunit racket/runtime-path
          "../effects-worker.rkt" "../mod-player.rkt" "../music-bank.rkt" "../music-mixer.rkt")

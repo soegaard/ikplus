@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Input / Sdl3
-;; SDL3 FFI, discovery, polling and NES30 mapping loading.
+;;; Input / SDL3 Native Adapter
+
+;; Implements the controller-driver callbacks over SDL3's input ABI. It initializes gamepad support
+;; and polling without taking ownership of the game's video or audio systems, and is loaded only when
+;; controller support is requested.
+;;
+;; Device descriptors use SDL instance IDs and GUIDs. Opaque device-handle records retain
+;; gamepad/joystick pointers, supported logical-button mappings and optional raw-inspection metadata.
+;; Raw axes are signed 16-bit values, buttons are native indices and hats are direction masks.
+;; Packaged NES30 USB mappings supplement SDL's mapping database; ordinary gameplay requires a usable
+;; mapped D-pad.
+;;
+;; open-sdl-driver loads the explicit IKPLUS_SDL3_LIBRARY or a platform library, binds the FFI,
+;; configures main-thread polling and installs mappings. It returns enumeration, open/read/close
+;; callbacks used by controller.rkt. Those callbacks own native handles and free them during device
+;; or driver shutdown.
 
 (require ffi/unsafe racket/format racket/list racket/runtime-path
          "controller.rkt" "profiles.rkt")

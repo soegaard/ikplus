@@ -1,7 +1,22 @@
 #lang racket/base
 
-;;; Tools / Racket / Christmas Smoke
-;; Seasonal replay and bounded native input/render checks.
+;;; Tools / Racket / Christmas Integration Smoke Test
+
+;; Checks that enabling seasonal artwork leaves gameplay unchanged and that the application can
+;; switch the theme during play. With no native option, the command runs the deterministic Christmas
+;; replay suite. --native raster or --native metal instead exercises a real game window through the
+;; test-support launcher.
+;;
+;; Native checks drive theme shortcuts and scene changes and inspect weather continuity using
+;; application snapshots. They use an isolated score file and keep captures in a requested --out
+;; directory, or a temporary directory otherwise. The optional benchmark records thirty seconds with
+;; the theme off and thirty seconds with it on, allowing frame timing to be compared under the same
+;; test workload.
+;;
+;; The command-line entry point selects the replay, native smoke run or --benchmark mode; a benchmark
+;; requires both --native and --out. --fullscreen applies to native runs. These are explicitly
+;; invoked checks with GUI/Skia requirements in native mode, rather than services used by the running
+;; game.
 
 (require racket/class racket/cmdline racket/file racket/runtime-path
          skia "../../christmas/state.rkt")

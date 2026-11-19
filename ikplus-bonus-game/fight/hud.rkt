@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Fight / Hud
-;; Fight HUD, belt display, glyphs and scene messages.
+;;; Fight / HUD and Message Drawing
+
+;; Draws the fight's score strip, belt reports and result announcements into an indexed foreground
+;; buffer. It shares the original glyphs and message scripts with the fight presentation rather than
+;; using platform text rendering.
+;;
+;; Callers supply pixel/sprite painting procedures and published fight-picture and fight-hud records.
+;; Scores, level and time retain packed-BCD values; glyph placement uses logical pixels and script
+;; cursor positions. Original messages contain control codes for numbers, rankings, cursor moves and
+;; enlarged text. Local multiplayer messages use a separate text color and centered backing
+;; rectangle.
+;;
+;; draw-fight-hud! paints scores, points, participant markers and status. draw-scene-message! handles
+;; local results or interprets the original message script, including the speaker. draw-belt-message!
+;; renders score-derived belt names. draw-glyph! is the shared bitmap character painter, with
+;; replacement, outline and vertical-scaling options.
 
 (require "bank.rkt" "../game/number.rkt" "messages.rkt" "palette-indices.rkt" "rules.rkt"
          "score.rkt" "state.rkt"

@@ -1,7 +1,19 @@
 #lang racket
 
-;;; Graphics / Font
-;; Maps supported characters to the original 8x8 atlas and draws nearest-sampled text.
+;;; Graphics / Original Bitmap Text
+
+;; Draws application text with the extracted 8-by-8 Amiga glyph atlas, avoiding platform font
+;; substitution or antialiasing. The supported alphabet includes case-normalized letters, digits,
+;; space and the small punctuation set explicitly listed in retail-character-index.
+;;
+;; Each character maps to one cell in a sixteen-column atlas and advances exactly eight logical
+;; pixels. Unsupported characters raise an error rather than silently producing a different glyph.
+;; Atlas rectangles are sampled with nearest filtering.
+;;
+;; retail-character-index exposes the character-to-cell mapping. draw-retail-text builds the
+;; positioned atlas draw for a string, with an optional paint supplied by the caller for effects such
+;; as tinting.
+
 (require (except-in skia make-font))
 (provide retail-character-index draw-retail-text)
 

@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Fight / Round
-;; Round clock, phase changes, results and continuation rules.
+;;; Fight / Round Progression and Results
+
+;; Implements the fight's clock, ranking, result announcements and continuation decisions. The
+;; session invokes these transitions at the appropriate service or publication boundary;
+;; campaign/session.rkt handles the bonus scenes requested by the resulting round state.
+;;
+;; fight-round holds a packed-BCD level and seconds clock, phase/hold counters, difficulty and bonus
+;; scheduling. Rankings compare unsigned round points followed by the packed-BCD round score.
+;; Original result-table indices encode ties and human flags. Local multiplayer uses a separate
+;; retention rule that keeps every human playing.
+;;
+;; make-round initializes bookkeeping; advance-round! resets the bout and selects an ordinary fight
+;; or alternating bonus. advance-fight-clock! services the 50 Hz divider. begin-results!,
+;; rank-fighters and result-index prepare standings, while apply-retention! and idle-participant!
+;; implement continuation/elimination. prepare-time-award! converts each remaining second into a
+;; winner's 100-point award.
 
 (require "ai.rkt" "animation.rkt" "bank.rkt" "../game/number.rkt" "random.rkt" "rules.rkt"
          "score.rkt" "state.rkt")

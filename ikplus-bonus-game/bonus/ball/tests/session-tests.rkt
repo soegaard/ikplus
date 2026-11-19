@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Bonus / Ball / Tests / Session Tests
-;; Ball session phases, object order, contact and recovery.
+;;; Ball Bonus / Service Ordering Tests
+
+;; Exercises the full bonus session with projectiles installed at specific contacts and motion
+;; boundaries. The fixtures inspect model events, sound intents, published placements and
+;; collision-plane updates to make per-tick ordering observable.
+;;
+;; Cases cover shield priority, multiple body hits in one scan, delayed cries, loose-shield
+;; retirement and the final occupied-slot count before completion. Input must affect collision
+;; geometry on the following tick, while a surviving shield request may replace a bounce on the
+;; current tick. Seeded no-contact replays check that enabling audio does not change motion or
+;; entropy.
+;;
+;; Run with raco test. The assertions target interactions between components rather than window
+;; responsiveness or audible output.
 
 (require rackunit racket/list
          "../session.rkt" "../world.rkt" "../shield.rkt"

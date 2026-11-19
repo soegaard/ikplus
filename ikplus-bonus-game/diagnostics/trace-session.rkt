@@ -1,7 +1,21 @@
 #lang racket
 
-;;; Diagnostics / Trace Session
-;; Owns trace sessions, restart generations and automatic five-second saving.
+;;; Diagnostics / Restart-Bounded Trace Sessions
+
+;; Coordinates optional GUI and audio recordings with application restarts and scene metadata. The
+;; exported trace@ unit supplies trace^ and owns the active collectors, chosen output path and
+;; automatic-save timer.
+;;
+;; A restart discards an unfinished recording, preserves already saved files by choosing an unused
+;; filename and starts a bounded session using configured trace-ms (normally five seconds). GUI rows
+;; include scene/model timing, campaign handoffs and per-player device assignments; audio rows
+;; correlate intent generation and worker observations. The collectors are detached before saving so
+;; later events cannot extend the completed session.
+;;
+;; start-event-trace-session! creates the collectors and timer, trace-restart! adds the restart
+;; boundary, and save-event-trace! finalizes once. Specialized trace-input!, trace-fight-event!,
+;; trace-campaign-event!, trace-highscore!, record-attract! and sound/title helpers attach the
+;; relevant context without advancing the models.
 
 (require racket/class
          racket/gui/base

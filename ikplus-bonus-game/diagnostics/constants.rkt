@@ -1,7 +1,19 @@
 #lang racket
 
-;;; Diagnostics / Constants
-;; Defines diagnostics sampling limits and displayed projectile variant names.
+;;; Diagnostics / Sampling and Label Constants
+
+;; Keeps diagnostic sampling limits and projectile labels consistent between the timing collector and
+;; optional diagnostics window. These settings affect observation and UI work, not game simulation
+;; cadence.
+;;
+;; diagnostics-refresh-ms is the minimum wall-clock interval between routine label refreshes.
+;; frame-gap-capacity bounds the retained render-completion interval history, preventing measurements
+;; from growing with play duration. variant-labels maps the eight original ball sprite indices to
+;; readable design names in diagnostics.
+;;
+;; The exported constants are consumed by timing and window code; this module creates no timer,
+;; collector or native widget.
+
 (require racket/runtime-path)
 (provide diagnostics-refresh-ms frame-gap-capacity variant-labels)
 

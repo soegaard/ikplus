@@ -1,7 +1,16 @@
 #lang racket/base
 
-;;; Fight / Tests / Pause Tests
-;; Animated pause publication, cooldown, restoration and safety-freeze behavior.
+;;; Fight / Animated Pause Regression Tests
+
+;; Checks that the pause dance uses publication boundaries without consuming fight time or losing the
+;; fighters' original placement. A deterministic fight session is advanced with neutral controls,
+;; with positions and facings captured before pause.
+;;
+;; Assertions follow entry, six-body publication, debounce cooldown, restoration and safety-freeze
+;; behavior. They distinguish the continuing service/publication clocks from the held round clock,
+;; catching accidental treatment of animated pause as either ordinary fighting or a completely
+;; stopped renderer. Run the fixture through raco test; no controller or window interaction is
+;; required.
 
 (require rackunit "../bank.rkt" "../session.rkt" "../state.rkt")
 

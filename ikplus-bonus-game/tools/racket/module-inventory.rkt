@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Module Dependency Inventory
-;; Reads imports and runtime paths without instantiating the inspected modules.
+;;; Tools / Racket / Module Dependency Inventory
+
+;; Produces a JSON inventory used by offline layout checks to inspect maintained Racket modules
+;; without running them. An optional positional directory selects the source root; otherwise it scans
+;; the game tree relative to this tool.
+;;
+;; Each result row contains a relative path, a list of literal relative require paths, and a boolean
+;; indicating whether a test submodule exists. A recursive datum walk finds dependencies inside
+;; require specifications and recognises module/module+ test forms, skipping quoted code examples.
+;; This is a source inventory, not an expanded dependency graph: it does not resolve collection
+;; imports or discover dependencies produced by macros.
+;;
+;; The command-line entry point uses maintained-racket-files from the style checker for consistent
+;; exclusions, reads each module with its declared reader enabled, and writes the inventory to
+;; standard output. It exports no library API and never instantiates the inspected modules.
+
 (require json racket/list racket/path racket/runtime-path "check-house-style.rkt")
 
 ; game-root : path?

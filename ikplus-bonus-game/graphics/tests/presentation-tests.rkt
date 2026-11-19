@@ -1,10 +1,18 @@
 #lang racket/base
 
-;;; Graphics / Tests / Presentation Tests
-;; Checks the extracted font painter against atlas pixels and verifies viewport geometry.
+;;; Graphics / Glyph Pixels and Viewport Tests
 
-;;; Retail Glyph and Viewport Checks
-;; Compares the extracted font painter with the packaged tile pixels.
+;; Compares the retail text painter with exact cells from the packaged glyph atlas. Rendering
+;; fixtures use Skia at logical size and nearest sampling, so a mapping or source-rectangle error
+;; appears as a pixel mismatch.
+;;
+;; Additional checks reject unsupported characters and verify viewport behavior for the taller title
+;; content, including its fractional fit path. These tests cover the reusable drawing/geometry
+;; boundary rather than a particular scene's layout.
+;;
+;; Run with raco test using the Skia collection. No game session, controller or native application
+;; window is needed.
+
 (require rackunit racket/runtime-path skia "../font.rkt" "../viewport.rkt")
 
 ; font-path : path?

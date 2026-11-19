@@ -1,10 +1,18 @@
 #lang racket/base
 
-;;; Diagnostics / Tests / Timing Tests
-;; Checks clock revision resets, bounded frame gaps and paused-frame exclusion.
+;;; Diagnostics / Clock and Gap Boundary Tests
 
-;;; Timing Boundary Checks
-;; Validates clock resets, the bounded gap ring and pause exclusions via unit interfaces.
+;; Tests timing and clock units through their declared signatures without a native game window. A
+;; small pause-fixture@ supplies a controllable freeze flag and inert callbacks for operations
+;; outside the measurement scenario.
+;;
+;; Assertions verify that reset-clock! discards elapsed catch-up remainder and changes the
+;; generation. Frame-gap tests fill and wrap the bounded history, inspect its statistics and confirm
+;; that paused renders do not enter the running-gap sample set.
+;;
+;; Run with raco test. Linking real clock@ and timing@ units checks their state-access interfaces
+;; while keeping unrelated gameplay, audio and rendering resources out of the fixture.
+
 (require rackunit racket/unit "../../app/interfaces.rkt" "../../app/clock.rkt" "../timing.rkt")
 
 ; pause-fixture@ : unit?

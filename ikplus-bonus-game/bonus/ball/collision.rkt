@@ -1,17 +1,22 @@
 #lang racket
 
-;;; Bonus / Ball / Collision
-;; Published fighter/shield collision planes and ordered contacts.
+;;; Ball Bonus / Published Collision Planes
 
-;; Amiga collision-buffer reconstruction. The retail code at $9376 and
-;; $B97A ORs opaque fighter/shield pixels into two distinct, 40-byte-stride
-;; single-bit screens ($96CC/$96D0). $1BDBA intersects the ball's four-plane
-;; union with both screens in aligned 32-bit chunks, accumulating D0/D1.
+;; Reconstructs ball contact against separate fighter and shield coverage, following the original
+;; $9376/$B97A painters and $1BDBA intersection routine. Coverage includes sprite mirroring and the
+;; -32-pixel blitter adjustment. These planes reconstruct geometry from extracted art; they are not
+;; emulator RAM captures, and mutable artwork, cleanup history and collision RAM remain unverified.
 ;;
-;; The *geometry* of these two screens is reconstructed from original sprite
-;; coverage, including mirroring and the retail -32px blitter adjustment.
-;; Their bytes are NOT claimed to be emulator RAM captures: mutable sprite
-;; artwork, previous-frame cleanup and collision RAM remain unverified.
+;; Each plane is a 320-by-200 one-bit screen with 40 bytes per row. Ball masks are indexed by design
+;; and phase. Aligned big-endian 32-bit intersections produce distinct fighter and shield bitfields;
+;; shield coverage takes priority when both overlap. Cached target placements avoid repainting
+;; unchanged masks.
+;;
+;; load-visible-collision-masks prepares the coverage bank. make-collision-targets and
+;; update-collision-targets! maintain changing published geometry. snapshot-bonus-contacts classifies
+;; contacts before movement; apply-retail-buffer-collisions! processes slots in descending order.
+;; retail-collision-bits exposes the bitfields, while mask-contact? and apply-visible-collisions!
+;; support geometric comparison and diagnostic callers.
 
 (require json racket/runtime-path
          "world.rkt" "shield.rkt")

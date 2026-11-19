@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; App / Tests / Options Tests
-;; Checks launch defaults, argument validation and capture renderer selection.
+;;; Application / Launch Parsing Tests
+
+;; Checks launch defaults and option combinations without creating native resources. A helper reads
+;; values from the launch-command's sorted keyword/value lists, keeping assertions independent of
+;; keyword ordering.
+;;
+;; Cases cover sound, gain, title and solo defaults; requested game settings surviving parsing;
+;; renderer selection for captures; and rejection of incompatible direct modes. Tests call the pure
+;; parser/selection functions rather than app/launch.rkt, so they remain safe in the ordinary
+;; headless test group.
+;;
+;; Run with raco test. A failure identifies a configuration contract change before window, controller
+;; or audio startup is attempted.
+
 (require rackunit racket/list "../options.rkt")
 
 ; option : any/c any/c -> any/c

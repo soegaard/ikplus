@@ -1,7 +1,15 @@
 #lang racket/base
 
-;;; Fight / Rules
-;; Ranking and local multiplayer result calculation.
+;;; Fight / Local Ranking Rules
+
+;; Keeps the small, state-independent part of local multiplayer result calculation separate from the
+;; original round tables. The caller supplies a function mapping fighter slots 0..2 to comparable
+;; standing values, so this module need not know how points and BCD scores are packed.
+;;
+;; rank-by-score returns those slots in descending standing order, retaining slot order on ties.
+;; resolve-local-result takes that ranking and returns a local-result whose leaders list contains
+;; every slot tied with the top score. A single leader represents an outright winner; multiple
+;; leaders let the presentation show a draw without eliminating participants.
 
 (provide rank-by-score resolve-local-result (struct-out local-result))
 

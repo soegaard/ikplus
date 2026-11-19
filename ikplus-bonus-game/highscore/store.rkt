@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Highscore / Store
-;; Asynchronous high-score persistence and completion messages.
+;;; High Scores / Asynchronous Persistent Table
+
+;; Persists Top 50 results across launches without blocking the GUI on file I/O or locks. A worker
+;; owns pending score attempts and reports immutable highscore-update values; the application
+;; marshals those reports back to its eventspace.
+;;
+;; The versioned JSON table stores a revision, stable IDs, packed-BCD hundreds and three glyph bytes
+;; per row. Reads validate size, schema, ordering and values. Commits lock and reload the latest
+;; table, merge attempts idempotently, preserve a backup or damaged original and atomically replace
+;; the file. Unsupported schema versions are preserved rather than overwritten. Request serials let
+;; callers reject old replies; errors can leave attempts pending for retry.
+;;
+;; start-highscore-store starts loading/processing. highscore-store-submit!, highscore-store-retry!
+;; and highscore-store-close! queue commands, with close requesting a final persistence attempt and
+;; closing reply. default-highscore-path locates user storage and make-score-id generates a unique
+;; attempt identity.
 
 (require json racket/async-channel racket/file racket/path racket/random "table.rkt")
 

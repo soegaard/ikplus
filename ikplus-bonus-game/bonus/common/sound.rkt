@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Bonus / Common / Sound
-;; Shared bonus sound latches, cooldowns, delayed cries and shield-hit promotion.
+;;; Bonus / Sound Requests and Cooldowns
+
+;; Converts ball, shield, bomb and reaction events into the original effect selections before they
+;; reach the audio engine. The model retains foreground/interrupt request lanes, delayed cries and
+;; cooldown counters in 50 Hz services.
+;;
+;; A request stores sound ID, lane, event source and optional projectile slot. Foreground promotion
+;; wins over interrupt requests, and later accepted requests can overwrite a lane. Impact/deflection
+;; timers suppress floor sounds while direct contacts retain their own rules. After an object scan, a
+;; surviving shield request may be promoted immediately to reduce collision-to-sound delay.
+;;
+;; make-sound-state and sound-set-enabled! manage the latches. The sound-note-* functions apply
+;; event-specific sounds and timers; sound-advance-services! counts them down. sound-promote! and
+;; sound-promote-shield! select requests, and sound-program turns one into an effect-intent with the
+;; original spawn/tick-dependent pitch. Mute clears pending playback and delayed cries.
 
 (require "../../audio/protocol.rkt" "../../audio/sample-bank.rkt")
 

@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Bonus / Bomb / Actor
-;; Bonus fighter adapter using fight animation and input rules.
+;;; Bomb Bonus / Fighter Animation Adapter
+
+;; Reuses the fight interpreter for the bomb participant's movement, kicks and knockdown without
+;; creating a complete fight round. A bomb-actor pairs a minimal fight-state animation context with
+;; the participating fighter record.
+;;
+;; The actor retains original move IDs, pose flags, coarse two-pixel X and facing. Input uses the
+;; fight direction encoding but removes Fire actions; the bomb game recognizes kick contact from the
+;; published pose and hold duration. Animation and object scheduling can share the same deterministic
+;; random source.
+;;
+;; make-bomb-actor establishes the context. bomb-actor-input! sets a move request,
+;; bomb-actor-advance! performs one animation visit and bomb-actor-hit! forces the chosen reaction.
+;; State/fighter accessors support session integration; pose, X, facing and hold accessors provide
+;; the geometry needed by publication and contact preparation.
 
 (require "../../fight/animation.rkt" "../../fight/bank.rkt" "../../fight/input.rkt"
          "../../game/number.rkt" "../../fight/random.rkt" "../../fight/round.rkt"

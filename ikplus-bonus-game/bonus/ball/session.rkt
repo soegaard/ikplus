@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Bonus / Ball / Session
-;; Ball bonus service ordering, reactions and completion; extract shared award type.
+;;; Ball Bonus / Turn Service and Recovery
+
+;; Coordinates one ball/shield turn: sound service, contact snapshots, projectile motion, shield
+;; input, knockdown and final draining. It owns the order between these components so newly requested
+;; shield positions do not retroactively change a contact already sampled this tick.
+;;
+;; A bonus-session combines the four-slot world, seven-state defender, decimal score, sound latches
+;; and optional collision planes. After a hit it retains a reaction and a loose shield using shared
+;; projectile motion. Phases distinguish play, recovery, draining and finished; numbered bonus-award
+;; values transfer score without duplicate campaign credit.
+;;
+;; make-bonus-session establishes a seeded turn. bonus-step! samples published geometry before object
+;; motion and applies foreground input afterward; a surviving shield sound can be promoted on that
+;; same service. bonus-hold-step! advances intro input/audio without moving objects. bonus-fighter
+;; and bonus-shield expose visible placements, bonus-take-awards! drains earned awards, and
+;; bonus-clear-presentation! retires contact/shield state at handoff.
 
 (require "../common/award.rkt")
 

@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Highscore / Composite
-;; Compose the Top 50 and its moving colored border.
+;;; High Scores / Table and Moving Border Composition
+
+;; Draws the Top 50 over the shared fighter/HUD presentation using original bitmap glyphs and colored
+;; IK+ logos. The output is a logical 320-by-200 palette-index overlay for the existing fight
+;; renderer.
+;;
+;; A highscore-view supplies up to six visible score rows, their first rank, optional flashing
+;; initials cell, fighter frame and border clock. BCD hundreds are formatted with trailing zeros, and
+;; belt labels come from the fight score tables. Twelve logos circulate around the table using the
+;; eight original color patterns. Blue's overlap flag controls whether that fighter appears behind or
+;; over the text.
+;;
+;; compose-highscore-indices! is the exported painter. It combines these layers in the selected order
+;; without advancing the browser, editor or border time.
 
 (require "bank.rkt" "session.rkt" "table.rkt"
          "../fight/bank.rkt" "../fight/composite.rkt" "../fight/hud.rkt"

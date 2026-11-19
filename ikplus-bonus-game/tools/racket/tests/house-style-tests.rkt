@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; House Style Checker Tests
-;; Fixtures remain strings so intentionally malformed examples are never game modules.
+;;; Tools / Racket / House Style Checker Tests
+
+;; Tests the style checker's source inspection using short Racket programs stored as strings. Those
+;; fixtures are deliberately incomplete or malformed in selected cases; they are passed to
+;; check-source and are never instantiated as modules.
+;;
+;; The cases cover documented and undocumented definitions, multiline contracts, adjacent purpose and
+;; field descriptions, units, submodules and local structures. Structure fixtures include mutable,
+;; auto, inherited and FFI fields and wrapped union types. Quoted examples must be excluded from
+;; structural checks, while tabs, long lines, misplaced introductions, missing blank lines and reader
+;; errors must produce useful diagnostics.
+;;
+;; Run this module with raco test. The checks establish which source shapes the mechanical checker
+;; recognises and rejects; they do not assess whether prose accurately explains the implementation.
+;; The module exports no application API.
+
 (require rackunit racket/string "../check-house-style.rkt")
 
 ; header : string?

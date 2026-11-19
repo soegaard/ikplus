@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Fight / Render
-;; Cache composed fighter images and present raster/GPU resources.
+;;; Fight / Cached Skia Foreground Images
+
+;; Turns published fight displays into Skia images for CPU or GPU presentation, caching compositions
+;; so repainting does not advance the game or repeat pixel work unnecessarily.
+;;
+;; A fight-renderer owns reusable 320-by-200 index and RGBA buffers, the current scanline palette and
+;; a cached image. Its cache key includes the visible presentation and cosmetic inputs; the GPU
+;; context is tracked separately because an image belongs to the context that created it. Belt
+;; changes rebuild the palette, while changed pictures invoke the indexed compositor.
+;;
+;; make-fight-renderer allocates the buffers. fight-renderer-image! derives the key from a fight
+;; display; fight-renderer-compose! supports callers supplying a key and painter directly. Both
+;; return a matching cached or newly composed image. fight-renderer-close! releases the image and
+;; clears its key/context when presentation ends or changes backend.
 
 (require skia skia/gpu "composite.rkt" "state.rkt")
 

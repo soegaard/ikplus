@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; Input / Scene Actions
-;; Maps keys and clicks to scene commands while respecting pause and capture state.
+;;; Input / Keyboard and Click Command Routing
+
+;; Maps keyboard keys and scene clicks to symbolic application commands without performing the
+;; commands. Keeping this policy pure makes the differences between title, fight, scores and bonus
+;; scenes testable without a window.
+;;
+;; Inputs are the scene symbol, key, pause state and optional campaign/attract flags. A result is a
+;; command symbol or #f. Global toggles are checked first; scene-specific rules preserve Space as
+;; fight Fire, restrict bonus debugging during campaigns and distinguish starting human play from
+;; leaving a manually opened score browser.
+;;
+;; scene-key-action implements that dispatch, including pause-only stepping and the trousers request.
+;; scene-click-action starts play from the title or selects ball inspection in the bonus scene. Held
+;; directions are translated elsewhere and do not pass through these command mappings.
 
 (provide scene-key-action scene-click-action)
 

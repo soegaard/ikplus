@@ -1,7 +1,22 @@
 #lang racket/base
 
-;;; Audio / Effects Engine
-;; Application-side audio worker lifecycle, generations and requests.
+;;; Audio / Application-Side Playback Supervisor
+
+;; Lets the GUI request effects and music changes without doing device writes on its event thread.
+;; The engine owns a supervisor thread that starts and communicates with a separate audio place; the
+;; place owns sample rendering and the output device.
+;;
+;; The GUI publishes a complete playback-state snapshot. Unsent state changes coalesce, while worker
+;; acknowledgements pace forwarding. Generations invalidate effects from an earlier restart and
+;; sequence numbers identify newer requests within the engine lifetime. A restart may additionally
+;; wait for a bounded pre-GC reserve acknowledgement; ordinary submissions do not wait for PCM
+;; writes.
+;;
+;; make-effects-engine configures deferred startup; effects-start! launches supervision.
+;; effects-submit! attaches a due time to an intent, and effects-reset! starts a fresh generation.
+;; Music, Christmas, gain, pause and trace setters publish updated desired state. effects-close!
+;; retires the worker, with bounded shutdown handling for stalled devices. Status accessors and the
+;; report callback expose readiness, failure and timing observations.
 
 (require racket/match racket/place racket/runtime-path
          "protocol.rkt")

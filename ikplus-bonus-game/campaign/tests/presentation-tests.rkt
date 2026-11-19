@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Campaign / Tests / Presentation Tests
-;; Campaign bonus fighter/message/HUD presentation.
+;;; Campaign / Bonus HUD and Fighter Presentation
+
+;; Checks that fight-to-bonus transitions preserve the original fighter placement, participant
+;; colors, score HUD and messages. Campaign fixtures enter real bonus phases and compose their
+;; displays into logical palette-index buffers.
+;;
+;; Coverage masks supply independent expected body placement. Tests compare white/red intro poses,
+;; verify success-overlay cleanup before the next fight, and check that knockdown poses and newly
+;; earned belt colors invalidate the cached overlay. A native-size raster/Metal comparison validates
+;; the same red intro through both Skia paths.
+;;
+;; Run with raco test using the game renderer collections. The tests inspect visible pixels rather
+;; than advancing a native window.
 
 (require json racket/format racket/runtime-path rackunit skia skia/gpu
          "fixtures.rkt" "../session.rkt"

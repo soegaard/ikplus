@@ -1,16 +1,19 @@
 #lang racket
 
-;;; Graphics / Shadows
-;; Converts packed shadow rows to runs and projects projectile shadows without scene imports.
+;;; Graphics / Original Floor-Shadow Geometry
 
-;; Retail IK+ floor shadows for the ball bonus.  This is display-only data:
-;; neither the fighter masks nor the ball marks take part in collision tests.
+;; Converts original fighter and projectile shadow data into screen-space drawing runs. These shadows
+;; are display-only: their masks never participate in body, shield or bomb contact tests.
 ;;
-;; Fighter rows come from FighterShadowRows ($483A0). The four held poses
-;; are below, and the reaction pose rows are extracted with the move streams.
-;; Each string is eight 80-bit rows, encoded as ten bytes per row.  The Amiga
-;; prepares the opposite-facing bank by reversing each 80-bit row at startup;
-;; `fighter-floor-shadow-runs` does the equivalent reversal directly.
+;; Fighter sources contain eight 80-bit rows from FighterShadowRows at $483A0, encoded as hexadecimal
+;; digits. Rows are positioned, optionally reversed across their full width and filtered using the
+;; original per-row edge shifts for the floor strip beginning at Y=192. Object marks select a window
+;; of the original ellipse words according to coarse height, so only objects close enough to the
+;; floor cast a mark.
+;;
+;; fighter-shadow-rows->runs returns (x y width) spans for supplied pose rows. ball-floor-shadow-runs
+;; and bomb-floor-shadow-runs project the corresponding object mark, retaining the bomb entry's
+;; one-row vertical difference. Callers choose paint colors and draw the spans.
 
 (provide fighter-shadow-rows->runs
          ball-floor-shadow-runs bomb-floor-shadow-runs)

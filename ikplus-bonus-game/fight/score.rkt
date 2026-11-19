@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Fight / Score
-;; Score/point awards and belt rank/color/name conversion.
+;;; Fight / Score Awards and Belt Ranks
+
+;; Applies combat score/point awards and derives the original belt information used by the HUD and
+;; fighter palette. Round points and cumulative score are distinct: points decide the bout, while
+;; score determines belt progression.
+;;
+;; The state carries pending point and packed-BCD score increments plus a latch that prevents
+;; crediting a score twice in the phased publication sequence. Score values use the original decimal
+;; encoding rather than ordinary binary arithmetic. Belt thresholds, RGB12 colors and eight-byte
+;; names are read from the validated fight bank.
+;;
+;; award-score! credits the pending BCD amount to round and total scores when the latch permits it.
+;; award-points! adds the pending points with the original cap. belt-rank, belt-color and belt-name
+;; translate a cumulative score into its presentation; computer fighters retain their fixed belt
+;; colors.
 
 (require "bank.rkt" "../game/number.rkt" "state.rkt")
 

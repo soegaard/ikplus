@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Fight / Input
-;; Facing/context-sensitive move translation; extract only the boolean control encoder.
+;;; Fight / Human Move Translation
+
+;; Converts a tick's human controls into move requests understood by the original animation
+;; interpreter. Device polling and player assignment happen upstream; this module deals only with
+;; fighter slots and game control codes.
+;;
+;; Each control code uses active-low direction bits 0..3 and active-high Fire bit 4, with 15 meaning
+;; neutral. Four original lookup maps cover the two facings and normal versus close-threat
+;; situations. pair-geometry and the ordered opponent checks select the close-threat map; recent
+;; turning affects the normal map's facing. Results phases force idle requests.
+;;
+;; fight-controller-code re-exports the boolean-to-code encoder. input-move performs one table
+;; lookup. translate-human-controls! first normalizes the input vector, and
+;; translate-fighter-controls! consumes an already validated snapshot to update human fighters'
+;; current and last nonzero move requests.
 
 (require "../input/encoding.rkt")
 

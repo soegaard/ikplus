@@ -1,7 +1,22 @@
 #lang racket
 
-;;; App / Scenes
-;; Owns active scene state, campaign transitions, restart and title/setup selection.
+;;; Application / Scene Ownership and Transitions
+
+;; Owns the active title, campaign, practice and attract models and the commands that replace them.
+;; The exported scenes@ unit supplies scenes^; it is the application transition layer above the
+;; headless fight and bonus models.
+;;
+;; Scene symbols select presentation while model references retain each subsystem's state. Campaign
+;; play and standalone ball/bomb practice have separate lifetimes. Fight/bomb banks and renderers are
+;; loaded lazily and reused. Multiplayer setup retains source assignments; attract sessions use
+;; generations to invalidate old automatic transitions. A scene boundary consumes held input and
+;; resets clock/diagnostic state before requesting a new frame.
+;;
+;; initialize-scenes! prepares launch selection. enter-title!, enter-demo!, enter-bonus!, enter-bomb!
+;; and start-selected-game! handle navigation; setup-action! manages joining. install-bonus-session!
+;; publishes campaign turns. restart! applies scene-specific reset rules, including the audio reserve
+;; around restart GC and timed tracing. discard-campaign! cancels outstanding handoffs, while failure
+;; helpers retain a recoverable presentation.
 
 (require "options.rkt")
 (require racket/class

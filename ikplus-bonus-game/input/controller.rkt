@@ -1,7 +1,21 @@
 #lang racket/base
 
-;;; Input / Controller
-;; Device samples, polling interface and lazy native driver loading.
+;;; Input / Controller Discovery and Samples
+
+;; Manages controller connections behind a driver interface so gameplay and tests do not depend
+;; directly on SDL pointers. Native loading is lazy, and startup or polling failures become an
+;; unavailable controller state rather than escaping into the game loop.
+;;
+;; controller-device identifies a connection by instance ID and describes its GUID/capabilities. Each
+;; immutable controller-sample adds connection generation, observation sequence, monotonic timestamp,
+;; profile and button masks; optional controller-raw data preserves axes, buttons and hats for
+;; inspection. Generations distinguish a reconnected device from stale samples. A controller-driver
+;; supplies resource-owning callbacks, allowing tests to inject a fake driver and clock.
+;;
+;; open-controller configures single-device or all-device discovery. controller-poll! and
+;; controller-poll-all! refresh native state, retire lost handles, perform throttled discovery and
+;; return observations. Inventory, sample, state/error and timing accessors support UI diagnostics.
+;; controller-close! releases handles and the driver and tolerates repeated shutdown.
 
 (require racket/list racket/runtime-path "profiles.rkt")
 

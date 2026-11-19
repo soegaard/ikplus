@@ -1,7 +1,17 @@
 #lang racket
 
-;;; Bonus / Ball / Shadows
-;; Selects shield-fighter and hit-reaction floor-shadow rows for the ball bonus.
+;;; Ball Bonus / Defender Floor Shadows
+
+;; Supplies the original floor-shadow geometry for the held-shield fighter and its knockdown poses.
+;; The shadow source is separate from the visible body silhouette, matching the original floor
+;; projection instead of deriving a new outline from PNG alpha.
+;;
+;; Held poses use embedded 80-bit hexadecimal rows; hit-reaction.rkt supplies the corresponding rows
+;; for the two knockdown streams. The common graphics shadow routines mirror and filter these rows
+;; and turn them into horizontal pixel runs at the fighter's screen placement.
+;;
+;; fighter-floor-shadow-runs is the exported entry point. It selects the appropriate pose rows and
+;; returns positioned runs for drawing; it does not advance the defender or reaction animation.
 
 (require "hit-reaction.rkt" "../../graphics/shadows.rkt")
 (provide fighter-floor-shadow-runs)

@@ -1,7 +1,16 @@
 #lang racket/base
 
-;;; Input / Tests / Controller Tests
-;; Controller abstraction, device selection and lifecycle.
+;;; Input / Discovery and Resource Lifecycle Tests
+
+;; Exercises controller.rkt using an injected driver and controllable monotonic clock, so discovery
+;; and reconnect behavior can be checked without SDL or physical devices. The mutable rig supplies
+;; inventory, button masks and failures and records update/open/close/quit calls.
+;;
+;; Scenarios cover deterministic device selection, simultaneous handles, failed opens, GUID
+;; restrictions, raw inspection and throttled discovery. Failure tests verify that disabled or
+;; unavailable backends do not repeatedly reload and that resources are released when reads fail.
+;; Option checks reject invalid selectors and mapping files. Run with raco test; the event log makes
+;; lifecycle ordering observable.
 
 (require rackunit racket/file racket/list "fixtures.rkt" "../controller.rkt" "../profiles.rkt")
 

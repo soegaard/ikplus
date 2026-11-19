@@ -1,7 +1,15 @@
 #lang racket/base
 
-;;; Fight / Tests / Player Replay Tests
-;; Deterministic multi-player control and fight replays.
+;;; Fight / Scoring Input Replay
+
+;; Runs a deterministic keyboard-direction control sequence through a real fight session to check
+;; that player input can still score and qualify white for another round. The replay uses the
+;; packaged fighter bank and the same five-bit control encoding consumed by normal service ticks.
+;;
+;; The test observes model contact, score and progression rather than rendered pixels. It therefore
+;; covers the connection between input translation, animation, hit detection and round results that
+;; isolated lookup tests cannot establish. Run with raco test; no physical keyboard events or GUI are
+;; needed.
 
 (require rackunit racket/list
          "../bank.rkt" "../contact.rkt" "../session.rkt" "../state.rkt")

@@ -1,7 +1,19 @@
 #lang racket/base
 
-;;; App / State Link
-;; Expands lexical state aliases into the owning component’s getter and setter calls.
+;;; Application / Lexical State Access Aliases
+
+;; Provides the syntax used by application units to refer to state owned by another unit without
+;; sharing a global variable. The owning unit exports explicit getter/setter procedures through its
+;; signature.
+;;
+;; define-state-link binds a lexical identifier to a variable-like transformer: reading the
+;; identifier calls the getter, and set! calls the setter. Ordinary lambda/let bindings can shadow
+;; the alias normally. The expansion adds neither storage nor a per-tick wrapper allocation.
+;;
+;; Consumers use the exported macro to make stateful code readable while the signatures in
+;; interfaces.rkt still show which component controls each value and which operations cross unit
+;; boundaries.
+
 (require (for-syntax racket/base syntax/transformer))
 (provide define-state-link)
 

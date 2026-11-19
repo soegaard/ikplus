@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Campaign / Tests / Replay Tests
-;; Recorded/reproducible campaign service sequences.
+;;; Campaign / End-to-End Input Replay
+
+;; Replays a fixed seed-49 fight strategy through qualification and alternating ball/bomb bonuses to
+;; round seven. Unlike boundary fixtures, the fight inputs must earn the progression through normal
+;; move and contact processing.
+;;
+;; The same logical button sequence is fed as keyboard events or NES30 observations. Replay variants
+;; change service batching and the frequency of presentation reads while recording transitions and
+;; score awards. Equivalent results establish that input source and repaint frequency do not consume
+;; gameplay time or entropy differently.
+;;
+;; Run with raco test. The replay is headless and uses injected input fixtures instead of native
+;; devices.
 
 (require rackunit "fixtures.rkt" "../session.rkt" "../../fight/state.rkt"
          "../../bonus/bomb/session.rkt"

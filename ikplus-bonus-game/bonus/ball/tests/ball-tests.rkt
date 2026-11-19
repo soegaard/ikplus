@@ -1,7 +1,19 @@
 #lang racket
 
-;;; Bonus / Ball / Tests / Ball Tests
-;; Ball trajectories, spawns, wrapping and reference entropy behavior.
+;;; Ball Bonus / Motion and Entropy Tests
+
+;; Checks fixed-point projectile motion and four-slot spawning with deliberately chosen raw positions
+;; and velocities. Fixtures distinguish coarse X from full screen pixels, fractional accumulation
+;; from rounding, and coarse-byte floor reflection from a whole-word reflection.
+;;
+;; Assertions cover special-ball damping, rotation direction, shield deflection, spawn progression
+;; and identical seeded replays. Small bit masks test leftmost-bit orientation and exact occupancy
+;; intersections. When IKPLUS_IMAGE supplies a reference memory image, additional fixtures compare
+;; the original $785C entropy routine against recorded machine-code results.
+;;
+;; Run with raco test. The ordinary trajectory and mask checks work without an emulator, GUI or audio
+;; device.
+
 (require rackunit "../world.rkt" "../retail-entropy.rkt"
          "../masks.rkt")
 

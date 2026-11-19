@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Audio / Tests / Mod Player Tests
-;; MOD parsing, playback commands, loops and mixer regressions.
+;;; Audio / MOD Sequencing Fixtures
+
+;; Checks the supported MOD subset using a small binary score constructed in the test. Its two
+;; patterns combine a looping sample, volume cut, break into a nonzero row and jump to the beginning,
+;; making control-flow boundaries observable in generated samples.
+;;
+;; The fixture is parsed through a temporary file so validation and playback use the public load-mod
+;; path. Tests check tracker timing, sample loops and order control, then verify one-pass completion
+;; on revisited rows, order-list exhaustion and F00. Truncated or malformed pattern/sample data must
+;; fail before streaming.
+;;
+;; Run with raco test; temporary files are removed even on parsing failure, and no audio device is
+;; opened.
 
 (require rackunit racket/file
          "../mod-player.rkt")

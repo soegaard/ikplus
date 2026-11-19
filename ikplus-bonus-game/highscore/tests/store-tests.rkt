@@ -1,7 +1,18 @@
 #lang racket/base
 
-;;; Highscore / Tests / Store Tests
-;; Persistence, invalid data and asynchronous save/close behavior.
+;;; High Scores / Persistence and Concurrency Tests
+
+;; Exercises asynchronous storage using isolated temporary score files and bounded waits for worker
+;; replies. Each fixture creates a store, observes its initial load and drains the closing reply
+;; before removing its directory.
+;;
+;; Two-worker cases verify merging, stable tie order and idempotent retry across reopen. Recovery
+;; cases damage the primary or present an unsupported version and check that prior files are
+;; preserved while a usable in-memory table remains. Lock contention must retain a pending attempt
+;; and allow shutdown to make its final save attempt.
+;;
+;; Run with raco test. Assertions inspect table/reply/file outcomes and never use the user's normal
+;; Top 50 path.
 
 (require json racket/async-channel racket/file rackunit
          "../bank.rkt" "../store.rkt" "../table.rkt")

@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Input / Actions
-;; Map controller button edges to scene actions and logical game codes.
+;;; Input / Controller Actions by Scene
+
+;; Translates fresh controller button edges into scene commands, and held logical controls into the
+;; original fight/shield encodings. It is the policy layer between device-neutral input latches and
+;; scene dispatch.
+;;
+;; A pad-observation contains newly pressed button bits and a pad-profile mapping physical
+;; contributors to Fire, Start and Select. The current scene and pause state determine their meaning.
+;; Each observation yields at most one command, so one press cannot both enter and leave a state;
+;; held gameplay directions are handled separately from those command edges.
+;;
+;; controller-scene-action covers ordinary play and pause. The title, setup, attract and highscore
+;; variants implement their distinct navigation rules. controls-fight-code and controls-shield-nibble
+;; convert a controls record into the move-table code or shield joystick nibble consumed by the
+;; models.
 
 (require "state.rkt" "profiles.rkt" "encoding.rkt")
 (provide controller-scene-action controller-title-action controller-setup-action

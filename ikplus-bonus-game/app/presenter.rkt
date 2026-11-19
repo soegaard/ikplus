@@ -1,7 +1,21 @@
 #lang racket
 
-;;; App / Presenter
-;; Composites logical frames and presents them through raster or GPU surfaces.
+;;; Application / Logical Scenes and CPU/GPU Presentation
+
+;; Composes the selected scene and presents it in the native canvas. The exported presenter@ unit
+;; supplies presenter^ and owns raster surfaces, GPU art/surfaces and cached title/fight/bomb
+;; renderers; it reads model snapshots without servicing gameplay.
+;;
+;; Courtyard scenes use a logical 320-by-200 canvas, while title content has its own height. Final
+;; scaling uses nearest sampling with window/backing scale accounted for once. Scene dispatch adds
+;; setup, score-store, disconnected-device and optional FPS overlays. GPU resources belong to the
+;; active context, and frame-inspection callbacks run while their source surface is still valid.
+;;
+;; load-game-art! prepares common resources. request-frame! asks the chosen canvas to repaint;
+;; paint-raster and render-gpu perform composition and record timing. present-scene handles scaling,
+;; paused-frame derives a frozen display, and FPS setters update scene-specific overlays.
+;; close-title-presentation! releases title-only resources; overall retirement belongs to
+;; lifecycle.rkt.
 
 (require racket/class
          racket/gui/base

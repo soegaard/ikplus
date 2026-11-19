@@ -1,7 +1,20 @@
 #lang racket/base
 
-;;; Christmas / Render
-;; Draw snow, lights and seasonal visual replacements.
+;;; Christmas / Decoration Atlases and Drawing
+
+;; Builds and draws seasonal snow, Santa hats, tree lights and ball replacements. Static trim, pose
+;; hats, snow stamps and four bulb phases share a small decoration atlas, reducing work during
+;; repeated scene paints.
+;;
+;; A christmas-renderer owns decoded christmas-art plus CPU images and optional GPU uploads. Uploads
+;; are cached per GPU context and replaced when the context changes. Hat patches also remain
+;; available to the indexed fight compositor. Snow positions come from the independent weather model
+;; and may be filtered through an optional title-background occupancy query.
+;;
+;; make-christmas-renderer prepares assets; christmas-bauble-image selects a CPU/GPU ornament atlas.
+;; draw-christmas-hat!, draw-christmas-tree! and draw-christmas-snow! paint current decoration.
+;; christmas-renderer-hats exposes pure patches. The GPU-only and full close operations release
+;; images in the appropriate context lifecycle.
 
 (require racket/match skia skia/gpu
          "assets.rkt" "hats.rkt" "state.rkt")

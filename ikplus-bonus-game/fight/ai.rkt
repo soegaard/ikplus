@@ -1,7 +1,29 @@
 #lang racket/base
 
-;;; Fight / Ai
-;; Computer opponent choice and move selection.
+;;; Fight / Computer Opponent Decisions
+
+;; Chooses targets and move requests for computer fighters during the fight scene. This is the
+;; original table-driven policy: it reacts to the other fighters' current state instead of searching
+;; possible future fights. Animation and contact resolution remain in animation.rkt and contact.rkt.
+;;
+;; The input is a mutable fight-state containing three fighter records, round difficulty and a
+;; deterministic random source. Fighter slots 0, 1 and 2 mean white, red and blue. Move IDs and
+;; probability thresholds are bytes read from the addressed segments in bank.rkt. pair-geometry in
+;; state.rkt supplies an orientation code 0..7 and a distance bucket: the absolute signed-byte
+;; separation of facing-adjusted anchors divided by four. The anchors themselves use two-pixel
+;; horizontal units.
+;;
+;; Target selection uses signed round-point comparisons for zero or two humans, and the original
+;; target-bias lookup for other human counts, with one fallback if the chosen fighter is already hit.
+;; Move selection first respects the animation's interruptible flag. It then tries a probabilistic
+;; response to a nearby threat or an initiative-driven approach/attack; a sufficiently long idle
+;; period forces a proactive choice. Signed sentinel bytes, aliased table entries and the order of
+;; random draws matter to replay fidelity.
+;;
+;; configure-ai! installs the round's repeating response, initiative and target-bias settings.
+;; select-opponent returns a target slot. choose-ai-move returns a move byte or #f when no new
+;; decision is accepted; it may consume random draws. update-ai! applies that decision only to a
+;; computer fighter through select-request!, then clears the temporary request.
 
 (require "animation.rkt" "bank.rkt" "../game/number.rkt" "random.rkt" "state.rkt")
 
