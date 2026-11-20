@@ -2,9 +2,9 @@
 
 ;;; Application / Shutdown and Failure Gates
 
-;; Retires the resources owned by one game window and prevents late callbacks from using them. The
-;; exported lifecycle@ unit supplies lifecycle^, including distinct closed and renderer-failed flags
-;; plus the scene-open? gate.
+;; Retires the resources owned by one game window and prevents late callbacks from using them.
+;; make-game-lifecycle returns cleanup and failure operations, with private closed and renderer-failed
+;; flags plus a scene-open? gate.
 ;;
 ;; A normal close may first finalize initials entry and wait for the asynchronous high-score store's
 ;; last reply. Immediate cleanup stops the timer, closes input/audio, abandons campaign/capture work
@@ -13,8 +13,8 @@
 ;;
 ;; close-window! initiates the save-aware path; close-window-now! performs ordered cleanup and saves
 ;; the trace. render-error stops servicing/input/audio and records a diagnostic failure while
-;; retaining close handling. Automated capture failures additionally terminate their run with an
-;; error status.
+;; retaining close handling. Automated capture failures additionally terminate their run with an error
+;; status.
 
 (require racket/class
          (except-in skia make-font)
@@ -25,105 +25,66 @@
          "../highscore/store.rkt"
          "../bonus/bomb/render.rkt"
          "../audio/effects-engine.rkt")
-(require racket/unit
-         "../graphics/assets.rkt"
-         "interfaces.rkt"
-         "state-link.rkt")
+(require "../graphics/assets.rkt")
 
-(provide lifecycle@)
+(provide make-game-lifecycle
+         (struct-out game-lifecycle))
 
-; lifecycle@ : unit?
-;   Coordinates deferred score saving, window shutdown and native resource cleanup.
-(define-unit lifecycle@
-  (import configuration^ ambient^ audio^ diagnostics^ input^ periscope^ presenter^ scenes^
-          scores^ service^ theme^ trace^ window^)
-  (export lifecycle^)
+(struct game-lifecycle
+        (close-window! close-window-now! closed?-ref failed?-ref render-error scene-open?)
+  #:transparent)
+;; close-window! : (-> void?)
+;;   Finalizes pending score submission and requests shutdown after asynchronous storage completes.
+;; close-window-now! : (-> void?)
+;;   Stops callbacks and closes owned native resources once, with GPU children closed first.
+;; closed?-ref : (-> boolean?)
+;;   Returns the closed lifecycle gate.
+;; failed?-ref : (-> boolean?)
+;;   Returns the failed lifecycle gate.
+;; render-error : (-> any/c void?)
+;;   Stops simulation and input after a renderer failure and reports the error to diagnostics.
+;; scene-open? : (-> boolean?)
+;;   Reports whether callbacks may still service this window during its current lifecycle.
 
-  ; bomb-renderer : syntax
-  ;   Shared access to the cached bomb sprites and drawing resources.
-  (define-state-link bomb-renderer bomb-renderer-ref bomb-renderer-set!)
-
-  ; christmas-activation : syntax
-  ;   Shared access to the keyboard sequence matcher for the XMAS easter egg.
-  (define-state-link christmas-activation christmas-activation-ref christmas-activation-set!)
-
-  ; christmas-art : syntax
-  ;   Shared access to the optional cached snow, Santa-hat, tree-light and bauble drawing resources.
-  (define-state-link christmas-art christmas-art-ref christmas-art-set!)
-
-  ; cpu-art : syntax
-  ;   Shared access to the courtyard, font and sprite images loaded for raster rendering.
-  (define-state-link cpu-art cpu-art-ref cpu-art-set!)
-
-  ; debug-window : syntax
-  ;   Shared access to the optional diagnostics window, separate from the game window.
-  (define-state-link debug-window debug-window-ref debug-window-set!)
-
-  ; effects : syntax
-  ;   Shared access to the audio engine that sends music and sound-effect commands to its worker.
-  (define-state-link effects effects-ref effects-set!)
-
-  ; fight-renderer : syntax
-  ;   Shared access to the cached fighter drawing resources shared by fights and score presentations.
-  (define-state-link fight-renderer fight-renderer-ref fight-renderer-set!)
-
-  ; gpu-art : syntax
-  ;   Shared access to the courtyard, font and sprite images loaded for GPU rendering.
-  (define-state-link gpu-art gpu-art-ref gpu-art-set!)
-
-  ; gpu-scene : syntax
-  ;   Shared access to the offscreen GPU surface holding the native-resolution scene.
-  (define-state-link gpu-scene gpu-scene-ref gpu-scene-set!)
-
-  ; gpu? : syntax
-  ;   Shared access to the flag selecting GPU presentation instead of raster presentation.
-  (define-state-link gpu? gpu?-ref gpu?-set!)
-
-  ; raster-present : syntax
-  ;   Shared access to the window-sized raster surface used to scale the finished scene.
-  (define-state-link raster-present raster-present-ref raster-present-set!)
-
-  ; raster-scene : syntax
-  ;   Shared access to the native-resolution raster surface used to compose the courtyard scene.
-  (define-state-link raster-scene raster-scene-ref raster-scene-set!)
-
-  ; raster-title : syntax
-  ;   Shared access to the raster surface used to compose the title presentation.
-  (define-state-link raster-title raster-title-ref raster-title-set!)
-
-  ; score-closing? : syntax
-  ;   Shared access to the flag holding window shutdown until the high-score store has finished
-  ;   saving.
-  (define-state-link score-closing? score-closing?-ref score-closing?-set!)
-
-  ; score-handoff : syntax
-  ;   Shared access to the campaign or attract-demo result waiting for the high-score screen to
-  ;   initialize.
-  (define-state-link score-handoff score-handoff-ref score-handoff-set!)
-
-  ; score-serial : syntax
-  ;   Shared access to the latest high-score store request serial used to reject stale replies.
-  (define-state-link score-serial score-serial-ref score-serial-set!)
-
-  ; score-store : syntax
-  ;   Shared access to the asynchronous service that loads and persists the Top 50 table.
-  (define-state-link score-store score-store-ref score-store-set!)
-
-  ; ticker : syntax
-  ;   Shared access to the GUI timer driving input polling, simulation and frame requests.
-  (define-state-link ticker ticker-ref ticker-set!)
-
-  ; title-renderer : syntax
-  ;   Shared access to the cached logo, particle and title-panel drawing resources.
-  (define-state-link title-renderer title-renderer-ref title-renderer-set!)
-
-  ; view : syntax
-  ;   Shared access to the game canvas receiving input events and frame requests.
-  (define-state-link view view-ref view-set!)
-
-  ; window : syntax
-  ;   Shared access to the top-level game frame.
-  (define-state-link window window-ref window-set!)
+; make-game-lifecycle : #:auto-ambient-capture? boolean? #:auto-periscope-capture? boolean?
+;     #:cancel-ambient-capture! (-> void?) #:cancel-attract! (-> (or/c symbol?
+;     exact-positive-integer?) void?) #:cancel-periscope-capture! (-> void?)
+;     #:christmas-activation-ref (-> christmas-activation?) #:christmas-art-ref (-> (or/c #f
+;     christmas-renderer?)) #:close-controller! (-> (or/c void? input-batch?))
+;     #:close-presentation-surfaces! (-> void?) #:close-scene-renderers! (-> void?) #:debug-window-ref
+;     (-> (or/c #f (is-a?/c frame%))) #:discard-campaign! (-> void?) #:effects-ref (->
+;     effects-engine?) #:finalize-highscore! (-> void?) #:gpu?-ref (-> boolean?) #:refresh-labels! (->
+;     void?) #:save-event-trace! (-> void?) #:score-closing?-ref (-> boolean?) #:score-closing?-set!
+;     (-> boolean? void?) #:score-handoff-set! (-> (or/c #f campaign-match-over? attract-score?)
+;     void?) #:score-serial-ref (-> exact-nonnegative-integer?) #:score-store-ref (-> (or/c #f
+;     async-channel?)) #:ticker-ref (-> (or/c #f (is-a?/c timer%))) #:view-ref (-> (or/c #f (is-a?/c
+;     canvas%))) #:window-ref (-> (or/c #f (is-a?/c frame%))) -> game-lifecycle?
+;   Creates idempotent close operations and failure gates around the supplied resource owners.
+(define (make-game-lifecycle #:auto-ambient-capture? auto-ambient-capture?
+                             #:auto-periscope-capture? auto-periscope-capture?
+                             #:cancel-ambient-capture! cancel-ambient-capture!
+                             #:cancel-attract! cancel-attract!
+                             #:cancel-periscope-capture! cancel-periscope-capture!
+                             #:christmas-activation-ref christmas-activation-ref
+                             #:christmas-art-ref christmas-art-ref
+                             #:close-controller! close-controller!
+                             #:close-presentation-surfaces! close-presentation-surfaces!
+                             #:close-scene-renderers! close-scene-renderers!
+                             #:debug-window-ref debug-window-ref
+                             #:discard-campaign! discard-campaign!
+                             #:effects-ref effects-ref
+                             #:finalize-highscore! finalize-highscore!
+                             #:gpu?-ref gpu?-ref
+                             #:refresh-labels! refresh-labels!
+                             #:save-event-trace! save-event-trace!
+                             #:score-closing?-ref score-closing?-ref
+                             #:score-closing?-set! score-closing?-set!
+                             #:score-handoff-set! score-handoff-set!
+                             #:score-serial-ref score-serial-ref
+                             #:score-store-ref score-store-ref
+                             #:ticker-ref ticker-ref
+                             #:view-ref view-ref
+                             #:window-ref window-ref)
 
   ; closed? : boolean?
   ;   Records whether resource shutdown has begun.
@@ -135,46 +96,46 @@
 
   ; scene-open? : -> boolean?
   ;   Reports whether callbacks may still service this window during its current lifecycle.
-  (define (scene-open?) (not (or closed? failed? score-closing?)))
+  (define (scene-open?)
+    (not (or closed? failed? (score-closing?-ref))))
 
   ; close-window! : -> void?
   ;   Finalizes pending score submission and requests shutdown after asynchronous storage completes.
   (define (close-window!)
-    (unless (or closed? score-closing?)
-      (christmas-reset-prefix! christmas-activation)
+    (unless (or closed? (score-closing?-ref))
+      (christmas-reset-prefix! (christmas-activation-ref))
       (cancel-attract! 'close)
-      (set! score-handoff #f)
+      (score-handoff-set! #f)
       (finalize-highscore!)
-      (cond [score-store
-             (set! score-closing? #t)
-             (highscore-store-close! score-store score-serial)]
-            [else (close-window-now!)])))
+      (cond
+        [(score-store-ref)
+         (score-closing?-set! #t)
+         (highscore-store-close! (score-store-ref) (score-serial-ref))]
+        [else (close-window-now!)])))
 
   ; close-window-now! : -> void?
   ;   Stops callbacks and closes owned native resources once, with GPU children closed first.
   (define (close-window-now!)
     (unless closed?
       (set! closed? #t)
-      (when ticker (send ticker stop))
+      (when (ticker-ref)
+        (send (ticker-ref) stop))
       (close-controller!)
-      (effects-close! effects)
+      (effects-close! (effects-ref))
       (discard-campaign!)
       (cancel-periscope-capture!)
       (cancel-ambient-capture!)
       ;; Retire GPU context children *before* closing the GPU presenter.
-      (when title-renderer (title-renderer-close! title-renderer))
-      (when fight-renderer (fight-renderer-close! fight-renderer))
-      (when bomb-renderer (bomb-renderer-close! bomb-renderer))
-      (when christmas-art (christmas-renderer-close! christmas-art))
-      (when gpu-scene (skia-close! gpu-scene) (set! gpu-scene #f))
-      (when gpu-art (close-art-set! gpu-art) (set! gpu-art #f))
-      (when raster-title (skia-close! raster-title) (set! raster-title #f))
-      (when raster-present (skia-close! raster-present) (set! raster-present #f))
-      (when raster-scene (skia-close! raster-scene) (set! raster-scene #f))
-      (close-art-set! cpu-art)
-      (when (and gpu? view) (send view close))
-      (when debug-window (send debug-window show #f))
-      (when window (send window show #f))
+      (close-scene-renderers!)
+      (when (christmas-art-ref)
+        (christmas-renderer-close! (christmas-art-ref)))
+      (close-presentation-surfaces!)
+      (when (and (gpu?-ref) (view-ref))
+        (send (view-ref) close))
+      (when (debug-window-ref)
+        (send (debug-window-ref) show #f))
+      (when (window-ref)
+        (send (window-ref) show #f))
       (save-event-trace!)))
 
   ; render-error : any/c -> void?
@@ -183,12 +144,15 @@
     (unless failed?
       (set! failed? #t)
       (cancel-attract! 'renderer)
-      (set! score-handoff #f)
-      (when ticker (send ticker stop))
+      (score-handoff-set! #f)
+      (when (ticker-ref)
+        (send (ticker-ref) stop))
       (close-controller!)
-      (effects-close! effects)
+      (effects-close! (effects-ref))
       (eprintf "IK+ renderer: ~a\n"
-               (if (exn? error) (exn-message error) error))
+               (if (exn? error)
+                   (exn-message error)
+                   error))
       (refresh-labels!)
       (when (or auto-periscope-capture? auto-ambient-capture?)
         (close-window!)
@@ -196,16 +160,12 @@
 
   ; closed?-ref : -> boolean?
   ;   Returns the closed lifecycle gate.
-  (define (closed?-ref) closed?)
-
-  ; closed?-set! : boolean? -> void?
-  ;   Replaces the closed lifecycle gate.
-  (define (closed?-set! value) (set! closed? value))
+  (define (closed?-ref)
+    closed?)
 
   ; failed?-ref : -> boolean?
   ;   Returns the failed lifecycle gate.
-  (define (failed?-ref) failed?)
+  (define (failed?-ref)
+    failed?)
 
-  ; failed?-set! : boolean? -> void?
-  ;   Replaces the failed lifecycle gate.
-  (define (failed?-set! value) (set! failed? value)))
+  (game-lifecycle close-window! close-window-now! closed?-ref failed?-ref render-error scene-open?))

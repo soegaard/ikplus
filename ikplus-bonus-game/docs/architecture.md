@@ -26,26 +26,44 @@ input, audio and diagnostics. Model modules do not import the application.
 | `tools/` | Development executables and offline Python packages. Runtime modules never import these tools. |
 
 The courtyard and ball render adapters (`scenery/render.rkt` and
-`bonus/ball/render.rkt`) import only the application’s interface declarations and
-state-alias macro. They are components linked by `app/launch.rkt`, not model
-modules. They cannot construct an application or import its concrete services.
-The layout checker enforces this explicit exception and rejects reverse model
-imports. There are no cyclic Racket module dependencies.
+`bonus/ball/render.rkt`) receive model/art queries and drawing operations through
+constructor arguments. They import no application module. All module dependencies
+are ordinary `require`s; runtime callback relationships are wired separately.
 
 ## Application ownership
 
-Racket units express the existing callback dependencies without putting mutable
-state in a global hash or rebuilding it every frame. Each unit owns its mutable
-bindings. `app/interfaces.rkt` declares the operations used by other components.
-A `define-state-link` alias expands into the owner’s getter or setter; it does not
-copy a value. Lexical parameters and local definitions still shadow it normally.
-The units are linked once per window. This is the plan’s component construction
-boundary implemented with Racket’s standard unit/signature facility.
+Each application component exports a constructor and an immutable record of
+procedures. The constructor owns its mutable lexical state. Calling it twice
+creates independent state; requiring its module does not create a game instance.
+For example, `make-game-clock` returns a `game-clock` record whose `reset-clock!`
+operation closes over that clock's accumulator and revision. State queries return
+current values, not snapshots captured during construction.
+
+`app/launch.rkt` supplies configuration values and individually named callbacks
+through keyword arguments. It passes an existing component's operation directly.
+When a dependency is constructed later, it passes a fixed-arity forwarding lambda
+that reads the later record when called. The lambdas must remain dormant during
+construction. This permits callback cycles, such as input requesting a scene
+transition that then consumes input, without cyclic module imports.
+
+Only after all records exist does `launch` invoke `start-game!` to acquire native
+resources and start callbacks. No global component registry, shared state hash,
+unit/signature layer or custom state-alias macro is involved. Cross-component
+reads/writes are explicit calls; setters are exposed only where another component
+actually needs them. Commands such as ball selection, fight-speed changes,
+scenery visibility and renderer retirement are implemented by their state owner.
+`app/actions.rkt` coordinates user commands and ensures input is consumed before
+the scene-specific restart.
+
+The component records and forwarding closures are allocated once per launch.
+The timer, model service, audio worker protocol and repaint cadence retain their
+existing order. This changes application composition, not the threading model.
 
 | Component | Owned state and responsibilities |
 | --- | --- |
 | `app/clock.rkt` | Previous monotonic time, elapsed remainder and revision; restart invalidates accumulated catch-up. |
 | `app/scenes.rkt` | Title/fight/bonus/demo selection, scene instances, campaign, restart and multiplayer setup. |
+| `app/actions.rkt` | User command dispatch and restart input-before-scene ordering. |
 | `app/input.rkt` | Controller owner, observed input and human device assignments. |
 | `app/pause.rkt` | Full-freeze reasons, animated-pause coordination, stepping and resume gates. |
 | `app/audio.rkt` | Audio engine, sound/music enablement and pause synchronization. |
@@ -93,7 +111,7 @@ The latter accepts `--raco` for compilation/testing. Override `IKPLUS_RACKET`,
 ## Source and documentation maintenance
 
 [House style](../../house-style.md) applies to every maintained Racket file,
-including tests, tools, units and test submodules. Comment contracts describe
+including component constructors, tests, tools and test submodules. Comment contracts describe
 values; they do not introduce runtime contract checks. `any/c` denotes a value
 forwarded without narrowing its protocol, especially callbacks and private state
 accessors. Optional arguments are bracketed, keyword names remain explicit and

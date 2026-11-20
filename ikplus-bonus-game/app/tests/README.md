@@ -11,5 +11,6 @@ Regression checks for the app subsystem; production code is in the parent folder
 | Name | Description |
 | --- | --- |
 | [README.md](README.md) | Subsystem responsibility, immediate file inventory and navigation. |
+| [actions-tests.rkt](actions-tests.rkt) | Checks restart ordering, failed input boundaries and delegation to state owners without a GUI. |
 | [options-tests.rkt](options-tests.rkt) | Checks launch defaults, argument validation and capture renderer selection. |
-| [lifecycle-tests.rkt](lifecycle-tests.rkt) | Native startup rollback, original error propagation and repeated close after a new launch. |
+| [lifecycle-tests.rkt](lifecycle-tests.rkt) | Native startup rollback, repeated close and independence of two simultaneously open windows. |

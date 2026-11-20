@@ -15,6 +15,9 @@ reformatting separate from functional changes.
   API for mutating operations, as in `fight-service-step!`.
 - Prefer small functions. Keep helpers near the operations they support and
   use ordinary internal definitions in forms that permit them.
+- Use ordinary modules for application components. Keep per-window state inside
+  constructors and pass dependencies as explicit arguments. Wire callbacks in
+  the launch module; keep native startup separate from component construction.
 - Use focused imports and explicit exports. Qualify imports when that makes
   it easier to tell where a name comes from.
 - Use `#lang racket` for complete tutorial programs unless the example needs
@@ -43,8 +46,9 @@ code before they work through individual definitions:
   Preserve verified Amiga provenance and distinguish reconstruction from
   emulator observations or deliberate local adaptations.
 - Introduce the main exported operations and how a caller uses them together.
-  Describe their results and significant side effects. For units, name the
-  exported unit, its signature and the principal operations it supplies.
+  Describe their results and significant side effects. For component constructors,
+  explain what state they create, which callbacks they accept, which operations
+  they return, and when native resources are acquired.
 - For tests, describe the scenarios, fixtures and invariants being checked.
   For executable tools, describe inputs, outputs and invocation or resource
   requirements. Do not invent a public API for a module that has none.

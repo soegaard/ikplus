@@ -11,7 +11,8 @@
 ;; native tests can supply renderer settings, fixture services and inspection callbacks through the
 ;; same application entry point.
 ;;
-;; This module owns no game state; each launch constructs an independent set of application units and
+;; This module owns no game state; each launch constructs an independent set of application components
+;; and
 ;; resources for one window.
 
 (module+ main

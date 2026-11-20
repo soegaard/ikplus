@@ -3,35 +3,91 @@
 ;;; Diagnostics / Render Gaps and Catch-Up Metrics
 
 ;; Collects timing observations outside the game models so diagnostics do not become a source of
-;; simulation time. The exported timing@ unit supplies timing^ for one window.
+;; simulation time. make-timing-monitor creates a private bounded history and returns operations for
+;; recording, resetting and reading measurements. Its sole dependency is a query for the current pause
+;; state.
 ;;
 ;; Render gaps are monotonic millisecond intervals between completed unpaused callbacks, stored in a
 ;; bounded ring. Render duration and callback rate are separate measurements. Cumulative GC-time
 ;; differences count long gaps over 30 ms that coincide with collection; this is correlation, not
-;; proof of causation. The service unit also updates maximum timer gap and extra catch-up tick/burst
-;; counters through the signature.
+;; proof of causation. The service controller also updates maximum timer gap and extra catch-up
+;; tick/burst counters through the operation record.
 ;;
-;; record-render! records a completed frame and excludes paused gaps. reset-timing-diagnostics!
-;; clears history and GC baselines after restart. recent-frame-gap-stats returns retained p95/maximum
-;; gaps or #f when absent, and format-milliseconds formats optional measurements for the window.
+;; record-render! records a completed frame and excludes paused gaps. reset-timing-diagnostics! clears
+;; history and GC baselines after restart. recent-frame-gap-stats returns retained p95/maximum gaps or
+;; #f when absent, and format-milliseconds formats optional measurements for the window.
 
 (require racket/list)
-(require racket/unit
-         "constants.rkt"
-         "../app/interfaces.rkt"
-         "../app/state-link.rkt")
+(require "constants.rkt")
 
-(provide timing@)
+(provide make-timing-monitor
+         (struct-out timing-monitor))
 
-; timing@ : unit?
-;   Collects bounded frame-gap and catch-up measurements for one game window.
-(define-unit timing@
-  (import pause^)
-  (export timing^)
+(struct timing-monitor
+        (callback-rate-ref callback-rate-set!
+                           catch-up-bursts-ref
+                           catch-up-bursts-set!
+                           extra-catch-up-ticks-ref
+                           extra-catch-up-ticks-set!
+                           format-milliseconds
+                           fps-start-ms-set!
+                           frame-count-set!
+                           frame-gap-count-ref
+                           gc-baseline-ms-ref
+                           last-render-finished-ms-ref
+                           last-render-finished-ms-set!
+                           last-render-ms-ref
+                           long-gaps-with-gc-ref
+                           max-timer-gap-ms-ref
+                           max-timer-gap-ms-set!
+                           recent-frame-gap-stats
+                           record-render!
+                           reset-timing-diagnostics!)
+  #:transparent)
+;; callback-rate-ref : (-> real?)
+;;   Returns the measured rendering callbacks per second over the latest reporting interval.
+;; callback-rate-set! : (-> real? void?)
+;;   Replaces the measured rendering callbacks per second over the latest reporting interval.
+;; catch-up-bursts-ref : (-> exact-nonnegative-integer?)
+;;   Returns the count of timer callbacks that executed more than one simulation tick.
+;; catch-up-bursts-set! : (-> exact-nonnegative-integer? void?)
+;;   Replaces the count of timer callbacks that executed more than one simulation tick.
+;; extra-catch-up-ticks-ref : (-> exact-nonnegative-integer?)
+;;   Returns the number of simulation ticks executed beyond the first tick of a timer callback.
+;; extra-catch-up-ticks-set! : (-> exact-nonnegative-integer? void?)
+;;   Replaces the number of simulation ticks executed beyond the first tick of a timer callback.
+;; format-milliseconds : (-> (or/c #f real?) string?)
+;;   Formats a present measurement to one decimal place, or n/a when it is unavailable.
+;; fps-start-ms-set! : (-> real? void?)
+;;   Replaces the monotonic start time of the current FPS measurement interval.
+;; frame-count-set! : (-> exact-nonnegative-integer? void?)
+;;   Replaces the number of completed render callbacks in the current FPS interval.
+;; frame-gap-count-ref : (-> exact-nonnegative-integer?)
+;;   Returns the number of valid samples in the bounded render-gap history.
+;; gc-baseline-ms-ref : (-> exact-nonnegative-integer?)
+;;   Returns the cumulative GC time at the most recent diagnostics reset.
+;; last-render-finished-ms-ref : (-> (or/c #f real?))
+;;   Returns the previous running frame's monotonic completion time, or #f after a pause or reset.
+;; last-render-finished-ms-set! : (-> (or/c #f real?) void?)
+;;   Replaces the previous running frame's monotonic completion time, or #f after a pause or reset.
+;; last-render-ms-ref : (-> real?)
+;;   Returns the elapsed milliseconds spent rendering the most recent frame.
+;; long-gaps-with-gc-ref : (-> exact-nonnegative-integer?)
+;;   Returns the count of render gaps over 30 milliseconds during which cumulative GC time increased.
+;; max-timer-gap-ms-ref : (-> real?)
+;;   Returns the longest observed interval between game timer callbacks since diagnostics reset.
+;; max-timer-gap-ms-set! : (-> real? void?)
+;;   Replaces the longest observed interval between game timer callbacks since diagnostics reset.
+;; recent-frame-gap-stats : (-> (values (or/c #f real?) (or/c #f real?)))
+;;   Returns the 95th percentile and maximum retained gap in milliseconds, or two #f values.
+;; record-render! : (-> real? void?)
+;;   Records the finished frame and elapsed gap; paused frames do not enter the gap ring.
+;; reset-timing-diagnostics! : (-> void?)
+;;   Clears frame-gap and catch-up measurements so restart GC is excluded from gameplay data.
 
-  ; paused? : syntax
-  ;   Shared access to the application freeze flag checked before simulation updates.
-  (define-state-link paused? paused?-ref paused?-set!)
+; make-timing-monitor : #:paused?-ref (-> boolean?) -> timing-monitor?
+;   Creates a bounded measurement history whose frame-gap sampling consults the pause query.
+(define (make-timing-monitor #:paused?-ref paused?-ref)
 
   ; last-render-ms : real?
   ;   The elapsed milliseconds spent rendering the most recent frame.
@@ -109,22 +165,24 @@
     (if (zero? frame-gap-count)
         (values #f #f)
         (let* ([ordered (sort (for/list ([i (in-range frame-gap-count)])
-                                (vector-ref frame-gaps i)) <)]
-               [p95-index (sub1 (inexact->exact
-                                 (ceiling (* 0.95 frame-gap-count))))])
+                                (vector-ref frame-gaps i))
+                              <)]
+               [p95-index (sub1 (inexact->exact (ceiling (* 0.95 frame-gap-count))))])
           (values (list-ref ordered p95-index) (last ordered)))))
 
   ; format-milliseconds : (or/c #f real?) -> string?
   ;   Formats a present measurement to one decimal place, or n/a when it is unavailable.
   (define (format-milliseconds value)
-    (if value (real->decimal-string value 1) "n/a"))
+    (if value
+        (real->decimal-string value 1)
+        "n/a"))
 
   ; record-render! : real? -> void?
   ;   Records the finished frame and elapsed gap; paused frames do not enter the gap ring.
   (define (record-render! started)
     (define finished (current-inexact-monotonic-milliseconds))
     (define gc-now (current-gc-milliseconds))
-    (when (and (not paused?) last-render-finished-ms)
+    (when (and (not (paused?-ref)) last-render-finished-ms)
       (define gap (max 0.0 (- finished last-render-finished-ms)))
       (vector-set! frame-gaps frame-gap-next gap)
       (set! frame-gap-next (modulo (add1 frame-gap-next) frame-gap-capacity))
@@ -133,7 +191,7 @@
       (when (and (> gap 30.0) (> gc-now last-render-gc-ms))
         (set! long-gaps-with-gc (add1 long-gaps-with-gc))))
     ;; Explicit paused/manual frames are not samples of a running game.
-    (set! last-render-finished-ms (and (not paused?) finished))
+    (set! last-render-finished-ms (and (not (paused?-ref)) finished))
     (set! last-render-gc-ms gc-now)
     (set! last-render-ms (- finished started))
     (set! frame-count (add1 frame-count))
@@ -145,89 +203,100 @@
 
   ; last-render-ms-ref : -> real?
   ;   Returns the elapsed milliseconds spent rendering the most recent frame.
-  (define (last-render-ms-ref) last-render-ms)
-
-  ; last-render-ms-set! : real? -> void?
-  ;   Replaces the elapsed milliseconds spent rendering the most recent frame.
-  (define (last-render-ms-set! value) (set! last-render-ms value))
-
-  ; frame-count-ref : -> exact-nonnegative-integer?
-  ;   Returns the number of completed render callbacks in the current FPS interval.
-  (define (frame-count-ref) frame-count)
+  (define (last-render-ms-ref)
+    last-render-ms)
 
   ; frame-count-set! : exact-nonnegative-integer? -> void?
   ;   Replaces the number of completed render callbacks in the current FPS interval.
-  (define (frame-count-set! value) (set! frame-count value))
-
-  ; fps-start-ms-ref : -> real?
-  ;   Returns the monotonic start time of the current FPS measurement interval.
-  (define (fps-start-ms-ref) fps-start-ms)
+  (define (frame-count-set! value)
+    (set! frame-count value))
 
   ; fps-start-ms-set! : real? -> void?
   ;   Replaces the monotonic start time of the current FPS measurement interval.
-  (define (fps-start-ms-set! value) (set! fps-start-ms value))
+  (define (fps-start-ms-set! value)
+    (set! fps-start-ms value))
 
   ; callback-rate-ref : -> real?
   ;   Returns the measured rendering callbacks per second over the latest reporting interval.
-  (define (callback-rate-ref) callback-rate)
+  (define (callback-rate-ref)
+    callback-rate)
 
   ; callback-rate-set! : real? -> void?
   ;   Replaces the measured rendering callbacks per second over the latest reporting interval.
-  (define (callback-rate-set! value) (set! callback-rate value))
+  (define (callback-rate-set! value)
+    (set! callback-rate value))
 
   ; frame-gap-count-ref : -> exact-nonnegative-integer?
   ;   Returns the number of valid samples in the bounded render-gap history.
-  (define (frame-gap-count-ref) frame-gap-count)
-
-  ; frame-gap-count-set! : exact-nonnegative-integer? -> void?
-  ;   Replaces the number of valid samples in the bounded render-gap history.
-  (define (frame-gap-count-set! value) (set! frame-gap-count value))
+  (define (frame-gap-count-ref)
+    frame-gap-count)
 
   ; last-render-finished-ms-ref : -> (or/c #f real?)
   ;   Returns the previous running frame's monotonic completion time, or #f after a pause or reset.
-  (define (last-render-finished-ms-ref) last-render-finished-ms)
+  (define (last-render-finished-ms-ref)
+    last-render-finished-ms)
 
   ; last-render-finished-ms-set! : (or/c #f real?) -> void?
   ;   Replaces the previous running frame's monotonic completion time, or #f after a pause or reset.
-  (define (last-render-finished-ms-set! value) (set! last-render-finished-ms value))
+  (define (last-render-finished-ms-set! value)
+    (set! last-render-finished-ms value))
 
   ; gc-baseline-ms-ref : -> exact-nonnegative-integer?
   ;   Returns the cumulative GC time at the most recent diagnostics reset.
-  (define (gc-baseline-ms-ref) gc-baseline-ms)
-
-  ; gc-baseline-ms-set! : exact-nonnegative-integer? -> void?
-  ;   Replaces the cumulative GC time at the most recent diagnostics reset.
-  (define (gc-baseline-ms-set! value) (set! gc-baseline-ms value))
+  (define (gc-baseline-ms-ref)
+    gc-baseline-ms)
 
   ; long-gaps-with-gc-ref : -> exact-nonnegative-integer?
   ;   Returns the count of render gaps over 30 milliseconds during which cumulative GC time increased.
-  (define (long-gaps-with-gc-ref) long-gaps-with-gc)
-
-  ; long-gaps-with-gc-set! : exact-nonnegative-integer? -> void?
-  ;   Replaces the count of render gaps over 30 milliseconds during which cumulative GC time
-  ;   increased.
-  (define (long-gaps-with-gc-set! value) (set! long-gaps-with-gc value))
+  (define (long-gaps-with-gc-ref)
+    long-gaps-with-gc)
 
   ; max-timer-gap-ms-ref : -> real?
   ;   Returns the longest observed interval between game timer callbacks since diagnostics reset.
-  (define (max-timer-gap-ms-ref) max-timer-gap-ms)
+  (define (max-timer-gap-ms-ref)
+    max-timer-gap-ms)
 
   ; max-timer-gap-ms-set! : real? -> void?
   ;   Replaces the longest observed interval between game timer callbacks since diagnostics reset.
-  (define (max-timer-gap-ms-set! value) (set! max-timer-gap-ms value))
+  (define (max-timer-gap-ms-set! value)
+    (set! max-timer-gap-ms value))
 
   ; extra-catch-up-ticks-ref : -> exact-nonnegative-integer?
   ;   Returns the number of simulation ticks executed beyond the first tick of a timer callback.
-  (define (extra-catch-up-ticks-ref) extra-catch-up-ticks)
+  (define (extra-catch-up-ticks-ref)
+    extra-catch-up-ticks)
 
   ; extra-catch-up-ticks-set! : exact-nonnegative-integer? -> void?
   ;   Replaces the number of simulation ticks executed beyond the first tick of a timer callback.
-  (define (extra-catch-up-ticks-set! value) (set! extra-catch-up-ticks value))
+  (define (extra-catch-up-ticks-set! value)
+    (set! extra-catch-up-ticks value))
 
   ; catch-up-bursts-ref : -> exact-nonnegative-integer?
   ;   Returns the count of timer callbacks that executed more than one simulation tick.
-  (define (catch-up-bursts-ref) catch-up-bursts)
+  (define (catch-up-bursts-ref)
+    catch-up-bursts)
 
   ; catch-up-bursts-set! : exact-nonnegative-integer? -> void?
   ;   Replaces the count of timer callbacks that executed more than one simulation tick.
-  (define (catch-up-bursts-set! value) (set! catch-up-bursts value)))
+  (define (catch-up-bursts-set! value)
+    (set! catch-up-bursts value))
+  (timing-monitor callback-rate-ref
+                  callback-rate-set!
+                  catch-up-bursts-ref
+                  catch-up-bursts-set!
+                  extra-catch-up-ticks-ref
+                  extra-catch-up-ticks-set!
+                  format-milliseconds
+                  fps-start-ms-set!
+                  frame-count-set!
+                  frame-gap-count-ref
+                  gc-baseline-ms-ref
+                  last-render-finished-ms-ref
+                  last-render-finished-ms-set!
+                  last-render-ms-ref
+                  long-gaps-with-gc-ref
+                  max-timer-gap-ms-ref
+                  max-timer-gap-ms-set!
+                  recent-frame-gap-stats
+                  record-render!
+                  reset-timing-diagnostics!))

@@ -32,6 +32,26 @@ actually executes. It does not claim a new physical NES30 test. Existing recorde
 NES30 fixtures cover assignments, Fire edges, releases and disconnects. Windows
 and Linux native behavior requires testing on those platforms.
 
+## Module composition checks
+
+The application now uses ordinary module constructors and explicit callback wiring.
+`app/tests/actions-tests.rkt` verifies that restart consumes held input before scene
+replacement, that a failed input boundary stops replacement, and that commands
+reach the owning component. `diagnostics/tests/timing-tests.rkt` checks independent
+clock and measurement histories as well as the existing bounded-ring behavior.
+`app/tests/lifecycle-tests.rkt` exercises real startup rollback and two simultaneously
+open windows, including closing one while the other continues rendering.
+
+Run the model, presentation and native groups above after changing the wiring.
+The historical refactor results below describe the earlier subsystem extraction;
+they are not measurements of this constructor conversion.
+
+The constructor conversion passed 733 model checks, 20 offscreen presentation
+checks and 11 native macOS checks, plus the Metal pause/resume/shutdown smoke test.
+Compilation, house style, layout, README inventory and Python maintenance checks
+also passed. Native controller coverage used SDL virtual devices; no new physical
+NES30 or Windows/Linux trial was performed for this change.
+
 ## Baseline and replacement checks
 
 The saved pre-refactor tree had one failure among 475 Racket checks: a controller
