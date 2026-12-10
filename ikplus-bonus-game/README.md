@@ -21,6 +21,11 @@ collections. Sound and music start on. Add `--mute`, `--controller off`, or
 `--renderer raster` when needed. Use `./run-macos.sh --help` for all flags.
 Resource paths also work when the launcher is invoked by absolute path elsewhere.
 
+The launcher finds the `skia` collection in the Skia checkout's `skia-lib/`
+directory. `IKPLUS_SKIA` may name either the checkout or the collection directory;
+older checkouts with `main.rkt` at their root also work. It automatically rebuilds
+stale bytecode for the selected Racket version.
+
 Enter/Space or controller Start/A/B begins play. Arrows/D-pad give directions;
 Space or A/B is Fire. B/O on the title opens ball/bomb practice, H opens the Top 50,
 R restarts, and Escape returns to the title. P/Start requests animated fight pause;
