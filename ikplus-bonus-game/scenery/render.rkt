@@ -86,20 +86,20 @@
     (unless (null? views)
       (define (masked-rect slot height)
         (list (* 16 (modulo slot 20)) (+ 200 (* 9 (quotient slot 20))) 16 height))
-      (draw-atlas canvas
-                  effects
-                  (for*/list ([p (in-list views)]
-                              [wake? (in-list '(#f #t))])
-                    (make-atlas-transform (- (periscope-view-x p) 32)
-                                          (+ (periscope-view-y p) (if wake? 7 0))))
-                  (for*/list ([p (in-list views)]
-                              [wake? (in-list '(#f #t))])
-                    (define base (* (periscope-view-location-index p) 30))
-                    (define pose (periscope-view-frame p))
-                    (if wake?
-                        (masked-rect (+ base 23 (periscope-view-wake p)) 4)
-                        (masked-rect (+ base (if (= pose #xfe) 22 pose)) (if (= pose #xfe) 1 9))))
-                  #:sampling 'nearest)))
+      (draw-atlas! canvas
+                   effects
+                   (for*/list ([p (in-list views)]
+                               [wake? (in-list '(#f #t))])
+                     (make-atlas-transform (- (periscope-view-x p) 32)
+                                           (+ (periscope-view-y p) (if wake? 7 0))))
+                   (for*/list ([p (in-list views)]
+                               [wake? (in-list '(#f #t))])
+                     (define base (* (periscope-view-location-index p) 30))
+                     (define pose (periscope-view-frame p))
+                     (if wake?
+                         (masked-rect (+ base 23 (periscope-view-wake p)) 4)
+                         (masked-rect (+ base (if (= pose #xfe) 22 pose)) (if (= pose #xfe) 1 9))))
+                   #:sampling 'nearest)))
 
   ; draw-periscope-location-numbers : canvas? image? (listof periscope-view?) -> void?
   ;   Only the diagnostic annotates the eight locations / script IDs.
@@ -118,13 +118,13 @@
   ;   Draws the surviving leaf fragments from their destination coordinates and atlas rectangles.
   (define (draw-leaf-parts canvas effects parts)
     (unless (null? parts)
-      (draw-atlas canvas
-                  effects
-                  (for/list ([part (in-list parts)])
-                    (make-atlas-transform (first part) (second part)))
-                  (for/list ([part (in-list parts)])
-                    (drop part 2))
-                  #:sampling 'nearest)))
+      (draw-atlas! canvas
+                   effects
+                   (for/list ([part (in-list parts)])
+                     (make-atlas-transform (first part) (second part)))
+                   (for/list ([part (in-list parts)])
+                     (drop part 2))
+                   #:sampling 'nearest)))
 
   ; draw-background-effects : canvas? art-set? -> void?
   ;   Draws falling and surviving grounded leaves, periscopes with wakes, and the optional diagnostic
@@ -170,9 +170,9 @@
                  (for ([i (in-range 9)])
                    (define xx (+ wx (* i 2)))
                    (define yy (- 179 (if (< (modulo (+ step i) 8) 4) 2 0)))
-                   (draw-rect canvas xx (add1 yy) 3 3 shade)
-                   (draw-rect canvas xx yy 2 2 body))
-                 (draw-rect canvas (add1 wx) 176 1 1 eye))))
+                   (draw-rect! canvas xx (add1 yy) 3 3 shade)
+                   (draw-rect! canvas xx yy 2 2 body))
+                 (draw-rect! canvas (add1 wx) 176 1 1 eye))))
 
   ; draw-ambient-views : canvas? art-set? (listof ambient-view?) -> void?
   ;   Original sprite masks/colors are prebaked in the atlas.
@@ -189,21 +189,21 @@
                        (list (first thread) y (fourth thread)))
                      '()))))
     (unless (null? silk-pixels)
-      (draw-atlas canvas
-                  (art-set-foam art)
-                  (for/list ([pixel (in-list silk-pixels)])
-                    (make-atlas-transform (first pixel) (second pixel)))
-                  (for/list ([pixel (in-list silk-pixels)])
-                    (list (third pixel) (second pixel) 1 1))
-                  #:sampling 'nearest))
+      (draw-atlas! canvas
+                   (art-set-foam art)
+                   (for/list ([pixel (in-list silk-pixels)])
+                     (make-atlas-transform (first pixel) (second pixel)))
+                   (for/list ([pixel (in-list silk-pixels)])
+                     (list (third pixel) (second pixel) 1 1))
+                   #:sampling 'nearest))
     (unless (null? views)
-      (draw-atlas canvas
-                  (art-set-ambient art)
-                  (for/list ([view (in-list views)])
-                    (make-atlas-transform (ambient-view-x view) (ambient-view-y view)))
-                  (for/list ([view (in-list views)])
-                    (ambient-source-rect view))
-                  #:sampling 'nearest)))
+      (draw-atlas! canvas
+                   (art-set-ambient art)
+                   (for/list ([view (in-list views)])
+                     (make-atlas-transform (ambient-view-x view) (ambient-view-y view)))
+                   (for/list ([view (in-list views)])
+                     (ambient-source-rect view))
+                   #:sampling 'nearest)))
 
   ; draw-retail-ambient : canvas? art-set? -> void?
   ;   Draws either the active creature or all creatures in the selected capture panels.
@@ -257,36 +257,36 @@
     ;; $18DC2 executes first: eighteen independent 8x1 shoreline tiles.
     ;; The tile family (low/high bit mask) is already baked into the atlas.
     (when shore?
-      (draw-atlas canvas
-                  water
-                  (for/list ([point (in-range 18)])
-                    (define-values (x y) (water-shore-position point))
-                    (make-atlas-transform x y))
-                  (for/list ([point (in-range 18)])
-                    (list (* 8
-                             (if recorded-frame
-                                 (vector-ref (recorded-water-shore recorded-frame) point)
-                                 (water-shore-frame (water-state-ref) point)))
-                          (+ 21 point)
-                          8
-                          1))
-                  #:sampling 'nearest))
+      (draw-atlas! canvas
+                   water
+                   (for/list ([point (in-range 18)])
+                     (define-values (x y) (water-shore-position point))
+                     (make-atlas-transform x y))
+                   (for/list ([point (in-range 18)])
+                     (list (* 8
+                              (if recorded-frame
+                                  (vector-ref (recorded-water-shore recorded-frame) point)
+                                  (water-shore-frame (water-state-ref) point)))
+                           (+ 21 point)
+                           8
+                           1))
+                   #:sampling 'nearest))
     ;; $18CE2 is an animated reflection of the sun: 21 independently
     ;; selected 64-pixel-wide rows, not a single scrolling bitmap.
     (when reflection?
-      (draw-atlas canvas
-                  water
-                  (for/list ([row (in-range 21)])
-                    (make-atlas-transform water-sun-x (+ water-sun-y row)))
-                  (for/list ([row (in-range 21)])
-                    (list (* 64
-                             (if recorded-frame
-                                 (vector-ref (recorded-water-reflection recorded-frame) row)
-                                 (water-reflection-frame (water-state-ref) row)))
-                          row
-                          64
-                          1))
-                  #:sampling 'nearest)))
+      (draw-atlas! canvas
+                   water
+                   (for/list ([row (in-range 21)])
+                     (make-atlas-transform water-sun-x (+ water-sun-y row)))
+                   (for/list ([row (in-range 21)])
+                     (list (* 64
+                              (if recorded-frame
+                                  (vector-ref (recorded-water-reflection recorded-frame) row)
+                                  (water-reflection-frame (water-state-ref) row)))
+                           row
+                           64
+                           1))
+                   #:sampling 'nearest)))
 
   ; draw-foam-effects : canvas? art-set? -> void?
   ;   Retail $18F44 alters the least-significant bitplane byte at twelve moving water addresses.
@@ -304,13 +304,13 @@
         (define bit
           (if (zero? (bitwise-and (foam-patch-value p) (arithmetic-shift #x80 (- dx)))) 0 1))
         (list x y (foam-pixel-index (water-state-ref) x y bit))))
-    (draw-atlas canvas
-                (art-set-foam art)
-                (for/list ([point (in-list points)])
-                  (make-atlas-transform (first point) (second point)))
-                (for/list ([point (in-list points)])
-                  (list (third point) (second point) 1 1))
-                #:sampling 'nearest))
+    (draw-atlas! canvas
+                 (art-set-foam art)
+                 (for/list ([point (in-list points)])
+                   (make-atlas-transform (first point) (second point)))
+                 (for/list ([point (in-list points)])
+                   (list (third point) (second point) 1 1))
+                 #:sampling 'nearest))
 
   ; draw-courtyard! : canvas? art-set? (or/c #f gpu-context?) (or/c #f christmas-renderer?)
   ;     [#:animate? boolean?] -> void?
@@ -318,7 +318,8 @@
   ;   order.
   (define (draw-courtyard! canvas art context holiday #:animate? [animate? #t])
     (define tick (and holiday (christmas-tick)))
-    (draw-image-rect canvas (art-set-background art) 0 0 scene-width scene-height #:sampling 'nearest)
+    (draw-image-rect! canvas (art-set-background art) 0 0 scene-width scene-height
+                      #:sampling 'nearest)
     (when animate?
       (draw-water-effects canvas art #f #:reflection? #f)
       (draw-foam-effects canvas art)

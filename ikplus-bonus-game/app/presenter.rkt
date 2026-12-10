@@ -318,13 +318,13 @@
     (define-values (scale ox oy) (viewport width height))
     (set! current-scale scale)
     (canvas-clear! canvas "#111822")
-    (draw-image-rect canvas
-                     snapshot
-                     (* ox backing-x)
-                     (* oy backing-y)
-                     (* scene-width scale backing-x)
-                     (* scene-height scale backing-y)
-                     #:sampling 'nearest))
+    (draw-image-rect! canvas
+                      snapshot
+                      (* ox backing-x)
+                      (* oy backing-y)
+                      (* scene-width scale backing-x)
+                      (* scene-height scale backing-y)
+                      #:sampling 'nearest))
 
   ; draw-title-scene : canvas? image? [(or/c #f gpu-context?)] -> void?
   ;   Draws the animated title, help or player setup, optional snow and music credits, and the
@@ -336,7 +336,7 @@
                              context
                              #:trace (and (trace-state-ref) trace-title-span!)))
     (canvas-clear! canvas "#111822")
-    (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
+    (draw-image-rect! canvas im 0 0 scene-width scene-height #:sampling 'nearest)
     (define (text label x y)
       (draw-retail-text canvas font label x y))
     (define holiday (visible-christmas))
@@ -358,7 +358,7 @@
       (define width (* 8 (string-length notice)))
       (define left (quotient (- scene-width width) 2))
       (with-skia ([paint (make-paint #:color "#111822")])
-                 (draw-rect canvas (- left 4) 187 (+ width 8) 12 paint))
+                 (draw-rect! canvas (- left 4) 187 (+ width 8) 12 paint))
       (text notice left 189))
     (if (setup-ref)
         (draw-player-setup! canvas text (setup-ref) assigned-source-name (controller-state (pad-ref)))
@@ -418,7 +418,7 @@
                                      (paused?-ref)
                                      context
                                      #:hats (and holiday (christmas-renderer-hats holiday))))
-        (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
+        (draw-image-rect! canvas im 0 0 scene-width scene-height #:sampling 'nearest)
         (cond
           [(score-error-ref) (center "SCORES FILE ERROR" 102)]
           [(score-displaced?-ref) (center "SCORE BELOW TOP 50" 102)])]
@@ -454,7 +454,7 @@
                                  (paused?-ref)
                                  context
                                  #:hats (and holiday (christmas-renderer-hats holiday))))
-        (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
+        (draw-image-rect! canvas im 0 0 scene-width scene-height #:sampling 'nearest)
         (when (eq? (fight-hud-phase hud) 'finished)
           (center (format "FINAL SCORE ~a" (bcd->integer (car (fight-hud-scores hud)))) 86)
           (center "R RESTART   ESC TITLE" 102))
@@ -514,7 +514,7 @@
                                 (paused?-ref)
                                 context
                                 #:hats (and holiday (christmas-renderer-hats holiday))))
-        (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)
+        (draw-image-rect! canvas im 0 0 scene-width scene-height #:sampling 'nearest)
         (when (and (practice-bomb?) (bomb-finished? s))
           (define result (bomb-session-result s))
           (draw-retail-text
@@ -612,7 +612,7 @@
                               (not (source-slot (match-sources-ref) 'keyboard)))]
       [(and (paused?-ref) (controller-disconnected?-ref))
        (define font (art-set-font art))
-       (draw-rect canvas 56 78 208 34 (make-paint #:color "#111822"))
+       (draw-rect! canvas 56 78 208 34 (make-paint #:color "#111822"))
        (draw-retail-text canvas font "CONTROLLER DISCONNECTED" 68 83)
        (define hint
          (if (controller-action-available? pad-profile-start) "START OR P RESUME" "P RESUME"))

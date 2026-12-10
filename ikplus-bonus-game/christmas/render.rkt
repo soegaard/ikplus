@@ -235,18 +235,18 @@
         (with-canvas-state canvas
           (canvas-translate! canvas (+ dx w) dy)
           (canvas-scale! canvas -1 1)
-          (draw-image-subrect canvas im sx sy w h 0 0 w h #:sampling 'nearest))
-        (draw-image-subrect canvas im sx sy w h dx dy w h #:sampling 'nearest))))
+          (draw-image-subrect! canvas im sx sy w h 0 0 w h #:sampling 'nearest))
+        (draw-image-subrect! canvas im sx sy w h dx dy w h #:sampling 'nearest))))
 
 ; draw-christmas-tree! : canvas? christmas-renderer? exact-nonnegative-integer? [(or/c #f
 ;     gpu-context?)] -> void?
 ;   Draws static snow ledges and wires, then overlays the current twinkling bulb phase.
 (define (draw-christmas-tree! canvas renderer tick [context #f])
   (define im (holiday-images-decorations (images-for renderer context)))
-  (draw-image-subrect canvas im 0 0 320 200 0 0 320 200 #:sampling 'nearest)
+  (draw-image-subrect! canvas im 0 0 320 200 0 0 320 200 #:sampling 'nearest)
   (define phase (christmas-light-phase tick))
-  (draw-image-subrect canvas im (* phase tree-width) bulbs-y tree-width tree-height
-                      tree-left tree-top tree-width tree-height #:sampling 'nearest))
+  (draw-image-subrect! canvas im (* phase tree-width) bulbs-y tree-width tree-height
+                       tree-left tree-top tree-width tree-height #:sampling 'nearest))
 
 ; draw-christmas-snow! : canvas? christmas-renderer? exact-nonnegative-integer? [(or/c #f
 ;     gpu-context?)] [#:background? (or/c #f (-> exact-integer? exact-integer? boolean?))] -> void?
@@ -263,5 +263,5 @@
                  (cons (if (snow-pixel-near? flake) near-snow-src snow-src) sources))]
         [else (values transforms sources)])))
   (unless (null? transforms)
-    (draw-atlas canvas (holiday-images-decorations (images-for renderer context))
-                transforms sources #:sampling 'nearest)))
+    (draw-atlas! canvas (holiday-images-decorations (images-for renderer context))
+                 transforms sources #:sampling 'nearest)))

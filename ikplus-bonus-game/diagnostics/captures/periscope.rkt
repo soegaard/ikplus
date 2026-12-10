@@ -242,13 +242,13 @@
     ;; Hide the fighter and projectiles to expose all eight water positions.
     (define canvas (surface-canvas periscope-export-surface))
     (canvas-clear! canvas "#111822")
-    (draw-image-rect canvas
-                     (art-set-background (cpu-art-ref))
-                     0
-                     0
-                     scene-width
-                     scene-height
-                     #:sampling 'nearest)
+    (draw-image-rect! canvas
+                      (art-set-background (cpu-art-ref))
+                      0
+                      0
+                      scene-width
+                      scene-height
+                      #:sampling 'nearest)
     (draw-water-effects canvas (cpu-art-ref) frame)
     (draw-periscope-views canvas
                           (art-set-effects (cpu-art-ref))

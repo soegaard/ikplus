@@ -730,7 +730,7 @@ indexed backdrop and a tiny **16×200 Copper-color lookup image**.
 including the special `#xC3` XOR and `#xDF` AND. On each fixed tick it
 replaces bitplane zero for the affected pixels, preserving the other
 bitplanes, including any animated shoreline mask overlapping the write.
-Its 96 pixels are submitted as one batched `draw-atlas` call, with a lookup
+Its 96 pixels are submitted as one batched `draw-atlas!` call, with a lookup
 texture that was uploaded once. None of the sun-reflection source pixels are
 overwritten. The original `$608` noise byte and related phase seeds are not
 synced to the retail gameplay state, so **the positions selected when a
@@ -950,7 +950,7 @@ Both effects advance using `$18C7E`'s **25 Hz phase updates within the 50 Hz
 game simulation**, including the slow `$191A0` phase adjustment. A small,
 precomputed `assets/retail_water_atlas.png` (576 × 39 pixels) contains nine
 variants for every sun row and shoreline point. Runtime Skia draws those
-rows with just **two batched `draw-atlas` calls**, on the existing CPU or
+rows with just **two batched `draw-atlas!` calls**, on the existing CPU or
 Metal rendering surface. No shader, frame-by-frame image allocations, or GPU
 readbacks are required. The custom tables and atlas can be regenerated with
 `python3 extract-retail-water.py` without possessing the retail executable;
@@ -1454,7 +1454,7 @@ The font is a custom six-bit code page: digits map to slots 0–9, space to
 minus to 44, and slash to 45. There is no `=` or exclamation mark in the
 retail table; the game-overlay status strings use only available symbols.
 `draw-retail-text` maps characters to 8×8 atlas rectangles and uses
-`draw-atlas` with nearest sampling in both CPU and GPU modes. The debug
+`draw-atlas!` with nearest sampling in both CPU and GPU modes. The debug
 window deliberately retains the platform's readable GUI font.
 
 Continuous playback accumulates real elapsed milliseconds but advances only

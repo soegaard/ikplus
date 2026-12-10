@@ -116,8 +116,8 @@
 ; paint : canvas? image? image? -> void?
 ;   Draws the courtyard and transparent score-screen image at native resolution with nearest sampling.
 (define (paint canvas background image)
-  (draw-image-rect canvas background 0 0 320 200 #:sampling 'nearest)
-  (draw-image-rect canvas image 0 0 320 200 #:sampling 'nearest))
+  (draw-image-rect! canvas background 0 0 320 200 #:sampling 'nearest)
+  (draw-image-rect! canvas image 0 0 320 200 #:sampling 'nearest))
 
 (when (equal? (getenv "IKPLUS_TEST_METAL") "1")
   (test-case "Raster and Metal produce identical score-screen pixels and survive a scene change"

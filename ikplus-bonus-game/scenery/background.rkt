@@ -425,10 +425,10 @@
 ;     exact-nonnegative-integer? exact-nonnegative-integer? exact-positive-integer?
 ;     exact-positive-integer?))
 ;   Each element is (destination-x destination-y source-x source-y width height), suitable for
-;   draw-atlas, with the vanished pixels cut out.
+;   draw-atlas!, with the vanished pixels cut out.
 (define (grounded-leaf-visible-parts leaf)
   ;; Each element is (destination-x destination-y source-x source-y width
-  ;; height), suitable for draw-atlas, with the vanished pixels cut out.
+  ;; height), suitable for draw-atlas!, with the vanished pixels cut out.
   (define bits (grounded-leaf-mask leaf))
   (for*/list ([row (in-range 2)]
               [column (in-range 16)]

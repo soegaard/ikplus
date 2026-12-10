@@ -141,7 +141,7 @@
     (define gpu (make-gpu-context #:backend 'metal))
     (define (draw canvas im)
       (canvas-clear! canvas "#777777")
-      (draw-image-rect canvas im 0 0 320 200 #:sampling 'nearest))
+      (draw-image-rect! canvas im 0 0 320 200 #:sampling 'nearest))
     (define expected
       (with-skia ([s (make-surface 320 200)])
         (draw (surface-canvas s) (fight-renderer-image! r frame #f))

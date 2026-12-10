@@ -33,4 +33,4 @@
   ;; Keeping the output as integer rects preserves nearest-neighbour pixels on
   ;; both the permanent CPU scene and the 320x200 GPU scene.
   (for ([run (in-list runs)])
-    (draw-rect canvas (first run) (second run) (third run) 1 paint)))
+    (draw-rect! canvas (first run) (second run) (third run) 1 paint)))

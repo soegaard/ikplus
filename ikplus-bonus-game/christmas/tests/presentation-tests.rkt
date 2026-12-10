@@ -128,14 +128,14 @@
     (dynamic-wind
      void
      (lambda ()
-       (draw-image-rect canvas image 0 0 320 200 #:sampling 'nearest)
+       (draw-image-rect! canvas image 0 0 320 200 #:sampling 'nearest)
        (draw-christmas-tree! canvas holiday 151 context)
        (draw-christmas-snow! canvas holiday 151 context)
-       (draw-image-rect canvas (fight-renderer-image! frame-renderer frame #f context #:hats hats)
-                        0 0 320 200 #:sampling 'nearest)
+       (draw-image-rect! canvas (fight-renderer-image! frame-renderer frame #f context #:hats hats)
+                         0 0 320 200 #:sampling 'nearest)
        (draw-christmas-hat! canvas holiday 58 130 96 #t context)
-       (draw-image-subrect canvas (christmas-bauble-image holiday context)
-                           32 11 16 11 50 132 16 11 #:sampling 'nearest))
+       (draw-image-subrect! canvas (christmas-bauble-image holiday context)
+                            32 11 16 11 50 132 16 11 #:sampling 'nearest))
      (lambda () (when context (skia-close! image))))))
 
 (when (getenv "IKPLUS_TEST_METAL")

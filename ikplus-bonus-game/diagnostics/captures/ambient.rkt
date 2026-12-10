@@ -324,13 +324,13 @@ ead_x,thread_start_y,thread_end_y_exclusive"
        canvas
        (canvas-translate! canvas (* scene-width (remainder i 2)) (* scene-height (quotient i 2)))
        (canvas-clip-rect! canvas 0 0 scene-width scene-height)
-       (draw-image-rect canvas
-                        (art-set-background (cpu-art-ref))
-                        0
-                        0
-                        scene-width
-                        scene-height
-                        #:sampling 'nearest)
+       (draw-image-rect! canvas
+                         (art-set-background (cpu-art-ref))
+                         0
+                         0
+                         scene-width
+                         scene-height
+                         #:sampling 'nearest)
        (draw-water-effects canvas (cpu-art-ref) frame)
        (when (captured-ambient-frame-leaf-parts frame)
          (draw-leaf-parts canvas

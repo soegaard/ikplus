@@ -129,8 +129,8 @@
     (define snapshot (campaign-view c))
     (define (draw! canvas [context #f])
       (canvas-clear! canvas "#456789")
-      (draw-image-rect canvas (fight-renderer-image! r snapshot #f context) 0 0 320 200
-                       #:sampling 'nearest))
+      (draw-image-rect! canvas (fight-renderer-image! r snapshot #f context) 0 0 320 200
+                        #:sampling 'nearest))
     (dynamic-wind
      void
      (lambda ()

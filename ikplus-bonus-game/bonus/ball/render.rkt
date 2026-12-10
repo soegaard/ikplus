@@ -127,15 +127,16 @@
                                   (paused?-ref)
                                   context
                                   #:hats (and holiday (christmas-renderer-hats holiday))))
-         (draw-image-rect canvas im 0 0 scene-width scene-height #:sampling 'nearest)]
+         (draw-image-rect! canvas im 0 0 scene-width scene-height #:sampling 'nearest)]
         [else
          (define fighter-image (hash-ref fighter-images (fighter-placement-pose fighter)))
          (if (fighter-placement-mirrored? fighter)
              (with-canvas-state canvas
                                 (canvas-translate! canvas (+ fighter-x 80) fighter-y)
                                 (canvas-scale! canvas -1 1)
-                                (draw-image-rect canvas fighter-image 0 0 80 100 #:sampling 'nearest))
-             (draw-image-rect canvas fighter-image fighter-x fighter-y 80 100 #:sampling 'nearest))
+                                (draw-image-rect! canvas fighter-image 0 0 80 100
+                                                  #:sampling 'nearest))
+             (draw-image-rect! canvas fighter-image fighter-x fighter-y 80 100 #:sampling 'nearest))
          (when holiday
            (draw-christmas-hat! canvas
                                 holiday
@@ -145,31 +146,31 @@
                                 (fighter-placement-mirrored? fighter)
                                 context))])
       (unless (null? active)
-        (draw-atlas canvas
-                    (if holiday
-                        (christmas-bauble-image holiday context)
-                        (art-set-atlas art))
-                    (for/list ([item (in-list active)])
-                      (make-atlas-transform (hash-ref item 'x) (hash-ref item 'y)))
-                    (for/list ([item (in-list active)])
-                      (list (* 16 (hash-ref item 'phase)) (* 11 (hash-ref item 'sprite)) 16 11))
-                    #:sampling 'nearest))
+        (draw-atlas! canvas
+                     (if holiday
+                         (christmas-bauble-image holiday context)
+                         (art-set-atlas art))
+                     (for/list ([item (in-list active)])
+                       (make-atlas-transform (hash-ref item 'x) (hash-ref item 'y)))
+                     (for/list ([item (in-list active)])
+                       (list (* 16 (hash-ref item 'phase)) (* 11 (hash-ref item 'sprite)) 16 11))
+                     #:sampling 'nearest))
       (when shield
         (define view (shield-placement-view shield))
-        (draw-image-rect canvas
-                         (vector-ref shield-images view)
-                         (shield-placement-x shield)
-                         (shield-placement-y shield)
-                         (if (= view 1) 28 4)
-                         23
-                         #:sampling 'nearest))
+        (draw-image-rect! canvas
+                          (vector-ref shield-images view)
+                          (shield-placement-x shield)
+                          (shield-placement-y shield)
+                          (if (= view 1) 28 4)
+                          23
+                          #:sampling 'nearest))
       (when (and (selection-box?-ref) selected)
-        (draw-rect canvas
-                   (- (ball-screen-x selected) 2)
-                   (- (ball-screen-y selected) 2)
-                   20
-                   15
-                   outline))
+        (draw-rect! canvas
+                    (- (ball-screen-x selected) 2)
+                    (- (ball-screen-y selected) 2)
+                    20
+                    15
+                    outline))
       (cond
         [(campaign-ref)
          (when (fight-fps-visible?-ref)

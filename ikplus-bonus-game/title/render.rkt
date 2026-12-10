@@ -127,13 +127,13 @@
         (max light (bitwise-and #xf (arithmetic-shift word shift)))))
     (when (positive? light)
       (with-skia ([black (make-paint #:color 'black)])
-        (draw-rect canvas 80 40 160 120 black))
+        (draw-rect! canvas 80 40 160 120 black))
       (when show?
         (define alpha (* light 17))
         (with-skia ([text-paint (make-paint #:color (rgba 255 255 255 alpha))]
                     [rule (make-paint #:color (rgba 255 204 80 alpha))])
-          (draw-rect canvas 52 40 216 1 rule)
-          (draw-rect canvas 52 159 216 1 rule)
+          (draw-rect! canvas 52 40 216 1 rule)
+          (draw-rect! canvas 52 159 216 1 rule)
           (for/fold ([y 43]) ([section (in-list help-sections)])
             (define heading (car section))
             (draw-text heading (- 160 (* 4 (string-length heading))) y text-paint)

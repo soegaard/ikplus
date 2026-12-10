@@ -29,7 +29,7 @@
 ;   Paints a dark inset panel and invokes its content-drawing callback.
 (define (panel canvas y height draw)
   (with-skia ([background (make-paint #:color "#111822")])
-    (draw-rect canvas 12 y 296 height background)
+    (draw-rect! canvas 12 y 296 height background)
     (draw)))
 
 ; draw-player-selector! : (-> string? exact-integer? exact-integer? void?) (integer-in 1 3) boolean?
@@ -109,7 +109,7 @@
            (with-skia ([highlight (make-paint #:color "#3C5068")])
              (for ([slot (in-list missing)])
                (define y (row-top slot))
-               (when (= selected slot) (draw-rect canvas 16 y 288 14 highlight))
+               (when (= selected slot) (draw-rect! canvas 16 y 288 14 highlight))
                (center draw (string-append (player-label slot) " DISCONNECTED") (+ y 2))))
            (center draw "START ON REPLACEMENT CONTROLLER" 130)
            (when keyboard-free? (center draw "ENTER JOIN WITH KEYBOARD" 143))
@@ -122,5 +122,5 @@
   (define text (string-append (player-label slot) " TURN"))
   (define width (* 8 (string-length text)))
   (with-skia ([background (make-paint #:color "#111822")])
-    (draw-rect canvas (- (quotient (- 320 width) 2) 5) 29 (+ width 10) 13 background)
+    (draw-rect! canvas (- (quotient (- 320 width) 2) 5) 29 (+ width 10) 13 background)
     (center draw text 31)))

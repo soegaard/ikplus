@@ -79,13 +79,13 @@
             (define mirrored? (>= column 2))
             (define x (+ x0 2 (* column 81)))
             (define y (+ y0 19))
-            (draw-rect canvas x y 80 96 tile)
+            (draw-rect! canvas x y 80 96 tile)
             (if mirrored?
                 (with-canvas-state canvas
                   (canvas-translate! canvas (+ x 80) y)
                   (canvas-scale! canvas -1 1)
-                  (draw-image-rect canvas body 0 0 80 96 #:sampling 'nearest))
-                (draw-image-rect canvas body x y 80 96 #:sampling 'nearest))
+                  (draw-image-rect! canvas body 0 0 80 96 #:sampling 'nearest))
+                (draw-image-rect! canvas body x y 80 96 #:sampling 'nearest))
             (when (odd? column)
               (draw-christmas-hat! canvas renderer id x y mirrored?))))
         (list (format "$~a  original / Christmas, mirrored pair"
@@ -106,9 +106,9 @@
     (canvas-scale! canvas scale scale)
     (for* ([design (in-range 8)] [phase (in-range 9)] [festive? '(#f #t)])
       (define x (+ phase (if festive? 9 0)))
-      (draw-image-subrect canvas (if festive? (christmas-bauble-image renderer) original)
-                          (* 16 phase) (* 11 design) 16 11
-                          (* x tile-width) (* design tile-height) 16 11 #:sampling 'nearest))
+      (draw-image-subrect! canvas (if festive? (christmas-bauble-image renderer) original)
+                           (* 16 phase) (* 11 design) 16 11
+                           (* x tile-width) (* design tile-height) 16 11 #:sampling 'nearest))
     (save-png sheet (build-path directory "baubles.png") #:exists 'replace)))
 
 (module+ main

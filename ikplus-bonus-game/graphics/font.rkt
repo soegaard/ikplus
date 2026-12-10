@@ -36,10 +36,10 @@
 (define (draw-retail-text canvas font-atlas str x y #:paint [paint #f])
   ;; One 8x8 atlas tile per character. No antialiasing or font substitution.
   (define glyphs (map retail-character-index (string->list str)))
-  (draw-atlas canvas font-atlas
-              (for/list ([code (in-list glyphs)] [i (in-naturals)])
-                (make-atlas-transform (+ x (* 8 i)) y))
-              (for/list ([code (in-list glyphs)])
-                (list (* 8 (remainder code 16))
-                      (* 8 (quotient code 16)) 8 8))
-              #:sampling 'nearest #:paint paint))
+  (draw-atlas! canvas font-atlas
+               (for/list ([code (in-list glyphs)] [i (in-naturals)])
+                 (make-atlas-transform (+ x (* 8 i)) y))
+               (for/list ([code (in-list glyphs)])
+                 (list (* 8 (remainder code 16))
+                       (* 8 (quotient code 16)) 8 8))
+               #:sampling 'nearest #:paint paint))
