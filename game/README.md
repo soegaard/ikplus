@@ -9,22 +9,19 @@ Amiga reconstruction lives separately in the repository’s `amiga/` directory.
 
 ## Launch
 
+Follow the [setup at the repository root](../README.md#launch). From the root
+on macOS or Linux:
+
 ```sh
-./run-macos.sh --fullscreen
-./run-macos.sh --fight --players 2 --fullscreen
-./run-macos.sh --bomb --fullscreen
-./run-macos.sh --christmas --fullscreen
+./run.sh --fullscreen
+./run.sh --fight --players 2 --fullscreen
+./run.sh --bomb --fullscreen
+./run.sh --christmas --fullscreen
 ```
 
-The launcher selects the sibling development Racket and local Skia/racket-audio
-collections. Sound and music start on. Add `--mute`, `--controller off`, or
-`--renderer raster` when needed. Use `./run-macos.sh --help` for all flags.
-Resource paths also work when the launcher is invoked by absolute path elsewhere.
-
-The launcher finds the `skia` collection in the Skia checkout's `skia-lib/`
-directory. `IKPLUS_SKIA` may name either the checkout or the collection directory;
-older checkouts with `main.rkt` at their root also work. It automatically rebuilds
-stale bytecode for the selected Racket version.
+Use `run.cmd` with the same options on Windows. Sound and music start on.
+Add `--mute`, `--controller off`, or `--renderer raster` when needed. The
+launcher accepts `--help` and can be invoked from any working directory.
 
 Enter/Space or controller Start/A/B begins play. Arrows/D-pad give directions;
 Space or A/B is Fire. B/O on the title opens ball/bomb practice, H opens the Top 50,
@@ -53,7 +50,7 @@ requirements, capture verification and the recorded refactor evidence.
 | --- | --- |
 | [README.md](README.md) | Subsystem responsibility, immediate file inventory and navigation. |
 | [main.rkt](main.rkt) | Runs the desktop command line and preserves the test-support launch entry point. |
-| [run-macos.sh](run-macos.sh) | Launches main.rkt through the shared local development environment. |
+| [run-macos.sh](run-macos.sh) | Delegates to the repository launcher with the game directory as the working directory. |
 | [app/](app/README.md) | Desktop application composition, callbacks, state ownership and native resource lifetimes. |
 | [assets/](assets/README.md) | Prepared runtime artwork, lookup banks, original samples and Christmas MODs; no extraction code. |
 | [attract/](attract/README.md) | Idle title, computer fight and Top 50 transitions, including generation-safe interruption. |

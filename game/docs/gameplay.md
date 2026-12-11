@@ -111,18 +111,19 @@ Press **M** to mute, **F3** to toggle music independently, or launch with
 of the two original fighter reactions while the remaining balls leave
 the playfield.
 
-With the sibling Racket, Skia, and racket-audio checkouts, launch from
-this directory:
+From the repository root on macOS or Linux:
 
 ~~~sh
-./run-macos.sh --renderer gpu --backend metal
-./run-macos.sh --fight --renderer gpu --backend metal --fullscreen
-./run-macos.sh --demo --renderer gpu --backend metal --fullscreen
-./run-macos.sh --fight --players 3 --renderer gpu --backend metal --fullscreen
-./run-macos.sh --fight --renderer raster
-./run-macos.sh --renderer gpu --backend metal --skip-title
-./run-macos.sh --bomb --renderer gpu --backend metal --fullscreen
+./run.sh --fullscreen
+./run.sh --fight --fullscreen
+./run.sh --demo --fullscreen
+./run.sh --fight --players 3 --fullscreen
+./run.sh --fight --renderer raster
+./run.sh --skip-title
+./run.sh --bomb --fullscreen
 ~~~
+
+Use `run.cmd` with the same options on Windows. See the [launcher setup](../../README.md#launch).
 
 The worker requires libao, libsoxr, and the direct PCM functions
 ao-open-pcm, ao-write-pcm!, ao-close-pcm!, ao-pcm-driver and
@@ -190,5 +191,5 @@ is `ikplus/top50-v1.json` in Racket's user preferences directory, normally
 different table and `--high-scores` to open the browser at startup.
 
 ~~~sh
-./run-macos.sh --high-scores --renderer gpu --backend metal --fullscreen
+./run.sh --high-scores --fullscreen
 ~~~

@@ -155,4 +155,4 @@ Define a project term in one place and link back to that explanation.
 
 Use the same Racket installation and collection paths as the game launcher
 for checks. Run the checks for the component you changed.
-[Game validation](ikplus-bonus-game/README.md#validation)
+[Game validation](game/README.md#validation)

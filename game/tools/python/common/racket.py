@@ -17,7 +17,7 @@ def racket_executable():
     executable = shutil.which("racket")
     if executable:
         return executable
-    raise RuntimeError("Set IKPLUS_RACKET to the Racket executable used by run-macos.sh")
+    raise RuntimeError("Set IKPLUS_RACKET to the Racket executable used to launch IK+")
 
 
 def runtime_tables():

@@ -104,9 +104,12 @@ Python validation reads numeric tables through `tools/racket/validation-data.rkt
 rather than parsing Racket source text. Set `IKPLUS_RACKET` when the selected
 Racket is not the sibling development checkout or on PATH.
 
-`run-macos.sh` and `tools/run-racket.sh` share the same environment construction.
-The latter accepts `--raco` for compilation/testing. Override `IKPLUS_RACKET`,
-`IKPLUS_SKIA` and `IKPLUS_AUDIO` for nonstandard development locations.
+`run.rkt` at the repository root resolves installed collections and optional
+checkout overrides before loading the game. It uses Racket's collection links
+so the audio place inherits the same paths on each platform.
+`tools/run-racket.sh` supplies the Unix development environment for separate
+validation processes and accepts `--raco` for compilation and testing.
+Set `IKPLUS_RACKET`, `IKPLUS_SKIA`, and `IKPLUS_AUDIO` for nonstandard locations.
 
 ## Source and documentation maintenance
 

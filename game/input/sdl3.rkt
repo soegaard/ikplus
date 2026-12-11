@@ -97,7 +97,7 @@
   (cond
     [override (ffi-lib override)]
     [else (or (for/or ([name (in-list candidates)]) (ffi-lib name #:fail (lambda () #f)))
-              (error 'SDL3 "native SDL3 library was not found (see CONTROLLERS.md)"))]))
+              (error 'SDL3 "native SDL3 library was not found (see game/docs/controllers.md)"))]))
 
 ; open-sdl-driver : (or/c #f path-string?) -> controller-driver?
 ;   Binds SDL3, configures main-thread polling and mappings, and returns callbacks that own device

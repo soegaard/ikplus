@@ -16,16 +16,16 @@ come from the ADF’s SoundPlayer code. [Xmas Lemmings ’91 Longplay](https://w
 
 ## Rebuild the game's MOD
 
-The demo uses a SoundPlayer score. [Rudolph](../ikplus-bonus-game/assets/rudolph.mod)
+The demo uses a SoundPlayer score. [Rudolph](../game/assets/rudolph.mod)
 is a conversion to a four-channel ProTracker module. It retains the five
 original instruments and 579 note attacks. The converter uses one tracker
 row per CIA interrupt. At 175 BPM the loop lasts about 49.46 seconds.
 
 ```sh
-python3 tools/build_rudolph_mod.py --output ../ikplus-bonus-game/assets/rudolph.mod
+python3 tools/build_rudolph_mod.py --output ../game/assets/rudolph.mod
 ```
 
-The [Racket player](../ikplus-bonus-game/audio/mod-player.rkt) uses the
+The [Racket player](../game/audio/mod-player.rkt) uses the
 stored periods directly, including the low notes outside the classic
 ProTracker note table.
 

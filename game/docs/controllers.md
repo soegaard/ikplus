@@ -8,8 +8,11 @@ Racket. On macOS with Homebrew, use [the sdl3 formula](https://formulae.brew.sh/
 
 ~~~sh
 brew install sdl3
-./run-macos.sh --renderer gpu --backend metal
+./run.sh --fullscreen
 ~~~
+
+Run `./run.sh` from the repository root. See the [launcher setup](../../README.md#launch)
+for Linux and Windows.
 
 The game binds SDL3 directly. It does not need a separate Racket SDL package.
 It looks for Homebrew's SDL3 on macOS, the system SDL3 shared library on Linux,

@@ -1,7 +1,7 @@
 # Validation
 
-Run the commands below from `ikplus-bonus-game`. `tools/run-racket.sh` uses the
-same Racket executable and `PLTCOLLECTS` setup as the game. The reference run used
+Run the commands below from `game/`. `tools/run-racket.sh` sets up the local
+development Racket and collections for these checks. The reference run used
 Racket CS 9.3.0.8-2026-09-23-f50aa3eeb3 and the local Skia/racket-audio checkouts.
 Python asset checks require Pillow; the maintenance checks use the standard library.
 
