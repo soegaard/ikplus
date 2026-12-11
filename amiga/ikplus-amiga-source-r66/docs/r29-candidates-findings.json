@@ -1,0 +1,225 @@
+{
+  "schema": "ikplus-r29-candidate-findings-v1",
+  "status": "completed_with_two_first_schedule_successes",
+  "protocol": "runtime/highscore/protocol.json",
+  "predeclared_plan": {
+    "candidate_root": "runtime/rounds-evidence/inactive-p0-retained/final.vasnap",
+    "candidate_trials_in_order": [
+      {"name": "candidate-up", "script": "runtime/highscore/inputs/candidate-up.keys", "schedule": [[0, "joy", 1, "PULL_UP"]]},
+      {"name": "candidate-left", "script": "runtime/highscore/inputs/candidate-left.keys", "schedule": [[0, "joy", 1, "PULL_LEFT"]]}
+    ],
+    "candidate_maximum_frames_per_trial": 8000,
+    "candidate_stop": "0x00A152",
+    "candidate_hypothesis": "The retained authentic round2 state has white removed and red active. Ordinary red input through subsequent bonus/round play can lead to red being the last-ranked eliminated human, making ThirdPlaceFighterSlot nonzero and executing A15A. This is not presumed to earn a nonzero or qualifying score.",
+    "candidate_success": "Before/after source evidence shows the nonzero third-slot branch executes A15A, D2 becomes3, A0 is $7D6 and row50 copies bytes $7D9/$7DA; InitialsPlayerSlot is recorded independently.",
+    "rejection_reuse": "Reuse an authentic candidate-track score only if its wrapped byte sum is nonzero and row49 is greater than or equal to it. A zero-sum bypass is a separate result, not comparison rejection.",
+    "rejection_fallback_root": "runtime/coverage-evidence/score-attack-a/final.vasnap",
+    "rejection_fallback_trials_in_order": [
+      {"name": "reject-up", "script": "runtime/highscore/inputs/reject-up.keys", "schedule": [[0, "joy", 2, "PULL_UP"]]},
+      {"name": "reject-left", "script": "runtime/highscore/inputs/reject-left.keys", "schedule": [[0, "joy", 2, "PULL_LEFT"]]}
+    ],
+    "rejection_maximum_frames_per_trial": 6000,
+    "rejection_stop": "0x00A152",
+    "rejection_hypothesis": "The authentic R21 checkpoint already has white total002000, earned by ordinary attacks, and current last visible score0051. Up or Left without fire may lead to natural elimination while preserving a positive below-threshold score; no score or request-history bytes are edited.",
+    "successor_plan": [
+      {"stop": "0x00A174", "maximum_frames": 25, "purpose": "Source offset and copied candidate before byte-sum test"},
+      {"stop": "0x00A19E", "maximum_frames": 25, "condition": "Nonzero wrapped candidate-byte sum", "purpose": "Actual row49/candidate comparison flags before branch"},
+      {"stop": "0x00A1B2", "maximum_frames": 600, "condition": "Comparison rejects candidate", "purpose": "Complete message19 timed display"},
+      {"stop": "0x00A1D8", "maximum_frames": 600, "condition": "Rejection or separately labelled zero-sum bypass", "purpose": "Complete message20 practice display and cleared human flags"},
+      {"stop": "0x00A3B4", "maximum_frames": 600, "condition": "Notify root of browser-entry case before running", "purpose": "Common sort and browser initialization, after first drawing returns"},
+      {"frames": 25, "condition": "Browser reached", "purpose": "Fully scanned visible browser framebuffer"}
+    ],
+    "controls_after_restore": "Reapply the same one physical joystick action at elapsed0 in every successor. No new keys, fire, or timing search.",
+    "stop_rules": "At most two candidate-root trials, stopping after the first source success. At most two optional rejection-root trials, stopping after the first complete true rejection/browser route. Preserve every complete miss; no replacement search. A qualifying initials path is not described as an immediate browser path.",
+    "forbidden": ["RAM/register/PC/code edits", "score/table/marker/request-history edits", "random reseeding", "AI freezing", "unbounded search"]
+  },
+  "completion": {
+    "captures": 12,
+    "emulated_frames": 5038,
+    "candidate_root_trials_executed": 1,
+    "rejection_fallback_trials_executed": 1,
+    "unused_schedules": ["candidate-left", "reject-left"],
+    "unused_reason": "Each target succeeded on its first declared schedule; no additional gameplay trial was run.",
+    "complete_misses": [],
+    "incomplete_technical_attempts": [],
+    "raw_repairs": false,
+    "observer_sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9",
+    "raw_report": "docs/highscore-candidates.json",
+    "raw_report_inputs": "Snapshots, traces, physical records, counters, input scripts and source opcode anchors; this findings file is not an analyzer input.",
+    "commands_and_hashes": "Every capture directory retains command.json and invocation.json. The independently generated report includes their SHA256 and all ten raw artifacts per capture, including checkpoint/input dependencies.",
+    "ordinary_controls": "Each restore resets both external ports to neutral. The corresponding script reapplies only Up on its one selected port at elapsed frame0. No R29 key or fire event was scheduled, and all observed fire states are false."
+  },
+  "completed_captures": [
+    {
+      "name": "candidate-up-source-before",
+      "parent": "runtime/rounds-evidence/inactive-p0-retained/final.vasnap",
+      "frames": 3730,
+      "stop": "0x00A152",
+      "trace_line": 167,
+      "absolute_frame": 13815
+    },
+    {
+      "name": "candidate-up-source-after",
+      "parent": "runtime/highscore-evidence/candidate-up-source-before/final.vasnap",
+      "frames": 0,
+      "stop": "0x00A174",
+      "trace_line": 4,
+      "absolute_frame": 13815
+    },
+    {
+      "name": "candidate-up-practice-complete",
+      "parent": "runtime/highscore-evidence/candidate-up-source-after/final.vasnap",
+      "frames": 155,
+      "stop": "0x00A1D8",
+      "trace_line": 36,
+      "absolute_frame": 13970
+    },
+    {
+      "name": "candidate-up-browser-first",
+      "parent": "runtime/highscore-evidence/candidate-up-practice-complete/final.vasnap",
+      "frames": 7,
+      "stop": "0x00A3B4",
+      "trace_line": 5,
+      "absolute_frame": 13977
+    },
+    {
+      "name": "candidate-up-browser-visible",
+      "parent": "runtime/highscore-evidence/candidate-up-browser-first/final.vasnap",
+      "frames": 25,
+      "finish": "frame_limit",
+      "absolute_frame": 14002
+    },
+    {
+      "name": "reject-up-source-before",
+      "parent": "runtime/coverage-evidence/score-attack-a/final.vasnap",
+      "frames": 735,
+      "stop": "0x00A152",
+      "trace_line": 37,
+      "absolute_frame": 9646
+    },
+    {
+      "name": "reject-up-source-after",
+      "parent": "runtime/highscore-evidence/reject-up-source-before/final.vasnap",
+      "frames": 0,
+      "stop": "0x00A174",
+      "trace_line": 4,
+      "absolute_frame": 9646
+    },
+    {
+      "name": "reject-up-compare",
+      "parent": "runtime/highscore-evidence/reject-up-source-after/final.vasnap",
+      "frames": 0,
+      "stop": "0x00A19E",
+      "trace_line": 4,
+      "absolute_frame": 9646
+    },
+    {
+      "name": "reject-up-nonqualify-complete",
+      "parent": "runtime/highscore-evidence/reject-up-compare/final.vasnap",
+      "frames": 200,
+      "stop": "0x00A1B2",
+      "trace_line": 46,
+      "absolute_frame": 9846
+    },
+    {
+      "name": "reject-up-practice-complete",
+      "parent": "runtime/highscore-evidence/reject-up-nonqualify-complete/final.vasnap",
+      "frames": 155,
+      "stop": "0x00A1D8",
+      "trace_line": 38,
+      "absolute_frame": 10001
+    },
+    {
+      "name": "reject-up-browser-first",
+      "parent": "runtime/highscore-evidence/reject-up-practice-complete/final.vasnap",
+      "frames": 6,
+      "stop": "0x00A3B4",
+      "trace_line": 5,
+      "absolute_frame": 10007
+    },
+    {
+      "name": "reject-up-browser-visible",
+      "parent": "runtime/highscore-evidence/reject-up-browser-first/final.vasnap",
+      "frames": 25,
+      "finish": "frame_limit",
+      "absolute_frame": 10032
+    }
+  ],
+  "capture_path_convention": "Names above identify runtime/highscore-evidence/NAME. Trace lines are 1-based JSONL records, and all listed stops occur before the named instruction executes. Each successor starts from its recorded parent's exact final snapshot.",
+  "source_selection": {
+    "candidate_up": {
+      "third_place_slot": 1,
+      "initials_controller_separate_observation": 1,
+      "initials_controller_producer_619E_dispatches": 1,
+      "human_flags": [0, 1, 0],
+      "human_count": 1,
+      "standings": [0, 2, 1],
+      "total_points_by_original_slot": [2800, 0, 9100],
+      "source_offset_after": 3,
+      "source_base_after": "0x0007D6",
+      "copied_addresses": ["0x0007D9", "0x0007DA"],
+      "workspace_row50_before": [0, 80, 0, 17, 20, 29],
+      "workspace_row50_after": [0, 0, 1, 17, 20, 29],
+      "exact_dispatches": ["0x00A152", "0x00A156", "0x00A15A", "0x00A15E", "0x00A164", "0x00A168", "0x00A16E"],
+      "cpu_clock_before_after": [1963259092, 1963259192],
+      "interpretation": "Red's zero score is positively attributable because white and CPU scores differ, the third slot selects offset3, and the exact seven-instruction copy executes. Initials controller is recorded independently, not used as the source index."
+    },
+    "reject_up": {
+      "third_place_slot": 0,
+      "initials_controller_separate_observation": 0,
+      "initials_controller_producer_619E_dispatches": 1,
+      "total_points_by_original_slot": [2000, 1000, 1800],
+      "source_offset_after": 0,
+      "copied_addresses": ["0x0007D6", "0x0007D7"],
+      "workspace_row50_after": [0, 32, 1, 17, 20, 29],
+      "copy_dispatches": 6,
+      "earned_score_provenance": "runtime/coverage-evidence/score-attack-a: retained 3000-frame ordinary Up+Left+fire attack run from human-fight, white total0 to2000. R29 releases fire by snapshot restore and only reapplies Up."
+    }
+  },
+  "zero_sum_contrast": {
+    "capture": "candidate-up-practice-complete",
+    "wrapped_sum": 0,
+    "dispatches_A180_A198_A19E_A1A2": [0, 0, 0, 0],
+    "retained_glyphs": [17, 20, 29],
+    "interpretation": "The candidate bypasses dot initialization, comparison and message19. Its completed practice/browser continuation is not counted as a true nonzero rejection."
+  },
+  "nonzero_comparison_rejection": {
+    "candidate_high_low": [0, 32],
+    "candidate_points": 2000,
+    "threshold_row": 49,
+    "threshold_high_low": [0, 81],
+    "threshold_points": 5100,
+    "wrapped_sum": 32,
+    "candidate_glyphs_after": [12, 12, 12],
+    "comparison_instruction_dispatches": 23,
+    "condition_codes_at_A19E": {"sr": "0x2000", "N": 0, "V": 0, "Z": 0},
+    "qualification_branch_taken": false,
+    "message19_hold_decrements": 200,
+    "message19_paced_draws": 40,
+    "message19_visible": ["WHITE DID WELL BUT", "HAS NOT QUALIFIED", "FOR HALL OF FAME"],
+    "message20_hold_decrements": 150,
+    "message20_paced_draws": 31,
+    "message20_visible": ["PRACTICE IS", "DEFINITELY", "RECOMMENDED"],
+    "human_flags_before_after_practice": [[1, 0, 0], [0, 0, 0]],
+    "cached_human_count_before_after_practice": [1, 1],
+    "interpretation": "A separate same-dependency-chain witness follows the actual nonzero comparison through message19, practice20, both human-flag clears and the common browser. The cached human count is not recounted by this tail."
+  },
+  "browser_entries": [
+    {"registered_case": 1, "name": "candidate-up", "natural_bit": 0, "candidate_marker_row": 50, "first_visible_row_before_after": [49, 44], "sort_comparisons": 1275},
+    {"registered_case": 2, "name": "reject-up", "natural_bit": 1, "candidate_marker_row": 50, "first_visible_row_before_after": [49, 44], "sort_comparisons": 1275}
+  ],
+  "browser_interpretation": "Both entry cases were reported to root before execution and count toward the global four-entry limit. The visible table remains unchanged because each candidate is below row49. Rows0..49 have marker0; workspace row50 retains marker1. State viewport indexes describe the render loop; they are not a claim that a screenshot already shows that exact next row. Dedicated layer continuations separately audit dynamic call/publication order.",
+  "visual_review": {
+    "reviewed_files_and_hashes": "docs/highscore-candidates.json reviewed_framebuffers records all five manually inspected complete-frame PPMs and exact SHA256.",
+    "reviewed_captures": ["candidate-up-practice-complete", "candidate-up-browser-visible", "reject-up-nonqualify-complete", "reject-up-practice-complete", "reject-up-browser-visible"],
+    "limit": "Zero-frame source-copy and comparison snapshots prove CPU/RAM changes, not newly rendered video output. No OCR claim or alternate-layer visual-overlap claim is made."
+  },
+  "coverage_context": "A15A was previously unobserved. A1C8..A1D8 already had four R27 zero-sum-bypass executions; this campaign adds an attributable earned-nonzero compare-to-message19-to-practice-to-browser chain, not a false new-coverage claim for that suffix.",
+  "limits": [
+    "No additional Left schedule was executed after either first-schedule success.",
+    "No game RAM, registers, PC, code, scores, table, markers, request history or random state were changed.",
+    "No AI freeze, held-fire restart, timing search or unbounded score search was used.",
+    "No bottom candidate or qualifying-initials-to-browser claim is made by this track.",
+    "Independent replay and whole-project verification are root-owned; this findings file does not assert they have completed."
+  ]
+}

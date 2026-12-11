@@ -1,0 +1,61 @@
+{
+  "schema": "ikplus-progression-continuations-r32-v1",
+  "date": "2026-10-28",
+  "phase": "Written after completion and inspection of all four frozen primary trials and BEFORE any dependent continuation execution.",
+  "initial_protocol": {
+    "path": "runtime/progression/protocol-initial.json",
+    "sha256": "608a232cfa03cdb77fd20d7f1b021d0ee7b5e72f8e6fee195c9565f967ad997f"
+  },
+  "primary_results": {
+    "complete_trials": 4,
+    "title_return_arrival": {"run": "progress-title-return", "elapsed_frames": 2877, "pre_dispatch_pc": "0x000BE6", "game_mode": 1, "caller": "0x000BE0"},
+    "bonus_cap_arrival": {"run": "progress-bonus-cap", "elapsed_frames": 1493, "pre_dispatch_pc": "0x00638C", "game_mode": 5, "humans": [1, 1], "incremented_difficulty": 6},
+    "demo_startup": {"run": "progress-demo-startup", "complete_frames": 24000, "eligible_round_advance_calls": 8, "new_6302_dispatches": 0},
+    "demo_after_session": {"run": "progress-demo-after-session", "complete_frames": 24000, "eligible_round_advance_calls": 8, "new_6302_dispatches": 0},
+    "all_four_retained": true
+  },
+  "selection_rule": "Continue the two eligible distinct pre-dispatch primary witnesses, title and bonus. No new demo root/search is selected because both predeclared demo trials are complete misses. Use only neutral or the frozen R19 both-Up physical inputs, with explicit zero-frame post-opcode checks and at most 25 full frames each.",
+  "selected_controls": [
+    {
+      "name": "progress-title-after-branch",
+      "parent": "progress-title-return",
+      "checkpoint": "runtime/progression-evidence/progress-title-return/final.vasnap",
+      "input": "runtime/progression/inputs/neutral.keys",
+      "input_sha256": "ce5e1568ff31a36d39d6d056ada0347022ba4a3246c75d2bdf0516a5dada738d",
+      "frames": 25,
+      "break_at": [3052],
+      "boundary": "$BEC after executing the original $BE6 BRA.W to shared dispatch; stop before $BEC itself dispatches."
+    },
+    {
+      "name": "progress-title-visible",
+      "parent": "progress-title-after-branch",
+      "checkpoint": "runtime/progression-evidence/progress-title-after-branch/final.vasnap",
+      "input": "runtime/progression/inputs/neutral.keys",
+      "input_sha256": "ce5e1568ff31a36d39d6d056ada0347022ba4a3246c75d2bdf0516a5dada738d",
+      "frames": 25,
+      "break_at": [],
+      "boundary": "25 complete ordinary frames after the confirmed title return; no synthetic restart."
+    },
+    {
+      "name": "progress-bonus-after-store",
+      "parent": "progress-bonus-cap",
+      "checkpoint": "runtime/progression-evidence/progress-bonus-cap/final.vasnap",
+      "input": "runtime/progression/inputs/neutral.keys",
+      "input_sha256": "ce5e1568ff31a36d39d6d056ada0347022ba4a3246c75d2bdf0516a5dada738d",
+      "frames": 25,
+      "break_at": [25514],
+      "boundary": "$63AA after the original $638C store5 and $6392 BRA.S; stop before the common RTS."
+    },
+    {
+      "name": "progress-bonus-visible",
+      "parent": "progress-bonus-after-store",
+      "checkpoint": "runtime/progression-evidence/progress-bonus-after-store/final.vasnap",
+      "input": "runtime/progression/inputs/both-up.keys",
+      "input_sha256": "04673d24e3726ef7d031d223e47285b1c0f11fbff328b0809c1f7ea44d4c0f14",
+      "frames": 25,
+      "break_at": [],
+      "boundary": "25 full frames under the retained ordinary both-Up hold, after verified difficulty normalization."
+    }
+  ],
+  "limits": "The two R32 demo attempts exercise no-human AdvanceRoundCycle but not the $6302 wrap; any additional demo search is outside this frozen protocol. A stop before $BE6/$638C proves arrival only; the selected dependent controls must establish dispatch and actual state effects. Verification replays will not increase canonical gameplay counts."
+}

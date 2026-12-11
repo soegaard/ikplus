@@ -1,0 +1,4037 @@
+{
+  "known_write_whitelist": [
+    {
+      "instruction_pc": "0x0019E4",
+      "target": "0x00062C"
+    },
+    {
+      "instruction_pc": "0x0019E4",
+      "target": "0x00062D"
+    },
+    {
+      "instruction_pc": "0x0077CE",
+      "target": "0x0008DA"
+    },
+    {
+      "instruction_pc": "0x0077CE",
+      "target": "0x000903"
+    },
+    {
+      "instruction_pc": "0x007828",
+      "target": "0x000903"
+    },
+    {
+      "instruction_pc": "0x00B7A6",
+      "target": "0x0008DA"
+    },
+    {
+      "instruction_pc": "0x018986",
+      "target": "0x01885B"
+    },
+    {
+      "instruction_pc": "0x01898C",
+      "target": "0x01885C"
+    },
+    {
+      "instruction_pc": "0x0192CC",
+      "target": "0x01885D"
+    },
+    {
+      "instruction_pc": "0x019328",
+      "target": "0x01885A"
+    }
+  ],
+  "limitations": [
+    "Stop totals count instruction pauses, not bus transactions or separate read/write phases.",
+    "Recorded state covers the exercised runs; it is not whole-game coverage or proof that storage is unused.",
+    "Random-memory hits establish the computed address and observed byte, not a semantic purpose for that storage.",
+    "Periodic state samples bound transitions; their first observation is not necessarily the exact event-transition frame.",
+    "Runs may branch from shared checkpoints, so their frame totals must not be treated as one uninterrupted session."
+  ],
+  "runs": [
+    {
+      "breakpoint_records": [
+        {
+          "classification": "requested_breakpoint",
+          "cpu_clock": 862849232,
+          "elapsed_frames": 161,
+          "event": "stop",
+          "frame": 6072,
+          "game_mode": 1,
+          "hpos": 220,
+          "instruction_executed": false,
+          "instruction_pc": "0x0067F0",
+          "pc": "0x0067F0",
+          "scenery_id": 0,
+          "trace_line": 124,
+          "vpos": 12
+        }
+      ],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 14.8385935,
+      "files": {
+        "summary.json": {
+          "bytes": 922,
+          "sha256": "8a2ed585a489527148ceb9cfd1e32d7ce24b5a0357fdada02880654ec2d60cb6"
+        },
+        "trace.jsonl": {
+          "bytes": 596349,
+          "sha256": "0988b21a68f977fed014611564d79641fbd1c74adf4ccdce3063d31a04d21459"
+        }
+      },
+      "final_frame": 10411,
+      "final_pc": "0x0065BA",
+      "finish_reason": "frame_limit",
+      "frames_executed": 4500,
+      "frames_requested": 4500,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 4,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 957,
+          "event": "state_change",
+          "frame": 6868,
+          "game_mode": 3,
+          "pc": "0x009660",
+          "scenery_id": 3,
+          "trace_line": 317
+        },
+        {
+          "elapsed_frames": 1416,
+          "event": "state_change",
+          "frame": 7327,
+          "game_mode": 1,
+          "pc": "0x008E00",
+          "scenery_id": 3,
+          "trace_line": 410
+        },
+        {
+          "elapsed_frames": 2397,
+          "event": "state_change",
+          "frame": 8308,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 607
+        },
+        {
+          "elapsed_frames": 3066,
+          "event": "state_change",
+          "frame": 8977,
+          "game_mode": 1,
+          "pc": "0x008E0A",
+          "scenery_id": 5,
+          "trace_line": 743
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "pc": "0x001984",
+          "scenery_id": 4,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 2701,
+          "event": "state_change",
+          "frame": 8612,
+          "game_mode": 3,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 669
+        },
+        {
+          "elapsed_frames": 3093,
+          "event": "state_change",
+          "frame": 9004,
+          "game_mode": 1,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 0,
+          "pc": "0x009CFC",
+          "scenery_id": 5,
+          "trace_line": 749
+        }
+      ],
+      "initial_frame": 5911,
+      "instruction_pauses": {
+        "breakpoint": 1,
+        "known_write": 8,
+        "random_memory_sampling": 0,
+        "total": 9,
+        "unexpected": 0,
+        "watchpoint": 8
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 4,
+          "instruction_pc": "0x0192CC",
+          "observed_values": [
+            {
+              "instruction_pauses": 4,
+              "value": 0
+            }
+          ],
+          "target": "0x01885D"
+        },
+        {
+          "instruction_pauses": 4,
+          "instruction_pc": "0x019328",
+          "observed_values": [
+            {
+              "instruction_pauses": 4,
+              "value": 0
+            }
+          ],
+          "target": "0x01885A"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": false,
+      "observed_game_modes": [
+        1,
+        3
+      ],
+      "observed_scenery_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "random_hit_records": [],
+      "run": "bird",
+      "sample_interval_frames": 5,
+      "scenery_requests": [
+        {
+          "configured_periodic_sample_interval_frames": 5,
+          "first_matching_event_observed": {
+            "frame_gap_between_observations": 0,
+            "observed": {
+              "elapsed_frames": 161,
+              "event": "input_state",
+              "frame": 6072,
+              "game_mode": 1,
+              "scenery_id": 1,
+              "trace_line": 128
+            },
+            "observed_value": 1,
+            "preceding_contrary_observation": {
+              "cpu_clock": 862862876,
+              "elapsed_frames": 161,
+              "event": "stop",
+              "frame": 6072,
+              "game_mode": 1,
+              "hpos": 5,
+              "pc": "0x0192D4",
+              "scenery_id": 0,
+              "trace_line": 127,
+              "vpos": 43
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "first_request_observed": {
+            "cpu_clock": 862849232,
+            "elapsed_frames": 161,
+            "event": "stop",
+            "frame": 6072,
+            "game_mode": 1,
+            "hpos": 220,
+            "pc": "0x0067F0",
+            "scenery_id": 0,
+            "trace_line": 124,
+            "vpos": 12
+          },
+          "first_request_zero_observed": {
+            "frame_gap_between_observations": 5,
+            "observed": {
+              "elapsed_frames": 845,
+              "event": "state_sample",
+              "frame": 6756,
+              "game_mode": 1,
+              "pc": "0x001984",
+              "scenery_id": 0,
+              "trace_line": 292
+            },
+            "observed_value": 0,
+            "preceding_contrary_observation": {
+              "elapsed_frames": 840,
+              "event": "state_sample",
+              "frame": 6751,
+              "game_mode": 1,
+              "pc": "0x001984",
+              "scenery_id": 1,
+              "trace_line": 291
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "first_zero_event_after_matching_observed": {
+            "frame_gap_between_observations": 5,
+            "observed": {
+              "elapsed_frames": 845,
+              "event": "state_sample",
+              "frame": 6756,
+              "game_mode": 1,
+              "pc": "0x001984",
+              "scenery_id": 0,
+              "trace_line": 292
+            },
+            "observed_value": 0,
+            "preceding_contrary_observation": {
+              "elapsed_frames": 840,
+              "event": "state_sample",
+              "frame": 6751,
+              "game_mode": 1,
+              "pc": "0x001984",
+              "scenery_id": 1,
+              "trace_line": 291
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "matching_scenery_id": 1,
+          "post_store_breakpoint": "0x0067F0",
+          "request": "birds",
+          "request_value": 65535,
+          "request_word_address": "0x018916",
+          "sampling_note": "Periodic samples are observations, not exact event-boundary measurements. Input diagnostics and instruction pauses may provide narrower bounds than the periodic interval."
+        }
+      ],
+      "trace_records": 1036,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [
+        {
+          "classification": "requested_breakpoint",
+          "cpu_clock": 1977890066,
+          "elapsed_frames": 4209,
+          "event": "stop",
+          "frame": 13918,
+          "game_mode": 7,
+          "hpos": 11,
+          "instruction_executed": false,
+          "instruction_pc": "0x00C5AC",
+          "pc": "0x00C5AC",
+          "scenery_id": 0,
+          "trace_line": 187,
+          "vpos": 252
+        }
+      ],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 15.9841111,
+      "files": {
+        "summary.json": {
+          "bytes": 1136,
+          "sha256": "d716c4dfc5f2d42fe05f7c393a1f2b4e656394a3ac5a97a2170a6499959f88ff"
+        },
+        "trace.jsonl": {
+          "bytes": 145334,
+          "sha256": "38228634da235fc0047902e450950881370a2ca4444db193c4d4c7fc3604240c"
+        }
+      },
+      "final_frame": 13918,
+      "final_pc": "0x00C5AC",
+      "finish_reason": "breakpoint",
+      "frames_executed": 4209,
+      "frames_requested": 15000,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 9709,
+          "game_mode": 5,
+          "pc": "0x00B7A6",
+          "scenery_id": 3,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 1252,
+          "event": "state_change",
+          "frame": 10961,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 56
+        },
+        {
+          "elapsed_frames": 2000,
+          "event": "state_change",
+          "frame": 11709,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 88
+        },
+        {
+          "elapsed_frames": 2439,
+          "event": "state_change",
+          "frame": 12148,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 0,
+          "trace_line": 107
+        },
+        {
+          "elapsed_frames": 3800,
+          "event": "state_change",
+          "frame": 13509,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 166
+        },
+        {
+          "elapsed_frames": 4184,
+          "event": "state_change",
+          "frame": 13893,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 0,
+          "trace_line": 185
+        },
+        {
+          "cpu_clock": 1977890066,
+          "elapsed_frames": 4209,
+          "event": "stop",
+          "frame": 13918,
+          "game_mode": 7,
+          "hpos": 11,
+          "pc": "0x00C5AC",
+          "scenery_id": 0,
+          "trace_line": 187,
+          "vpos": 252
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 9709,
+          "game_mode": 5,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "human_player_mask": 3,
+          "pc": "0x00B7A6",
+          "scenery_id": 3,
+          "trace_line": 1
+        }
+      ],
+      "initial_frame": 9709,
+      "instruction_pauses": {
+        "breakpoint": 1,
+        "known_write": 10,
+        "random_memory_sampling": 0,
+        "total": 11,
+        "unexpected": 0,
+        "watchpoint": 10
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x00B7A6",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 3
+            }
+          ],
+          "target": "0x0008DA"
+        },
+        {
+          "instruction_pauses": 4,
+          "instruction_pc": "0x0192CC",
+          "observed_values": [
+            {
+              "instruction_pauses": 4,
+              "value": 0
+            }
+          ],
+          "target": "0x01885D"
+        },
+        {
+          "instruction_pauses": 4,
+          "instruction_pc": "0x019328",
+          "observed_values": [
+            {
+              "instruction_pauses": 4,
+              "value": 0
+            }
+          ],
+          "target": "0x01885A"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": false,
+      "observed_game_modes": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "observed_scenery_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "random_hit_records": [],
+      "run": "bomb-entry",
+      "sample_interval_frames": 25,
+      "scenery_requests": [],
+      "trace_records": 189,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 1.4314979,
+      "files": {
+        "summary.json": {
+          "bytes": 1128,
+          "sha256": "933fcdf05b0ea7971ad2e6b30136103bf8251c5b4707a30d0596972e4f48bd4b"
+        },
+        "trace.jsonl": {
+          "bytes": 14329,
+          "sha256": "2dcdc0ce7b120bfafb28719accd6c51efd5112a16931cd9eb503f5102bca7b27"
+        }
+      },
+      "final_frame": 14318,
+      "final_pc": "0x001984",
+      "finish_reason": "frame_limit",
+      "frames_executed": 400,
+      "frames_requested": 400,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 13918,
+          "game_mode": 7,
+          "pc": "0x00C5AC",
+          "scenery_id": 0,
+          "trace_line": 1
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 13918,
+          "game_mode": 7,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "human_player_mask": 3,
+          "pc": "0x00C5AC",
+          "scenery_id": 0,
+          "trace_line": 1
+        }
+      ],
+      "initial_frame": 13918,
+      "instruction_pauses": {
+        "breakpoint": 0,
+        "known_write": 0,
+        "random_memory_sampling": 0,
+        "total": 0,
+        "unexpected": 0,
+        "watchpoint": 0
+      },
+      "known_write_pc_target_counts": [],
+      "legacy_summary_without_breakpoint_counts": false,
+      "observed_game_modes": [
+        7
+      ],
+      "observed_scenery_ids": [
+        0
+      ],
+      "random_hit_records": [],
+      "run": "bomb-visible",
+      "sample_interval_frames": 25,
+      "scenery_requests": [],
+      "trace_records": 20,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [
+        {
+          "classification": "requested_breakpoint",
+          "cpu_clock": 862849198,
+          "elapsed_frames": 161,
+          "event": "stop",
+          "frame": 6072,
+          "game_mode": 1,
+          "hpos": 203,
+          "instruction_executed": false,
+          "instruction_pc": "0x0067D8",
+          "pc": "0x0067D8",
+          "scenery_id": 0,
+          "trace_line": 124,
+          "vpos": 12
+        }
+      ],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 19.4751554,
+      "files": {
+        "summary.json": {
+          "bytes": 921,
+          "sha256": "581637e8e5b3857b17665a92aec16f636a7eed4734a5d2ee1daac15bf3e9ac8b"
+        },
+        "trace.jsonl": {
+          "bytes": 595792,
+          "sha256": "ec6479e404c82cd8725021982827ee0d86aa6ff9ebe6ceb866f67f547dd0f8b9"
+        }
+      },
+      "final_frame": 10411,
+      "final_pc": "0x001984",
+      "finish_reason": "frame_limit",
+      "frames_executed": 4500,
+      "frames_requested": 4500,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 4,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 1307,
+          "event": "state_change",
+          "frame": 7218,
+          "game_mode": 3,
+          "pc": "0x01BC78",
+          "scenery_id": 1,
+          "trace_line": 387
+        },
+        {
+          "elapsed_frames": 1661,
+          "event": "state_change",
+          "frame": 7572,
+          "game_mode": 4,
+          "pc": "0x001984",
+          "scenery_id": 1,
+          "trace_line": 459
+        },
+        {
+          "elapsed_frames": 3316,
+          "event": "state_change",
+          "frame": 9227,
+          "game_mode": 8,
+          "pc": "0x008DFC",
+          "scenery_id": 5,
+          "trace_line": 796
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "pc": "0x001984",
+          "scenery_id": 4,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 1871,
+          "event": "state_change",
+          "frame": 7782,
+          "game_mode": 4,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 504
+        },
+        {
+          "elapsed_frames": 3317,
+          "event": "state_change",
+          "frame": 9228,
+          "game_mode": 8,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 0,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 797
+        }
+      ],
+      "initial_frame": 5911,
+      "instruction_pauses": {
+        "breakpoint": 1,
+        "known_write": 8,
+        "random_memory_sampling": 0,
+        "total": 9,
+        "unexpected": 0,
+        "watchpoint": 8
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 4,
+          "instruction_pc": "0x0192CC",
+          "observed_values": [
+            {
+              "instruction_pauses": 4,
+              "value": 0
+            }
+          ],
+          "target": "0x01885D"
+        },
+        {
+          "instruction_pauses": 4,
+          "instruction_pc": "0x019328",
+          "observed_values": [
+            {
+              "instruction_pauses": 4,
+              "value": 0
+            }
+          ],
+          "target": "0x01885A"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": false,
+      "observed_game_modes": [
+        1,
+        3,
+        4,
+        8
+      ],
+      "observed_scenery_ids": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "random_hit_records": [],
+      "run": "fish",
+      "sample_interval_frames": 5,
+      "scenery_requests": [
+        {
+          "configured_periodic_sample_interval_frames": 5,
+          "first_matching_event_observed": {
+            "frame_gap_between_observations": 0,
+            "observed": {
+              "elapsed_frames": 161,
+              "event": "input_state",
+              "frame": 6072,
+              "game_mode": 1,
+              "scenery_id": 4,
+              "trace_line": 128
+            },
+            "observed_value": 4,
+            "preceding_contrary_observation": {
+              "cpu_clock": 862862396,
+              "elapsed_frames": 161,
+              "event": "stop",
+              "frame": 6072,
+              "game_mode": 1,
+              "hpos": 219,
+              "pc": "0x0192D4",
+              "scenery_id": 0,
+              "trace_line": 127,
+              "vpos": 41
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "first_request_observed": {
+            "cpu_clock": 862849198,
+            "elapsed_frames": 161,
+            "event": "stop",
+            "frame": 6072,
+            "game_mode": 1,
+            "hpos": 203,
+            "pc": "0x0067D8",
+            "scenery_id": 0,
+            "trace_line": 124,
+            "vpos": 12
+          },
+          "first_request_zero_observed": {
+            "frame_gap_between_observations": 1,
+            "observed": {
+              "elapsed_frames": 163,
+              "event": "input_state",
+              "frame": 6074,
+              "game_mode": 1,
+              "scenery_id": 4,
+              "trace_line": 133
+            },
+            "observed_value": 0,
+            "preceding_contrary_observation": {
+              "elapsed_frames": 162,
+              "event": "input_state",
+              "frame": 6073,
+              "game_mode": 1,
+              "scenery_id": 4,
+              "trace_line": 132
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "first_zero_event_after_matching_observed": {
+            "frame_gap_between_observations": 5,
+            "observed": {
+              "elapsed_frames": 225,
+              "event": "state_sample",
+              "frame": 6136,
+              "game_mode": 1,
+              "pc": "0x001984",
+              "scenery_id": 0,
+              "trace_line": 168
+            },
+            "observed_value": 0,
+            "preceding_contrary_observation": {
+              "elapsed_frames": 220,
+              "event": "state_sample",
+              "frame": 6131,
+              "game_mode": 1,
+              "pc": "0x001984",
+              "scenery_id": 4,
+              "trace_line": 167
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "matching_scenery_id": 4,
+          "post_store_breakpoint": "0x0067D8",
+          "request": "fish",
+          "request_value": 65535,
+          "request_word_address": "0x018914",
+          "sampling_note": "Periodic samples are observations, not exact event-boundary measurements. Input diagnostics and instruction pauses may provide narrower bounds than the periodic interval."
+        }
+      ],
+      "trace_records": 1035,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 46.0321827,
+      "files": {
+        "summary.json": {
+          "bytes": 629,
+          "sha256": "b69705ae540c2b571a496573aaaf3fad008041adf4080beeec334fe34d01de14"
+        },
+        "trace.jsonl": {
+          "bytes": 16486,
+          "sha256": "137f84a79a68fd1f2c714f5c93ea809f5f335d097de10116b4d2e57823fe88f8"
+        }
+      },
+      "final_frame": 15911,
+      "final_pc": "0x001984",
+      "finish_reason": "frame_limit",
+      "frames_executed": 10000,
+      "frames_requested": 10000,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 4,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 1486,
+          "event": "state_change",
+          "frame": 7397,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 1,
+          "trace_line": 6
+        },
+        {
+          "elapsed_frames": 1836,
+          "event": "state_change",
+          "frame": 7747,
+          "game_mode": 4,
+          "pc": "0x00AEBE",
+          "scenery_id": 0,
+          "trace_line": 7
+        },
+        {
+          "elapsed_frames": 3477,
+          "event": "state_change",
+          "frame": 9388,
+          "game_mode": 8,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 11
+        },
+        {
+          "cpu_clock": 1742788760,
+          "elapsed_frames": 6353,
+          "event": "stop",
+          "frame": 12264,
+          "game_mode": 0,
+          "hpos": 173,
+          "pc": "0x0077D2",
+          "scenery_id": 0,
+          "trace_line": 13,
+          "vpos": 109
+        },
+        {
+          "elapsed_frames": 6357,
+          "event": "state_change",
+          "frame": 12268,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 17
+        },
+        {
+          "elapsed_frames": 7384,
+          "event": "state_change",
+          "frame": 13295,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 20
+        },
+        {
+          "elapsed_frames": 7688,
+          "event": "state_change",
+          "frame": 13599,
+          "game_mode": 4,
+          "pc": "0x008E0A",
+          "scenery_id": 2,
+          "trace_line": 23
+        },
+        {
+          "elapsed_frames": 8996,
+          "event": "state_change",
+          "frame": 14907,
+          "game_mode": 8,
+          "pc": "0x008E00",
+          "scenery_id": 3,
+          "trace_line": 26
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "pc": "0x001984",
+          "scenery_id": 4,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 2046,
+          "event": "state_change",
+          "frame": 7957,
+          "game_mode": 4,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 8
+        },
+        {
+          "elapsed_frames": 3478,
+          "event": "state_change",
+          "frame": 9389,
+          "game_mode": 8,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 0,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 12
+        }
+      ],
+      "initial_frame": 5911,
+      "instruction_pauses": {
+        "breakpoint": 0,
+        "known_write": 15,
+        "random_memory_sampling": 0,
+        "total": 15,
+        "unexpected": 0,
+        "watchpoint": 15
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 1,
+          "instruction_pc": "0x0077CE",
+          "observed_values": [
+            {
+              "instruction_pauses": 1,
+              "value": 0
+            }
+          ],
+          "target": "0x0008DA"
+        },
+        {
+          "instruction_pauses": 1,
+          "instruction_pc": "0x0077CE",
+          "observed_values": [
+            {
+              "instruction_pauses": 1,
+              "value": 0
+            }
+          ],
+          "target": "0x000903"
+        },
+        {
+          "instruction_pauses": 1,
+          "instruction_pc": "0x007828",
+          "observed_values": [
+            {
+              "instruction_pauses": 1,
+              "value": 0
+            }
+          ],
+          "target": "0x000903"
+        },
+        {
+          "instruction_pauses": 6,
+          "instruction_pc": "0x0192CC",
+          "observed_values": [
+            {
+              "instruction_pauses": 6,
+              "value": 0
+            }
+          ],
+          "target": "0x01885D"
+        },
+        {
+          "instruction_pauses": 6,
+          "instruction_pc": "0x019328",
+          "observed_values": [
+            {
+              "instruction_pauses": 6,
+              "value": 0
+            }
+          ],
+          "target": "0x01885A"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": true,
+      "observed_game_modes": [
+        0,
+        1,
+        3,
+        4,
+        8
+      ],
+      "observed_scenery_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "random_hit_records": [],
+      "run": "human-idle",
+      "sample_interval_frames": null,
+      "scenery_requests": [],
+      "trace_records": 27,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 2.03657516,
+      "files": {
+        "summary.json": {
+          "bytes": 621,
+          "sha256": "36d35e66fcced45bc8f1aef991eadeab2db6028d0800a158efef5913f3ada4e6"
+        },
+        "trace.jsonl": {
+          "bytes": 36932,
+          "sha256": "5c4d291647975270cc2b329ff1843cbc3d3285dea643a9e4d3f6172aae17baac"
+        }
+      },
+      "final_frame": 5911,
+      "final_pc": "0x001984",
+      "finish_reason": "frame_limit",
+      "frames_executed": 600,
+      "frames_requested": 600,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5311,
+          "game_mode": 8,
+          "pc": "0x0029E4",
+          "scenery_id": 0,
+          "trace_line": 1
+        },
+        {
+          "cpu_clock": 756304908,
+          "elapsed_frames": 11,
+          "event": "stop",
+          "frame": 5322,
+          "game_mode": 0,
+          "hpos": 191,
+          "pc": "0x0077D2",
+          "scenery_id": 0,
+          "trace_line": 3,
+          "vpos": 83
+        },
+        {
+          "elapsed_frames": 15,
+          "event": "state_change",
+          "frame": 5326,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 7
+        },
+        {
+          "elapsed_frames": 501,
+          "event": "input_state",
+          "frame": 5812,
+          "game_mode": 0,
+          "scenery_id": 0,
+          "trace_line": 15
+        },
+        {
+          "elapsed_frames": 505,
+          "event": "input_state",
+          "frame": 5816,
+          "game_mode": 1,
+          "scenery_id": 0,
+          "trace_line": 26
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5311,
+          "game_mode": 8,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 0,
+          "pc": "0x0029E4",
+          "scenery_id": 0,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 501,
+          "event": "input_state",
+          "frame": 5812,
+          "game_mode": 0,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 0,
+          "scenery_id": 0,
+          "trace_line": 15
+        },
+        {
+          "elapsed_frames": 504,
+          "event": "input_state",
+          "frame": 5815,
+          "game_mode": 0,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "scenery_id": 0,
+          "trace_line": 24
+        }
+      ],
+      "initial_frame": 5311,
+      "instruction_pauses": {
+        "breakpoint": 0,
+        "known_write": 10,
+        "random_memory_sampling": 0,
+        "total": 10,
+        "unexpected": 0,
+        "watchpoint": 10
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x0077CE",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x0008DA"
+        },
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x0077CE",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x000903"
+        },
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x007828",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x000903"
+        },
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x0192CC",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x01885D"
+        },
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x019328",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x01885A"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": true,
+      "observed_game_modes": [
+        0,
+        1,
+        8
+      ],
+      "observed_scenery_ids": [
+        0,
+        2,
+        4
+      ],
+      "random_hit_records": [],
+      "run": "human-start",
+      "sample_interval_frames": null,
+      "scenery_requests": [],
+      "trace_records": 71,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 369.809083,
+      "files": {
+        "summary.json": {
+          "bytes": 1140,
+          "sha256": "e0b3983cf5361dabb7390a5277542565b4ea109cb43cc484a171211b36367d00"
+        },
+        "trace.jsonl": {
+          "bytes": 850565,
+          "sha256": "5b46b63c4cdcc2666eeefc8a8603b462a638f6b2576851c367258557465222a5"
+        }
+      },
+      "final_frame": 93918,
+      "final_pc": "0x001984",
+      "finish_reason": "frame_limit",
+      "frames_executed": 80000,
+      "frames_requested": 80000,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 13918,
+          "game_mode": 7,
+          "pc": "0x00C5AC",
+          "scenery_id": 0,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 1706,
+          "event": "state_change",
+          "frame": 15624,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 21
+        },
+        {
+          "elapsed_frames": 2715,
+          "event": "state_change",
+          "frame": 16633,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 32
+        },
+        {
+          "elapsed_frames": 3104,
+          "event": "state_change",
+          "frame": 17022,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 0,
+          "trace_line": 39
+        },
+        {
+          "elapsed_frames": 4709,
+          "event": "state_change",
+          "frame": 18627,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 62
+        },
+        {
+          "elapsed_frames": 4984,
+          "event": "state_change",
+          "frame": 18902,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 65
+        },
+        {
+          "elapsed_frames": 5010,
+          "event": "state_change",
+          "frame": 18928,
+          "game_mode": 5,
+          "pc": "0x00AEC4",
+          "scenery_id": 5,
+          "trace_line": 67
+        },
+        {
+          "elapsed_frames": 6250,
+          "event": "state_change",
+          "frame": 20168,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 82
+        },
+        {
+          "elapsed_frames": 7828,
+          "event": "state_change",
+          "frame": 21746,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 7,
+          "trace_line": 101
+        },
+        {
+          "elapsed_frames": 8078,
+          "event": "state_change",
+          "frame": 21996,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 2,
+          "trace_line": 106
+        },
+        {
+          "elapsed_frames": 8784,
+          "event": "state_change",
+          "frame": 22702,
+          "game_mode": 3,
+          "pc": "0x00AFFC",
+          "scenery_id": 7,
+          "trace_line": 116
+        },
+        {
+          "elapsed_frames": 9183,
+          "event": "state_change",
+          "frame": 23101,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 121
+        },
+        {
+          "elapsed_frames": 9209,
+          "event": "state_change",
+          "frame": 23127,
+          "game_mode": 7,
+          "pc": "0x00AECA",
+          "scenery_id": 5,
+          "trace_line": 123
+        },
+        {
+          "elapsed_frames": 11158,
+          "event": "state_change",
+          "frame": 25076,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 143
+        },
+        {
+          "elapsed_frames": 12527,
+          "event": "state_change",
+          "frame": 26445,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 1,
+          "trace_line": 162
+        },
+        {
+          "elapsed_frames": 12856,
+          "event": "state_change",
+          "frame": 26774,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 0,
+          "trace_line": 166
+        },
+        {
+          "elapsed_frames": 13467,
+          "event": "state_change",
+          "frame": 27385,
+          "game_mode": 3,
+          "pc": "0x0096A8",
+          "scenery_id": 5,
+          "trace_line": 175
+        },
+        {
+          "elapsed_frames": 13876,
+          "event": "state_change",
+          "frame": 27794,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 1,
+          "trace_line": 182
+        },
+        {
+          "elapsed_frames": 13902,
+          "event": "state_change",
+          "frame": 27820,
+          "game_mode": 5,
+          "pc": "0x00AEBE",
+          "scenery_id": 1,
+          "trace_line": 184
+        },
+        {
+          "elapsed_frames": 15017,
+          "event": "state_change",
+          "frame": 28935,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 198
+        },
+        {
+          "elapsed_frames": 15591,
+          "event": "state_change",
+          "frame": 29509,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 208
+        },
+        {
+          "elapsed_frames": 16000,
+          "event": "state_change",
+          "frame": 29918,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 3,
+          "trace_line": 213
+        },
+        {
+          "elapsed_frames": 16716,
+          "event": "state_change",
+          "frame": 30634,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 222
+        },
+        {
+          "elapsed_frames": 17115,
+          "event": "state_change",
+          "frame": 31033,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 3,
+          "trace_line": 229
+        },
+        {
+          "elapsed_frames": 17141,
+          "event": "state_change",
+          "frame": 31059,
+          "game_mode": 7,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 230
+        },
+        {
+          "elapsed_frames": 19026,
+          "event": "state_change",
+          "frame": 32944,
+          "game_mode": 1,
+          "pc": "0x009738",
+          "scenery_id": 0,
+          "trace_line": 250
+        },
+        {
+          "elapsed_frames": 19970,
+          "event": "state_change",
+          "frame": 33888,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 260
+        },
+        {
+          "elapsed_frames": 20339,
+          "event": "state_change",
+          "frame": 34257,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 1,
+          "trace_line": 267
+        },
+        {
+          "elapsed_frames": 21944,
+          "event": "state_change",
+          "frame": 35862,
+          "game_mode": 3,
+          "pc": "0x00AECA",
+          "scenery_id": 5,
+          "trace_line": 284
+        },
+        {
+          "elapsed_frames": 22194,
+          "event": "state_change",
+          "frame": 36112,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 0,
+          "trace_line": 287
+        },
+        {
+          "elapsed_frames": 22220,
+          "event": "state_change",
+          "frame": 36138,
+          "game_mode": 5,
+          "pc": "0x00AED0",
+          "scenery_id": 0,
+          "trace_line": 289
+        },
+        {
+          "elapsed_frames": 23465,
+          "event": "state_change",
+          "frame": 37383,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 304
+        },
+        {
+          "elapsed_frames": 24274,
+          "event": "state_change",
+          "frame": 38192,
+          "game_mode": 3,
+          "pc": "0x009672",
+          "scenery_id": 4,
+          "trace_line": 315
+        },
+        {
+          "elapsed_frames": 24658,
+          "event": "state_change",
+          "frame": 38576,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 0,
+          "trace_line": 320
+        },
+        {
+          "elapsed_frames": 25359,
+          "event": "state_change",
+          "frame": 39277,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 2,
+          "trace_line": 332
+        },
+        {
+          "elapsed_frames": 25758,
+          "event": "state_change",
+          "frame": 39676,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 2,
+          "trace_line": 337
+        },
+        {
+          "elapsed_frames": 25784,
+          "event": "state_change",
+          "frame": 39702,
+          "game_mode": 7,
+          "pc": "0x001984",
+          "scenery_id": 2,
+          "trace_line": 338
+        },
+        {
+          "elapsed_frames": 27268,
+          "event": "state_change",
+          "frame": 41186,
+          "game_mode": 1,
+          "pc": "0x00972E",
+          "scenery_id": 0,
+          "trace_line": 354
+        },
+        {
+          "elapsed_frames": 28286,
+          "event": "state_change",
+          "frame": 42204,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 369
+        },
+        {
+          "elapsed_frames": 28650,
+          "event": "state_change",
+          "frame": 42568,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 3,
+          "trace_line": 374
+        },
+        {
+          "elapsed_frames": 29291,
+          "event": "state_change",
+          "frame": 43209,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 381
+        },
+        {
+          "elapsed_frames": 29695,
+          "event": "state_change",
+          "frame": 43613,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 7,
+          "trace_line": 386
+        },
+        {
+          "elapsed_frames": 29721,
+          "event": "state_change",
+          "frame": 43639,
+          "game_mode": 5,
+          "pc": "0x00AE94",
+          "scenery_id": 7,
+          "trace_line": 388
+        },
+        {
+          "elapsed_frames": 30968,
+          "event": "state_change",
+          "frame": 44886,
+          "game_mode": 1,
+          "pc": "0x009728",
+          "scenery_id": 0,
+          "trace_line": 403
+        },
+        {
+          "elapsed_frames": 32545,
+          "event": "state_change",
+          "frame": 46463,
+          "game_mode": 3,
+          "pc": "0x00AED0",
+          "scenery_id": 0,
+          "trace_line": 422
+        },
+        {
+          "elapsed_frames": 32795,
+          "event": "state_change",
+          "frame": 46713,
+          "game_mode": 1,
+          "pc": "0x008DF2",
+          "scenery_id": 0,
+          "trace_line": 425
+        },
+        {
+          "elapsed_frames": 33886,
+          "event": "state_change",
+          "frame": 47804,
+          "game_mode": 3,
+          "pc": "0x009672",
+          "scenery_id": 1,
+          "trace_line": 439
+        },
+        {
+          "elapsed_frames": 34245,
+          "event": "state_change",
+          "frame": 48163,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 3,
+          "trace_line": 446
+        },
+        {
+          "elapsed_frames": 34271,
+          "event": "state_change",
+          "frame": 48189,
+          "game_mode": 7,
+          "pc": "0x00AEBE",
+          "scenery_id": 3,
+          "trace_line": 447
+        },
+        {
+          "elapsed_frames": 36675,
+          "event": "state_change",
+          "frame": 50593,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 472
+        },
+        {
+          "elapsed_frames": 37288,
+          "event": "state_change",
+          "frame": 51206,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 483
+        },
+        {
+          "elapsed_frames": 37692,
+          "event": "state_change",
+          "frame": 51610,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 0,
+          "trace_line": 488
+        },
+        {
+          "elapsed_frames": 38733,
+          "event": "state_change",
+          "frame": 52651,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 504
+        },
+        {
+          "elapsed_frames": 39097,
+          "event": "state_change",
+          "frame": 53015,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 3,
+          "trace_line": 510
+        },
+        {
+          "elapsed_frames": 39123,
+          "event": "state_change",
+          "frame": 53041,
+          "game_mode": 5,
+          "pc": "0x00AE9A",
+          "scenery_id": 3,
+          "trace_line": 512
+        },
+        {
+          "elapsed_frames": 40429,
+          "event": "state_change",
+          "frame": 54347,
+          "game_mode": 1,
+          "pc": "0x00972C",
+          "scenery_id": 0,
+          "trace_line": 528
+        },
+        {
+          "elapsed_frames": 41148,
+          "event": "state_change",
+          "frame": 55066,
+          "game_mode": 3,
+          "pc": "0x0093A6",
+          "scenery_id": 1,
+          "trace_line": 538
+        },
+        {
+          "elapsed_frames": 41542,
+          "event": "state_change",
+          "frame": 55460,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 0,
+          "trace_line": 545
+        },
+        {
+          "elapsed_frames": 42718,
+          "event": "state_change",
+          "frame": 56636,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 562
+        },
+        {
+          "elapsed_frames": 43067,
+          "event": "state_change",
+          "frame": 56985,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 3,
+          "trace_line": 568
+        },
+        {
+          "elapsed_frames": 43093,
+          "event": "state_change",
+          "frame": 57011,
+          "game_mode": 7,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 569
+        },
+        {
+          "elapsed_frames": 44593,
+          "event": "state_change",
+          "frame": 58511,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 585
+        },
+        {
+          "elapsed_frames": 45137,
+          "event": "state_change",
+          "frame": 59055,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 594
+        },
+        {
+          "elapsed_frames": 45546,
+          "event": "state_change",
+          "frame": 59464,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 5,
+          "trace_line": 599
+        },
+        {
+          "elapsed_frames": 46422,
+          "event": "state_change",
+          "frame": 60340,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 611
+        },
+        {
+          "elapsed_frames": 46801,
+          "event": "state_change",
+          "frame": 60719,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 5,
+          "trace_line": 616
+        },
+        {
+          "elapsed_frames": 46827,
+          "event": "state_change",
+          "frame": 60745,
+          "game_mode": 5,
+          "pc": "0x00AEA8",
+          "scenery_id": 5,
+          "trace_line": 617
+        },
+        {
+          "elapsed_frames": 48137,
+          "event": "state_change",
+          "frame": 62055,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 633
+        },
+        {
+          "elapsed_frames": 49715,
+          "event": "state_change",
+          "frame": 63633,
+          "game_mode": 3,
+          "pc": "0x00AEC4",
+          "scenery_id": 0,
+          "trace_line": 652
+        },
+        {
+          "elapsed_frames": 49965,
+          "event": "state_change",
+          "frame": 63883,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 1,
+          "trace_line": 657
+        },
+        {
+          "elapsed_frames": 50871,
+          "event": "state_change",
+          "frame": 64789,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 1,
+          "trace_line": 669
+        },
+        {
+          "elapsed_frames": 51250,
+          "event": "state_change",
+          "frame": 65168,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 1,
+          "trace_line": 674
+        },
+        {
+          "elapsed_frames": 51276,
+          "event": "state_change",
+          "frame": 65194,
+          "game_mode": 7,
+          "pc": "0x001984",
+          "scenery_id": 1,
+          "trace_line": 675
+        },
+        {
+          "elapsed_frames": 53924,
+          "event": "state_change",
+          "frame": 67842,
+          "game_mode": 1,
+          "pc": "0x00972C",
+          "scenery_id": 0,
+          "trace_line": 703
+        },
+        {
+          "elapsed_frames": 55501,
+          "event": "state_change",
+          "frame": 69419,
+          "game_mode": 3,
+          "pc": "0x00AEBE",
+          "scenery_id": 1,
+          "trace_line": 730
+        },
+        {
+          "elapsed_frames": 55751,
+          "event": "state_change",
+          "frame": 69669,
+          "game_mode": 1,
+          "pc": "0x008DF2",
+          "scenery_id": 1,
+          "trace_line": 733
+        },
+        {
+          "elapsed_frames": 56402,
+          "event": "state_change",
+          "frame": 70320,
+          "game_mode": 3,
+          "pc": "0x00959A",
+          "scenery_id": 7,
+          "trace_line": 743
+        },
+        {
+          "elapsed_frames": 56806,
+          "event": "state_change",
+          "frame": 70724,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 6,
+          "trace_line": 750
+        },
+        {
+          "elapsed_frames": 56832,
+          "event": "state_change",
+          "frame": 70750,
+          "game_mode": 5,
+          "pc": "0x001984",
+          "scenery_id": 6,
+          "trace_line": 751
+        },
+        {
+          "elapsed_frames": 58209,
+          "event": "state_change",
+          "frame": 72127,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 768
+        },
+        {
+          "elapsed_frames": 59118,
+          "event": "state_change",
+          "frame": 73036,
+          "game_mode": 3,
+          "pc": "0x0096A4",
+          "scenery_id": 1,
+          "trace_line": 780
+        },
+        {
+          "elapsed_frames": 59492,
+          "event": "state_change",
+          "frame": 73410,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 0,
+          "trace_line": 784
+        },
+        {
+          "elapsed_frames": 60243,
+          "event": "state_change",
+          "frame": 74161,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 795
+        },
+        {
+          "elapsed_frames": 60637,
+          "event": "state_change",
+          "frame": 74555,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 5,
+          "trace_line": 800
+        },
+        {
+          "elapsed_frames": 60663,
+          "event": "state_change",
+          "frame": 74581,
+          "game_mode": 7,
+          "pc": "0x00AED0",
+          "scenery_id": 5,
+          "trace_line": 801
+        },
+        {
+          "elapsed_frames": 62187,
+          "event": "state_change",
+          "frame": 76105,
+          "game_mode": 1,
+          "pc": "0x00972E",
+          "scenery_id": 0,
+          "trace_line": 817
+        },
+        {
+          "elapsed_frames": 62905,
+          "event": "state_change",
+          "frame": 76823,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 830
+        },
+        {
+          "elapsed_frames": 63299,
+          "event": "state_change",
+          "frame": 77217,
+          "game_mode": 1,
+          "pc": "0x008DF2",
+          "scenery_id": 0,
+          "trace_line": 836
+        },
+        {
+          "elapsed_frames": 64904,
+          "event": "state_change",
+          "frame": 78822,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 856
+        },
+        {
+          "elapsed_frames": 65154,
+          "event": "state_change",
+          "frame": 79072,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 6,
+          "trace_line": 859
+        },
+        {
+          "elapsed_frames": 65180,
+          "event": "state_change",
+          "frame": 79098,
+          "game_mode": 5,
+          "pc": "0x001984",
+          "scenery_id": 6,
+          "trace_line": 860
+        },
+        {
+          "elapsed_frames": 66310,
+          "event": "state_change",
+          "frame": 80228,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 875
+        },
+        {
+          "elapsed_frames": 67059,
+          "event": "state_change",
+          "frame": 80977,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 885
+        },
+        {
+          "elapsed_frames": 67448,
+          "event": "state_change",
+          "frame": 81366,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 3,
+          "trace_line": 892
+        },
+        {
+          "elapsed_frames": 68764,
+          "event": "state_change",
+          "frame": 82682,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 1,
+          "trace_line": 910
+        },
+        {
+          "elapsed_frames": 69103,
+          "event": "state_change",
+          "frame": 83021,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 1,
+          "trace_line": 915
+        },
+        {
+          "elapsed_frames": 69129,
+          "event": "state_change",
+          "frame": 83047,
+          "game_mode": 7,
+          "pc": "0x001984",
+          "scenery_id": 1,
+          "trace_line": 916
+        },
+        {
+          "elapsed_frames": 71198,
+          "event": "state_change",
+          "frame": 85116,
+          "game_mode": 1,
+          "pc": "0x009730",
+          "scenery_id": 0,
+          "trace_line": 937
+        },
+        {
+          "elapsed_frames": 71712,
+          "event": "state_change",
+          "frame": 85630,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 944
+        },
+        {
+          "elapsed_frames": 72126,
+          "event": "state_change",
+          "frame": 86044,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 1,
+          "trace_line": 951
+        },
+        {
+          "elapsed_frames": 72937,
+          "event": "state_change",
+          "frame": 86855,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 962
+        },
+        {
+          "elapsed_frames": 73326,
+          "event": "state_change",
+          "frame": 87244,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 0,
+          "trace_line": 967
+        },
+        {
+          "elapsed_frames": 73352,
+          "event": "state_change",
+          "frame": 87270,
+          "game_mode": 5,
+          "pc": "0x00AEBE",
+          "scenery_id": 5,
+          "trace_line": 968
+        },
+        {
+          "elapsed_frames": 74537,
+          "event": "state_change",
+          "frame": 88455,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 983
+        },
+        {
+          "elapsed_frames": 76115,
+          "event": "state_change",
+          "frame": 90033,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 1004
+        },
+        {
+          "elapsed_frames": 76365,
+          "event": "state_change",
+          "frame": 90283,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 1,
+          "trace_line": 1009
+        },
+        {
+          "elapsed_frames": 76871,
+          "event": "state_change",
+          "frame": 90789,
+          "game_mode": 3,
+          "pc": "0x00964E",
+          "scenery_id": 0,
+          "trace_line": 1015
+        },
+        {
+          "elapsed_frames": 77290,
+          "event": "state_change",
+          "frame": 91208,
+          "game_mode": 1,
+          "pc": "0x008DF2",
+          "scenery_id": 0,
+          "trace_line": 1020
+        },
+        {
+          "elapsed_frames": 77316,
+          "event": "state_change",
+          "frame": 91234,
+          "game_mode": 7,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 1022
+        },
+        {
+          "elapsed_frames": 79056,
+          "event": "state_change",
+          "frame": 92974,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 1040
+        },
+        {
+          "elapsed_frames": 79724,
+          "event": "state_change",
+          "frame": 93642,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 1,
+          "trace_line": 1050
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 13918,
+          "game_mode": 7,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "human_player_mask": 3,
+          "pc": "0x00C5AC",
+          "scenery_id": 0,
+          "trace_line": 1
+        }
+      ],
+      "initial_frame": 13918,
+      "instruction_pauses": {
+        "breakpoint": 0,
+        "known_write": 132,
+        "random_memory_sampling": 8,
+        "total": 140,
+        "unexpected": 0,
+        "watchpoint": 140
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 18,
+          "instruction_pc": "0x00B7A6",
+          "observed_values": [
+            {
+              "instruction_pauses": 18,
+              "value": 3
+            }
+          ],
+          "target": "0x0008DA"
+        },
+        {
+          "instruction_pauses": 57,
+          "instruction_pc": "0x0192CC",
+          "observed_values": [
+            {
+              "instruction_pauses": 57,
+              "value": 0
+            }
+          ],
+          "target": "0x01885D"
+        },
+        {
+          "instruction_pauses": 57,
+          "instruction_pc": "0x019328",
+          "observed_values": [
+            {
+              "instruction_pauses": 57,
+              "value": 0
+            }
+          ],
+          "target": "0x01885A"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": false,
+      "observed_game_modes": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "observed_scenery_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "random_hit_records": [
+        {
+          "computed_24bit_bus_address": "0x00062C",
+          "computed_effective_address": "0x0000062C",
+          "computed_target_matches": true,
+          "cpu_clock": 9795963870,
+          "cursor": "0x8D0D",
+          "d0_after_instruction": "0x00008D6C",
+          "destination_low_byte": 0,
+          "destination_register": "D3",
+          "effective_address_formula": "0x78C0 + s16(D0.W)",
+          "elapsed_frames": 55018,
+          "event": "stop",
+          "frame": 68936,
+          "game_mode": 1,
+          "hpos": 211,
+          "index_word": "0x8D6C",
+          "instruction": "move.b  ($64,A0,D0.w), D3",
+          "instruction_pc": "0x007896",
+          "observed_memory_byte": 0,
+          "pc": "0x00789A",
+          "scenery_id": 0,
+          "signed_index": -29332,
+          "target": "0x00062C",
+          "trace_line": 719,
+          "vpos": 44
+        },
+        {
+          "computed_24bit_bus_address": "0x00062C",
+          "computed_effective_address": "0x0000062C",
+          "computed_target_matches": true,
+          "cpu_clock": 9807331990,
+          "cursor": "0x8D81",
+          "d0_after_instruction": "0x00008D6C",
+          "destination_low_byte": 0,
+          "destination_register": "D3",
+          "effective_address_formula": "0x78C0 + s16(D0.W)",
+          "elapsed_frames": 55098,
+          "event": "stop",
+          "frame": 69016,
+          "game_mode": 1,
+          "hpos": 191,
+          "index_word": "0x8D6C",
+          "instruction": "move.b  ($64,A0,D0.w), D3",
+          "instruction_pc": "0x007896",
+          "observed_memory_byte": 0,
+          "pc": "0x00789A",
+          "scenery_id": 0,
+          "signed_index": -29332,
+          "target": "0x00062C",
+          "trace_line": 720,
+          "vpos": 44
+        },
+        {
+          "computed_24bit_bus_address": "0x00062C",
+          "computed_effective_address": "0x0000062C",
+          "computed_target_matches": true,
+          "cpu_clock": 9816283076,
+          "cursor": "0x8DD0",
+          "d0_after_instruction": "0x00008D00",
+          "destination_low_byte": 0,
+          "destination_register": "D0",
+          "effective_address_formula": "0x785C + s16(cursor)",
+          "elapsed_frames": 55161,
+          "event": "stop",
+          "frame": 69079,
+          "game_mode": 1,
+          "hpos": 202,
+          "index_word": "0x8DD0",
+          "instruction": "move.b  ($0,A0,D0.w), D0",
+          "instruction_pc": "0x00788E",
+          "observed_memory_byte": 0,
+          "pc": "0x007892",
+          "scenery_id": 5,
+          "signed_index": -29232,
+          "target": "0x00062C",
+          "trace_line": 722,
+          "vpos": 41
+        },
+        {
+          "computed_24bit_bus_address": "0x00062D",
+          "computed_effective_address": "0x0000062D",
+          "computed_target_matches": true,
+          "cpu_clock": 9816304470,
+          "cursor": "0x8DD1",
+          "d0_after_instruction": "0x00008D00",
+          "destination_low_byte": 0,
+          "destination_register": "D0",
+          "effective_address_formula": "0x785C + s16(cursor)",
+          "elapsed_frames": 55161,
+          "event": "stop",
+          "frame": 69079,
+          "game_mode": 1,
+          "hpos": 3,
+          "index_word": "0x8DD1",
+          "instruction": "move.b  ($0,A0,D0.w), D0",
+          "instruction_pc": "0x00788E",
+          "observed_memory_byte": 0,
+          "pc": "0x007892",
+          "scenery_id": 5,
+          "signed_index": -29231,
+          "target": "0x00062D",
+          "trace_line": 723,
+          "vpos": 89
+        },
+        {
+          "computed_24bit_bus_address": "0x0008DA",
+          "computed_effective_address": "0x000008DA",
+          "computed_target_matches": true,
+          "cpu_clock": 9957127994,
+          "cursor": "0x902A",
+          "d0_after_instruction": "0x0000901A",
+          "destination_low_byte": 3,
+          "destination_register": "D3",
+          "effective_address_formula": "0x78C0 + s16(D0.W)",
+          "elapsed_frames": 56152,
+          "event": "stop",
+          "frame": 70070,
+          "game_mode": 1,
+          "hpos": 224,
+          "index_word": "0x901A",
+          "instruction": "move.b  ($64,A0,D0.w), D3",
+          "instruction_pc": "0x007896",
+          "observed_memory_byte": 3,
+          "pc": "0x00789A",
+          "scenery_id": 0,
+          "signed_index": -28646,
+          "target": "0x0008DA",
+          "trace_line": 738,
+          "vpos": 89
+        },
+        {
+          "computed_24bit_bus_address": "0x0008DA",
+          "computed_effective_address": "0x000008DA",
+          "computed_target_matches": true,
+          "cpu_clock": 9960518260,
+          "cursor": "0x9046",
+          "d0_after_instruction": "0x0000901A",
+          "destination_low_byte": 3,
+          "destination_register": "D3",
+          "effective_address_formula": "0x78C0 + s16(D0.W)",
+          "elapsed_frames": 56176,
+          "event": "stop",
+          "frame": 70094,
+          "game_mode": 1,
+          "hpos": 121,
+          "index_word": "0x901A",
+          "instruction": "move.b  ($64,A0,D0.w), D3",
+          "instruction_pc": "0x007896",
+          "observed_memory_byte": 3,
+          "pc": "0x00789A",
+          "scenery_id": 0,
+          "signed_index": -28646,
+          "target": "0x0008DA",
+          "trace_line": 739,
+          "vpos": 45
+        },
+        {
+          "computed_24bit_bus_address": "0x0008DA",
+          "computed_effective_address": "0x000008DA",
+          "computed_target_matches": true,
+          "cpu_clock": 10010086832,
+          "cursor": "0x907E",
+          "d0_after_instruction": "0x00009003",
+          "destination_low_byte": 3,
+          "destination_register": "D0",
+          "effective_address_formula": "0x785C + s16(cursor)",
+          "elapsed_frames": 56524,
+          "event": "stop",
+          "frame": 70442,
+          "game_mode": 3,
+          "hpos": 93,
+          "index_word": "0x907E",
+          "instruction": "move.b  ($0,A0,D0.w), D0",
+          "instruction_pc": "0x00788E",
+          "observed_memory_byte": 3,
+          "pc": "0x007892",
+          "scenery_id": 7,
+          "signed_index": -28546,
+          "target": "0x0008DA",
+          "trace_line": 745,
+          "vpos": 303
+        },
+        {
+          "computed_24bit_bus_address": "0x000903",
+          "computed_effective_address": "0x00000903",
+          "computed_target_matches": true,
+          "cpu_clock": 10013664260,
+          "cursor": "0x90A7",
+          "d0_after_instruction": "0x00009000",
+          "destination_low_byte": 0,
+          "destination_register": "D0",
+          "effective_address_formula": "0x785C + s16(cursor)",
+          "elapsed_frames": 56550,
+          "event": "stop",
+          "frame": 70468,
+          "game_mode": 3,
+          "hpos": 47,
+          "index_word": "0x90A7",
+          "instruction": "move.b  ($0,A0,D0.w), D0",
+          "instruction_pc": "0x00788E",
+          "observed_memory_byte": 0,
+          "pc": "0x007892",
+          "scenery_id": 0,
+          "signed_index": -28505,
+          "target": "0x000903",
+          "trace_line": 746,
+          "vpos": 45
+        }
+      ],
+      "run": "long-session",
+      "sample_interval_frames": 100,
+      "scenery_requests": [],
+      "trace_records": 1054,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [
+        {
+          "classification": "requested_breakpoint",
+          "cpu_clock": 860007016,
+          "elapsed_frames": 141,
+          "event": "stop",
+          "frame": 6052,
+          "game_mode": 1,
+          "hpos": 132,
+          "instruction_executed": false,
+          "instruction_pc": "0x0067C0",
+          "pc": "0x0067C0",
+          "scenery_id": 0,
+          "trace_line": 92,
+          "vpos": 12
+        }
+      ],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 17.3636604,
+      "files": {
+        "summary.json": {
+          "bytes": 919,
+          "sha256": "7710f67b88c75f063cf631c1a394d9a5ccad49fce4442aa96bd5bf27f5da31a2"
+        },
+        "trace.jsonl": {
+          "bytes": 574107,
+          "sha256": "ba7000b57affa79e26195208277f21c44ad75096a1d1d2f165ab63dbf5d4530f"
+        }
+      },
+      "final_frame": 10411,
+      "final_pc": "0x0029F8",
+      "finish_reason": "frame_limit",
+      "frames_executed": 4500,
+      "frames_requested": 4500,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 4,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 1292,
+          "event": "state_change",
+          "frame": 7203,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 352
+        },
+        {
+          "elapsed_frames": 1646,
+          "event": "state_change",
+          "frame": 7557,
+          "game_mode": 4,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 424
+        },
+        {
+          "elapsed_frames": 3300,
+          "event": "state_change",
+          "frame": 9211,
+          "game_mode": 8,
+          "pc": "0x008DEE",
+          "scenery_id": 5,
+          "trace_line": 760
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "pc": "0x001984",
+          "scenery_id": 4,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 1856,
+          "event": "state_change",
+          "frame": 7767,
+          "game_mode": 4,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "pc": "0x001984",
+          "scenery_id": 3,
+          "trace_line": 467
+        },
+        {
+          "elapsed_frames": 3301,
+          "event": "state_change",
+          "frame": 9212,
+          "game_mode": 8,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 0,
+          "pc": "0x00972E",
+          "scenery_id": 5,
+          "trace_line": 762
+        }
+      ],
+      "initial_frame": 5911,
+      "instruction_pauses": {
+        "breakpoint": 1,
+        "known_write": 8,
+        "random_memory_sampling": 0,
+        "total": 9,
+        "unexpected": 0,
+        "watchpoint": 8
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 4,
+          "instruction_pc": "0x0192CC",
+          "observed_values": [
+            {
+              "instruction_pauses": 4,
+              "value": 0
+            }
+          ],
+          "target": "0x01885D"
+        },
+        {
+          "instruction_pauses": 4,
+          "instruction_pc": "0x019328",
+          "observed_values": [
+            {
+              "instruction_pauses": 4,
+              "value": 0
+            }
+          ],
+          "target": "0x01885A"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": false,
+      "observed_game_modes": [
+        1,
+        3,
+        4,
+        8
+      ],
+      "observed_scenery_ids": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "random_hit_records": [],
+      "run": "pac",
+      "sample_interval_frames": 5,
+      "scenery_requests": [
+        {
+          "configured_periodic_sample_interval_frames": 5,
+          "first_matching_event_observed": {
+            "frame_gap_between_observations": 1,
+            "observed": {
+              "elapsed_frames": 142,
+              "event": "input_state",
+              "frame": 6053,
+              "game_mode": 1,
+              "scenery_id": 6,
+              "trace_line": 93
+            },
+            "observed_value": 6,
+            "preceding_contrary_observation": {
+              "cpu_clock": 860007016,
+              "elapsed_frames": 141,
+              "event": "stop",
+              "frame": 6052,
+              "game_mode": 1,
+              "hpos": 132,
+              "pc": "0x0067C0",
+              "scenery_id": 0,
+              "trace_line": 92,
+              "vpos": 12
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "first_request_observed": {
+            "cpu_clock": 860007016,
+            "elapsed_frames": 141,
+            "event": "stop",
+            "frame": 6052,
+            "game_mode": 1,
+            "hpos": 132,
+            "pc": "0x0067C0",
+            "scenery_id": 0,
+            "trace_line": 92,
+            "vpos": 12
+          },
+          "first_request_zero_observed": {
+            "frame_gap_between_observations": 1,
+            "observed": {
+              "elapsed_frames": 142,
+              "event": "input_state",
+              "frame": 6053,
+              "game_mode": 1,
+              "scenery_id": 6,
+              "trace_line": 93
+            },
+            "observed_value": 0,
+            "preceding_contrary_observation": {
+              "cpu_clock": 860007016,
+              "elapsed_frames": 141,
+              "event": "stop",
+              "frame": 6052,
+              "game_mode": 1,
+              "hpos": 132,
+              "pc": "0x0067C0",
+              "scenery_id": 0,
+              "trace_line": 92,
+              "vpos": 12
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "first_zero_event_after_matching_observed": {
+            "frame_gap_between_observations": 5,
+            "observed": {
+              "elapsed_frames": 305,
+              "event": "state_sample",
+              "frame": 6216,
+              "game_mode": 1,
+              "pc": "0x001984",
+              "scenery_id": 0,
+              "trace_line": 150
+            },
+            "observed_value": 0,
+            "preceding_contrary_observation": {
+              "elapsed_frames": 300,
+              "event": "state_sample",
+              "frame": 6211,
+              "game_mode": 1,
+              "pc": "0x001984",
+              "scenery_id": 6,
+              "trace_line": 149
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "matching_scenery_id": 6,
+          "post_store_breakpoint": "0x0067C0",
+          "request": "visitor",
+          "request_value": 65535,
+          "request_word_address": "0x018912",
+          "sampling_note": "Periodic samples are observations, not exact event-boundary measurements. Input diagnostics and instruction pauses may provide narrower bounds than the periodic interval."
+        }
+      ],
+      "trace_records": 1003,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [
+        {
+          "classification": "requested_breakpoint",
+          "cpu_clock": 864270040,
+          "elapsed_frames": 171,
+          "event": "stop",
+          "frame": 6082,
+          "game_mode": 1,
+          "hpos": 114,
+          "instruction_executed": false,
+          "instruction_pc": "0x006808",
+          "pc": "0x006808",
+          "scenery_id": 0,
+          "trace_line": 138,
+          "vpos": 12
+        }
+      ],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 19.2986938,
+      "files": {
+        "summary.json": {
+          "bytes": 920,
+          "sha256": "247832a827ee6c8fe930386505e4f8af8c81075dc5138fb7b9219f184755a80e"
+        },
+        "trace.jsonl": {
+          "bytes": 586645,
+          "sha256": "7c23b39379d16f1adc5f00dfdab1aab699f6b7903f5c4f0f1247e736b35309c8"
+        }
+      },
+      "final_frame": 10411,
+      "final_pc": "0x00774A",
+      "finish_reason": "frame_limit",
+      "frames_executed": 4500,
+      "frames_requested": 4500,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 4,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 792,
+          "event": "state_change",
+          "frame": 6703,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 275
+        },
+        {
+          "elapsed_frames": 1146,
+          "event": "state_change",
+          "frame": 7057,
+          "game_mode": 4,
+          "pc": "0x00AEBE",
+          "scenery_id": 0,
+          "trace_line": 347
+        },
+        {
+          "elapsed_frames": 2787,
+          "event": "state_change",
+          "frame": 8698,
+          "game_mode": 8,
+          "pc": "0x008DFC",
+          "scenery_id": 5,
+          "trace_line": 681
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "pc": "0x001984",
+          "scenery_id": 4,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 1356,
+          "event": "state_change",
+          "frame": 7267,
+          "game_mode": 4,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "human_player_mask": 1,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 390
+        },
+        {
+          "elapsed_frames": 2788,
+          "event": "state_change",
+          "frame": 8699,
+          "game_mode": 8,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 0,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 682
+        }
+      ],
+      "initial_frame": 5911,
+      "instruction_pauses": {
+        "breakpoint": 1,
+        "known_write": 4,
+        "random_memory_sampling": 0,
+        "total": 5,
+        "unexpected": 0,
+        "watchpoint": 4
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x0192CC",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x01885D"
+        },
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x019328",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x01885A"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": false,
+      "observed_game_modes": [
+        1,
+        3,
+        4,
+        8
+      ],
+      "observed_scenery_ids": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "random_hit_records": [],
+      "run": "peri",
+      "sample_interval_frames": 5,
+      "scenery_requests": [
+        {
+          "configured_periodic_sample_interval_frames": 5,
+          "first_matching_event_observed": {
+            "frame_gap_between_observations": 1,
+            "observed": {
+              "elapsed_frames": 172,
+              "event": "input_state",
+              "frame": 6083,
+              "game_mode": 1,
+              "scenery_id": 7,
+              "trace_line": 139
+            },
+            "observed_value": 7,
+            "preceding_contrary_observation": {
+              "cpu_clock": 864270040,
+              "elapsed_frames": 171,
+              "event": "stop",
+              "frame": 6082,
+              "game_mode": 1,
+              "hpos": 114,
+              "pc": "0x006808",
+              "scenery_id": 0,
+              "trace_line": 138,
+              "vpos": 12
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "first_request_observed": {
+            "cpu_clock": 864270040,
+            "elapsed_frames": 171,
+            "event": "stop",
+            "frame": 6082,
+            "game_mode": 1,
+            "hpos": 114,
+            "pc": "0x006808",
+            "scenery_id": 0,
+            "trace_line": 138,
+            "vpos": 12
+          },
+          "first_request_zero_observed": {
+            "frame_gap_between_observations": 1,
+            "observed": {
+              "elapsed_frames": 172,
+              "event": "input_state",
+              "frame": 6083,
+              "game_mode": 1,
+              "scenery_id": 7,
+              "trace_line": 139
+            },
+            "observed_value": 0,
+            "preceding_contrary_observation": {
+              "cpu_clock": 864270040,
+              "elapsed_frames": 171,
+              "event": "stop",
+              "frame": 6082,
+              "game_mode": 1,
+              "hpos": 114,
+              "pc": "0x006808",
+              "scenery_id": 0,
+              "trace_line": 138,
+              "vpos": 12
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "first_zero_event_after_matching_observed": {
+            "frame_gap_between_observations": 5,
+            "observed": {
+              "elapsed_frames": 505,
+              "event": "state_sample",
+              "frame": 6416,
+              "game_mode": 1,
+              "pc": "0x001984",
+              "scenery_id": 0,
+              "trace_line": 217
+            },
+            "observed_value": 0,
+            "preceding_contrary_observation": {
+              "elapsed_frames": 500,
+              "event": "state_sample",
+              "frame": 6411,
+              "game_mode": 1,
+              "pc": "0x001984",
+              "scenery_id": 7,
+              "trace_line": 216
+            },
+            "timing": "The change occurred after the preceding observation and no later than this observation; frame numbers alone do not locate it within a frame."
+          },
+          "matching_scenery_id": 7,
+          "post_store_breakpoint": "0x006808",
+          "request": "periscope",
+          "request_value": 65535,
+          "request_word_address": "0x018918",
+          "sampling_note": "Periodic samples are observations, not exact event-boundary measurements. Input diagnostics and instruction pauses may provide narrower bounds than the periodic interval."
+        }
+      ],
+      "trace_records": 1026,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [
+        {
+          "classification": "requested_breakpoint",
+          "cpu_clock": 1379773776,
+          "elapsed_frames": 4398,
+          "event": "stop",
+          "frame": 9709,
+          "game_mode": 5,
+          "hpos": 65,
+          "instruction_executed": false,
+          "instruction_pc": "0x00B7A6",
+          "pc": "0x00B7A6",
+          "scenery_id": 3,
+          "trace_line": 210,
+          "vpos": 232
+        }
+      ],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 18.4932051,
+      "files": {
+        "summary.json": {
+          "bytes": 1133,
+          "sha256": "400ebf162e0c4ebae069f81e01a5916953109846a994c882af31163c8145be44"
+        },
+        "trace.jsonl": {
+          "bytes": 163040,
+          "sha256": "6160673d3b713310f30c0dacb70de3c2c3b79269d31f245b620149f32582d580"
+        }
+      },
+      "final_frame": 9709,
+      "final_pc": "0x00B7A6",
+      "finish_reason": "breakpoint",
+      "frames_executed": 4398,
+      "frames_requested": 20000,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5311,
+          "game_mode": 8,
+          "pc": "0x0029E4",
+          "scenery_id": 0,
+          "trace_line": 1
+        },
+        {
+          "cpu_clock": 756304908,
+          "elapsed_frames": 11,
+          "event": "stop",
+          "frame": 5322,
+          "game_mode": 0,
+          "hpos": 191,
+          "pc": "0x0077D2",
+          "scenery_id": 0,
+          "trace_line": 2,
+          "vpos": 83
+        },
+        {
+          "elapsed_frames": 15,
+          "event": "state_change",
+          "frame": 5326,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 6
+        },
+        {
+          "cpu_clock": 825908778,
+          "elapsed_frames": 501,
+          "event": "stop",
+          "frame": 5812,
+          "game_mode": 0,
+          "hpos": 75,
+          "pc": "0x0077D2",
+          "scenery_id": 0,
+          "trace_line": 31,
+          "vpos": 26
+        },
+        {
+          "elapsed_frames": 505,
+          "event": "state_change",
+          "frame": 5816,
+          "game_mode": 1,
+          "pc": "0x0096AE",
+          "scenery_id": 0,
+          "trace_line": 36
+        },
+        {
+          "elapsed_frames": 2085,
+          "event": "state_change",
+          "frame": 7396,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 1,
+          "trace_line": 111
+        },
+        {
+          "elapsed_frames": 2435,
+          "event": "state_change",
+          "frame": 7746,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 1,
+          "trace_line": 126
+        },
+        {
+          "elapsed_frames": 3951,
+          "event": "state_change",
+          "frame": 9262,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 188
+        },
+        {
+          "elapsed_frames": 4370,
+          "event": "state_change",
+          "frame": 9681,
+          "game_mode": 1,
+          "pc": "0x008DF6",
+          "scenery_id": 3,
+          "trace_line": 207
+        },
+        {
+          "elapsed_frames": 4396,
+          "event": "state_change",
+          "frame": 9707,
+          "game_mode": 5,
+          "pc": "0x00AE9C",
+          "scenery_id": 3,
+          "trace_line": 209
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 5311,
+          "game_mode": 8,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 0,
+          "pc": "0x0029E4",
+          "scenery_id": 0,
+          "trace_line": 1
+        },
+        {
+          "cpu_clock": 825908778,
+          "elapsed_frames": 501,
+          "event": "stop",
+          "frame": 5812,
+          "game_mode": 0,
+          "hpos": 75,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 0,
+          "pc": "0x0077D2",
+          "scenery_id": 0,
+          "trace_line": 31,
+          "vpos": 26
+        },
+        {
+          "elapsed_frames": 504,
+          "event": "state_change",
+          "frame": 5815,
+          "game_mode": 0,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "human_player_mask": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 35
+        }
+      ],
+      "initial_frame": 5311,
+      "instruction_pauses": {
+        "breakpoint": 1,
+        "known_write": 18,
+        "random_memory_sampling": 0,
+        "total": 19,
+        "unexpected": 0,
+        "watchpoint": 18
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x0077CE",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x0008DA"
+        },
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x0077CE",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x000903"
+        },
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x007828",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x000903"
+        },
+        {
+          "instruction_pauses": 6,
+          "instruction_pc": "0x0192CC",
+          "observed_values": [
+            {
+              "instruction_pauses": 6,
+              "value": 0
+            }
+          ],
+          "target": "0x01885D"
+        },
+        {
+          "instruction_pauses": 6,
+          "instruction_pc": "0x019328",
+          "observed_values": [
+            {
+              "instruction_pauses": 6,
+              "value": 0
+            }
+          ],
+          "target": "0x01885A"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": false,
+      "observed_game_modes": [
+        0,
+        1,
+        3,
+        5,
+        8
+      ],
+      "observed_scenery_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7
+      ],
+      "random_hit_records": [],
+      "run": "shield-entry",
+      "sample_interval_frames": 25,
+      "scenery_requests": [],
+      "trace_records": 211,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 57.7967977,
+      "files": {
+        "summary.json": {
+          "bytes": 1136,
+          "sha256": "41a8a0b844e79de79f3ad12213876aa6a4aa1987a38277ca0674d6cd9d42e4da"
+        },
+        "trace.jsonl": {
+          "bytes": 490794,
+          "sha256": "b5afcc49e209192140385ef87feec92d446486d4f947f98c660e759e49aa02c0"
+        }
+      },
+      "final_frame": 24709,
+      "final_pc": "0x001984",
+      "finish_reason": "frame_limit",
+      "frames_executed": 15000,
+      "frames_requested": 15000,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 9709,
+          "game_mode": 5,
+          "pc": "0x00B7A6",
+          "scenery_id": 3,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 1392,
+          "event": "state_change",
+          "frame": 11101,
+          "game_mode": 1,
+          "pc": "0x009734",
+          "scenery_id": 0,
+          "trace_line": 59
+        },
+        {
+          "elapsed_frames": 2195,
+          "event": "state_change",
+          "frame": 11904,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 1,
+          "trace_line": 96
+        },
+        {
+          "elapsed_frames": 2654,
+          "event": "state_change",
+          "frame": 12363,
+          "game_mode": 8,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 117
+        },
+        {
+          "cpu_clock": 2164977486,
+          "elapsed_frames": 5526,
+          "event": "stop",
+          "frame": 15235,
+          "game_mode": 0,
+          "hpos": 199,
+          "pc": "0x0077D2",
+          "scenery_id": 0,
+          "trace_line": 233,
+          "vpos": 117
+        },
+        {
+          "elapsed_frames": 5530,
+          "event": "state_change",
+          "frame": 15239,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 238
+        },
+        {
+          "elapsed_frames": 7111,
+          "event": "state_change",
+          "frame": 16820,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 5,
+          "trace_line": 306
+        },
+        {
+          "elapsed_frames": 7411,
+          "event": "state_change",
+          "frame": 17120,
+          "game_mode": 4,
+          "pc": "0x008E0A",
+          "scenery_id": 0,
+          "trace_line": 319
+        },
+        {
+          "elapsed_frames": 8719,
+          "event": "state_change",
+          "frame": 18428,
+          "game_mode": 8,
+          "pc": "0x008E06",
+          "scenery_id": 0,
+          "trace_line": 376
+        },
+        {
+          "cpu_clock": 3027253090,
+          "elapsed_frames": 11594,
+          "event": "stop",
+          "frame": 21303,
+          "game_mode": 0,
+          "hpos": 79,
+          "pc": "0x0077D2",
+          "scenery_id": 0,
+          "trace_line": 492,
+          "vpos": 119
+        },
+        {
+          "elapsed_frames": 11598,
+          "event": "state_change",
+          "frame": 21307,
+          "game_mode": 1,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 496
+        },
+        {
+          "elapsed_frames": 13045,
+          "event": "state_change",
+          "frame": 22754,
+          "game_mode": 3,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 561
+        },
+        {
+          "elapsed_frames": 13349,
+          "event": "state_change",
+          "frame": 23058,
+          "game_mode": 4,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 574
+        },
+        {
+          "elapsed_frames": 14653,
+          "event": "state_change",
+          "frame": 24362,
+          "game_mode": 8,
+          "pc": "0x008DEE",
+          "scenery_id": 0,
+          "trace_line": 628
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 9709,
+          "game_mode": 5,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "human_player_mask": 3,
+          "pc": "0x00B7A6",
+          "scenery_id": 3,
+          "trace_line": 1
+        },
+        {
+          "elapsed_frames": 2449,
+          "event": "state_change",
+          "frame": 12158,
+          "game_mode": 3,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 3,
+          "pc": "0x01BC84",
+          "scenery_id": 1,
+          "trace_line": 107
+        },
+        {
+          "elapsed_frames": 5529,
+          "event": "state_change",
+          "frame": 15238,
+          "game_mode": 0,
+          "human_flags": [
+            0,
+            0,
+            0
+          ],
+          "human_player_count": 0,
+          "human_player_mask": 0,
+          "pc": "0x001984",
+          "scenery_id": 0,
+          "trace_line": 237
+        }
+      ],
+      "initial_frame": 9709,
+      "instruction_pauses": {
+        "breakpoint": 0,
+        "known_write": 26,
+        "random_memory_sampling": 0,
+        "total": 26,
+        "unexpected": 0,
+        "watchpoint": 26
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x0077CE",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x0008DA"
+        },
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x0077CE",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x000903"
+        },
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x007828",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 0
+            }
+          ],
+          "target": "0x000903"
+        },
+        {
+          "instruction_pauses": 2,
+          "instruction_pc": "0x00B7A6",
+          "observed_values": [
+            {
+              "instruction_pauses": 2,
+              "value": 3
+            }
+          ],
+          "target": "0x0008DA"
+        },
+        {
+          "instruction_pauses": 9,
+          "instruction_pc": "0x0192CC",
+          "observed_values": [
+            {
+              "instruction_pauses": 9,
+              "value": 0
+            }
+          ],
+          "target": "0x01885D"
+        },
+        {
+          "instruction_pauses": 9,
+          "instruction_pc": "0x019328",
+          "observed_values": [
+            {
+              "instruction_pauses": 9,
+              "value": 0
+            }
+          ],
+          "target": "0x01885A"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": false,
+      "observed_game_modes": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        8
+      ],
+      "observed_scenery_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "random_hit_records": [],
+      "run": "shield-then-idle",
+      "sample_interval_frames": 25,
+      "scenery_requests": [],
+      "trace_records": 643,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 1.3643733,
+      "files": {
+        "summary.json": {
+          "bytes": 1127,
+          "sha256": "61739bc5df927ce6704184db87f2223a7ce4fce1ae8376adbf091b80c624ff9a"
+        },
+        "trace.jsonl": {
+          "bytes": 15170,
+          "sha256": "1b53283af72eecea795004e49702f04fb16409d7991922ee2a67ca9924c99516"
+        }
+      },
+      "final_frame": 10109,
+      "final_pc": "0x001984",
+      "finish_reason": "frame_limit",
+      "frames_executed": 400,
+      "frames_requested": 400,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 9709,
+          "game_mode": 5,
+          "pc": "0x00B7A6",
+          "scenery_id": 3,
+          "trace_line": 1
+        }
+      ],
+      "human_state_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 9709,
+          "game_mode": 5,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "human_player_mask": 3,
+          "pc": "0x00B7A6",
+          "scenery_id": 3,
+          "trace_line": 1
+        }
+      ],
+      "initial_frame": 9709,
+      "instruction_pauses": {
+        "breakpoint": 0,
+        "known_write": 1,
+        "random_memory_sampling": 0,
+        "total": 1,
+        "unexpected": 0,
+        "watchpoint": 1
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 1,
+          "instruction_pc": "0x00B7A6",
+          "observed_values": [
+            {
+              "instruction_pauses": 1,
+              "value": 3
+            }
+          ],
+          "target": "0x0008DA"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": false,
+      "observed_game_modes": [
+        5
+      ],
+      "observed_scenery_ids": [
+        3
+      ],
+      "random_hit_records": [],
+      "run": "shield-visible",
+      "sample_interval_frames": 25,
+      "scenery_requests": [],
+      "trace_records": 19,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    },
+    {
+      "breakpoint_records": [],
+      "core_version": "4.3.6",
+      "elapsed_seconds": 11.7157821,
+      "files": {
+        "summary.json": {
+          "bytes": 554,
+          "sha256": "026cc4be685c6ed18991f7ed7418b0a2780a8ed04ba26845515a8024738e9206"
+        },
+        "trace.jsonl": {
+          "bytes": 5227,
+          "sha256": "94bfd6e05c64653930ea10c8de744142b11b6f8103e7295c265cc1d39dfefa97"
+        }
+      },
+      "final_frame": 5311,
+      "final_pc": "0x0029E4",
+      "finish_reason": "frame_limit",
+      "frames_executed": 3000,
+      "frames_requested": 3000,
+      "game_mode_changes": [
+        {
+          "elapsed_frames": 0,
+          "event": "start",
+          "frame": 2311,
+          "game_mode": 0,
+          "pc": "0x000600",
+          "scenery_id": 0,
+          "trace_line": 1
+        },
+        {
+          "cpu_clock": 347711044,
+          "elapsed_frames": 135,
+          "event": "stop",
+          "frame": 2446,
+          "game_mode": 8,
+          "hpos": 81,
+          "pc": "0x0019E8",
+          "scenery_id": 0,
+          "trace_line": 7,
+          "vpos": 285
+        }
+      ],
+      "human_state_changes": [],
+      "initial_frame": 2311,
+      "instruction_pauses": {
+        "breakpoint": 0,
+        "known_write": 6,
+        "random_memory_sampling": 0,
+        "total": 6,
+        "unexpected": 0,
+        "watchpoint": 6
+      },
+      "known_write_pc_target_counts": [
+        {
+          "instruction_pauses": 1,
+          "instruction_pc": "0x0019E4",
+          "observed_values": [
+            {
+              "instruction_pauses": 1,
+              "value": 0
+            }
+          ],
+          "target": "0x00062C"
+        },
+        {
+          "instruction_pauses": 1,
+          "instruction_pc": "0x0077CE",
+          "observed_values": [
+            {
+              "instruction_pauses": 1,
+              "value": 0
+            }
+          ],
+          "target": "0x0008DA"
+        },
+        {
+          "instruction_pauses": 1,
+          "instruction_pc": "0x0077CE",
+          "observed_values": [
+            {
+              "instruction_pauses": 1,
+              "value": 0
+            }
+          ],
+          "target": "0x000903"
+        },
+        {
+          "instruction_pauses": 1,
+          "instruction_pc": "0x007828",
+          "observed_values": [
+            {
+              "instruction_pauses": 1,
+              "value": 0
+            }
+          ],
+          "target": "0x000903"
+        },
+        {
+          "instruction_pauses": 1,
+          "instruction_pc": "0x018986",
+          "observed_values": [
+            {
+              "instruction_pauses": 1,
+              "value": 0
+            }
+          ],
+          "target": "0x01885B"
+        },
+        {
+          "instruction_pauses": 1,
+          "instruction_pc": "0x01898C",
+          "observed_values": [
+            {
+              "instruction_pauses": 1,
+              "value": 0
+            }
+          ],
+          "target": "0x01885C"
+        }
+      ],
+      "legacy_summary_without_breakpoint_counts": true,
+      "observed_game_modes": [
+        0,
+        8
+      ],
+      "observed_scenery_ids": [
+        0
+      ],
+      "random_hit_records": [],
+      "run": "startup",
+      "sample_interval_frames": null,
+      "scenery_requests": [],
+      "trace_records": 8,
+      "unexpected_stop_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      }
+    }
+  ],
+  "schema": "ikplus-native-runtime-v1",
+  "scope": "Analysis of recorded native vAmiga instruction pauses and sampled game state.",
+  "totals": {
+    "executed_frames_across_runs": 136007,
+    "instruction_pauses": {
+      "breakpoint": 6,
+      "known_write": 246,
+      "random_memory_sampling": 8,
+      "total": 260,
+      "unexpected": 0,
+      "watchpoint": 254
+    },
+    "runs": 13
+  },
+  "validation": {
+    "issue_count": 0,
+    "passed": true
+  }
+}

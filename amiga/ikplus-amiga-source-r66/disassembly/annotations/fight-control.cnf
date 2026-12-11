@@ -1,0 +1,71 @@
+; R2 normal fighting engine: outer control, pacing, round decisions and HUD.
+; All names below describe observable accesses in the retail opcode stream.
+
+LABEL DispatchGameMode $000B38
+LABEL DispatchFighterPoseSounds $0013F6
+LABEL StepFightRound $001E4A
+LABEL DrawFightFrameWithMessage $001EA2
+LABEL RunPauseMode $005B42
+LABEL ResolveFightRound $005D12
+LABEL CheckPauseRequest $00615A
+LABEL CompareFighterStandings $0061D4
+LABEL FightRoundContinues $006200
+LABEL AdvanceRoundCycle $00623C
+LABEL InitializeFightersForRound $0063B8
+LABEL RestoreAndDrawFighters $00648C
+LABEL DrawAllFightersInOrder $006492
+LABEL DrawPauseFighterCopies $0064C8
+LABEL DrawFightFrameAndWait $006548
+LABEL WaitAndSwapFightFrame $0065A6
+LABEL PublishFightFrame $0065C4
+LABEL FightFrameWaitThresholds $0065A0
+LABEL FightBufferPointerPairs $00663C
+LABEL DrawRoundStatusHud $006AD8
+LABEL DrawRoundNumber $006AEE
+LABEL DrawGameStatusText $006B42
+LABEL DrawRoundTime $006BBA
+LABEL UpdateAllFighters $00777E
+LABEL WaitForRasterRange $00775C
+LABEL StartFightGame $0077AA
+LABEL ClearAndInitializeGameState $0077C6
+
+LABEL HumanControlledFighters $000609
+LABEL FightSpeedSelection $00060F
+LABEL BufferSetOffset $000615
+LABEL DisplayFramebufferPtr $000634
+LABEL DrawFramebufferPtr $000638
+LABEL RestoreListBasePtr $00063C
+LABEL RestoreListCursor $000640
+LABEL GameMode $000678
+LABEL CurrentFighterSlot $00067A
+LABEL ActingFighterSlot $00067B
+LABEL OtherFighterSlot $000686
+LABEL RoundNumberBcd $0007CF
+LABEL FightTimeBcd $0007DF
+LABEL ForegroundFighterSelector $000829
+LABEL FrameVBlankCounter $00082E
+LABEL FightSecondCountdown $00083F
+LABEL RoundsSinceBonus $00084D
+LABEL RenderFrameCounter $000930
+
+
+
+
+BANNER $00777E UPDATE ALL THREE FIGHTERS
+BANNER $00777E Human-controlled and computer-controlled fighters move together. The input
+BANNER $00777E translator runs once. CurrentFighterSlot then counts 0,1,2; each slot runs
+BANNER $00777E control/AI selection and animation advance. There is no separate
+BANNER $00777E CPU-register object for each fighter: the index selects bytes in parallel
+BANNER $00777E RAM arrays.
+COMMENT $007790 Choose/update the current fighter's control state.
+COMMENT $007794 Advance its animation script and apply that frame's movement.
+
+
+
+
+
+
+
+
+
+END

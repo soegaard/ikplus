@@ -1,0 +1,178 @@
+IK+ Amiga reconstruction R31 — verification record
+Date: 2026-10-28 (Europe/Copenhagen)
+
+RESULT: PASS, WITH ONE EXACT CONTACT-SHAPE STORE AND TWO OPEN R31 TARGETS
+
+SCOPE AND ACTUAL R31 RESULT
+R31 completes the seventh R26 follow-up group as a bounded ordinary-input
+campaign, not as complete proof of every originally proposed special case.
+All 15 predeclared finite scripts and 3 dependent controls were captured,
+validated and independently replayed. Six special-shape23 and six
+special-shape13 phase scripts stop at their bounds without target dispatch.
+The predeclared red scoring script naturally executes $790A seventeen times.
+
+A control replaying that exact existing input schedule stops before $790A,
+with red attacker slot1 at pose $12, type2, white target slot0 at pose $20,
+and D0 low byte $17. The next zero-frame control executes just $790A and
+$790E, stops before $7912, and proves the ONE changed Chip RAM byte is
+$835: $00 -> $23 (35). The 25-frame successor earns no points. The source
+shape substitution is proved; a successful contact/hit is not claimed.
+
+No new R31 capture reaches the shape13 geometry test $793A or saturation
+store $7CFC. White naturally earns five round points at sampled frame1025
+and then six at frame1379, not five plus a class-two award. A new seven
+point saturation, six-cell HUD and post-round exit are not claimed.
+All five target instruction starts had already been observed in earlier
+R21-R30 gameplay; R31 adds zero new instruction starts.
+
+No game-RAM, score, pose, facing, register, PC, code, random-state or
+contact-shape byte was patched. All runtime effects are from original
+instructions triggered by ordinary controller inputs. No AI freeze was used.
+The unchanged runtime checkpoint disk-check NOPs at $180A..$180F are separate
+from the original retail JSR preserved in the reconstructed assembly.
+
+BASELINE AND HISTORICAL PRESERVATION
+  filename: ikplus-amiga-source-r30.zip
+  bytes: 322492470
+  SHA-256: 8a43243804daa3d388b8618b519753ffb09d39c0253aeb4de76b27f1e0178ea7
+  Historical regular files: 2377
+  Historical paths retained: 2377 / 2377
+  Byte-identical historical files: 2368
+  Intentionally changed historical files: 9
+  Missing/nonregular replacements: 0
+
+Every one of 1859 historical top-level runtime files totaling 724209856
+bytes remains byte-identical. Four nested historical runtime fixtures totaling
+2829020 bytes are also byte-identical. This preserves all old scripts,
+raw capture failures/misses, trace reports, snapshots and replay records.
+
+Only these nine historical files change:
+  README.md
+  README-SOURCE-BUNDLE.txt
+  source/ikplus.asm
+  disassembly/ikplus-annotated
+  tools/finish-source.py
+  tools/regenerate.py
+  docs/source-index.json
+  docs/assembly-constants.md
+  docs/assembly-constants.tsv
+
+Detailed per-file before/after identities: docs/contact-preservation.json.
+
+FINAL READABLE SOURCE
+  path: source/ikplus.asm
+  bytes: 2354849
+  lines: 49275
+  SHA-256: cd42771a3371003187f1963b57986924388534701d30e14586b6317be73c04b5
+
+All 39240 noncomment lines are identical to R30. All 10020 ordered source
+instruction records (address, mnemonic, operand and byte encoding) are
+identical, spanning 40378 bytes of encoded instruction extent. R31 adds
+source/IRA comments and audited empirical evidence; it changes no labels,
+instruction operands, code/data boundaries, game bytes or unresolved-field
+decisions. The historical seven unresolved data fields remain unresolved.
+
+FULL REGENERATION
+Executed from the extracted R31 root with the verified retained R30 tools:
+
+  python3 tools/regenerate.py \
+    --original ../ikplus-amiga-source-r30/build/baseline-r29/retail-reference.bin \
+    --ira ../ikplus-amiga-source-r30/build/deps/ira/ira \
+    --assembler ../ikplus-amiga-source-r30/build/deps/vasm/vasmm68k_mot \
+    --include-dir ../ikplus-amiga-source-r30/build/deps/amiga-includes/Include
+
+Exit status: 0.
+PASS: byte-identical R31 reconstruction; R19-R30 preserved and R31 contact
+protocols, all 18 replayable captures, one-byte shape substitution, bounded
+misses, unchanged coverage and offline regression tests verified.
+See docs/contact-verification/regeneration.log for the exact completion text.
+The runner validates all historical and R31 report/plan/capture identities.
+
+RETAIL REFERENCE PROVENANCE
+There is no new independent retail upload and no new disk image in R31.
+The exact retained R30 verification-only reference is used unchanged; its
+provenance (recovered original retail JSR only in a separate reference copy)
+is documented in docs/placement-verification/reference-provenance.json.
+All historical runtime checkpoints, game bytes and emulator snapshots remain
+untouched. Compiled reference and toolchain products are excluded from ZIPs.
+
+REASSEMBLY
+  Independent tools/verify.py exit status: 0
+  Reconstructed binary: 362496 bytes
+  Exact original reference: 362496 bytes
+  SHA-256 of both: 009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+  Byte-for-byte comparison: identical
+  Maintained label addresses: 2643 / 2643 match
+  Source assembly constants: 39 / 39 match
+  Selected audio include constants: 10 / 10 match
+
+The smaller source-and-tools file selection was also copied to an isolated
+build directory (734 files at that preflight stage) and independently
+assembled using tools/verify.py WITHOUT a separately supplied retail image,
+tests or raw runtime evidence. The reconstructed SHA-256 and label/constant
+checks pass. This is a source-and-tools control, not an emulator replay.
+See docs/contact-verification/small-source-assembly.json and the source log.
+
+OFFLINE REGRESSIONS
+All 17 suites, including every old suite, exited zero with explicit OK:
+   49  test-ball-completion-replay.py (retained fixture)
+   60  test-ball-completion-runtime.py
+   30  test-contact-runtime.py (new R31, including negative mutations)
+   59  test-highscore-candidates.py
+   74  test-highscore-presentation.py
+  121  test-highscore-replay.py
+   38  test-phase1-auxiliary.py
+   22  test-phase1-german.py
+   77  test-phase1-replay.py
+   14  test-phase1-scenery.py
+   41  test-placement-geometry.py
+  132  test-placement-replay.py
+   59  test-placement-runtime.py
+   52  test-round-inactivity.py
+   28  test-round-ties.py
+   82  test-rounds-replay.py
+   46  test-unvisited-regions.py
+  ---
+  984 total = 954 historical + 30 new R31 tests.
+
+The complete final per-suite logs, exact source and log identities, commands,
+results.json, independent assembly and regeneration checks are preserved in
+docs/contact-verification. No original evidence or expected results were
+modified to make these tests pass.
+
+OBSERVER AND INDEPENDENT REPLAY
+R31 reuses the EXACT byte-pinned R30 native executable, not an assumed
+rebuild or the different historical R29 binary:
+  bytes: 11902824
+  SHA-256: ba2564e1635dd38e2b15e24a4ab4dd7c1f21e2ba1fd715f40491ce1f3d2ec22e
+  core commit: 42bdfa2f70c0f1a34d6bad74a378c021cf04e42a
+
+The retained R30 startup-control and isolated-dispatch checks are pinned in
+runtime/contact/observer.json. They are not counted as R31 gameplay.
+
+All 18 R31 canonical captures independently replayed in a clean output tree,
+with dependent controls consuming their freshly replayed parents. Exact
+physical logs, CPU instruction profiles, non-host trace fields, normalized
+whole-machine snapshots and framebuffers match. No initial replay failure
+or retry is recorded. The independent comparator --check also passes.
+See runtime/contact/replay-verification.json and the retained comparison log.
+Independent verification runs are not part of cumulative gameplay coverage.
+
+FINAL COVERAGE AND LIMITS
+  R31 canonical captures: 18
+  R31 emulated frames: 9579
+  R31 instruction dispatches: 133214256
+  Cumulative complete captures: 183
+  Cumulative emulated frames: 225190
+  Cumulative instruction dispatches: 2972386775
+  Visited starts: 9650 / 10020 (96.31%)
+  New R31 starts: 0
+  Unvisited starts/regions: 370 / 42
+  Visited direct calls: 222 / 229
+  Unexpected, odd and upper-alias in-image dispatches: 0
+
+Coverage is decoded-instruction-start coverage, not branch coverage or proof
+that the source is original author source. The two unresolved R31 targets
+remain bounded negative findings. The next distinct R26 group is natural
+title, demo and bonus-difficulty progression ($BE6, $6302, $638C).
+

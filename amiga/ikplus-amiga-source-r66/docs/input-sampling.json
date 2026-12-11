@@ -1,0 +1,2173 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "image_size_bytes": 362496,
+    "load_address": 1536,
+    "input_note": "Saved R2 rebuilt image matching the recorded retail hash; no new disk extraction"
+  },
+  "scope": "Existing input code through $1BC7; bounded value/path models, no runtime observation, device emulation or timing measurement",
+  "references": [
+    {
+      "url": "https://www.theflatnet.de/pub/cbm/amiga/AmigaDevDocs/hard_a.html",
+      "sections": [
+        "INTENA, INTENAR",
+        "INTREQ, INTREQR",
+        "JOY0DAT, JOY1DAT"
+      ],
+      "use": "Custom-register addresses, PORTS/RBF/TBE request bits and joystick quadrature terms"
+    },
+    {
+      "url": "https://www.theflatnet.de/pub/cbm/amiga/AmigaDevDocs/hard_8.html",
+      "sections": [
+        "Reading Digital Joystick Controllers",
+        "How the Keyboard Data is Received"
+      ],
+      "use": "Direction-switch and fire-line polarity; keyboard handshake context only, no measured duration"
+    },
+    {
+      "url": "https://www.theflatnet.de/pub/cbm/amiga/AmigaDevDocs/hard_f.html",
+      "sections": [
+        "CIAA Address Map",
+        "Control Register A",
+        "Interrupt Control Register (ICR)"
+      ],
+      "use": "CIA register addresses and serial mode; distinguish CRA writes from ICR acknowledgement"
+    }
+  ],
+  "local_primary_include_names": [
+    "hardware/custom.i",
+    "hardware/cia.i",
+    "hardware/intbits.i"
+  ],
+  "ranges": [
+    {
+      "name": "keyboard_gate_history_and_acknowledgement",
+      "start": 6728,
+      "end_exclusive": 6878,
+      "instruction_rows": 43,
+      "instruction_bytes": 150,
+      "sha256": "4ec6cea11b6baa862d20d65f70198c0ad58a19f477e10275b4eb9f0f801d6180"
+    },
+    {
+      "name": "joystick_sampling_and_normalization",
+      "start": 7006,
+      "end_exclusive": 7112,
+      "instruction_rows": 33,
+      "instruction_bytes": 106,
+      "sha256": "3988bd2cdf7bf42a78092f65d158670868014f1767c1be4e65fa9b4983f2144b"
+    }
+  ],
+  "instructions": [
+    {
+      "address": 3986,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc002000dff09c"
+    },
+    {
+      "address": 4060,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb900001a48"
+    },
+    {
+      "address": 4066,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a780618"
+    },
+    {
+      "address": 6728,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "303900dff01e"
+    },
+    {
+      "address": 6734,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400008"
+    },
+    {
+      "address": 6738,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700004e"
+    },
+    {
+      "address": 6742,
+      "mnemonic": "MOVEQ",
+      "bytes_hex": "7000"
+    },
+    {
+      "address": 6744,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "103900bfec01"
+    },
+    {
+      "address": 6750,
+      "mnemonic": "ROR.B",
+      "bytes_hex": "e218"
+    },
+    {
+      "address": 6752,
+      "mnemonic": "NOT.B",
+      "bytes_hex": "4600"
+    },
+    {
+      "address": 6754,
+      "mnemonic": "CMP.W",
+      "bytes_hex": "b078097a"
+    },
+    {
+      "address": 6758,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700003a"
+    },
+    {
+      "address": 6762,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31c0097a"
+    },
+    {
+      "address": 6766,
+      "mnemonic": "LEA",
+      "bytes_hex": "43f900001ade"
+    },
+    {
+      "address": 6772,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1200"
+    },
+    {
+      "address": 6774,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1401"
+    },
+    {
+      "address": 6776,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02420080"
+    },
+    {
+      "address": 6780,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0241007f"
+    },
+    {
+      "address": 6784,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10311000"
+    },
+    {
+      "address": 6788,
+      "mnemonic": "OR.W",
+      "bytes_hex": "8042"
+    },
+    {
+      "address": 6790,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80986"
+    },
+    {
+      "address": 6794,
+      "mnemonic": "BTST",
+      "bytes_hex": "08000007"
+    },
+    {
+      "address": 6798,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000010"
+    },
+    {
+      "address": 6802,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c0003"
+    },
+    {
+      "address": 6806,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11b010001001"
+    },
+    {
+      "address": 6812,
+      "mnemonic": "DBF",
+      "bytes_hex": "51c9fff8"
+    },
+    {
+      "address": 6816,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1080"
+    },
+    {
+      "address": 6818,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "13fc004000bfee01"
+    },
+    {
+      "address": 6826,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb900001b5e"
+    },
+    {
+      "address": 6832,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "303c7ffe"
+    },
+    {
+      "address": 6836,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3200"
+    },
+    {
+      "address": 6838,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6840,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6842,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6844,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6846,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6848,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6850,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6852,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6854,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6856,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6858,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6860,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c1"
+    },
+    {
+      "address": 6862,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "423900bfee01"
+    },
+    {
+      "address": 6868,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc080900dff09c"
+    },
+    {
+      "address": 6876,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 7006,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "303900dff00a"
+    },
+    {
+      "address": 7012,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1e3900bfe001"
+    },
+    {
+      "address": 7018,
+      "mnemonic": "LSL.W",
+      "bytes_hex": "e34f"
+    },
+    {
+      "address": 7020,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb900001b8e"
+    },
+    {
+      "address": 7026,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11c00851"
+    },
+    {
+      "address": 7030,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "303900dff00c"
+    },
+    {
+      "address": 7036,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1e3900bfe001"
+    },
+    {
+      "address": 7042,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb900001b8e"
+    },
+    {
+      "address": 7048,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11c00850"
+    },
+    {
+      "address": 7052,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 7054,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3200"
+    },
+    {
+      "address": 7056,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3400"
+    },
+    {
+      "address": 7058,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3600"
+    },
+    {
+      "address": 7060,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400002"
+    },
+    {
+      "address": 7064,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02410200"
+    },
+    {
+      "address": 7068,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02420001"
+    },
+    {
+      "address": 7072,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02430100"
+    },
+    {
+      "address": 7076,
+      "mnemonic": "LSL.W",
+      "bytes_hex": "e34a"
+    },
+    {
+      "address": 7078,
+      "mnemonic": "EOR.W",
+      "bytes_hex": "b142"
+    },
+    {
+      "address": 7080,
+      "mnemonic": "LSL.W",
+      "bytes_hex": "e34b"
+    },
+    {
+      "address": 7082,
+      "mnemonic": "EOR.W",
+      "bytes_hex": "b343"
+    },
+    {
+      "address": 7084,
+      "mnemonic": "LSR.W",
+      "bytes_hex": "e04b"
+    },
+    {
+      "address": 7086,
+      "mnemonic": "LSR.W",
+      "bytes_hex": "e24b"
+    },
+    {
+      "address": 7088,
+      "mnemonic": "LSR.W",
+      "bytes_hex": "ee49"
+    },
+    {
+      "address": 7090,
+      "mnemonic": "LSL.W",
+      "bytes_hex": "e548"
+    },
+    {
+      "address": 7092,
+      "mnemonic": "OR.W",
+      "bytes_hex": "8043"
+    },
+    {
+      "address": 7094,
+      "mnemonic": "OR.W",
+      "bytes_hex": "8042"
+    },
+    {
+      "address": 7096,
+      "mnemonic": "OR.W",
+      "bytes_hex": "8041"
+    },
+    {
+      "address": 7098,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02470080"
+    },
+    {
+      "address": 7102,
+      "mnemonic": "LSR.W",
+      "bytes_hex": "e64f"
+    },
+    {
+      "address": 7104,
+      "mnemonic": "OR.W",
+      "bytes_hex": "8047"
+    },
+    {
+      "address": 7106,
+      "mnemonic": "EORI.W",
+      "bytes_hex": "0a40001f"
+    },
+    {
+      "address": 7110,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 24950,
+      "mnemonic": "BTST",
+      "bytes_hex": "083800040850"
+    },
+    {
+      "address": 24960,
+      "mnemonic": "BTST",
+      "bytes_hex": "083800040851"
+    },
+    {
+      "address": 27160,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "42380986"
+    },
+    {
+      "address": 27164,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "42380987"
+    },
+    {
+      "address": 27178,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "42380986"
+    },
+    {
+      "address": 27194,
+      "mnemonic": "BTST",
+      "bytes_hex": "083800040850"
+    },
+    {
+      "address": 27202,
+      "mnemonic": "BTST",
+      "bytes_hex": "083800040851"
+    },
+    {
+      "address": 27212,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "4280"
+    },
+    {
+      "address": 27214,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10290003"
+    },
+    {
+      "address": 27218,
+      "mnemonic": "LSL.L",
+      "bytes_hex": "e188"
+    },
+    {
+      "address": 27220,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10290002"
+    },
+    {
+      "address": 27224,
+      "mnemonic": "LSL.L",
+      "bytes_hex": "e188"
+    },
+    {
+      "address": 27226,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10290001"
+    },
+    {
+      "address": 27230,
+      "mnemonic": "LSL.L",
+      "bytes_hex": "e188"
+    },
+    {
+      "address": 27232,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1011"
+    },
+    {
+      "address": 27234,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "21c00976"
+    },
+    {
+      "address": 27940,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 27948,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80609"
+    },
+    {
+      "address": 27952,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10302000"
+    },
+    {
+      "address": 27956,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700010c"
+    },
+    {
+      "address": 27960,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10380678"
+    },
+    {
+      "address": 27964,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c400003"
+    },
+    {
+      "address": 27972,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3407"
+    },
+    {
+      "address": 27974,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 27976,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef900006e2e"
+    },
+    {
+      "address": 27982,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80850"
+    },
+    {
+      "address": 27986,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11f02000084a"
+    },
+    {
+      "address": 28180,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f900006e6c"
+    },
+    {
+      "address": 28186,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 28196,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f900006e8c"
+    },
+    {
+      "address": 28202,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 28206,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f807f3"
+    },
+    {
+      "address": 28210,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11802000"
+    },
+    {
+      "address": 43212,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0243000f"
+    },
+    {
+      "address": 43226,
+      "mnemonic": "EORI.W",
+      "bytes_hex": "0a400001"
+    },
+    {
+      "address": 50182,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0240000f"
+    }
+  ],
+  "translation": {
+    "address": 6878,
+    "end_exclusive": 7006,
+    "bytes_hex": "ff02030405060708090a0b0c0d29ff70101112131415161718191a1bff6d6e6f1e1f202122232425262728ffff6a6b6cff2c2d2e2f303132333435ff6f676869390e0f721c0153ffffff4aff48504d4b3b3c3d3e3f4041424344636465664e622a363a1d38ffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "sha256": "314d6d92256b55cc77c6682e8d52b6f30438c8500a85bec6bbff65145025d02e",
+    "unmapped_raw_positions": [
+      0,
+      14,
+      28,
+      43,
+      44,
+      48,
+      59,
+      71,
+      72,
+      73,
+      75,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127
+    ]
+  },
+  "keyboard_contract": {
+    "gate_register": 14675998,
+    "gate_mask": 8,
+    "gate_name": "PORTS",
+    "gate_is_cia_serial_source_test": false,
+    "cia_icr_read_in_scoped_service": false,
+    "decode": "NOT8(ROR8(CIAA_SDR, 1))",
+    "previous_event_address": 2426,
+    "previous_event_comparison_bits": 16,
+    "history_address": 2438,
+    "history_bytes": 5,
+    "packed_history_offsets": [
+      3,
+      2,
+      1,
+      0
+    ],
+    "accepted_event_write_order": "previous word, optional descending history copies, newest byte",
+    "history_examples": [
+      {
+        "description": "A-position press",
+        "raw_event": 32,
+        "before": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "after": [
+          30,
+          0,
+          0,
+          0,
+          0
+        ],
+        "previous_raw_word": 32,
+        "stage": "accepted_raw_event",
+        "writes": [
+          [
+            2426,
+            2,
+            32
+          ],
+          [
+            2442,
+            1,
+            0
+          ],
+          [
+            2441,
+            1,
+            0
+          ],
+          [
+            2440,
+            1,
+            0
+          ],
+          [
+            2439,
+            1,
+            0
+          ],
+          [
+            2438,
+            1,
+            30
+          ]
+        ]
+      },
+      {
+        "description": "S-position press",
+        "raw_event": 33,
+        "before": [
+          30,
+          0,
+          0,
+          0,
+          0
+        ],
+        "after": [
+          31,
+          30,
+          0,
+          0,
+          0
+        ],
+        "previous_raw_word": 33,
+        "stage": "accepted_raw_event",
+        "writes": [
+          [
+            2426,
+            2,
+            33
+          ],
+          [
+            2442,
+            1,
+            0
+          ],
+          [
+            2441,
+            1,
+            0
+          ],
+          [
+            2440,
+            1,
+            0
+          ],
+          [
+            2439,
+            1,
+            30
+          ],
+          [
+            2438,
+            1,
+            31
+          ]
+        ]
+      },
+      {
+        "description": "A-position release replaces the newer S press",
+        "raw_event": 160,
+        "before": [
+          31,
+          30,
+          0,
+          0,
+          0
+        ],
+        "after": [
+          158,
+          30,
+          0,
+          0,
+          0
+        ],
+        "previous_raw_word": 160,
+        "stage": "accepted_raw_event",
+        "writes": [
+          [
+            2426,
+            2,
+            160
+          ],
+          [
+            2438,
+            1,
+            158
+          ]
+        ]
+      },
+      {
+        "description": "Identical A-position release is ignored",
+        "raw_event": 160,
+        "before": [
+          158,
+          30,
+          0,
+          0,
+          0
+        ],
+        "after": [
+          158,
+          30,
+          0,
+          0,
+          0
+        ],
+        "previous_raw_word": 160,
+        "stage": "duplicate_raw_event",
+        "writes": []
+      },
+      {
+        "description": "Unmapped raw position $65 does not shift",
+        "raw_event": 101,
+        "before": [
+          158,
+          30,
+          0,
+          0,
+          0
+        ],
+        "after": [
+          255,
+          30,
+          0,
+          0,
+          0
+        ],
+        "previous_raw_word": 101,
+        "stage": "accepted_raw_event",
+        "writes": [
+          [
+            2426,
+            2,
+            101
+          ],
+          [
+            2438,
+            1,
+            255
+          ]
+        ]
+      },
+      {
+        "description": "Its release has the same translated $FF but is a different raw event",
+        "raw_event": 229,
+        "before": [
+          255,
+          30,
+          0,
+          0,
+          0
+        ],
+        "after": [
+          255,
+          30,
+          0,
+          0,
+          0
+        ],
+        "previous_raw_word": 229,
+        "stage": "accepted_raw_event",
+        "writes": [
+          [
+            2426,
+            2,
+            229
+          ],
+          [
+            2438,
+            1,
+            255
+          ]
+        ]
+      }
+    ],
+    "release_after_consumed_press": {
+      "before": [
+        0,
+        33,
+        50,
+        67,
+        84
+      ],
+      "after": [
+        158,
+        33,
+        50,
+        67,
+        84
+      ]
+    },
+    "no_keyboard_to_fighter_joystick_mux_in_this_service": true
+  },
+  "acknowledgement_contract": {
+    "executes_after_all_keyboard_paths": true,
+    "logical_operation_order": [
+      {
+        "address": 6818,
+        "operation": "write CIAA_CRA byte",
+        "value": 64
+      },
+      {
+        "address": 6826,
+        "operation": "call both joystick samples"
+      },
+      {
+        "address": 6832,
+        "operation": "load D0.W and D1.W with $7FFE"
+      },
+      {
+        "address": 6838,
+        "operation": "twelve consecutive MULU D1,D0 instructions"
+      },
+      {
+        "address": 6862,
+        "operation": "CLR.B CIAA_CRA",
+        "value": 0
+      },
+      {
+        "address": 6868,
+        "operation": "write INTREQ word",
+        "value": 2057
+      }
+    ],
+    "logical_operations_are_not_a_bus_cycle_trace": true,
+    "cra_previous_value_saved_or_restored": false,
+    "multiply_results": [
+      {
+        "address": 6838,
+        "d0_long_after": 1073610756
+      },
+      {
+        "address": 6840,
+        "d0_long_after": 131064
+      },
+      {
+        "address": 6842,
+        "d0_long_after": 2147090448
+      },
+      {
+        "address": 6844,
+        "d0_long_after": 524256
+      },
+      {
+        "address": 6846,
+        "d0_long_after": 2146304064
+      },
+      {
+        "address": 6848,
+        "d0_long_after": 2097024
+      },
+      {
+        "address": 6850,
+        "d0_long_after": 2143158528
+      },
+      {
+        "address": 6852,
+        "d0_long_after": 8388096
+      },
+      {
+        "address": 6854,
+        "d0_long_after": 2130576384
+      },
+      {
+        "address": 6856,
+        "d0_long_after": 33552384
+      },
+      {
+        "address": 6858,
+        "d0_long_after": 2080247808
+      },
+      {
+        "address": 6860,
+        "d0_long_after": 134209536
+      }
+    ],
+    "intreq_clear_mask": 2057,
+    "intreq_clear_names": [
+      "RBF",
+      "PORTS",
+      "TBE"
+    ],
+    "intreq_clears_vertb": false,
+    "poll_return_d0_long": 134209536,
+    "poll_return_d1_word": 32766,
+    "poll_return_ccr": {
+      "X": 0,
+      "N": 0,
+      "Z": 0,
+      "V": 0,
+      "C": 0
+    },
+    "timing_claim": "Instruction order/count only; no pulse duration or hardware-compliance measurement"
+  },
+  "joystick_contract": {
+    "sample_order": [
+      {
+        "joy_read_instruction": 7006,
+        "joy_register": 14675978,
+        "cia_read_instruction": 7012,
+        "fire_bit": 6,
+        "store_instruction": 7026,
+        "player_slot": 1,
+        "destination": 2129
+      },
+      {
+        "joy_read_instruction": 7030,
+        "joy_register": 14675980,
+        "cia_read_instruction": 7036,
+        "fire_bit": 7,
+        "store_instruction": 7048,
+        "player_slot": 0,
+        "destination": 2128
+      }
+    ],
+    "cia_samples_are_separate_reads": true,
+    "direction_bit_meanings": {
+      "0": "up inactive",
+      "1": "down inactive",
+      "2": "left inactive",
+      "3": "right inactive"
+    },
+    "fire_bit": 4,
+    "fire_bit_one_means": "pressed",
+    "ignored_joy_word_mask": 64764,
+    "neutral_index": 15,
+    "neutral_fire_index": 31,
+    "normalizer_result_width_bits": 16,
+    "normalizer_zero_extends_d0_long": false,
+    "upper_words_preserved": [
+      "D0",
+      "D1",
+      "D2",
+      "D3",
+      "D7"
+    ],
+    "normalizer_low_word_results": {
+      "D0": "index 0..31",
+      "D1": "4*JOY bit 9",
+      "D2": "2*(JOY bit 0 XOR bit 1)",
+      "D3": "JOY bit 8 XOR bit 9",
+      "D7": "16*selected released-fire line"
+    },
+    "normalizer_ccr_by_switch_state": [
+      {
+        "joystick_index": 0,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 1,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 1,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 2,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 3,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 4,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 5,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 6,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 7,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 8,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 9,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 10,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 11,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 12,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 13,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 14,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 15,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 16,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 17,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 18,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 19,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 20,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 21,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 22,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 23,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 24,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 25,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 26,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 27,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 28,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 29,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 30,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      },
+      {
+        "joystick_index": 31,
+        "normalizer_return_ccr": {
+          "X": 0,
+          "N": 0,
+          "Z": 0,
+          "V": 0,
+          "C": 0
+        }
+      }
+    ],
+    "contradictory_direction_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      8,
+      12,
+      16,
+      17,
+      18,
+      19,
+      20,
+      24,
+      28
+    ],
+    "switch_states_and_move_maps": [
+      {
+        "active_direction_mask_udlr": 0,
+        "active_directions": [],
+        "fire_pressed": false,
+        "joystick_index": 15,
+        "representative_joy_word": 0,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 0,
+        "active_directions": [],
+        "fire_pressed": true,
+        "joystick_index": 31,
+        "representative_joy_word": 0,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 1,
+        "active_directions": [
+          "up"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 14,
+        "representative_joy_word": 256,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 1,
+          "JoystickMoveMapMirrored": 1,
+          "JoystickMoveMapContextNormal": 1,
+          "JoystickMoveMapContextMirrored": 1
+        }
+      },
+      {
+        "active_direction_mask_udlr": 1,
+        "active_directions": [
+          "up"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 30,
+        "representative_joy_word": 256,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 9,
+          "JoystickMoveMapMirrored": 9,
+          "JoystickMoveMapContextNormal": 9,
+          "JoystickMoveMapContextMirrored": 9
+        }
+      },
+      {
+        "active_direction_mask_udlr": 2,
+        "active_directions": [
+          "down"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 13,
+        "representative_joy_word": 1,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 5,
+          "JoystickMoveMapMirrored": 5,
+          "JoystickMoveMapContextNormal": 5,
+          "JoystickMoveMapContextMirrored": 5
+        }
+      },
+      {
+        "active_direction_mask_udlr": 2,
+        "active_directions": [
+          "down"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 29,
+        "representative_joy_word": 1,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 13,
+          "JoystickMoveMapMirrored": 13,
+          "JoystickMoveMapContextNormal": 13,
+          "JoystickMoveMapContextMirrored": 13
+        }
+      },
+      {
+        "active_direction_mask_udlr": 3,
+        "active_directions": [
+          "up",
+          "down"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 12,
+        "representative_joy_word": 257,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 3,
+        "active_directions": [
+          "up",
+          "down"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 28,
+        "representative_joy_word": 257,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 4,
+        "active_directions": [
+          "left"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 11,
+        "representative_joy_word": 768,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 7,
+          "JoystickMoveMapMirrored": 3,
+          "JoystickMoveMapContextNormal": 20,
+          "JoystickMoveMapContextMirrored": 3
+        }
+      },
+      {
+        "active_direction_mask_udlr": 4,
+        "active_directions": [
+          "left"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 27,
+        "representative_joy_word": 768,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 15,
+          "JoystickMoveMapMirrored": 11,
+          "JoystickMoveMapContextNormal": 20,
+          "JoystickMoveMapContextMirrored": 11
+        }
+      },
+      {
+        "active_direction_mask_udlr": 5,
+        "active_directions": [
+          "up",
+          "left"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 10,
+        "representative_joy_word": 512,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 8,
+          "JoystickMoveMapMirrored": 2,
+          "JoystickMoveMapContextNormal": 20,
+          "JoystickMoveMapContextMirrored": 2
+        }
+      },
+      {
+        "active_direction_mask_udlr": 5,
+        "active_directions": [
+          "up",
+          "left"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 26,
+        "representative_joy_word": 512,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 16,
+          "JoystickMoveMapMirrored": 10,
+          "JoystickMoveMapContextNormal": 20,
+          "JoystickMoveMapContextMirrored": 10
+        }
+      },
+      {
+        "active_direction_mask_udlr": 6,
+        "active_directions": [
+          "down",
+          "left"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 9,
+        "representative_joy_word": 769,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 6,
+          "JoystickMoveMapMirrored": 4,
+          "JoystickMoveMapContextNormal": 6,
+          "JoystickMoveMapContextMirrored": 4
+        }
+      },
+      {
+        "active_direction_mask_udlr": 6,
+        "active_directions": [
+          "down",
+          "left"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 25,
+        "representative_joy_word": 769,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 14,
+          "JoystickMoveMapMirrored": 12,
+          "JoystickMoveMapContextNormal": 6,
+          "JoystickMoveMapContextMirrored": 12
+        }
+      },
+      {
+        "active_direction_mask_udlr": 7,
+        "active_directions": [
+          "up",
+          "down",
+          "left"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 8,
+        "representative_joy_word": 513,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 7,
+        "active_directions": [
+          "up",
+          "down",
+          "left"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 24,
+        "representative_joy_word": 513,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 8,
+        "active_directions": [
+          "right"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 7,
+        "representative_joy_word": 3,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 3,
+          "JoystickMoveMapMirrored": 7,
+          "JoystickMoveMapContextNormal": 3,
+          "JoystickMoveMapContextMirrored": 20
+        }
+      },
+      {
+        "active_direction_mask_udlr": 8,
+        "active_directions": [
+          "right"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 23,
+        "representative_joy_word": 3,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 11,
+          "JoystickMoveMapMirrored": 15,
+          "JoystickMoveMapContextNormal": 11,
+          "JoystickMoveMapContextMirrored": 20
+        }
+      },
+      {
+        "active_direction_mask_udlr": 9,
+        "active_directions": [
+          "up",
+          "right"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 6,
+        "representative_joy_word": 259,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 2,
+          "JoystickMoveMapMirrored": 8,
+          "JoystickMoveMapContextNormal": 2,
+          "JoystickMoveMapContextMirrored": 20
+        }
+      },
+      {
+        "active_direction_mask_udlr": 9,
+        "active_directions": [
+          "up",
+          "right"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 22,
+        "representative_joy_word": 259,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 10,
+          "JoystickMoveMapMirrored": 16,
+          "JoystickMoveMapContextNormal": 10,
+          "JoystickMoveMapContextMirrored": 20
+        }
+      },
+      {
+        "active_direction_mask_udlr": 10,
+        "active_directions": [
+          "down",
+          "right"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 5,
+        "representative_joy_word": 2,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 4,
+          "JoystickMoveMapMirrored": 6,
+          "JoystickMoveMapContextNormal": 4,
+          "JoystickMoveMapContextMirrored": 6
+        }
+      },
+      {
+        "active_direction_mask_udlr": 10,
+        "active_directions": [
+          "down",
+          "right"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 21,
+        "representative_joy_word": 2,
+        "contradictory_directions": false,
+        "move_requests": {
+          "JoystickMoveMapNormal": 12,
+          "JoystickMoveMapMirrored": 14,
+          "JoystickMoveMapContextNormal": 12,
+          "JoystickMoveMapContextMirrored": 6
+        }
+      },
+      {
+        "active_direction_mask_udlr": 11,
+        "active_directions": [
+          "up",
+          "down",
+          "right"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 4,
+        "representative_joy_word": 258,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 11,
+        "active_directions": [
+          "up",
+          "down",
+          "right"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 20,
+        "representative_joy_word": 258,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 12,
+        "active_directions": [
+          "left",
+          "right"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 3,
+        "representative_joy_word": 771,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 12,
+        "active_directions": [
+          "left",
+          "right"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 19,
+        "representative_joy_word": 771,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 13,
+        "active_directions": [
+          "up",
+          "left",
+          "right"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 2,
+        "representative_joy_word": 515,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 13,
+        "active_directions": [
+          "up",
+          "left",
+          "right"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 18,
+        "representative_joy_word": 515,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 14,
+        "active_directions": [
+          "down",
+          "left",
+          "right"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 1,
+        "representative_joy_word": 770,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 14,
+        "active_directions": [
+          "down",
+          "left",
+          "right"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 17,
+        "representative_joy_word": 770,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 15,
+        "active_directions": [
+          "up",
+          "down",
+          "left",
+          "right"
+        ],
+        "fire_pressed": false,
+        "joystick_index": 0,
+        "representative_joy_word": 514,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      },
+      {
+        "active_direction_mask_udlr": 15,
+        "active_directions": [
+          "up",
+          "down",
+          "left",
+          "right"
+        ],
+        "fire_pressed": true,
+        "joystick_index": 16,
+        "representative_joy_word": 514,
+        "contradictory_directions": true,
+        "move_requests": {
+          "JoystickMoveMapNormal": 0,
+          "JoystickMoveMapMirrored": 0,
+          "JoystickMoveMapContextNormal": 0,
+          "JoystickMoveMapContextMirrored": 0
+        }
+      }
+    ],
+    "map_tables": {
+      "JoystickMoveMapNormal": {
+        "address": 28268,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          2,
+          3,
+          0,
+          6,
+          8,
+          7,
+          0,
+          5,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          12,
+          10,
+          11,
+          0,
+          14,
+          16,
+          15,
+          0,
+          13,
+          9,
+          0
+        ],
+        "bytes_hex": "0000000000040203000608070005010000000000000c0a0b000e100f000d0900"
+      },
+      "JoystickMoveMapMirrored": {
+        "address": 28300,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          8,
+          7,
+          0,
+          4,
+          2,
+          3,
+          0,
+          5,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          14,
+          16,
+          15,
+          0,
+          12,
+          10,
+          11,
+          0,
+          13,
+          9,
+          0
+        ],
+        "bytes_hex": "0000000000060807000402030005010000000000000e100f000c0a0b000d0900"
+      },
+      "JoystickMoveMapContextNormal": {
+        "address": 28332,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          2,
+          3,
+          0,
+          6,
+          20,
+          20,
+          0,
+          5,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          12,
+          10,
+          11,
+          0,
+          6,
+          20,
+          20,
+          0,
+          13,
+          9,
+          0
+        ],
+        "bytes_hex": "0000000000040203000614140005010000000000000c0a0b00061414000d0900"
+      },
+      "JoystickMoveMapContextMirrored": {
+        "address": 28364,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          20,
+          20,
+          0,
+          4,
+          2,
+          3,
+          0,
+          5,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          20,
+          20,
+          0,
+          12,
+          10,
+          11,
+          0,
+          13,
+          9,
+          0
+        ],
+        "bytes_hex": "000000000006141400040203000501000000000000061414000c0a0b000d0900"
+      }
+    },
+    "downstream_scope": "Map values only; R9 fighter-control-contracts owns context/facing gates and animation behavior"
+  },
+  "register_contract": {
+    "poll_d0": "Overwritten in full; final $07FFE000",
+    "poll_d1": "Upper word preserved, final low word $7FFE",
+    "poll_d2_d3_d7": "Upper words preserved; low words reflect the second physical controller sample",
+    "poll_d4_d5_d6": "Unchanged",
+    "poll_a0_a1": "Accepted raw event sets A0=$986 and A1=$1ADE; gate/duplicate bypass preserves incoming values",
+    "poll_a2_a6": "Unchanged",
+    "net_stack_effect_on_ordinary_return": 0,
+    "read_ports_address_registers": "Unchanged, except balanced call/return use of A7"
+  },
+  "validation": {
+    "scoped_instruction_rows": 76,
+    "scoped_instruction_bytes": 256,
+    "support_instruction_rows": 39,
+    "all_intreq_word_cases": 65536,
+    "intreq_gate_outcomes": {
+      "accepted_raw_event": 32768,
+      "ports_clear": 32768
+    },
+    "serial_roundtrips": 256,
+    "event_previous_byte_and_gate_cases": 131072,
+    "event_gate_outcomes": {
+      "accepted_raw_event": 65280,
+      "duplicate_raw_event": 256,
+      "ports_clear": 65536
+    },
+    "nonzero_previous_high_byte_cases": 512,
+    "all_joy_words_times_fire_states": 131072,
+    "cases_per_normalized_index": 4096,
+    "cia_byte_direction_stale_high_byte_port_cases": 32768,
+    "two_port_destination_cases": 1024,
+    "independent_switch_combinations": 32,
+    "ordinary_direction_fire_combinations": 18,
+    "contradictory_direction_fire_combinations": 14,
+    "move_map_entries_checked": 128,
+    "known_limits": [
+      "No live keyboard, joystick or CIA transaction was observed",
+      "No cycle/bus arbitration, pulse width or interrupt reassertion model",
+      "No full VBlank scheduling, command decoding, fighter selection or animation emulation",
+      "Independent switch-line combinations include mechanically contradictory directions"
+    ]
+  }
+}

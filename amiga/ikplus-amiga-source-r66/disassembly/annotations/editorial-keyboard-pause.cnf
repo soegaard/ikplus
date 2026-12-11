@@ -1,0 +1,258 @@
+; Current explanation of physical input, keyboard commands and pause control.
+; Comments only: no labels, boundaries, instructions or stored data.
+; Exact tables and older analysis remain in the subject reports and research history.
+
+BANNER $001A48 POLL THE KEYBOARD EVENT AND BOTH JOYSTICK PORTS
+BANNER $001A48 Check the shared PORTS interrupt request. If it is clear, skip keyboard
+BANNER $001A48 decoding, but still acknowledge the keyboard interface and read both
+BANNER $001A48 joysticks. This routine runs from VBlank; it updates physical input, not
+BANNER $001A48 fighter moves.
+
+BANNER $001A56 DECODE ONE RAW KEYBOARD EVENT
+BANNER $001A56 Read CIAA_SDR, rotate the byte right once and invert it. Bit 7 then marks
+BANNER $001A56 release; bits 0..6 identify a physical key position. Ignore an event only
+BANNER $001A56 when the complete raw byte matches PreviousRawKeyboardEvent.
+COMMENT $001A56 MOVEQ clears D0 before the byte transform; the duplicate test is word-sized.
+
+BANNER $001A6E TRANSLATE THE PHYSICAL KEY POSITION TO A GAME CODE
+BANNER $001A6E Use raw bits 0..6 as an index into the 128-byte translation table. Restore
+BANNER $001A6E raw bit 7 in the result. The result is a game code with a release bit, not
+BANNER $001A6E an ASCII character and not an AmigaOS keymap result.
+
+BANNER $001A92 UPDATE THE FIVE-BYTE KEY HISTORY
+BANNER $001A92 A press shifts history bytes 0..3 to 1..4, then stores the new code at 0. A
+BANNER $001A92 release, or translated $FF, replaces byte 0 without shifting. The command
+BANNER $001A92 service later packs bytes 3,2,1,0; byte 4 is retained but not packed.
+
+BANNER $001AA2 ACKNOWLEDGE THE KEYBOARD INTERFACE AND READ BOTH JOYSTICKS
+BANNER $001AA2 Write $40 to CIAA_CRA, sample both controller ports, run the fixed delay,
+BANNER $001AA2 then clear CIAA_CRA and the selected custom-chip requests. The old CRA value
+BANNER $001AA2 is not saved or restored. Every path through PollKeyboardAndJoysticks
+BANNER $001AA2 arrives here.
+
+BANNER $001AB0 KEYBOARD ACKNOWLEDGEMENT DELAY
+BANNER $001AB0 Run twelve unsigned word multiplies between the two CIAA_CRA writes. D0.W
+BANNER $001AB0 and D1.W start at $7FFE. Each MULU uses the current low word of D0 and
+BANNER $001AB0 replaces the complete D0.L result; this is a fixed delay body, not a random
+BANNER $001AB0 calculation.
+
+COMMENT $001ACE Clear the complete CIAA_CRA byte; the earlier $40 write did not preserve its
+COMMENT $001ACE old value.
+
+COMMENT $001AD4 Clear the RBF, PORTS and TBE custom-chip requests, then return from the
+COMMENT $001AD4 input service.
+
+BANNER $001ADE RAW KEY POSITION TO GAME-CODE TABLE
+BANNER $001ADE Exactly 128 bytes are indexed by the physical key position. $FF means
+BANNER $001ADE unmapped. Raw $50..$59 are F1..F10, raw $40 is Space and raw $5F is Help.
+BANNER $001ADE Letter names in the documentation describe QWERTY positions; national keycap
+BANNER $001ADE text may differ.
+
+BANNER $001B5E READ BOTH AMIGA JOYSTICK PORTS
+BANNER $001B5E Read JOY0DAT with CIAA port bit 6 and store the five-bit result for player
+BANNER $001B5E slot 1. Then read JOY1DAT with CIAA port bit 7 and store the result for
+BANNER $001B5E player slot 0. The two samples are ordered reads; they are not one atomic
+BANNER $001B5E controller snapshot.
+
+COMMENT $001B76 Physical controller port 1 supplies player slot 0 after port 0 supplied slot
+COMMENT $001B76 1.
+
+BANNER $001B8E PACK DIRECTION AND FIRE INTO A FIVE-BIT JOYSTICK CODE
+BANNER $001B8E Combine the quadrature direction bits and the selected CIAA fire line. The
+BANNER $001B8E returned index is 0..31: bits 0..3 encode direction terms and bit 4 is fire.
+BANNER $001B8E The fight input tables use this value directly.
+
+COMMENT $001B94 Extract Down, Up, Left and Right terms from JOYxDAT before the final
+COMMENT $001B94 polarity change.
+
+COMMENT $001BC2 Invert all five packed bits together so the result matches the 32-entry move
+COMMENT $001BC2 tables.
+
+BANNER $005B30 PAUSE DISPLAY POSITIONS AND MOVE SCRIPT
+BANNER $005B30 The three fighters use coarse X positions 76, 56 and 36. A thirteen-byte
+BANNER $005B30 list supplies requested move IDs; each slot has its own cursor and wraps
+BANNER $005B30 after entry 12. These values select moves, not pose artwork directly.
+
+BANNER $005B42 RUN THE ANIMATED PAUSE DISPLAY
+BANNER $005B42 Save fighter positions and facings, move the fighters to pause-display
+BANNER $005B42 anchors, and run the shared animation system with a fixed move script.
+BANNER $005B42 Normal fight progress is not updated while this foreground loop owns mode 6.
+
+BANNER $005B6E PREPARE THE THREE FIGHTERS FOR PAUSE
+BANNER $005B6E Visit slots 2,1,0. Save X and facing, install the pause X position, clear
+BANNER $005B6E the visible pose, request the first scripted move and force active move
+BANNER $005B6E zero. The old animation cursors are not saved.
+
+BANNER $005BE4 SELECT A NEW SCRIPTED MOVE AT TRANSITION FRAMES
+BANNER $005BE4 For each fighter, test frame flag $10. At a transition, read the slot
+BANNER $005BE4 cursor, request that script entry, initialize the move, clear the request
+BANNER $005BE4 and advance the cursor modulo thirteen.
+
+BANNER $005C4E ADVANCE AND DRAW ONE PAUSE FRAME
+BANNER $005C4E Advance fighter slots 2,1,0 through the normal animation routine, draw the
+BANNER $005C4E six pause copies, pace and publish the frame, and optionally service pose
+BANNER $005C4E sounds. Check the separate pause-toggle routine after the frame is shown.
+
+BANNER $005C82 RESTORE THE FIGHTERS AFTER PAUSE
+BANNER $005C82 Restore the three saved X and facing bytes, clear requests and force move
+BANNER $005C82 zero. Select fight mode 1. The pre-pause animation cursors and complete
+BANNER $005C82 fighter state are not restored.
+
+BANNER $00615A CHECK FOR A PAUSE TOGGLE
+BANNER $00615A Reject while the cooldown is nonzero. Otherwise accept translated Space
+BANNER $00615A ($39). While already in mode 6, either joystick fire button also accepts.
+BANNER $00615A The return contract is the Z flag: Z=1 accepted, Z=0 rejected.
+
+BANNER $00618A ACCEPT THE PAUSE TOGGLE
+BANNER $00618A Clear only the newest key-history byte, load a 25-service-call cooldown and
+BANNER $00618A return D0.W=0 with Z set. The cooldown prevents immediate repeat toggles.
+
+COMMENT $006198 Ordinary rejection returns D0.W=1 with Z clear.
+
+BANNER $006674 FIGHT-SPEED KEY CODES
+BANNER $006674 Five bytes map F6..F10 to speed indices 0..4. The following zero byte is
+BANNER $006674 padding, not a sixth key. The separate pacing table has an additional entry
+BANNER $006674 that this keyboard scan cannot select.
+
+BANNER $00667A SERVICE GLOBAL KEYBOARD COMMANDS
+BANNER $00667A This VBlank service reads translated key history, not ASCII. It handles
+BANNER $00667A freeze, speed, presentation options, hidden messages, audio toggles and
+BANNER $00667A game-start requests. Modes 5 and 7 service it only on odd master-tick
+BANNER $00667A values.
+
+COMMENT $00668E In bonus modes 5 and 7, return on an even master tick; other modes skip this
+COMMENT $00668E gate.
+
+BANNER $006698 PACK HISTORY AND HANDLE AN EXISTING FREEZE
+BANNER $006698 A1 points to RecentKeyHistory. Pack bytes 3..0 into PackedRecentKeyHistory.
+BANNER $006698 If foreground execution is already frozen, any nonzero newest history byte
+BANNER $006698 clears the freeze and is consumed before the normal command scan.
+
+BANNER $0066B8 FREEZE FOREGROUND EXECUTION
+BANNER $0066B8 Packed signature $A19392AC represents F-up, R-up, E-up, Z-up at QWERTY
+BANNER $0066B8 positions. Set MainExecutionFrozen and consume the newest history byte.
+BANNER $0066B8 VBlank later parks the foreground by replacing its saved return PC.
+
+BANNER $0066CE DELAY REPEATED COMMAND DECODING
+BANNER $0066CE After a command is consumed, count three eligible service calls and return.
+BANNER $0066CE Decode commands on the fourth call. Freeze handling and the bonus parity
+BANNER $0066CE gate run before this delay.
+
+
+BANNER $0066F2 CHECK F6..F10 FIGHT-SPEED KEYS
+BANNER $0066F2 Skip the five-key scan in modes 5, 7 and 8. Otherwise compare the newest
+BANNER $0066F2 translated key with table entries 4 down to 0.
+
+COMMENT $00672C Store the selected speed index, redraw its badge and consume the command.
+
+BANNER $00673A CHECK THE TWO SCENE-ACCENT KEYS
+BANNER $00673A Translated codes $66 and $09 share one action. Add two to the even selector
+BANNER $00673A and mask with six, cycling offsets 0,2,4,6 in SceneAccentColorChoices.
+
+BANNER $006756 RUN THREE EXTRA MUSIC SERVICE CALLS
+BANNER $006756 Signature $A19E9F14 is F-up, A-up, S-up, T-down. Call ServiceMusicTick three
+BANNER $006756 times, then continue scanning. This sets no persistent speed option and does
+BANNER $006756 not consume the signature. An active music call can also change A1.
+
+BANNER $00676E TOGGLE CIAA PORT BIT 1 FROM A KEY SIGNATURE
+BANNER $00676E Signature $A197A614 is F-up, I-up, L-up, T-down. Toggle the stored state,
+BANNER $00676E write it through BSET/BCLR to CIAA_PRA bit 1, then consume the command. The
+BANNER $00676E stored word describes this option only; it is not a full port mirror.
+
+BANNER $0067A4 REQUEST AMBIENT SCENERY FROM KEY SIGNATURES
+BANNER $0067A4 The following checks set request words for visitor, fish, birds or
+BANNER $0067A4 periscope. They do not draw an event immediately; the scenery scheduler
+BANNER $0067A4 later accepts requests according to its mode and active-event rules.
+
+COMMENT $0067C4 FISH sets the fish request word to $FFFF and consumes the command.
+
+COMMENT $0067DC BIRD sets the bird request word to $FFFF and consumes the command.
+
+COMMENT $0067F4 PERI sets the periscope request word to $FFFF and consumes the command.
+
+BANNER $00680C TITLE SIGNATURE ENTERS WARM STARTUP
+BANNER $00680C The packed title signature transfers directly to EnterSupervisorStartup. It
+BANNER $00680C does not request the ordinary fight restart and does not clear the one-time
+BANNER $00680C startup signature first.
+
+BANNER $006818 TOGGLE THE LATE-RASTER GRAY VALUE
+BANNER $006818 Translated S selects $333 or $444 for LateRasterColor15. The Copper-list
+BANNER $006818 refresh routine copies this word into the late COLOR15 slot.
+
+BANNER $006838 INCREASE THE MUSIC VOLUME SCALE
+BANNER $006838 Translated = or keypad + increments MusicVolumeScale up to 15, then consumes
+BANNER $006838 the command. This changes the music scale, not sampled-effect volume.
+
+BANNER $00685A DECREASE THE MUSIC VOLUME SCALE
+BANNER $00685A Translated - or keypad - decrements MusicVolumeScale down to zero, then
+BANNER $00685A consumes the command.
+
+BANNER $00687A LANGUAGE AND MODE-SPECIFIC PRESENTATION OPTIONS
+BANNER $00687A GERM selects German text; the low two bytes for UK select English. Later
+BANNER $00687A single-key checks can change shield artwork, pause sounds or the message
+BANNER $00687A speaker pose. These options do not change the keyboard translation table.
+
+COMMENT $0068AA In shield mode 5, translated B toggles the alternate shield-art selector.
+
+COMMENT $0068CA In pause mode 6, translated P toggles pose-sound service for the pause
+COMMENT $0068CA display.
+
+COMMENT $0068EC Translated J toggles MessageSpeakerPoseBias between 0 and 12.
+
+BANNER $00690C SELECT AN AUXILIARY MESSAGE
+BANNER $00690C Require no active auxiliary hold and game mode 1 or 3. Help chooses an ID
+BANNER $00690C from the participant state; otherwise scan twenty packed key signatures for
+BANNER $00690C message IDs 4..23.
+
+COMMENT $006928 Help uses HumanPlayerCount plus the player-1 human flag; other keys start
+COMMENT $006928 the signature scan at ID 4.
+
+COMMENT $00694C Compare exactly twenty longwords. The following $FFFFFFFF sentinel is not
+COMMENT $00694C part of the scan.
+
+BANNER $006960 COMMIT THE AUXILIARY MESSAGE AND ITS RESET WEIGHT
+BANNER $006960 Store the message ID, add its weight to KeyboardResetWarningCount and enter
+BANNER $006960 warm startup if the signed count is greater than one. Otherwise load a 250
+BANNER $006960 tick message hold, select speed 2, redraw the badge and consume the command.
+
+BANNER $006994 TOGGLE MUSIC PLAYBACK
+BANNER $006994 F3 stops all audio/music when music is enabled. When disabled, it sets the
+BANNER $006994 music-enable byte and calls the normal music-enable routine.
+
+BANNER $0069BA TOGGLE SAMPLED SOUND EFFECTS
+BANNER $0069BA F4 flips SoundEffectsEnabled between zero and one. This is separate from the
+BANNER $0069BA music playback byte.
+
+BANNER $0069D2 CHECK GAME-START COMMANDS
+BANNER $0069D2 After the unsigned low master-tick byte reaches 25, F2 requests two humans
+BANNER $0069D2 and F1 requests one human. With no current humans, joystick fire can select
+BANNER $0069D2 the same starts. The request is completed later by VBlank restart handling.
+
+BANNER $006A06 REQUEST A NEW GAME THROUGH THE VBLANK HANDOFF
+BANNER $006A06 Store the two human-control flags, set GameRestartRequested, clear the
+BANNER $006A06 command delay and clear the two newest history bytes. VBlank later builds an
+BANNER $006A06 exception frame that resumes at RestartGame.
+
+BANNER $006A26 CONSUME ONE KEYBOARD COMMAND
+BANNER $006A26 Clear the command-delay byte and only the newest key-history byte, then
+BANNER $006A26 continue to the no-human joystick-start check.
+
+BANNER $006A2E ALLOW JOYSTICK FIRE TO START WHEN NO HUMANS ARE ACTIVE
+BANNER $006A2E If either human flag is already nonzero, return. Otherwise player-slot-0
+BANNER $006A2E fire requests one human; player-slot-1 fire requests two humans.
+
+BANNER $006A4C PACK FOUR TRANSLATED KEY-HISTORY BYTES
+BANNER $006A4C A1 points to RecentKeyHistory. Build the big-endian longword from offsets
+BANNER $006A4C 3,2,1,0 and store it in PackedRecentKeyHistory. No key translation occurs
+BANNER $006A4C here.
+
+BANNER $006A68 AUXILIARY-MESSAGE KEY SIGNATURES
+BANNER $006A68 Twenty big-endian longwords map to message IDs 4..23. Each byte includes its
+BANNER $006A68 press/release bit; the values are not four ASCII characters.
+
+COMMENT $006AB8 Stored $FFFFFFFF sentinel after the twenty signatures; the counted scan
+COMMENT $006AB8 never reads it.
+
+BANNER $006ABC AUXILIARY-MESSAGE RESET WEIGHTS
+BANNER $006ABC Twenty-eight bytes are indexed by message ID. Only IDs 5 and 6 have weight
+BANNER $006ABC one; all other stored weights are zero.

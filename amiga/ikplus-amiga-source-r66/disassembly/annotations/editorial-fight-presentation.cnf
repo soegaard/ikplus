@@ -1,0 +1,202 @@
+; Current explanation of fight HUD, feedback, belt colors and floor shadows.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/fight-presentation-r50.json.
+
+BANNER $006AD8 FIGHT HUD: ROUND, STATUS AND TIME
+BANNER $006AD8 Draw the round number, five-character status label and two-digit clock into
+BANNER $006AD8 both fixed framebuffers. Round and time are packed BCD bytes. This is
+BANNER $006AD8 presentation work. It does not advance the clock or fight state.
+
+COMMENT $006AEE Draw ROUND= followed by both BCD nibbles. A leading zero is not suppressed.
+
+BANNER $006B30 FIXED HUD STATUS TEXT AND PAUSE COLORS
+BANNER $006B30 Two pause colors are followed by three five-byte labels: TIME=, DEMO and
+BANNER $006B30 PAUSE. The zero after TIME= is padding; the painter reads five bytes.
+
+BANNER $006B42 SELECT THE FIVE-CHARACTER STATUS LABEL
+BANNER $006B42 Normal play uses TIME= and color 6. A no-human fight uses DEMO and color 3.
+BANNER $006B42 Mode 6 uses PAUSE and the blinking color selected below.
+
+COMMENT $006B80 Use MasterVBlankTick bit 4 to alternate pause colors $0F and $05.
+
+BANNER $006BB8 LOW-TIME CLOCK COLORS
+BANNER $006BB8 Colors 1 and 7 alternate only in mode 1 while FightTimeBcd is below $06. The
+BANNER $006BB8 selector is (RenderFrameCounter >> 2) AND 1. Other cases use color 6.
+
+COMMENT $006BBA Draw the two BCD clock digits at HUD columns $26 and $27. The flash test
+COMMENT $006BBA changes only their color; it does not change the stored time.
+
+BANNER $006C0E FIGHT-SPEED BADGE POINTERS
+BANNER $006C0E Five longword pointers select the artwork for speed choices 0..4.
+
+BANNER $006C22 DRAW THE SELECTED FIGHT-SPEED BADGE
+BANNER $006C22 Index the pointer table with FightSpeedSelection minus TimingAdjustment.
+BANNER $006C22 Known play uses index 0..4; this routine has no local bounds check.
+
+COMMENT $006C42 Select the fixed badge artwork at $2317C, then use the shared painter.
+
+COMMENT $006C4C Draw two adjacent 16-pixel strips, five rows high, into both fixed buffers.
+COMMENT $006C4C A0 is the artwork pointer and D1.W is the first destination X position.
+
+BANNER $006C8C BLINK THE TWO HUMAN-PLAYER HUD MARKERS
+BANNER $006C8C Visit slots 1 then 0. Skip nonhuman slots. For a nonzero blink counter,
+BANNER $006C8C decrement first; bit 2 of the new value selects active or inactive art. The
+BANNER $006C8C chosen marker is drawn into both fixed framebuffers.
+
+COMMENT $006CC8 The first two longwords are X positions $28 and $50. The next pairs select
+COMMENT $006CC8 active art; both inactive entries use $22972.
+
+BANNER $006CE0 DRAW THE ACTIVE PLAYER MARKER
+BANNER $006CE0 Preserve D2.W, select active artwork for player 0 or 1, then share the
+BANNER $006CE0 two-buffer painter at DrawSelectedPlayerMarkerBothBuffers.
+
+COMMENT $006CEE Preserve D2.W and select the inactive marker artwork before the shared tail.
+
+COMMENT $006CFA Draw the selected marker into both fixed buffers, then restore D2. This
+COMMENT $006CFA changes HUD pixels only; it does not change human-control state.
+
+BANNER $00918E HIT-REACTION MARK TABLES
+BANNER $00918E Six rows describe poses $27, $2B and $2F for facing 0, followed by the same
+BANNER $00918E poses for nonzero facing. X offsets use signed fighter units; Y values are
+BANNER $00918E screen rows. Two pointer tables select the left and right strips.
+
+BANNER $0091D6 DRAW FRAME-CYCLED HIT-REACTION MARKS
+BANNER $0091D6 Return unless the fighter has a nonzero hit-recovery timer. Advance its
+BANNER $0091D6 five-step mark phase, accept only poses $27, $2B or $2F, then draw two
+BANNER $0091D6 16-pixel strips twelve rows high. These marks do not decide contact.
+
+COMMENT $0091EA Increment the phase before use; wrap values 5 and above to zero.
+
+COMMENT $009204 Reject poses other than $27, $2B and $2F.
+
+COMMENT $009226 Use row offsets 0, 2 or 4; add 6 for any nonzero facing.
+
+COMMENT $009256 Add four bytes per animation phase to both strip pointers.
+
+BANNER $009290 DRAW A FLOATING SCORE-AWARD IMAGE
+BANNER $009290 A nonzero target timer enables one of six images: 100, 200, 400, 500, 800 or
+BANNER $009290 1000. The attacker's slot selects its color band. Stored target X/Y values
+BANNER $009290 place two adjacent strips. The numerical score was updated earlier.
+
+COMMENT $0092A8 Multiply the award selector by four to index the image-pointer row.
+
+COMMENT $0092B6 Add 1600 bytes per attacker slot to select its color band.
+
+COMMENT $0092CC Read the target-indexed X and Y positions saved when contact was accepted.
+
+BANNER $0092FE DRAW THE OPTIONAL HIT-BURST OVERLAY
+BANNER $0092FE Reaction-descriptor bit 7 enables this separate visual effect. It is drawn
+BANNER $0092FE only for visible poses $28..$2A. Pose selects the artwork; stored X and
+BANNER $0092FE fixed Y=131 select the origin. It does not change hit or score state.
+
+COMMENT $009314 Map poses $28, $29 and $2A to three consecutive artwork pointers.
+
+COMMENT $00933C Draw two strips, 24 rows high, at the saved X position and Y=131.
+
+BANNER $00A8E4 BELT NAMES AND SCORE-DERIVED FIGHTER COLORS
+BANNER $00A8E4 Belt rank is used by two presentation paths: an eight-character name and a
+BANNER $00A8E4 lower-scene color word. Neither path changes the numerical score.
+
+COMMENT $00A8EC For the high-score display, start the belt name at column 12 and row offset
+COMMENT $00A8EC 0.
+
+BANNER $00A8FA SELECT AND DRAW AN EIGHT-CHARACTER BELT NAME
+BANNER $00A8FA Rank selects one fixed eight-byte row. Use the English or German table
+BANNER $00A8FA according to UseGermanText. Rows have no terminator and may contain padding.
+
+COMMENT $00A908 Draw exactly eight small-font characters, advancing one cell each time.
+
+BANNER $00A938 UPDATE LOWER-SCENE BELT COLOR WORDS
+BANNER $00A938 Set the common lower-scene color, then choose colors for fighter slots 0 and
+BANNER $00A938 1. Mode 6 and nonhuman slots use defaults. Human slots use score rank. The
+BANNER $00A938 stores patch RAM words later used by the Copper; no color register is
+BANNER $00A938 written here.
+
+COMMENT $00A958 Fighter 0: use default $0C00 for a nonhuman slot; otherwise rank its score.
+
+COMMENT $00A96A Build D7.W from the two most significant packed-BCD score bytes. The
+COMMENT $00A96A tens/units byte is not part of belt ranking.
+
+COMMENT $00A98A Fighter 1: use default $0E6E for a nonhuman slot; otherwise rank its score.
+
+COMMENT $00A99C Build fighter 1 rank input from its two high packed-BCD score bytes.
+
+BANNER $00A9BC FIND BELT RANK FROM ORDERED SCORE THRESHOLDS
+BANNER $00A9BC D7.W is the packed-BCD score measured in hundreds. Compare against 23
+BANNER $00A9BC ordered words and return rank 0..23 in D1.W. Equality advances to the next
+BANNER $00A9BC rank. D0 and A0 are preserved.
+
+COMMENT $00A9CA The comparison is signed. Valid BCD values $8000..$9999 therefore leave rank
+COMMENT $00A9CA 0. Preserve this original boundary behavior; do not replace it with decimal
+COMMENT $00A9CA arithmetic.
+
+COMMENT $00A9E4 Twenty-three packed-BCD thresholds; the final $1250 means 125000 points.
+
+BANNER $00AA12 BELT-NAME TABLES
+BANNER $00AA12 Twenty-four fixed rows of eight bytes. English $3C bytes are blank padding
+BANNER $00AA12 in the small-font path. The final rank is MEGAHERO.
+
+COMMENT $00AAD2 Twenty-four fighter-0 color words. Ranks 15..23 contain literal zero words.
+
+COMMENT $00AB02 Twenty-four fighter-1 color words. Early ranks use different shades from
+COMMENT $00AB02 fighter 0; ranks 15..23 contain literal zero words.
+
+
+
+
+COMMENT $00AF60 Clear ten longwords (40 bytes), skip 120 bytes to the next scanline, and
+COMMENT $00AF60 repeat for eight rows. The other three planes are unchanged.
+
+BANNER $00AF7E DRAW ONE POSE-DEPENDENT FLOOR SHADOW
+BANNER $00AF7E Mode 8 returns without drawing. Otherwise pose and facing select an 80-byte
+BANNER $00AF7E one-bit mask. Eight rows are shifted by the fighter subword phase and ORed
+BANNER $00AF7E into plane 0. This path has no clipping, restore record or contact capture.
+
+BANNER $00AF88 SELECT THE SHADOW MASK
+BANNER $00AF88 Use the low pose byte and low facing byte. Pose selects an 80-byte slot;
+BANNER $00AF88 facing zero uses the normal bank and any nonzero facing uses the mirror. The
+BANNER $00AF88 declared bank has 96 slots, but this routine does not clamp a raw pose byte.
+
+COMMENT $00AF90 Multiply the unsigned low-byte pose by 80; the result fits positive D0.W.
+
+COMMENT $00AF9A Any nonzero low facing byte selects the prepared mirrored bank.
+
+BANNER $00AFB2 PAINT EIGHT SHADOW ROWS
+BANNER $00AFB2 Load five source words per row into zero-cleared D0..D4. The rotated 80-bit
+BANNER $00AFB2 row is merged into six destination words. D6.W=7 processes eight rows.
+
+BANNER $00AFC6 SHIFT AN 80-BIT SHADOW ROW INTO A 96-BIT FOOTPRINT
+BANNER $00AFC6 Rotate each zero-extended source word right by D7. Ordinary body drawing
+BANNER $00AFC6 supplies phases 0,2,..14. Merge low halves first, then swapped spill halves
+BANNER $00AFC6 one destination word farther right.
+
+COMMENT $00AFD0 Merge the five low rotated halves into destination words 0..4.
+
+COMMENT $00AFEC Merge the five swapped spill halves into destination words 1..5.
+
+COMMENT $00B000 Advance one 160-byte interleaved scanline. The six-word footprint is not
+COMMENT $00B000 clipped.
+
+BANNER $00B00A DEFORM THE LOWER FLOOR-SHADOW EDGES
+BANNER $00B00A Leave row 192 unchanged. In rows 193..199, shift nested left prefixes and
+BANNER $00B00A right suffixes outward by one pixel. The accumulated outer displacement is
+BANNER $00B00A 1,3,5,6,7,8,9 pixels. The central band is unchanged. Repeated calls
+BANNER $00B00A compound.
+
+BANNER $00B012 SHIFT THE LEFT PREFIXES
+BANNER $00B012 LSR seeds X from the prefix right edge. ROXL then visits that word and the
+BANNER $00B012 earlier words, moving bits left while repeating the inner boundary pixel.
+BANNER $00B012 Each prefix seeds X independently.
+COMMENT $00B012 Row 193 starts with one 112-pixel prefix; later rows use nested prefixes.
+
+BANNER $00B3FC RELOAD THE DRAWING BUFFER FOR THE RIGHT HALF
+BANNER $00B3FC The routine reads DrawFramebufferPtr again instead of restoring the first
+BANNER $00B3FC base. Normal use expects it to stay stable, but this local code does not
+BANNER $00B3FC enforce that.
+
+BANNER $00B404 SHIFT THE RIGHT SUFFIXES
+BANNER $00B404 ASR repeats the suffix left boundary bit and seeds X. ROXR carries X through
+BANNER $00B404 later words. Widths mirror the left side and use the same nested order.
+COMMENT $00B404 Row 193 starts with one 112-pixel suffix.
+
+COMMENT $00B700 The final ASR supplies the routine's final X/N/Z/V/C condition codes.

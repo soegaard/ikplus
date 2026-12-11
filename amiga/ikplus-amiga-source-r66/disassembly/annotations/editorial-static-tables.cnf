@@ -1,0 +1,166 @@
+; Current contracts for static tables and stored asset banks.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/static-tables-r60.json.
+
+BANNER $00145C POSE-SOUND TABLE FAMILY: EIGHT ARRAYS OF 17 BYTES
+BANNER $00145C SoundTriggerPoseIds is the key; seven following arrays are parallel results.
+BANNER $00145C $FF in result arrays means no selection or disabled delay, not end of table.
+BANNER $00145C After 136 table bytes, one zero word is alignment padding.
+
+BANNER $00200E ENGLISH AUXILIARY MESSAGE POINTERS: 41 LONGWORDS
+BANNER $00200E Slots 0..24 are nonzero; slots 25..40 are null longwords, not a terminator.
+BANNER $00200E The five-bit selector reaches 0..31, so 25..31 select null; 32..40 are
+BANNER $00200E stored but unreachable by that mask. Message bytecode ends with byte $9B.
+
+BANNER $0074B0 ATTACK CONTACT TABLE FAMILY: TEN ATTACK ROWS
+BANNER $0074B0 AttackPoseIds stores ten pose IDs plus a trailing $FF list terminator. Nine
+BANNER $0074B0 following arrays each store ten parallel attack values; ContactLaneBits
+BANNER $0074B0 stores six lane masks plus one zero alignment byte. Those zeros are not
+BANNER $0074B0 rows. Move IDs and frame flags do not index this family.
+
+BANNER $00751C HIT-REACTION TABLE: TEN ATTACKS BY FOUR FACING PAIRS
+BANNER $00751C Storage is 40 descriptor bytes, indexed as attack*4+facingPair. Bits 0..6
+BANNER $00751C select the target reaction move; bit 7 requests a hit burst. There is no
+BANNER $00751C sentinel. The fixed 10 by 4 shape defines the table.
+
+BANNER $007544 TARGET-POSE CONTACT-SHAPE MAP: 73 BYTES
+BANNER $007544 Target pose ID indexes the map. $FF is a reject value, not a table
+BANNER $007544 terminator. Values 0..34 select stored shape rows; code can explicitly
+BANNER $007544 select shape 35. A selected contact shape changes geometry only, not visible
+BANNER $007544 artwork.
+
+BANNER $00758D TARGET CONTACT ANCHORS: 36 SHAPES BY SIX LANES PLUS ONE PAD
+BANNER $00758D Each six-byte row stores coarse-X anchors for lanes 0..5. $80 means that one
+BANNER $00758D lane has no anchor; it does not end the row or table. The final zero byte
+BANNER $00758D after 216 row bytes is padding, not shape 36.
+
+BANNER $008926 ENGLISH SCENE MESSAGE POINTERS: 42 LONGWORDS
+BANNER $008926 All 42 slots are stored, but the update gate accepts changed IDs 0..39.
+BANNER $008926 Slots 40 and 41 are stored aliases outside that gate, not sentinels. Each
+BANNER $008926 selected scene bytecode stream ends with byte $9B.
+
+BANNER $008E1E PLANAR TEXT COLOR MASKS: 16 RECORDS BY FOUR WORDS
+BANNER $008E1E Palette index 0..15 selects one eight-byte record for display planes 0..3.
+BANNER $008E1E Each word is $FFFF when that color bit is set, otherwise $0000. These are
+BANNER $008E1E planar fill masks, not RGB color values. The fixed record count defines the
+BANNER $008E1E table; there is no sentinel.
+
+BANNER $008E9E EIGHT-BY-EIGHT HUD FONT: 64 GLYPHS BY EIGHT ROW BYTES
+BANNER $008E9E Glyph index selects one eight-byte record; bit 7 is the leftmost pixel.
+BANNER $008E9E All-zero glyph records remain valid stored slots, not end markers. The fixed
+BANNER $008E9E 512-byte extent defines the font; there is no sentinel.
+
+BANNER $00909E FIVE-ROW SMALL FONT: 48 GLYPHS BY FIVE ROW BYTES
+BANNER $00909E Encoded byte $30 maps to glyph 0; glyph index is encoded byte minus $30.
+BANNER $00909E Scene and auxiliary painters share these 240 bytes with different grammars.
+BANNER $00909E The fixed record count defines the font; there is no sentinel.
+
+BANNER $0098A2 FIGHTER POSE SPANS AND RECOVERY THRESHOLDS
+BANNER $0098A2 Storage: 80 pose-span bytes followed by six difficulty thresholds. Pose IDs
+BANNER $0098A2 index coarse-X horizontal spans; values are not pixel widths. The thresholds
+BANNER $0098A2 are 125,100,75,50,25,0 and use difficulty as the index. Neither array has a
+BANNER $0098A2 sentinel. Their fixed counts define both boundaries.
+
+BANNER $009E0A FIGHTER MOVE BOUNDARIES: 42 BYTES FOR 41 MOVES
+BANNER $009E0A Entry m is the inclusive start of move m; entry m+1 is its exclusive end.
+BANNER $009E0A The final value 243 is an end boundary, not a terminator or move ID. All
+BANNER $009E0A three animation streams use the same boundaries.
+
+BANNER $009E34 FIGHTER POSE-ID STREAM: 243 USED BYTES AND ONE ZERO PAD
+BANNER $009E34 Move boundaries select entries; each used byte is a visible pose ID. There
+BANNER $009E34 is no sentinel. Entry 243 is stored padding outside every move. Pose IDs
+BANNER $009E34 index FighterPoseOffsets or MirroredFighterPoseOffsets.
+
+BANNER $009F28 FIGHTER X-DELTA STREAM: 243 USED BYTES AND ONE ZERO PAD
+BANNER $009F28 Each used byte is signed two's-complement in coarse X units of two pixels.
+BANNER $009F28 Facing chooses the direction in which the delta is applied. There is no
+BANNER $009F28 sentinel. Entry 243 is stored padding outside every move.
+
+BANNER $00A01C FIGHTER FRAME-FLAG STREAM: 243 USED BYTES AND ONE ZERO PAD
+BANNER $00A01C Each byte belongs to the pose and X-delta at the same stream index. $01
+BANNER $00A01C priority; $02 turn; $04 reverse; $08 hold; $10 transition; $20 recovery; $40
+BANNER $00A01C threat. Attack eligibility is a separate pose table. There is no sentinel.
+BANNER $00A01C Entry 243 is stored padding outside every move.
+
+BANNER $00D5D4 MUSIC VOICE STATE: FOUR 62-BYTE RECORDS AND TEN BOOTSTRAP BYTES
+BANNER $00D5D4 Records start at $D5D4,$D612,$D650,$D68E with stride $3E, not $40. The full
+BANNER $00D5D4 span ends at MusicChannel1PatternList at $D6D6. This is mutable state with
+BANNER $00D5D4 fixed offsets; it has no record sentinel.
+
+BANNER $00D6D6 MUSIC VOICE 1 PATTERN LIST: 237 POINTERS, ZERO, THEN ONE
+BANNER $00D6D6 Nonzero pattern pointers occupy $D6D6..$DA8A. The zero longword at $DA8A
+BANNER $00D6D6 restarts the list; it is the list terminator. The following longword 1 at
+BANNER $00D6D6 $DA8E is stored trailer data, not consumed there.
+
+BANNER $00DA92 MUSIC VOICE 0 PATTERN LIST: 245 POINTERS, ZERO, THEN ONE
+BANNER $00DA92 Nonzero pattern pointers occupy $DA92..$DE66. The zero longword at $DE66
+BANNER $00DA92 restarts the list; it is the list terminator. The following longword 1 at
+BANNER $00DA92 $DE6A is stored trailer data, not consumed there.
+
+BANNER $00DE6E MUSIC VOICE 2 PATTERN LIST: 163 POINTERS, ZERO, THEN ONE
+BANNER $00DE6E Nonzero pattern pointers occupy $DE6E..$E0FA. The zero longword at $E0FA
+BANNER $00DE6E restarts the list; it is the list terminator. The following longword 1 at
+BANNER $00DE6E $E0FE is stored trailer data, not consumed there.
+
+BANNER $00E102 MUSIC VOICE 3 PATTERN LIST: 403 POINTERS, ZERO, THEN ONE
+BANNER $00E102 Nonzero pattern pointers occupy $E102..$E74E. The zero longword at $E74E
+BANNER $00E102 restarts the list; it is the list terminator. The following longword 1 at
+BANNER $00E102 $E752 is stored trailer data, not consumed there.
+
+BANNER $00E756 MUSIC EVENT BANK: 4,400 BYTES AND 1,054 PARSED RECORDS
+BANNER $00E756 The four lists reference 79 entry points covering 1,030 records. Seven
+BANNER $00E756 further terminated fragments contain 24 records outside those views. Command
+BANNER $00E756 word $0008 advances to the next list pointer; it terminates a pattern view,
+BANNER $00E756 not the physical event bank. Pointer payloads remain data.
+
+BANNER $00F886 MUSIC INSTRUMENT DESCRIPTORS: 18 VARIABLE-SIZE RECORDS
+BANNER $00F886 Fifteen records are referenced; three are stored outside initial-list views.
+BANNER $00F886 Mode 0 records are 8 bytes. Mode 1 records are 14 bytes with attack and
+BANNER $00F886 loop. There is no bank sentinel; pointer targets and record mode define
+BANNER $00F886 boundaries.
+
+BANNER $00FA06 MUSIC VOLUME ENVELOPES: 26 WORD STREAMS
+BANNER $00FA06 Eighteen streams are referenced; eight are stored outside initial-list
+BANNER $00FA06 views. $00FF is a hold marker: the cursor keeps the preceding value. It ends
+BANNER $00FA06 one envelope stream, not the whole bank. The fixed span ends at $FAF4.
+
+BANNER $01B86E GERMAN SCENE MESSAGE POINTERS: 42 LONGWORDS
+BANNER $01B86E The allocation mirrors the English table; the update gate accepts IDs 0..39.
+BANNER $01B86E Slots 40 and 41 are stored aliases outside that gate, not sentinels. Each
+BANNER $01B86E selected scene bytecode stream ends with byte $9B.
+
+BANNER $01B9A4 GERMAN AUXILIARY MESSAGE POINTERS: 24 LONGWORDS
+BANNER $01B9A4 IDs 0..3 select German streams; IDs 4..23 point to English streams. The
+BANNER $01B9A4 table has no null padding or terminator. The five-bit selector can still
+BANNER $01B9A4 produce 24..31, which reads following data outside this table.
+
+BANNER $0342CA EFFECT SAMPLE START OFFSETS: 32 RELATIVE LONGWORDS
+BANNER $0342CA Effect ID indexes a byte offset relative to EffectSampleData. Only IDs 0..17
+BANNER $0342CA are accepted; slots 18..31 are zero-filled unused storage. Zero is a valid
+BANNER $0342CA offset for ID 0 and is not a list terminator.
+
+BANNER $03434A EFFECT SAMPLE END OFFSETS: 32 RELATIVE LONGWORDS
+BANNER $03434A The end at the same effect ID pairs with EffectSampleStartOffsets. Only IDs
+BANNER $03434A 0..17 are accepted; slots 18..31 are zero-filled unused storage. Lengths are
+BANNER $03434A derived from end-start; no sentinel is scanned.
+
+BANNER $0343CA EFFECT SAMPLE DATA BANK: 18 STORED INTERVALS
+BANNER $0343CA Offsets select adjacent intervals in $343CA..$481F8, end exclusive. The bank
+BANNER $0343CA stores 81,454 bytes; AUD3LEN programs 81,444 bytes after rounding. Five
+BANNER $0343CA effects omit two nonzero tail bytes each. Those bytes are not padding.
+
+BANNER $048220 FIGHTER POSE OFFSET TABLE: 96 RELATIVE LONGWORDS
+BANNER $048220 Slots $00..$5F index artwork packet lists relative to this table base. There
+BANNER $048220 are 88 nonzero offsets: 85 drawable lists and three empty lists. Slots
+BANNER $048220 $58..$5F are null entries. Zero means absent; it is not a terminator.
+
+BANNER $04A1A0 FIGHTER POSE PACKET BANK: 85 DRAWABLE LISTS AND THREE EMPTY LISTS
+BANNER $04A1A0 Packet lists occupy $4A1A0..$57810, end exclusive, for pose slots $00..$57.
+BANNER $04A1A0 Each packet stores offset.W, row-count.W and three plane words per row. A
+BANNER $04A1A0 zero offset/count pair ends each list. It is a per-list terminator. Slots
+BANNER $04A1A0 $55..$57 contain only that terminator; $58..$5F have null pointers.
+
+BANNER $057820 MIRRORED FIGHTER POSE OFFSETS: 96 RUNTIME-GENERATED LONGWORDS
+BANNER $057820 Cold startup copies the 96 normal offsets and adds $F600 to nonzero entries.
+BANNER $057820 Values remain relative to FighterPoseOffsets, not to this table address. The
+BANNER $057820 stored image bytes here are workspace, not initialized static pointers.

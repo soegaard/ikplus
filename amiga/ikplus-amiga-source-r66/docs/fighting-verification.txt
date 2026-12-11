@@ -1,0 +1,141 @@
+IK+ Amiga reconstruction R34 — real fighting hit and score witness
+Date: 2026-10-29 (Europe/Copenhagen)
+
+RESULT: PASS — CLASS-ONE CONTACT/BCD AWARD AUTHENTICATED;
+               FIVE-PLUS-TWO SATURATION STILL OPEN
+
+SCOPE AND ORIGINAL RETAIL IMAGE
+  No original retail disk check was tested this round, as requested.
+  The full 1988 Amiga retail game image, ADF and boot disk are NOT distributed.
+  The source is a lossless recreation of the UNPACKED program, not recovered
+  original author source. The inherited runtime-only disk NOPs are isolated
+  from the original retail assembly, which keeps its original disk-check call.
+
+R33 BASELINE
+  archive: ikplus-amiga-source-r33.zip
+  bytes: 377920828
+  SHA-256: 3b07e6b977c8993166c38adc04c54e53844f71ced3dfe6793672fdd940d0daa9
+  original files: 2808 / 2808 retained
+  original files byte-identical: 2799
+  original files with intentional, documented differences: 9
+  missing prior paths: 0
+  historical runtime files: all byte-identical
+  historical R19-R32 actual gameplay and R33 static tests fully retained
+  per-file R33 identity manifest: docs/fighting-r33-file-manifest.json
+  detailed preservation proof: docs/fighting-preservation.json
+
+R34 ORIGINAL-INPUT GAMEPLAY
+  six finite original trials frozen before any new capture
+  two dependent controls selected in writing before execution
+  new complete canonical captures: 8
+  new complete emulated frames: 2567
+  new actual CPU instruction dispatches: 35945495
+  normal joystick input only: YES
+  RAM/CPU/pose/score/PC/RNG edits or AI freeze: NONE
+  unfinished or excluded technical captures: NONE
+  independent replay: PASS, eight of eight, no retry
+  independent verification executions counted as gameplay: NO
+
+  First actual white-on-red contact: frame +117, pre-dispatch $7B30
+    white attack pose $15, attack index 4; red target pose $20
+    original target contact shape $17, enabled lane 2, width 5
+    attack/target X anchors 81/84, oriented delta 2: HIT
+    pair geometry 0 => class 1, not class 2
+
+  Full zero-frame CPU continuation stops pre-$7D02:
+    red hit class $80C: 0 -> 1
+    white hit-this-pass $80E: 0 -> 1
+    pending round points $842: 0 -> 1
+    white round points $7D2: 0 -> 1
+    white round/total BCD low hundreds $846/$7D7: $00 -> $02
+    200 score points awarded, independent of pip display count
+    total Chip RAM byte differences: 85 / 2097152
+      50 stack, 11 game-state, 24 double-buffer score-HUD bytes
+    identical dual-buffer HUD score bytes: 12 pairs, stride $8000
+    the stop itself does NOT dispatch the $7D02 pip count load
+
+  Twenty-five-frame successor:
+    actual $7D24 pip painter dispatch count: 6
+    actual $7D36 pip helper return count: 1
+    white points remain one; white/red combat scene and floating 200 label
+    full machine-native PPM and verified lossless PNG retained
+
+  Five-point conditional saturation:
+    exact 1025-frame physically earned state: [5,0,2], mode 1
+    four distinct 350-frame continuations, all full frame-bound outcomes
+    class-two entry $7AF4 dispatches: 0 in each continuation
+    seven-point clamp $7CFC dispatches: 0 in each continuation
+    two naturally enter mode 3 with six white points; two remain at five
+    no live five-plus-two-to-seven or paired shape-$13 geometry witness
+    source's signed byte clamp condition remains independently verified
+
+R34 NATIVE OBSERVER AND VERIFICATION PROVENANCE
+  core: vAmigaWeb 4.3.6
+  pinned commit: 42bdfa2f70c0f1a34d6bad74a378c021cf04e42a
+  retained patch: runtime/coverage/vAmiga-core.patch
+  new observer bytes: 11902824
+  new SHA-256: 149bfddecf7b45bb12ec841b61e0f1c277c73f67664d377ef1d7e87409f28a98
+  historical R30 observer SHA differs: ba2564e1635dd38e2b15e24a4ab4dd7c1f21e2ba1fd715f40491ce1f3d2ec22e
+  new source-identical observer is NOT claimed to be the old native binary
+  previous R31 contact-score-white control: PASS on rebuilt observer
+  complete R34 independent replays: PASS 8/8, exact normalized traces,
+    opcode counters, physical logs, CPU/snapshot bytes and framebuffer pixels
+  observer/native build products excluded from release archives
+
+ASSEMBLY AND MAINTAINED SYMBOLS
+  assembler: vasm 2.0f, Motorola 68000 backend
+  source commit: StarWolf3000/vasm-mirror at a13e7e7
+  amiga-includes commit: 899280c5bf164b439f0c025fb9fd5886bc83ccb5
+  source: source/ikplus.asm
+  source bytes: 2363852
+  source lines: 49417
+  source SHA-256: 8d2686eb68c778ed94667d64533061057d3cd18686e0862f625183c5094d0be4
+  noncomment original source lines: 39240, same contents and order as R33
+  decoded instruction records: 10020, unchanged
+  bytes of decoded instructions: 40378, unchanged
+  assembled retail reference size: 362496 bytes, origin $600
+  assembled SHA-256:
+    009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+  R33 established independent-original retail byte reference: SAME SHA
+  maintained label addresses: 2643 / 2643 identical
+  assembly constants: 39 / 39 identical
+  selected amiga audio include constants: 10 / 10 identical
+  no executable instructions, operands, addresses or code/data ranges changed
+
+  Independent reconstruction from the archived R33 verified source is
+  preserved. R34 assembly and source-index checks were rerun. The full
+  IRA-from-original regeneration is NOT claimed in R34 because a separate
+  independently unpacked retail input was not reacquired in this workspace.
+  R33's full regeneration and original byte reference remain available.
+  The R34 commentary fragment is maintained at
+  disassembly/annotations/fighting-runtime.cnf for future regeneration.
+
+TESTS AND OFFLINE AUDITS
+  1082 previous test cases remain green in all 19 prior suites
+    (the one historical replay suite uses its required --fixture argument)
+  35 new R34 tests pass, including private-memory adversarial pure models
+  total: 1117 tests, 20 suites, all PASS
+  detailed list: docs/fighting-regressions.json
+  protocol/input freeze checks: PASS
+  raw-to-PNG losslessness: PASS
+  R34 exact semantic RAM/CPU audit: PASS
+  R34 historical cumulative coverage rebuild: PASS
+  R34 eight-run canonical evidence validator: PASS
+
+CUMULATIVE CANONICAL GAMEPLAY
+  complete canonical runs: 199
+  actual frames: 280177
+  actual instruction dispatches: 3687015289
+  visited decoded instruction starts: 9653 / 10020 (96.34%)
+  unvisited starts / contiguous regions: 367 / 41
+  visited direct call targets: 222 / 229
+  new starts / direct-call targets in R34: 0 / 0
+  unexpected starts, odd PC or upper-address aliases: 0
+
+REMAINING ROADMAP
+  1. Pose $1A contact shape $13: live geometry-seven/non-seven pairing.
+  2. Five naturally earned points followed by an actual class-two award:
+     pre-$7CFC CPU/RAM, post-store proof and visible successor.
+  3. Further ordinary gameplay branches and subroutine readability work.
+  4. Retail disk/boot-check route: explicitly DEFERRED until independently
+     sourced original retail disk and machine/drive provenance are available.

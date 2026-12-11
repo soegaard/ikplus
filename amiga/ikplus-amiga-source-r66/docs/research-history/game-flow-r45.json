@@ -1,0 +1,950 @@
+{
+  "schema": "ikplus-r46-game-flow-history-v1",
+  "baseline": "R45 source edition",
+  "topic": "game modes, fight passes, round progression and session setup",
+  "addresses": [
+    {
+      "address": 2872,
+      "address_hex": "$000B38",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "DISPATCH THE CURRENT GAME MODE",
+        "Read the byte GameMode and call the matching foreground routine.",
+        "Known values select fight, results, post-round work, the two bonus games,",
+        "pause or title. An unhandled value simply reaches the next dispatch pass.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 2914,
+      "address_hex": "$000B62",
+      "old_source_comments": []
+    },
+    {
+      "address": 2934,
+      "address_hex": "$000B76",
+      "old_source_comments": []
+    },
+    {
+      "address": 2950,
+      "address_hex": "$000B86",
+      "old_source_comments": []
+    },
+    {
+      "address": 2972,
+      "address_hex": "$000B9C",
+      "old_source_comments": []
+    },
+    {
+      "address": 3004,
+      "address_hex": "$000BBC",
+      "old_source_comments": []
+    },
+    {
+      "address": 3034,
+      "address_hex": "$000BDA",
+      "old_source_comments": []
+    },
+    {
+      "address": 3050,
+      "address_hex": "$000BEA",
+      "old_source_comments": [
+        "Reached only when no handled GameMode value matched; retry dispatch."
+      ]
+    },
+    {
+      "address": 7754,
+      "address_hex": "$001E4A",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "NORMAL FIGHT: ONE MAIN-LOOP ITERATION",
+        "WHAT THE PLAYER SEES:",
+        "The three fighters respond, advance their poses, and exchange",
+        "attacks until time expires or a fighter reaches six round points.",
+        "HOW THE DATA IS REPRESENTED:",
+        "CurrentFighterSlot indexes shared arrays for all three fighters.",
+        "The loop checks the round, translates input, advances fighter",
+        "animation, draws, publishes a paced frame, then checks contacts",
+        "and pose-triggered sound effects. A later pass draws reactions.",
+        "A game iteration can span several VBlanks; this is NOT a claim",
+        "that normal fighting animations advance at 50 frames/second.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7764,
+      "address_hex": "$001E54",
+      "old_source_comments": []
+    },
+    {
+      "address": 7772,
+      "address_hex": "$001E5C",
+      "old_source_comments": []
+    },
+    {
+      "address": 7778,
+      "address_hex": "$001E62",
+      "old_source_comments": []
+    },
+    {
+      "address": 7796,
+      "address_hex": "$001E74",
+      "old_source_comments": []
+    },
+    {
+      "address": 7814,
+      "address_hex": "$001E86",
+      "old_source_comments": [
+        "Both frame paths publish before contact, pose-sound and pause service."
+      ]
+    },
+    {
+      "address": 7824,
+      "address_hex": "$001E90",
+      "old_source_comments": []
+    },
+    {
+      "address": 7834,
+      "address_hex": "$001E9A",
+      "old_source_comments": []
+    },
+    {
+      "address": 25088,
+      "address_hex": "$006200",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "DECIDE WHETHER THE FIGHT ROUND CONTINUES",
+        "WHAT THE PLAYER SEES:",
+        "A round ends on its timer or after a fighter earns six points.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$7DF is the packed-BCD time display; $83F is its VBlank divider.",
+        "Round-point bytes at $7D2..$7D4 are ordinary integer values.",
+        "Return D0.w=1 to continue, D0.w=0 to enter the results state.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 25096,
+      "address_hex": "$006208",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "ZERO-CLOCK GRACE AND SIGNED ROUND-END TESTS",
+        "WHAT THE PLAYER SEES:",
+        "A zero displayed clock can precede the foreground's decision",
+        "to end the round. Point totals can end it independently.",
+        "HOW THE DATA IS REPRESENTED:",
+        "With time zero, signed byte divider <20 ends the round:",
+        "bytes 0..19 and $80..$FF satisfy that comparison. Otherwise",
+        "each signed point byte >=6 ends it (6..127, not 128..255).",
+        "Return D0.W=0/Z=1 to end, or D0.W=1/Z=0 to continue;",
+        "D0's upper word is preserved. This is sampled by foreground.",
+        "------------------------------------------------------------------------------",
+        "With time zero, divider below 20 ends the round; otherwise six-point checks still apply."
+      ]
+    },
+    {
+      "address": 25106,
+      "address_hex": "$006212",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "SIX POINTS ENDS THE ROUND; SEVEN IS THE STORAGE CAP",
+        "On the next fight iteration this test runs before fighter updates.",
+        "Ordinary stored counts 6 or 7 finish the round. Point awards occur",
+        "after publication in the preceding iteration, not at this test.",
+        "The seven-point clamp is not a seventh HUD pip; the display has six.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 25138,
+      "address_hex": "$006232",
+      "old_source_comments": []
+    },
+    {
+      "address": 25144,
+      "address_hex": "$006238",
+      "old_source_comments": []
+    },
+    {
+      "address": 25148,
+      "address_hex": "$00623C",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "PREPARE THE NEXT ROUND OR BONUS INTERLUDE",
+        "WHAT THE PLAYER SEES:",
+        "The clock resets, round marks clear, and play resumes. A bonus",
+        "interlude is selected on each third round-cycle transition.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Point and secondary-score arrays are cleared slot by slot.",
+        "Timer starts at packed BCD $30; the round number uses ABCD.",
+        "$84D counts the cycle, and $6A4 alternates bonus modes 5/7.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 25178,
+      "address_hex": "$00625A",
+      "old_source_comments": []
+    },
+    {
+      "address": 25200,
+      "address_hex": "$006270",
+      "old_source_comments": []
+    },
+    {
+      "address": 25216,
+      "address_hex": "$006280",
+      "old_source_comments": []
+    },
+    {
+      "address": 25242,
+      "address_hex": "$00629A",
+      "old_source_comments": []
+    },
+    {
+      "address": 25256,
+      "address_hex": "$0062A8",
+      "old_source_comments": []
+    },
+    {
+      "address": 25264,
+      "address_hex": "$0062B0",
+      "old_source_comments": []
+    },
+    {
+      "address": 25296,
+      "address_hex": "$0062D0",
+      "old_source_comments": [
+        "Only human flags for slots 0 and 1 participate in this presence test."
+      ]
+    },
+    {
+      "address": 25308,
+      "address_hex": "$0062DC",
+      "old_source_comments": []
+    },
+    {
+      "address": 25322,
+      "address_hex": "$0062EA",
+      "old_source_comments": [
+        "D2=8..0 clears all nine packed-BCD total-score bytes."
+      ]
+    },
+    {
+      "address": 25332,
+      "address_hex": "$0062F4",
+      "old_source_comments": []
+    },
+    {
+      "address": 25346,
+      "address_hex": "$006302",
+      "old_source_comments": [
+        "Reset no-human difficulty to 2 when the incremented signed byte",
+        "is >=4. Ordinary execution of this wrap is not established;",
+        "observed title/session restarts clear difficulty before it is reached."
+      ]
+    },
+    {
+      "address": 25352,
+      "address_hex": "$006308",
+      "old_source_comments": [
+        "Reset to BCD time $30 and subsecond countdown $19 before the round-number update."
+      ]
+    },
+    {
+      "address": 25368,
+      "address_hex": "$006318",
+      "old_source_comments": []
+    },
+    {
+      "address": 25384,
+      "address_hex": "$006328",
+      "old_source_comments": []
+    },
+    {
+      "address": 25390,
+      "address_hex": "$00632E",
+      "old_source_comments": [
+        "ConfigureAiForRound returns before the bonus-cycle count is advanced."
+      ]
+    },
+    {
+      "address": 25396,
+      "address_hex": "$006334",
+      "old_source_comments": []
+    },
+    {
+      "address": 25410,
+      "address_hex": "$006342",
+      "old_source_comments": []
+    },
+    {
+      "address": 25430,
+      "address_hex": "$006356",
+      "old_source_comments": [
+        "Select bonus mode before normalizing and toggling NextBonusIsBomb."
+      ]
+    },
+    {
+      "address": 25434,
+      "address_hex": "$00635A",
+      "old_source_comments": []
+    },
+    {
+      "address": 25458,
+      "address_hex": "$006372",
+      "old_source_comments": []
+    },
+    {
+      "address": 25470,
+      "address_hex": "$00637E",
+      "old_source_comments": []
+    },
+    {
+      "address": 25484,
+      "address_hex": "$00638C",
+      "old_source_comments": [
+        "Cap bonus-cycle difficulty at 5 when the incremented signed byte is >=6.",
+        "This store is observed during ordinary two-human play."
+      ]
+    },
+    {
+      "address": 25492,
+      "address_hex": "$006394",
+      "old_source_comments": []
+    },
+    {
+      "address": 25518,
+      "address_hex": "$0063AE",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "NEW-ROUND POSITION AND FACING TABLES",
+        "WHAT THE PLAYER SEES:",
+        "Fighters begin at separated anchors with appropriate facings.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Base coarse X values are 36,80,120; each receives random AND 3.",
+        "Facing triples are 0,1,1 with fewer than two humans and 0,0,1",
+        "with two humans. Startup requests move $1C through the normal",
+        "animation initializer, then clears that request for each slot.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 25528,
+      "address_hex": "$0063B8",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "INITIALIZE FIGHTER STATES FOR A NEW ROUND",
+        "WHAT THE PLAYER SEES:",
+        "All three fighters begin with a fresh pose and start position.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A countdown over slots 2,1,0 clears state bytes, seeds positions",
+        "from small tables plus random low bits, and initializes each",
+        "fighter through the same animation machinery used during play.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 25536,
+      "address_hex": "$0063C0",
+      "old_source_comments": []
+    },
+    {
+      "address": 25564,
+      "address_hex": "$0063DC",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "HUMAN COUNT AND MASK: DISTINCT TESTS ON THE SAME FLAG BYTES",
+        "WHAT THE PLAYER SEES:",
+        "Round setup derives the human-player count and compact player mask.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Visit three flag bytes in slot order 2,1,0. Any nonzero byte increments",
+        "HumanPlayerCount. ROXR.W then moves only bit 0 into X, and ROXL.B",
+        "appends that bit to the mask. Normal 0/1 flags make the two views agree;",
+        "a raw value such as 2 contributes to the count but contributes mask bit 0.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 25584,
+      "address_hex": "$0063F0",
+      "old_source_comments": []
+    },
+    {
+      "address": 25602,
+      "address_hex": "$006402",
+      "old_source_comments": []
+    },
+    {
+      "address": 25608,
+      "address_hex": "$006408",
+      "old_source_comments": []
+    },
+    {
+      "address": 25650,
+      "address_hex": "$006432",
+      "old_source_comments": []
+    },
+    {
+      "address": 25668,
+      "address_hex": "$006444",
+      "old_source_comments": [
+        "Commit the solo/two-human facing choice before selecting the initial X jitter."
+      ]
+    },
+    {
+      "address": 25672,
+      "address_hex": "$006448",
+      "old_source_comments": []
+    },
+    {
+      "address": 25690,
+      "address_hex": "$00645A",
+      "old_source_comments": []
+    },
+    {
+      "address": 25702,
+      "address_hex": "$006466",
+      "old_source_comments": []
+    },
+    {
+      "address": 25712,
+      "address_hex": "$006470",
+      "old_source_comments": []
+    },
+    {
+      "address": 25726,
+      "address_hex": "$00647E",
+      "old_source_comments": []
+    },
+    {
+      "address": 30634,
+      "address_hex": "$0077AA",
+      "old_source_comments": []
+    },
+    {
+      "address": 30662,
+      "address_hex": "$0077C6",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "SESSION RESET: EXPLICIT CLEAR SPAN AND SUBSEQUENT SETUP",
+        "WHAT THE PLAYER SEES:",
+        "A new game gets fresh fighters, messages and input history.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0=$33B and descending CLR.B/DBF clear 828 bytes, exactly",
+        "[$650,$98C). This includes GameRestartRequested and the five",
+        "history bytes. The global options below $650 and music state",
+        "near $D5D4 are outside this clear. Subsequent calls install",
+        "framebuffer/mask pointers and prepare the new round and HUD.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 30670,
+      "address_hex": "$0077CE",
+      "old_source_comments": [
+        "Clear 828 bytes in descending order, including index zero.",
+        "The range includes $8DA/$903 but not $62C/$62D."
+      ]
+    },
+    {
+      "address": 30680,
+      "address_hex": "$0077D8",
+      "old_source_comments": []
+    },
+    {
+      "address": 30754,
+      "address_hex": "$007822",
+      "old_source_comments": []
+    },
+    {
+      "address": 30782,
+      "address_hex": "$00783E",
+      "old_source_comments": []
+    },
+    {
+      "address": 30786,
+      "address_hex": "$007842",
+      "old_source_comments": []
+    }
+  ],
+  "removed_directives": [
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 22,
+      "text": "COMMENT $000BEA Reached only when no handled GameMode value matched; retry dispatch."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 139,
+      "text": "BANNER $006212 SIX POINTS ENDS THE ROUND; SEVEN IS THE STORAGE CAP"
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 140,
+      "text": "BANNER $006212 On the next fight iteration this test runs before fighter updates."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 141,
+      "text": "BANNER $006212 Ordinary stored counts 6 or 7 finish the round. Point awards occur"
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 142,
+      "text": "BANNER $006212 after publication in the preceding iteration, not at this test."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 143,
+      "text": "BANNER $006212 The seven-point clamp is not a seventh HUD pip; the display has six."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 145,
+      "text": "COMMENT $006302 Reset no-human difficulty to 2 when the incremented signed byte"
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 146,
+      "text": "COMMENT $006302 is >=4. Ordinary execution of this wrap is not established;"
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 147,
+      "text": "COMMENT $006302 observed title/session restarts clear difficulty before it is reached."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 149,
+      "text": "COMMENT $00638C Cap bonus-cycle difficulty at 5 when the incremented signed byte is >=6."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 150,
+      "text": "COMMENT $00638C This store is observed during ordinary two-human play."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 195,
+      "text": "COMMENT $0077CE Clear 828 bytes in descending order, including index zero."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 196,
+      "text": "COMMENT $0077CE The range includes $8DA/$903 but not $62C/$62D."
+    },
+    {
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "line": 23,
+      "text": "BANNER $000B38 DISPATCH THE CURRENT GAME MODE"
+    },
+    {
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "line": 24,
+      "text": "BANNER $000B38 Read the byte GameMode and call the matching foreground routine."
+    },
+    {
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "line": 25,
+      "text": "BANNER $000B38 Known values select fight, results, post-round work, the two bonus games,"
+    },
+    {
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "line": 26,
+      "text": "BANNER $000B38 pause or title. An unhandled value simply reaches the next dispatch pass."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 52,
+      "text": "BANNER $001E4A NORMAL FIGHT: ONE MAIN-LOOP ITERATION"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 53,
+      "text": "BANNER $001E4A WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 54,
+      "text": "BANNER $001E4A   The three fighters respond, advance their poses, and exchange"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 55,
+      "text": "BANNER $001E4A   attacks until time expires or a fighter reaches six round points."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 56,
+      "text": "BANNER $001E4A HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 57,
+      "text": "BANNER $001E4A   CurrentFighterSlot indexes shared arrays for all three fighters."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 58,
+      "text": "BANNER $001E4A   The loop checks the round, translates input, advances fighter"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 59,
+      "text": "BANNER $001E4A   animation, draws, publishes a paced frame, then checks contacts"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 60,
+      "text": "BANNER $001E4A   and pose-triggered sound effects. A later pass draws reactions."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 61,
+      "text": "BANNER $001E4A   A game iteration can span several VBlanks; this is NOT a claim"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 62,
+      "text": "BANNER $001E4A   that normal fighting animations advance at 50 frames/second."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 86,
+      "text": "BANNER $006200 DECIDE WHETHER THE FIGHT ROUND CONTINUES"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 87,
+      "text": "BANNER $006200 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 88,
+      "text": "BANNER $006200   A round ends on its timer or after a fighter earns six points."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 89,
+      "text": "BANNER $006200 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 90,
+      "text": "BANNER $006200   $7DF is the packed-BCD time display; $83F is its VBlank divider."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 91,
+      "text": "BANNER $006200   Round-point bytes at $7D2..$7D4 are ordinary integer values."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 92,
+      "text": "BANNER $006200   Return D0.w=1 to continue, D0.w=0 to enter the results state."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 95,
+      "text": "BANNER $00623C PREPARE THE NEXT ROUND OR BONUS INTERLUDE"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 96,
+      "text": "BANNER $00623C WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 97,
+      "text": "BANNER $00623C   The clock resets, round marks clear, and play resumes. A bonus"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 98,
+      "text": "BANNER $00623C   interlude is selected on each third round-cycle transition."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 99,
+      "text": "BANNER $00623C HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 100,
+      "text": "BANNER $00623C   Point and secondary-score arrays are cleared slot by slot."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 101,
+      "text": "BANNER $00623C   Timer starts at packed BCD $30; the round number uses ABCD."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 102,
+      "text": "BANNER $00623C   $84D counts the cycle, and $6A4 alternates bonus modes 5/7."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 104,
+      "text": "BANNER $0063B8 INITIALIZE FIGHTER STATES FOR A NEW ROUND"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 105,
+      "text": "BANNER $0063B8 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 106,
+      "text": "BANNER $0063B8   All three fighters begin with a fresh pose and start position."
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 107,
+      "text": "BANNER $0063B8 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 108,
+      "text": "BANNER $0063B8   A countdown over slots 2,1,0 clears state bytes, seeds positions"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 109,
+      "text": "BANNER $0063B8   from small tables plus random low bits, and initializes each"
+    },
+    {
+      "path": "disassembly/annotations/fight-control.cnf",
+      "line": 110,
+      "text": "BANNER $0063B8   fighter through the same animation machinery used during play."
+    },
+    {
+      "path": "disassembly/annotations/frame-timing.cnf",
+      "line": 60,
+      "text": "BANNER $006208 ZERO-CLOCK GRACE AND SIGNED ROUND-END TESTS"
+    },
+    {
+      "path": "disassembly/annotations/frame-timing.cnf",
+      "line": 61,
+      "text": "BANNER $006208 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/frame-timing.cnf",
+      "line": 62,
+      "text": "BANNER $006208   A zero displayed clock can precede the foreground's decision"
+    },
+    {
+      "path": "disassembly/annotations/frame-timing.cnf",
+      "line": 63,
+      "text": "BANNER $006208   to end the round. Point totals can end it independently."
+    },
+    {
+      "path": "disassembly/annotations/frame-timing.cnf",
+      "line": 64,
+      "text": "BANNER $006208 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/frame-timing.cnf",
+      "line": 65,
+      "text": "BANNER $006208   With time zero, signed byte divider <20 ends the round:"
+    },
+    {
+      "path": "disassembly/annotations/frame-timing.cnf",
+      "line": 66,
+      "text": "BANNER $006208   bytes 0..19 and $80..$FF satisfy that comparison. Otherwise"
+    },
+    {
+      "path": "disassembly/annotations/frame-timing.cnf",
+      "line": 67,
+      "text": "BANNER $006208   each signed point byte >=6 ends it (6..127, not 128..255)."
+    },
+    {
+      "path": "disassembly/annotations/frame-timing.cnf",
+      "line": 68,
+      "text": "BANNER $006208   Return D0.W=0/Z=1 to end, or D0.W=1/Z=0 to continue;"
+    },
+    {
+      "path": "disassembly/annotations/frame-timing.cnf",
+      "line": 69,
+      "text": "BANNER $006208   D0's upper word is preserved. This is sampled by foreground."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 92,
+      "text": "BANNER $0077C6 SESSION RESET: EXPLICIT CLEAR SPAN AND SUBSEQUENT SETUP"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 93,
+      "text": "BANNER $0077C6 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 94,
+      "text": "BANNER $0077C6   A new game gets fresh fighters, messages and input history."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 95,
+      "text": "BANNER $0077C6 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 96,
+      "text": "BANNER $0077C6   D0=$33B and descending CLR.B/DBF clear 828 bytes, exactly"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 97,
+      "text": "BANNER $0077C6   [$650,$98C). This includes GameRestartRequested and the five"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 98,
+      "text": "BANNER $0077C6   history bytes. The global options below $650 and music state"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 99,
+      "text": "BANNER $0077C6   near $D5D4 are outside this clear. Subsequent calls install"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 100,
+      "text": "BANNER $0077C6   framebuffer/mask pointers and prepare the new round and HUD."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 106,
+      "text": "BANNER $0063DC ------------------------------------------------------------------------------"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 107,
+      "text": "BANNER $0063DC HUMAN COUNT AND MASK: DISTINCT TESTS ON THE SAME FLAG BYTES"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 108,
+      "text": "BANNER $0063DC WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 109,
+      "text": "BANNER $0063DC   Round setup derives the human-player count and compact player mask."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 110,
+      "text": "BANNER $0063DC HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 111,
+      "text": "BANNER $0063DC   Visit three flag bytes in slot order 2,1,0. Any nonzero byte increments"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 112,
+      "text": "BANNER $0063DC   HumanPlayerCount. ROXR.W then moves only bit 0 into X, and ROXL.B"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 113,
+      "text": "BANNER $0063DC   appends that bit to the mask. Normal 0/1 flags make the two views agree;"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 114,
+      "text": "BANNER $0063DC   a raw value such as 2 contributes to the count but contributes mask bit 0."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 115,
+      "text": "BANNER $0063DC ------------------------------------------------------------------------------"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 133,
+      "text": "COMMENT $001E86 Both frame paths publish before contact, pose-sound and pause service."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 140,
+      "text": "COMMENT $0062D0 Only human flags for slots 0 and 1 participate in this presence test."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 141,
+      "text": "COMMENT $0062EA D2=8..0 clears all nine packed-BCD total-score bytes."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 142,
+      "text": "COMMENT $006308 Reset to BCD time $30 and subsecond countdown $19 before the round-number update."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 143,
+      "text": "COMMENT $006356 Select bonus mode before normalizing and toggling NextBonusIsBomb."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 144,
+      "text": "COMMENT $006444 Commit the solo/two-human facing choice before selecting the initial X jitter."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 86,
+      "text": "BANNER $0063AE NEW-ROUND POSITION AND FACING TABLES"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 87,
+      "text": "BANNER $0063AE WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 88,
+      "text": "BANNER $0063AE   Fighters begin at separated anchors with appropriate facings."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 89,
+      "text": "BANNER $0063AE HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 90,
+      "text": "BANNER $0063AE   Base coarse X values are 36,80,120; each receives random AND 3."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 91,
+      "text": "BANNER $0063AE   Facing triples are 0,1,1 with fewer than two humans and 0,0,1"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 92,
+      "text": "BANNER $0063AE   with two humans. Startup requests move $1C through the normal"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 93,
+      "text": "BANNER $0063AE   animation initializer, then clears that request for each slot."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 108,
+      "text": "COMMENT $006208 With time zero, divider below 20 ends the round; otherwise six-point checks still apply."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 109,
+      "text": "COMMENT $00632E ConfigureAiForRound returns before the bonus-cycle count is advanced."
+    }
+  ]
+}

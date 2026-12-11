@@ -1,0 +1,4587 @@
+{
+  "schema_version": 1,
+  "topic": "bonus",
+  "baseline_version": "R14",
+  "baseline_source_sha256": "be6d45c124381af2f10538bce70034d34fae13ca4267f3a405809dd61e98d185",
+  "reference_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+  "reference_origin": 1536,
+  "reference_size_bytes": 362496,
+  "summary": {
+    "assigned": 101,
+    "named": 101,
+    "retained": 0,
+    "categories": {
+      "gate": 12,
+      "internal_stage": 12,
+      "join": 36,
+      "loop": 21,
+      "return": 20
+    },
+    "unique_instruction_evidence": 518,
+    "decoded_incoming_control_flow_edges": 143,
+    "new_independent_subroutines": 0,
+    "new_executable_bytes": 0
+  },
+  "entries": [
+    {
+      "address": 46916,
+      "baseline_label": "LAB_0678",
+      "decision": "named",
+      "name": "ClearBallBonusFramebufferSlots",
+      "category": "loop",
+      "enclosing_routine": "EnterBonusRound",
+      "explanation": "Clear five saved framebuffer longwords for slots zero through four before human shield turns.",
+      "evidence": [
+        {
+          "address": 46916,
+          "bytes": "4298",
+          "mnemonic": "CLR.L",
+          "reason": "Clear five saved framebuffer longwords for slots zero through four before human shield turns."
+        },
+        {
+          "address": 46908,
+          "bytes": "41f8077a",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA BonusObjectPreviousFramebuffers.W,A0."
+        },
+        {
+          "address": 46912,
+          "bytes": "3e3c0004",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0004,D7."
+        },
+        {
+          "address": 46918,
+          "bytes": "51cffffc",
+          "mnemonic": "DBF",
+          "reason": "Verified incoming DBF targets $0B744; operands in R14: D7,LAB_0678."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 47248,
+      "baseline_label": "LAB_067E",
+      "decision": "named",
+      "name": "PresentBallBonusHitDrainFrame",
+      "category": "join",
+      "enclosing_routine": "EnterBonusRound",
+      "explanation": "Join after optional recovery animation, queue its reaction sound and service a frame while remaining balls drain.",
+      "evidence": [
+        {
+          "address": 47248,
+          "bytes": "4eb90000ba5a",
+          "mnemonic": "JSR",
+          "reason": "Join after optional recovery animation, queue its reaction sound and service a frame while remaining balls drain."
+        },
+        {
+          "address": 47234,
+          "bytes": "4a302000",
+          "mnemonic": "TST.B",
+          "reason": "Supporting instruction: TST.B (0,A0,D2.W)."
+        },
+        {
+          "address": 47238,
+          "bytes": "66000008",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0B890; operands in R14: LAB_067E."
+        },
+        {
+          "address": 47242,
+          "bytes": "4eb9000098f8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR UpdateFighterAnimation."
+        },
+        {
+          "address": 47264,
+          "bytes": "4eb90000b93e",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR ServiceBonusFrame."
+        },
+        {
+          "address": 47274,
+          "bytes": "66c8",
+          "mnemonic": "BNE.S",
+          "reason": "Supporting instruction: BNE.S DrainBallBonusAfterHit."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 47464,
+      "baseline_label": "LAB_0683",
+      "decision": "named",
+      "name": "PublishBallBonusFrame",
+      "category": "join",
+      "enclosing_routine": "ServiceBonusFrame",
+      "explanation": "Join after optional shadow-edge filtering, set the frame counter to 20 and call the existing wait-and-swap helper.",
+      "evidence": [
+        {
+          "address": 47464,
+          "bytes": "11fc0014082e",
+          "mnemonic": "MOVE.B",
+          "reason": "Join after optional shadow-edge filtering, set the frame counter to 20 and call the existing wait-and-swap helper."
+        },
+        {
+          "address": 47454,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0B968; operands in R14: LAB_0683."
+        },
+        {
+          "address": 47458,
+          "bytes": "4eb90000b00a",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR FilterFloorShadowEdges."
+        },
+        {
+          "address": 47470,
+          "bytes": "4eb865a6",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR WaitAndSwapFightFrame.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 47584,
+      "baseline_label": "LAB_0685",
+      "decision": "named",
+      "name": "DrawSelectedShieldStrip",
+      "category": "join",
+      "enclosing_routine": "DrawBonusShield",
+      "explanation": "Join shield-view and alternate-graphic choices, clear the stencil-stride register and draw the selected first strip.",
+      "evidence": [
+        {
+          "address": 47584,
+          "bytes": "9bcd",
+          "mnemonic": "SUBA.L",
+          "reason": "Join shield-view and alternate-graphic choices, clear the stencil-stride register and draw the selected first strip."
+        },
+        {
+          "address": 47544,
+          "bytes": "67000026",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0B9E0; operands in R14: LAB_0685."
+        },
+        {
+          "address": 47560,
+          "bytes": "67000016",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0B9E0; operands in R14: LAB_0685."
+        },
+        {
+          "address": 47574,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0B9E0; operands in R14: LAB_0685."
+        },
+        {
+          "address": 47586,
+          "bytes": "4eb90001bafe",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBonusSpriteAndShield."
+        },
+        {
+          "address": 47598,
+          "bytes": "66000010",
+          "mnemonic": "BNE.W",
+          "reason": "Supporting instruction: BNE.W LAB_0686."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 47616,
+      "baseline_label": "LAB_0686",
+      "decision": "named",
+      "name": "ReturnFromBonusShieldDraw",
+      "category": "return",
+      "enclosing_routine": "DrawBonusShield",
+      "explanation": "Return after shield enable/activity rejection or the selected one- or two-strip draw path.",
+      "evidence": [
+        {
+          "address": 47616,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after shield enable/activity rejection or the selected one- or two-strip draw path."
+        },
+        {
+          "address": 47486,
+          "bytes": "67000080",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0BA00; operands in R14: LAB_0686."
+        },
+        {
+          "address": 47494,
+          "bytes": "67000078",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0BA00; operands in R14: LAB_0686."
+        },
+        {
+          "address": 47598,
+          "bytes": "66000010",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0BA00; operands in R14: LAB_0686."
+        },
+        {
+          "address": 47610,
+          "bytes": "4eb90001bafe",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBonusSpriteAndShield."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 47620,
+      "baseline_label": "LAB_0688",
+      "decision": "named",
+      "name": "ClearNextBonusStateSlot",
+      "category": "loop",
+      "enclosing_routine": "InitializeBonusState",
+      "explanation": "Clear ten selected byte-array fields at D1, then repeat downward through slot zero.",
+      "evidence": [
+        {
+          "address": 47620,
+          "bytes": "41f8070b",
+          "mnemonic": "LEA",
+          "reason": "Clear ten selected byte-array fields at D1, then repeat downward through slot zero."
+        },
+        {
+          "address": 47618,
+          "bytes": "4280",
+          "mnemonic": "CLR.L",
+          "reason": "Supporting instruction: CLR.L D0."
+        },
+        {
+          "address": 47624,
+          "bytes": "11801000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B D0,(0,A0,D1.W)."
+        },
+        {
+          "address": 47696,
+          "bytes": "11801000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B D0,(0,A0,D1.W)."
+        },
+        {
+          "address": 47700,
+          "bytes": "51c9ffae",
+          "mnemonic": "DBF",
+          "reason": "DBF repeats at $BA04 through the inclusive D1-to-zero slot prefix."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract. This is a selective ten-field reset; Y fraction, other arrays and saved pointers are not cleared here."
+    },
+    {
+      "address": 47746,
+      "baseline_label": "LAB_068A",
+      "decision": "named",
+      "name": "StoreBonusReactionSoundDelay",
+      "category": "join",
+      "enclosing_routine": "QueueBonusReactionSound",
+      "explanation": "Store sound ID 13 for pose $2E or sound ID 14 for pose $2A, and set the delay byte to three.",
+      "evidence": [
+        {
+          "address": 47746,
+          "bytes": "11c1086f",
+          "mnemonic": "MOVE.B",
+          "reason": "Store sound ID 13 for pose $2E or sound ID 14 for pose $2A, and set the delay byte to three."
+        },
+        {
+          "address": 47718,
+          "bytes": "323c000d",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$000d,D1."
+        },
+        {
+          "address": 47722,
+          "bytes": "0c30002e2000",
+          "mnemonic": "CMPI.B",
+          "reason": "Supporting instruction: CMPI.B #$2e,(0,A0,D2.W)."
+        },
+        {
+          "address": 47728,
+          "bytes": "67000010",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0BA82; operands in R14: LAB_068A."
+        },
+        {
+          "address": 47732,
+          "bytes": "323c000e",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$000e,D1."
+        },
+        {
+          "address": 47736,
+          "bytes": "0c30002a2000",
+          "mnemonic": "CMPI.B",
+          "reason": "Supporting instruction: CMPI.B #$2a,(0,A0,D2.W)."
+        },
+        {
+          "address": 47742,
+          "bytes": "6600000c",
+          "mnemonic": "BNE.W",
+          "reason": "Supporting instruction: BNE.W LAB_068B."
+        },
+        {
+          "address": 47750,
+          "bytes": "11fc0003086e",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$03,DelayedSoundTicks.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 47756,
+      "baseline_label": "LAB_068B",
+      "decision": "named",
+      "name": "ReturnFromBonusReactionSound",
+      "category": "return",
+      "enclosing_routine": "QueueBonusReactionSound",
+      "explanation": "Return after recognized reaction-sound publication or after rejecting both recognized poses.",
+      "evidence": [
+        {
+          "address": 47756,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after recognized reaction-sound publication or after rejecting both recognized poses."
+        },
+        {
+          "address": 47742,
+          "bytes": "6600000c",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0BA8C; operands in R14: LAB_068B."
+        },
+        {
+          "address": 47750,
+          "bytes": "11fc0003086e",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$03,DelayedSoundTicks.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 47788,
+      "baseline_label": "LAB_068D",
+      "decision": "named",
+      "name": "BeginEnabledBallBonusScan",
+      "category": "internal_stage",
+      "enclosing_routine": "DispatchBonusBall",
+      "explanation": "Begin admitted service by calculating all four contacts, clearing the active count and starting the physical-slot scan at four.",
+      "evidence": [
+        {
+          "address": 47788,
+          "bytes": "4eb90000c32c",
+          "mnemonic": "JSR",
+          "reason": "Begin admitted service by calculating all four contacts, clearing the active count and starting the physical-slot scan at four."
+        },
+        {
+          "address": 47764,
+          "bytes": "660001c6",
+          "mnemonic": "BNE.W",
+          "reason": "Supporting instruction: BNE.W LAB_0697."
+        },
+        {
+          "address": 47774,
+          "bytes": "1038069f",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B BallBonusEnabled.W,D0."
+        },
+        {
+          "address": 47778,
+          "bytes": "66000008",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0BAAC; operands in R14: LAB_068D."
+        },
+        {
+          "address": 47794,
+          "bytes": "4238069e",
+          "mnemonic": "CLR.B",
+          "reason": "Supporting instruction: CLR.B BonusActiveObjectCount.W."
+        },
+        {
+          "address": 47798,
+          "bytes": "11fc000406a1",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$04,CurrentBonusObjectSlot.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 47888,
+      "baseline_label": "LAB_0690",
+      "decision": "named",
+      "name": "RequestBallDeflectionSound",
+      "category": "join",
+      "enclosing_routine": "DispatchBonusBall",
+      "explanation": "Request the selected deflection sound: 11 for sprite kind seven, otherwise 15; then publish cooldown 30.",
+      "evidence": [
+        {
+          "address": 47888,
+          "bytes": "4eb8159a",
+          "mnemonic": "JSR",
+          "reason": "Request the selected deflection sound: 11 for sprite kind seven, otherwise 15; then publish cooldown 30."
+        },
+        {
+          "address": 47866,
+          "bytes": "323c000f",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$000f,D1."
+        },
+        {
+          "address": 47874,
+          "bytes": "0c3100072000",
+          "mnemonic": "CMPI.B",
+          "reason": "Supporting instruction: CMPI.B #$07,(0,A1,D2.W)."
+        },
+        {
+          "address": 47880,
+          "bytes": "66000006",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0BB10; operands in R14: LAB_0690."
+        },
+        {
+          "address": 47884,
+          "bytes": "323c000b",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$000b,D1."
+        },
+        {
+          "address": 47892,
+          "bytes": "11fc001e06a2",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$1e,BonusDeflectionSoundCooldown.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 47946,
+      "baseline_label": "LAB_0691",
+      "decision": "named",
+      "name": "ContinueBallAfterContactHandling",
+      "category": "join",
+      "enclosing_routine": "DispatchBonusBall",
+      "explanation": "Transfer to common motion after shield-contact work or when flags bit one suppresses further contacts.",
+      "evidence": [
+        {
+          "address": 47946,
+          "bytes": "4ef90000bc2e",
+          "mnemonic": "JMP",
+          "reason": "Transfer to common motion after shield-contact work or when flags bit one suppresses further contacts."
+        },
+        {
+          "address": 47842,
+          "bytes": "02000002",
+          "mnemonic": "ANDI.B",
+          "reason": "Supporting instruction: ANDI.B #$02,D0."
+        },
+        {
+          "address": 47846,
+          "bytes": "66000062",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0BB4A; operands in R14: LAB_0691."
+        },
+        {
+          "address": 47936,
+          "bytes": "4eb87e18",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR AwardScorePreservingPendingState.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 48164,
+      "baseline_label": "LAB_0694",
+      "decision": "named",
+      "name": "MarkBallBodyContactHandled",
+      "category": "join",
+      "enclosing_routine": "DispatchBonusBall",
+      "explanation": "Join first-hit and later-hit fighter-contact paths and replace the colliding ball flags with $13 before motion.",
+      "evidence": [
+        {
+          "address": 48164,
+          "bytes": "41f8070b",
+          "mnemonic": "LEA",
+          "reason": "Join first-hit and later-hit fighter-contact paths and replace the colliding ball flags with $13 before motion."
+        },
+        {
+          "address": 48006,
+          "bytes": "4ef90000bc24",
+          "mnemonic": "JMP",
+          "reason": "Verified incoming JMP targets $0BC24; operands in R14: LAB_0694."
+        },
+        {
+          "address": 48168,
+          "bytes": "11bc00131000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$13,(0,A0,D1.W)."
+        },
+        {
+          "address": 48174,
+          "bytes": "4eb90000bcdc",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR AdvanceBallFixedPoint."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 48186,
+      "baseline_label": "LAB_0696",
+      "decision": "named",
+      "name": "AdvanceBallBonusSlotScan",
+      "category": "loop",
+      "enclosing_routine": "DispatchBonusBall",
+      "explanation": "Decrement the physical-slot cursor after a skipped or processed slot and repeat while its signed byte remains nonnegative.",
+      "evidence": [
+        {
+          "address": 48186,
+          "bytes": "533806a1",
+          "mnemonic": "SUBQ.B",
+          "reason": "Decrement the physical-slot cursor after a skipped or processed slot and repeat while its signed byte remains nonnegative."
+        },
+        {
+          "address": 47818,
+          "bytes": "6700016e",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0BC3A; operands in R14: LAB_0696."
+        },
+        {
+          "address": 48180,
+          "bytes": "4eb90000bc64",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR AdvanceBallSpritePhase."
+        },
+        {
+          "address": 48190,
+          "bytes": "6a00fe7c",
+          "mnemonic": "BPL.W",
+          "reason": "Supporting instruction: BPL.W UpdateBallBonusSlot."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 48220,
+      "baseline_label": "LAB_0697",
+      "decision": "named",
+      "name": "ReturnFromBallBonusDispatch",
+      "category": "return",
+      "enclosing_routine": "DispatchBonusBall",
+      "explanation": "Return from mode/enable rejection, the post-scan drawing gate, or the completed draw-and-spawn path.",
+      "evidence": [
+        {
+          "address": 48220,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return from mode/enable rejection, the post-scan drawing gate, or the completed draw-and-spawn path."
+        },
+        {
+          "address": 47764,
+          "bytes": "660001c6",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0BC5C; operands in R14: LAB_0697."
+        },
+        {
+          "address": 47782,
+          "bytes": "4ef90000bc5c",
+          "mnemonic": "JMP",
+          "reason": "Verified incoming JMP targets $0BC5C; operands in R14: LAB_0697."
+        },
+        {
+          "address": 48198,
+          "bytes": "67000014",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0BC5C; operands in R14: LAB_0697."
+        },
+        {
+          "address": 48214,
+          "bytes": "4eb90000bf3e",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR SpawnBonusBall."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 48268,
+      "baseline_label": "LAB_069C",
+      "decision": "named",
+      "name": "AdvanceNonnegativeBallSpin",
+      "category": "internal_stage",
+      "enclosing_routine": "AdvanceBallSpritePhase",
+      "explanation": "Increment and wrap the phase when the X-velocity integer byte is zero or positive.",
+      "evidence": [
+        {
+          "address": 48268,
+          "bytes": "41f80733",
+          "mnemonic": "LEA",
+          "reason": "Increment and wrap the phase when the X-velocity integer byte is zero or positive."
+        },
+        {
+          "address": 48240,
+          "bytes": "4a301000",
+          "mnemonic": "TST.B",
+          "reason": "Supporting instruction: TST.B (0,A0,D1.W)."
+        },
+        {
+          "address": 48244,
+          "bytes": "6a000016",
+          "mnemonic": "BPL.W",
+          "reason": "Verified incoming BPL.W targets $0BC8C; operands in R14: LAB_069C."
+        },
+        {
+          "address": 48272,
+          "bytes": "52301000",
+          "mnemonic": "ADDQ.B",
+          "reason": "Supporting instruction: ADDQ.B #1,(0,A0,D1.W)."
+        },
+        {
+          "address": 48276,
+          "bytes": "0c3000091000",
+          "mnemonic": "CMPI.B",
+          "reason": "Supporting instruction: CMPI.B #$09,(0,A0,D1.W)."
+        },
+        {
+          "address": 48286,
+          "bytes": "42301000",
+          "mnemonic": "CLR.B",
+          "reason": "Supporting instruction: CLR.B (0,A0,D1.W)."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 48290,
+      "baseline_label": "LAB_069D",
+      "decision": "named",
+      "name": "CheckBallKindToggleGate",
+      "category": "join",
+      "enclosing_routine": "AdvanceBallSpritePhase",
+      "explanation": "Join both spin directions, then gate kind mutation by flags bit five and zero low-three master-tick bits.",
+      "evidence": [
+        {
+          "address": 48290,
+          "bytes": "41f8070b",
+          "mnemonic": "LEA",
+          "reason": "Join both spin directions, then gate kind mutation by flags bit five and zero low-three master-tick bits."
+        },
+        {
+          "address": 48256,
+          "bytes": "6a000020",
+          "mnemonic": "BPL.W",
+          "reason": "Verified incoming BPL.W targets $0BCA2; operands in R14: LAB_069D."
+        },
+        {
+          "address": 48282,
+          "bytes": "6d000006",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0BCA2; operands in R14: LAB_069D."
+        },
+        {
+          "address": 48298,
+          "bytes": "02400020",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$0020,D0."
+        },
+        {
+          "address": 48314,
+          "bytes": "02400007",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$0007,D0."
+        },
+        {
+          "address": 48332,
+          "bytes": "11b400001000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B (0,A4,D0.W),(0,A0,D1.W)."
+        },
+        {
+          "address": 48266,
+          "bytes": "6016",
+          "mnemonic": "BRA.S",
+          "reason": "Additional verified incoming BRA.S targets $0BCA2; operands in R14: LAB_069D."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 48338,
+      "baseline_label": "LAB_069E",
+      "decision": "named",
+      "name": "ReturnFromBallSpritePhase",
+      "category": "return",
+      "enclosing_routine": "AdvanceBallSpritePhase",
+      "explanation": "Return after phase advancement, with kind mutation skipped by its gates or completed by the existing table.",
+      "evidence": [
+        {
+          "address": 48338,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after phase advancement, with kind mutation skipped by its gates or completed by the existing table."
+        },
+        {
+          "address": 48302,
+          "bytes": "67000022",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0BCD2; operands in R14: LAB_069E."
+        },
+        {
+          "address": 48318,
+          "bytes": "66000012",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0BCD2; operands in R14: LAB_069E."
+        },
+        {
+          "address": 48332,
+          "bytes": "11b400001000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B (0,A4,D0.W),(0,A0,D1.W)."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 48556,
+      "baseline_label": "LAB_06A3",
+      "decision": "named",
+      "name": "CheckAlternatingBounceFlag",
+      "category": "join",
+      "enclosing_routine": "AdvanceBallFixedPoint",
+      "explanation": "Join at the original NOP after optional bit-three Y damping, immediately before the flags-bit-five alternating-bounce decision.",
+      "evidence": [
+        {
+          "address": 48556,
+          "bytes": "4e71",
+          "mnemonic": "NOP",
+          "reason": "Join at the original NOP after optional bit-three Y damping, immediately before the flags-bit-five alternating-bounce decision."
+        },
+        {
+          "address": 48546,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0BDAC; operands in R14: LAB_06A3."
+        },
+        {
+          "address": 48550,
+          "bytes": "4eb90000bf02",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR HalveBonusVelocityY."
+        },
+        {
+          "address": 48566,
+          "bytes": "02400020",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$0020,D0."
+        },
+        {
+          "address": 48570,
+          "bytes": "6700005e",
+          "mnemonic": "BEQ.W",
+          "reason": "Supporting instruction: BEQ.W LAB_06A5."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 48666,
+      "baseline_label": "LAB_06A5",
+      "decision": "named",
+      "name": "ApplyOneShotBounceDamping",
+      "category": "gate",
+      "enclosing_routine": "AdvanceBallFixedPoint",
+      "explanation": "On the nonalternating floor path, test bit four, optionally halve Y velocity, then clear that bit after applying damping.",
+      "evidence": [
+        {
+          "address": 48666,
+          "bytes": "41f8070b",
+          "mnemonic": "LEA",
+          "reason": "On the nonalternating floor path, test bit four, optionally halve Y velocity, then clear that bit after applying damping."
+        },
+        {
+          "address": 48570,
+          "bytes": "6700005e",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0BE1A; operands in R14: LAB_06A5."
+        },
+        {
+          "address": 48674,
+          "bytes": "02400010",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$0010,D0."
+        },
+        {
+          "address": 48678,
+          "bytes": "67000018",
+          "mnemonic": "BEQ.W",
+          "reason": "Supporting instruction: BEQ.W LAB_06A6."
+        },
+        {
+          "address": 48682,
+          "bytes": "4eb90000bf02",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR HalveBonusVelocityY."
+        },
+        {
+          "address": 48696,
+          "bytes": "020000ef",
+          "mnemonic": "ANDI.B",
+          "reason": "Supporting instruction: ANDI.B #$ef,D0."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 48704,
+      "baseline_label": "LAB_06A6",
+      "decision": "named",
+      "name": "CheckHorizontalBounceDamping",
+      "category": "join",
+      "enclosing_routine": "AdvanceBallFixedPoint",
+      "explanation": "Join all vertical bounce-flag paths and test bit two before optionally halving X velocity.",
+      "evidence": [
+        {
+          "address": 48704,
+          "bytes": "41f8070b",
+          "mnemonic": "LEA",
+          "reason": "Join all vertical bounce-flag paths and test bit two before optionally halving X velocity."
+        },
+        {
+          "address": 48608,
+          "bytes": "4ef90000be40",
+          "mnemonic": "JMP",
+          "reason": "Verified incoming JMP targets $0BE40; operands in R14: LAB_06A6."
+        },
+        {
+          "address": 48660,
+          "bytes": "4ef90000be40",
+          "mnemonic": "JMP",
+          "reason": "Verified incoming JMP targets $0BE40; operands in R14: LAB_06A6."
+        },
+        {
+          "address": 48678,
+          "bytes": "67000018",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0BE40; operands in R14: LAB_06A6."
+        },
+        {
+          "address": 48712,
+          "bytes": "02400004",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$0004,D0."
+        },
+        {
+          "address": 48720,
+          "bytes": "4eb90000bf20",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR HalveBonusVelocityX."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 48732,
+      "baseline_label": "LAB_06A7",
+      "decision": "named",
+      "name": "CheckUnreflectedBonusYLimit",
+      "category": "gate",
+      "enclosing_routine": "AdvanceBallFixedPoint",
+      "explanation": "For a Y update that did not cross its floor, compare the zero-extended Y integer with 104 before X integration or retirement.",
+      "evidence": [
+        {
+          "address": 48732,
+          "bytes": "41f806c5",
+          "mnemonic": "LEA",
+          "reason": "For a Y update that did not cross its floor, compare the zero-extended Y integer with 104 before X integration or retirement."
+        },
+        {
+          "address": 48440,
+          "bytes": "b043",
+          "mnemonic": "CMP.W",
+          "reason": "Supporting instruction: CMP.W D3,D0."
+        },
+        {
+          "address": 48442,
+          "bytes": "6d000120",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0BE5C; operands in R14: LAB_06A7."
+        },
+        {
+          "address": 48742,
+          "bytes": "0c400068",
+          "mnemonic": "CMPI.W",
+          "reason": "The no-floor-crossing path tests word 104; the reflected path bypasses it."
+        },
+        {
+          "address": 48746,
+          "bytes": "6d000018",
+          "mnemonic": "BLT.W",
+          "reason": "Supporting instruction: BLT.W IntegrateBonusObjectX."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract. Reflected-floor paths bypass this test; it is not a universal post-reflection clamp."
+    },
+    {
+      "address": 48816,
+      "baseline_label": "LAB_06AA",
+      "decision": "named",
+      "name": "ReturnFromBonusFixedPoint",
+      "category": "return",
+      "enclosing_routine": "AdvanceBallFixedPoint",
+      "explanation": "Return after a retained X update or after the shared retirement path clears its selected slot fields.",
+      "evidence": [
+        {
+          "address": 48816,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after a retained X update or after the shared retirement path clears its selected slot fields."
+        },
+        {
+          "address": 48766,
+          "bytes": "4ef90000beb0",
+          "mnemonic": "JMP",
+          "reason": "Verified incoming JMP targets $0BEB0; operands in R14: LAB_06AA."
+        },
+        {
+          "address": 48808,
+          "bytes": "6cc4",
+          "mnemonic": "BGE.S",
+          "reason": "Supporting instruction: BGE.S RetireBonusObject."
+        },
+        {
+          "address": 48814,
+          "bytes": "6dbe",
+          "mnemonic": "BLT.S",
+          "reason": "Supporting instruction: BLT.S RetireBonusObject."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49020,
+      "baseline_label": "LAB_06B1",
+      "decision": "named",
+      "name": "ScanVacantBallSlot",
+      "category": "loop",
+      "enclosing_routine": "SpawnBonusBall",
+      "explanation": "Search slots three down to zero for an entirely zero flags byte.",
+      "evidence": [
+        {
+          "address": 49020,
+          "bytes": "41f8070b",
+          "mnemonic": "LEA",
+          "reason": "Search slots three down to zero for an entirely zero flags byte."
+        },
+        {
+          "address": 49016,
+          "bytes": "323c0003",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0003,D1."
+        },
+        {
+          "address": 49028,
+          "bytes": "6700000c",
+          "mnemonic": "BEQ.W",
+          "reason": "Supporting instruction: BEQ.W LAB_06B2."
+        },
+        {
+          "address": 49032,
+          "bytes": "5301",
+          "mnemonic": "SUBQ.B",
+          "reason": "Supporting instruction: SUBQ.B #1,D1."
+        },
+        {
+          "address": 49034,
+          "bytes": "6af0",
+          "mnemonic": "BPL.S",
+          "reason": "Verified incoming BPL.S targets $0BF7C; operands in R14: LAB_06B1."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49042,
+      "baseline_label": "LAB_06B2",
+      "decision": "named",
+      "name": "CommitVacantBallSlot",
+      "category": "internal_stage",
+      "enclosing_routine": "SpawnBonusBall",
+      "explanation": "Store the vacant slot cursor before checking whether the 64-ball completion threshold prevents initialization.",
+      "evidence": [
+        {
+          "address": 49042,
+          "bytes": "11c106a1",
+          "mnemonic": "MOVE.B",
+          "reason": "Store the vacant slot cursor before checking whether the 64-ball completion threshold prevents initialization."
+        },
+        {
+          "address": 49028,
+          "bytes": "6700000c",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0BF92; operands in R14: LAB_06B2."
+        },
+        {
+          "address": 49050,
+          "bytes": "0c000040",
+          "mnemonic": "CMPI.B",
+          "reason": "Supporting instruction: CMPI.B #$40,D0."
+        },
+        {
+          "address": 49054,
+          "bytes": "6d00000e",
+          "mnemonic": "BLT.W",
+          "reason": "Supporting instruction: BLT.W InitializeSpawnedBall."
+        },
+        {
+          "address": 49058,
+          "bytes": "11fc0001069d",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$01,BonusSpawningComplete.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract. Committing the cursor does not activate the slot; the completion test follows."
+    },
+    {
+      "address": 49230,
+      "baseline_label": "LAB_06B4",
+      "decision": "named",
+      "name": "SetLeftBallSpawnOrigin",
+      "category": "internal_stage",
+      "enclosing_routine": "SpawnBonusBall",
+      "explanation": "Set X integer four for the nonnegative mixed-selector branch, retaining the copied positive spawn speed.",
+      "evidence": [
+        {
+          "address": 49230,
+          "bytes": "41f806ed",
+          "mnemonic": "LEA",
+          "reason": "Set X integer four for the nonnegative mixed-selector branch, retaining the copied positive spawn speed."
+        },
+        {
+          "address": 49202,
+          "bytes": "1004",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B D4,D0."
+        },
+        {
+          "address": 49204,
+          "bytes": "6a000018",
+          "mnemonic": "BPL.W",
+          "reason": "Verified incoming BPL.W targets $0C04E; operands in R14: LAB_06B4."
+        },
+        {
+          "address": 49234,
+          "bytes": "11bc00041000",
+          "mnemonic": "MOVE.B",
+          "reason": "The admitted left-origin path writes the exact coarse-X byte four."
+        },
+        {
+          "address": 49212,
+          "bytes": "11bc00b61000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$b6,(0,A0,D1.W)."
+        },
+        {
+          "address": 49218,
+          "bytes": "4eb90000beda",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR NegateBonusVelocityX."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49240,
+      "baseline_label": "LAB_06B5",
+      "decision": "named",
+      "name": "ResetBallSpawnDistance",
+      "category": "join",
+      "enclosing_routine": "SpawnBonusBall",
+      "explanation": "Join the left and right origins and clear both distance-accumulator bytes before ramping later spawn settings.",
+      "evidence": [
+        {
+          "address": 49240,
+          "bytes": "423808d5",
+          "mnemonic": "CLR.B",
+          "reason": "Join the left and right origins and clear both distance-accumulator bytes before ramping later spawn settings."
+        },
+        {
+          "address": 49224,
+          "bytes": "4ef90000c058",
+          "mnemonic": "JMP",
+          "reason": "Verified incoming JMP targets $0C058; operands in R14: LAB_06B5."
+        },
+        {
+          "address": 49234,
+          "bytes": "11bc00041000",
+          "mnemonic": "MOVE.B",
+          "reason": "The admitted left-origin path writes the exact coarse-X byte four."
+        },
+        {
+          "address": 49244,
+          "bytes": "423808d6",
+          "mnemonic": "CLR.B",
+          "reason": "Supporting instruction: CLR.B BallSpawnDistanceInteger.W."
+        },
+        {
+          "address": 49248,
+          "bytes": "103808e8",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B BallRoundDifficultyIndex.W,D0."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49292,
+      "baseline_label": "LAB_06B7",
+      "decision": "named",
+      "name": "IncreaseBallSpawnSpeed",
+      "category": "internal_stage",
+      "enclosing_routine": "SpawnBonusBall",
+      "explanation": "Add eight fractional units to the split spawn speed and propagate carry into its integer byte.",
+      "evidence": [
+        {
+          "address": 49292,
+          "bytes": "103808d3",
+          "mnemonic": "MOVE.B",
+          "reason": "Add eight fractional units to the split spawn speed and propagate carry into its integer byte."
+        },
+        {
+          "address": 49266,
+          "bytes": "6d000018",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0C08C; operands in R14: LAB_06B7."
+        },
+        {
+          "address": 49288,
+          "bytes": "6c000018",
+          "mnemonic": "BGE.W",
+          "reason": "Supporting instruction: BGE.W RampBallSpawnGravity."
+        },
+        {
+          "address": 49296,
+          "bytes": "5000",
+          "mnemonic": "ADDQ.B",
+          "reason": "Supporting instruction: ADDQ.B #8,D0."
+        },
+        {
+          "address": 49308,
+          "bytes": "d103",
+          "mnemonic": "ADDX.B",
+          "reason": "ADDX carries the preceding fractional addition into the integer speed byte."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49442,
+      "baseline_label": "LAB_06BB",
+      "decision": "named",
+      "name": "ReturnFromBallSpawn",
+      "category": "return",
+      "enclosing_routine": "SpawnBonusBall",
+      "explanation": "Return from rejected/completed spawn attempts or after ordinary or alternating-ball initialization.",
+      "evidence": [
+        {
+          "address": 49442,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return from rejected/completed spawn attempts or after ordinary or alternating-ball initialization."
+        },
+        {
+          "address": 49036,
+          "bytes": "4ef90000c122",
+          "mnemonic": "JMP",
+          "reason": "Verified incoming JMP targets $0C122; operands in R14: LAB_06BB."
+        },
+        {
+          "address": 49064,
+          "bytes": "4ef90000c122",
+          "mnemonic": "JMP",
+          "reason": "Verified incoming JMP targets $0C122; operands in R14: LAB_06BB."
+        },
+        {
+          "address": 49376,
+          "bytes": "6d000040",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0C122; operands in R14: LAB_06BB."
+        },
+        {
+          "address": 49436,
+          "bytes": "13b020001000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B (0,A0,D2.W),(0,A1,D1.W)."
+        },
+        {
+          "address": 48968,
+          "bytes": "660001d8",
+          "mnemonic": "BNE.W",
+          "reason": "Additional verified incoming BNE.W targets $0C122; operands in R14: LAB_06BB."
+        },
+        {
+          "address": 49010,
+          "bytes": "4ef90000c122",
+          "mnemonic": "JMP",
+          "reason": "Additional verified incoming JMP targets $0C122; operands in R14: LAB_06BB."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49530,
+      "baseline_label": "LAB_06C1",
+      "decision": "named",
+      "name": "DrawNextBallShadow",
+      "category": "loop",
+      "enclosing_routine": "DrawAllBallShadows",
+      "explanation": "Draw one shadow and repeat for slots three through zero using the prepared framebuffer baseline.",
+      "evidence": [
+        {
+          "address": 49530,
+          "bytes": "4eb90000c1e4",
+          "mnemonic": "JSR",
+          "reason": "Draw one shadow and repeat for slots three through zero using the prepared framebuffer baseline."
+        },
+        {
+          "address": 49510,
+          "bytes": "11fc000306a1",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$03,CurrentBonusObjectSlot.W."
+        },
+        {
+          "address": 49520,
+          "bytes": "068700007800",
+          "mnemonic": "ADDI.L",
+          "reason": "Supporting instruction: ADDI.L #$00007800,D7."
+        },
+        {
+          "address": 49526,
+          "bytes": "5987",
+          "mnemonic": "SUBQ.L",
+          "reason": "Supporting instruction: SUBQ.L #4,D7."
+        },
+        {
+          "address": 49536,
+          "bytes": "533806a1",
+          "mnemonic": "SUBQ.B",
+          "reason": "Supporting instruction: SUBQ.B #1,CurrentBonusObjectSlot.W."
+        },
+        {
+          "address": 49540,
+          "bytes": "6af4",
+          "mnemonic": "BPL.S",
+          "reason": "Verified incoming BPL.S targets $0C17A; operands in R14: LAB_06C1."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49626,
+      "baseline_label": "LAB_06C3",
+      "decision": "named",
+      "name": "PrepareRestoredBonusShadowHeight",
+      "category": "join",
+      "enclosing_routine": "RestoreAndDrawBonusShadow",
+      "explanation": "Join after restoring the old shadow or skipping an absent pointer, then select height baseline $B6 for the shared selector.",
+      "evidence": [
+        {
+          "address": 49626,
+          "bytes": "47f806c5",
+          "mnemonic": "LEA",
+          "reason": "Join after restoring the old shadow or skipping an absent pointer, then select height baseline $B6 for the shared selector."
+        },
+        {
+          "address": 49562,
+          "bytes": "6700003e",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0C1DA; operands in R14: LAB_06C3."
+        },
+        {
+          "address": 49620,
+          "bytes": "276c04600460",
+          "mnemonic": "MOVE.L",
+          "reason": "Supporting instruction: MOVE.L (1120,A4),(1120,A3)."
+        },
+        {
+          "address": 49630,
+          "bytes": "303c00b6",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$00b6,D0."
+        },
+        {
+          "address": 49634,
+          "bytes": "600e",
+          "mnemonic": "BRA.S",
+          "reason": "Supporting instruction: BRA.S LAB_06C5."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49650,
+      "baseline_label": "LAB_06C5",
+      "decision": "named",
+      "name": "SelectBonusShadowHeightWindow",
+      "category": "join",
+      "enclosing_routine": "DrawBonusObjectShadow",
+      "explanation": "Subtract Y and $60 from the entry baseline, clear the saved shadow pointer and select an admitted eight-row source window.",
+      "evidence": [
+        {
+          "address": 49650,
+          "bytes": "90337000",
+          "mnemonic": "SUB.B",
+          "reason": "Subtract Y and $60 from the entry baseline, clear the saved shadow pointer and select an admitted eight-row source window."
+        },
+        {
+          "address": 49634,
+          "bytes": "600e",
+          "mnemonic": "BRA.S",
+          "reason": "Verified incoming BRA.S targets $0C1F2; operands in R14: LAB_06C5."
+        },
+        {
+          "address": 49646,
+          "bytes": "303c00b5",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$00b5,D0."
+        },
+        {
+          "address": 49666,
+          "bytes": "42b35000",
+          "mnemonic": "CLR.L",
+          "reason": "Supporting instruction: CLR.L (0,A3,D5.W)."
+        },
+        {
+          "address": 49670,
+          "bytes": "0c400008",
+          "mnemonic": "CMPI.W",
+          "reason": "Supporting instruction: CMPI.W #$0008,D0."
+        },
+        {
+          "address": 49680,
+          "bytes": "41f90000c14c",
+          "mnemonic": "LEA",
+          "reason": "LEA selects $C14C, the source anchor for backward overlapping shadow windows."
+        },
+        {
+          "address": 49686,
+          "bytes": "90c0",
+          "mnemonic": "SUBA.W",
+          "reason": "Twice the admitted height selector is subtracted from the source anchor."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract. $C14C is the backward window anchor, not a newly established table start; its data name belongs to the data-label audit."
+    },
+    {
+      "address": 49728,
+      "baseline_label": "LAB_06C6",
+      "decision": "named",
+      "name": "CheckBonusShadowRightEdge",
+      "category": "gate",
+      "enclosing_routine": "DrawBonusObjectShadow",
+      "explanation": "For coarse X at least 16, keep the interior mask below 168, select the right mask from 168 and reject at 176.",
+      "evidence": [
+        {
+          "address": 49728,
+          "bytes": "0c4100a8",
+          "mnemonic": "CMPI.W",
+          "reason": "For coarse X at least 16, keep the interior mask below 168, select the right mask from 168 and reject at 176."
+        },
+        {
+          "address": 49708,
+          "bytes": "6c000012",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $0C240; operands in R14: LAB_06C6."
+        },
+        {
+          "address": 49732,
+          "bytes": "6d000010",
+          "mnemonic": "BLT.W",
+          "reason": "Supporting instruction: BLT.W LAB_06C7."
+        },
+        {
+          "address": 49736,
+          "bytes": "49f90001969e",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA SpriteRightClipMask,A4."
+        },
+        {
+          "address": 49742,
+          "bytes": "0c4100b0",
+          "mnemonic": "CMPI.W",
+          "reason": "Supporting instruction: CMPI.W #$00b0,D1."
+        },
+        {
+          "address": 49746,
+          "bytes": "6c000070",
+          "mnemonic": "BGE.W",
+          "reason": "Supporting instruction: BGE.W LAB_06C9."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49750,
+      "baseline_label": "LAB_06C7",
+      "decision": "named",
+      "name": "LocateBonusShadowDestination",
+      "category": "join",
+      "enclosing_routine": "DrawBonusObjectShadow",
+      "explanation": "Join accepted masks, derive fine rotation and aligned destination, and initialize the eight-row loop.",
+      "evidence": [
+        {
+          "address": 49750,
+          "bytes": "1e01",
+          "mnemonic": "MOVE.B",
+          "reason": "Join accepted masks, derive fine rotation and aligned destination, and initialize the eight-row loop."
+        },
+        {
+          "address": 49726,
+          "bytes": "6016",
+          "mnemonic": "BRA.S",
+          "reason": "Verified incoming BRA.S targets $0C256; operands in R14: LAB_06C7."
+        },
+        {
+          "address": 49732,
+          "bytes": "6d000010",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0C256; operands in R14: LAB_06C7."
+        },
+        {
+          "address": 49752,
+          "bytes": "02470007",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$0007,D7."
+        },
+        {
+          "address": 49766,
+          "bytes": "d2c1",
+          "mnemonic": "ADDA.W",
+          "reason": "Supporting instruction: ADDA.W D1,A1."
+        },
+        {
+          "address": 49768,
+          "bytes": "3c3c0007",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0007,D6."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49812,
+      "baseline_label": "LAB_06C8",
+      "decision": "named",
+      "name": "ComposeBonusShadowRow",
+      "category": "loop",
+      "enclosing_routine": "DrawBonusObjectShadow",
+      "explanation": "Consume one source word, rotate and clip it, compose two destination words, then step 160 bytes through eight rows.",
+      "evidence": [
+        {
+          "address": 49812,
+          "bytes": "7000",
+          "mnemonic": "MOVEQ",
+          "reason": "Consume one source word, rotate and clip it, compose two destination words, then step 160 bytes through eight rows."
+        },
+        {
+          "address": 49778,
+          "bytes": "66000020",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0C294; operands in R14: LAB_06C8."
+        },
+        {
+          "address": 49798,
+          "bytes": "6700000c",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0C294; operands in R14: LAB_06C8."
+        },
+        {
+          "address": 49814,
+          "bytes": "3018",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W (A0)+,D0."
+        },
+        {
+          "address": 49822,
+          "bytes": "c084",
+          "mnemonic": "AND.L",
+          "reason": "Supporting instruction: AND.L D4,D0."
+        },
+        {
+          "address": 49852,
+          "bytes": "43e900a0",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA (160,A1),A1."
+        },
+        {
+          "address": 49856,
+          "bytes": "51ceffd2",
+          "mnemonic": "DBF",
+          "reason": "Verified incoming DBF targets $0C294; operands in R14: D6,LAB_06C8."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49860,
+      "baseline_label": "LAB_06C9",
+      "decision": "named",
+      "name": "ReturnFromBonusShadowDraw",
+      "category": "return",
+      "enclosing_routine": "DrawBonusObjectShadow",
+      "explanation": "Return after height or horizontal rejection, or after all admitted shadow rows.",
+      "evidence": [
+        {
+          "address": 49860,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after height or horizontal rejection, or after all admitted shadow rows."
+        },
+        {
+          "address": 49674,
+          "bytes": "6c0000b8",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $0C2C4; operands in R14: LAB_06C9."
+        },
+        {
+          "address": 49722,
+          "bytes": "6d000088",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0C2C4; operands in R14: LAB_06C9."
+        },
+        {
+          "address": 49746,
+          "bytes": "6c000070",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $0C2C4; operands in R14: LAB_06C9."
+        },
+        {
+          "address": 49856,
+          "bytes": "51ceffd2",
+          "mnemonic": "DBF",
+          "reason": "Supporting instruction: DBF D6,LAB_06C8."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49896,
+      "baseline_label": "LAB_06CB",
+      "decision": "named",
+      "name": "DrawNextBallSprite",
+      "category": "loop",
+      "enclosing_routine": "DrawAllBallSprites",
+      "explanation": "Choose the ball graphic by kind and phase, draw it, save its framebuffer pointer and repeat through four slots.",
+      "evidence": [
+        {
+          "address": 49896,
+          "bytes": "207c0001e2bc",
+          "mnemonic": "MOVEA.L",
+          "reason": "Choose the ball graphic by kind and phase, draw it, save its framebuffer pointer and repeat through four slots."
+        },
+        {
+          "address": 49892,
+          "bytes": "363c0003",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0003,D3."
+        },
+        {
+          "address": 49928,
+          "bytes": "c8fc06e0",
+          "mnemonic": "MULU",
+          "reason": "Supporting instruction: MULU #$06e0,D4."
+        },
+        {
+          "address": 49940,
+          "bytes": "d844",
+          "mnemonic": "ADD.W",
+          "reason": "Supporting instruction: ADD.W D4,D4."
+        },
+        {
+          "address": 49944,
+          "bytes": "4eb90001bafe",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBonusSpriteAndShield."
+        },
+        {
+          "address": 49954,
+          "bytes": "2d894000",
+          "mnemonic": "MOVE.L",
+          "reason": "Supporting instruction: MOVE.L A1,(0,A6,D4.W)."
+        },
+        {
+          "address": 49958,
+          "bytes": "51cbffc0",
+          "mnemonic": "DBF",
+          "reason": "Verified incoming DBF targets $0C2E8; operands in R14: D3,LAB_06CB."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 49978,
+      "baseline_label": "LAB_06CD",
+      "decision": "named",
+      "name": "ClearNextBallContactFlags",
+      "category": "loop",
+      "enclosing_routine": "CheckBonusCollisions",
+      "explanation": "Clear fighter and shield contact bytes for slots three through zero before calculating this pass contacts.",
+      "evidence": [
+        {
+          "address": 49978,
+          "bytes": "42300000",
+          "mnemonic": "CLR.B",
+          "reason": "Clear fighter and shield contact bytes for slots three through zero before calculating this pass contacts."
+        },
+        {
+          "address": 49964,
+          "bytes": "41f806a7",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA BallFighterContactFlags.W,A0."
+        },
+        {
+          "address": 49968,
+          "bytes": "43f806b1",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA BallShieldContactFlags.W,A1."
+        },
+        {
+          "address": 49974,
+          "bytes": "103c0003",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$03,D0."
+        },
+        {
+          "address": 49982,
+          "bytes": "42310000",
+          "mnemonic": "CLR.B",
+          "reason": "Supporting instruction: CLR.B (0,A1,D0.W)."
+        },
+        {
+          "address": 49986,
+          "bytes": "51c8fff6",
+          "mnemonic": "DBF",
+          "reason": "Verified incoming DBF targets $0C33A; operands in R14: D0,LAB_06CD."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 50016,
+      "baseline_label": "LAB_06CE",
+      "decision": "named",
+      "name": "TestNextBallContactSlot",
+      "category": "loop",
+      "enclosing_routine": "CheckBonusCollisions",
+      "explanation": "Locate the current slot saved framebuffer, then restore and test its old silhouette when admitted.",
+      "evidence": [
+        {
+          "address": 50016,
+          "bytes": "3803",
+          "mnemonic": "MOVE.W",
+          "reason": "Locate the current slot saved framebuffer, then restore and test its old silhouette when admitted."
+        },
+        {
+          "address": 50012,
+          "bytes": "363c0003",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0003,D3."
+        },
+        {
+          "address": 50018,
+          "bytes": "e544",
+          "mnemonic": "ASL.W",
+          "reason": "Supporting instruction: ASL.W #2,D4."
+        },
+        {
+          "address": 50024,
+          "bytes": "6700007c",
+          "mnemonic": "BEQ.W",
+          "reason": "Supporting instruction: BEQ.W LAB_06D1."
+        },
+        {
+          "address": 50082,
+          "bytes": "4eb90001bca8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR RestoreSpriteBackgroundAtPixelX."
+        },
+        {
+          "address": 50150,
+          "bytes": "51cbff78",
+          "mnemonic": "DBF",
+          "reason": "Verified incoming DBF targets $0C360; operands in R14: D3,LAB_06CE."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 50112,
+      "baseline_label": "LAB_06CF",
+      "decision": "named",
+      "name": "IntersectBallContactMasks",
+      "category": "join",
+      "enclosing_routine": "CheckBonusCollisions",
+      "explanation": "Run fighter/shield mask intersection after old-sprite restoration and the applicable horizontal gate.",
+      "evidence": [
+        {
+          "address": 50112,
+          "bytes": "4eb90001bdba",
+          "mnemonic": "JSR",
+          "reason": "Run fighter/shield mask intersection after old-sprite restoration and the applicable horizontal gate."
+        },
+        {
+          "address": 50092,
+          "bytes": "66000012",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0C3C0; operands in R14: LAB_06CF."
+        },
+        {
+          "address": 50096,
+          "bytes": "0c410077",
+          "mnemonic": "CMPI.W",
+          "reason": "Supporting instruction: CMPI.W #$0077,D1."
+        },
+        {
+          "address": 50104,
+          "bytes": "0c41010e",
+          "mnemonic": "CMPI.W",
+          "reason": "Supporting instruction: CMPI.W #$010e,D1."
+        },
+        {
+          "address": 50108,
+          "bytes": "6c000028",
+          "mnemonic": "BGE.W",
+          "reason": "Supporting instruction: BGE.W LAB_06D1."
+        },
+        {
+          "address": 50118,
+          "bytes": "4a80",
+          "mnemonic": "TST.L",
+          "reason": "Supporting instruction: TST.L D0."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 50134,
+      "baseline_label": "LAB_06D0",
+      "decision": "named",
+      "name": "CheckBallShieldContactResult",
+      "category": "join",
+      "enclosing_routine": "CheckBonusCollisions",
+      "explanation": "Join after optional D0 fighter-contact recording, then test D1 and record the shield-contact byte when nonzero.",
+      "evidence": [
+        {
+          "address": 50134,
+          "bytes": "4a81",
+          "mnemonic": "TST.L",
+          "reason": "Join after optional D0 fighter-contact recording, then test D1 and record the shield-contact byte when nonzero."
+        },
+        {
+          "address": 50120,
+          "bytes": "6700000c",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0C3D6; operands in R14: LAB_06D0."
+        },
+        {
+          "address": 50128,
+          "bytes": "13bc00013000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$01,(0,A1,D3.W)."
+        },
+        {
+          "address": 50136,
+          "bytes": "6700000c",
+          "mnemonic": "BEQ.W",
+          "reason": "Supporting instruction: BEQ.W LAB_06D1."
+        },
+        {
+          "address": 50144,
+          "bytes": "13bc00013000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$01,(0,A1,D3.W)."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 50150,
+      "baseline_label": "LAB_06D1",
+      "decision": "named",
+      "name": "AdvanceBallContactSlot",
+      "category": "loop",
+      "enclosing_routine": "CheckBonusCollisions",
+      "explanation": "Continue the four-slot contact loop after skipped visits or completed result recording.",
+      "evidence": [
+        {
+          "address": 50150,
+          "bytes": "51cbff78",
+          "mnemonic": "DBF",
+          "reason": "Continue the four-slot contact loop after skipped visits or completed result recording."
+        },
+        {
+          "address": 50024,
+          "bytes": "6700007c",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0C3E6; operands in R14: LAB_06D1."
+        },
+        {
+          "address": 50100,
+          "bytes": "6d000030",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0C3E6; operands in R14: LAB_06D1."
+        },
+        {
+          "address": 50108,
+          "bytes": "6c000028",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $0C3E6; operands in R14: LAB_06D1."
+        },
+        {
+          "address": 50136,
+          "bytes": "6700000c",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0C3E6; operands in R14: LAB_06D1."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 50364,
+      "baseline_label": "LAB_06D4",
+      "decision": "named",
+      "name": "ReturnFromShieldPoseSelection",
+      "category": "return",
+      "enclosing_routine": "SelectShieldPose",
+      "explanation": "Return when the hit latch suppresses shield input or after storing selected shield and fighter state.",
+      "evidence": [
+        {
+          "address": 50364,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return when the hit latch suppresses shield input or after storing selected shield and fighter state."
+        },
+        {
+          "address": 50166,
+          "bytes": "660000c4",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0C4BC; operands in R14: LAB_06D4."
+        },
+        {
+          "address": 50352,
+          "bytes": "13b010002000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B (0,A0,D1.W),(0,A1,D2.W)."
+        },
+        {
+          "address": 50358,
+          "bytes": "023100f82000",
+          "mnemonic": "ANDI.B",
+          "reason": "Supporting instruction: ANDI.B #$f8,(0,A1,D2.W)."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 50562,
+      "baseline_label": "LAB_06E1",
+      "decision": "named",
+      "name": "ResidualDrawHighHexNibble",
+      "category": "join",
+      "enclosing_routine": "ResidualDrawHudHex8",
+      "explanation": "Draw the high nibble after retaining a numeric glyph index or adding seven for an alphabetic digit.",
+      "evidence": [
+        {
+          "address": 50562,
+          "bytes": "4eb87c32",
+          "mnemonic": "JSR",
+          "reason": "Draw the high nibble after retaining a numeric glyph index or adding seven for an alphabetic digit."
+        },
+        {
+          "address": 50546,
+          "bytes": "e848",
+          "mnemonic": "LSR.W",
+          "reason": "Supporting instruction: LSR.W #4,D0."
+        },
+        {
+          "address": 50548,
+          "bytes": "0240000f",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$000f,D0."
+        },
+        {
+          "address": 50556,
+          "bytes": "6d000004",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0C582; operands in R14: LAB_06E1."
+        },
+        {
+          "address": 50560,
+          "bytes": "5e40",
+          "mnemonic": "ADDQ.W",
+          "reason": "Supporting instruction: ADDQ.W #7,D0."
+        }
+      ],
+      "limits": "Internal branch in a residual printer; no external entry into the residual printer family is established. Local instruction behavior does not establish ordinary gameplay reachability."
+    },
+    {
+      "address": 50584,
+      "baseline_label": "LAB_06E2",
+      "decision": "named",
+      "name": "ResidualDrawLowHexNibble",
+      "category": "join",
+      "enclosing_routine": "ResidualDrawHudHex8",
+      "explanation": "Draw the low nibble after its numeric/alphabetic adjustment, then advance the column and restore saved registers.",
+      "evidence": [
+        {
+          "address": 50584,
+          "bytes": "4eb87c32",
+          "mnemonic": "JSR",
+          "reason": "Draw the low nibble after its numeric/alphabetic adjustment, then advance the column and restore saved registers."
+        },
+        {
+          "address": 50568,
+          "bytes": "3002",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W D2,D0."
+        },
+        {
+          "address": 50570,
+          "bytes": "0240000f",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$000f,D0."
+        },
+        {
+          "address": 50578,
+          "bytes": "6d000004",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0C598; operands in R14: LAB_06E2."
+        },
+        {
+          "address": 50582,
+          "bytes": "5e40",
+          "mnemonic": "ADDQ.W",
+          "reason": "Supporting instruction: ADDQ.W #7,D0."
+        },
+        {
+          "address": 50590,
+          "bytes": "4cdf0005",
+          "mnemonic": "MOVEM.L",
+          "reason": "Supporting instruction: MOVEM.L (A7)+,D0/D2."
+        }
+      ],
+      "limits": "Internal branch in a residual printer; no external entry into the residual printer family is established. Local instruction behavior does not establish ordinary gameplay reachability."
+    },
+    {
+      "address": 50694,
+      "baseline_label": "LAB_06E5",
+      "decision": "named",
+      "name": "ClearBombBonusSavedPointers",
+      "category": "loop",
+      "enclosing_routine": "EnterBombBonusRound",
+      "explanation": "Clear all ten saved framebuffer pointers and all ten saved shadow pointers before human turns.",
+      "evidence": [
+        {
+          "address": 50694,
+          "bytes": "4298",
+          "mnemonic": "CLR.L",
+          "reason": "Clear all ten saved framebuffer pointers and all ten saved shadow pointers before human turns."
+        },
+        {
+          "address": 50682,
+          "bytes": "41f8077a",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA BonusObjectPreviousFramebuffers.W,A0."
+        },
+        {
+          "address": 50686,
+          "bytes": "43f807a2",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA BonusObjectShadowPointers.W,A1."
+        },
+        {
+          "address": 50690,
+          "bytes": "3e3c0009",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0009,D7."
+        },
+        {
+          "address": 50696,
+          "bytes": "4299",
+          "mnemonic": "CLR.L",
+          "reason": "Supporting instruction: CLR.L (A1)+."
+        },
+        {
+          "address": 50698,
+          "bytes": "51cffffa",
+          "mnemonic": "DBF",
+          "reason": "Verified incoming DBF targets $0C606; operands in R14: D7,LAB_06E5."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 50702,
+      "baseline_label": "LAB_06E6",
+      "decision": "named",
+      "name": "TryBombBonusPlayer",
+      "category": "gate",
+      "enclosing_routine": "EnterBombBonusRound",
+      "explanation": "Load the selected player, skip a zero human-control byte, and initialize an admitted human turn.",
+      "evidence": [
+        {
+          "address": 50702,
+          "bytes": "4242",
+          "mnemonic": "CLR.W",
+          "reason": "Load the selected player, skip a zero human-control byte, and initialize an admitted human turn."
+        },
+        {
+          "address": 50704,
+          "bytes": "14380679",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B SequenceFighterSlot.W,D2."
+        },
+        {
+          "address": 50708,
+          "bytes": "41f80609",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA HumanControlledFighters.W,A0."
+        },
+        {
+          "address": 50716,
+          "bytes": "67000148",
+          "mnemonic": "BEQ.W",
+          "reason": "Supporting instruction: BEQ.W LAB_06EB."
+        },
+        {
+          "address": 50744,
+          "bytes": "4eb90000ba02",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR InitializeBonusState."
+        },
+        {
+          "address": 51064,
+          "bytes": "4ef90000c60e",
+          "mnemonic": "JMP",
+          "reason": "Verified incoming JMP targets $0C60E; operands in R14: LAB_06E6."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 50862,
+      "baseline_label": "LAB_06E7",
+      "decision": "named",
+      "name": "WaitForBombBonusOutcome",
+      "category": "loop",
+      "enclosing_routine": "EnterBombBonusRound",
+      "explanation": "Service frames until a hit occurs or spawning is complete and the observed active count is zero.",
+      "evidence": [
+        {
+          "address": 50862,
+          "bytes": "4eb90000c82e",
+          "mnemonic": "JSR",
+          "reason": "Service frames until a hit occurs or spawning is complete and the observed active count is zero."
+        },
+        {
+          "address": 50872,
+          "bytes": "66000040",
+          "mnemonic": "BNE.W",
+          "reason": "Supporting instruction: BNE.W LAB_06E8."
+        },
+        {
+          "address": 50880,
+          "bytes": "67ec",
+          "mnemonic": "BEQ.S",
+          "reason": "Verified incoming BEQ.S targets $0C6AE; operands in R14: LAB_06E7."
+        },
+        {
+          "address": 50886,
+          "bytes": "66e6",
+          "mnemonic": "BNE.S",
+          "reason": "Verified incoming BNE.S targets $0C6AE; operands in R14: LAB_06E7."
+        },
+        {
+          "address": 50892,
+          "bytes": "303c0050",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0050,D0."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 50938,
+      "baseline_label": "LAB_06E8",
+      "decision": "named",
+      "name": "BeginBombBonusHitReaction",
+      "category": "internal_stage",
+      "enclosing_routine": "EnterBombBonusRound",
+      "explanation": "Clear recovery, set hit class one and force the reaction move selected by contact handling.",
+      "evidence": [
+        {
+          "address": 50938,
+          "bytes": "14380679",
+          "mnemonic": "MOVE.B",
+          "reason": "Clear recovery, set hit class one and force the reaction move selected by contact handling."
+        },
+        {
+          "address": 50872,
+          "bytes": "66000040",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0C6FA; operands in R14: LAB_06E8."
+        },
+        {
+          "address": 50946,
+          "bytes": "42302000",
+          "mnemonic": "CLR.B",
+          "reason": "Supporting instruction: CLR.B (0,A0,D2.W)."
+        },
+        {
+          "address": 50954,
+          "bytes": "11bc00012000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$01,(0,A0,D2.W)."
+        },
+        {
+          "address": 50960,
+          "bytes": "103808d8",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B BonusHitReactionMove.W,D0."
+        },
+        {
+          "address": 50972,
+          "bytes": "4eb900009830",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR ForceFighterMove."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 50978,
+      "baseline_label": "LAB_06E9",
+      "decision": "named",
+      "name": "DrainBombBonusAfterHit",
+      "category": "loop",
+      "enclosing_routine": "EnterBombBonusRound",
+      "explanation": "Repeat recovery-aware animation and frame service while the bomb active-count observation remains nonzero.",
+      "evidence": [
+        {
+          "address": 50978,
+          "bytes": "4240",
+          "mnemonic": "CLR.W",
+          "reason": "Repeat recovery-aware animation and frame service while the bomb active-count observation remains nonzero."
+        },
+        {
+          "address": 50992,
+          "bytes": "4a302000",
+          "mnemonic": "TST.B",
+          "reason": "Supporting instruction: TST.B (0,A0,D2.W)."
+        },
+        {
+          "address": 50996,
+          "bytes": "66000008",
+          "mnemonic": "BNE.W",
+          "reason": "Supporting instruction: BNE.W LAB_06EA."
+        },
+        {
+          "address": 51018,
+          "bytes": "4eb90000c82e",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR ServiceBombBonusFrame."
+        },
+        {
+          "address": 51024,
+          "bytes": "1038069e",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B BonusActiveObjectCount.W,D0."
+        },
+        {
+          "address": 51028,
+          "bytes": "66cc",
+          "mnemonic": "BNE.S",
+          "reason": "Verified incoming BNE.S targets $0C722; operands in R14: LAB_06E9."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract. The count is the existing ordered service observation, not a simultaneous recount of final flags."
+    },
+    {
+      "address": 51006,
+      "baseline_label": "LAB_06EA",
+      "decision": "named",
+      "name": "PresentBombBonusHitDrainFrame",
+      "category": "join",
+      "enclosing_routine": "EnterBombBonusRound",
+      "explanation": "Join after optional recovery animation, queue the reaction sound and service a bomb frame with hold byte three.",
+      "evidence": [
+        {
+          "address": 51006,
+          "bytes": "4eb90000ba5a",
+          "mnemonic": "JSR",
+          "reason": "Join after optional recovery animation, queue the reaction sound and service a bomb frame with hold byte three."
+        },
+        {
+          "address": 50996,
+          "bytes": "66000008",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0C73E; operands in R14: LAB_06EA."
+        },
+        {
+          "address": 51000,
+          "bytes": "4eb9000098f8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR UpdateFighterAnimation."
+        },
+        {
+          "address": 51012,
+          "bytes": "11fc000307d1",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$03,SceneHoldVBlanks.W."
+        },
+        {
+          "address": 51018,
+          "bytes": "4eb90000c82e",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR ServiceBombBonusFrame."
+        },
+        {
+          "address": 51034,
+          "bytes": "4238069f",
+          "mnemonic": "CLR.B",
+          "reason": "The original CLR.B operand is $69F (BallBonusEnabled), not the bomb enable byte."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract. After the drain, $C75A clears BallBonusEnabled at $69F; annotation does not substitute BombBonusEnabled."
+    },
+    {
+      "address": 51046,
+      "baseline_label": "LAB_06EB",
+      "decision": "named",
+      "name": "NextBombBonusPlayer",
+      "category": "loop",
+      "enclosing_routine": "EnterBombBonusRound",
+      "explanation": "Decrement the player byte, exit if negative, otherwise store it in both selectors and try the remaining turn.",
+      "evidence": [
+        {
+          "address": 51046,
+          "bytes": "12380679",
+          "mnemonic": "MOVE.B",
+          "reason": "Decrement the player byte, exit if negative, otherwise store it in both selectors and try the remaining turn."
+        },
+        {
+          "address": 50716,
+          "bytes": "67000148",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0C766; operands in R14: LAB_06EB."
+        },
+        {
+          "address": 50932,
+          "bytes": "4ef90000c766",
+          "mnemonic": "JMP",
+          "reason": "Verified incoming JMP targets $0C766; operands in R14: LAB_06EB."
+        },
+        {
+          "address": 51050,
+          "bytes": "5301",
+          "mnemonic": "SUBQ.B",
+          "reason": "Supporting instruction: SUBQ.B #1,D1."
+        },
+        {
+          "address": 51052,
+          "bytes": "6b000010",
+          "mnemonic": "BMI.W",
+          "reason": "Supporting instruction: BMI.W LAB_06EC."
+        },
+        {
+          "address": 51064,
+          "bytes": "4ef90000c60e",
+          "mnemonic": "JMP",
+          "reason": "Supporting instruction: JMP LAB_06E6."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51070,
+      "baseline_label": "LAB_06EC",
+      "decision": "named",
+      "name": "FinishBombBonusRound",
+      "category": "internal_stage",
+      "enclosing_routine": "EnterBombBonusRound",
+      "explanation": "Wait, restore the lower scene and saved fight speed, disable mask capture and return to mode one after both human-slot decisions.",
+      "evidence": [
+        {
+          "address": 51070,
+          "bytes": "323c0028",
+          "mnemonic": "MOVE.W",
+          "reason": "Wait, restore the lower scene and saved fight speed, disable mask capture and return to mode one after both human-slot decisions."
+        },
+        {
+          "address": 51052,
+          "bytes": "6b000010",
+          "mnemonic": "BMI.W",
+          "reason": "Verified incoming BMI.W targets $0C77E; operands in R14: LAB_06EC."
+        },
+        {
+          "address": 51078,
+          "bytes": "4eb90000c7c4",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR ResetBombBonusScene."
+        },
+        {
+          "address": 51096,
+          "bytes": "4279000096dc",
+          "mnemonic": "CLR.W",
+          "reason": "Supporting instruction: CLR.W FighterMaskCaptureEnabled."
+        },
+        {
+          "address": 51102,
+          "bytes": "4279000096de",
+          "mnemonic": "CLR.W",
+          "reason": "Supporting instruction: CLR.W SecondaryMaskCaptureEnabled."
+        },
+        {
+          "address": 51120,
+          "bytes": "11c0060f",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B D0,FightSpeedSelection.W."
+        },
+        {
+          "address": 51132,
+          "bytes": "11fc00010678",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$01,GameMode.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51272,
+      "baseline_label": "LAB_06EF",
+      "decision": "named",
+      "name": "UpdateActiveBombBonusFighter",
+      "category": "internal_stage",
+      "enclosing_routine": "ServiceBombBonusFrame",
+      "explanation": "Translate input and update fighter animation when the player-hit latch is clear.",
+      "evidence": [
+        {
+          "address": 51272,
+          "bytes": "4eb86d24",
+          "mnemonic": "JSR",
+          "reason": "Translate input and update fighter animation when the player-hit latch is clear."
+        },
+        {
+          "address": 51256,
+          "bytes": "4a3806a5",
+          "mnemonic": "TST.B",
+          "reason": "Supporting instruction: TST.B BonusPlayerHit.W."
+        },
+        {
+          "address": 51260,
+          "bytes": "6700000a",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0C848; operands in R14: LAB_06EF."
+        },
+        {
+          "address": 51264,
+          "bytes": "11fc0002060f",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$02,FightSpeedSelection.W."
+        },
+        {
+          "address": 51276,
+          "bytes": "4eb9000098f8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR UpdateFighterAnimation."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51282,
+      "baseline_label": "LAB_06F0",
+      "decision": "named",
+      "name": "DrawBombBonusFrameObjects",
+      "category": "join",
+      "enclosing_routine": "ServiceBombBonusFrame",
+      "explanation": "Join hit and active-player paths to draw the fighter, kick strip and explosions before filtering and swapping.",
+      "evidence": [
+        {
+          "address": 51282,
+          "bytes": "4eb900009376",
+          "mnemonic": "JSR",
+          "reason": "Join hit and active-player paths to draw the fighter, kick strip and explosions before filtering and swapping."
+        },
+        {
+          "address": 51270,
+          "bytes": "600a",
+          "mnemonic": "BRA.S",
+          "reason": "Verified incoming BRA.S targets $0C852; operands in R14: LAB_06F0."
+        },
+        {
+          "address": 51276,
+          "bytes": "4eb9000098f8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR UpdateFighterAnimation."
+        },
+        {
+          "address": 51304,
+          "bytes": "4eb90000c88a",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBombKickContactStrip."
+        },
+        {
+          "address": 51310,
+          "bytes": "4eb90000ccfc",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawActiveBombExplosions."
+        },
+        {
+          "address": 51322,
+          "bytes": "4eb865a6",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR WaitAndSwapFightFrame.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51370,
+      "baseline_label": "LAB_06F2",
+      "decision": "named",
+      "name": "CheckBombKickPoseHold",
+      "category": "gate",
+      "enclosing_routine": "DrawBombKickContactStrip",
+      "explanation": "For admitted pose $20 or $15, retain its index and test the hold byte before constructing the contact strip.",
+      "evidence": [
+        {
+          "address": 51370,
+          "bytes": "16307000",
+          "mnemonic": "MOVE.B",
+          "reason": "For admitted pose $20 or $15, retain its index and test the hold byte before constructing the contact strip."
+        },
+        {
+          "address": 51356,
+          "bytes": "6700000c",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0C8AA; operands in R14: LAB_06F2."
+        },
+        {
+          "address": 51366,
+          "bytes": "66000064",
+          "mnemonic": "BNE.W",
+          "reason": "Supporting instruction: BNE.W LAB_06F5."
+        },
+        {
+          "address": 51378,
+          "bytes": "0c3000037000",
+          "mnemonic": "CMPI.B",
+          "reason": "Supporting instruction: CMPI.B #$03,(0,A0,D7.W)."
+        },
+        {
+          "address": 51384,
+          "bytes": "6c000052",
+          "mnemonic": "BGE.W",
+          "reason": "Supporting instruction: BGE.W LAB_06F5."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51428,
+      "baseline_label": "LAB_06F3",
+      "decision": "named",
+      "name": "LocateMirroredBombKickStrip",
+      "category": "internal_stage",
+      "enclosing_routine": "DrawBombKickContactStrip",
+      "explanation": "On nonzero facing, compute strip X as fighter X plus 40, minus pose span, plus one using byte arithmetic.",
+      "evidence": [
+        {
+          "address": 51428,
+          "bytes": "06010028",
+          "mnemonic": "ADDI.B",
+          "reason": "On nonzero facing, compute strip X as fighter X plus 40, minus pose span, plus one using byte arithmetic."
+        },
+        {
+          "address": 51412,
+          "bytes": "4a307000",
+          "mnemonic": "TST.B",
+          "reason": "Supporting instruction: TST.B (0,A0,D7.W)."
+        },
+        {
+          "address": 51416,
+          "bytes": "6600000a",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0C8E4; operands in R14: LAB_06F3."
+        },
+        {
+          "address": 51432,
+          "bytes": "92313000",
+          "mnemonic": "SUB.B",
+          "reason": "Supporting instruction: SUB.B (0,A1,D3.W),D1."
+        },
+        {
+          "address": 51436,
+          "bytes": "5201",
+          "mnemonic": "ADDQ.B",
+          "reason": "Supporting instruction: ADDQ.B #1,D1."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51438,
+      "baseline_label": "LAB_06F4",
+      "decision": "named",
+      "name": "DrawSelectedBombKickStrip",
+      "category": "join",
+      "enclosing_routine": "DrawBombKickContactStrip",
+      "explanation": "Join facing-specific X calculations and draw the one-row strip at Y 184 with restore recording requested.",
+      "evidence": [
+        {
+          "address": 51438,
+          "bytes": "343c00b8",
+          "mnemonic": "MOVE.W",
+          "reason": "Join facing-specific X calculations and draw the one-row strip at Y 184 with restore recording requested."
+        },
+        {
+          "address": 51426,
+          "bytes": "600a",
+          "mnemonic": "BRA.S",
+          "reason": "Verified incoming BRA.S targets $0C8EE; operands in R14: LAB_06F4."
+        },
+        {
+          "address": 51442,
+          "bytes": "3c3c0001",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0001,D6."
+        },
+        {
+          "address": 51446,
+          "bytes": "303c0001",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0001,D0."
+        },
+        {
+          "address": 51450,
+          "bytes": "207c00022dbc",
+          "mnemonic": "MOVEA.L",
+          "reason": "Supporting instruction: MOVEA.L #$00022dbc,A0."
+        },
+        {
+          "address": 51462,
+          "bytes": "4eb90001bb12",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR BlitMaskedObject."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51468,
+      "baseline_label": "LAB_06F5",
+      "decision": "named",
+      "name": "ReturnFromBombKickStrip",
+      "category": "return",
+      "enclosing_routine": "DrawBombKickContactStrip",
+      "explanation": "Return after pose/hold rejection or after drawing the admitted kick-contact strip.",
+      "evidence": [
+        {
+          "address": 51468,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after pose/hold rejection or after drawing the admitted kick-contact strip."
+        },
+        {
+          "address": 51366,
+          "bytes": "66000064",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0C90C; operands in R14: LAB_06F5."
+        },
+        {
+          "address": 51384,
+          "bytes": "6c000052",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $0C90C; operands in R14: LAB_06F5."
+        },
+        {
+          "address": 51462,
+          "bytes": "4eb90001bb12",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR BlitMaskedObject."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51600,
+      "baseline_label": "LAB_06FB",
+      "decision": "named",
+      "name": "ReturnFromBombObjectService",
+      "category": "return",
+      "enclosing_routine": "ServiceBombBonusObjects",
+      "explanation": "Return after admission rejection, after a hit suppresses the post-scan spawn call, or after a completed spawn attempt.",
+      "evidence": [
+        {
+          "address": 51600,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after admission rejection, after a hit suppresses the post-scan spawn call, or after a completed spawn attempt."
+        },
+        {
+          "address": 51508,
+          "bytes": "6700005a",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0C990; operands in R14: LAB_06FB."
+        },
+        {
+          "address": 51518,
+          "bytes": "66000050",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0C990; operands in R14: LAB_06FB."
+        },
+        {
+          "address": 51590,
+          "bytes": "66000008",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0C990; operands in R14: LAB_06FB."
+        },
+        {
+          "address": 51594,
+          "bytes": "4eb90000c99e",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR SpawnBombWhenReady."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51888,
+      "baseline_label": "LAB_0706",
+      "decision": "named",
+      "name": "ConvertBombSpawnColumnToPosition",
+      "category": "join",
+      "enclosing_routine": "SpawnBombWhenReady",
+      "explanation": "Join initial-pattern and random columns, multiply by eight, add 16 and write starting coordinates.",
+      "evidence": [
+        {
+          "address": 51888,
+          "bytes": "e74c",
+          "mnemonic": "LSL.W",
+          "reason": "Join initial-pattern and random columns, multiply by eight, add 16 and write starting coordinates."
+        },
+        {
+          "address": 51872,
+          "bytes": "6d00000e",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0CAB0; operands in R14: LAB_0706."
+        },
+        {
+          "address": 51880,
+          "bytes": "0240000f",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$000f,D0."
+        },
+        {
+          "address": 51884,
+          "bytes": "5640",
+          "mnemonic": "ADDQ.W",
+          "reason": "Supporting instruction: ADDQ.W #3,D0."
+        },
+        {
+          "address": 51890,
+          "bytes": "06440010",
+          "mnemonic": "ADDI.W",
+          "reason": "Supporting instruction: ADDI.W #$0010,D4."
+        },
+        {
+          "address": 51894,
+          "bytes": "118410e2",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B D4,(-30,A0,D1.W)."
+        },
+        {
+          "address": 51902,
+          "bytes": "11bc005610ba",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$56,(-70,A0,D1.W)."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51992,
+      "baseline_label": "LAB_070A",
+      "decision": "named",
+      "name": "FinishBombSpawnInitialization",
+      "category": "join",
+      "enclosing_routine": "SpawnBombWhenReady",
+      "explanation": "Join after the count-27 base-fuse-wait decision at the original NOP, immediately before the common return.",
+      "evidence": [
+        {
+          "address": 51992,
+          "bytes": "4e71",
+          "mnemonic": "NOP",
+          "reason": "Join after the count-27 base-fuse-wait decision at the original NOP, immediately before the common return."
+        },
+        {
+          "address": 51978,
+          "bytes": "0c38001b069c",
+          "mnemonic": "CMPI.B",
+          "reason": "Supporting instruction: CMPI.B #$1b,BonusSpawnCount.W."
+        },
+        {
+          "address": 51984,
+          "bytes": "6d000006",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0CB18; operands in R14: LAB_070A."
+        },
+        {
+          "address": 51988,
+          "bytes": "423808d7",
+          "mnemonic": "CLR.B",
+          "reason": "Supporting instruction: CLR.B BombFuseWaitBase.W."
+        },
+        {
+          "address": 51994,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Supporting instruction: RTS."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 51994,
+      "baseline_label": "LAB_070B",
+      "decision": "named",
+      "name": "ReturnFromBombSpawn",
+      "category": "return",
+      "enclosing_routine": "SpawnBombWhenReady",
+      "explanation": "Return after completion, message, countdown or reservation rejection, or after parent initialization.",
+      "evidence": [
+        {
+          "address": 51994,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after completion, message, countdown or reservation rejection, or after parent initialization."
+        },
+        {
+          "address": 51630,
+          "bytes": "6000016a",
+          "mnemonic": "BRA.W",
+          "reason": "Verified incoming BRA.W targets $0CB1A; operands in R14: LAB_070B."
+        },
+        {
+          "address": 51638,
+          "bytes": "66000162",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0CB1A; operands in R14: LAB_070B."
+        },
+        {
+          "address": 51646,
+          "bytes": "6600015a",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0CB1A; operands in R14: LAB_070B."
+        },
+        {
+          "address": 51738,
+          "bytes": "660000fe",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0CB1A; operands in R14: LAB_070B."
+        },
+        {
+          "address": 51992,
+          "bytes": "4e71",
+          "mnemonic": "NOP",
+          "reason": "Supporting instruction: NOP."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52062,
+      "baseline_label": "LAB_070F",
+      "decision": "named",
+      "name": "ReturnFromInitialBombFuseWait",
+      "category": "return",
+      "enclosing_routine": "StepBombInitialFuseWait",
+      "explanation": "Return after initial-wait physics, skipping draw for an inactive slot or completing the active body/fuse draw.",
+      "evidence": [
+        {
+          "address": 52062,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after initial-wait physics, skipping draw for an inactive slot or completing the active body/fuse draw."
+        },
+        {
+          "address": 52038,
+          "bytes": "4eb90000bcdc",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR AdvanceBallFixedPoint."
+        },
+        {
+          "address": 52052,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0CB5E; operands in R14: LAB_070F."
+        },
+        {
+          "address": 52056,
+          "bytes": "4eb90000d0b8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBombBodyAndFuse."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52324,
+      "baseline_label": "LAB_0715",
+      "decision": "named",
+      "name": "ReturnFromEarlyBombFuse",
+      "category": "return",
+      "enclosing_routine": "StepBombEarlyFuse",
+      "explanation": "Return after early-fuse explosion or after the retained motion-and-draw path.",
+      "evidence": [
+        {
+          "address": 52324,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after early-fuse explosion or after the retained motion-and-draw path."
+        },
+        {
+          "address": 52292,
+          "bytes": "4eb90000cfcc",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR ExplodeBombIntoFragments."
+        },
+        {
+          "address": 52298,
+          "bytes": "6018",
+          "mnemonic": "BRA.S",
+          "reason": "Verified incoming BRA.S targets $0CC64; operands in R14: LAB_0715."
+        },
+        {
+          "address": 52314,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0CC64; operands in R14: LAB_0715."
+        },
+        {
+          "address": 52318,
+          "bytes": "4eb90000d0b8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBombBodyAndFuse."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52386,
+      "baseline_label": "LAB_0719",
+      "decision": "named",
+      "name": "ReturnFromMiddleBombFuseWait",
+      "category": "return",
+      "enclosing_routine": "StepBombMiddleFuseWait",
+      "explanation": "Return after middle-wait physics, skipping draw for an inactive slot or completing the active draw.",
+      "evidence": [
+        {
+          "address": 52386,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after middle-wait physics, skipping draw for an inactive slot or completing the active draw."
+        },
+        {
+          "address": 52362,
+          "bytes": "4eb90000bcdc",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR AdvanceBallFixedPoint."
+        },
+        {
+          "address": 52376,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0CCA2; operands in R14: LAB_0719."
+        },
+        {
+          "address": 52380,
+          "bytes": "4eb90000d0b8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBombBodyAndFuse."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52464,
+      "baseline_label": "LAB_071D",
+      "decision": "named",
+      "name": "ReturnFromLateBombFuse",
+      "category": "return",
+      "enclosing_routine": "StepBombLateFuse",
+      "explanation": "Return after late-fuse explosion or after the retained motion-and-draw path.",
+      "evidence": [
+        {
+          "address": 52464,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after late-fuse explosion or after the retained motion-and-draw path."
+        },
+        {
+          "address": 52430,
+          "bytes": "4eb90000cfcc",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR ExplodeBombIntoFragments."
+        },
+        {
+          "address": 52436,
+          "bytes": "6000001a",
+          "mnemonic": "BRA.W",
+          "reason": "Verified incoming BRA.W targets $0CCF0; operands in R14: LAB_071D."
+        },
+        {
+          "address": 52454,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0CCF0; operands in R14: LAB_071D."
+        },
+        {
+          "address": 52458,
+          "bytes": "4eb90000d0b8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBombBodyAndFuse."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52504,
+      "baseline_label": "LAB_0720",
+      "decision": "named",
+      "name": "CheckSecondBombExplosion",
+      "category": "join",
+      "enclosing_routine": "DrawActiveBombExplosions",
+      "explanation": "Join after handling or skipping parent zero, then test parent one for active flags and state five.",
+      "evidence": [
+        {
+          "address": 52504,
+          "bytes": "4a38070c",
+          "mnemonic": "TST.B",
+          "reason": "Join after handling or skipping parent zero, then test parent one for active flags and state five."
+        },
+        {
+          "address": 52480,
+          "bytes": "67000016",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0CD18; operands in R14: LAB_0720."
+        },
+        {
+          "address": 52490,
+          "bytes": "6600000c",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0CD18; operands in R14: LAB_0720."
+        },
+        {
+          "address": 52498,
+          "bytes": "4eb90000cd36",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBombExplosion."
+        },
+        {
+          "address": 52512,
+          "bytes": "0c3800050748",
+          "mnemonic": "CMPI.B",
+          "reason": "Supporting instruction: CMPI.B #$05,LAB_0078.W."
+        },
+        {
+          "address": 52522,
+          "bytes": "323c0001",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0001,D1."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52532,
+      "baseline_label": "LAB_0721",
+      "decision": "named",
+      "name": "ReturnFromActiveBombExplosions",
+      "category": "return",
+      "enclosing_routine": "DrawActiveBombExplosions",
+      "explanation": "Return after parent-one rejection or its admitted central-explosion draw.",
+      "evidence": [
+        {
+          "address": 52532,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after parent-one rejection or its admitted central-explosion draw."
+        },
+        {
+          "address": 52508,
+          "bytes": "67000016",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0CD34; operands in R14: LAB_0721."
+        },
+        {
+          "address": 52518,
+          "bytes": "6600000c",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0CD34; operands in R14: LAB_0721."
+        },
+        {
+          "address": 52526,
+          "bytes": "4eb90000cd36",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBombExplosion."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52620,
+      "baseline_label": "LAB_0723",
+      "decision": "named",
+      "name": "AdvanceBombExplosionPoseCursor",
+      "category": "join",
+      "enclosing_routine": "DrawBombExplosion",
+      "explanation": "Join after optional first-frame sound, increment the stored cursor, and use the old cursor low nibble for the current pose.",
+      "evidence": [
+        {
+          "address": 52620,
+          "bytes": "52307000",
+          "mnemonic": "ADDQ.B",
+          "reason": "Join after optional first-frame sound, increment the stored cursor, and use the old cursor low nibble for the current pose."
+        },
+        {
+          "address": 52604,
+          "bytes": "10307000",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B (0,A0,D7.W),D0."
+        },
+        {
+          "address": 52608,
+          "bytes": "6600000a",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0CD8C; operands in R14: LAB_0723."
+        },
+        {
+          "address": 52616,
+          "bytes": "4eb8159a",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR RequestSoundEffect.W."
+        },
+        {
+          "address": 52624,
+          "bytes": "0240000f",
+          "mnemonic": "ANDI.W",
+          "reason": "The increment changed memory; D0 still carries the previous cursor, whose low nibble selects this frame."
+        },
+        {
+          "address": 52634,
+          "bytes": "11f10000067f",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B (0,A1,D0.W),Fighter2PoseId.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52644,
+      "baseline_label": "LAB_0724",
+      "decision": "named",
+      "name": "RetireBombCentralExplosion",
+      "category": "internal_stage",
+      "enclosing_routine": "DrawBombExplosion",
+      "explanation": "Clear the explosion cursor, parent active flags and parent state after horizontal rejection or a negative pose token.",
+      "evidence": [
+        {
+          "address": 52644,
+          "bytes": "41f80765",
+          "mnemonic": "LEA",
+          "reason": "Clear the explosion cursor, parent active flags and parent state after horizontal rejection or a negative pose token."
+        },
+        {
+          "address": 52580,
+          "bytes": "6d00003e",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0CDA4; operands in R14: LAB_0724."
+        },
+        {
+          "address": 52588,
+          "bytes": "6c000036",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $0CDA4; operands in R14: LAB_0724."
+        },
+        {
+          "address": 52640,
+          "bytes": "6a00001a",
+          "mnemonic": "BPL.W",
+          "reason": "Supporting instruction: BPL.W LAB_0725."
+        },
+        {
+          "address": 52648,
+          "bytes": "42307000",
+          "mnemonic": "CLR.B",
+          "reason": "Supporting instruction: CLR.B (0,A0,D7.W)."
+        },
+        {
+          "address": 52656,
+          "bytes": "42327000",
+          "mnemonic": "CLR.B",
+          "reason": "Supporting instruction: CLR.B (0,A2,D7.W)."
+        },
+        {
+          "address": 52660,
+          "bytes": "4232703c",
+          "mnemonic": "CLR.B",
+          "reason": "Supporting instruction: CLR.B (60,A2,D7.W)."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52668,
+      "baseline_label": "LAB_0725",
+      "decision": "named",
+      "name": "DrawBombExplosionThroughFighter2",
+      "category": "internal_stage",
+      "enclosing_routine": "DrawBombExplosion",
+      "explanation": "Draw an admitted central-explosion pose through the existing fighter-two painter using temporarily borrowed state.",
+      "evidence": [
+        {
+          "address": 52668,
+          "bytes": "4eb9000095ce",
+          "mnemonic": "JSR",
+          "reason": "Draw an admitted central-explosion pose through the existing fighter-two painter using temporarily borrowed state."
+        },
+        {
+          "address": 52554,
+          "bytes": "48a7f000",
+          "mnemonic": "MOVEM.W",
+          "reason": "Supporting instruction: MOVEM.W D0-D3,-(A7)."
+        },
+        {
+          "address": 52558,
+          "bytes": "4279000096dc",
+          "mnemonic": "CLR.W",
+          "reason": "Supporting instruction: CLR.W FighterMaskCaptureEnabled."
+        },
+        {
+          "address": 52634,
+          "bytes": "11f10000067f",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B (0,A1,D0.W),Fighter2PoseId.W."
+        },
+        {
+          "address": 52640,
+          "bytes": "6a00001a",
+          "mnemonic": "BPL.W",
+          "reason": "Verified incoming BPL.W targets $0CDBC; operands in R14: LAB_0725."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52674,
+      "baseline_label": "LAB_0726",
+      "decision": "named",
+      "name": "RestoreExplosionBorrowedFighterState",
+      "category": "join",
+      "enclosing_routine": "DrawBombExplosion",
+      "explanation": "Join drawn and retired paths, pop the snapshot and restore fighter-two pose, X, facing and the capture word.",
+      "evidence": [
+        {
+          "address": 52674,
+          "bytes": "4c9f000f",
+          "mnemonic": "MOVEM.W",
+          "reason": "Join drawn and retired paths, pop the snapshot and restore fighter-two pose, X, facing and the capture word."
+        },
+        {
+          "address": 52554,
+          "bytes": "48a7f000",
+          "mnemonic": "MOVEM.W",
+          "reason": "Supporting instruction: MOVEM.W D0-D3,-(A7)."
+        },
+        {
+          "address": 52664,
+          "bytes": "60000008",
+          "mnemonic": "BRA.W",
+          "reason": "Verified incoming BRA.W targets $0CDC2; operands in R14: LAB_0726."
+        },
+        {
+          "address": 52678,
+          "bytes": "33c3000096dc",
+          "mnemonic": "MOVE.W",
+          "reason": "The popped D3 word restores the saved fighter-mask capture setting."
+        },
+        {
+          "address": 52684,
+          "bytes": "11c20685",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B D2,Fighter2Facing.W."
+        },
+        {
+          "address": 52688,
+          "bytes": "11c10682",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B D1,Fighter2XPosition.W."
+        },
+        {
+          "address": 52692,
+          "bytes": "11c0067f",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B D0,Fighter2PoseId.W."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 52788,
+      "baseline_label": "LAB_0729",
+      "decision": "named",
+      "name": "ReturnFromBombFragmentStep",
+      "category": "return",
+      "enclosing_routine": "StepBombFragment",
+      "explanation": "Return after either inactivity gate or after the admitted fragment spin-and-draw path.",
+      "evidence": [
+        {
+          "address": 52788,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after either inactivity gate or after the admitted fragment spin-and-draw path."
+        },
+        {
+          "address": 52718,
+          "bytes": "67000044",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0CE34; operands in R14: LAB_0729."
+        },
+        {
+          "address": 52736,
+          "bytes": "67000032",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0CE34; operands in R14: LAB_0729."
+        },
+        {
+          "address": 52782,
+          "bytes": "4eb90000cf1c",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBombFragment."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 53018,
+      "baseline_label": "LAB_072F",
+      "decision": "named",
+      "name": "ReturnFromBombFragmentContact",
+      "category": "return",
+      "enclosing_routine": "RestoreBombFragmentAndCheckPlayer",
+      "explanation": "Return after missing-pointer, no-contact or already-hit rejection, or after first-hit handling and velocity reversal.",
+      "evidence": [
+        {
+          "address": 53018,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after missing-pointer, no-contact or already-hit rejection, or after first-hit handling and velocity reversal."
+        },
+        {
+          "address": 52824,
+          "bytes": "670000c0",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0CF1A; operands in R14: LAB_072F."
+        },
+        {
+          "address": 52914,
+          "bytes": "67000066",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0CF1A; operands in R14: LAB_072F."
+        },
+        {
+          "address": 52922,
+          "bytes": "6600005e",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0CF1A; operands in R14: LAB_072F."
+        },
+        {
+          "address": 53006,
+          "bytes": "4eb90000beb2",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR NegateBonusVelocityY."
+        },
+        {
+          "address": 53012,
+          "bytes": "4eb90000beda",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR NegateBonusVelocityX."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 53254,
+      "baseline_label": "LAB_0737",
+      "decision": "named",
+      "name": "InitializeBombFragmentLoopCounters",
+      "category": "join",
+      "enclosing_routine": "ExplodeBombIntoFragments",
+      "explanation": "Join count selection and initialize the arithmetic scratch word and fragment ordinal before creation.",
+      "evidence": [
+        {
+          "address": 53254,
+          "bytes": "4240",
+          "mnemonic": "CLR.W",
+          "reason": "Join count selection and initialize the arithmetic scratch word and fragment ordinal before creation."
+        },
+        {
+          "address": 53242,
+          "bytes": "4a304000",
+          "mnemonic": "TST.B",
+          "reason": "Supporting instruction: TST.B (0,A0,D4.W)."
+        },
+        {
+          "address": 53246,
+          "bytes": "67000006",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0D006; operands in R14: LAB_0737."
+        },
+        {
+          "address": 53250,
+          "bytes": "363c0003",
+          "mnemonic": "MOVE.W",
+          "reason": "The other active parent changes the selected fragment count from four to three."
+        },
+        {
+          "address": 53256,
+          "bytes": "3c3c0000",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0000,D6."
+        },
+        {
+          "address": 53414,
+          "bytes": "bc43",
+          "mnemonic": "CMP.W",
+          "reason": "Supporting instruction: CMP.W D3,D6."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract. D3 already selects three or four fragments according to the other parent flag; this is not a fixed four-piece burst."
+    },
+    {
+      "address": 53430,
+      "baseline_label": "LAB_073C",
+      "decision": "named",
+      "name": "ReturnFromBombFragmentCreation",
+      "category": "return",
+      "enclosing_routine": "ExplodeBombIntoFragments",
+      "explanation": "Return after parent-slot rejection or after creating the selected pieces and setting parent state five.",
+      "evidence": [
+        {
+          "address": 53430,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after parent-slot rejection or after creating the selected pieces and setting parent state five."
+        },
+        {
+          "address": 53230,
+          "bytes": "660000c6",
+          "mnemonic": "BNE.W",
+          "reason": "Verified incoming BNE.W targets $0D0B6; operands in R14: LAB_073C."
+        },
+        {
+          "address": 53416,
+          "bytes": "6d00ff62",
+          "mnemonic": "BLT.W",
+          "reason": "Supporting instruction: BLT.W InitializeNextBombFragment."
+        },
+        {
+          "address": 53424,
+          "bytes": "11bc0005103c",
+          "mnemonic": "MOVE.B",
+          "reason": "Supporting instruction: MOVE.B #$05,(60,A0,D1.W)."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 53544,
+      "baseline_label": "LAB_073E",
+      "decision": "named",
+      "name": "LoadClampedBombFuseDrawPointer",
+      "category": "join",
+      "enclosing_routine": "DrawBombBodyAndFuse",
+      "explanation": "Join the phase-clamp paths, scale the index by four and load the longword fuse graphic pointer for drawing.",
+      "evidence": [
+        {
+          "address": 53544,
+          "bytes": "e543",
+          "mnemonic": "ASL.W",
+          "reason": "Join the phase-clamp paths, scale the index by four and load the longword fuse graphic pointer for drawing."
+        },
+        {
+          "address": 53528,
+          "bytes": "0243003f",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$003f,D3."
+        },
+        {
+          "address": 53536,
+          "bytes": "6d000006",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0D128; operands in R14: LAB_073E."
+        },
+        {
+          "address": 53540,
+          "bytes": "363c0023",
+          "mnemonic": "MOVE.W",
+          "reason": "The draw path clamps masked phases at 35 before pointer scaling."
+        },
+        {
+          "address": 53546,
+          "bytes": "20763000",
+          "mnemonic": "MOVEA.L",
+          "reason": "Supporting instruction: MOVEA.L (0,A6,D3.W),A0."
+        },
+        {
+          "address": 53554,
+          "bytes": "4eb90001bafe",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR DrawBonusSpriteAndShield."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 53864,
+      "baseline_label": "LAB_0745",
+      "decision": "named",
+      "name": "LoadClampedBombFuseRestorePointer",
+      "category": "join",
+      "enclosing_routine": "RestoreBombAndCheckKick",
+      "explanation": "Join the matching phase-clamp paths, scale by four and load the longword fuse graphic pointer for restoration.",
+      "evidence": [
+        {
+          "address": 53864,
+          "bytes": "e543",
+          "mnemonic": "ASL.W",
+          "reason": "Join the matching phase-clamp paths, scale by four and load the longword fuse graphic pointer for restoration."
+        },
+        {
+          "address": 53848,
+          "bytes": "0243003f",
+          "mnemonic": "ANDI.W",
+          "reason": "Supporting instruction: ANDI.W #$003f,D3."
+        },
+        {
+          "address": 53856,
+          "bytes": "6d000006",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $0D268; operands in R14: LAB_0745."
+        },
+        {
+          "address": 53860,
+          "bytes": "363c0023",
+          "mnemonic": "MOVE.W",
+          "reason": "The restore path uses the same phase cap of 35."
+        },
+        {
+          "address": 53866,
+          "bytes": "20763000",
+          "mnemonic": "MOVEA.L",
+          "reason": "Supporting instruction: MOVEA.L (0,A6,D3.W),A0."
+        },
+        {
+          "address": 53874,
+          "bytes": "4eb90001bca8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR RestoreSpriteBackgroundAtPixelX."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 53890,
+      "baseline_label": "LAB_0747",
+      "decision": "named",
+      "name": "ReturnFromBombRestoreAndKick",
+      "category": "return",
+      "enclosing_routine": "RestoreBombAndCheckKick",
+      "explanation": "Return after a missing saved framebuffer, an inactive-slot pointer clear, or completed old bomb/fuse restoration and pointer clearing.",
+      "evidence": [
+        {
+          "address": 53890,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Return after a missing saved framebuffer, an inactive-slot pointer clear, or completed old bomb/fuse restoration and pointer clearing."
+        },
+        {
+          "address": 53608,
+          "bytes": "6700010e",
+          "mnemonic": "BEQ.W",
+          "reason": "Supporting instruction: BEQ.W ClearPreviousBombFramebuffer."
+        },
+        {
+          "address": 53624,
+          "bytes": "67000108",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $0D282; operands in R14: LAB_0747."
+        },
+        {
+          "address": 53874,
+          "bytes": "4eb90001bca8",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR RestoreSpriteBackgroundAtPixelX."
+        },
+        {
+          "address": 53886,
+          "bytes": "42b47000",
+          "mnemonic": "CLR.L",
+          "reason": "Supporting instruction: CLR.L (0,A4,D7.W)."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 113544,
+      "baseline_label": "LAB_0975",
+      "decision": "named",
+      "name": "CheckSpriteDrawRightEdge",
+      "category": "gate",
+      "enclosing_routine": "DrawBonusSpriteAndShield",
+      "explanation": "On the nonstencil path, keep the interior mask below coarse X 168, choose the right mask from 168 and reject at 176.",
+      "evidence": [
+        {
+          "address": 113544,
+          "bytes": "0c4100a8",
+          "mnemonic": "CMPI.W",
+          "reason": "On the nonstencil path, keep the interior mask below coarse X 168, choose the right mask from 168 and reject at 176."
+        },
+        {
+          "address": 113510,
+          "bytes": "66000038",
+          "mnemonic": "BNE.W",
+          "reason": "Supporting instruction: BNE.W SelectSpriteDrawStencilMask."
+        },
+        {
+          "address": 113524,
+          "bytes": "6c000012",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $1BB88; operands in R14: LAB_0975."
+        },
+        {
+          "address": 113548,
+          "bytes": "6d000026",
+          "mnemonic": "BLT.W",
+          "reason": "Supporting instruction: BLT.W PrepareSpriteDrawMaskCapture."
+        },
+        {
+          "address": 113552,
+          "bytes": "49f90001969e",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA SpriteRightClipMask,A4."
+        },
+        {
+          "address": 113562,
+          "bytes": "6c00006e",
+          "mnemonic": "BGE.W",
+          "reason": "Supporting instruction: BGE.W RejectSpriteDraw."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract. Shared by pixel- and coarse-coordinate entries; thresholds here use already converted coarse X."
+    },
+    {
+      "address": 113666,
+      "baseline_label": "LAB_097B",
+      "decision": "named",
+      "name": "DrawSpriteWithoutRestoreRecord",
+      "category": "internal_stage",
+      "enclosing_routine": "DrawBonusSpriteAndShield",
+      "explanation": "Call ComposeMaskedPixels directly when the effective restore-record request D0.W is zero.",
+      "evidence": [
+        {
+          "address": 113666,
+          "bytes": "4eb90001bc26",
+          "mnemonic": "JSR",
+          "reason": "Call ComposeMaskedPixels directly when the effective restore-record request D0.W is zero."
+        },
+        {
+          "address": 113608,
+          "bytes": "4240",
+          "mnemonic": "CLR.W",
+          "reason": "Supporting instruction: CLR.W D0."
+        },
+        {
+          "address": 113652,
+          "bytes": "4a40",
+          "mnemonic": "TST.W",
+          "reason": "Supporting instruction: TST.W D0."
+        },
+        {
+          "address": 113654,
+          "bytes": "6700000a",
+          "mnemonic": "BEQ.W",
+          "reason": "Verified incoming BEQ.W targets $1BC02; operands in R14: LAB_097B."
+        },
+        {
+          "address": 113658,
+          "bytes": "4eb90001bc16",
+          "mnemonic": "JSR",
+          "reason": "Supporting instruction: JSR RecordRestoreEntryAndComposePixels."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract. A6 collision-mask capture was selected separately; omitting the restore record does not itself disable capture."
+    },
+    {
+      "address": 113774,
+      "baseline_label": "LAB_0980",
+      "decision": "named",
+      "name": "ComposeSpritePlaneColors",
+      "category": "join",
+      "enclosing_routine": "ComposeMaskedPixels",
+      "explanation": "Join after optional opacity-mask capture, complement the combined opacity and merge four color planes into the destination.",
+      "evidence": [
+        {
+          "address": 113774,
+          "bytes": "4684",
+          "mnemonic": "NOT.L",
+          "reason": "Join after optional opacity-mask capture, complement the combined opacity and merge four color planes into the destination."
+        },
+        {
+          "address": 113758,
+          "bytes": "8883",
+          "mnemonic": "OR.L",
+          "reason": "Supporting instruction: OR.L D3,D4."
+        },
+        {
+          "address": 113766,
+          "bytes": "6706",
+          "mnemonic": "BEQ.S",
+          "reason": "Verified incoming BEQ.S targets $1BC6E; operands in R14: LAB_0980."
+        },
+        {
+          "address": 113768,
+          "bytes": "8996",
+          "mnemonic": "OR.L",
+          "reason": "A6, selected independently of restore recording, optionally receives the opacity union."
+        },
+        {
+          "address": 113778,
+          "bytes": "ca91",
+          "mnemonic": "AND.L",
+          "reason": "Supporting instruction: AND.L (A1),D5."
+        },
+        {
+          "address": 113780,
+          "bytes": "8a80",
+          "mnemonic": "OR.L",
+          "reason": "Supporting instruction: OR.L D0,D5."
+        },
+        {
+          "address": 113814,
+          "bytes": "23440078",
+          "mnemonic": "MOVE.L",
+          "reason": "Supporting instruction: MOVE.L D4,(120,A1)."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 113976,
+      "baseline_label": "LAB_0985",
+      "decision": "named",
+      "name": "CheckSpriteRestoreRightEdge",
+      "category": "gate",
+      "enclosing_routine": "RestoreSpriteBackgroundAtPixelX",
+      "explanation": "Choose the interior/right mask and reject at coarse X 176 before restoring background rows.",
+      "evidence": [
+        {
+          "address": 113976,
+          "bytes": "0c4100a8",
+          "mnemonic": "CMPI.W",
+          "reason": "Choose the interior/right mask and reject at coarse X 176 before restoring background rows."
+        },
+        {
+          "address": 113956,
+          "bytes": "6c000012",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $1BD38; operands in R14: LAB_0985."
+        },
+        {
+          "address": 113980,
+          "bytes": "6d000010",
+          "mnemonic": "BLT.W",
+          "reason": "Supporting instruction: BLT.W RestoreSpriteClippedRows."
+        },
+        {
+          "address": 113984,
+          "bytes": "2a390001969e",
+          "mnemonic": "MOVE.L",
+          "reason": "Supporting instruction: MOVE.L SpriteRightClipMask,D5."
+        },
+        {
+          "address": 113990,
+          "bytes": "0c4100b0",
+          "mnemonic": "CMPI.W",
+          "reason": "Supporting instruction: CMPI.W #$00b0,D1."
+        },
+        {
+          "address": 113994,
+          "bytes": "6c00000a",
+          "mnemonic": "BGE.W",
+          "reason": "Supporting instruction: BGE.W ReturnFromSpriteRestore."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 114244,
+      "baseline_label": "LAB_098D",
+      "decision": "named",
+      "name": "CheckCollisionMaskRightEdge",
+      "category": "gate",
+      "enclosing_routine": "IntersectCollisionBitplanes",
+      "explanation": "Choose the interior/right mask and reject at coarse X 176 before collision-mask intersection.",
+      "evidence": [
+        {
+          "address": 114244,
+          "bytes": "0c4100a8",
+          "mnemonic": "CMPI.W",
+          "reason": "Choose the interior/right mask and reject at coarse X 176 before collision-mask intersection."
+        },
+        {
+          "address": 114224,
+          "bytes": "6c000012",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $1BE44; operands in R14: LAB_098D."
+        },
+        {
+          "address": 114248,
+          "bytes": "6d000026",
+          "mnemonic": "BLT.W",
+          "reason": "Supporting instruction: BLT.W LocateActiveCollisionMaskRows."
+        },
+        {
+          "address": 114252,
+          "bytes": "49f90001969e",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA SpriteRightClipMask,A4."
+        },
+        {
+          "address": 114258,
+          "bytes": "0c4100b0",
+          "mnemonic": "CMPI.W",
+          "reason": "Supporting instruction: CMPI.W #$00b0,D1."
+        },
+        {
+          "address": 114262,
+          "bytes": "6c000084",
+          "mnemonic": "BGE.W",
+          "reason": "Supporting instruction: BGE.W ReturnNoCollisionMaskContact."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 114462,
+      "baseline_label": "LAB_0995",
+      "decision": "named",
+      "name": "FinalizeSilhouetteClearRows",
+      "category": "join",
+      "enclosing_routine": "ClearSpriteSilhouette",
+      "explanation": "Join bottom-clipping paths, subtract one for the DBF row count and locate the silhouette-clear destination.",
+      "evidence": [
+        {
+          "address": 114462,
+          "bytes": "5346",
+          "mnemonic": "SUBQ.W",
+          "reason": "Join bottom-clipping paths, subtract one for the DBF row count and locate the silhouette-clear destination."
+        },
+        {
+          "address": 114452,
+          "bytes": "6d000008",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $1BF1E; operands in R14: LAB_0995."
+        },
+        {
+          "address": 114456,
+          "bytes": "3c3c00c8",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$00c8,D6."
+        },
+        {
+          "address": 114460,
+          "bytes": "9c42",
+          "mnemonic": "SUB.W",
+          "reason": "Supporting instruction: SUB.W D2,D6."
+        },
+        {
+          "address": 114464,
+          "bytes": "c4fc00a0",
+          "mnemonic": "MULU",
+          "reason": "Supporting instruction: MULU #$00a0,D2."
+        },
+        {
+          "address": 114594,
+          "bytes": "51ceffdc",
+          "mnemonic": "DBF",
+          "reason": "Supporting instruction: DBF D6,ClearSpriteSilhouetteRow."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 114536,
+      "baseline_label": "LAB_0996",
+      "decision": "named",
+      "name": "CheckSilhouetteClearRightEdge",
+      "category": "gate",
+      "enclosing_routine": "ClearSpriteSilhouette",
+      "explanation": "Choose the interior/right mask and reject at coarse X 176 before clearing the silhouette.",
+      "evidence": [
+        {
+          "address": 114536,
+          "bytes": "0c4100a8",
+          "mnemonic": "CMPI.W",
+          "reason": "Choose the interior/right mask and reject at coarse X 176 before clearing the silhouette."
+        },
+        {
+          "address": 114516,
+          "bytes": "6c000012",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $1BF68; operands in R14: LAB_0996."
+        },
+        {
+          "address": 114540,
+          "bytes": "6d000010",
+          "mnemonic": "BLT.W",
+          "reason": "Supporting instruction: BLT.W LAB_0997."
+        },
+        {
+          "address": 114544,
+          "bytes": "2a390001969e",
+          "mnemonic": "MOVE.L",
+          "reason": "Supporting instruction: MOVE.L SpriteRightClipMask,D5."
+        },
+        {
+          "address": 114554,
+          "bytes": "6c00002a",
+          "mnemonic": "BGE.W",
+          "reason": "Supporting instruction: BGE.W ReturnFromSpriteSilhouetteClear."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 114558,
+      "baseline_label": "LAB_0997",
+      "decision": "named",
+      "name": "PrepareSilhouetteClearMask",
+      "category": "join",
+      "enclosing_routine": "ClearSpriteSilhouette",
+      "explanation": "Join accepted masks and swap the longword halves before the silhouette-clear row loop.",
+      "evidence": [
+        {
+          "address": 114558,
+          "bytes": "4845",
+          "mnemonic": "SWAP",
+          "reason": "Join accepted masks and swap the longword halves before the silhouette-clear row loop."
+        },
+        {
+          "address": 114534,
+          "bytes": "6016",
+          "mnemonic": "BRA.S",
+          "reason": "Verified incoming BRA.S targets $1BF7E; operands in R14: LAB_0997."
+        },
+        {
+          "address": 114540,
+          "bytes": "6d000010",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $1BF7E; operands in R14: LAB_0997."
+        },
+        {
+          "address": 114566,
+          "bytes": "c085",
+          "mnemonic": "AND.L",
+          "reason": "Supporting instruction: AND.L D5,D0."
+        },
+        {
+          "address": 114568,
+          "bytes": "4680",
+          "mnemonic": "NOT.L",
+          "reason": "Supporting instruction: NOT.L D0."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 114646,
+      "baseline_label": "LAB_099B",
+      "decision": "named",
+      "name": "FinalizeBackgroundMaskOrRows",
+      "category": "join",
+      "enclosing_routine": "OrBackgroundThroughSpriteMask",
+      "explanation": "Join bottom-clipping paths and subtract one for the DBF count before background-mask address setup.",
+      "evidence": [
+        {
+          "address": 114646,
+          "bytes": "5346",
+          "mnemonic": "SUBQ.W",
+          "reason": "Join bottom-clipping paths and subtract one for the DBF count before background-mask address setup."
+        },
+        {
+          "address": 114636,
+          "bytes": "6d000008",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $1BFD6; operands in R14: LAB_099B."
+        },
+        {
+          "address": 114640,
+          "bytes": "3c3c00c8",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$00c8,D6."
+        },
+        {
+          "address": 114644,
+          "bytes": "9c42",
+          "mnemonic": "SUB.W",
+          "reason": "Supporting instruction: SUB.W D2,D6."
+        },
+        {
+          "address": 114800,
+          "bytes": "51ceffc6",
+          "mnemonic": "DBF",
+          "reason": "Supporting instruction: DBF D6,OrBackgroundMaskRow."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 114720,
+      "baseline_label": "LAB_099C",
+      "decision": "named",
+      "name": "CheckBackgroundMaskOrRightEdge",
+      "category": "gate",
+      "enclosing_routine": "OrBackgroundThroughSpriteMask",
+      "explanation": "Choose the interior/right mask and reject at coarse X 176 before ORing background through the silhouette.",
+      "evidence": [
+        {
+          "address": 114720,
+          "bytes": "0c4100a8",
+          "mnemonic": "CMPI.W",
+          "reason": "Choose the interior/right mask and reject at coarse X 176 before ORing background through the silhouette."
+        },
+        {
+          "address": 114700,
+          "bytes": "6c000012",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $1C020; operands in R14: LAB_099C."
+        },
+        {
+          "address": 114724,
+          "bytes": "6d000010",
+          "mnemonic": "BLT.W",
+          "reason": "Supporting instruction: BLT.W LAB_099D."
+        },
+        {
+          "address": 114728,
+          "bytes": "2a390001969e",
+          "mnemonic": "MOVE.L",
+          "reason": "Supporting instruction: MOVE.L SpriteRightClipMask,D5."
+        },
+        {
+          "address": 114738,
+          "bytes": "6c000040",
+          "mnemonic": "BGE.W",
+          "reason": "Supporting instruction: BGE.W ReturnFromBackgroundMaskOr."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 114742,
+      "baseline_label": "LAB_099D",
+      "decision": "named",
+      "name": "PrepareBackgroundMaskOrClip",
+      "category": "join",
+      "enclosing_routine": "OrBackgroundThroughSpriteMask",
+      "explanation": "Join accepted masks and swap the longword before clipping the background-OR row loop.",
+      "evidence": [
+        {
+          "address": 114742,
+          "bytes": "4845",
+          "mnemonic": "SWAP",
+          "reason": "Join accepted masks and swap the longword before clipping the background-OR row loop."
+        },
+        {
+          "address": 114718,
+          "bytes": "6016",
+          "mnemonic": "BRA.S",
+          "reason": "Verified incoming BRA.S targets $1C036; operands in R14: LAB_099D."
+        },
+        {
+          "address": 114724,
+          "bytes": "6d000010",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $1C036; operands in R14: LAB_099D."
+        },
+        {
+          "address": 114750,
+          "bytes": "c085",
+          "mnemonic": "AND.L",
+          "reason": "Supporting instruction: AND.L D5,D0."
+        },
+        {
+          "address": 114758,
+          "bytes": "8391",
+          "mnemonic": "OR.L",
+          "reason": "Supporting instruction: OR.L D1,(A1)."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 114852,
+      "baseline_label": "LAB_09A1",
+      "decision": "named",
+      "name": "FinalizeSpriteContactRows",
+      "category": "join",
+      "enclosing_routine": "OrBackgroundAndTestSpriteContacts",
+      "explanation": "Join bottom-clipping paths and subtract one for the DBF count before combined background/contact setup.",
+      "evidence": [
+        {
+          "address": 114852,
+          "bytes": "5346",
+          "mnemonic": "SUBQ.W",
+          "reason": "Join bottom-clipping paths and subtract one for the DBF count before combined background/contact setup."
+        },
+        {
+          "address": 114842,
+          "bytes": "6d000008",
+          "mnemonic": "BLT.W",
+          "reason": "Verified incoming BLT.W targets $1C0A4; operands in R14: LAB_09A1."
+        },
+        {
+          "address": 114846,
+          "bytes": "3c3c00c8",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$00c8,D6."
+        },
+        {
+          "address": 114850,
+          "bytes": "9c42",
+          "mnemonic": "SUB.W",
+          "reason": "Supporting instruction: SUB.W D2,D6."
+        },
+        {
+          "address": 114854,
+          "bytes": "c4fc00a0",
+          "mnemonic": "MULU",
+          "reason": "Supporting instruction: MULU #$00a0,D2."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 114926,
+      "baseline_label": "LAB_09A2",
+      "decision": "named",
+      "name": "CheckSpriteContactRightEdge",
+      "category": "gate",
+      "enclosing_routine": "OrBackgroundAndTestSpriteContacts",
+      "explanation": "Choose the interior/right mask and reject at coarse X 176 before the combined background-OR/contact row loop.",
+      "evidence": [
+        {
+          "address": 114926,
+          "bytes": "0c4100a8",
+          "mnemonic": "CMPI.W",
+          "reason": "Choose the interior/right mask and reject at coarse X 176 before the combined background-OR/contact row loop."
+        },
+        {
+          "address": 114906,
+          "bytes": "6c000012",
+          "mnemonic": "BGE.W",
+          "reason": "Verified incoming BGE.W targets $1C0EE; operands in R14: LAB_09A2."
+        },
+        {
+          "address": 114930,
+          "bytes": "6d000010",
+          "mnemonic": "BLT.W",
+          "reason": "Supporting instruction: BLT.W PrepareSpriteContactMaskPointers."
+        },
+        {
+          "address": 114934,
+          "bytes": "2a390001969e",
+          "mnemonic": "MOVE.L",
+          "reason": "Supporting instruction: MOVE.L SpriteRightClipMask,D5."
+        },
+        {
+          "address": 114940,
+          "bytes": "0c4100b0",
+          "mnemonic": "CMPI.W",
+          "reason": "Supporting instruction: CMPI.W #$00b0,D1."
+        },
+        {
+          "address": 114944,
+          "bytes": "6c000086",
+          "mnemonic": "BGE.W",
+          "reason": "Supporting instruction: BGE.W ClearSpriteContactResults."
+        }
+      ],
+      "limits": "Internal location in already decoded code; this name does not establish a separate callable subroutine or change the enclosing contract."
+    },
+    {
+      "address": 115100,
+      "baseline_label": "LAB_09A8",
+      "decision": "named",
+      "name": "ResidualAdjustPoseWords",
+      "category": "loop",
+      "enclosing_routine": "ResidualPatchPoseDataAndRestart",
+      "explanation": "Subtract 32 from two advancing words and one word at displacement 16384 from the advanced pointer, repeating 96 times.",
+      "evidence": [
+        {
+          "address": 115100,
+          "bytes": "9d5a",
+          "mnemonic": "SUB.W",
+          "reason": "Subtract 32 from two advancing words and one word at displacement 16384 from the advanced pointer, repeating 96 times."
+        },
+        {
+          "address": 115086,
+          "bytes": "247c00048220",
+          "mnemonic": "MOVEA.L",
+          "reason": "Supporting instruction: MOVEA.L #$00048220,A2."
+        },
+        {
+          "address": 115092,
+          "bytes": "3e3c005f",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$005f,D7."
+        },
+        {
+          "address": 115096,
+          "bytes": "3c3c0020",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0020,D6."
+        },
+        {
+          "address": 115102,
+          "bytes": "9d5a",
+          "mnemonic": "SUB.W",
+          "reason": "Supporting instruction: SUB.W D6,(A2)+."
+        },
+        {
+          "address": 115104,
+          "bytes": "9d6a4000",
+          "mnemonic": "SUB.W",
+          "reason": "A2 has already advanced twice, so this third word uses the new A2 plus 16384."
+        },
+        {
+          "address": 115108,
+          "bytes": "51cffff6",
+          "mnemonic": "DBF",
+          "reason": "Verified incoming DBF targets $1C19C; operands in R14: D7,LAB_09A8."
+        }
+      ],
+      "limits": "Internal loop in the residual self-erasing restart island; no external entry is established. Static byte and control-flow checks do not constitute execution of the patcher."
+    },
+    {
+      "address": 115134,
+      "baseline_label": "LAB_09A9",
+      "decision": "named",
+      "name": "ResidualEraseRestartPrefix",
+      "category": "loop",
+      "enclosing_routine": "ResidualPatchPoseDataAndRestart",
+      "explanation": "Clear ten longwords from the residual routine own prefix before the surviving tail transfers to the cold image entry.",
+      "evidence": [
+        {
+          "address": 115134,
+          "bytes": "429b",
+          "mnemonic": "CLR.L",
+          "reason": "Clear ten longwords from the residual routine own prefix before the surviving tail transfers to the cold image entry."
+        },
+        {
+          "address": 115114,
+          "bytes": "2e7c00000528",
+          "mnemonic": "MOVEA.L",
+          "reason": "Supporting instruction: MOVEA.L #$00000528,A7."
+        },
+        {
+          "address": 115124,
+          "bytes": "47f90001c18e",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA ResidualPatchPoseDataAndRestart,A3."
+        },
+        {
+          "address": 115130,
+          "bytes": "303c0009",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0009,D0."
+        },
+        {
+          "address": 115136,
+          "bytes": "51c8fffc",
+          "mnemonic": "DBF",
+          "reason": "Verified incoming DBF targets $1C1BE; operands in R14: D0,LAB_09A9."
+        },
+        {
+          "address": 115140,
+          "bytes": "4ef80600",
+          "mnemonic": "JMP",
+          "reason": "Supporting instruction: JMP RetailImageEntry.W."
+        }
+      ],
+      "limits": "Internal loop in the residual self-erasing restart island; no external entry is established. Static byte and control-flow checks do not constitute execution of the patcher."
+    },
+    {
+      "address": 149360,
+      "baseline_label": "LAB_09C3",
+      "decision": "named",
+      "name": "ClearStartupDiskReadBuffer",
+      "category": "loop",
+      "enclosing_routine": "CheckStartupDiskSignature",
+      "explanation": "Clear 3072 longwords in the startup read buffer, covering $78000 through $7AFFF.",
+      "evidence": [
+        {
+          "address": 149360,
+          "bytes": "20c0",
+          "mnemonic": "MOVE.L",
+          "reason": "Clear 3072 longwords in the startup read buffer, covering $78000 through $7AFFF."
+        },
+        {
+          "address": 149348,
+          "bytes": "41f900078000",
+          "mnemonic": "LEA",
+          "reason": "Supporting instruction: LEA EXT_0025,A0."
+        },
+        {
+          "address": 149354,
+          "bytes": "323c0bff",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0bff,D1."
+        },
+        {
+          "address": 149358,
+          "bytes": "7000",
+          "mnemonic": "MOVEQ",
+          "reason": "Supporting instruction: MOVEQ #0,D0."
+        },
+        {
+          "address": 149362,
+          "bytes": "51c9fffc",
+          "mnemonic": "DBF",
+          "reason": "The zero-buffer loop leaves D1.W at $FFFF, later reused by the inner completion poll."
+        }
+      ],
+      "limits": "Internal stage of the startup disk checker. Its startup caller retains CPU interrupt mask level seven; installing a level-one completion handler does not establish that the interrupt executes. No successful hardware read or timing observation is claimed."
+    },
+    {
+      "address": 149446,
+      "baseline_label": "LAB_09C4",
+      "decision": "named",
+      "name": "PollStartupDiskDmaCompletion",
+      "category": "loop",
+      "enclosing_routine": "CheckStartupDiskSignature",
+      "explanation": "Poll the completion word through nested DBNE countdowns, exiting on nonzero completion or countdown expiry.",
+      "evidence": [
+        {
+          "address": 149446,
+          "bytes": "4a79000248c8",
+          "mnemonic": "TST.W",
+          "reason": "Poll the completion word through nested DBNE countdowns, exiting on nonzero completion or countdown expiry."
+        },
+        {
+          "address": 149362,
+          "bytes": "51c9fffc",
+          "mnemonic": "DBF",
+          "reason": "The zero-buffer loop leaves D1.W at $FFFF, later reused by the inner completion poll."
+        },
+        {
+          "address": 149380,
+          "bytes": "4279000248c8",
+          "mnemonic": "CLR.W",
+          "reason": "Supporting instruction: CLR.W StartupDiskDmaComplete."
+        },
+        {
+          "address": 149442,
+          "bytes": "343c0014",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$0014,D2."
+        },
+        {
+          "address": 149452,
+          "bytes": "56c9fff8",
+          "mnemonic": "DBNE",
+          "reason": "DBNE repeats while completion is zero, decrementing D1.W; nonzero completion skips the loop."
+        },
+        {
+          "address": 149456,
+          "bytes": "56cafff4",
+          "mnemonic": "DBNE",
+          "reason": "The outer DBNE repeats the poll until D2 expires or the same nonzero completion condition holds."
+        },
+        {
+          "address": 149460,
+          "bytes": "3b7c40000024",
+          "mnemonic": "MOVE.W",
+          "reason": "Supporting instruction: MOVE.W #$4000,(36,A5)."
+        }
+      ],
+      "limits": "Internal stage of the startup disk checker. Its startup caller retains CPU interrupt mask level seven; installing a level-one completion handler does not establish that the interrupt executes. No successful hardware read or timing observation is claimed."
+    },
+    {
+      "address": 149498,
+      "baseline_label": "LAB_09C5",
+      "decision": "named",
+      "name": "BeginStartupSignatureAlignment",
+      "category": "loop",
+      "enclosing_routine": "CheckStartupDiskSignature",
+      "explanation": "Reset the buffer cursor and word-scan counter for each of sixteen candidate signature bit alignments.",
+      "evidence": [
+        {
+          "address": 149498,
+          "bytes": "41f900078000",
+          "mnemonic": "LEA",
+          "reason": "Reset the buffer cursor and word-scan counter for each of sixteen candidate signature bit alignments."
+        },
+        {
+          "address": 149484,
+          "bytes": "203c89440000",
+          "mnemonic": "MOVE.L",
+          "reason": "Supporting instruction: MOVE.L #$89440000,D0."
+        },
+        {
+          "address": 149490,
+          "bytes": "223cffff0000",
+          "mnemonic": "MOVE.L",
+          "reason": "Supporting instruction: MOVE.L #$ffff0000,D1."
+        },
+        {
+          "address": 149496,
+          "bytes": "7600",
+          "mnemonic": "MOVEQ",
+          "reason": "Supporting instruction: MOVEQ #0,D3."
+        },
+        {
+          "address": 149504,
+          "bytes": "343c1d00",
+          "mnemonic": "MOVE.W",
+          "reason": "D2.W starts at $1D00; with DBEQ this permits $1D01 reads on a no-match pass."
+        },
+        {
+          "address": 149528,
+          "bytes": "b67c0010",
+          "mnemonic": "CMP.W",
+          "reason": "Supporting instruction: CMP.W #$0010,D3."
+        },
+        {
+          "address": 149532,
+          "bytes": "66dc",
+          "mnemonic": "BNE.S",
+          "reason": "Verified incoming BNE.S targets $247FA; operands in R14: LAB_09C5."
+        }
+      ],
+      "limits": "Internal stage of the startup disk checker. Its startup caller retains CPU interrupt mask level seven; installing a level-one completion handler does not establish that the interrupt executes. No successful hardware read or timing observation is claimed."
+    },
+    {
+      "address": 149508,
+      "baseline_label": "LAB_09C6",
+      "decision": "named",
+      "name": "ScanStartupSignatureWords",
+      "category": "loop",
+      "enclosing_routine": "CheckStartupDiskSignature",
+      "explanation": "Read overlapping longwords at two-byte steps, mask and compare them, and repeat until a match or scan-count expiry.",
+      "evidence": [
+        {
+          "address": 149508,
+          "bytes": "2810",
+          "mnemonic": "MOVE.L",
+          "reason": "Read overlapping longwords at two-byte steps, mask and compare them, and repeat until a match or scan-count expiry."
+        },
+        {
+          "address": 149510,
+          "bytes": "5448",
+          "mnemonic": "ADDQ.W",
+          "reason": "Supporting instruction: ADDQ.W #2,A0."
+        },
+        {
+          "address": 149512,
+          "bytes": "c881",
+          "mnemonic": "AND.L",
+          "reason": "Supporting instruction: AND.L D1,D4."
+        },
+        {
+          "address": 149514,
+          "bytes": "b880",
+          "mnemonic": "CMP.L",
+          "reason": "Supporting instruction: CMP.L D0,D4."
+        },
+        {
+          "address": 149516,
+          "bytes": "57cafff6",
+          "mnemonic": "DBEQ",
+          "reason": "DBEQ repeats while equality is false, stopping on a match or counter underflow."
+        },
+        {
+          "address": 149520,
+          "bytes": "671c",
+          "mnemonic": "BEQ.S",
+          "reason": "Supporting instruction: BEQ.S LAB_09C8."
+        }
+      ],
+      "limits": "Internal stage of the startup disk checker. Its startup caller retains CPU interrupt mask level seven; installing a level-one completion handler does not establish that the interrupt executes. No successful hardware read or timing observation is claimed. DBEQ starts at $1D00, giving $1D01 reads on a no-match pass; the scan is not bounded to the preceding clear span."
+    },
+    {
+      "address": 149534,
+      "baseline_label": "LAB_09C7",
+      "decision": "named",
+      "name": "RecordStartupDiskSignatureFailure",
+      "category": "join",
+      "enclosing_routine": "CheckStartupDiskSignature",
+      "explanation": "Join exhausted alignments and a failed preceding-word comparison, write $FFFF at the failure word and finish drive selection.",
+      "evidence": [
+        {
+          "address": 149534,
+          "bytes": "41f80962",
+          "mnemonic": "LEA",
+          "reason": "Join exhausted alignments and a failed preceding-word comparison, write $FFFF at the failure word and finish drive selection."
+        },
+        {
+          "address": 149532,
+          "bytes": "66dc",
+          "mnemonic": "BNE.S",
+          "reason": "Supporting instruction: BNE.S LAB_09C5."
+        },
+        {
+          "address": 149538,
+          "bytes": "317cfffffcb8",
+          "mnemonic": "MOVE.W",
+          "reason": "Base $962 plus signed displacement -840 is $61A, StartupDiskCheckFailed; the stored word is $FFFF."
+        },
+        {
+          "address": 149544,
+          "bytes": "6100004e",
+          "mnemonic": "BSR.W",
+          "reason": "Supporting instruction: BSR.W FinishStartupDriveSelection."
+        },
+        {
+          "address": 149566,
+          "bytes": "66de",
+          "mnemonic": "BNE.S",
+          "reason": "Verified incoming BNE.S targets $2481E; operands in R14: LAB_09C7."
+        }
+      ],
+      "limits": "Internal stage of the startup disk checker. Its startup caller retains CPU interrupt mask level seven; installing a level-one completion handler does not establish that the interrupt executes. No successful hardware read or timing observation is claimed."
+    },
+    {
+      "address": 149550,
+      "baseline_label": "LAB_09C8",
+      "decision": "named",
+      "name": "CheckStartupSignaturePrecedingWord",
+      "category": "gate",
+      "enclosing_routine": "CheckStartupDiskSignature",
+      "explanation": "After a first-pattern match, inspect the longword starting two bytes before the candidate and compare it with shifted $24440000.",
+      "evidence": [
+        {
+          "address": 149550,
+          "bytes": "5948",
+          "mnemonic": "SUBQ.W",
+          "reason": "After a first-pattern match, inspect the longword starting two bytes before the candidate and compare it with shifted $24440000."
+        },
+        {
+          "address": 149510,
+          "bytes": "5448",
+          "mnemonic": "ADDQ.W",
+          "reason": "Supporting instruction: ADDQ.W #2,A0."
+        },
+        {
+          "address": 149520,
+          "bytes": "671c",
+          "mnemonic": "BEQ.S",
+          "reason": "Verified incoming BEQ.S targets $2482E; operands in R14: LAB_09C8."
+        },
+        {
+          "address": 149552,
+          "bytes": "2810",
+          "mnemonic": "MOVE.L",
+          "reason": "The cursor advanced by two at $24806 and then retreated four; this read begins two bytes before the first match."
+        },
+        {
+          "address": 149556,
+          "bytes": "203c24440000",
+          "mnemonic": "MOVE.L",
+          "reason": "Supporting instruction: MOVE.L #$24440000,D0."
+        },
+        {
+          "address": 149562,
+          "bytes": "e6a8",
+          "mnemonic": "LSR.L",
+          "reason": "Supporting instruction: LSR.L D3,D0."
+        },
+        {
+          "address": 149566,
+          "bytes": "66de",
+          "mnemonic": "BNE.S",
+          "reason": "Supporting instruction: BNE.S LAB_09C7."
+        }
+      ],
+      "limits": "Internal stage of the startup disk checker. Its startup caller retains CPU interrupt mask level seven; installing a level-one completion handler does not establish that the interrupt executes. No successful hardware read or timing observation is claimed. A first-buffer-position candidate makes the lookback begin at $77FFE; no new lower-bound guard is inferred."
+    },
+    {
+      "address": 149698,
+      "baseline_label": "LAB_09CD",
+      "decision": "named",
+      "name": "ResidualStartupDriveDelayLoop",
+      "category": "loop",
+      "enclosing_routine": "ResidualStartupDriveDelay",
+      "explanation": "Run the self-targeting DBF after D1.W is initialized to $FFFF, then return after 65536 DBF executions.",
+      "evidence": [
+        {
+          "address": 149698,
+          "bytes": "51c9fffe",
+          "mnemonic": "DBF",
+          "reason": "Verified incoming DBF targets $248C2; operands in R14: D1,LAB_09CD."
+        },
+        {
+          "address": 149696,
+          "bytes": "72ff",
+          "mnemonic": "MOVEQ",
+          "reason": "MOVEQ initializes D1.W to $FFFF once per call; DBF branches to itself, not this initialization."
+        },
+        {
+          "address": 149674,
+          "bytes": "61000014",
+          "mnemonic": "BSR.W",
+          "reason": "Supporting instruction: BSR.W ResidualStartupDriveDelay."
+        },
+        {
+          "address": 149682,
+          "bytes": "6100000c",
+          "mnemonic": "BSR.W",
+          "reason": "Supporting instruction: BSR.W ResidualStartupDriveDelay."
+        },
+        {
+          "address": 149690,
+          "bytes": "61000004",
+          "mnemonic": "BSR.W",
+          "reason": "Supporting instruction: BSR.W ResidualStartupDriveDelay."
+        },
+        {
+          "address": 149702,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "Supporting instruction: RTS."
+        }
+      ],
+      "limits": "Internal self-branch in a residual drive delay. Its three known callers lie in the same residual drive-control island. No external entry, disk position or elapsed time is established."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "ikplus-rounds-protocol-r28-v1",
+  "baseline": {
+    "archive": "ikplus-amiga-source-r27.zip",
+    "bytes": 172730073,
+    "sha256": "7b2d86950a74b02212f0515fee45fe916f10c17297f9cbf6c83c425f36c0046e"
+  },
+  "purpose": "R26 investigation group 4: separate exact round-key ties from ordered inactivity removal and rank-based continuation.",
+  "ordinary_input_only": true,
+  "forbidden": ["game RAM edits", "register or PC injection", "code patches", "score edits", "AI freezing", "request-history writes"],
+  "observer_sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9",
+  "inactivity_cases": [
+    "F2: first human neutral, second human Up",
+    "F2: first human Up, second human neutral",
+    "F2: both humans neutral"
+  ],
+  "tie_cases": ["equal first and second complete round keys", "all three complete round keys equal"],
+  "case_limit": "At most three eligible result rounds per targeted case. Stop a trial when its score, participant flags or outcome makes the intended gate ineligible. Keep complete misses.",
+  "tie_limit": "Select only a finite, documented ordinary movement/award schedule set; do not extend an unsuccessful search without a new explicit scope decision.",
+  "measurements": [
+    "round-number BCD and eligibility",
+    "three-component unsigned byte keys: points, round-score high, round-score low",
+    "stable rank permutation and saved ranked-human mask",
+    "tie-class offset, outcome index, outcome-table byte and scene message",
+    "human flags and count before and after each actual removal/retention store",
+    "remembered nonzero move requests and signed total-score prefixes",
+    "actual dispatches versus pre-dispatch breakpoint arrivals",
+    "visible result and actual route into continuation, match-over or title"
+  ],
+  "capture_policy": "Write invocation and exact physical input identity before each execution. Never repair missing raw records. Preserve technical failures separately with an explicit disposition; include all complete ordinary-input attempts in the canonical manifest.",
+  "replay_policy": "Freeze observed expectations only after exploration; independently replay every complete canonical capture with newly produced parent snapshots. Verification executions are not extra canonical coverage.",
+  "scope_exclusions": ["high-score boundary matrix", "retail special ID24 path", "unrelated R26 follow-up groups"]
+}

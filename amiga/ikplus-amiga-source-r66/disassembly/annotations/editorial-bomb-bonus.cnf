@@ -1,0 +1,365 @@
+; Current explanation of the bomb bonus.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/bomb-bonus-r56.json.
+
+BANNER $00C5A4 BOMB-BONUS SPAWN INTERVALS BY DIFFICULTY
+BANNER $00C5A4 Eight bytes select the first spawn interval for difficulty index 0..7: 150,
+BANNER $00C5A4 120, 90, 50, 50, 50, 50 and 25 service calls.
+
+BANNER $00C5AC BOMB BONUS: TWO HUMAN TURNS, TWO UPDATE CLOCKS
+BANNER $00C5AC Try human slot 1, then slot 0. Foreground code draws the fighter, kick strip
+BANNER $00C5AC and central blast. VBlank code advances bombs, fuses and fragments. A
+BANNER $00C5AC fragment hit fails the turn. Draining all objects after 32 spawns awards
+BANNER $00C5AC 5,000 points.
+
+BANNER $00C60E START ONE PLAYER TURN
+BANNER $00C60E Skip a slot without human control. Reset ten shared object slots, spawn
+BANNER $00C60E state, fuse timing and the player-hit latch. Show the start message, then
+BANNER $00C60E enable drawing and VBlank object service.
+
+BANNER $00C6AE WAIT FOR SUCCESS OR A HIT
+BANNER $00C6AE Draw foreground frames until a fragment sets BonusPlayerHit, or until
+BANNER $00C6AE spawning is complete and the active-object count is zero. The active count
+BANNER $00C6AE comes from the previous ordered VBlank scan.
+
+BANNER $00C6C8 AWARD BOMB-BONUS COMPLETION
+BANNER $00C6C8 The gate has already proved: no hit, spawning complete, and no counted
+BANNER $00C6C8 object. Award packed-BCD $50 hundreds (5,000 points), then show scene
+BANNER $00C6C8 message $15.
+
+BANNER $00C6FA START THE PLAYER-HIT REACTION
+BANNER $00C6FA Set hit class 1 and force the reaction move chosen by fragment contact. Stop
+BANNER $00C6FA normal input and keep drawing while the reaction and existing objects drain.
+
+BANNER $00C722 DRAIN OBJECTS AFTER A HIT
+BANNER $00C722 Advance the fighter only while it is not in recovery. Present short
+BANNER $00C722 foreground frames until the VBlank scan reports no active object.
+
+COMMENT $00C73E This path clears BallBonusEnabled at $069F, exactly as encoded. Bomb service
+COMMENT $00C73E itself is disabled later through BombBonusEnabled at $06A0.
+
+COMMENT $00C766 Success and drained failure join here. Try the remaining player slot, or
+COMMENT $00C766 finish the bonus when the decremented slot becomes negative.
+
+BANNER $00C77E LEAVE THE BOMB BONUS
+BANNER $00C77E Reset the scene, restore the lower picture and saved fight speed, disable
+BANNER $00C77E both contact-mask capture paths, clear the masks, stop bomb service and
+BANNER $00C77E return in game mode 1.
+
+BANNER $00C7C4 CLEAR THE BOMB-BONUS PRESENTATION IN BOTH BUFFERS
+BANNER $00C7C4 Give all fighters empty pose $57, X=120 and facing 1. Hide the message,
+BANNER $00C7C4 restore and draw twice, publishing both buffer cycles.
+
+BANNER $00C82E SERVICE ONE FOREGROUND BOMB-BONUS FRAME
+BANNER $00C82E Restore the scene and message. Unless the player was hit, translate input
+BANNER $00C82E and advance the fighter. Draw fighter, kick strip and central blasts, filter
+BANNER $00C82E the floor shadow, publish the frame and service pose sounds. Object states
+BANNER $00C82E run in VBlank.
+
+BANNER $00C88A DRAW THE ONE-ROW KICK CONTACT STRIP
+BANNER $00C88A Only poses $20 and $15 qualify, and only while the signed hold byte is below
+BANNER $00C88A 3. Place a one-row mask at Y=184 from fighter X, facing and pose width. The
+BANNER $00C88A shared painter records it in the secondary contact image; drawing it is not
+BANNER $00C88A a hit test.
+
+COMMENT $00C8DC Facing 0 uses X + poseSpan - 4, modulo 256. Pose $20 has span 36, so its
+COMMENT $00C8DC strip starts at fighter X + 32.
+
+COMMENT $00C906 Capture the strip now. RestoreBombAndCheckKick tests overlap later, using
+COMMENT $00C906 the bomb's previously drawn position.
+
+BANNER $00C90E BOMB OBJECT STATES
+BANNER $00C90E The dispatcher uses (state AND 7)*4 to read one of eight absolute pointers.
+BANNER $00C90E States 1..4 are fuse phases, state 5 is the foreground central blast, and
+BANNER $00C90E state 6 is a moving fragment. States 0, 5 and 7 use the no-op VBlank
+BANNER $00C90E handler.
+
+BANNER $00C930 VBLANK SERVICE FOR TEN BOMB OBJECT SLOTS
+BANNER $00C930 Require mode 7 and BombBonusEnabled. Scan slots 0..9 in increasing order,
+BANNER $00C930 count each active flags byte before dispatch, then try a new spawn only when
+BANNER $00C930 the player has not been hit.
+
+BANNER $00C94A COUNT, THEN DISPATCH ONE ACTIVE SLOT
+BANNER $00C94A Any nonzero flags byte is active. Count it before the state handler can
+BANNER $00C94A retire the slot. State 5 therefore remains counted until foreground blast
+BANNER $00C94A drawing clears the parent.
+
+COMMENT $00C95C Incrementing before the handler means a slot retired now can remain in this
+COMMENT $00C95C service call's reported active count.
+
+COMMENT $00C974 The state table has eight entries but only six distinct handlers. States 0,
+COMMENT $00C974 5 and 7 all call BombObjectNoOp.
+
+COMMENT $00C976 Increasing slot order lets fragments created in later slots run during the
+COMMENT $00C976 same VBlank scan.
+
+COMMENT $00C982 A hit prevents later spawning, but it does not stop the active handlers that
+COMMENT $00C982 have already run in this scan.
+
+BANNER $00C99E SPAWN SCHEDULER
+BANNER $00C99E Completion is set after 32 successful births. Before that, wait for the byte
+BANNER $00C99E countdown, shorten the next interval, require one whole reserved group to be
+BANNER $00C99E free, then create one parent bomb. A busy attempt still consumes the
+BANNER $00C99E countdown.
+
+COMMENT $00C9A4 BLT is signed. The initialized count is 0..32; arbitrary high-bit bytes do
+COMMENT $00C9A4 not follow the normal completion interpretation.
+
+BANNER $00C9B2 SPAWN COUNTDOWN
+BANNER $00C9B2 A visible scene message pauses the countdown. Otherwise decrement the byte
+BANNER $00C9B2 and attempt a spawn only when the new value is zero. An incoming zero wraps
+BANNER $00C9B2 to $FF.
+
+COMMENT $00C9D0 Clamp the old interval to at least 16 before subtracting eight. The smallest
+COMMENT $00C9D0 normal reloaded interval is therefore 8.
+
+COMMENT $00C9D6 Reduce the interval before testing either reserved group.
+
+COMMENT $00C9DA Reloaded countdown and reduced interval remain stored even when both groups
+COMMENT $00C9DA are busy.
+
+COMMENT $00C9E0 Prefer parent slot 0 only when flags for slots {0,2,3,4,5} are all zero.
+
+COMMENT $00CA06 Parent slot 1 requires flags for slots {1,6,7,8,9} all zero. State bytes are
+COMMENT $00CA06 not checked.
+
+BANNER $00CA2A INITIALIZE ONE RESERVED BOMB GROUP
+BANNER $00CA2A D1 selects parent 0 or 1; D2 selects first fragment slot 2 or 6. Set the
+BANNER $00CA2A parent active in state 1, initialize motion and fuse fields, clear four
+BANNER $00CA2A fragment flags and clear five saved framebuffer pointers. This is not a
+BANNER $00CA2A whole-record clear.
+
+COMMENT $00CA74 Copy the current global fuse-wait base into this parent before the base is
+COMMENT $00CA74 reduced for future bombs.
+
+COMMENT $00CA7A Start the separate central-explosion pose cursor at zero.
+
+BANNER $00CA80 SELECT THE SPAWN COLUMN
+BANNER $00CA80 Read and increment a word cursor. The first six births use scripted columns
+BANNER $00CA80 8,7,6,12,13,14. Later births use (randomByte AND 15)+3. Coarse X becomes
+BANNER $00CA80 column*8+16.
+
+COMMENT $00CA98 The table byte is fetched before the cursor<6 test. For later births the
+COMMENT $00CA98 fetched byte is discarded and replaced by a random column.
+
+COMMENT $00CAA4 Later columns use one fresh random byte, masked to 0..15 and shifted to
+COMMENT $00CAA4 3..18.
+
+COMMENT $00CAC8 Clear the four reserved fragment flags. Their stale state bytes are ignored
+COMMENT $00CAC8 while the flags are zero.
+
+COMMENT $00CAE8 Clear saved framebuffers for the parent and four reserved fragments. Saved
+COMMENT $00CAE8 shadow pointers are not cleared here.
+
+BANNER $00CAFC SHORTEN FUTURE FUSE WAITS
+BANNER $00CAFC If the signed base is at least 4, subtract 2. When the new signed spawn
+BANNER $00CAFC count reaches 27, clear the global base after this parent copied it. Later
+BANNER $00CAFC parents therefore enter the wait states with shorter or zero delays.
+
+COMMENT $00CB14 Spawn 27 keeps the copied value from before this clear. Later births copy
+COMMENT $00CB14 zero.
+
+COMMENT $00CB18 This NOP is the original join after the count-27 decision.
+
+BANNER $00CB1C STATE 1: INITIAL FUSE WAIT
+BANNER $00CB1C Restore the old drawing and test one kick. Decrement the wait byte; result
+BANNER $00CB1C zero or negative enters state 2 and reloads the current global wait base.
+BANNER $00CB1C Motion and drawing still run on the transition visit. A kick does not reset
+BANNER $00CB1C the fuse.
+
+COMMENT $00CB2C SUBQ.B sets the tested flags on the wrapped result. Inputs $00, $01 and
+COMMENT $00CB2C $81..$FF advance; $80 becomes $7F and keeps waiting.
+
+COMMENT $00CB3A Change state to 2.
+
+COMMENT $00CB40 Reload the live global wait base, not the value copied when this bomb
+COMMENT $00CB40 spawned.
+
+BANNER $00CB60 FUSE ART POINTERS
+BANNER $00CB60 Thirty-nine longword pointers are stored. Draw and restore use min(fusePhase
+BANNER $00CB60 AND 63, 35), so entries 36..38 are not selected. The fuse is drawn as 13
+BANNER $00CB60 rows at body Y minus 8.
+
+BANNER $00CBFC STATE 2: EARLY FUSE
+BANNER $00CBFC Restore and test a kick every visit. On master ticks divisible by four,
+BANNER $00CBFC increment the phase. At signed phase 26, use state 3 when the saved wait is
+BANNER $00CBFC nonzero; otherwise create fragments immediately.
+
+COMMENT $00CC1E The phase increment is byte-sized and wraps before the signed comparison.
+
+BANNER $00CC2C CHOOSE THE MIDDLE WAIT OR EXPLODE
+BANNER $00CC2C A nonzero saved wait selects state 3. Zero skips the middle wait and late
+BANNER $00CC2C fuse, creates fragments, and returns without this visit's motion or redraw.
+
+COMMENT $00CC44 Fragment creation also changes the parent to state 5 for foreground blast
+COMMENT $00CC44 drawing.
+
+BANNER $00CC66 STATE 3: MIDDLE FUSE WAIT
+BANNER $00CC66 Restore and test a kick, decrement the wait, and enter state 4 when the
+BANNER $00CC66 wrapped result is zero or negative. Motion and drawing continue on the
+BANNER $00CC66 transition visit.
+
+COMMENT $00CC76 This byte decrement uses the same wrapped-result N/Z rule as state 1.
+
+BANNER $00CCA4 STATE 4: LATE FUSE
+BANNER $00CCA4 Restore and test a kick every visit. On master ticks divisible by four,
+BANNER $00CCA4 increment the phase. A signed new phase above 35 creates fragments and stops
+BANNER $00CCA4 this visit before motion or redraw.
+
+COMMENT $00CCC0 The normal final change is phase 35 to 36.
+
+BANNER $00CCF2 CENTRAL-EXPLOSION POSE TABLE
+BANNER $00CCF2 Nine pose IDs $49..$51 are followed by $FF. Foreground drawing uses old
+BANNER $00CCF2 cursor values 0..8, then the sentinel at index 9 retires the parent. This is
+BANNER $00CCF2 a ten-byte table even though the cursor is masked with $0F.
+
+BANNER $00CD36 DRAW ONE CENTRAL EXPLOSION
+BANNER $00CD36 Borrow fighter slot 2, place it at bomb X-8 and draw the next explosion
+BANNER $00CD36 pose. Disable fighter-mask capture during this draw, then restore all
+BANNER $00CD36 borrowed state. Out-of-range X or the $FF sentinel retires the parent.
+
+COMMENT $00CD88 Cursor zero requests explosion sound $10 before the cursor is advanced.
+
+COMMENT $00CD8C Increment the stored cursor, but select this pose with the old cursor kept
+COMMENT $00CD8C in D0.
+
+COMMENT $00CD9A Store the selected explosion pose in fighter slot 2. Fragment graphics use a
+COMMENT $00CD9A separate path.
+
+COMMENT $00CDBC Call the slot-2 fighter painter directly; this bypasses the normal
+COMMENT $00CDBC hit-overlay dispatch.
+
+COMMENT $00CDC2 Restore fighter 2 pose, X, facing and the mask-capture word on both draw and
+COMMENT $00CDC2 retirement paths.
+
+BANNER $00CDDA STATE 6: MOVE AND SPIN A FRAGMENT
+BANNER $00CDDA Restore and test the old fragment drawing, run shared 8.8 motion, then add a
+BANNER $00CDDA signed spin step selected by slot low bits and master-tick low bits. Wrap
+BANNER $00CDDA phase modulo 8 and draw the surviving fragment.
+
+BANNER $00CE04 UPDATE FRAGMENT SPIN
+BANNER $00CE04 Row is 4*(slot AND 3); column is MasterVBlankTick AND 3. The signed table
+BANNER $00CE04 byte is added to phase, then phase is masked to 0..7. A newly created later
+BANNER $00CE04 slot can spin before its first drawing in the same scan.
+
+BANNER $00CE46 RESTORE A FRAGMENT AND TEST FIGHTER CONTACT
+BANNER $00CE46 Use the saved framebuffer and old coordinates. Restore the old silhouette
+BANNER $00CE46 and test the published fighter-body image. The secondary kick image is
+BANNER $00CE46 ignored here. The first admitted overlap sets the hit latch and reverses
+BANNER $00CE46 both velocities.
+
+COMMENT $00CE5C Clear the saved framebuffer before calling the raw restore/contact helper.
+
+COMMENT $00CE98 Convert split coarse X to pixel X with the old top fraction bit. The shared
+COMMENT $00CE98 nine-bit mask discards stale higher bits.
+
+COMMENT $00CEB0 D3 is overlap with the published fighter-body image. Current RAM pose and
+COMMENT $00CEB0 the work mask can already describe a newer frame.
+
+BANNER $00CEBE HANDLE THE FIRST FRAGMENT HIT
+BANNER $00CEBE Request sound $11 immediately and again through the delayed-sound latch. Set
+BANNER $00CEBE cooldown 50, set BonusPlayerHit, choose reaction $11/$12, and negate both
+BANNER $00CEBE fragment velocities. The fragment remains active.
+
+COMMENT $00CEC2 Store sound $11 with delay 3 before requesting the same sound immediately.
+
+COMMENT $00CEF0 Shift the original X-velocity sign into bit 0, XOR it with fighter facing,
+COMMENT $00CEF0 and use the result to choose reaction move $11 or $12.
+
+COMMENT $00CF0E Reverse Y and then X velocity. The caller applies gravity and motion later
+COMMENT $00CF0E in this same state-6 visit if the fragment remains active.
+
+BANNER $00CF1C DRAW ONE FRAGMENT
+BANNER $00CF1C Save VBlankFramebufferPtr for later restoration. Select one of four graphic
+BANNER $00CF1C banks and one of eight phases, then clear all four screen planes under the
+BANNER $00CF1C nine-row one-plane silhouette.
+
+BANNER $00CFCC CREATE FRAGMENTS FROM A PARENT BOMB
+BANNER $00CFCC Accept only parent slot 0 or 1. Use reserved slots 2..5 or 6..9. Create four
+BANNER $00CFCC pieces when the other parent is inactive, otherwise three. The target slots
+BANNER $00CFCC are assumed free because the spawner reserved the whole group.
+
+COMMENT $00CFF2 A nonzero flags byte in the other parent selects three pieces; zero selects
+COMMENT $00CFF2 four.
+
+COMMENT $00D006 D3 holds the piece count. D6 starts the fragment ordinal at zero.
+
+BANNER $00D00C INITIALIZE ONE FRAGMENT SLOT
+BANNER $00D00C Write integer X/Y, both velocities, flags, state, graphic kind, phase,
+BANNER $00D00C gravity and floor. Keep old position fractions, bounce count and unrelated
+BANNER $00D00C arrays. This is not a full packed-record initialization.
+
+COMMENT $00D020 The first piece reads the original parent X. Later pieces read the parent's
+COMMENT $00D020 aligned X plus their 0 or 4 offset.
+
+COMMENT $00D024 Align the parent X with AND $F8 only after reading this iteration's source
+COMMENT $00D024 X.
+
+COMMENT $00D036 Add Y offsets $FE or $02 as wrapping bytes. The target Y fraction is
+COMMENT $00D036 retained.
+
+COMMENT $00D054 Start phase at 7. A same-scan state-6 update may change it before first
+COMMENT $00D054 draw.
+
+BANNER $00D060 INHERIT AND ADJUST HORIZONTAL VELOCITY
+BANNER $00D060 Copy parent VX. One random byte selects one of sixteen signed adjustments;
+BANNER $00D060 another random byte later selects VY. Low and high VX bytes are added
+BANNER $00D060 separately, without carrying from the fraction into the integer.
+
+COMMENT $00D082 This ADD.B intentionally omits ADDX carry into the integer byte.
+
+COMMENT $00D08C Consume a separate random byte for vertical velocity. Each fragment uses two
+COMMENT $00D08C random calls in this order.
+
+BANNER $00D0AC KEEP THE PARENT FOR THE CENTRAL BLAST
+BANNER $00D0AC Set only parent state 5. Keep its flags and explosion cursor. VBlank state 5
+BANNER $00D0AC is a no-op but remains counted; foreground blast drawing later retires the
+BANNER $00D0AC parent independently of the fragments.
+
+BANNER $00D0B8 DRAW BOMB BODY, FUSE AND FLOOR MARK
+BANNER $00D0B8 Clear the ten-row dark body, draw the clamped 13-row fuse at Y-8, save the
+BANNER $00D0B8 framebuffer for restoration and kick testing, then update the separate floor
+BANNER $00D0B8 mark through its own saved pointer.
+
+COMMENT $00D118 Draw and restore both use min(fusePhase AND 63, 35).
+
+COMMENT $00D128 Scale the clamped phase by four and load one longword fuse pointer.
+
+BANNER $00D138 SAVE THE OLD FRAMEBUFFER AND UPDATE THE FLOOR MARK
+BANNER $00D138 Store the body/fuse framebuffer pointer in the object slot, then call the
+BANNER $00D138 shared bonus-shadow helper separately. Body/fuse and floor mark have
+BANNER $00D138 separate restoration state.
+
+BANNER $00D15A RESTORE A BOMB AND TEST THE KICK IMAGE
+BANNER $00D15A Require an active bomb and a saved old framebuffer. Restore the old body
+BANNER $00D15A mask, test the secondary one-bit image, admit only the first kick, restore
+BANNER $00D15A the old fuse and clear the saved framebuffer pointer. Fuse state continues
+BANNER $00D15A unchanged.
+
+COMMENT $00D1B0 D4 is overlap with the secondary kick-strip image.
+
+COMMENT $00D1B6 Reject the overlap when flags bit $02 already marks this bomb as kicked.
+
+BANNER $00D1C6 APPLY THE FIRST KICK
+BANNER $00D1C6 Replace flags with $13, set gravity $30, VY=-$0300 and VX=+$0100 for facing
+BANNER $00D1C6 0 or -$0100 otherwise. Award 100 points once. Do not reset fuse state, phase
+BANNER $00D1C6 or wait counters.
+
+COMMENT $00D1CE The temporary X-integer value 4 is overwritten by 1 before the facing test.
+
+COMMENT $00D1E4 Flags $13 include the already-kicked bit and one-shot Y damping. Bit $04 is
+COMMENT $00D1E4 clear, so the normal floor path does not halve X velocity.
+
+COMMENT $00D210 Facing 0 keeps VX=+1.0; nonzero facing negates it to -1.0.
+
+COMMENT $00D21A Select the current bonus player and prepare packed-BCD $01 hundreds.
+
+COMMENT $00D22A Commit the separate 100-point kick award.
+
+COMMENT $00D22E Copy the scoring helper's selected slot back to SequenceFighterSlot before
+COMMENT $00D22E restoring the saved CurrentFighterSlot.
+
+COMMENT $00D23C Restore the old fuse at the pre-kick coordinates. Motion happens after this
+COMMENT $00D23C helper returns.
+
+COMMENT $00D278 Clear the saved framebuffer pointer after body and fuse restoration.

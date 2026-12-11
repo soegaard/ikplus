@@ -1,0 +1,453 @@
+{
+  "baseline_runs": [],
+  "excluded_attempts": [],
+  "expectations": "Frozen from validated retained captures after bounded exploration; checked by subsequent independent execution, not represented as a pre-run prediction.",
+  "interpretation": "All complete R32 ordinary-input attempts, including misses. Separate branches are not a single uninterrupted game. Dependencies resume authentic parent snapshots; all external joystick positions are reapplied through the ordinary device interface where needed. Breakpoints are pre-dispatch. No RAM, register, PC or code patch is used.",
+  "observer": {
+    "bytes": 846,
+    "project_path": "runtime/progression/observer.json",
+    "sha256": "3d47307cf71872fbaf29d4eea35350d30f5228ae59818ae8763b6aa3f2d94fc4"
+  },
+  "protocol": {
+    "bytes": 6193,
+    "project_path": "runtime/progression/protocol.json",
+    "sha256": "2a97b4e85c6ac14cac7a3e4e69dbabafb7933a4b898e099293e580171c35a1b7"
+  },
+  "run_order": [
+    "progress-bonus-cap",
+    "progress-demo-after-session",
+    "progress-demo-startup",
+    "progress-title-return",
+    "progress-bonus-after-store",
+    "progress-title-after-branch",
+    "progress-bonus-visible",
+    "progress-title-visible"
+  ],
+  "runs": {
+    "progress-bonus-after-store": {
+      "checkpoint": {
+        "bytes": 2789301,
+        "project_path": "runtime/progression-evidence/progress-bonus-cap/final.vasnap",
+        "sha256": "f3ed7476f3fbcb706f82741e85a8b86f762d058c5a3f2a4558a579c0ecf8281e"
+      },
+      "config": {
+        "breakpoints": [
+          25514
+        ],
+        "coverage": true,
+        "frames": 25,
+        "input_trace": true,
+        "logical_watch": true,
+        "max_stops": 20000,
+        "physical_watch": true,
+        "resume_breakpoints": false,
+        "sample_every": 1
+      },
+      "dependency": "progress-bonus-cap",
+      "expected": {
+        "coverage_profile_sha256": "4ebf1b599aa856f73f10c9a1de878404a3db9c806a42005c4bddd879cc949356",
+        "dispatches": 2,
+        "final_pc": "0x0063AA",
+        "final_snapshot": {
+          "chip_ram_bytes": 2097152,
+          "chip_ram_sha256": "ec0689665105b7446f4d122ec16bbc4b6fc8f7c33f13fd94dcb50dfd285a99ef",
+          "normalized_decoded_sha256": "3788b81352d6ec16adfc3d99e375e64e2ba356e4f9765f3d05352cc61e54d50d"
+        },
+        "finish_reason": "breakpoint",
+        "framebuffer_sha256": "fcd1cce5a3c5ed66ae6d46b0c4717a53e98a4a67df068a5f46a160b3573639a0",
+        "frames_executed": 0,
+        "normalized_trace_sha256": "909728f518e90dbc8f15517ca63d7b7d0463427010bfe504b61b800e4bb9349d",
+        "physical_files": {
+          "physical-summary.json": {
+            "bytes": 330,
+            "sha256": "8b2ccd16bdcf2db2402e708fddeff7f169867107979e54adb6d97af540a2957b"
+          },
+          "physical.jsonl": {
+            "bytes": 634,
+            "sha256": "438bc811d1787a78d4e60d378a65a3f14ddeba513c2f1bccad32df69da6520ad"
+          }
+        },
+        "start_frame": 95411,
+        "start_pc": "0x00638C"
+      },
+      "input": {
+        "bytes": 155,
+        "project_path": "runtime/progression/inputs/neutral.keys",
+        "sha256": "ce5e1568ff31a36d39d6d056ada0347022ba4a3246c75d2bdf0516a5dada738d"
+      }
+    },
+    "progress-bonus-cap": {
+      "checkpoint": {
+        "bytes": 2791928,
+        "project_path": "runtime/checkpoints/long-session-end.vasnap",
+        "sha256": "0fb42eb75aba15c586abf8586875009ac1b578ef7a3acdd325df472a9461b3f1"
+      },
+      "config": {
+        "breakpoints": [
+          25484
+        ],
+        "coverage": true,
+        "frames": 12000,
+        "input_trace": true,
+        "logical_watch": true,
+        "max_stops": 20000,
+        "physical_watch": true,
+        "resume_breakpoints": false,
+        "sample_every": 25
+      },
+      "dependency": null,
+      "expected": {
+        "coverage_profile_sha256": "9b6128354c0319c51799d5dbe378846a32e3dad1ec97c6b179aa8ca1335e98c2",
+        "dispatches": 20100587,
+        "final_pc": "0x00638C",
+        "final_snapshot": {
+          "chip_ram_bytes": 2097152,
+          "chip_ram_sha256": "5bd2303105a73c8f7c01785c420f264bc363f037ef5f96d1630504bcbc988e1d",
+          "normalized_decoded_sha256": "88869feb2fb1defc8c4e06619bf5b97053352aac21f2068fce1f4602247b4aeb"
+        },
+        "finish_reason": "breakpoint",
+        "framebuffer_sha256": "b2d1d983207bb81590fe7157f6dcd8d4c38162db82cb5fc149f0eaab63bddc8d",
+        "frames_executed": 1493,
+        "normalized_trace_sha256": "6174da628b85d1d76147f958f0734c9e2d68d6b59ba4ea5fe928d01d9581a6f3",
+        "physical_files": {
+          "physical-summary.json": {
+            "bytes": 350,
+            "sha256": "3cb77856206fbd3580d86c42ce8982e1dacd58d183b9648360796aee421269a2"
+          },
+          "physical.jsonl": {
+            "bytes": 12362,
+            "sha256": "4a15a5a24054dac4c125609f105c56ea378c4becc4edc52ea4240443aeb3329b"
+          }
+        },
+        "start_frame": 93918,
+        "start_pc": "0x001984"
+      },
+      "input": {
+        "bytes": 190,
+        "project_path": "runtime/progression/inputs/both-up.keys",
+        "sha256": "04673d24e3726ef7d031d223e47285b1c0f11fbff328b0809c1f7ea44d4c0f14"
+      }
+    },
+    "progress-bonus-visible": {
+      "checkpoint": {
+        "bytes": 2789201,
+        "project_path": "runtime/progression-evidence/progress-bonus-after-store/final.vasnap",
+        "sha256": "9f5e15dc0ed50e6a98de44381ba9b070f9389274bddf52bcf581292257b0358d"
+      },
+      "config": {
+        "breakpoints": [],
+        "coverage": true,
+        "frames": 25,
+        "input_trace": true,
+        "logical_watch": true,
+        "max_stops": 20000,
+        "physical_watch": true,
+        "resume_breakpoints": false,
+        "sample_every": 1
+      },
+      "dependency": "progress-bonus-after-store",
+      "expected": {
+        "coverage_profile_sha256": "a02bbb1fd434a6b10cfb7db5644b22114f8d81652a0740c89c450ea0b8a9566c",
+        "dispatches": 332040,
+        "final_pc": "0x008DC6",
+        "final_snapshot": {
+          "chip_ram_bytes": 2097152,
+          "chip_ram_sha256": "6135d31ebeca1a0b2a4720dd28d5e5a49a44f4048588f4179f36880ca88031d3",
+          "normalized_decoded_sha256": "eeffbc6822619ae40f2220d511beda081ca37c8ef5f71d0dbd1c6210ddeec37c"
+        },
+        "finish_reason": "frame_limit",
+        "framebuffer_sha256": "8fd4ecd255d3f3b155c80980bd2db5eccddd5d23ee9cb819b29faa92c2907cfb",
+        "frames_executed": 25,
+        "normalized_trace_sha256": "04578b0012c3871f9e8ea022c571e64028942d480eb8292e3a29a8ba8d7b167a",
+        "physical_files": {
+          "physical-summary.json": {
+            "bytes": 345,
+            "sha256": "8357e3d960b350055518cf2b13f5bce26156a5de1de1bd3a58a1e51e0d125be6"
+          },
+          "physical.jsonl": {
+            "bytes": 1947,
+            "sha256": "bd39dea15788fb772260ed21e6757a8ac71cd9d5f8b84a31a406d62b28eebebc"
+          }
+        },
+        "start_frame": 95411,
+        "start_pc": "0x0063AA"
+      },
+      "input": {
+        "bytes": 190,
+        "project_path": "runtime/progression/inputs/both-up.keys",
+        "sha256": "04673d24e3726ef7d031d223e47285b1c0f11fbff328b0809c1f7ea44d4c0f14"
+      }
+    },
+    "progress-demo-after-session": {
+      "checkpoint": {
+        "bytes": 2773572,
+        "project_path": "runtime/rounds-evidence/inactive-both-title-render/final.vasnap",
+        "sha256": "c51305ff8dccd3102a5c247f1b6942372954810a3b6b446f7d98f845e6858a2c"
+      },
+      "config": {
+        "breakpoints": [
+          25346
+        ],
+        "coverage": true,
+        "frames": 24000,
+        "input_trace": true,
+        "logical_watch": true,
+        "max_stops": 20000,
+        "physical_watch": true,
+        "resume_breakpoints": false,
+        "sample_every": 25
+      },
+      "dependency": null,
+      "expected": {
+        "coverage_profile_sha256": "1ca857bd7dbef119326094a63f36606ed5f19ef26dd041525a325731033e57c1",
+        "dispatches": 310378333,
+        "final_pc": "0x001984",
+        "final_snapshot": {
+          "chip_ram_bytes": 2097152,
+          "chip_ram_sha256": "e9e222e83f6d22dcfef6d6c03dcd2e534a51e1a5b8439c9a0d94074ef4e53694",
+          "normalized_decoded_sha256": "db05ddd9d82c6e0b3fae39c7e15d94a025caf63cddb502e3bfb2f5fefcc7e2ae"
+        },
+        "finish_reason": "frame_limit",
+        "framebuffer_sha256": "39c35f00cc8047e94fe68d720720b8e1afb17db111a01bcddeb90ad913745919",
+        "frames_executed": 24000,
+        "normalized_trace_sha256": "cff247dc72d5ce19a23ed731f454b71c659369bbc4744596047bf24ed3d232df",
+        "physical_files": {
+          "physical-summary.json": {
+            "bytes": 357,
+            "sha256": "ea0c6f619e7509b13c9cffb48d650e81d60bfdf294166cebf714a22e314d7e8d"
+          },
+          "physical.jsonl": {
+            "bytes": 108452,
+            "sha256": "b7c2a185daef68f0cfafaff5c3ad9344ab5c84861708aba56cdaf60750edcac9"
+          }
+        },
+        "start_frame": 9895,
+        "start_pc": "0x001984"
+      },
+      "input": {
+        "bytes": 155,
+        "project_path": "runtime/progression/inputs/neutral.keys",
+        "sha256": "ce5e1568ff31a36d39d6d056ada0347022ba4a3246c75d2bdf0516a5dada738d"
+      }
+    },
+    "progress-demo-startup": {
+      "checkpoint": {
+        "bytes": 2781197,
+        "project_path": "runtime/checkpoints/startup-3000.vasnap",
+        "sha256": "1d4104cd374655aa60a1a8e172b35b55b0a4e21413e552aee7bd3c0c741fe0ed"
+      },
+      "config": {
+        "breakpoints": [
+          25346
+        ],
+        "coverage": true,
+        "frames": 24000,
+        "input_trace": true,
+        "logical_watch": true,
+        "max_stops": 20000,
+        "physical_watch": true,
+        "resume_breakpoints": false,
+        "sample_every": 25
+      },
+      "dependency": null,
+      "expected": {
+        "coverage_profile_sha256": "891cfa5b523259fb8f408ceecc7810fd872e35b59ca494e9f73fa8901530c4b8",
+        "dispatches": 311017535,
+        "final_pc": "0x001984",
+        "final_snapshot": {
+          "chip_ram_bytes": 2097152,
+          "chip_ram_sha256": "9bd8f6ce5dbf4f8ef2db724869b540459289e9178d0e01309b2c1a113eba74ea",
+          "normalized_decoded_sha256": "89fb758c53fab7aaf55347dedc3c84c14c8a48854502aaaee13769dae39e82e8"
+        },
+        "finish_reason": "frame_limit",
+        "framebuffer_sha256": "f16b13353d4eed7e7f365f35a22e36e727cbad308c3c46b0ef7eb15598d3034d",
+        "frames_executed": 24000,
+        "normalized_trace_sha256": "28034e8a60b864ff2f5b08583c1081decf52e52802a380d97fc64d95240e7c35",
+        "physical_files": {
+          "physical-summary.json": {
+            "bytes": 357,
+            "sha256": "58bbc8a4a272bd3cca2dd2b5e39954d6e4bbb730deb5fa090d412b42bd4a90eb"
+          },
+          "physical.jsonl": {
+            "bytes": 108405,
+            "sha256": "c46c419e4a33df5d4ae404947cfb0e8858ad5f5e3828ee6456a91b8fde0ac67e"
+          }
+        },
+        "start_frame": 5311,
+        "start_pc": "0x0029E4"
+      },
+      "input": {
+        "bytes": 155,
+        "project_path": "runtime/progression/inputs/neutral.keys",
+        "sha256": "ce5e1568ff31a36d39d6d056ada0347022ba4a3246c75d2bdf0516a5dada738d"
+      }
+    },
+    "progress-title-after-branch": {
+      "checkpoint": {
+        "bytes": 2787156,
+        "project_path": "runtime/progression-evidence/progress-title-return/final.vasnap",
+        "sha256": "1db7237a16f404ddaa55f713f0065e22bb8b297afae1d5c4669f0b8f3f8dc6b4"
+      },
+      "config": {
+        "breakpoints": [
+          3052
+        ],
+        "coverage": true,
+        "frames": 25,
+        "input_trace": true,
+        "logical_watch": true,
+        "max_stops": 20000,
+        "physical_watch": true,
+        "resume_breakpoints": false,
+        "sample_every": 1
+      },
+      "dependency": "progress-title-return",
+      "expected": {
+        "coverage_profile_sha256": "cf33f858005102314b74842ab57be8b927a8c74721359f5fe117ad9f6986c3f8",
+        "dispatches": 1,
+        "final_pc": "0x000BEC",
+        "final_snapshot": {
+          "chip_ram_bytes": 2097152,
+          "chip_ram_sha256": "0b8e1035f5e5d008003955033509c2eb6b11bc07b32246f0b94480d31ec30983",
+          "normalized_decoded_sha256": "6c15f4877c47454565a7f77db7b7e939f3ae2c38c9b8a1f93e6eb38390908ba4"
+        },
+        "finish_reason": "breakpoint",
+        "framebuffer_sha256": "fcd1cce5a3c5ed66ae6d46b0c4717a53e98a4a67df068a5f46a160b3573639a0",
+        "frames_executed": 0,
+        "normalized_trace_sha256": "0eb20b253bb419c20109805c512dda20c8c20026d51ae2966abb1f966c3b5dd9",
+        "physical_files": {
+          "physical-summary.json": {
+            "bytes": 330,
+            "sha256": "5e60d5b0cdf960e4884d5154d9181bc6be9efa4db4e1bfd4e4d4e63e73276946"
+          },
+          "physical.jsonl": {
+            "bytes": 634,
+            "sha256": "d15cf089ff106003f8dcefab2a64993c05a16300d628d7c2f33a7aed46a825ff"
+          }
+        },
+        "start_frame": 12652,
+        "start_pc": "0x000BE6"
+      },
+      "input": {
+        "bytes": 155,
+        "project_path": "runtime/progression/inputs/neutral.keys",
+        "sha256": "ce5e1568ff31a36d39d6d056ada0347022ba4a3246c75d2bdf0516a5dada738d"
+      }
+    },
+    "progress-title-return": {
+      "checkpoint": {
+        "bytes": 2789240,
+        "project_path": "runtime/rounds-evidence/inactive-both-title-arrival/final.vasnap",
+        "sha256": "f859e59599385466b4050c480b1a8486a5d7e0f550f4cbcb9338bc47399c7240"
+      },
+      "config": {
+        "breakpoints": [
+          3046
+        ],
+        "coverage": true,
+        "frames": 10000,
+        "input_trace": true,
+        "logical_watch": true,
+        "max_stops": 20000,
+        "physical_watch": true,
+        "resume_breakpoints": false,
+        "sample_every": 25
+      },
+      "dependency": null,
+      "expected": {
+        "coverage_profile_sha256": "010b8eaee1513f795497bc2f93e72be782cbfb5ed03109b3665264ebb68dd7d2",
+        "dispatches": 36508369,
+        "final_pc": "0x000BE6",
+        "final_snapshot": {
+          "chip_ram_bytes": 2097152,
+          "chip_ram_sha256": "0b8e1035f5e5d008003955033509c2eb6b11bc07b32246f0b94480d31ec30983",
+          "normalized_decoded_sha256": "49d2042eb32ad155fe265084282960e44d5e9c4141bc3d45bc8a59d0c44160f4"
+        },
+        "finish_reason": "breakpoint",
+        "framebuffer_sha256": "eac2e38cbc1d12e14e661ff3cf8e0e20cb9dbad53e1aaae5392f873b53dc6c5b",
+        "frames_executed": 2877,
+        "normalized_trace_sha256": "d7e275f13103e913fefd4eca8f44dfeae53dcf92c155b8fb934cbd8f96e4b11b",
+        "physical_files": {
+          "physical-summary.json": {
+            "bytes": 350,
+            "sha256": "e5cc2cb9ef7429cd03e1d4f677eaf75aa0d220c022145ee8de763e292d15ba20"
+          },
+          "physical.jsonl": {
+            "bytes": 7127,
+            "sha256": "4dd50985949db1b8deb6c921199aef8cf9892d7fe3f07a3b89dd3cee17796930"
+          }
+        },
+        "start_frame": 9775,
+        "start_pc": "0x000BE0"
+      },
+      "input": {
+        "bytes": 155,
+        "project_path": "runtime/progression/inputs/neutral.keys",
+        "sha256": "ce5e1568ff31a36d39d6d056ada0347022ba4a3246c75d2bdf0516a5dada738d"
+      }
+    },
+    "progress-title-visible": {
+      "checkpoint": {
+        "bytes": 2787154,
+        "project_path": "runtime/progression-evidence/progress-title-after-branch/final.vasnap",
+        "sha256": "7672ff0cf37d1ff330120bc162219f8fd4ee0c9e67e47e7d3c1baf30096a4b49"
+      },
+      "config": {
+        "breakpoints": [],
+        "coverage": true,
+        "frames": 25,
+        "input_trace": true,
+        "logical_watch": true,
+        "max_stops": 20000,
+        "physical_watch": true,
+        "resume_breakpoints": false,
+        "sample_every": 1
+      },
+      "dependency": "progress-title-after-branch",
+      "expected": {
+        "coverage_profile_sha256": "ce8daf38aa4ca599cd587f56f3462cd6e7673ca1d896fe63b346d0f2bfe6b2c5",
+        "dispatches": 346152,
+        "final_pc": "0x001984",
+        "final_snapshot": {
+          "chip_ram_bytes": 2097152,
+          "chip_ram_sha256": "db88549c87c441ba75060d6aea6a85cb8f3a3d52fb45391f9807b941ab1efb79",
+          "normalized_decoded_sha256": "d8ad86c8d88c487105c4b11aea72177f0af546f122f71a47dbfe1a5edbbbfe14"
+        },
+        "finish_reason": "frame_limit",
+        "framebuffer_sha256": "7376795056cadf3d350100e658954ed2ce881205956eb21626a6384b8143229b",
+        "frames_executed": 25,
+        "normalized_trace_sha256": "490047f4dae9080f7f41dfbd3795c603c8ee48605bda55bc556d8a8b611096ec",
+        "physical_files": {
+          "physical-summary.json": {
+            "bytes": 344,
+            "sha256": "3d33451d43317b0f3e1898b549037ef6b9730ece312cc6f0ff572217ce887329"
+          },
+          "physical.jsonl": {
+            "bytes": 648,
+            "sha256": "3f1ac673ec1ff8f3a2a0531857e616c02e1a54e28514382c00f144bf7e803a0c"
+          }
+        },
+        "start_frame": 12652,
+        "start_pc": "0x000BEC"
+      },
+      "input": {
+        "bytes": 155,
+        "project_path": "runtime/progression/inputs/neutral.keys",
+        "sha256": "ce5e1568ff31a36d39d6d056ada0347022ba4a3246c75d2bdf0516a5dada738d"
+      }
+    }
+  },
+  "schedule_records": [
+    {
+      "bytes": 5770,
+      "project_path": "runtime/progression/protocol-initial.json",
+      "sha256": "608a232cfa03cdb77fd20d7f1b021d0ee7b5e72f8e6fee195c9565f967ad997f"
+    },
+    {
+      "bytes": 3779,
+      "project_path": "runtime/progression/continuations.json",
+      "sha256": "a0b9d9c697430eca9952e89a1ec049ba4590761bec292a4e99475b55a66a7320"
+    }
+  ],
+  "schema": "ikplus-progression-plan-r32-v1"
+}

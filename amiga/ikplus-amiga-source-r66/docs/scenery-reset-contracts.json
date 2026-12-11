@@ -1,0 +1,2120 @@
+{
+  "schema_version": 1,
+  "revision": "R13",
+  "provenance": {
+    "origin": 1536,
+    "bytes": 362496,
+    "sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "basis": "Established saved-R2 reconstruction; no new retail unpack or runtime observation"
+  },
+  "summary": {
+    "primary_instruction_rows": 32,
+    "primary_bytes": 184,
+    "water_helper_instruction_rows": 13,
+    "water_helper_bytes": 66,
+    "startup_support_rows": 30,
+    "startup_support_bytes": 166,
+    "state_fields": 55,
+    "state_window_bytes": 318,
+    "write_operations": 126,
+    "operational_bytes": 241,
+    "distinct_written_bytes": 236,
+    "retained_state_window_bytes": 82,
+    "initial_state_fixtures": 256,
+    "complete_reset_executions": 768,
+    "new_labels": 4
+  },
+  "regions": [
+    {
+      "name": "Scenery entry stubs and complete reset",
+      "start": 100684,
+      "end_exclusive": 100868,
+      "sha256": "a25bffaafb6241f8e36f5b97bb27df4ab32882d975d01040c9b8d2eb3294ec86",
+      "instructions": [
+        {
+          "address": 100684,
+          "mnemonic": "JMP",
+          "bytes": "4ef900018958"
+        },
+        {
+          "address": 100690,
+          "mnemonic": "JMP",
+          "bytes": "4ef900018c42"
+        },
+        {
+          "address": 100696,
+          "mnemonic": "MOVE.L",
+          "bytes": "23fc00018c7e00018848"
+        },
+        {
+          "address": 100706,
+          "mnemonic": "CLR.B",
+          "bytes": "42390001884d"
+        },
+        {
+          "address": 100712,
+          "mnemonic": "CLR.B",
+          "bytes": "42390001884d"
+        },
+        {
+          "address": 100718,
+          "mnemonic": "CLR.B",
+          "bytes": "42390001884e"
+        },
+        {
+          "address": 100724,
+          "mnemonic": "CLR.B",
+          "bytes": "42390001884f"
+        },
+        {
+          "address": 100730,
+          "mnemonic": "JSR",
+          "bytes": "4eb900018a1e"
+        },
+        {
+          "address": 100736,
+          "mnemonic": "CLR.B",
+          "bytes": "423900018850"
+        },
+        {
+          "address": 100742,
+          "mnemonic": "CLR.B",
+          "bytes": "42390001885b"
+        },
+        {
+          "address": 100748,
+          "mnemonic": "CLR.B",
+          "bytes": "42390001885c"
+        },
+        {
+          "address": 100754,
+          "mnemonic": "CLR.B",
+          "bytes": "423900018859"
+        },
+        {
+          "address": 100760,
+          "mnemonic": "CLR.B",
+          "bytes": "423900018860"
+        },
+        {
+          "address": 100766,
+          "mnemonic": "CLR.B",
+          "bytes": "423900018851"
+        },
+        {
+          "address": 100772,
+          "mnemonic": "CLR.B",
+          "bytes": "423900018864"
+        },
+        {
+          "address": 100778,
+          "mnemonic": "CLR.W",
+          "bytes": "42790001891a"
+        },
+        {
+          "address": 100784,
+          "mnemonic": "CLR.W",
+          "bytes": "427900018914"
+        },
+        {
+          "address": 100790,
+          "mnemonic": "CLR.W",
+          "bytes": "427900018912"
+        },
+        {
+          "address": 100796,
+          "mnemonic": "CLR.W",
+          "bytes": "427900018916"
+        },
+        {
+          "address": 100802,
+          "mnemonic": "CLR.W",
+          "bytes": "427900018918"
+        },
+        {
+          "address": 100808,
+          "mnemonic": "CLR.W",
+          "bytes": "42790001891c"
+        },
+        {
+          "address": 100814,
+          "mnemonic": "CLR.W",
+          "bytes": "42790001891e"
+        },
+        {
+          "address": 100820,
+          "mnemonic": "CLR.W",
+          "bytes": "427900018920"
+        },
+        {
+          "address": 100826,
+          "mnemonic": "CLR.L",
+          "bytes": "42b900018928"
+        },
+        {
+          "address": 100832,
+          "mnemonic": "CLR.L",
+          "bytes": "42b90001892c"
+        },
+        {
+          "address": 100838,
+          "mnemonic": "CLR.L",
+          "bytes": "42b900018930"
+        },
+        {
+          "address": 100844,
+          "mnemonic": "CLR.L",
+          "bytes": "42b900019bcc"
+        },
+        {
+          "address": 100850,
+          "mnemonic": "MOVE.W",
+          "bytes": "303c000f"
+        },
+        {
+          "address": 100854,
+          "mnemonic": "LEA",
+          "bytes": "41f900019bd8"
+        },
+        {
+          "address": 100860,
+          "mnemonic": "CLR.L",
+          "bytes": "4298"
+        },
+        {
+          "address": 100862,
+          "mnemonic": "DBF",
+          "bytes": "51c8fffc"
+        },
+        {
+          "address": 100866,
+          "mnemonic": "RTS",
+          "bytes": "4e75"
+        }
+      ]
+    },
+    {
+      "name": "Complete water-table initializer",
+      "start": 100894,
+      "end_exclusive": 100960,
+      "sha256": "5fc16e391669f4e0a5df23bb04bea4c1c132bc8ede1b3e1fd41990557979a4c4",
+      "instructions": [
+        {
+          "address": 100894,
+          "mnemonic": "MOVE.W",
+          "bytes": "323c0014"
+        },
+        {
+          "address": 100898,
+          "mnemonic": "LEA",
+          "bytes": "41f900018a04"
+        },
+        {
+          "address": 100904,
+          "mnemonic": "LEA",
+          "bytes": "43f900018869"
+        },
+        {
+          "address": 100910,
+          "mnemonic": "LEA",
+          "bytes": "45f9000188e8"
+        },
+        {
+          "address": 100916,
+          "mnemonic": "LEA",
+          "bytes": "47f9000188be"
+        },
+        {
+          "address": 100922,
+          "mnemonic": "MOVE.B",
+          "bytes": "13b010001000"
+        },
+        {
+          "address": 100928,
+          "mnemonic": "MOVE.B",
+          "bytes": "13bc001f1015"
+        },
+        {
+          "address": 100934,
+          "mnemonic": "CLR.W",
+          "bytes": "425a"
+        },
+        {
+          "address": 100936,
+          "mnemonic": "CLR.W",
+          "bytes": "425b"
+        },
+        {
+          "address": 100938,
+          "mnemonic": "DBF",
+          "bytes": "51c9ffee"
+        },
+        {
+          "address": 100942,
+          "mnemonic": "MOVE.W",
+          "bytes": "33fc0020000188ca"
+        },
+        {
+          "address": 100950,
+          "mnemonic": "MOVE.W",
+          "bytes": "33fc0020000188cc"
+        },
+        {
+          "address": 100958,
+          "mnemonic": "RTS",
+          "bytes": "4e75"
+        }
+      ]
+    },
+    {
+      "name": "Cold signature gate through scenery call",
+      "start": 6122,
+      "end_exclusive": 6172,
+      "sha256": "4585295b4c1f6c04985ded816e40f055bb74b501f5071ba5ffcf629da031b68e",
+      "instructions": [
+        {
+          "address": 6122,
+          "mnemonic": "CMPI.L",
+          "bytes": "0cb801010202064c"
+        },
+        {
+          "address": 6130,
+          "mnemonic": "BEQ.W",
+          "bytes": "670000ce"
+        },
+        {
+          "address": 6134,
+          "mnemonic": "MOVE.L",
+          "bytes": "21fc01010202064c"
+        },
+        {
+          "address": 6142,
+          "mnemonic": "JSR",
+          "bytes": "4eb80b16"
+        },
+        {
+          "address": 6146,
+          "mnemonic": "BSET",
+          "bytes": "08f9000100bfe001"
+        },
+        {
+          "address": 6154,
+          "mnemonic": "JSR",
+          "bytes": "4eb90002475c"
+        },
+        {
+          "address": 6160,
+          "mnemonic": "JSR",
+          "bytes": "4eb900001cf6"
+        },
+        {
+          "address": 6166,
+          "mnemonic": "JSR",
+          "bytes": "4eb90001894c"
+        }
+      ]
+    },
+    {
+      "name": "Common session-reset startup tail",
+      "start": 6338,
+      "end_exclusive": 6454,
+      "sha256": "0e1796a381f5612657f4b888b3a1ca7f9d8d61ffe2a1f07abbb3da2290cf499c",
+      "instructions": [
+        {
+          "address": 6338,
+          "mnemonic": "CLR.B",
+          "bytes": "42380609"
+        },
+        {
+          "address": 6342,
+          "mnemonic": "CLR.B",
+          "bytes": "4238060a"
+        },
+        {
+          "address": 6346,
+          "mnemonic": "CLR.B",
+          "bytes": "4238060b"
+        },
+        {
+          "address": 6350,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc0002060f"
+        },
+        {
+          "address": 6356,
+          "mnemonic": "CLR.B",
+          "bytes": "42380613"
+        },
+        {
+          "address": 6360,
+          "mnemonic": "MOVE.W",
+          "bytes": "31fc0333061c"
+        },
+        {
+          "address": 6366,
+          "mnemonic": "CLR.W",
+          "bytes": "42780628"
+        },
+        {
+          "address": 6370,
+          "mnemonic": "CLR.W",
+          "bytes": "4278062a"
+        },
+        {
+          "address": 6374,
+          "mnemonic": "CLR.B",
+          "bytes": "42380617"
+        },
+        {
+          "address": 6378,
+          "mnemonic": "CLR.W",
+          "bytes": "42780632"
+        },
+        {
+          "address": 6382,
+          "mnemonic": "MOVE.W",
+          "bytes": "31fcffff062e"
+        },
+        {
+          "address": 6388,
+          "mnemonic": "CLR.L",
+          "bytes": "42b90001c1dc"
+        },
+        {
+          "address": 6394,
+          "mnemonic": "CLR.W",
+          "bytes": "42790001c1e0"
+        },
+        {
+          "address": 6400,
+          "mnemonic": "CLR.L",
+          "bytes": "42b90001c5dc"
+        },
+        {
+          "address": 6406,
+          "mnemonic": "CLR.W",
+          "bytes": "42790001c5e0"
+        },
+        {
+          "address": 6412,
+          "mnemonic": "MOVE.L",
+          "bytes": "21fc000780000644"
+        },
+        {
+          "address": 6420,
+          "mnemonic": "MOVE.L",
+          "bytes": "21fc00000ad40648"
+        },
+        {
+          "address": 6428,
+          "mnemonic": "JSR",
+          "bytes": "4eb9000077c6"
+        },
+        {
+          "address": 6434,
+          "mnemonic": "JSR",
+          "bytes": "4eb813be"
+        },
+        {
+          "address": 6438,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc00080678"
+        },
+        {
+          "address": 6444,
+          "mnemonic": "JSR",
+          "bytes": "4eb9000019c4"
+        },
+        {
+          "address": 6450,
+          "mnemonic": "JMP",
+          "bytes": "4ef80aca"
+        }
+      ]
+    }
+  ],
+  "session_clear_prefix": {
+    "address": 30662,
+    "bytes": "303c033b41f806504230000051c8fffa",
+    "cleared_start": 1616,
+    "cleared_end_exclusive": 2444
+  },
+  "seed_table": {
+    "start": 100868,
+    "used_bytes": [
+      0,
+      9,
+      20,
+      30,
+      6,
+      15,
+      22,
+      29,
+      4,
+      10,
+      16,
+      22,
+      27,
+      0,
+      4,
+      9,
+      13,
+      17,
+      21,
+      25,
+      28
+    ],
+    "unused_tail_bytes": [
+      31,
+      31,
+      31,
+      31,
+      0
+    ],
+    "read_order": [
+      100888,
+      100887,
+      100886,
+      100885,
+      100884,
+      100883,
+      100882,
+      100881,
+      100880,
+      100879,
+      100878,
+      100877,
+      100876,
+      100875,
+      100874,
+      100873,
+      100872,
+      100871,
+      100870,
+      100869,
+      100868
+    ]
+  },
+  "ordered_memory_writes": [
+    {
+      "pc": 100696,
+      "address": 100424,
+      "width": 4,
+      "value": 101502
+    },
+    {
+      "pc": 100706,
+      "address": 100429,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100712,
+      "address": 100429,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100718,
+      "address": 100430,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100724,
+      "address": 100431,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100477,
+      "width": 1,
+      "value": 28
+    },
+    {
+      "pc": 100928,
+      "address": 100498,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100584,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100542,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100476,
+      "width": 1,
+      "value": 25
+    },
+    {
+      "pc": 100928,
+      "address": 100497,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100586,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100544,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100475,
+      "width": 1,
+      "value": 21
+    },
+    {
+      "pc": 100928,
+      "address": 100496,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100588,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100546,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100474,
+      "width": 1,
+      "value": 17
+    },
+    {
+      "pc": 100928,
+      "address": 100495,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100590,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100548,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100473,
+      "width": 1,
+      "value": 13
+    },
+    {
+      "pc": 100928,
+      "address": 100494,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100592,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100550,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100472,
+      "width": 1,
+      "value": 9
+    },
+    {
+      "pc": 100928,
+      "address": 100493,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100594,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100552,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100471,
+      "width": 1,
+      "value": 4
+    },
+    {
+      "pc": 100928,
+      "address": 100492,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100596,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100554,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100470,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100928,
+      "address": 100491,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100598,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100556,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100469,
+      "width": 1,
+      "value": 27
+    },
+    {
+      "pc": 100928,
+      "address": 100490,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100600,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100558,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100468,
+      "width": 1,
+      "value": 22
+    },
+    {
+      "pc": 100928,
+      "address": 100489,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100602,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100560,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100467,
+      "width": 1,
+      "value": 16
+    },
+    {
+      "pc": 100928,
+      "address": 100488,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100604,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100562,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100466,
+      "width": 1,
+      "value": 10
+    },
+    {
+      "pc": 100928,
+      "address": 100487,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100606,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100564,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100465,
+      "width": 1,
+      "value": 4
+    },
+    {
+      "pc": 100928,
+      "address": 100486,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100608,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100566,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100464,
+      "width": 1,
+      "value": 29
+    },
+    {
+      "pc": 100928,
+      "address": 100485,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100610,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100568,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100463,
+      "width": 1,
+      "value": 22
+    },
+    {
+      "pc": 100928,
+      "address": 100484,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100612,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100570,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100462,
+      "width": 1,
+      "value": 15
+    },
+    {
+      "pc": 100928,
+      "address": 100483,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100614,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100572,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100461,
+      "width": 1,
+      "value": 6
+    },
+    {
+      "pc": 100928,
+      "address": 100482,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100616,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100574,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100460,
+      "width": 1,
+      "value": 30
+    },
+    {
+      "pc": 100928,
+      "address": 100481,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100618,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100576,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100459,
+      "width": 1,
+      "value": 20
+    },
+    {
+      "pc": 100928,
+      "address": 100480,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100620,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100578,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100458,
+      "width": 1,
+      "value": 9
+    },
+    {
+      "pc": 100928,
+      "address": 100479,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100622,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100580,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100922,
+      "address": 100457,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100928,
+      "address": 100478,
+      "width": 1,
+      "value": 31
+    },
+    {
+      "pc": 100934,
+      "address": 100624,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100936,
+      "address": 100582,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100942,
+      "address": 100554,
+      "width": 2,
+      "value": 32
+    },
+    {
+      "pc": 100950,
+      "address": 100556,
+      "width": 2,
+      "value": 32
+    },
+    {
+      "pc": 100736,
+      "address": 100432,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100742,
+      "address": 100443,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100748,
+      "address": 100444,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100754,
+      "address": 100441,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100760,
+      "address": 100448,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100766,
+      "address": 100433,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100772,
+      "address": 100452,
+      "width": 1,
+      "value": 0
+    },
+    {
+      "pc": 100778,
+      "address": 100634,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100784,
+      "address": 100628,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100790,
+      "address": 100626,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100796,
+      "address": 100630,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100802,
+      "address": 100632,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100808,
+      "address": 100636,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100814,
+      "address": 100638,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100820,
+      "address": 100640,
+      "width": 2,
+      "value": 0
+    },
+    {
+      "pc": 100826,
+      "address": 100648,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100832,
+      "address": 100652,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100838,
+      "address": 100656,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100844,
+      "address": 105420,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105432,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105436,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105440,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105444,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105448,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105452,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105456,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105460,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105464,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105468,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105472,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105476,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105480,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105484,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105488,
+      "width": 4,
+      "value": 0
+    },
+    {
+      "pc": 100860,
+      "address": 105492,
+      "width": 4,
+      "value": 0
+    }
+  ],
+  "state_fields": [
+    {
+      "name": "WaterPhaseHandlerPtr",
+      "address": 100424,
+      "bytes": 4,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        1,
+        140,
+        126
+      ]
+    },
+    {
+      "name": "UnresolvedByte1884C",
+      "address": 100428,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "WaterDriftWindow",
+      "address": 100429,
+      "bytes": 1,
+      "reset": "replaced",
+      "result_bytes": [
+        0
+      ]
+    },
+    {
+      "name": "WaterPhaseTick",
+      "address": 100430,
+      "bytes": 1,
+      "reset": "replaced",
+      "result_bytes": [
+        0
+      ]
+    },
+    {
+      "name": "WaterDriftTick",
+      "address": 100431,
+      "bytes": 1,
+      "reset": "replaced",
+      "result_bytes": [
+        0
+      ]
+    },
+    {
+      "name": "SceneryEventId",
+      "address": 100432,
+      "bytes": 1,
+      "reset": "replaced",
+      "result_bytes": [
+        0
+      ]
+    },
+    {
+      "name": "SceneryY",
+      "address": 100433,
+      "bytes": 1,
+      "reset": "replaced",
+      "result_bytes": [
+        0
+      ]
+    },
+    {
+      "name": "SceneryCoarseX",
+      "address": 100434,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "SceneryFrameIndex",
+      "address": 100435,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "SceneryTick",
+      "address": 100436,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "UnresolvedBytes18855",
+      "address": 100437,
+      "bytes": 3,
+      "reset": "retained"
+    },
+    {
+      "name": "SceneryMotionFlags",
+      "address": 100440,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "SceneryMonochromeColor",
+      "address": 100441,
+      "bytes": 1,
+      "reset": "replaced",
+      "result_bytes": [
+        0
+      ]
+    },
+    {
+      "name": "UnresolvedByte1885A",
+      "address": 100442,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "ResetOnlyByte1885B",
+      "address": 100443,
+      "bytes": 1,
+      "reset": "replaced",
+      "result_bytes": [
+        0
+      ]
+    },
+    {
+      "name": "ResetOnlyByte1885C",
+      "address": 100444,
+      "bytes": 1,
+      "reset": "replaced",
+      "result_bytes": [
+        0
+      ]
+    },
+    {
+      "name": "UnresolvedBytes1885D",
+      "address": 100445,
+      "bytes": 3,
+      "reset": "retained"
+    },
+    {
+      "name": "CrawlerSiteCursor",
+      "address": 100448,
+      "bytes": 1,
+      "reset": "replaced",
+      "result_bytes": [
+        0
+      ]
+    },
+    {
+      "name": "ScenerySiteIndex",
+      "address": 100449,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "SceneryChoiceByte",
+      "address": 100450,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "SceneryRepeatCount",
+      "address": 100451,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "BasicSceneryEventCounter",
+      "address": 100452,
+      "bytes": 1,
+      "reset": "replaced",
+      "result_bytes": [
+        0
+      ]
+    },
+    {
+      "name": "BirdFrameBankOffset",
+      "address": 100453,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "FishFrameTick",
+      "address": 100454,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "FishFramePeriod",
+      "address": 100455,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "FishInitializationPending",
+      "address": 100456,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "WaterRowPhases",
+      "address": 100457,
+      "bytes": 21,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        9,
+        20,
+        30,
+        6,
+        15,
+        22,
+        29,
+        4,
+        10,
+        16,
+        22,
+        27,
+        0,
+        4,
+        9,
+        13,
+        17,
+        21,
+        25,
+        28
+      ]
+    },
+    {
+      "name": "WaterPhaseSteps",
+      "address": 100478,
+      "bytes": 21,
+      "reset": "replaced",
+      "result_bytes": [
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "WaterPrimaryMasks",
+      "address": 100499,
+      "bytes": 21,
+      "reset": "retained"
+    },
+    {
+      "name": "WaterSecondaryMasks",
+      "address": 100520,
+      "bytes": 21,
+      "reset": "retained"
+    },
+    {
+      "name": "UnresolvedByte188BD",
+      "address": 100541,
+      "bytes": 1,
+      "reset": "retained"
+    },
+    {
+      "name": "FoamDestinationOffsets",
+      "address": 100542,
+      "bytes": 42,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        32,
+        0,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "WaterReflectionOffsets",
+      "address": 100584,
+      "bytes": 42,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "VisitorEventRequested",
+      "address": 100626,
+      "bytes": 2,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "FishEventRequested",
+      "address": 100628,
+      "bytes": 2,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "BirdEventRequested",
+      "address": 100630,
+      "bytes": 2,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PeriscopeEventRequested",
+      "address": 100632,
+      "bytes": 2,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PacmanPathIndex",
+      "address": 100634,
+      "bytes": 2,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PeriscopeScriptIndex",
+      "address": 100636,
+      "bytes": 2,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PeriscopeScriptCursor",
+      "address": 100638,
+      "bytes": 2,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PeriscopeHoldTicks",
+      "address": 100640,
+      "bytes": 2,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PeriscopeFrameId",
+      "address": 100642,
+      "bytes": 2,
+      "reset": "retained"
+    },
+    {
+      "name": "PeriscopeWakeFrame",
+      "address": 100644,
+      "bytes": 2,
+      "reset": "retained"
+    },
+    {
+      "name": "PeriscopeWakeTicks",
+      "address": 100646,
+      "bytes": 2,
+      "reset": "retained"
+    },
+    {
+      "name": "PreviousBirdDrawAddress",
+      "address": 100648,
+      "bytes": 4,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PreviousFishDrawAddress",
+      "address": 100652,
+      "bytes": 4,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "PreviousCrawlerDrawAddress",
+      "address": 100656,
+      "bytes": 4,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "LastSpriteDrawAddress",
+      "address": 100660,
+      "bytes": 4,
+      "reset": "retained"
+    },
+    {
+      "name": "ExtendedPreviousDrawAddress",
+      "address": 105420,
+      "bytes": 4,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "ExtendedSceneryX",
+      "address": 105424,
+      "bytes": 2,
+      "reset": "retained"
+    },
+    {
+      "name": "ExtendedSceneryY",
+      "address": 105426,
+      "bytes": 2,
+      "reset": "retained"
+    },
+    {
+      "name": "ExtendedSceneryNeedsInit",
+      "address": 105428,
+      "bytes": 2,
+      "reset": "retained"
+    },
+    {
+      "name": "PacmanFrameIndex",
+      "address": 105430,
+      "bytes": 2,
+      "reset": "retained"
+    },
+    {
+      "name": "LandedLeafDrawAddresses",
+      "address": 105432,
+      "bytes": 64,
+      "reset": "replaced",
+      "result_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "LandedLeafCursor",
+      "address": 105496,
+      "bytes": 2,
+      "reset": "retained"
+    }
+  ],
+  "execution": {
+    "entry": 100684,
+    "instruction_visits": [
+      100684,
+      100696,
+      100706,
+      100712,
+      100718,
+      100724,
+      100730,
+      100894,
+      100898,
+      100904,
+      100910,
+      100916,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100922,
+      100928,
+      100934,
+      100936,
+      100938,
+      100942,
+      100950,
+      100958,
+      100736,
+      100742,
+      100748,
+      100754,
+      100760,
+      100766,
+      100772,
+      100778,
+      100784,
+      100790,
+      100796,
+      100802,
+      100808,
+      100814,
+      100820,
+      100826,
+      100832,
+      100838,
+      100844,
+      100850,
+      100854,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100860,
+      100862,
+      100866
+    ],
+    "tail_stub_visits": 174,
+    "direct_reset_visits": 173,
+    "same_memory_result_on_repeated_local_call": true,
+    "all_bytes_outside_write_set_preserved": true,
+    "framebuffer_bytes_unchanged": 65536
+  },
+  "register_contract": {
+    "D0": "high word retained, low word FFFF",
+    "D1": "high word retained, low word FFFF",
+    "A0": 105496,
+    "A1": 100457,
+    "A2": 100626,
+    "A3": 100584,
+    "retained": [
+      "D2-D7",
+      "A4-A6",
+      "X"
+    ],
+    "return_NZVC": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "stack": "JSR/RTS control abstracted as balanced return addresses; stack traffic is not modeled"
+  },
+  "startup_relationship": {
+    "signature_address": 1612,
+    "signature_value": 16843266,
+    "comparison_site": 6122,
+    "equal_branch_site": 6130,
+    "equal_target": 6338,
+    "scenery_call_site": 6166,
+    "scenery_stub": 100684,
+    "reset_target": 100696,
+    "warm_signature_path_skips_scenery_reset": true
+  },
+  "new_labels": [
+    {
+      "name": "ClearSelectedSceneryState",
+      "address": 100736
+    },
+    {
+      "name": "ClearSceneryRequestsAndCursors",
+      "address": 100778
+    },
+    {
+      "name": "ForgetSceneryDrawAddresses",
+      "address": 100826
+    },
+    {
+      "name": "ClearLandedLeafHistoryEntry",
+      "address": 100860
+    }
+  ],
+  "limits": [
+    "No handler is run, and no forgotten mark is restored by this reset",
+    "Fixtures vary every initial state byte across 256 values without enumerating all joint states",
+    "Routine bytes and source seed data remain unchanged during each local execution",
+    "No interrupt interleaving, actual startup disk behavior, chipset timing or ordinary reachability is modeled",
+    "Anonymous field descriptions are address-based evidence, not proposed original author symbols"
+  ]
+}

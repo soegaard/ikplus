@@ -1,0 +1,921 @@
+{
+  "addresses": [
+    1580,
+    2266,
+    2307,
+    2350,
+    11920,
+    11922,
+    11924,
+    11932,
+    11936,
+    11948,
+    11966,
+    11970,
+    11974,
+    11982,
+    11986,
+    29662,
+    29664,
+    29670,
+    29684,
+    29690,
+    29692,
+    29694,
+    30806,
+    30812,
+    30818,
+    30826,
+    30830,
+    30834,
+    30852,
+    30862,
+    30866,
+    30870,
+    30876,
+    30880,
+    30894,
+    100442,
+    100443,
+    100444,
+    100445,
+    100742,
+    100748,
+    103116,
+    103208
+  ],
+  "baseline": "R48 source edition",
+  "new_rendered_comment_lines": 113,
+  "old_listing_comments": {
+    "$00062C": [
+      "No dedicated use identified; cleared at startup.",
+      "Its bytes are also sampled by the random-number routine."
+    ],
+    "$0008DA": [
+      "Bonus setup writes byte 3 here; no dedicated use identified.",
+      "Surrounding DS.W zero grouping does not make this a word field."
+    ],
+    "$000903": [
+      "Cleared at session initialization; no dedicated use identified.",
+      "Precedes the occupancy map at $904; not established as map[-1]."
+    ],
+    "$00092E": [],
+    "$002E90": [
+      "Local word counter referenced only by the residual mixer at $2E9C."
+    ],
+    "$002E92": [
+      "Local word accumulator referenced only by that same mixer."
+    ],
+    "$002E94": [
+      "------------------------------------------------------------------------------",
+      "GET ONE RANDOM WORD FOR THE TITLE EFFECTS",
+      "Call the shared random service without reseeding it. D0 returns a value in",
+      "$0000..$FFFF. TitleParticleSeedPatternIndex is a separate layout selector.",
+      "------------------------------------------------------------------------------"
+    ],
+    "$002E9C": [
+      "------------------------------------------------------------------------------",
+      "RESIDUAL VALUE GENERATOR",
+      "No normal caller or direct visible effect is identified.",
+      "The live TitleRandomWord wrapper returns before this body.",
+      "Increment word $2E90, add it to $2E92, mix in the master tick,",
+      "then multiply unsigned words and sample image bytes relative",
+      "to $343CA using signed word indices.",
+      "Byte loads retain the index high bytes for the following word XOR.",
+      "Finally add the counter and OR the accumulator into D0.W;",
+      "D0.L retains the product's high word. No incoming argument is used.",
+      "D3/A0 are saved and restored; other general registers are untouched.",
+      "------------------------------------------------------------------------------"
+    ],
+    "$002EA0": [],
+    "$002EAC": [],
+    "$002EBE": [],
+    "$002EC2": [],
+    "$002EC6": [],
+    "$002ECE": [],
+    "$002ED2": [],
+    "$0073DE": [
+      "------------------------------------------------------------------------------",
+      "CHOOSE A BOUNDED RANDOM LIST INDEX",
+      "Input D1.B is the bound; known callers use 6, 8, 10 or 12.",
+      "Try sample AND 31. If too large, try the same sample AND 15.",
+      "Only a second failure draws another random byte.",
+      "Return the accepted index in D1.W and restore D0.L.",
+      "Replacing this with remainder would change random consumption.",
+      "------------------------------------------------------------------------------"
+    ],
+    "$0073E0": [],
+    "$0073E6": [],
+    "$0073F4": [
+      "------------------------------------------------------------------------------",
+      "SECOND BOUND CHECK USES THE SAME RANDOM BYTE",
+      "After the first rejection, mask the same sample to four bits.",
+      "Retry only when that value is still at least the bound.",
+      "Bound zero cannot finish; the loop has no fixed retry limit.",
+      "Final N/Z come from restoring D0.L, not from the index in D1.W.",
+      "------------------------------------------------------------------------------"
+    ],
+    "$0073FA": [],
+    "$0073FC": [
+      "Return the accepted nonnegative index in D1.W."
+    ],
+    "$0073FE": [
+      "Restoring D0.L sets N/Z; return Z does not describe the index."
+    ],
+    "$007856": [
+      "------------------------------------------------------------------------------",
+      "RANDOM STATE: THREE WORDS OUTSIDE THE SESSION CLEAR",
+      "WHAT THE PLAYER SEES:",
+      "Many unrelated choices consume one shared generator state.",
+      "Restarting session state does not by itself replay those choices.",
+      "HOW THE DATA IS REPRESENTED:",
+      "Three big-endian words begin as zero and add $1B1/$23B/$2B3",
+      "per uninterrupted service call. The word cursor is at $92E.",
+      "The clear of $650..$98B resets that cursor but excludes these",
+      "words. There is no seed reset in the byte or title wrappers.",
+      "------------------------------------------------------------------------------"
+    ],
+    "$00785C": [
+      "------------------------------------------------------------------------------",
+      "RANDOM NUMBER GENERATOR: ORIGINAL BYTE SEQUENCE",
+      "WHAT THE PLAYER SEES:",
+      "Ball spawns and other events vary instead of following the same",
+      "short, fixed visual script on every bonus round.",
+      "HOW THE DATA IS REPRESENTED:",
+      "A mutable 16-bit running value and frame-dependent bytes feed",
+      "the original arithmetic. Exact reproducibility also depends",
+      "on all other callers consuming the same random sequence.",
+      "------------------------------------------------------------------------------"
+    ],
+    "$007862": [
+      "The byte wrapper clears all bits above bit 7, not merely the other byte of D0.W."
+    ],
+    "$00786A": [
+      "------------------------------------------------------------------------------",
+      "ADVANCE THE RETAIL RANDOM-WORD GENERATOR",
+      "WHAT THE PLAYER SEES:",
+      "Random choices depend on frame timing and on all previous callers.",
+      "HOW THE DATA IS REPRESENTED:",
+      "The word cursor at $92E increments; state words $7856/$7858/",
+      "$785A add $1B1/$23B/$2B3. Two indexed byte reads use $785C as",
+      "their base, so the generator reads bytes from its surrounding",
+      "live memory, including code; signed indexes can leave the loaded",
+      "image. Its byte operations preserve the high",
+      "byte of D0.W before multiplication and word XOR/add operations.",
+      "Return D0.L has only its low 16 bits set. D3/A0 are preserved.",
+      "RetailRandomByte applies the final $FF mask. The mutable seed",
+      "words are data; these stores do not rewrite the RNG opcodes.",
+      "------------------------------------------------------------------------------"
+    ],
+    "$00786E": [
+      "Increment the word cursor before either lookup; both bytes lie inside the session-state clear."
+    ],
+    "$007872": [],
+    "$007884": [
+      "------------------------------------------------------------------------------",
+      "RANDOM LOOKUPS: SIGNED WORD INDEXES INTO LIVE MEMORY",
+      "WHAT THE PLAYER SEES:",
+      "Choices can depend on mutable memory as well as call order and",
+      "the refresh tick. A loaded-file snapshot is not a full replay.",
+      "HOW THE DATA IS REPRESENTED:",
+      "Start with the incremented cursor word, then replace D0.B with",
+      "the byte at $785C+s16(cursor). ADD.B mixes tick $608 without",
+      "carrying into D0's high byte. The second read uses the resulting",
+      "signed word at base $785C+100, before the following XOR/SUB.",
+      "Neither read is masked to 256 entries or confined to the image.",
+      "These steps have no local interrupt exclusion; the documented",
+      "arithmetic model assumes an uninterrupted call and supplied memory.",
+      "------------------------------------------------------------------------------"
+    ],
+    "$00788E": [
+      "Use signed D0.W as the index; replace only D0.B, retaining bits 8..15.",
+      "This generic memory sample is not a dedicated consumer of sampled fields."
+    ],
+    "$007892": [
+      "Byte addition wraps without a carry into D0 bits 8..15."
+    ],
+    "$007896": [
+      "Use the mixed signed index and decimal displacement 100 ($64).",
+      "This second live-memory sample precedes the XOR and subtraction."
+    ],
+    "$00789C": [
+      "Byte read at the word's base $92E subtracts its HIGH byte, not byte $92F."
+    ],
+    "$0078A0": [
+      "------------------------------------------------------------------------------",
+      "RANDOM RESULT: BYTE MIX, UNSIGNED MULTIPLY, WORD STATE",
+      "WHAT THE PLAYER SEES:",
+      "Title particles use word results; other reviewed sites use the",
+      "low byte, often with an additional mask or threshold.",
+      "HOW THE DATA IS REPRESENTED:",
+      "SUB.B at $789C subtracts the HIGH byte of the cursor word: $92E",
+      "is its even, most-significant-byte address, not its low byte.",
+      "The cursor high byte is retained in D0.W's multiplicand. MULU",
+      "uses state A; ADD.W adds B, EOR.W mixes C, and ANDI.L removes",
+      "the product high word. D0 is returned; D3/A0 are restored.",
+      "------------------------------------------------------------------------------"
+    ],
+    "$0078AE": [
+      "Clear D0 bits 16..31. N=0, V=C=0; X retains the preceding ADD.W carry."
+    ],
+    "$01885A": [
+      "------------------------------------------------------------------------------",
+      "UNRESOLVED SCENERY STATE",
+      "These four bytes are written during reset or basic event selection.",
+      "No dedicated reader or separate visible effect has been identified.",
+      "The bounded water and random-read paths exclude them; this is not a",
+      "proof that all possible computed accesses are absent.",
+      "See docs/unresolved-scenery-state.md.",
+      "------------------------------------------------------------------------------",
+      "Cleared during basic scenery placement."
+    ],
+    "$01885B": [
+      "Cleared by scenery reset; no dedicated use identified."
+    ],
+    "$01885C": [
+      "Cleared by scenery reset; no dedicated use identified."
+    ],
+    "$01885D": [
+      "Receives a BasicSceneryGroupDefaults byte; no dedicated use identified.",
+      "The loaded defaults write zero on the established bounded entry paths."
+    ],
+    "$018986": [
+      "Zero-store to unresolved byte $1885B; the bounded reset does not assign its animation purpose."
+    ],
+    "$01898C": [
+      "Zero-store to unresolved byte $1885C; no functional consumer is established."
+    ],
+    "$0192CC": [
+      "The bounded group index 0..3 selects four loaded zero defaults; arbitrary raw D0.W is not a zero-value contract."
+    ],
+    "$019328": [
+      "Zero-store to unresolved byte $1885A; adjacent motion/frame fields have separate established roles."
+    ]
+  },
+  "old_source_comment_lines": 130,
+  "removed_directive_count": 110,
+  "removed_directives": [
+    {
+      "address": 30812,
+      "directive": "BANNER $00785C RANDOM NUMBER GENERATOR: ORIGINAL BYTE SEQUENCE",
+      "line": 76,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 30812,
+      "directive": "BANNER $00785C WHAT THE PLAYER SEES:",
+      "line": 77,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 30812,
+      "directive": "BANNER $00785C   Ball spawns and other events vary instead of following the same",
+      "line": 78,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 30812,
+      "directive": "BANNER $00785C   short, fixed visual script on every bonus round.",
+      "line": 79,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 30812,
+      "directive": "BANNER $00785C HOW THE DATA IS REPRESENTED:",
+      "line": 80,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 30812,
+      "directive": "BANNER $00785C   A mutable 16-bit running value and frame-dependent bytes feed",
+      "line": 81,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 30812,
+      "directive": "BANNER $00785C   the original arithmetic. Exact reproducibility also depends",
+      "line": 82,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 30812,
+      "directive": "BANNER $00785C   on all other callers consuming the same random sequence.",
+      "line": 83,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 2266,
+      "directive": "COMMENT $0008DA Bonus setup writes byte 3 here; no dedicated use identified.",
+      "line": 4,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 2266,
+      "directive": "COMMENT $0008DA Surrounding DS.W zero grouping does not make this a word field.",
+      "line": 5,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 2307,
+      "directive": "COMMENT $000903 Cleared at session initialization; no dedicated use identified.",
+      "line": 7,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 2307,
+      "directive": "COMMENT $000903 Precedes the occupancy map at $904; not established as map[-1].",
+      "line": 8,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 11932,
+      "directive": "BANNER $002E9C RESIDUAL VALUE GENERATOR",
+      "line": 54,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 11932,
+      "directive": "BANNER $002E9C No normal caller or direct visible effect is identified.",
+      "line": 55,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 11932,
+      "directive": "BANNER $002E9C The live TitleRandomWord wrapper returns before this body.",
+      "line": 56,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 11932,
+      "directive": "BANNER $002E9C Increment word $2E90, add it to $2E92, mix in the master tick,",
+      "line": 57,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 11932,
+      "directive": "BANNER $002E9C then multiply unsigned words and sample image bytes relative",
+      "line": 58,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 11932,
+      "directive": "BANNER $002E9C to $343CA using signed word indices.",
+      "line": 59,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 11932,
+      "directive": "BANNER $002E9C Byte loads retain the index high bytes for the following word XOR.",
+      "line": 60,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 11932,
+      "directive": "BANNER $002E9C Finally add the counter and OR the accumulator into D0.W;",
+      "line": 61,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 11932,
+      "directive": "BANNER $002E9C D0.L retains the product's high word. No incoming argument is used.",
+      "line": 62,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 11932,
+      "directive": "BANNER $002E9C D3/A0 are saved and restored; other general registers are untouched.",
+      "line": 63,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 30862,
+      "directive": "COMMENT $00788E Use signed D0.W as the index; replace only D0.B, retaining bits 8..15.",
+      "line": 164,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 30862,
+      "directive": "COMMENT $00788E This generic memory sample is not a dedicated consumer of sampled fields.",
+      "line": 165,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 30870,
+      "directive": "COMMENT $007896 Use the mixed signed index and decimal displacement 100 ($64).",
+      "line": 167,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 30870,
+      "directive": "COMMENT $007896 This second live-memory sample precedes the XOR and subtraction.",
+      "line": 168,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A UNRESOLVED SCENERY STATE",
+      "line": 448,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A These four bytes are written during reset or basic event selection.",
+      "line": 449,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A No dedicated reader or separate visible effect has been identified.",
+      "line": 450,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A The bounded water and random-read paths exclude them; this is not a",
+      "line": 451,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A proof that all possible computed accesses are absent.",
+      "line": 452,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A See docs/unresolved-scenery-state.md.",
+      "line": 453,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "COMMENT $01885A Cleared during basic scenery placement.",
+      "line": 454,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100443,
+      "directive": "COMMENT $01885B Cleared by scenery reset; no dedicated use identified.",
+      "line": 456,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100444,
+      "directive": "COMMENT $01885C Cleared by scenery reset; no dedicated use identified.",
+      "line": 458,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100445,
+      "directive": "COMMENT $01885D Receives a BasicSceneryGroupDefaults byte; no dedicated use identified.",
+      "line": 460,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 100445,
+      "directive": "COMMENT $01885D The loaded defaults write zero on the established bounded entry paths.",
+      "line": 461,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE CHOOSE A BOUNDED RANDOM LIST INDEX",
+      "line": 231,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE Input D1.B is the bound; known callers use 6, 8, 10 or 12.",
+      "line": 232,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE Try sample AND 31. If too large, try the same sample AND 15.",
+      "line": 233,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE Only a second failure draws another random byte.",
+      "line": 234,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE Return the accepted index in D1.W and restore D0.L.",
+      "line": 235,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE Replacing this with remainder would change random consumption.",
+      "line": 236,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4 SECOND BOUND CHECK USES THE SAME RANDOM BYTE",
+      "line": 240,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4 After the first rejection, mask the same sample to four bits.",
+      "line": 241,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4 Retry only when that value is still at least the bound.",
+      "line": 242,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4 Bound zero cannot finish; the loop has no fixed retry limit.",
+      "line": 243,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4 Final N/Z come from restoring D0.L, not from the index in D1.W.",
+      "line": 244,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29692,
+      "directive": "COMMENT $0073FC Return the accepted nonnegative index in D1.W.",
+      "line": 246,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 29694,
+      "directive": "COMMENT $0073FE Restoring D0.L sets N/Z; return Z does not describe the index.",
+      "line": 248,
+      "path": "disassembly/annotations/editorial-fighter-ai.cnf"
+    },
+    {
+      "address": 1580,
+      "directive": "COMMENT $00062C No dedicated use identified; cleared at startup.",
+      "line": 2,
+      "path": "disassembly/annotations/editorial-low-state.cnf"
+    },
+    {
+      "address": 1580,
+      "directive": "COMMENT $00062C Its bytes are also sampled by the random-number routine.",
+      "line": 3,
+      "path": "disassembly/annotations/editorial-low-state.cnf"
+    },
+    {
+      "address": 11924,
+      "directive": "BANNER $002E94 GET ONE RANDOM WORD FOR THE TITLE EFFECTS",
+      "line": 76,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 11924,
+      "directive": "BANNER $002E94 Call the shared random service without reseeding it. D0 returns a value in",
+      "line": 77,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 11924,
+      "directive": "BANNER $002E94 $0000..$FFFF. TitleParticleSeedPatternIndex is a separate layout selector.",
+      "line": 78,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 30806,
+      "directive": "BANNER $007856 RANDOM STATE: THREE WORDS OUTSIDE THE SESSION CLEAR",
+      "line": 10,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30806,
+      "directive": "BANNER $007856 WHAT THE PLAYER SEES:",
+      "line": 11,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30806,
+      "directive": "BANNER $007856   Many unrelated choices consume one shared generator state.",
+      "line": 12,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30806,
+      "directive": "BANNER $007856   Restarting session state does not by itself replay those choices.",
+      "line": 13,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30806,
+      "directive": "BANNER $007856 HOW THE DATA IS REPRESENTED:",
+      "line": 14,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30806,
+      "directive": "BANNER $007856   Three big-endian words begin as zero and add $1B1/$23B/$2B3",
+      "line": 15,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30806,
+      "directive": "BANNER $007856   per uninterrupted service call. The word cursor is at $92E.",
+      "line": 16,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30806,
+      "directive": "BANNER $007856   The clear of $650..$98B resets that cursor but excludes these",
+      "line": 17,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30806,
+      "directive": "BANNER $007856   words. There is no seed reset in the byte or title wrappers.",
+      "line": 18,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884 RANDOM LOOKUPS: SIGNED WORD INDEXES INTO LIVE MEMORY",
+      "line": 20,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884 WHAT THE PLAYER SEES:",
+      "line": 21,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884   Choices can depend on mutable memory as well as call order and",
+      "line": 22,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884   the refresh tick. A loaded-file snapshot is not a full replay.",
+      "line": 23,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884 HOW THE DATA IS REPRESENTED:",
+      "line": 24,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884   Start with the incremented cursor word, then replace D0.B with",
+      "line": 25,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884   the byte at $785C+s16(cursor). ADD.B mixes tick $608 without",
+      "line": 26,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884   carrying into D0's high byte. The second read uses the resulting",
+      "line": 27,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884   signed word at base $785C+100, before the following XOR/SUB.",
+      "line": 28,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884   Neither read is masked to 256 entries or confined to the image.",
+      "line": 29,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884   These steps have no local interrupt exclusion; the documented",
+      "line": 30,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30852,
+      "directive": "BANNER $007884   arithmetic model assumes an uninterrupted call and supplied memory.",
+      "line": 31,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30880,
+      "directive": "BANNER $0078A0 RANDOM RESULT: BYTE MIX, UNSIGNED MULTIPLY, WORD STATE",
+      "line": 33,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30880,
+      "directive": "BANNER $0078A0 WHAT THE PLAYER SEES:",
+      "line": 34,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30880,
+      "directive": "BANNER $0078A0   Title particles use word results; other reviewed sites use the",
+      "line": 35,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30880,
+      "directive": "BANNER $0078A0   low byte, often with an additional mask or threshold.",
+      "line": 36,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30880,
+      "directive": "BANNER $0078A0 HOW THE DATA IS REPRESENTED:",
+      "line": 37,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30880,
+      "directive": "BANNER $0078A0   SUB.B at $789C subtracts the HIGH byte of the cursor word: $92E",
+      "line": 38,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30880,
+      "directive": "BANNER $0078A0   is its even, most-significant-byte address, not its low byte.",
+      "line": 39,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30880,
+      "directive": "BANNER $0078A0   The cursor high byte is retained in D0.W's multiplicand. MULU",
+      "line": 40,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30880,
+      "directive": "BANNER $0078A0   uses state A; ADD.W adds B, EOR.W mixes C, and ANDI.L removes",
+      "line": 41,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30880,
+      "directive": "BANNER $0078A0   the product high word. D0 is returned; D3/A0 are restored.",
+      "line": 42,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30830,
+      "directive": "COMMENT $00786E Increment the word cursor before either lookup; both bytes lie inside the session-state clear.",
+      "line": 44,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30866,
+      "directive": "COMMENT $007892 Byte addition wraps without a carry into D0 bits 8..15.",
+      "line": 45,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30876,
+      "directive": "COMMENT $00789C Byte read at the word's base $92E subtracts its HIGH byte, not byte $92F.",
+      "line": 46,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30894,
+      "directive": "COMMENT $0078AE Clear D0 bits 16..31. N=0, V=C=0; X retains the preceding ADD.W carry.",
+      "line": 47,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 30818,
+      "directive": "COMMENT $007862 The byte wrapper clears all bits above bit 7, not merely the other byte of D0.W.",
+      "line": 48,
+      "path": "disassembly/annotations/random-service.cnf"
+    },
+    {
+      "address": 11920,
+      "directive": "COMMENT $002E90 Local word counter referenced only by the residual mixer at $2E9C.",
+      "line": 20,
+      "path": "disassembly/annotations/residual-code.cnf"
+    },
+    {
+      "address": 11922,
+      "directive": "COMMENT $002E92 Local word accumulator referenced only by that same mixer.",
+      "line": 21,
+      "path": "disassembly/annotations/residual-code.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A ADVANCE THE RETAIL RANDOM-WORD GENERATOR",
+      "line": 82,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A WHAT THE PLAYER SEES:",
+      "line": 83,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A   Random choices depend on frame timing and on all previous callers.",
+      "line": 84,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A HOW THE DATA IS REPRESENTED:",
+      "line": 85,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A   The word cursor at $92E increments; state words $7856/$7858/",
+      "line": 86,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A   $785A add $1B1/$23B/$2B3. Two indexed byte reads use $785C as",
+      "line": 87,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A   their base, so the generator reads bytes from its surrounding",
+      "line": 88,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A   live memory, including code; signed indexes can leave the loaded",
+      "line": 89,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A   image. Its byte operations preserve the high",
+      "line": 90,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A   byte of D0.W before multiplication and word XOR/add operations.",
+      "line": 91,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A   Return D0.L has only its low 16 bits set. D3/A0 are preserved.",
+      "line": 92,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A   RetailRandomByte applies the final $FF mask. The mutable seed",
+      "line": 93,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30826,
+      "directive": "BANNER $00786A   words are data; these stores do not rewrite the RNG opcodes.",
+      "line": 94,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 100742,
+      "directive": "COMMENT $018986 Zero-store to unresolved byte $1885B; the bounded reset does not assign its animation purpose.",
+      "line": 5,
+      "path": "disassembly/annotations/unresolved-scenery-state.cnf"
+    },
+    {
+      "address": 100748,
+      "directive": "COMMENT $01898C Zero-store to unresolved byte $1885C; no functional consumer is established.",
+      "line": 6,
+      "path": "disassembly/annotations/unresolved-scenery-state.cnf"
+    },
+    {
+      "address": 103116,
+      "directive": "COMMENT $0192CC The bounded group index 0..3 selects four loaded zero defaults; arbitrary raw D0.W is not a zero-value contract.",
+      "line": 8,
+      "path": "disassembly/annotations/unresolved-scenery-state.cnf"
+    },
+    {
+      "address": 103208,
+      "directive": "COMMENT $019328 Zero-store to unresolved byte $1885A; adjacent motion/frame fields have separate established roles.",
+      "line": 9,
+      "path": "disassembly/annotations/unresolved-scenery-state.cnf"
+    }
+  ],
+  "schema": "ikplus-r49-random-state-history-v1",
+  "topic": "shared random service, bounded choice, residual mixer and unresolved fields"
+}

@@ -1,0 +1,123 @@
+IK+ Amiga reconstruction R26 — verification record
+Date: 2026-10-28 (Europe/Copenhagen)
+
+SCOPE
+R26 is a static reachability/classification audit. No new gameplay capture,
+emulator experiment, PC injection or game-RAM patch was performed for R26.
+The original R25 archive remains unchanged and is the delivery baseline.
+
+R25 archive:
+  filename: ikplus-amiga-source-r25.zip
+  bytes: 125080467
+  SHA-256: 9b32eb768b10c4e6a8622ad824fac0c279da93914ece15fe56a291e34a65bfcd
+
+R26 readable source:
+  path: source/ikplus.asm
+  bytes: 2326909
+  SHA-256: c8008c566372f84a954cb0ba8d243a8cd3b1687ecf4ccbd1c3a376ef0e7631f2
+
+FULL REGENERATION
+Run from the R26 project root:
+  python3 tools/regenerate.py \
+    --original /workspace/scratch/b68f8ee7a366/local-r25/r24-reference.bin \
+    --ira /workspace/scratch/b68f8ee7a366/local-r25/ira-amigaports/ira \
+    --assembler /workspace/scratch/b68f8ee7a366/local-r25/vasm/vasmm68k_mot \
+    --include-dir /workspace/scratch/b68f8ee7a366/local-r25/amiga-includes/Include
+
+Final result:
+  PASS: annotated source regenerated, independently reassembled, R19-R25
+  runtime evidence checked, and the R26 static partition verified
+
+The final regeneration includes the corrected word-width request commentary,
+the exact pose-window bound, the caller-specific clipping height, and the
+updated grouped priorities. It rechecks all retained R19-R25 analysis outputs,
+validates the R25 replay plan without emulating, and checks the R26 partition
+against the freshly revalidated raw coverage captures.
+
+INDEPENDENT REASSEMBLY
+The final source was also assembled again with tools/verify.py using:
+  vasm 2.0f
+  M68k/CPU32/ColdFire backend 2.8c
+  Motorola syntax module 3.19f
+  binary output module 2.4
+
+Results:
+  Reconstructed image: 362496 bytes
+  Retail reference:   362496 bytes
+  SHA-256 of both: 009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+  Byte-for-byte comparison: identical
+  Maintained label addresses: 2643 / 2643 match
+  Source assembly constants: 39 / 39 match
+  Selected audio include constants: 10 / 10 match
+
+No labels, instruction operands, code/data boundaries or executable bytes
+were changed. There are 10020 decoded starts, 40378 decoded instruction bytes
+and 98 contiguous CPU spans. Fourteen explanatory comment blocks and 79
+generated per-part audit markers were added; these are not new subroutines.
+
+OFFLINE TESTS
+  python3 tests/test-unvisited-regions.py
+    46 tests passed
+  python3 tests/test-ball-completion-replay.py --fixture tests/fixtures/ball-replay
+    49 tests passed
+  python3 tests/test-ball-completion-runtime.py
+    60 tests passed
+  Total: 155 tests passed
+
+New rejection tests cover missing/duplicated regions, partition gaps/overlaps,
+instruction-interior boundaries, stale opcode/operand/pointer claims, invalid
+categories/confidence, missing evidence, fixture contamination, opcode
+qualification, coverage-count conservation, duplicate numeric address aliases,
+state-patching proposals and residual classifications with incoming references.
+The tests mutate in-memory or temporary copies only; they are not new runtime
+evidence and do not prove the natural-language classifications.
+
+R26 AUDIT
+  63 original zero-dispatch regions
+  79 exact instruction-boundary parts
+  450 instructions, each classified exactly once:
+    normal_candidate       113
+    timing_candidate         3
+    data_contract_gated     69
+    residual_no_entry      189
+    retail_variant          72
+    unresolved               4
+
+  Established graph inventory:
+    direct encoded transfers           1909
+    possible sequential continuations  9458
+    stored computed pointer slots        68
+    immediate callback candidates         2
+    vector assignments                   11
+    fixed rewritten-return candidates     3
+
+  Runtime coverage remains unchanged:
+    retained gameplay captures           58
+    decoded starts visited             9570 / 10020 (95.508982%)
+    direct-call entries visited         222 / 229
+    frames across separate captures  141619
+    total recorded dispatches    1846290959
+    unexpected in-image starts            0
+    odd-PC dispatches                      0
+    upper-alias dispatches                 0
+
+Only 9569 visited starts have the reference first opcode. At $180A the
+uploaded game executes NOP rather than the retail JSR; its two interior NOP
+addresses are not new retail listing starts. Source-address execution is
+never used to claim that a particular conditional or computed edge was taken.
+
+R19 request/event observations are cited for six regions but remain outside
+the 58-run union because they have no full instruction counters. Residual
+classification is relative to the established unchanged-code graph. Producer
+contracts retain their stated assumptions; modified RAM, unknown callers,
+code overwrites and other executable variants are not silently ruled out.
+
+Reproduce the new report without an emulator:
+  python3 tools/analyze-unvisited-regions.py --check
+
+Optional additional raw-image check:
+  python3 tools/analyze-unvisited-regions.py --image build/reconstructed.bin --check
+
+The retail reference, compiler binaries and transient build outputs are not
+bundled. All earlier project source, tools, fixtures and retained runtime
+evidence remain in the full R26 archive.

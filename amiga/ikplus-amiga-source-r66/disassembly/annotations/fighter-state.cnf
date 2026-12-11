@@ -1,0 +1,88 @@
+; R2 fighter animation analysis; merge before the main configuration END.
+; No CODE additions are needed: R1 already marks $97B0..$98A2 and
+; $98F8..$9E0A as code. All range ends in the companion report are exclusive.
+; Shared control labels are defined in fight-control.cnf.
+
+LABEL FighterPoseIds $00067D
+LABEL FighterXPositions $000680
+LABEL FighterFacings $000683
+LABEL FighterTurnInputFlags $0007ED
+LABEL FighterRequestedMoves $0007F3
+LABEL FighterFrameCursors $0007F6
+LABEL FighterNextFrameCursors $0007F9
+LABEL FighterActiveMoves $0007FC
+LABEL FighterMoveHeldFlags $0007FF
+LABEL FighterPoseHoldCounters $000802
+LABEL FighterReverseFlags $000805
+LABEL FighterReversibleFlags $000808
+LABEL FighterIdleCounters $000811
+LABEL FighterRecoveryFlags $000814
+LABEL FighterThreatPhaseFlags $000817
+LABEL FighterFrameFlags $00081A
+LABEL FighterPreviousFrameFlags $00081D
+
+LABEL SelectRequestedFighterMove $0097B0
+LABEL TryRandomIdleVariation $0097F4
+LABEL StartIdleVariation $00980A
+LABEL ForceFighterMove $009830
+LABEL StoreFighterMoveAndIdleCounter $009832
+LABEL StoreFighterActiveMove $00983A
+LABEL InitializeFighterMoveCursors $009844
+LABEL FighterPoseEdgeSpans $0098A2
+LABEL ComputerRecoveryThresholds $0098F2
+LABEL UpdateFighterAnimation $0098F8
+LABEL CheckFighterRecovery $009914
+LABEL ChooseFighterRecoveryMove $00995A
+LABEL BeginFighterRecoveryMove $00997A
+LABEL CheckHumanRecoveryRequest $009998
+LABEL CheckFighterMoveRequest $0099B2
+LABEL CheckFighterMoveReversal $0099F8
+LABEL AdvanceFighterFrameCursor $009A2C
+LABEL StartNextFighterMove $009A46
+LABEL CheckFighterSequenceEnd $009A4C
+LABEL LoadFighterFrame $009A74
+LABEL HoldFighterPose $009B4C
+LABEL CheckFighterMoveTransition $009B7E
+LABEL AdjustBackwardWalkExit $009BC4
+LABEL ApplyFighterFrameFlags $009BE6
+LABEL LatchFighterRecoveryFlag $009C26
+LABEL AdvanceFighterFrameAndPosition $009C48
+LABEL FighterAnimationReturn $009C60
+LABEL ReverseFighterAnimation $009C62
+LABEL LoadPreviousFighterPose $009C92
+LABEL ApplyFighterFrameDisplacement $009CC6
+LABEL ApplyDirectedFighterDisplacement $009CD8
+LABEL AddFighterFrameDisplacement $009D18
+LABEL ClampFighterToPlayfield $009D48
+LABEL CheckFighterRightEdge $009DA8
+LABEL CheckFighterCoordinateWrap $009DEC
+LABEL FighterMoveStartOffsets $009E0A
+LABEL FighterMoveEndOffsets $009E0B
+LABEL FighterPoseStream $009E34
+LABEL FighterXDeltaStream $009F28
+LABEL FighterFrameFlagStream $00A01C
+
+
+
+
+
+
+
+
+
+
+BANNER $009CC6 FRAME DISPLACEMENT AND PLAYFIELD BOUNDARIES
+BANNER $009CC6 Pose changes and horizontal steps stay synchronized. Normal movement is kept
+BANNER $009CC6 within the playfield using the current pose's horizontal extent, so wider
+BANNER $009CC6 poses affect the allowed anchor. D2.W selects the fighter; D1.W becomes its
+BANNER $009CC6 frame-stream offset. Signed byte deltas use byte arithmetic on the X anchor.
+BANNER $009CC6 Normal playback adds for facing 0 and subtracts for mirrored facing. With
+BANNER $009CC6 span W, normal-playback extents are [X,X+W] or [X+40-W,X+40]. Coarse edge
+BANNER $009CC6 limits are 17 and 174. The interior entry at $9CD8 branches on incoming CCR
+BANNER $009CC6 Z; callers establish Z with MOVE.B facing or EOR.B facing,reverse. There is
+BANNER $009CC6 no new test at that entry. Keep this condition-code contract. The final
+BANNER $009CC6 check maps an unsigned X of 208 or above back to 16.
+
+
+
+

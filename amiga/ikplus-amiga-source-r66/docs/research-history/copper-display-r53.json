@@ -1,0 +1,675 @@
+{
+  "addresses": [
+    3056,
+    3104,
+    3168,
+    3228,
+    3328,
+    3384,
+    3498,
+    3616,
+    3618,
+    3650,
+    3662,
+    3666,
+    3676,
+    3682,
+    3696,
+    3700,
+    3748,
+    3756,
+    3764,
+    3768,
+    3772,
+    3780,
+    3790,
+    3796,
+    3802,
+    3808,
+    3814,
+    3820,
+    3828,
+    3876,
+    3888,
+    4074,
+    4192,
+    4270,
+    4306,
+    11448,
+    11472,
+    11482,
+    11492,
+    11580,
+    11624,
+    11912,
+    11916
+  ],
+  "new_rendered_comment_lines": 126,
+  "new_revision": "R54",
+  "old_rendered_comment_lines": 79,
+  "old_rendered_comments": {
+    "$000BF0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MAIN SCENE COPPER LIST",
+        "This is Copper data, not 68000 code. It sets four bitplane pointers, changes",
+        "palette words at selected raster lines and requests three Copper interrupts",
+        "for the sampled-sound handoff. VBlank can replace the live bitplane pointers,",
+        "so the literal pointers stored here describe only the initial scene buffer.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "$000C20": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000C60": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000C9C": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000D00": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000D38": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000DAA": {
+      "comments": [
+        "Mutable value half of the COLOR10 Copper MOVE after raster line $81.",
+        "RefreshSceneCopperColors copies one of four accent words here."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000E20": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "LOWER-SCENE COPPER PALETTE",
+        "After the line-$A7 wait, write COLOR01 through COLOR15 for the fighter area.",
+        "Four value words are patched from scene state: COLOR01, COLOR09 and the two",
+        "fighter belt colors. These are Copper values, not direct CPU color writes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$000E22": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000E42": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000E4E": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000E52": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000E5C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOTTOM-OF-SCREEN PALETTE CHANGE",
+        "Wait for raster line $F4, write the mutable COLOR15 value, then clear",
+        "COLOR01, COLOR05 and COLOR07 before the final Copper end wait.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$000E62": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000E70": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000E74": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PLAIN DISPLAY COPPER LIST",
+        "Select four planes from $70000, keep the fixed display window and request",
+        "the same three Copper interrupts used by sampled sound effects.",
+        "This list contains no palette writes; callers load black or other colors.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$000EA4": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000EAC": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000EB4": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000EB8": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000EBC": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$000EC4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PATCH THE MUTABLE SCENE COPPER COLORS",
+        "Use SceneAccentColorOffset as an even byte offset into four accent words.",
+        "Copy that word, two belt colors and three other scene colors into the value",
+        "halves of Copper MOVE instructions. Hardware sees them on a later Copper pass.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$000ECE": {
+      "comments": [
+        "Copy the chosen RGB word into COLOR10's Copper data half at $DAA."
+      ],
+      "label_offsets": []
+    },
+    "$000ED4": {
+      "comments": [
+        "Fighter 0's belt word becomes lower-scene COLOR12."
+      ],
+      "label_offsets": []
+    },
+    "$000EDA": {
+      "comments": [
+        "Fighter 1's belt word becomes lower-scene COLOR13."
+      ],
+      "label_offsets": []
+    },
+    "$000EE0": {
+      "comments": [
+        "Copy state $622 into lower-scene COLOR09."
+      ],
+      "label_offsets": []
+    },
+    "$000EE6": {
+      "comments": [
+        "Copy state $624 into lower-scene COLOR01."
+      ],
+      "label_offsets": []
+    },
+    "$000EEC": {
+      "comments": [
+        "Copy the final-raster COLOR15 word; this is separate from its $E58 write."
+      ],
+      "label_offsets": []
+    },
+    "$000EF4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WRITE THE FOUR DISPLAY BITPLANE POINTERS",
+        "Start from DisplayFramebufferPtr and program plane bases at +0, +40, +80",
+        "and +120 bytes. With both plane modulos set to 120, one full scanline uses",
+        "160 bytes across the four interleaved planes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$000F24": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONFIGURE THE FOUR-PLANE PLAYFIELD",
+        "Select framebuffer $78000, install the main scene Copper list and write the",
+        "fixed bitplane, display-window, fetch-window and modulo registers.",
+        "The routine uses existing memory; it does not allocate a screen buffer.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$000F30": {
+      "comments": [],
+      "label_offsets": []
+    },
+    "$000FEA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SUPPRESSED-DISPLAY VBLANK PATH",
+        "Install the plain Copper list, load the black palette and return from VBlank.",
+        "This path skips keyboard commands, freeze handling and active-game timers.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$001060": {
+      "comments": [
+        "Title restart installs the plain Copper list and black palette before restart."
+      ],
+      "label_offsets": []
+    },
+    "$0010AE": {
+      "comments": [],
+      "label_offsets": []
+    },
+    "$0010D2": {
+      "comments": [
+        "Select the main list without an immediate COPJMP1 access on this path."
+      ],
+      "label_offsets": []
+    },
+    "$002CB8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "INSTALL THE TITLE-WIPE COPPER LIST",
+        "Rebuild its wait words, store its address in COP1LC and read COPJMP1 to",
+        "restart the Copper at the new list. The list contains data, not 68000 code.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$002CD0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PATCH THE TITLE-WIPE COPPER WAIT WORDS",
+        "Build the first wait from TitleWipeRasterOffset and write successive raster",
+        "lines into the list. The original writes the first wait slot twice; the",
+        "second write replaces the first and is preserved exactly.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$002CDA": {
+      "comments": [],
+      "label_offsets": []
+    },
+    "$002CE4": {
+      "comments": [],
+      "label_offsets": []
+    },
+    "$002D3C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE COPPER PROGRAM: BITPLANE POINTERS AND COLOR BANDS",
+        "WHAT THE PLAYER SEES:",
+        "The title uses its own screen pointers and horizontal color bands.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Amiga Copper MOVE/WAIT word pairs select the $70000 display",
+        "buffer, four planes, display window and successive palettes.",
+        "Nine wait words are patched by UpdateTitleWipeCopperWaits.",
+        "The final $FFFFFFFE is the Copper end wait. This is data for",
+        "the Copper processor and must not be decoded as 68000 code.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$002D68": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$002E88": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$002E8C": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    }
+  },
+  "removed_annotation_directives": [
+    {
+      "line": 41,
+      "path": "disassembly/annotations/display-copper.cnf",
+      "text": "COMMENT $000ECE Copy the chosen RGB word into COLOR10's Copper data half at $DAA."
+    },
+    {
+      "line": 42,
+      "path": "disassembly/annotations/display-copper.cnf",
+      "text": "COMMENT $000ED4 Fighter 0's belt word becomes lower-scene COLOR12."
+    },
+    {
+      "line": 43,
+      "path": "disassembly/annotations/display-copper.cnf",
+      "text": "COMMENT $000EDA Fighter 1's belt word becomes lower-scene COLOR13."
+    },
+    {
+      "line": 44,
+      "path": "disassembly/annotations/display-copper.cnf",
+      "text": "COMMENT $000EE0 Copy state $622 into lower-scene COLOR09."
+    },
+    {
+      "line": 45,
+      "path": "disassembly/annotations/display-copper.cnf",
+      "text": "COMMENT $000EE6 Copy state $624 into lower-scene COLOR01."
+    },
+    {
+      "line": 46,
+      "path": "disassembly/annotations/display-copper.cnf",
+      "text": "COMMENT $000EEC Copy the final-raster COLOR15 word; this is separate from its $E58 write."
+    },
+    {
+      "line": 48,
+      "path": "disassembly/annotations/display-copper.cnf",
+      "text": "COMMENT $0010D2 Select the main list without an immediate COPJMP1 access on this path."
+    },
+    {
+      "line": 24,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000BF0 MAIN SCENE COPPER LIST"
+    },
+    {
+      "line": 25,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000BF0 This is Copper data, not 68000 code. It sets four bitplane pointers, changes"
+    },
+    {
+      "line": 26,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000BF0 palette words at selected raster lines and requests three Copper interrupts"
+    },
+    {
+      "line": 27,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000BF0 for the sampled-sound handoff. VBlank can replace the live bitplane pointers,"
+    },
+    {
+      "line": 28,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000BF0 so the literal pointers stored here describe only the initial scene buffer."
+    },
+    {
+      "line": 30,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "COMMENT $000DAA Mutable value half of the COLOR10 Copper MOVE after raster line $81."
+    },
+    {
+      "line": 31,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "COMMENT $000DAA RefreshSceneCopperColors copies one of four accent words here."
+    },
+    {
+      "line": 33,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E20 LOWER-SCENE COPPER PALETTE"
+    },
+    {
+      "line": 34,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E20 After the line-$A7 wait, write COLOR01 through COLOR15 for the fighter area."
+    },
+    {
+      "line": 35,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E20 Four value words are patched from scene state: COLOR01, COLOR09 and the two"
+    },
+    {
+      "line": 36,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E20 fighter belt colors. These are Copper values, not direct CPU color writes."
+    },
+    {
+      "line": 38,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E5C BOTTOM-OF-SCREEN PALETTE CHANGE"
+    },
+    {
+      "line": 39,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E5C Wait for raster line $F4, write the mutable COLOR15 value, then clear"
+    },
+    {
+      "line": 40,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E5C COLOR01, COLOR05 and COLOR07 before the final Copper end wait."
+    },
+    {
+      "line": 42,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E74 PLAIN DISPLAY COPPER LIST"
+    },
+    {
+      "line": 43,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E74 Select four planes from $70000, keep the fixed display window and request"
+    },
+    {
+      "line": 44,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E74 the same three Copper interrupts used by sampled sound effects."
+    },
+    {
+      "line": 45,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000E74 This list contains no palette writes; callers load black or other colors."
+    },
+    {
+      "line": 47,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000EC4 PATCH THE MUTABLE SCENE COPPER COLORS"
+    },
+    {
+      "line": 48,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000EC4 Use SceneAccentColorOffset as an even byte offset into four accent words."
+    },
+    {
+      "line": 49,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000EC4 Copy that word, two belt colors and three other scene colors into the value"
+    },
+    {
+      "line": 50,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000EC4 halves of Copper MOVE instructions. Hardware sees them on a later Copper pass."
+    },
+    {
+      "line": 52,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000EF4 WRITE THE FOUR DISPLAY BITPLANE POINTERS"
+    },
+    {
+      "line": 53,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000EF4 Start from DisplayFramebufferPtr and program plane bases at +0, +40, +80"
+    },
+    {
+      "line": 54,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000EF4 and +120 bytes. With both plane modulos set to 120, one full scanline uses"
+    },
+    {
+      "line": 55,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000EF4 160 bytes across the four interleaved planes."
+    },
+    {
+      "line": 57,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000F24 CONFIGURE THE FOUR-PLANE PLAYFIELD"
+    },
+    {
+      "line": 58,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000F24 Select framebuffer $78000, install the main scene Copper list and write the"
+    },
+    {
+      "line": 59,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000F24 fixed bitplane, display-window, fetch-window and modulo registers."
+    },
+    {
+      "line": 60,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000F24 The routine uses existing memory; it does not allocate a screen buffer."
+    },
+    {
+      "line": 84,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000FEA SUPPRESSED-DISPLAY VBLANK PATH"
+    },
+    {
+      "line": 85,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000FEA Install the plain Copper list, load the black palette and return from VBlank."
+    },
+    {
+      "line": 86,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "BANNER $000FEA This path skips keyboard commands, freeze handling and active-game timers."
+    },
+    {
+      "line": 105,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf",
+      "text": "COMMENT $001060 Title restart installs the plain Copper list and black palette before restart."
+    },
+    {
+      "line": 67,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf",
+      "text": "BANNER $002CB8 INSTALL THE TITLE-WIPE COPPER LIST"
+    },
+    {
+      "line": 68,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf",
+      "text": "BANNER $002CB8 Rebuild its wait words, store its address in COP1LC and read COPJMP1 to"
+    },
+    {
+      "line": 69,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf",
+      "text": "BANNER $002CB8 restart the Copper at the new list. The list contains data, not 68000 code."
+    },
+    {
+      "line": 71,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf",
+      "text": "BANNER $002CD0 PATCH THE TITLE-WIPE COPPER WAIT WORDS"
+    },
+    {
+      "line": 72,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf",
+      "text": "BANNER $002CD0 Build the first wait from TitleWipeRasterOffset and write successive raster"
+    },
+    {
+      "line": 73,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf",
+      "text": "BANNER $002CD0 lines into the list. The original writes the first wait slot twice; the"
+    },
+    {
+      "line": 74,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf",
+      "text": "BANNER $002CD0 second write replaces the first and is preserved exactly."
+    },
+    {
+      "line": 184,
+      "path": "disassembly/annotations/title-presentation.cnf",
+      "text": "BANNER $002D3C TITLE COPPER PROGRAM: BITPLANE POINTERS AND COLOR BANDS"
+    },
+    {
+      "line": 185,
+      "path": "disassembly/annotations/title-presentation.cnf",
+      "text": "BANNER $002D3C WHAT THE PLAYER SEES:"
+    },
+    {
+      "line": 186,
+      "path": "disassembly/annotations/title-presentation.cnf",
+      "text": "BANNER $002D3C   The title uses its own screen pointers and horizontal color bands."
+    },
+    {
+      "line": 187,
+      "path": "disassembly/annotations/title-presentation.cnf",
+      "text": "BANNER $002D3C HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "line": 188,
+      "path": "disassembly/annotations/title-presentation.cnf",
+      "text": "BANNER $002D3C   Amiga Copper MOVE/WAIT word pairs select the $70000 display"
+    },
+    {
+      "line": 189,
+      "path": "disassembly/annotations/title-presentation.cnf",
+      "text": "BANNER $002D3C   buffer, four planes, display window and successive palettes."
+    },
+    {
+      "line": 190,
+      "path": "disassembly/annotations/title-presentation.cnf",
+      "text": "BANNER $002D3C   Nine wait words are patched by UpdateTitleWipeCopperWaits."
+    },
+    {
+      "line": 191,
+      "path": "disassembly/annotations/title-presentation.cnf",
+      "text": "BANNER $002D3C   The final $FFFFFFFE is the Copper end wait. This is data for"
+    },
+    {
+      "line": 192,
+      "path": "disassembly/annotations/title-presentation.cnf",
+      "text": "BANNER $002D3C   the Copper processor and must not be decoded as 68000 code."
+    }
+  ],
+  "schema": "ikplus-r54-copper-display-history-v1",
+  "source_revision": "R53",
+  "topic": "Copper display programs, palette patches and title wipe"
+}

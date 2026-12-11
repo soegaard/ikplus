@@ -1,0 +1,2507 @@
+{
+  "addresses": [
+    "0x00648C",
+    "0x006492",
+    "0x009366",
+    "0x009376",
+    "0x009390",
+    "0x0093C8",
+    "0x0093E6",
+    "0x0093F8",
+    "0x009416",
+    "0x00942A",
+    "0x009434",
+    "0x00943E",
+    "0x00945A",
+    "0x00947A",
+    "0x009484",
+    "0x0094B4",
+    "0x0094C8",
+    "0x0094E6",
+    "0x00952A",
+    "0x00953E",
+    "0x00955A",
+    "0x00957E",
+    "0x009584",
+    "0x0095BA",
+    "0x0095CE",
+    "0x0095EC",
+    "0x009630",
+    "0x009644",
+    "0x009660",
+    "0x009684",
+    "0x00968A",
+    "0x0096B8",
+    "0x0096CC",
+    "0x0096D8",
+    "0x0096E0",
+    "0x009722",
+    "0x00ADAE",
+    "0x00ADCE",
+    "0x00ADF4",
+    "0x00AE4A",
+    "0x00AE58",
+    "0x00AE6C",
+    "0x00AE76",
+    "0x00AE82",
+    "0x00AE8A",
+    "0x00AEBC",
+    "0x00AEF8",
+    "0x00AF00"
+  ],
+  "new_revision": "R53",
+  "note": "Exact R52 comments replaced by the R53 fighter-rendering editorial authority.",
+  "old_listing_comments": {
+    "0x00648C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHT SCENE: RESTORE AND REDRAW",
+        "WHAT THE PLAYER SEES:",
+        "Old fighter pixels disappear and the new poses are composited",
+        "at their updated positions without leaving sprite trails.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Shared background restoration precedes the three CPU painters.",
+        "Slot 2 is drawn first. Bit zero of $829 determines which of",
+        "slots 0 and 1 is drawn last, controlling their overlap order.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x006492": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x009366": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DATA: FIGHTER PAINTER DISPATCH TABLE",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four absolute routine pointers: slot 0, slot 1, slot 2 and",
+        "a duplicate of slot 2. The dispatcher masks its index by 3.",
+        "Each painter uses the same poses with a distinct plane map.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "0x009376": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHT DRAWING: CURRENT FIGHTER AND ITS HIT EFFECTS",
+        "WHAT THE PLAYER SEES:",
+        "Each fighter's pose appears in its own palette colors. During",
+        "selected reaction poses, score and impact graphics appear.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$67A selects the slot; $93E/$940 hold drawing slot and pose.",
+        "Three painter entry points use parallel pose/X/facing bytes",
+        "at $67D, $680 and $683. Poses $24..$2F also dispatch effects.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x009390": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DISPATCH CONTINUATION: EFFECT INDEX IS THE RETAINED SLOT",
+        "WHAT THE PLAYER SEES:",
+        "After the body and floor shadow, selected reaction poses can",
+        "add award and impact graphics; each helper has further gates.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Reload $93E and read pose byte $67D+index for the $24..$2F gate.",
+        "Index 3 calls fixed body painter 2 but still reads $680 here:",
+        "that byte is fighter-zero X, not fighter-two pose. This is a",
+        "local selector contract, not proof a normal caller chooses 3.",
+        "Direct body entries bypass this entire effect continuation.",
+        "Body entries preserve A6; these effect helpers can replace it.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "0x0093C8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER 0: MASKED THREE-PLANE POSES ON A FOUR-PLANE SCREEN",
+        "WHAT THE PLAYER SEES:",
+        "The first fighter's silhouette replaces the background only",
+        "where the pose contains nontransparent pixels.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Pose selects a relative offset in $48220 or generated $57820.",
+        "Each packet starts with a destination-offset word and a row",
+        "count word, followed by THREE 16-bit source words per row.",
+        "Low seven count bits select row count; zero count ends pose.",
+        "ORing the three source words produces opacity. No separate",
+        "alpha plane is needed. A shifted row can span two words.",
+        "Screen planes are at row offsets 0/40/80/120; next row +160.",
+        "Fighter 0 maps source planes P0/P1/P2 to 0/P0/P1/P2.",
+        "X is coarse half-width: 2*X screen pixels. Base $3BFC means",
+        "row 96 minus four bytes, the familiar -32px sprite correction.",
+        "IMPLEMENTATION:",
+        "CPU read/modify/write painting, not hardware sprite DMA.",
+        "Each packet appends destination.l/count.w to the restore list.",
+        "When $96DC is set, opacity is also ORed into the one-bit",
+        "buffer addressed through $96D4 for later collision tests.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        22
+      ]
+    },
+    "0x0093E6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "POSE LOOKUP: RELATIVE POINTER, NULL RETURN AND FIXED SLOT",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.W is four times the fixed slot's unsigned pose byte. There",
+        "is no check against the 96-entry table length. Facing byte zero",
+        "selects normal; every nonzero value selects generated mirror.",
+        "Both offset tables resolve against $48220. A zero long returns",
+        "before coordinate setup, cursor publication or floor-shadow draw.",
+        "A nonzero pointer to an empty list instead reaches the finish",
+        "path. Retail empty IDs $55..$57 also have zero shadow artwork.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "0x0093F8": {
+      "comments": [
+        "D7.W=2*(X&7); only even phases 0..14. X is a byte; the painter does not clip it."
+      ],
+      "label_offsets": []
+    },
+    "0x009416": {
+      "comments": [
+        "A5 becomes framebuffer + $3BFC + ((X&$F8)>>2): row 96 minus four bytes, before packet offset."
+      ],
+      "label_offsets": []
+    },
+    "0x00942A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PACKET HEADER: RECORD THE RAW COUNT BEFORE MASKING",
+        "WHAT THE PLAYER SEES:",
+        "Several sixteen-pixel strips assemble one pose; their row",
+        "heights and starting positions vary with the artwork.",
+        "HOW THE DATA IS REPRESENTED:",
+        "MOVEA.W sign-extends the prepared offset; adding A5 gives A1.",
+        "A zero WHOLE count word ends the list before the $7F mask.",
+        "Each live header appends A1.L and the original count.W to A3.",
+        "Then low seven bits minus one seed a body-first DBF row loop.",
+        "Retail data has 316 packets, heights 1..74 and no high bits.",
+        "A hypothetical nonzero count with low seven bits zero instead",
+        "seeds $FFFF and executes 65536 rows. Startup's converter tests",
+        "AFTER masking, so it has a different malformed-header contract.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        15
+      ]
+    },
+    "0x009434": {
+      "comments": [
+        "Six-byte restoration record; no capacity check and no following terminator is written here."
+      ],
+      "label_offsets": []
+    },
+    "0x00943E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MAP A FLAT DISPLAY DESTINATION TO THE FIGHTER MASK",
+        "HOW THE DATA IS REPRESENTED:",
+        "Calculate delta=A1-DrawFramebufferPtr, then divide by 160.",
+        "A4=FighterMaskWritePtr + 40*quotient + remainder. The remainder",
+        "is unchanged; this is not an independent clipped X coordinate.",
+        "Address calculation runs even with capture disabled. Each packet",
+        "rereads the buffer pointers, while A5 was latched at entry.",
+        "Enabled capture ORs opacity and advances A4 by 40 each row.",
+        "It accumulates body silhouettes without clearing older mask bits.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "0x00945A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PACKET ROW: THREE SOURCE WORDS, FOUR DESTINATION PLANES",
+        "WHAT THE PLAYER SEES:",
+        "Transparent source pixels retain the earlier picture. Nonzero",
+        "pixels replace it with this fighter's mapped palette index.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A0 reads P0.W/P1.W/P2.W, advancing six bytes. ROR.L D7 then",
+        "SWAP aligns each zero-extended word as (word<<16)>>phase.",
+        "D3 is their OR, the opacity mask. Optional A4 capture uses D3",
+        "before NOT. Plane writes use (old & ~opacity) | mapped source.",
+        "A1 advances 160 bytes per row. Each plane access is a full",
+        "longword at +0/+40/+80/+120, even when phase is zero.",
+        "No horizontal or vertical clipping occurs in this packet loop.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "0x00947A": {
+      "comments": [],
+      "label_offsets": []
+    },
+    "0x009484": {
+      "comments": [
+        "Fighter 0 inserts 0/P0/P1/P2; source indices 1..7 map to screen indices 2/4/6/8/10/12/14."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0094B4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FINISH A NONNULL POSE: PUBLISH RECORD CURSOR, THEN SHADOW",
+        "HOW THE DATA IS REPRESENTED:",
+        "Publish A3 only after reading the four-byte zero-count header.",
+        "An empty list reaches here with the cursor unchanged. A null",
+        "table pointer skips this path. Body registers are scratch;",
+        "only A6 is preserved across all direct body-painter paths.",
+        "Shadow receives pose/facing bytes plus implicit A5 anchor and",
+        "D7.W phase. It ORs five words by eight rows into screen plane 0,",
+        "at A5+$3C00, unless GameMode=8. It records no body restoration",
+        "entry and captures no collision mask. Frame cleanup clears its",
+        "eight bottom rows separately; the shadow can replace D0-D4/D6/A0/A1.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "0x0094C8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER 1: THE SAME POSES WITH A DIFFERENT COLOR MAPPING",
+        "WHAT THE PLAYER SEES:",
+        "The second fighter remains distinguishable by clothing color.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Uses pose/X/facing bytes $67E/$681/$684 and the same packet",
+        "decoder as fighter 0. Source P0/P1/P2 becomes P1/P0/P1/P2",
+        "in the four destination planes, inside the opacity mask.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "0x0094E6": {
+      "comments": [
+        "Fixed slot 1 uses $67E/$681/$684 regardless of CurrentFighterSlot or DrawingFighterSlot."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00952A": {
+      "comments": [
+        "Same whole-word terminator/raw-record contract as ReadFighter0PacketHeader; offset is signed by MOVEA.W."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00953E": {
+      "comments": [
+        "Same unconditional flat-offset mask calculation as LocateFighter0MaskPacket."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00955A": {
+      "comments": [
+        "Same three-word ROR/SWAP row and optional opacity capture as PaintFighter0PacketRow."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00957E": {
+      "comments": [
+        "OR opacity into the work mask. Collision tests use the separately",
+        "published mask, which need not match the current RAM pose."
+      ],
+      "label_offsets": []
+    },
+    "0x009584": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER 1 COMPOSITION: ONE SOURCE PLANE ENTERS TWICE",
+        "WHAT THE PLAYER SEES:",
+        "This entry changes the identifying colors without new artwork.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Insert P1/P0/P1/P2 in screen planes 0/1/2/3 under opacity.",
+        "Source indices 1..7 map to 2/5/7/8/10/13/15. Source zero",
+        "preserves the previous four-plane color; these are indices,",
+        "not fixed RGB values. The shared Copper chooses live colors.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x0095BA": {
+      "comments": [
+        "Publish A3, then call the same floor-shadow helper with fixed slot-one pose/facing and shared A5/D7."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0095CE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER 2: THIRD PALETTE MAPPING",
+        "WHAT THE PLAYER SEES:",
+        "The third fighter reuses the poses with another clothing color.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Uses $67F/$682/$685. Source P0/P1/P2 becomes P1/P0/0/P2",
+        "in the four destination planes; packet stride is unchanged.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        8
+      ]
+    },
+    "0x0095EC": {
+      "comments": [
+        "Fixed slot 2 uses $67F/$682/$685 even when dispatcher table index 3 selected this same entry."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x009630": {
+      "comments": [
+        "Same whole-word terminator/raw-record contract as ReadFighter0PacketHeader; no per-packet bounds guard."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x009644": {
+      "comments": [
+        "Same unconditional flat-offset mask calculation as LocateFighter0MaskPacket."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x009660": {
+      "comments": [
+        "Same three-word ROR/SWAP row and optional opacity capture as PaintFighter0PacketRow."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x009684": {
+      "comments": [],
+      "label_offsets": []
+    },
+    "0x00968A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER 2 COMPOSITION: CLEAR PLANE TWO UNDER OPACITY",
+        "WHAT THE PLAYER SEES:",
+        "The third fighter retains a separate palette-index mapping.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Insert P1/P0/0/P2 in screen planes 0/1/2/3 under opacity.",
+        "Source indices 1..7 map to 2/1/3/8/10/9/11. Its collision",
+        "capture still uses P0|P1|P2, independent of the cleared plane.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "0x0096B8": {
+      "comments": [
+        "Publish A3, then call the same floor-shadow helper with fixed slot-two pose/facing and shared A5/D7."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0096CC": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0096D8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SECONDARY ONE-BIT MASK WRITE STATE",
+        "WHAT THE PLAYER SEES:",
+        "The shield in ball mode, or a kick strip in bomb mode, can",
+        "contribute a separate contact silhouette alongside the fighter.",
+        "HOW THE DATA IS REPRESENTED:",
+        "SecondaryMaskWritePtr is a longword pointing to the writable",
+        "one-bit image. SecondaryMaskCaptureEnabled at $96DE is a word;",
+        "any nonzero value enables capture outside InVBlankService.",
+        "The intervening $96DC word controls fighter-mask capture.",
+        "Mask rows are 40 bytes; display/source rows are 160 bytes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "0x0096E0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR ALL FOUR PHYSICAL BONUS COLLISION BITMAPS",
+        "WHAT THE PLAYER SEES:",
+        "A new round does not collide with pixels left in an older mask.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four 8000-byte blocks start at $66E20, $68E20, $6AE20, $6CE20.",
+        "They provide two buffer pairs of one-bit 320x200 images. The",
+        "helper $9722 writes ten zero longwords per row and uses DBF on",
+        "D7; callers pass 199, so 200 rows are cleared in each block.",
+        "A0 advances, D1 becomes zero and D7 is consumed. No allocation.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "0x009722": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00ADAE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE THE LOWER SCENE AND RESET BOTH RESTORE-LIST HEADS",
+        "WHAT THE PLAYER SEES:",
+        "The lower scene returns to its clean background in both screens.",
+        "HOW THE DATA IS REPRESENTED:",
+        "First restore the lower scene in both framebuffers. Then clear",
+        "the first longword/word at $1C1DC and $1C5DC: the six-byte",
+        "terminator entry for each list. This does not clear all 360",
+        "bytes of each list, unlike ClearFighterRestorationList.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x00ADCE": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00ADF4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE THE LOWER SCENE BEFORE DRAWING UI",
+        "WHAT THE PLAYER SEES:",
+        "Previous messages and high-score graphics disappear cleanly.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy 83 interleaved four-plane scanlines from the pristine",
+        "background, starting at byte offset $4920 (scanline 117).",
+        "Entry $ADCE performs this for both fixed screen buffers.",
+        "The narrower message restore at $8DD0 copies only 21 lines.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x00AE4A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE THE BACKGROUND BEFORE REDRAWING FIGHTERS",
+        "WHAT THE PLAYER SEES:",
+        "Old poses and floor shadows disappear before the next frame.",
+        "HOW THE DATA IS REPRESENTED:",
+        "RestoreFighterBackgrounds consumes the current six-byte restore",
+        "entries: a destination longword and a row/flags word. It copies",
+        "four-byte strips in all four display planes from background",
+        "image $2C5CA, optionally clearing matching collision-mask rows.",
+        "Zero destination/row words terminate the scan; a defensive",
+        "count stops before record 60 (at most 59 entries are processed).",
+        "DBF processes the low-seven-bit row value+1.",
+        "The wrapper then clears the separate eight-row shadow plane.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "0x00AE58": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00AE6C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORATION RECORD READER: COUNTS DIFFER FROM THE PAINTER",
+        "WHAT THE PLAYER SEES:",
+        "Before a new foreground frame is drawn, recorded old object",
+        "strips receive clean background pixels and optional mask clears.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Records are destination.L, original row/control.W. A zero",
+        "destination or zero WHOLE row word terminates. After that test,",
+        "mask the row word with $7F and use it directly in DBF: restore",
+        "(word & $7F)+1 rows. For ordinary heights 1..127 this is one",
+        "more row than was painted. No intent is assigned to that fact.",
+        "Increment/test the record index before reading: at most 59",
+        "records are consumed. Four-byte strips in all four planes are",
+        "copied without an opacity mask. The two enabled write-mask",
+        "strips are zeroed. Clear a 360-byte list prefix on every exit.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        16
+      ]
+    },
+    "0x00AE76": {
+      "comments": [],
+      "label_offsets": []
+    },
+    "0x00AE82": {
+      "comments": [
+        "No SUBQ follows this mask: the row body executes (stored word & $7F)+1 times."
+      ],
+      "label_offsets": []
+    },
+    "0x00AE8A": {
+      "comments": [
+        "Use o=destination&$7FFE, then 40*(o/160)+(o%160); this is not always 40*Y+column."
+      ],
+      "label_offsets": []
+    },
+    "0x00AEBC": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00AEF8": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00AF00": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE FIXED-SIZE RESTORATION LIST",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ten predecrement MOVEM stores of nine longwords clear 360 bytes:",
+        "space for sixty six-byte entries. This also clears terminators.",
+        "D0-D7 and A0/A3 are clobbered; there is no register-save wrapper.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    }
+  },
+  "old_maintained_disassembly_comments": {
+    "0x00648C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHT SCENE: RESTORE AND REDRAW",
+        "WHAT THE PLAYER SEES:",
+        "Old fighter pixels disappear and the new poses are composited",
+        "at their updated positions without leaving sprite trails.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Shared background restoration precedes the three CPU painters.",
+        "Slot 2 is drawn first. Bit zero of $829 determines which of",
+        "slots 0 and 1 is drawn last, controlling their overlap order.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x006492": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x009366": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DATA: FIGHTER PAINTER DISPATCH TABLE",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four absolute routine pointers: slot 0, slot 1, slot 2 and",
+        "a duplicate of slot 2. The dispatcher masks its index by 3.",
+        "Each painter uses the same poses with a distinct plane map.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "0x009376": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHT DRAWING: CURRENT FIGHTER AND ITS HIT EFFECTS",
+        "WHAT THE PLAYER SEES:",
+        "Each fighter's pose appears in its own palette colors. During",
+        "selected reaction poses, score and impact graphics appear.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$67A selects the slot; $93E/$940 hold drawing slot and pose.",
+        "Three painter entry points use parallel pose/X/facing bytes",
+        "at $67D, $680 and $683. Poses $24..$2F also dispatch effects.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x009390": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DISPATCH CONTINUATION: EFFECT INDEX IS THE RETAINED SLOT",
+        "WHAT THE PLAYER SEES:",
+        "After the body and floor shadow, selected reaction poses can",
+        "add award and impact graphics; each helper has further gates.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Reload $93E and read pose byte $67D+index for the $24..$2F gate.",
+        "Index 3 calls fixed body painter 2 but still reads $680 here:",
+        "that byte is fighter-zero X, not fighter-two pose. This is a",
+        "local selector contract, not proof a normal caller chooses 3.",
+        "Direct body entries bypass this entire effect continuation.",
+        "Body entries preserve A6; these effect helpers can replace it.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "0x0093C8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER 0: MASKED THREE-PLANE POSES ON A FOUR-PLANE SCREEN",
+        "WHAT THE PLAYER SEES:",
+        "The first fighter's silhouette replaces the background only",
+        "where the pose contains nontransparent pixels.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Pose selects a relative offset in $48220 or generated $57820.",
+        "Each packet starts with a destination-offset word and a row",
+        "count word, followed by THREE 16-bit source words per row.",
+        "Low seven count bits select row count; zero count ends pose.",
+        "ORing the three source words produces opacity. No separate",
+        "alpha plane is needed. A shifted row can span two words.",
+        "Screen planes are at row offsets 0/40/80/120; next row +160.",
+        "Fighter 0 maps source planes P0/P1/P2 to 0/P0/P1/P2.",
+        "X is coarse half-width: 2*X screen pixels. Base $3BFC means",
+        "row 96 minus four bytes, the familiar -32px sprite correction.",
+        "IMPLEMENTATION:",
+        "CPU read/modify/write painting, not hardware sprite DMA.",
+        "Each packet appends destination.l/count.w to the restore list.",
+        "When $96DC is set, opacity is also ORed into the one-bit",
+        "buffer addressed through $96D4 for later collision tests.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        22
+      ]
+    },
+    "0x0093E6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "POSE LOOKUP: RELATIVE POINTER, NULL RETURN AND FIXED SLOT",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.W is four times the fixed slot's unsigned pose byte. There",
+        "is no check against the 96-entry table length. Facing byte zero",
+        "selects normal; every nonzero value selects generated mirror.",
+        "Both offset tables resolve against $48220. A zero long returns",
+        "before coordinate setup, cursor publication or floor-shadow draw.",
+        "A nonzero pointer to an empty list instead reaches the finish",
+        "path. Retail empty IDs $55..$57 also have zero shadow artwork.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "0x0093F8": {
+      "comments": [
+        "D7.W=2*(X&7); only even phases 0..14. X is a byte; the painter does not clip it."
+      ],
+      "label_offsets": []
+    },
+    "0x009416": {
+      "comments": [
+        "A5 becomes framebuffer + $3BFC + ((X&$F8)>>2): row 96 minus four bytes, before packet offset."
+      ],
+      "label_offsets": []
+    },
+    "0x00942A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PACKET HEADER: RECORD THE RAW COUNT BEFORE MASKING",
+        "WHAT THE PLAYER SEES:",
+        "Several sixteen-pixel strips assemble one pose; their row",
+        "heights and starting positions vary with the artwork.",
+        "HOW THE DATA IS REPRESENTED:",
+        "MOVEA.W sign-extends the prepared offset; adding A5 gives A1.",
+        "A zero WHOLE count word ends the list before the $7F mask.",
+        "Each live header appends A1.L and the original count.W to A3.",
+        "Then low seven bits minus one seed a body-first DBF row loop.",
+        "Retail data has 316 packets, heights 1..74 and no high bits.",
+        "A hypothetical nonzero count with low seven bits zero instead",
+        "seeds $FFFF and executes 65536 rows. Startup's converter tests",
+        "AFTER masking, so it has a different malformed-header contract.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        15
+      ]
+    },
+    "0x009434": {
+      "comments": [
+        "Six-byte restoration record; no capacity check and no following terminator is written here."
+      ],
+      "label_offsets": []
+    },
+    "0x00943E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MAP A FLAT DISPLAY DESTINATION TO THE FIGHTER MASK",
+        "HOW THE DATA IS REPRESENTED:",
+        "Calculate delta=A1-DrawFramebufferPtr, then divide by 160.",
+        "A4=FighterMaskWritePtr + 40*quotient + remainder. The remainder",
+        "is unchanged; this is not an independent clipped X coordinate.",
+        "Address calculation runs even with capture disabled. Each packet",
+        "rereads the buffer pointers, while A5 was latched at entry.",
+        "Enabled capture ORs opacity and advances A4 by 40 each row.",
+        "It accumulates body silhouettes without clearing older mask bits.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "0x00945A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PACKET ROW: THREE SOURCE WORDS, FOUR DESTINATION PLANES",
+        "WHAT THE PLAYER SEES:",
+        "Transparent source pixels retain the earlier picture. Nonzero",
+        "pixels replace it with this fighter's mapped palette index.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A0 reads P0.W/P1.W/P2.W, advancing six bytes. ROR.L D7 then",
+        "SWAP aligns each zero-extended word as (word<<16)>>phase.",
+        "D3 is their OR, the opacity mask. Optional A4 capture uses D3",
+        "before NOT. Plane writes use (old & ~opacity) | mapped source.",
+        "A1 advances 160 bytes per row. Each plane access is a full",
+        "longword at +0/+40/+80/+120, even when phase is zero.",
+        "No horizontal or vertical clipping occurs in this packet loop.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "0x00947A": {
+      "comments": [],
+      "label_offsets": []
+    },
+    "0x009484": {
+      "comments": [
+        "Fighter 0 inserts 0/P0/P1/P2; source indices 1..7 map to screen indices 2/4/6/8/10/12/14."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0094B4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FINISH A NONNULL POSE: PUBLISH RECORD CURSOR, THEN SHADOW",
+        "HOW THE DATA IS REPRESENTED:",
+        "Publish A3 only after reading the four-byte zero-count header.",
+        "An empty list reaches here with the cursor unchanged. A null",
+        "table pointer skips this path. Body registers are scratch;",
+        "only A6 is preserved across all direct body-painter paths.",
+        "Shadow receives pose/facing bytes plus implicit A5 anchor and",
+        "D7.W phase. It ORs five words by eight rows into screen plane 0,",
+        "at A5+$3C00, unless GameMode=8. It records no body restoration",
+        "entry and captures no collision mask. Frame cleanup clears its",
+        "eight bottom rows separately; the shadow can replace D0-D4/D6/A0/A1.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "0x0094C8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER 1: THE SAME POSES WITH A DIFFERENT COLOR MAPPING",
+        "WHAT THE PLAYER SEES:",
+        "The second fighter remains distinguishable by clothing color.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Uses pose/X/facing bytes $67E/$681/$684 and the same packet",
+        "decoder as fighter 0. Source P0/P1/P2 becomes P1/P0/P1/P2",
+        "in the four destination planes, inside the opacity mask.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "0x0094E6": {
+      "comments": [
+        "Fixed slot 1 uses $67E/$681/$684 regardless of CurrentFighterSlot or DrawingFighterSlot."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00952A": {
+      "comments": [
+        "Same whole-word terminator/raw-record contract as ReadFighter0PacketHeader; offset is signed by MOVEA.W."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00953E": {
+      "comments": [
+        "Same unconditional flat-offset mask calculation as LocateFighter0MaskPacket."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00955A": {
+      "comments": [
+        "Same three-word ROR/SWAP row and optional opacity capture as PaintFighter0PacketRow."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00957E": {
+      "comments": [
+        "OR opacity into the work mask. Collision tests use the separately",
+        "published mask, which need not match the current RAM pose."
+      ],
+      "label_offsets": []
+    },
+    "0x009584": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER 1 COMPOSITION: ONE SOURCE PLANE ENTERS TWICE",
+        "WHAT THE PLAYER SEES:",
+        "This entry changes the identifying colors without new artwork.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Insert P1/P0/P1/P2 in screen planes 0/1/2/3 under opacity.",
+        "Source indices 1..7 map to 2/5/7/8/10/13/15. Source zero",
+        "preserves the previous four-plane color; these are indices,",
+        "not fixed RGB values. The shared Copper chooses live colors.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x0095BA": {
+      "comments": [
+        "Publish A3, then call the same floor-shadow helper with fixed slot-one pose/facing and shared A5/D7."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0095CE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER 2: THIRD PALETTE MAPPING",
+        "WHAT THE PLAYER SEES:",
+        "The third fighter reuses the poses with another clothing color.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Uses $67F/$682/$685. Source P0/P1/P2 becomes P1/P0/0/P2",
+        "in the four destination planes; packet stride is unchanged.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        8
+      ]
+    },
+    "0x0095EC": {
+      "comments": [
+        "Fixed slot 2 uses $67F/$682/$685 even when dispatcher table index 3 selected this same entry."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x009630": {
+      "comments": [
+        "Same whole-word terminator/raw-record contract as ReadFighter0PacketHeader; no per-packet bounds guard."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x009644": {
+      "comments": [
+        "Same unconditional flat-offset mask calculation as LocateFighter0MaskPacket."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x009660": {
+      "comments": [
+        "Same three-word ROR/SWAP row and optional opacity capture as PaintFighter0PacketRow."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x009684": {
+      "comments": [],
+      "label_offsets": []
+    },
+    "0x00968A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER 2 COMPOSITION: CLEAR PLANE TWO UNDER OPACITY",
+        "WHAT THE PLAYER SEES:",
+        "The third fighter retains a separate palette-index mapping.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Insert P1/P0/0/P2 in screen planes 0/1/2/3 under opacity.",
+        "Source indices 1..7 map to 2/1/3/8/10/9/11. Its collision",
+        "capture still uses P0|P1|P2, independent of the cleared plane.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "0x0096B8": {
+      "comments": [
+        "Publish A3, then call the same floor-shadow helper with fixed slot-two pose/facing and shared A5/D7."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0096CC": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0096D8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SECONDARY ONE-BIT MASK WRITE STATE",
+        "WHAT THE PLAYER SEES:",
+        "The shield in ball mode, or a kick strip in bomb mode, can",
+        "contribute a separate contact silhouette alongside the fighter.",
+        "HOW THE DATA IS REPRESENTED:",
+        "SecondaryMaskWritePtr is a longword pointing to the writable",
+        "one-bit image. SecondaryMaskCaptureEnabled at $96DE is a word;",
+        "any nonzero value enables capture outside InVBlankService.",
+        "The intervening $96DC word controls fighter-mask capture.",
+        "Mask rows are 40 bytes; display/source rows are 160 bytes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "0x0096E0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR ALL FOUR PHYSICAL BONUS COLLISION BITMAPS",
+        "WHAT THE PLAYER SEES:",
+        "A new round does not collide with pixels left in an older mask.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four 8000-byte blocks start at $66E20, $68E20, $6AE20, $6CE20.",
+        "They provide two buffer pairs of one-bit 320x200 images. The",
+        "helper $9722 writes ten zero longwords per row and uses DBF on",
+        "D7; callers pass 199, so 200 rows are cleared in each block.",
+        "A0 advances, D1 becomes zero and D7 is consumed. No allocation.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "0x009722": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00ADAE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE THE LOWER SCENE AND RESET BOTH RESTORE-LIST HEADS",
+        "WHAT THE PLAYER SEES:",
+        "The lower scene returns to its clean background in both screens.",
+        "HOW THE DATA IS REPRESENTED:",
+        "First restore the lower scene in both framebuffers. Then clear",
+        "the first longword/word at $1C1DC and $1C5DC: the six-byte",
+        "terminator entry for each list. This does not clear all 360",
+        "bytes of each list, unlike ClearFighterRestorationList.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x00ADCE": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00ADF4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE THE LOWER SCENE BEFORE DRAWING UI",
+        "WHAT THE PLAYER SEES:",
+        "Previous messages and high-score graphics disappear cleanly.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy 83 interleaved four-plane scanlines from the pristine",
+        "background, starting at byte offset $4920 (scanline 117).",
+        "Entry $ADCE performs this for both fixed screen buffers.",
+        "The narrower message restore at $8DD0 copies only 21 lines.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x00AE4A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE THE BACKGROUND BEFORE REDRAWING FIGHTERS",
+        "WHAT THE PLAYER SEES:",
+        "Old poses and floor shadows disappear before the next frame.",
+        "HOW THE DATA IS REPRESENTED:",
+        "RestoreFighterBackgrounds consumes the current six-byte restore",
+        "entries: a destination longword and a row/flags word. It copies",
+        "four-byte strips in all four display planes from background",
+        "image $2C5CA, optionally clearing matching collision-mask rows.",
+        "Zero destination/row words terminate the scan; a defensive",
+        "count stops before record 60 (at most 59 entries are processed).",
+        "DBF processes the low-seven-bit row value+1.",
+        "The wrapper then clears the separate eight-row shadow plane.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "0x00AE58": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00AE6C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORATION RECORD READER: COUNTS DIFFER FROM THE PAINTER",
+        "WHAT THE PLAYER SEES:",
+        "Before a new foreground frame is drawn, recorded old object",
+        "strips receive clean background pixels and optional mask clears.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Records are destination.L, original row/control.W. A zero",
+        "destination or zero WHOLE row word terminates. After that test,",
+        "mask the row word with $7F and use it directly in DBF: restore",
+        "(word & $7F)+1 rows. For ordinary heights 1..127 this is one",
+        "more row than was painted. No intent is assigned to that fact.",
+        "Increment/test the record index before reading: at most 59",
+        "records are consumed. Four-byte strips in all four planes are",
+        "copied without an opacity mask. The two enabled write-mask",
+        "strips are zeroed. Clear a 360-byte list prefix on every exit.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        16
+      ]
+    },
+    "0x00AE76": {
+      "comments": [],
+      "label_offsets": []
+    },
+    "0x00AE82": {
+      "comments": [
+        "No SUBQ follows this mask: the row body executes (stored word & $7F)+1 times."
+      ],
+      "label_offsets": []
+    },
+    "0x00AE8A": {
+      "comments": [
+        "Use o=destination&$7FFE, then 40*(o/160)+(o%160); this is not always 40*Y+column."
+      ],
+      "label_offsets": []
+    },
+    "0x00AEBC": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00AEF8": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00AF00": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE FIXED-SIZE RESTORATION LIST",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ten predecrement MOVEM stores of nine longwords clear 360 bytes:",
+        "space for sixty six-byte entries. This also clears terminators.",
+        "D0-D7 and A0/A3 are clobbered; there is no register-save wrapper.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    }
+  },
+  "removed_directives": [
+    {
+      "address": 38270,
+      "directive": "COMMENT $00957E OR opacity into the work mask. Collision tests use the separately",
+      "line": 155,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 38270,
+      "directive": "COMMENT $00957E published mask, which need not match the current RAM pose.",
+      "line": 156,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 25740,
+      "directive": "BANNER $00648C FIGHT SCENE: RESTORE AND REDRAW",
+      "line": 65,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 25740,
+      "directive": "BANNER $00648C WHAT THE PLAYER SEES:",
+      "line": 66,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 25740,
+      "directive": "BANNER $00648C   Old fighter pixels disappear and the new poses are composited",
+      "line": 67,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 25740,
+      "directive": "BANNER $00648C   at their updated positions without leaving sprite trails.",
+      "line": 68,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 25740,
+      "directive": "BANNER $00648C HOW THE DATA IS REPRESENTED:",
+      "line": 69,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 25740,
+      "directive": "BANNER $00648C   Shared background restoration precedes the three CPU painters.",
+      "line": 70,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 25740,
+      "directive": "BANNER $00648C   Slot 2 is drawn first. Bit zero of $829 determines which of",
+      "line": 71,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 25740,
+      "directive": "BANNER $00648C   slots 0 and 1 is drawn last, controlling their overlap order.",
+      "line": 72,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 37734,
+      "directive": "BANNER $009366 DATA: FIGHTER PAINTER DISPATCH TABLE",
+      "line": 54,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37734,
+      "directive": "BANNER $009366 HOW THE DATA IS REPRESENTED:",
+      "line": 55,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37734,
+      "directive": "BANNER $009366   Four absolute routine pointers: slot 0, slot 1, slot 2 and",
+      "line": 56,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37734,
+      "directive": "BANNER $009366   a duplicate of slot 2. The dispatcher masks its index by 3.",
+      "line": 57,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37734,
+      "directive": "BANNER $009366   Each painter uses the same poses with a distinct plane map.",
+      "line": 58,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37750,
+      "directive": "BANNER $009376 FIGHT DRAWING: CURRENT FIGHTER AND ITS HIT EFFECTS",
+      "line": 60,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37750,
+      "directive": "BANNER $009376 WHAT THE PLAYER SEES:",
+      "line": 61,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37750,
+      "directive": "BANNER $009376   Each fighter's pose appears in its own palette colors. During",
+      "line": 62,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37750,
+      "directive": "BANNER $009376   selected reaction poses, score and impact graphics appear.",
+      "line": 63,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37750,
+      "directive": "BANNER $009376 HOW THE DATA IS REPRESENTED:",
+      "line": 64,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37750,
+      "directive": "BANNER $009376   $67A selects the slot; $93E/$940 hold drawing slot and pose.",
+      "line": 65,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37750,
+      "directive": "BANNER $009376   Three painter entry points use parallel pose/X/facing bytes",
+      "line": 66,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37750,
+      "directive": "BANNER $009376   at $67D, $680 and $683. Poses $24..$2F also dispatch effects.",
+      "line": 67,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8 FIGHTER 0: MASKED THREE-PLANE POSES ON A FOUR-PLANE SCREEN",
+      "line": 69,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8 WHAT THE PLAYER SEES:",
+      "line": 70,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   The first fighter's silhouette replaces the background only",
+      "line": 71,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   where the pose contains nontransparent pixels.",
+      "line": 72,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8 HOW THE DATA IS REPRESENTED:",
+      "line": 73,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   Pose selects a relative offset in $48220 or generated $57820.",
+      "line": 74,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   Each packet starts with a destination-offset word and a row",
+      "line": 75,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   count word, followed by THREE 16-bit source words per row.",
+      "line": 76,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   Low seven count bits select row count; zero count ends pose.",
+      "line": 77,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   ORing the three source words produces opacity. No separate",
+      "line": 78,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   alpha plane is needed. A shifted row can span two words.",
+      "line": 79,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   Screen planes are at row offsets 0/40/80/120; next row +160.",
+      "line": 80,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   Fighter 0 maps source planes P0/P1/P2 to 0/P0/P1/P2.",
+      "line": 81,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   X is coarse half-width: 2*X screen pixels. Base $3BFC means",
+      "line": 82,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   row 96 minus four bytes, the familiar -32px sprite correction.",
+      "line": 83,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8 IMPLEMENTATION:",
+      "line": 84,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   CPU read/modify/write painting, not hardware sprite DMA.",
+      "line": 85,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   Each packet appends destination.l/count.w to the restore list.",
+      "line": 86,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   When $96DC is set, opacity is also ORed into the one-bit",
+      "line": 87,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37832,
+      "directive": "BANNER $0093C8   buffer addressed through $96D4 for later collision tests.",
+      "line": 88,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38088,
+      "directive": "BANNER $0094C8 FIGHTER 1: THE SAME POSES WITH A DIFFERENT COLOR MAPPING",
+      "line": 90,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38088,
+      "directive": "BANNER $0094C8 WHAT THE PLAYER SEES:",
+      "line": 91,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38088,
+      "directive": "BANNER $0094C8   The second fighter remains distinguishable by clothing color.",
+      "line": 92,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38088,
+      "directive": "BANNER $0094C8 HOW THE DATA IS REPRESENTED:",
+      "line": 93,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38088,
+      "directive": "BANNER $0094C8   Uses pose/X/facing bytes $67E/$681/$684 and the same packet",
+      "line": 94,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38088,
+      "directive": "BANNER $0094C8   decoder as fighter 0. Source P0/P1/P2 becomes P1/P0/P1/P2",
+      "line": 95,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38088,
+      "directive": "BANNER $0094C8   in the four destination planes, inside the opacity mask.",
+      "line": 96,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38350,
+      "directive": "BANNER $0095CE FIGHTER 2: THIRD PALETTE MAPPING",
+      "line": 98,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38350,
+      "directive": "BANNER $0095CE WHAT THE PLAYER SEES:",
+      "line": 99,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38350,
+      "directive": "BANNER $0095CE   The third fighter reuses the poses with another clothing color.",
+      "line": 100,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38350,
+      "directive": "BANNER $0095CE HOW THE DATA IS REPRESENTED:",
+      "line": 101,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38350,
+      "directive": "BANNER $0095CE   Uses $67F/$682/$685. Source P0/P1/P2 becomes P1/P0/0/P2",
+      "line": 102,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 38350,
+      "directive": "BANNER $0095CE   in the four destination planes; packet stride is unchanged.",
+      "line": 103,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390 DISPATCH CONTINUATION: EFFECT INDEX IS THE RETAINED SLOT",
+      "line": 29,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390 WHAT THE PLAYER SEES:",
+      "line": 30,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390   After the body and floor shadow, selected reaction poses can",
+      "line": 31,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390   add award and impact graphics; each helper has further gates.",
+      "line": 32,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390 HOW THE DATA IS REPRESENTED:",
+      "line": 33,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390   Reload $93E and read pose byte $67D+index for the $24..$2F gate.",
+      "line": 34,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390   Index 3 calls fixed body painter 2 but still reads $680 here:",
+      "line": 35,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390   that byte is fighter-zero X, not fighter-two pose. This is a",
+      "line": 36,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390   local selector contract, not proof a normal caller chooses 3.",
+      "line": 37,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390   Direct body entries bypass this entire effect continuation.",
+      "line": 38,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37776,
+      "directive": "BANNER $009390   Body entries preserve A6; these effect helpers can replace it.",
+      "line": 39,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37862,
+      "directive": "BANNER $0093E6 POSE LOOKUP: RELATIVE POINTER, NULL RETURN AND FIXED SLOT",
+      "line": 41,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37862,
+      "directive": "BANNER $0093E6 HOW THE DATA IS REPRESENTED:",
+      "line": 42,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37862,
+      "directive": "BANNER $0093E6   D0.W is four times the fixed slot's unsigned pose byte. There",
+      "line": 43,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37862,
+      "directive": "BANNER $0093E6   is no check against the 96-entry table length. Facing byte zero",
+      "line": 44,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37862,
+      "directive": "BANNER $0093E6   selects normal; every nonzero value selects generated mirror.",
+      "line": 45,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37862,
+      "directive": "BANNER $0093E6   Both offset tables resolve against $48220. A zero long returns",
+      "line": 46,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37862,
+      "directive": "BANNER $0093E6   before coordinate setup, cursor publication or floor-shadow draw.",
+      "line": 47,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37862,
+      "directive": "BANNER $0093E6   A nonzero pointer to an empty list instead reaches the finish",
+      "line": 48,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37862,
+      "directive": "BANNER $0093E6   path. Retail empty IDs $55..$57 also have zero shadow artwork.",
+      "line": 49,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37880,
+      "directive": "COMMENT $0093F8 D7.W=2*(X&7); only even phases 0..14. X is a byte; the painter does not clip it.",
+      "line": 51,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37910,
+      "directive": "COMMENT $009416 A5 becomes framebuffer + $3BFC + ((X&$F8)>>2): row 96 minus four bytes, before packet offset.",
+      "line": 52,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A PACKET HEADER: RECORD THE RAW COUNT BEFORE MASKING",
+      "line": 55,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A WHAT THE PLAYER SEES:",
+      "line": 56,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A   Several sixteen-pixel strips assemble one pose; their row",
+      "line": 57,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A   heights and starting positions vary with the artwork.",
+      "line": 58,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A HOW THE DATA IS REPRESENTED:",
+      "line": 59,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A   MOVEA.W sign-extends the prepared offset; adding A5 gives A1.",
+      "line": 60,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A   A zero WHOLE count word ends the list before the $7F mask.",
+      "line": 61,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A   Each live header appends A1.L and the original count.W to A3.",
+      "line": 62,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A   Then low seven bits minus one seed a body-first DBF row loop.",
+      "line": 63,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A   Retail data has 316 packets, heights 1..74 and no high bits.",
+      "line": 64,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A   A hypothetical nonzero count with low seven bits zero instead",
+      "line": 65,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A   seeds $FFFF and executes 65536 rows. Startup's converter tests",
+      "line": 66,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37930,
+      "directive": "BANNER $00942A   AFTER masking, so it has a different malformed-header contract.",
+      "line": 67,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37940,
+      "directive": "COMMENT $009434 Six-byte restoration record; no capacity check and no following terminator is written here.",
+      "line": 69,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37950,
+      "directive": "BANNER $00943E MAP A FLAT DISPLAY DESTINATION TO THE FIGHTER MASK",
+      "line": 72,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37950,
+      "directive": "BANNER $00943E HOW THE DATA IS REPRESENTED:",
+      "line": 73,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37950,
+      "directive": "BANNER $00943E   Calculate delta=A1-DrawFramebufferPtr, then divide by 160.",
+      "line": 74,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37950,
+      "directive": "BANNER $00943E   A4=FighterMaskWritePtr + 40*quotient + remainder. The remainder",
+      "line": 75,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37950,
+      "directive": "BANNER $00943E   is unchanged; this is not an independent clipped X coordinate.",
+      "line": 76,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37950,
+      "directive": "BANNER $00943E   Address calculation runs even with capture disabled. Each packet",
+      "line": 77,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37950,
+      "directive": "BANNER $00943E   rereads the buffer pointers, while A5 was latched at entry.",
+      "line": 78,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37950,
+      "directive": "BANNER $00943E   Enabled capture ORs opacity and advances A4 by 40 each row.",
+      "line": 79,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37950,
+      "directive": "BANNER $00943E   It accumulates body silhouettes without clearing older mask bits.",
+      "line": 80,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A PACKET ROW: THREE SOURCE WORDS, FOUR DESTINATION PLANES",
+      "line": 82,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A WHAT THE PLAYER SEES:",
+      "line": 83,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A   Transparent source pixels retain the earlier picture. Nonzero",
+      "line": 84,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A   pixels replace it with this fighter's mapped palette index.",
+      "line": 85,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A HOW THE DATA IS REPRESENTED:",
+      "line": 86,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A   A0 reads P0.W/P1.W/P2.W, advancing six bytes. ROR.L D7 then",
+      "line": 87,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A   SWAP aligns each zero-extended word as (word<<16)>>phase.",
+      "line": 88,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A   D3 is their OR, the opacity mask. Optional A4 capture uses D3",
+      "line": 89,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A   before NOT. Plane writes use (old & ~opacity) | mapped source.",
+      "line": 90,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A   A1 advances 160 bytes per row. Each plane access is a full",
+      "line": 91,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A   longword at +0/+40/+80/+120, even when phase is zero.",
+      "line": 92,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 37978,
+      "directive": "BANNER $00945A   No horizontal or vertical clipping occurs in this packet loop.",
+      "line": 93,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38020,
+      "directive": "COMMENT $009484 Fighter 0 inserts 0/P0/P1/P2; source indices 1..7 map to screen indices 2/4/6/8/10/12/14.",
+      "line": 95,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4 FINISH A NONNULL POSE: PUBLISH RECORD CURSOR, THEN SHADOW",
+      "line": 97,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4 HOW THE DATA IS REPRESENTED:",
+      "line": 98,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4   Publish A3 only after reading the four-byte zero-count header.",
+      "line": 99,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4   An empty list reaches here with the cursor unchanged. A null",
+      "line": 100,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4   table pointer skips this path. Body registers are scratch;",
+      "line": 101,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4   only A6 is preserved across all direct body-painter paths.",
+      "line": 102,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4   Shadow receives pose/facing bytes plus implicit A5 anchor and",
+      "line": 103,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4   D7.W phase. It ORs five words by eight rows into screen plane 0,",
+      "line": 104,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4   at A5+$3C00, unless GameMode=8. It records no body restoration",
+      "line": 105,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4   entry and captures no collision mask. Frame cleanup clears its",
+      "line": 106,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38068,
+      "directive": "BANNER $0094B4   eight bottom rows separately; the shadow can replace D0-D4/D6/A0/A1.",
+      "line": 107,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38118,
+      "directive": "COMMENT $0094E6 Fixed slot 1 uses $67E/$681/$684 regardless of CurrentFighterSlot or DrawingFighterSlot.",
+      "line": 110,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38186,
+      "directive": "COMMENT $00952A Same whole-word terminator/raw-record contract as ReadFighter0PacketHeader; offset is signed by MOVEA.W.",
+      "line": 111,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38206,
+      "directive": "COMMENT $00953E Same unconditional flat-offset mask calculation as LocateFighter0MaskPacket.",
+      "line": 112,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38234,
+      "directive": "COMMENT $00955A Same three-word ROR/SWAP row and optional opacity capture as PaintFighter0PacketRow.",
+      "line": 113,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38276,
+      "directive": "BANNER $009584 FIGHTER 1 COMPOSITION: ONE SOURCE PLANE ENTERS TWICE",
+      "line": 115,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38276,
+      "directive": "BANNER $009584 WHAT THE PLAYER SEES:",
+      "line": 116,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38276,
+      "directive": "BANNER $009584   This entry changes the identifying colors without new artwork.",
+      "line": 117,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38276,
+      "directive": "BANNER $009584 HOW THE DATA IS REPRESENTED:",
+      "line": 118,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38276,
+      "directive": "BANNER $009584   Insert P1/P0/P1/P2 in screen planes 0/1/2/3 under opacity.",
+      "line": 119,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38276,
+      "directive": "BANNER $009584   Source indices 1..7 map to 2/5/7/8/10/13/15. Source zero",
+      "line": 120,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38276,
+      "directive": "BANNER $009584   preserves the previous four-plane color; these are indices,",
+      "line": 121,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38276,
+      "directive": "BANNER $009584   not fixed RGB values. The shared Copper chooses live colors.",
+      "line": 122,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38330,
+      "directive": "COMMENT $0095BA Publish A3, then call the same floor-shadow helper with fixed slot-one pose/facing and shared A5/D7.",
+      "line": 124,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38380,
+      "directive": "COMMENT $0095EC Fixed slot 2 uses $67F/$682/$685 even when dispatcher table index 3 selected this same entry.",
+      "line": 126,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38448,
+      "directive": "COMMENT $009630 Same whole-word terminator/raw-record contract as ReadFighter0PacketHeader; no per-packet bounds guard.",
+      "line": 127,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38468,
+      "directive": "COMMENT $009644 Same unconditional flat-offset mask calculation as LocateFighter0MaskPacket.",
+      "line": 128,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38496,
+      "directive": "COMMENT $009660 Same three-word ROR/SWAP row and optional opacity capture as PaintFighter0PacketRow.",
+      "line": 129,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38538,
+      "directive": "BANNER $00968A FIGHTER 2 COMPOSITION: CLEAR PLANE TWO UNDER OPACITY",
+      "line": 131,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38538,
+      "directive": "BANNER $00968A WHAT THE PLAYER SEES:",
+      "line": 132,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38538,
+      "directive": "BANNER $00968A   The third fighter retains a separate palette-index mapping.",
+      "line": 133,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38538,
+      "directive": "BANNER $00968A HOW THE DATA IS REPRESENTED:",
+      "line": 134,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38538,
+      "directive": "BANNER $00968A   Insert P1/P0/0/P2 in screen planes 0/1/2/3 under opacity.",
+      "line": 135,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38538,
+      "directive": "BANNER $00968A   Source indices 1..7 map to 2/1/3/8/10/9/11. Its collision",
+      "line": 136,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38538,
+      "directive": "BANNER $00968A   capture still uses P0|P1|P2, independent of the cleared plane.",
+      "line": 137,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 38584,
+      "directive": "COMMENT $0096B8 Publish A3, then call the same floor-shadow helper with fixed slot-two pose/facing and shared A5/D7.",
+      "line": 139,
+      "path": "disassembly/annotations/fighter-painter-contracts.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A RESTORE THE BACKGROUND BEFORE REDRAWING FIGHTERS",
+      "line": 29,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A WHAT THE PLAYER SEES:",
+      "line": 30,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A   Old poses and floor shadows disappear before the next frame.",
+      "line": 31,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A HOW THE DATA IS REPRESENTED:",
+      "line": 32,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A   RestoreFighterBackgrounds consumes the current six-byte restore",
+      "line": 33,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A   entries: a destination longword and a row/flags word. It copies",
+      "line": 34,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A   four-byte strips in all four display planes from background",
+      "line": 35,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A   image $2C5CA, optionally clearing matching collision-mask rows.",
+      "line": 36,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A   Zero destination/row words terminate the scan; a defensive",
+      "line": 37,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A   count stops before record 60 (at most 59 entries are processed).",
+      "line": 38,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A   DBF processes the low-seven-bit row value+1.",
+      "line": 39,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44618,
+      "directive": "BANNER $00AE4A   The wrapper then clears the separate eight-row shadow plane.",
+      "line": 40,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44800,
+      "directive": "BANNER $00AF00 CLEAR THE FIXED-SIZE RESTORATION LIST",
+      "line": 42,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44800,
+      "directive": "BANNER $00AF00 HOW THE DATA IS REPRESENTED:",
+      "line": 43,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44800,
+      "directive": "BANNER $00AF00   Ten predecrement MOVEM stores of nine longwords clear 360 bytes:",
+      "line": 44,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44800,
+      "directive": "BANNER $00AF00   space for sixty six-byte entries. This also clears terminators.",
+      "line": 45,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44800,
+      "directive": "BANNER $00AF00   D0-D7 and A0/A3 are clobbered; there is no register-save wrapper.",
+      "line": 46,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0 CLEAR ALL FOUR PHYSICAL BONUS COLLISION BITMAPS",
+      "line": 75,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0 WHAT THE PLAYER SEES:",
+      "line": 76,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0   A new round does not collide with pixels left in an older mask.",
+      "line": 77,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0 HOW THE DATA IS REPRESENTED:",
+      "line": 78,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0   Four 8000-byte blocks start at $66E20, $68E20, $6AE20, $6CE20.",
+      "line": 79,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0   They provide two buffer pairs of one-bit 320x200 images. The",
+      "line": 80,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0   helper $9722 writes ten zero longwords per row and uses DBF on",
+      "line": 81,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0   D7; callers pass 199, so 200 rows are cleared in each block.",
+      "line": 82,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0   A0 advances, D1 becomes zero and D7 is consumed. No allocation.",
+      "line": 83,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 44462,
+      "directive": "BANNER $00ADAE RESTORE THE LOWER SCENE AND RESET BOTH RESTORE-LIST HEADS",
+      "line": 85,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 44462,
+      "directive": "BANNER $00ADAE WHAT THE PLAYER SEES:",
+      "line": 86,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 44462,
+      "directive": "BANNER $00ADAE   The lower scene returns to its clean background in both screens.",
+      "line": 87,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 44462,
+      "directive": "BANNER $00ADAE HOW THE DATA IS REPRESENTED:",
+      "line": 88,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 44462,
+      "directive": "BANNER $00ADAE   First restore the lower scene in both framebuffers. Then clear",
+      "line": 89,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 44462,
+      "directive": "BANNER $00ADAE   the first longword/word at $1C1DC and $1C5DC: the six-byte",
+      "line": 90,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 44462,
+      "directive": "BANNER $00ADAE   terminator entry for each list. This does not clear all 360",
+      "line": 91,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 44462,
+      "directive": "BANNER $00ADAE   bytes of each list, unlike ClearFighterRestorationList.",
+      "line": 92,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 38616,
+      "directive": "BANNER $0096D8 SECONDARY ONE-BIT MASK WRITE STATE",
+      "line": 52,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 38616,
+      "directive": "BANNER $0096D8 WHAT THE PLAYER SEES:",
+      "line": 53,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 38616,
+      "directive": "BANNER $0096D8   The shield in ball mode, or a kick strip in bomb mode, can",
+      "line": 54,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 38616,
+      "directive": "BANNER $0096D8   contribute a separate contact silhouette alongside the fighter.",
+      "line": 55,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 38616,
+      "directive": "BANNER $0096D8 HOW THE DATA IS REPRESENTED:",
+      "line": 56,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 38616,
+      "directive": "BANNER $0096D8   SecondaryMaskWritePtr is a longword pointing to the writable",
+      "line": 57,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 38616,
+      "directive": "BANNER $0096D8   one-bit image. SecondaryMaskCaptureEnabled at $96DE is a word;",
+      "line": 58,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 38616,
+      "directive": "BANNER $0096D8   any nonzero value enables capture outside InVBlankService.",
+      "line": 59,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 38616,
+      "directive": "BANNER $0096D8   The intervening $96DC word controls fighter-mask capture.",
+      "line": 60,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 38616,
+      "directive": "BANNER $0096D8   Mask rows are 40 bytes; display/source rows are 160 bytes.",
+      "line": 61,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C RESTORATION RECORD READER: COUNTS DIFFER FROM THE PAINTER",
+      "line": 63,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C WHAT THE PLAYER SEES:",
+      "line": 64,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   Before a new foreground frame is drawn, recorded old object",
+      "line": 65,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   strips receive clean background pixels and optional mask clears.",
+      "line": 66,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C HOW THE DATA IS REPRESENTED:",
+      "line": 67,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   Records are destination.L, original row/control.W. A zero",
+      "line": 68,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   destination or zero WHOLE row word terminates. After that test,",
+      "line": 69,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   mask the row word with $7F and use it directly in DBF: restore",
+      "line": 70,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   (word & $7F)+1 rows. For ordinary heights 1..127 this is one",
+      "line": 71,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   more row than was painted. No intent is assigned to that fact.",
+      "line": 72,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   Increment/test the record index before reading: at most 59",
+      "line": 73,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   records are consumed. Four-byte strips in all four planes are",
+      "line": 74,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   copied without an opacity mask. The two enabled write-mask",
+      "line": 75,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44652,
+      "directive": "BANNER $00AE6C   strips are zeroed. Clear a 360-byte list prefix on every exit.",
+      "line": 76,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44674,
+      "directive": "COMMENT $00AE82 No SUBQ follows this mask: the row body executes (stored word & $7F)+1 times.",
+      "line": 79,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44682,
+      "directive": "COMMENT $00AE8A Use o=destination&$7FFE, then 40*(o/160)+(o%160); this is not always 40*Y+column.",
+      "line": 80,
+      "path": "disassembly/annotations/sprite-contracts.cnf"
+    },
+    {
+      "address": 44532,
+      "directive": "BANNER $00ADF4 RESTORE THE LOWER SCENE BEFORE DRAWING UI",
+      "line": 140,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 44532,
+      "directive": "BANNER $00ADF4 WHAT THE PLAYER SEES:",
+      "line": 141,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 44532,
+      "directive": "BANNER $00ADF4   Previous messages and high-score graphics disappear cleanly.",
+      "line": 142,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 44532,
+      "directive": "BANNER $00ADF4 HOW THE DATA IS REPRESENTED:",
+      "line": 143,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 44532,
+      "directive": "BANNER $00ADF4   Copy 83 interleaved four-plane scanlines from the pristine",
+      "line": 144,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 44532,
+      "directive": "BANNER $00ADF4   background, starting at byte offset $4920 (scanline 117).",
+      "line": 145,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 44532,
+      "directive": "BANNER $00ADF4   Entry $ADCE performs this for both fixed screen buffers.",
+      "line": 146,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 44532,
+      "directive": "BANNER $00ADF4   The narrower message restore at $8DD0 copies only 21 lines.",
+      "line": 147,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    }
+  ],
+  "schema": "ikplus-r53-fighter-rendering-history-v1",
+  "source_revision": "R52",
+  "topic": "fighter body drawing, contact masks and restoration records"
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "ikplus-r65-native-toolchain-v1",
+  "status": "PINNED",
+  "purpose": "Native assembly and final byte-identity validation; external tools are not redistributed in the source archive.",
+  "assembler": {
+    "product": "vasmm68k_mot",
+    "banner": [
+      "vasm 1.8k (c) in 2002-2021 Volker Barthelmann",
+      "vasm M68k/CPU32/ColdFire cpu backend 2.3o (c) 2002-2021 Frank Wille",
+      "vasm motorola syntax module 3.15a (c) 2002-2021 Frank Wille",
+      "vasm binary output module 2.1 (c) 2002-2021 Volker Barthelmann and Frank Wille"
+    ],
+    "distribution": {
+      "repository": "prb28/vscode-amiga-assembly",
+      "workflow_run_id": 40086347206,
+      "workflow_head_sha": "a5e3983b90fd1c1f25474ce75c6db340b49101aa",
+      "artifact_id": 12556944355,
+      "artifact_name": "Extension",
+      "artifact_digest": "sha256:89e56c4dd3ee968e12df8dede428ff54e77e3ea66a67ca9c47ccd12bef8faca7",
+      "artifact_zip": {
+        "bytes": 52632310,
+        "sha256": "89e56c4dd3ee968e12df8dede428ff54e77e3ea66a67ca9c47ccd12bef8faca7"
+      },
+      "vsix": {
+        "name": "amiga-assembly-1.9.0.vsix",
+        "bytes": 53224093,
+        "sha256": "030b5d7c98cff1f91dd6bec0dc5596944a9f9ce8e56571ecf560734f1c378fc7"
+      },
+      "binary_path_in_vsix": "extension/resources/bin/linux/vasmm68k_mot"
+    },
+    "binary": {
+      "bytes": 1324016,
+      "sha256": "9fcdbc2b57aee88d521241ea4de2a50e0f2cf73b8c9a5749dd553ed784ed4118",
+      "format": "ELF 64-bit LSB x86-64, statically linked"
+    }
+  },
+  "includes": {
+    "repository": "meithecatte/amiga-includes",
+    "commit": "899280c5bf164b439f0c025fb9fd5886bc83ccb5",
+    "include_root": "Include",
+    "files": {
+      "hardware/custom.i": {
+        "bytes": 1281,
+        "git_blob_sha1": "d77ffe4b23fac5e7bd9316237f8169b77bfaa39a",
+        "sha256": "f50084d8ce13bc39296ccc2ebf232d93f25f503a9afe3acbb4d6adeec56b7577"
+      },
+      "hardware/cia.i": {
+        "bytes": 2201,
+        "git_blob_sha1": "61f44a6fff879ae6fabbec409d2b4ce49a06da92",
+        "sha256": "87ff7198e05088ae3a9455321b7a81e3fe7141395ee0735c8645ab1160966f63"
+      },
+      "hardware/intbits.i": {
+        "bytes": 588,
+        "git_blob_sha1": "5f1de7c9447c1181dd8ca23c0e4fee674d0e577c",
+        "sha256": "aac0f65d82f2b29f1c081e0956b93d3eb5b78fa909a5b94b59fe5d6b8c4cf900"
+      },
+      "hardware/dmabits.i": {
+        "bytes": 588,
+        "git_blob_sha1": "6e26c7f1907381c23085b7ae16bc499e8f8b0fc1",
+        "sha256": "0225ad6de9831f7e1375cb3303b2ed1f5890f23e01b851ef219504a5b5df4a4a"
+      }
+    }
+  },
+  "redistribution": {
+    "assembler_binary_in_source_archive": false,
+    "include_checkout_in_source_archive": false,
+    "recorded_metadata_only": true
+  }
+}

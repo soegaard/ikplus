@@ -1,0 +1,88 @@
+{
+  "schema": "ikplus-r37-historical-editorial-pass-v1",
+  "status": "PASS",
+  "baseline": "R36a",
+  "edition": "R37",
+  "anchors_edited": 216,
+  "original_round_bearing_anchors": 210,
+  "adjacent_anchors": 6,
+  "old_configured_text_lines": 1665,
+  "old_explanatory_lines": 1643,
+  "new_explanatory_lines": 700,
+  "maximum_edited_comment_width": 76,
+  "preserved_historical_text": "docs/research-history/historical-comments-r36a.json",
+  "maintained_comment_authority": "disassembly/annotations/editorial-current-contracts.cnf",
+  "listings": {
+    "source/ikplus.asm": {
+      "bytes": 2260238,
+      "lines": 47978,
+      "sha256": "d57b6c487ba6101b42273f65c651f60c42735c5aeae44d384005f92a6714bbc8",
+      "noncomment": {
+        "lines": 39240,
+        "sha256": "7a0ff5c5e9f58a7e88f0f90ef8983f3e7f47222689bc0550daf9e0d6d25fa0d7"
+      },
+      "noncomment_equal_to_baseline": true,
+      "addressed_rows": 36455,
+      "address_set_equal_to_baseline": true,
+      "technical_comments": 216,
+      "technical_comments_and_placement_equal_to_baseline": true,
+      "selected_comment_groups_verified": 216,
+      "unselected_comment_groups_unchanged": true,
+      "allowed_metadata_change": "R36a -> R37 source introduction",
+      "body_research_round_markers": 0
+    },
+    "disassembly/ikplus-annotated": {
+      "bytes": 2039366,
+      "lines": 45996,
+      "sha256": "b5dc6771de2654ea4a934b6ca7dadf20714dbca9cca45b4cb25bfd0a26c5e492",
+      "noncomment": {
+        "lines": 37570,
+        "sha256": "0d08095e33cac26c8e10b15fca8d59915246812457e1838ef2888287cd1cbf3f"
+      },
+      "noncomment_equal_to_baseline": true,
+      "addressed_rows": 34818,
+      "address_set_equal_to_baseline": true,
+      "technical_comments": 108,
+      "technical_comments_and_placement_equal_to_baseline": true,
+      "selected_comment_groups_verified": 216,
+      "unselected_comment_groups_unchanged": true,
+      "allowed_metadata_change": null,
+      "body_research_round_markers": 0
+    }
+  },
+  "semantic_config": {
+    "lines": 2966,
+    "sha256": "c7a5df193c40b0ab91360a839128ba8e58e68a9c40566e3b3019cd7231477831",
+    "equal_to_baseline": true
+  },
+  "maintained_plan_anchors": 260,
+  "new_emulator_captures": 0,
+  "semantic_reconstruction_changes": 0,
+  "coverage_change": 0,
+  "review_clarifications": [
+    {
+      "address": "$006102",
+      "retained_detail": "AND uses the shifted retention mask, not an isolated bit."
+    },
+    {
+      "address": "$001228",
+      "retained_detail": "Stage bodies skip when ActiveSoundRequest is zero."
+    },
+    {
+      "address": "$00D312",
+      "retained_detail": "Encoded-zero duration assumes no outside state changes."
+    },
+    {
+      "address": "$01BCE8 / $01BDFA",
+      "retained_detail": "The boundary test uses signed-word Y+height."
+    },
+    {
+      "address": "$00CEBE",
+      "retained_detail": "Delayed sound is queued; a later writer can replace it."
+    },
+    {
+      "address": "$00C6C8",
+      "retained_detail": "Completion is latched on a later spawn attempt after the 32nd birth."
+    }
+  ]
+}

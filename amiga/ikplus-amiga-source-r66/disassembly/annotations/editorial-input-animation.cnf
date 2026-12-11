@@ -1,0 +1,123 @@
+; R38 current explanation for human input, fighter animation and contact
+; eligibility. This file owns BANNER/COMMENT directives at the addresses
+; listed below. Earlier text is preserved in
+; docs/research-history/input-animation-r37.json.
+
+
+COMMENT $001B72 Controller 0 supplies player slot 1. Controller 1 is sampled next.
+
+
+
+
+BANNER $006D24 TRANSLATE HUMAN INPUT INTO MOVE REQUESTS
+BANNER $006D24 Visit enabled human slots 0 and 1. Interpret joystick direction relative to
+BANNER $006D24 the fighter; Fire selects the second set of eight standard moves. Use the
+BANNER $006D24 sampled byte at $850 or $851 to index one of four 32-byte maps. The result
+BANNER $006D24 is a move ID, not a pose ID. Store every result at $7F3+slot and remember
+BANNER $006D24 only nonzero requests at $820+slot. Fighter 2 is controlled elsewhere.
+
+COMMENT $006D60 A held human pose uses the ordinary map; it skips the context test.
+
+BANNER $006D64 USE THE CONTEXT MAP DURING A NEARBY THREAT WINDOW
+BANNER $006D64 First require a nonzero threat-phase byte in slot (input slot XOR 1). That
+BANNER $006D64 byte comes from frame flag $40; it is not a hit result. The opponent must
+BANNER $006D64 face this fighter (geometry 1 or 6) and have quarter-distance below 8. Only
+BANNER $006D64 a failed facing test tries fighter 2; a facing opponent that is too far goes
+BANNER $006D64 straight to the ordinary map. The fighter-2 test still uses the first
+BANNER $006D64 opponent's threat byte.
+
+COMMENT $006DB6 Require abs(signed wrapped reference-X difference) >> 2 to be 0..7.
+
+BANNER $006DF8 SELECT THE ORDINARY MAP WITH THE EFFECTIVE FACING
+BANNER $006DF8 Ordinary input uses facing XOR FighterTurnInputFlags. The context path uses
+BANNER $006DF8 current facing alone. A move request does not itself turn the fighter or
+BANNER $006DF8 draw a pose; the selected sequence does that later through its frame data.
+
+BANNER $006E6C HUMAN MOVE MAPS: SIXTEEN STANDARD MOVES AND ONE CONTEXT MOVE
+BANNER $006E6C Normal and mirrored maps contain move IDs $00..$10. They express Forward and
+BANNER $006E6C Back relative to the fighter, not fixed screen sides. The context maps keep
+BANNER $006E6C the forward-side choices. On the back side, Back and Up+Back select move $14
+BANNER $006E6C with or without Fire. Down+Back selects move $06 with or without Fire.
+BANNER $006E6C Neutral still selects $00. Move $14 is a stationary context move; its
+BANNER $006E6C original name is unknown.
+
+
+
+
+
+
+
+
+BANNER $0097B0 CHOOSE A REQUESTED MOVE OR AN IDLE SEQUENCE
+BANNER $0097B0 A nonzero request selects that move sequence. Request zero normally selects
+BANNER $0097B0 idle move $00; an idle counter and the random service can select variation
+BANNER $0097B0 $20. This routine prepares stream cursors only. It does not immediately load
+BANNER $0097B0 or draw the first pose.
+
+BANNER $009830 FORCE A MOVE SEQUENCE
+BANNER $009830 D2.W selects the fighter. Store D0.B as the idle and active move, then
+BANNER $009830 initialize its stream cursors. The start-table lookup uses the full D0.W, so
+BANNER $009830 ordinary byte move IDs require a zero high byte. The request, visible pose,
+BANNER $009830 facing, position and threat byte remain.
+
+COMMENT $009836 Store the move ID in the idle counter; this is not a zero reset.
+
+BANNER $009844 INITIALIZE MOVE CURSORS AND ANIMATION LATCHES
+BANNER $009844 Read start[move] from $9E0A and write it to both cursor arrays. There is no
+BANNER $009844 local check that move is within $00..$28. Set the held-since-start latch.
+BANNER $009844 Clear reverse, reversible, hold-count, turn-input, current/previous frame
+BANNER $009844 flags and recovery. Keep the visible pose, facing, X position, hit class and
+BANNER $009844 threat-phase byte.
+
+COMMENT $00984A No move-count check: IDs above $28 read bytes beyond the offset table.
+
+BANNER $0098F8 UPDATE ONE FIGHTER'S ANIMATION STATE
+BANNER $0098F8 CurrentFighterSlot selects the fighter. Recovery is handled first. Normal
+BANNER $0098F8 play then compares the human request with the active move, handles reversal,
+BANNER $0098F8 hold and transition rules, and loads one entry from the three parallel
+BANNER $0098F8 streams. That entry supplies pose, signed X step and frame flags. Vertical
+BANNER $0098F8 shape comes from the pose artwork.
+
+BANNER $009914 WAIT IN HIT RECOVERY, THEN START A RECOVERY MOVE
+BANNER $009914 A nonzero hit timer keeps the current pose. When recovery may start, the old
+BANNER $009914 pose chooses move $23, $24 or $25. Clear the request and hit class, then
+BANNER $009914 force the recovery move. Its first pose is loaded by a later animation
+BANNER $009914 update.
+
+BANNER $0099B2 COMPARE THE HUMAN REQUEST WITH THE ACTIVE MOVE
+BANNER $0099B2 If request and active move differ, clear the held-since-start latch. When
+BANNER $0099B2 the current frame is reversible, that change also sets reverse playback. A
+BANNER $0099B2 later matching request does not restore the latch. Recovery and mode 6
+BANNER $0099B2 bypass this normal request handling.
+
+COMMENT $009A3E Active move $00 reselects idle before a frame is loaded; its second stored
+COMMENT $009A3E entry is not reached by ordinary forward playback.
+
+COMMENT $009A68 Cursor at or beyond the next move boundary ends the sequence.
+
+COMMENT $009ACE Copy frame bit $40 to the threat-phase byte. This is not hit permission.
+
+BANNER $009AD2 POSE, X STEP AND FLAGS COME FROM THE SAME STREAM INDEX
+BANNER $009AD2 The pose and current flags are already stored before human hold and
+BANNER $009AD2 transition tests. A human frame with bit $08 can stay visible while the
+BANNER $009AD2 request still matches the active move. Releasing it advances the next cursor
+BANNER $009AD2 and lets request handling run again.
+
+BANNER $009B4C HOLD A HUMAN POSE WITHOUT REPEATING ITS MOVEMENT
+BANNER $009B4C Bit $08 enables this path. Apply the frame X step on the first visit. Later
+BANNER $009B4C visits keep the same pose and position and increment the hold count, up to
+BANNER $009B4C 120. The contact pass uses this count: normal values 2 or greater prevent
+BANNER $009B4C the held attacking pose from scoring again.
+
+COMMENT $009B96 A transition needs frame bit $10 and a cleared held-since-start latch.
+
+BANNER $009BE6 APPLY FRAME-FLAG SIDE EFFECTS
+BANNER $009BE6 $02 turns the fighter before this frame's X step. $01 asks slots 0 or 1 to
+BANNER $009BE6 be drawn last. $20 enters recovery after the step. Earlier tests use $04 for
+BANNER $009BE6 reverse playback, $08 for a human hold and $10 for a move transition. $40 is
+BANNER $009BE6 a threat hint used by input and AI. $01 is drawing priority, not attack
+BANNER $009BE6 priority. $40 does not mean that the current pose can hit.
+
+
+
+

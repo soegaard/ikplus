@@ -1,0 +1,1855 @@
+{
+  "schema": "ikplus-coverage-scenarios-r21-v1",
+  "evidence_root": "runtime/coverage-evidence",
+  "method": "Complete instruction-dispatch captures, expected body/consumer opcodes, delivered input events and sampled mode transitions. No unbundled snapshot state is assumed.",
+  "status_meanings": {
+    "accepted": "All required bodies, consumers and sampled mode sequence observed.",
+    "partial": "Command bodies observed, but a required downstream path or sampled mode sequence was absent.",
+    "not_accepted": "At least one required command body was not observed.",
+    "incomplete_evidence": "Capture completeness or input-delivery checks failed.",
+    "missing_evidence": "A required raw evidence file is missing."
+  },
+  "scenarios": {
+    "options": {
+      "status": "accepted",
+      "capture_complete": true,
+      "input_delivery_complete": true,
+      "frames_executed": 900,
+      "evidence": [
+        {
+          "file": "options/coverage.json",
+          "sha256": "6cc24783b48e6e927aea8d00c5d8e920a3d8eb97dce63619be5105dc5ef40976"
+        },
+        {
+          "file": "options/trace.jsonl",
+          "sha256": "e1d8758209b459060fd0dd2dc6231817842f40fc940d0582de278c1053bb72d7"
+        },
+        {
+          "file": "options/summary.json",
+          "sha256": "bf5089059f2ed5d8f8d69291b61cc7f5e26ebc2947d0016ff1bdb24dd368310d"
+        }
+      ],
+      "checks": [
+        {
+          "category": "command_bodies",
+          "label": "speed selection store",
+          "pc": "0x00672C",
+          "expected_opcode": "0x11C2",
+          "required_dispatches": {
+            "minimum": 5
+          },
+          "observed_dispatches": 5,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "volume decrement",
+          "pc": "0x006872",
+          "expected_opcode": "0x5378",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "volume increment",
+          "pc": "0x006852",
+          "expected_opcode": "0x5278",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "accent selection increment",
+          "pc": "0x006742",
+          "expected_opcode": "0x5438",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "accent selection mask",
+          "pc": "0x006746",
+          "expected_opcode": "0x0238",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "gray palette store",
+          "pc": "0x006830",
+          "expected_opcode": "0x31C0",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "gray alternate-word selection",
+          "pc": "0x00682E",
+          "expected_opcode": "0x4840",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "speaker bias store",
+          "pc": "0x006904",
+          "expected_opcode": "0x11C0",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "speaker zero selection",
+          "pc": "0x006900",
+          "expected_opcode": "0x103C",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "music stop call",
+          "pc": "0x0069A4",
+          "expected_opcode": "0x4EB8",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "music enable store",
+          "pc": "0x0069AC",
+          "expected_opcode": "0x11FC",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "music enable call",
+          "pc": "0x0069B2",
+          "expected_opcode": "0x4EB8",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "effects toggle",
+          "pc": "0x0069C2",
+          "expected_opcode": "0x0A38",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "effects Boolean mask",
+          "pc": "0x0069C8",
+          "expected_opcode": "0x0238",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "speed badge entry",
+          "pc": "0x006C22",
+          "expected_opcode": "0x4240",
+          "required_dispatches": {
+            "minimum": 5
+          },
+          "observed_dispatches": 5,
+          "opcode_matches_source": true,
+          "passed": true
+        }
+      ],
+      "sampled_mode_transitions": [
+        {
+          "elapsed_frames": 0,
+          "mode": 1
+        }
+      ],
+      "required_mode_subsequence": null,
+      "mode_subsequence_passed": true,
+      "input_delivery_counts": {
+        "key_scheduled": 17,
+        "key_down": 17,
+        "key_up": 17,
+        "joystick_event": 0
+      },
+      "input_schedule": [
+        {
+          "event": "key_scheduled",
+          "key": 85,
+          "input_id": 0,
+          "requested_frame": 100,
+          "elapsed_frames": 100,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 86,
+          "input_id": 1,
+          "requested_frame": 140,
+          "elapsed_frames": 140,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 87,
+          "input_id": 2,
+          "requested_frame": 180,
+          "elapsed_frames": 180,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 88,
+          "input_id": 3,
+          "requested_frame": 220,
+          "elapsed_frames": 220,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 89,
+          "input_id": 4,
+          "requested_frame": 260,
+          "elapsed_frames": 260,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 11,
+          "input_id": 5,
+          "requested_frame": 300,
+          "elapsed_frames": 300,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 12,
+          "input_id": 6,
+          "requested_frame": 340,
+          "elapsed_frames": 340,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 8,
+          "input_id": 7,
+          "requested_frame": 380,
+          "elapsed_frames": 380,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 93,
+          "input_id": 8,
+          "requested_frame": 420,
+          "elapsed_frames": 420,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 33,
+          "input_id": 9,
+          "requested_frame": 460,
+          "elapsed_frames": 460,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 33,
+          "input_id": 10,
+          "requested_frame": 500,
+          "elapsed_frames": 500,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 38,
+          "input_id": 11,
+          "requested_frame": 540,
+          "elapsed_frames": 540,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 38,
+          "input_id": 12,
+          "requested_frame": 580,
+          "elapsed_frames": 580,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 82,
+          "input_id": 13,
+          "requested_frame": 620,
+          "elapsed_frames": 620,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 82,
+          "input_id": 14,
+          "requested_frame": 660,
+          "elapsed_frames": 660,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 83,
+          "input_id": 15,
+          "requested_frame": 700,
+          "elapsed_frames": 700,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 83,
+          "input_id": 16,
+          "requested_frame": 740,
+          "elapsed_frames": 740,
+          "phase_ms": 5,
+          "hold_frames": 10
+        }
+      ],
+      "observed_final_summary": {
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "packed_key_history": "0xBDBDBEBE"
+      },
+      "notes": [
+        "Five speed stores plus five distinct delivered F6-F10 presses; final speed values are not inferred from coverage alone."
+      ]
+    },
+    "pause": {
+      "status": "accepted",
+      "capture_complete": true,
+      "input_delivery_complete": true,
+      "frames_executed": 1300,
+      "evidence": [
+        {
+          "file": "pause/coverage.json",
+          "sha256": "50c00a35af3f2bbec51e4a1019125129a9dec5060e485cd77fd59b3121f58263"
+        },
+        {
+          "file": "pause/trace.jsonl",
+          "sha256": "2c807cf7201cbb3273306271af253290906ef469a4c860eab666d2755d0a46ac"
+        },
+        {
+          "file": "pause/summary.json",
+          "sha256": "86a7d27a9ac2de4c66aabcaef4ada4e9779a08c9ca82575cd2cdbdaf82c40dcd"
+        }
+      ],
+      "checks": [
+        {
+          "category": "command_bodies",
+          "label": "pause acceptance",
+          "pc": "0x00618A",
+          "expected_opcode": "0x4238",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "pause cooldown store",
+          "pc": "0x00618E",
+          "expected_opcode": "0x11FC",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "pause-sound toggle",
+          "pc": "0x0068DC",
+          "expected_opcode": "0x0A78",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "pause-sound Boolean mask",
+          "pc": "0x0068E2",
+          "expected_opcode": "0x0278",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "pause-mode entry",
+          "pc": "0x005B42",
+          "expected_opcode": "0x4EB9",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "enabled pause-sound dispatch call",
+          "pc": "0x005C74",
+          "expected_opcode": "0x4EB8",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 140,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "fighter restoration after pause",
+          "pc": "0x005C82",
+          "expected_opcode": "0x4EB9",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        }
+      ],
+      "sampled_mode_transitions": [
+        {
+          "elapsed_frames": 0,
+          "mode": 1
+        },
+        {
+          "elapsed_frames": 125,
+          "mode": 6
+        },
+        {
+          "elapsed_frames": 1125,
+          "mode": 1
+        }
+      ],
+      "required_mode_subsequence": [
+        1,
+        6,
+        1
+      ],
+      "mode_subsequence_passed": true,
+      "input_delivery_counts": {
+        "key_scheduled": 4,
+        "key_down": 4,
+        "key_up": 4,
+        "joystick_event": 0
+      },
+      "input_schedule": [
+        {
+          "event": "key_scheduled",
+          "key": 64,
+          "input_id": 0,
+          "requested_frame": 100,
+          "elapsed_frames": 100,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 25,
+          "input_id": 1,
+          "requested_frame": 200,
+          "elapsed_frames": 200,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 25,
+          "input_id": 2,
+          "requested_frame": 900,
+          "elapsed_frames": 900,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 64,
+          "input_id": 3,
+          "requested_frame": 1100,
+          "elapsed_frames": 1100,
+          "phase_ms": 5,
+          "hold_frames": 10
+        }
+      ],
+      "observed_final_summary": {
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "packed_key_history": "0xB99999B9"
+      },
+      "notes": []
+    },
+    "freeze": {
+      "status": "accepted",
+      "capture_complete": true,
+      "input_delivery_complete": true,
+      "frames_executed": 550,
+      "evidence": [
+        {
+          "file": "freeze/coverage.json",
+          "sha256": "ff808dcd369dde1900fb6fecdc376c715ea5c7378411cc2954e77ad338189b78"
+        },
+        {
+          "file": "freeze/trace.jsonl",
+          "sha256": "941ded5eac42085fa980359aedae84160a1bb2ac6b8109709c3197499e650964"
+        },
+        {
+          "file": "freeze/summary.json",
+          "sha256": "f4550b2a48219fe8e2dd116ed4ddeae7b43eba95e52c115a6408bd970df9136a"
+        }
+      ],
+      "checks": [
+        {
+          "category": "command_bodies",
+          "label": "set frozen word",
+          "pc": "0x0066C4",
+          "expected_opcode": "0x31FC",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "clear frozen word",
+          "pc": "0x0066B0",
+          "expected_opcode": "0x4278",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "save interrupted main PC",
+          "pc": "0x00103E",
+          "expected_opcode": "0x21EF",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "replace interrupted return PC",
+          "pc": "0x001044",
+          "expected_opcode": "0x2F7C",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "parked main NOP",
+          "pc": "0x000F8A",
+          "expected_opcode": "0x4E71",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1525389,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "parked main branch",
+          "pc": "0x000F8C",
+          "expected_opcode": "0x60FC",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1525389,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "restore interrupted main PC",
+          "pc": "0x001026",
+          "expected_opcode": "0x2F78",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        }
+      ],
+      "sampled_mode_transitions": [
+        {
+          "elapsed_frames": 0,
+          "mode": 1
+        }
+      ],
+      "required_mode_subsequence": null,
+      "mode_subsequence_passed": true,
+      "input_delivery_counts": {
+        "key_scheduled": 5,
+        "key_down": 5,
+        "key_up": 5,
+        "joystick_event": 0
+      },
+      "input_schedule": [
+        {
+          "event": "key_scheduled",
+          "key": 35,
+          "input_id": 0,
+          "requested_frame": 100,
+          "elapsed_frames": 100,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 19,
+          "input_id": 1,
+          "requested_frame": 140,
+          "elapsed_frames": 140,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 18,
+          "input_id": 2,
+          "requested_frame": 180,
+          "elapsed_frames": 180,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 49,
+          "input_id": 3,
+          "requested_frame": 220,
+          "elapsed_frames": 220,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 16,
+          "input_id": 4,
+          "requested_frame": 400,
+          "elapsed_frames": 400,
+          "phase_ms": 5,
+          "hold_frames": 10
+        }
+      ],
+      "observed_final_summary": {
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "packed_key_history": "0x93920090"
+      },
+      "notes": [
+        "FREZ matches on the final Z release; the ordinary Q input resumes main execution."
+      ]
+    },
+    "warm-title": {
+      "status": "accepted",
+      "capture_complete": true,
+      "input_delivery_complete": true,
+      "frames_executed": 3500,
+      "evidence": [
+        {
+          "file": "warm-title/coverage.json",
+          "sha256": "5f8d50c2fb710c7b5f4df9a7e77113041e1276532a70bd1bd9c967860f0b7827"
+        },
+        {
+          "file": "warm-title/trace.jsonl",
+          "sha256": "c51619ba4c8246a052fd0999098d0b9978816c49e2b6beb59776f7e7c3862b52"
+        },
+        {
+          "file": "warm-title/summary.json",
+          "sha256": "03fcc05c96d0122193790203e13a6b5a51d76048547016c9fbd6887591957715"
+        }
+      ],
+      "checks": [
+        {
+          "category": "command_bodies",
+          "label": "supervisor startup entry",
+          "pc": "0x0017A0",
+          "expected_opcode": "0x4E71",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "TRAP zero instruction",
+          "pc": "0x0017B6",
+          "expected_opcode": "0x4E40",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "common session reset entry",
+          "pc": "0x0018C2",
+          "expected_opcode": "0x4238",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "warning count clear",
+          "pc": "0x0018DE",
+          "expected_opcode": "0x4278",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "alternate puzzle-layout clear",
+          "pc": "0x0018E2",
+          "expected_opcode": "0x4278",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "absent",
+          "label": "cold initialization signature store",
+          "pc": "0x0017F6",
+          "expected_opcode": "0x21FC",
+          "required_dispatches": {
+            "maximum": 0
+          },
+          "observed_dispatches": 0,
+          "opcode_matches_source": null,
+          "passed": true
+        },
+        {
+          "category": "absent",
+          "label": "cold mirrored-art call",
+          "pc": "0x001810",
+          "expected_opcode": "0x4EB9",
+          "required_dispatches": {
+            "maximum": 0
+          },
+          "observed_dispatches": 0,
+          "opcode_matches_source": null,
+          "passed": true
+        }
+      ],
+      "sampled_mode_transitions": [
+        {
+          "elapsed_frames": 0,
+          "mode": 1
+        },
+        {
+          "elapsed_frames": 225,
+          "mode": 8
+        },
+        {
+          "elapsed_frames": 3100,
+          "mode": 0
+        },
+        {
+          "elapsed_frames": 3125,
+          "mode": 1
+        }
+      ],
+      "required_mode_subsequence": [
+        1,
+        8,
+        0,
+        1
+      ],
+      "mode_subsequence_passed": true,
+      "input_delivery_counts": {
+        "key_scheduled": 4,
+        "key_down": 4,
+        "key_up": 4,
+        "joystick_event": 0
+      },
+      "input_schedule": [
+        {
+          "event": "key_scheduled",
+          "key": 20,
+          "input_id": 0,
+          "requested_frame": 100,
+          "elapsed_frames": 100,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 23,
+          "input_id": 1,
+          "requested_frame": 140,
+          "elapsed_frames": 140,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 20,
+          "input_id": 2,
+          "requested_frame": 180,
+          "elapsed_frames": 180,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 40,
+          "input_id": 3,
+          "requested_frame": 220,
+          "elapsed_frames": 220,
+          "phase_ms": 5,
+          "hold_frames": 10
+        }
+      ],
+      "observed_final_summary": {
+        "game_mode": 1,
+        "human_flags": [
+          0,
+          0,
+          0
+        ],
+        "human_player_count": 0,
+        "human_player_mask": 0,
+        "packed_key_history": "0x00000000"
+      },
+      "notes": [
+        "The TITL comparison/conditional branch at $680C/$6814 is deliberately not used as acceptance proof."
+      ]
+    },
+    "shield-graphic": {
+      "status": "partial",
+      "capture_complete": true,
+      "input_delivery_complete": true,
+      "frames_executed": 500,
+      "evidence": [
+        {
+          "file": "shield-graphic/coverage.json",
+          "sha256": "2a218951971ab8aa314353d17a57279b95b70e13212ad3edf2251f007f26293d"
+        },
+        {
+          "file": "shield-graphic/trace.jsonl",
+          "sha256": "433743ea6240f9cce9898acb651866ef8649dd7b46a2a8c1e08dbbfc14c1c152"
+        },
+        {
+          "file": "shield-graphic/summary.json",
+          "sha256": "0532e711718d287ee86db9891b05cc5bfdb183a410aed9f66f486a44dca2f7cd"
+        }
+      ],
+      "checks": [
+        {
+          "category": "command_bodies",
+          "label": "alternate shield toggle",
+          "pc": "0x0068BA",
+          "expected_opcode": "0x0A78",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "alternate shield Boolean mask",
+          "pc": "0x0068C0",
+          "expected_opcode": "0x0278",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "alternate shield graphics pointer load",
+          "pc": "0x00B9DA",
+          "expected_opcode": "0x207C",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 0,
+          "opcode_matches_source": null,
+          "passed": false
+        }
+      ],
+      "sampled_mode_transitions": [
+        {
+          "elapsed_frames": 0,
+          "mode": 5
+        }
+      ],
+      "required_mode_subsequence": null,
+      "mode_subsequence_passed": true,
+      "input_delivery_counts": {
+        "key_scheduled": 2,
+        "key_down": 2,
+        "key_up": 2,
+        "joystick_event": 0
+      },
+      "input_schedule": [
+        {
+          "event": "key_scheduled",
+          "key": 53,
+          "input_id": 0,
+          "requested_frame": 100,
+          "elapsed_frames": 100,
+          "phase_ms": 5,
+          "hold_frames": 30
+        },
+        {
+          "event": "key_scheduled",
+          "key": 53,
+          "input_id": 1,
+          "requested_frame": 300,
+          "elapsed_frames": 300,
+          "phase_ms": 5,
+          "hold_frames": 30
+        }
+      ],
+      "observed_final_summary": {
+        "game_mode": 5,
+        "human_flags": [
+          1,
+          1,
+          0
+        ],
+        "human_player_count": 2,
+        "human_player_mask": 3,
+        "packed_key_history": "0x0000B0B0"
+      },
+      "notes": [
+        "This original neutral-controller probe can accept both B presses without reaching the center-view consumer. Report partial when that consumer is absent."
+      ]
+    },
+    "shield-graphic-centered": {
+      "status": "accepted",
+      "capture_complete": true,
+      "input_delivery_complete": true,
+      "frames_executed": 650,
+      "evidence": [
+        {
+          "file": "shield-graphic-centered/coverage.json",
+          "sha256": "59be21067fa841fa4ae2961ab0186c4bbe218ae43cc3e00d348344f3013b6222"
+        },
+        {
+          "file": "shield-graphic-centered/trace.jsonl",
+          "sha256": "8d0cb53993288502504e8cd13f01e6fbf5d6e9570cb6f3870894a295101b2c20"
+        },
+        {
+          "file": "shield-graphic-centered/summary.json",
+          "sha256": "14a18cd1cb6300d57cb2faf5bfa26ec63102b0131827f4f61c12d0e0d552beac"
+        }
+      ],
+      "checks": [
+        {
+          "category": "command_bodies",
+          "label": "alternate shield toggle",
+          "pc": "0x0068BA",
+          "expected_opcode": "0x0A78",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "alternate shield Boolean mask",
+          "pc": "0x0068C0",
+          "expected_opcode": "0x0278",
+          "required_dispatches": {
+            "minimum": 2
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "alternate shield graphics pointer load",
+          "pc": "0x00B9DA",
+          "expected_opcode": "0x207C",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 2,
+          "opcode_matches_source": true,
+          "passed": true
+        }
+      ],
+      "sampled_mode_transitions": [
+        {
+          "elapsed_frames": 0,
+          "mode": 5
+        }
+      ],
+      "required_mode_subsequence": null,
+      "mode_subsequence_passed": true,
+      "input_delivery_counts": {
+        "key_scheduled": 2,
+        "key_down": 2,
+        "key_up": 2,
+        "joystick_event": 6
+      },
+      "input_schedule": [
+        {
+          "event": "key_scheduled",
+          "key": 53,
+          "input_id": 0,
+          "requested_frame": 100,
+          "elapsed_frames": 100,
+          "phase_ms": 5,
+          "hold_frames": 30
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 0,
+          "port": 1,
+          "action": "PULL_RIGHT",
+          "requested_frame": 200,
+          "elapsed_frames": 200,
+          "x": 1,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 1,
+          "port": 2,
+          "action": "PULL_RIGHT",
+          "requested_frame": 200,
+          "elapsed_frames": 200,
+          "x": 1,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 2,
+          "port": 1,
+          "action": "PULL_LEFT",
+          "requested_frame": 260,
+          "elapsed_frames": 260,
+          "x": -1,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 3,
+          "port": 2,
+          "action": "PULL_LEFT",
+          "requested_frame": 260,
+          "elapsed_frames": 260,
+          "x": -1,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 4,
+          "port": 1,
+          "action": "PULL_RIGHT",
+          "requested_frame": 320,
+          "elapsed_frames": 320,
+          "x": 1,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 5,
+          "port": 2,
+          "action": "PULL_RIGHT",
+          "requested_frame": 320,
+          "elapsed_frames": 320,
+          "x": 1,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "key_scheduled",
+          "key": 53,
+          "input_id": 1,
+          "requested_frame": 400,
+          "elapsed_frames": 400,
+          "phase_ms": 5,
+          "hold_frames": 30
+        }
+      ],
+      "observed_final_summary": {
+        "game_mode": 5,
+        "human_flags": [
+          1,
+          1,
+          0
+        ],
+        "human_player_count": 2,
+        "human_player_mask": 3,
+        "packed_key_history": "0x0000B0B0"
+      },
+      "notes": [
+        "Controller left/right crossings supplement B toggles so the center shield view can select alternate artwork."
+      ]
+    },
+    "german-help": {
+      "status": "accepted",
+      "capture_complete": true,
+      "input_delivery_complete": true,
+      "frames_executed": 650,
+      "evidence": [
+        {
+          "file": "german-help/coverage.json",
+          "sha256": "ea1c2671d1c21bad28136fd49425c4cd66adb395a34af2625ee04df46e06aac1"
+        },
+        {
+          "file": "german-help/trace.jsonl",
+          "sha256": "7d526d0e55a785623108fde11360f667d3527fbb1dba6126d0e75616676b3739"
+        },
+        {
+          "file": "german-help/summary.json",
+          "sha256": "19e82f7624160e526879097c6e9340b81a86e161efed76688b31472a42ad26b4"
+        }
+      ],
+      "checks": [
+        {
+          "category": "command_bodies",
+          "label": "German language store",
+          "pc": "0x006888",
+          "expected_opcode": "0x31FC",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "auxiliary message ID store",
+          "pc": "0x006960",
+          "expected_opcode": "0x31C0",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "auxiliary message hold store",
+          "pc": "0x00697E",
+          "expected_opcode": "0x31FC",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "German auxiliary pointer selection",
+          "pc": "0x001F5C",
+          "expected_opcode": "0x41F9",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 45,
+          "opcode_matches_source": true,
+          "passed": true
+        }
+      ],
+      "sampled_mode_transitions": [
+        {
+          "elapsed_frames": 0,
+          "mode": 1
+        }
+      ],
+      "required_mode_subsequence": null,
+      "mode_subsequence_passed": true,
+      "input_delivery_counts": {
+        "key_scheduled": 5,
+        "key_down": 5,
+        "key_up": 5,
+        "joystick_event": 0
+      },
+      "input_schedule": [
+        {
+          "event": "key_scheduled",
+          "key": 36,
+          "input_id": 0,
+          "requested_frame": 100,
+          "elapsed_frames": 100,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 18,
+          "input_id": 1,
+          "requested_frame": 140,
+          "elapsed_frames": 140,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 19,
+          "input_id": 2,
+          "requested_frame": 180,
+          "elapsed_frames": 180,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 55,
+          "input_id": 3,
+          "requested_frame": 220,
+          "elapsed_frames": 220,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 95,
+          "input_id": 4,
+          "requested_frame": 280,
+          "elapsed_frames": 280,
+          "phase_ms": 5,
+          "hold_frames": 10
+        }
+      ],
+      "observed_final_summary": {
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "packed_key_history": "0x9293B2E2"
+      },
+      "notes": []
+    },
+    "english-help": {
+      "status": "accepted",
+      "capture_complete": true,
+      "input_delivery_complete": true,
+      "frames_executed": 750,
+      "evidence": [
+        {
+          "file": "english-help/coverage.json",
+          "sha256": "41816f0d0ebae8bb8e1455fd5c8d1fa575e66dd3a5ddd6c389477f3f72754520"
+        },
+        {
+          "file": "english-help/trace.jsonl",
+          "sha256": "fa20b084b6d622549a2f88d4231e1625387471ee1e25384c90199d90f8f7de39"
+        },
+        {
+          "file": "english-help/summary.json",
+          "sha256": "346ce0f0d540c5dba20baea0fb9081bb8afe64c6f04fc3884cd9f154c27ca546"
+        }
+      ],
+      "checks": [
+        {
+          "category": "command_bodies",
+          "label": "German language store",
+          "pc": "0x006888",
+          "expected_opcode": "0x31FC",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "English language clear",
+          "pc": "0x0068A2",
+          "expected_opcode": "0x4278",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "auxiliary message ID store",
+          "pc": "0x006960",
+          "expected_opcode": "0x31C0",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "auxiliary message hold store",
+          "pc": "0x00697E",
+          "expected_opcode": "0x31FC",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "consumers",
+          "label": "English auxiliary pointer selection",
+          "pc": "0x001F4E",
+          "expected_opcode": "0x41F9",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 45,
+          "opcode_matches_source": true,
+          "passed": true
+        }
+      ],
+      "sampled_mode_transitions": [
+        {
+          "elapsed_frames": 0,
+          "mode": 1
+        }
+      ],
+      "required_mode_subsequence": null,
+      "mode_subsequence_passed": true,
+      "input_delivery_counts": {
+        "key_scheduled": 7,
+        "key_down": 7,
+        "key_up": 7,
+        "joystick_event": 0
+      },
+      "input_schedule": [
+        {
+          "event": "key_scheduled",
+          "key": 36,
+          "input_id": 0,
+          "requested_frame": 100,
+          "elapsed_frames": 100,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 18,
+          "input_id": 1,
+          "requested_frame": 140,
+          "elapsed_frames": 140,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 19,
+          "input_id": 2,
+          "requested_frame": 180,
+          "elapsed_frames": 180,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 55,
+          "input_id": 3,
+          "requested_frame": 220,
+          "elapsed_frames": 220,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 22,
+          "input_id": 4,
+          "requested_frame": 300,
+          "elapsed_frames": 300,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 39,
+          "input_id": 5,
+          "requested_frame": 340,
+          "elapsed_frames": 340,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 95,
+          "input_id": 6,
+          "requested_frame": 420,
+          "elapsed_frames": 420,
+          "phase_ms": 5,
+          "hold_frames": 10
+        }
+      ],
+      "observed_final_summary": {
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "packed_key_history": "0xB296A5E2"
+      },
+      "notes": []
+    },
+    "filter": {
+      "status": "accepted",
+      "capture_complete": true,
+      "input_delivery_complete": true,
+      "frames_executed": 650,
+      "evidence": [
+        {
+          "file": "filter/coverage.json",
+          "sha256": "727e4854b201f19bd8c5fa96ec34381de3ad7a11fef319431439f3bbe26a9e85"
+        },
+        {
+          "file": "filter/trace.jsonl",
+          "sha256": "7a7cd331211235dc8a5db292979dda5147af37d65873b70cfbea06052fa409e7"
+        },
+        {
+          "file": "filter/summary.json",
+          "sha256": "f4cb93cdf9838cae8b374b447b1995b066a1ed3b4e285c35dc95ff68e105d02c"
+        }
+      ],
+      "checks": [
+        {
+          "category": "command_bodies",
+          "label": "filter toggle-state one store",
+          "pc": "0x006792",
+          "expected_opcode": "0x31FC",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "CIA bit one clear",
+          "pc": "0x006798",
+          "expected_opcode": "0x08B9",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "filter toggle-state clear",
+          "pc": "0x006782",
+          "expected_opcode": "0x4278",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "CIA bit one set",
+          "pc": "0x006786",
+          "expected_opcode": "0x08F9",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 1,
+          "opcode_matches_source": true,
+          "passed": true
+        }
+      ],
+      "sampled_mode_transitions": [
+        {
+          "elapsed_frames": 0,
+          "mode": 1
+        }
+      ],
+      "required_mode_subsequence": null,
+      "mode_subsequence_passed": true,
+      "input_delivery_counts": {
+        "key_scheduled": 8,
+        "key_down": 8,
+        "key_up": 8,
+        "joystick_event": 0
+      },
+      "input_schedule": [
+        {
+          "event": "key_scheduled",
+          "key": 35,
+          "input_id": 0,
+          "requested_frame": 100,
+          "elapsed_frames": 100,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 23,
+          "input_id": 1,
+          "requested_frame": 140,
+          "elapsed_frames": 140,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 40,
+          "input_id": 2,
+          "requested_frame": 180,
+          "elapsed_frames": 180,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 20,
+          "input_id": 3,
+          "requested_frame": 220,
+          "elapsed_frames": 220,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 35,
+          "input_id": 4,
+          "requested_frame": 400,
+          "elapsed_frames": 400,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 23,
+          "input_id": 5,
+          "requested_frame": 440,
+          "elapsed_frames": 440,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 40,
+          "input_id": 6,
+          "requested_frame": 480,
+          "elapsed_frames": 480,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 20,
+          "input_id": 7,
+          "requested_frame": 520,
+          "elapsed_frames": 520,
+          "phase_ms": 5,
+          "hold_frames": 10
+        }
+      ],
+      "observed_final_summary": {
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "packed_key_history": "0xA197A694"
+      },
+      "notes": []
+    },
+    "fast-music": {
+      "status": "accepted",
+      "capture_complete": true,
+      "input_delivery_complete": true,
+      "frames_executed": 450,
+      "evidence": [
+        {
+          "file": "fast-music/coverage.json",
+          "sha256": "6f5b9eedadb8baf20b51155ff43e65d2b93d2eb0a3dc0bc65751eec0b06573fc"
+        },
+        {
+          "file": "fast-music/trace.jsonl",
+          "sha256": "840dc4680e8e6648e21b46cb87729f343d8c1f96fc61a2ecb2023ea1c286031b"
+        },
+        {
+          "file": "fast-music/summary.json",
+          "sha256": "0732c78ef02e5addcb96b3c191a67043553be5987ee17661534918db2ffb7208"
+        }
+      ],
+      "checks": [
+        {
+          "category": "command_bodies",
+          "label": "first extra music service call",
+          "pc": "0x006762",
+          "expected_opcode": "0x4EB8",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 10,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "second extra music service call",
+          "pc": "0x006766",
+          "expected_opcode": "0x4EB8",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 10,
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "category": "command_bodies",
+          "label": "third extra music service call",
+          "pc": "0x00676A",
+          "expected_opcode": "0x4EB8",
+          "required_dispatches": {
+            "minimum": 1
+          },
+          "observed_dispatches": 10,
+          "opcode_matches_source": true,
+          "passed": true
+        }
+      ],
+      "sampled_mode_transitions": [
+        {
+          "elapsed_frames": 0,
+          "mode": 1
+        }
+      ],
+      "required_mode_subsequence": null,
+      "mode_subsequence_passed": true,
+      "input_delivery_counts": {
+        "key_scheduled": 5,
+        "key_down": 5,
+        "key_up": 5,
+        "joystick_event": 0
+      },
+      "input_schedule": [
+        {
+          "event": "key_scheduled",
+          "key": 35,
+          "input_id": 0,
+          "requested_frame": 100,
+          "elapsed_frames": 100,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 32,
+          "input_id": 1,
+          "requested_frame": 140,
+          "elapsed_frames": 140,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 33,
+          "input_id": 2,
+          "requested_frame": 180,
+          "elapsed_frames": 180,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 20,
+          "input_id": 3,
+          "requested_frame": 220,
+          "elapsed_frames": 220,
+          "phase_ms": 5,
+          "hold_frames": 10
+        },
+        {
+          "event": "key_scheduled",
+          "key": 16,
+          "input_id": 4,
+          "requested_frame": 300,
+          "elapsed_frames": 300,
+          "phase_ms": 5,
+          "hold_frames": 10
+        }
+      ],
+      "observed_final_summary": {
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "packed_key_history": "0x9E9F9490"
+      },
+      "notes": [
+        "Call counts establish extra music-service dispatches, not a persistent tempo flag or an audible-note count. The ordinary S prefix can also toggle the gray palette."
+      ]
+    }
+  },
+  "status_counts": {
+    "accepted": 9,
+    "partial": 1,
+    "not_accepted": 0,
+    "incomplete_evidence": 0,
+    "missing_evidence": 0
+  }
+}

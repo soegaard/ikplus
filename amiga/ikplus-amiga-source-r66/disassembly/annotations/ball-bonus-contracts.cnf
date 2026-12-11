@@ -1,0 +1,99 @@
+; R8: ball-bonus scheduling, five-slot physics and shield-state contracts.
+; Semantic labels/comments only; all instruction and table boundaries already
+; exist in R7. The two R7 data exclusions remain data, without new CODE ranges.
+
+LABEL BallShieldDrawEnabled $0006A6
+LABEL BallFighterContactFlags $0006A7
+LABEL BallShieldContactFlags $0006B1
+LABEL BallSpawnSpeedFraction $0008D3
+LABEL BallSpawnSpeedInteger $0008D4
+LABEL BallSpawnDistanceFraction $0008D5
+LABEL BallSpawnDistanceInteger $0008D6
+LABEL BallShieldView $0008DD
+LABEL BallRoundDifficultyIndex $0008E8
+
+LABEL TryBallBonusPlayer $00B74A
+LABEL WaitForBallBonusOutcome $00B7F4
+LABEL AwardBallBonusCompletion $00B80E
+LABEL BeginBallBonusHitReaction $00B84C
+LABEL DrainBallBonusAfterHit $00B874
+LABEL NextBallBonusPlayer $00B8AC
+LABEL FinishBallBonusRound $00B8C4
+LABEL UpdateBallBonusSlot $00BABC
+LABEL HandleBallShieldContact $00BAF6
+LABEL HandleBallBodyContact $00BB50
+LABEL BeginBallBonusFirstHit $00BB8C
+LABEL UpdateBallBonusObjectMotion $00BC2E
+LABEL ReflectBonusObjectAtFloor $00BD3E
+LABEL ApplyBonusFloorVelocityFlags $00BD90
+LABEL DoubleBonusBounceVelocityY $00BDE6
+LABEL RetireBonusObject $00BE6E
+LABEL IntegrateBonusObjectX $00BE84
+LABEL FindVacantBallSlot $00BF78
+LABEL InitializeSpawnedBall $00BFAE
+LABEL RampBallSpawnSpeed $00C060
+LABEL RampBallSpawnGravity $00C0A2
+LABEL ChooseBallSpriteKindAndPhase $00C0B2
+LABEL InitializeAlternatingBounceBall $00C0E4
+LABEL StoreShieldPoseState $00C452
+
+LABEL BallSpawnYChoices $00C124
+LABEL BallAlternatingBounceSlotThresholds $00C12C
+LABEL BallSpawnSpeedFractionCaps $00C134
+
+COMMENT $0006B1 Ten stored bytes; shield-mask results for ball slots 0..3, not shield slot
+COMMENT $0006B1 4.
+COMMENT $000BAA Advance ball difficulty once after the entire bonus; AND 7 cycles eight
+COMMENT $000BAA settings.
+
+
+COMMENT $00B7BE Slot 4 starts with floor 115; shield coordinates come from SelectShieldPose.
+COMMENT $00B812 Packed BCD $50 hundreds awards 5000; no test counts individual shield
+COMMENT $00B812 deflections.
+COMMENT $00B86E Start reaction move $11/$12 selected from ball X sign XOR fighter facing.
+COMMENT $00B8B2 Negative decremented value exits without storing it; the last stored player
+COMMENT $00B8B2 slot stays zero.
+
+
+
+
+
+COMMENT $00BC00 ASL.B then ROXL.B puts the original X-integer sign in bit 0 for the facing
+COMMENT $00BC00 XOR.
+COMMENT $00BC56 Spawning is last, after both four-slot drawing loops.
+COMMENT $00BC70 Negative X-integer byte decrements phase; zero or positive increments it,
+COMMENT $00BC70 including zero speed.
+
+
+
+COMMENT $00BD6E Increment retained bounce byte only when the newly negated Y velocity is
+COMMENT $00BD6E nonzero.
+COMMENT $00BE66 This Y>=104 retirement test is only on the NO-floor-reflection branch.
+
+
+COMMENT $00BE94 CLR.W clears D0's high byte but preserves X, carrying the fractional
+COMMENT $00BE94 addition into the integer byte.
+COMMENT $00BF54 The accumulator threshold is tested before adding speed; crossing 44 waits
+COMMENT $00BF54 until the next service.
+
+
+COMMENT $00BFD0 Side/height mixture is ROR.B(tick,4) XOR byte[$18869], then ADD.B
+COMMENT $00BFD0 byte[$1886C]; it is not the RNG call below.
+COMMENT $00BFF6 Low three mixture bits select initial Y; its sign bit independently selects
+COMMENT $00BFF6 the incoming side.
+COMMENT $00C022 New ball receives the current speed BEFORE the subsequent speed ramp.
+COMMENT $00C03C Right entry uses X integer 182 and negative velocity; X fraction is retained
+COMMENT $00C03C from this slot's previous occupant.
+COMMENT $00C052 Left entry uses X integer 4; this path also retains the previous X fraction.
+
+
+COMMENT $00C0A6 Signed byte comparison, not an unsigned clamp for arbitrary corrupted
+COMMENT $00C0A6 gravity values.
+COMMENT $00C0BC The same RNG low-three-bit result initializes BOTH graphic kind and phase.
+
+
+
+COMMENT $00C3D0 D0/D1 intersection masks are reduced to independent Boolean contact bytes
+COMMENT $00C3D0 for this ball slot.
+
+

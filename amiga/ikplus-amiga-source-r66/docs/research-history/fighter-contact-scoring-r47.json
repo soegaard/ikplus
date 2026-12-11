@@ -1,0 +1,1204 @@
+{
+  "schema": "ikplus-r48-fighter-contact-scoring-history-v1",
+  "baseline": "R47 source edition",
+  "topic": "fighter pair geometry, contact, reactions, round points and numerical scoring",
+  "addresses": [
+    {
+      "address": 29698,
+      "address_hex": "$007402",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER PAIR GEOMETRY: BODY REFERENCES AND ORIENTATION",
+        "WHAT THE PLAYER SEES:",
+        "Relative position and facing affect AI choices and whether a",
+        "connected attack awards one or two round points.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2 is the acting slot, D1 the other slot, both 0..2. The body",
+        "reference is X+12 for normal facing and X+28 for mirrored.",
+        "The sign of the byte difference supplies geometry bit 2;",
+        "bits 1 and 0 contain acting and other facing flags.",
+        "D0.b returns that code. $68B stores absolute byte distance;",
+        "$68A stores distance>>2. D1/D2 slot values are restored.",
+        "Preserve the original byte arithmetic when interpreting wrap.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER PAIR GEOMETRY: BODY REFERENCES AND ORIENTATION",
+        "WHAT THE PLAYER SEES:",
+        "Relative position and facing affect AI choices and whether a",
+        "connected attack awards one or two round points.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2 is the acting slot, D1 the other slot, both 0..2. The body",
+        "reference is X+12 for normal facing and X+28 for mirrored.",
+        "The sign of the byte difference supplies geometry bit 2;",
+        "bits 1 and 0 contain acting and other facing flags.",
+        "D0.b returns that code. $68B stores absolute byte distance;",
+        "$68A stores distance>>2. D1/D2 slot values are restored.",
+        "Preserve the original byte arithmetic when interpreting wrap.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "CLASSIFY TWO FIGHTERS BY POSITION AND FACING",
+        "D2 selects the acting fighter and D1 the other fighter. Use body",
+        "reference X+12 for facing 0 and X+28 for any nonzero facing.",
+        "Subtract the two references as bytes. The sign gives the side bit;",
+        "the two facing bytes form the low bits of the geometry code.",
+        "For normal facing values 0/1, D0.B returns geometry 0..7.",
+        "The routine also stores the signed-byte distance magnitude and",
+        "that magnitude divided by four, then restores the two slot IDs."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 29808,
+      "address_hex": "$007470",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "FIGHTER-PAIR GEOMETRY: WRAPPED REFERENCE X AND FACING BITS",
+        "WHAT THE PLAYER SEES:",
+        "AI and input context use relative position/facing before selecting moves.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Reference X uses byte offsets +12 or +28. The wrapped signed-byte",
+        "difference supplies the leading geometry bit; two shifts/ORs append",
+        "the facing bytes. Binary facings give 0..7; raw facings are not masked.",
+        "The signed-byte magnitude is stored, then shifted right two. Difference",
+        "$80 remains unsigned magnitude 128, so its quarter-distance is 32.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "FIGHTER-PAIR GEOMETRY: WRAPPED REFERENCE X AND FACING BITS",
+        "WHAT THE PLAYER SEES:",
+        "AI and input context use relative position/facing before selecting moves.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Reference X uses byte offsets +12 or +28. The wrapped signed-byte",
+        "difference supplies the leading geometry bit; two shifts/ORs append",
+        "the facing bytes. Binary facings give 0..7; raw facings are not masked.",
+        "The signed-byte magnitude is stored, then shifted right two. Difference",
+        "$80 remains unsigned magnitude 128, so its quarter-distance is 32.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "PACK THE GEOMETRY CODE AND DISTANCE",
+        "Geometry is (side<<2)|(actingFacing<<1)|otherFacing. The facing",
+        "bytes are not masked here, so raw non-binary values can set extra bits.",
+        "Negate a negative byte difference to obtain its magnitude. Difference",
+        "$80 therefore becomes unsigned 128. The quarter-distance is 0..32."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 29848,
+      "address_hex": "$007498",
+      "old_source_comments": [
+        "Magnitude of signed wrapped byte; $80 gives unsigned magnitude 128 and quarter-distance 32."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Magnitude of signed wrapped byte; $80 gives unsigned magnitude 128 and quarter-distance 32."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Store the magnitude of the wrapped signed-byte reference-X difference."
+      ]
+    },
+    {
+      "address": 29852,
+      "address_hex": "$00749C",
+      "old_source_comments": [
+        "Absolute signed-byte difference is 0..128, so this logical shift yields q=0..32."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Absolute signed-byte difference is 0..128, so this logical shift yields q=0..32."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Divide the magnitude by four with a logical shift; the stored range is 0..32."
+      ]
+    },
+    {
+      "address": 29872,
+      "address_hex": "$0074B0",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "CONTACT ATTACK TABLES: TEN POSES CAN STRIKE",
+        "The contact pass recognizes these ten visible pose IDs. A move ID",
+        "or frame flag does not by itself make an attack able to hit.",
+        "Parallel tables give each attack its X origin, width, target lanes,",
+        "score, floating graphic, recovery time and reaction descriptor.",
+        "Values use coarse X units. The trailing $FF ends the pose list; it",
+        "is not an eleventh attack.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "CONTACT ATTACK TABLES: TEN POSES CAN STRIKE",
+        "The contact pass recognizes these ten visible pose IDs. A move ID",
+        "or frame flag does not by itself make an attack able to hit.",
+        "Parallel tables give each attack its X origin, width, target lanes,",
+        "score, floating graphic, recovery time and reaction descriptor.",
+        "Values use coarse X units. The trailing $FF ends the pose list; it",
+        "is not an eleventh attack.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "CONTACT ATTACK TABLES: TEN VISIBLE POSES CAN HIT",
+        "The contact pass recognizes these ten pose IDs. A move ID or frame",
+        "flag alone does not make a frame able to hit. Parallel tables give",
+        "each attack its coarse-X origin, enabled target lanes, reach width,",
+        "packed-BCD score, floating graphic, recovery time and reaction data.",
+        "Class 1 and class 2 use separate award tables. The trailing $FF ends",
+        "the pose list and is not an eleventh attack."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 29980,
+      "address_hex": "$00751C",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "HIT REACTIONS: CHOOSE A MOVE FROM ATTACK AND FACING",
+        "Four bytes per attack cover the four facing pairs. The low seven",
+        "bits are the target reaction move. Bit 7 enables an extra burst",
+        "effect. Reaction setup happens after score and round points.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "HIT REACTIONS: CHOOSE A MOVE FROM ATTACK AND FACING",
+        "Four bytes per attack cover the four facing pairs. The low seven",
+        "bits are the target reaction move. Bit 7 enables an extra burst",
+        "effect. Reaction setup happens after score and round points.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "HIT REACTIONS: ATTACK INDEX AND FACING CHOOSE A MOVE",
+        "Each attack has four descriptors, indexed by the two facing bits.",
+        "The low seven bits are the target reaction move. Bit 7 enables the",
+        "extra hit-burst effect. This table is used only after contact passes."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 30020,
+      "address_hex": "$007544",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "TARGET POSES SELECT CONTACT SHAPES",
+        "The target's visible pose maps to one of 36 rows of six X anchors.",
+        "$FF means that pose has no ordinary target shape, so the hit is",
+        "rejected. $80 means one lane has no anchor. These are coarse",
+        "geometry tables, not bitmap or pixel masks.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "TARGET POSES SELECT CONTACT SHAPES",
+        "The target's visible pose maps to one of 36 rows of six X anchors.",
+        "$FF means that pose has no ordinary target shape, so the hit is",
+        "rejected. $80 means one lane has no anchor. These are coarse",
+        "geometry tables, not bitmap or pixel masks.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "TARGET POSES SELECT CONTACT SHAPES",
+        "The target pose indexes this 73-byte map. $FF rejects the target.",
+        "A valid value selects one row of six coarse-X anchors. Within a row,",
+        "$80 means that lane has no anchor. These are geometry tables, not",
+        "bitmap masks, and selecting a shape does not change the visible pose."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 30310,
+      "address_hex": "$007666",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "CHECK SIX DIRECTED ATTACKER/TARGET PAIRS",
+        "For each pair, require a recognized attack pose. In the normal",
+        "hold-count range, only hold snapshots 0 or 1 may attack; this stops",
+        "a held pose from scoring repeatedly. The target must not already",
+        "have a nonzero hit class. The resolver then checks the target pose,",
+        "eligible lane, facing and horizontal reach. Frame flags $01 and $40",
+        "are not hit gates.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "CHECK SIX DIRECTED ATTACKER/TARGET PAIRS",
+        "For each pair, require a recognized attack pose. In the normal",
+        "hold-count range, only hold snapshots 0 or 1 may attack; this stops",
+        "a held pose from scoring repeatedly. The target must not already",
+        "have a nonzero hit class. The resolver then checks the target pose,",
+        "eligible lane, facing and horizontal reach. Frame flags $01 and $40",
+        "are not hit gates.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "TEST SIX DIRECTED ATTACKER/TARGET PAIRS",
+        "Visit 2->0, 2->1, 1->0, 1->2, 0->1 and 0->2. Require a",
+        "recognized attack pose. In the normal hold-counter range, only 0 or 1",
+        "may attack; this prevents a held pose from scoring on every pass.",
+        "Skip a target with a nonzero hit class. The resolver then checks the",
+        "target pose, lane, facing and horizontal reach. Frame flags $01 and",
+        "$40 are not hit gates."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 30326,
+      "address_hex": "$007676",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "A CONTACT PASS SNAPSHOTS HOLDS BUT READS LIVE HIT CLASSES",
+        "WHAT THE PLAYER SEES:",
+        "Contact resolution follows the published fight frame. A",
+        "reaction is initialized for a later animation update.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy all three $802 hold bytes to $8FC, clearing $80E hit",
+        "flags in the same descending slot loop. Later reaction",
+        "setup clears a target's live hold, but this pass continues",
+        "to test its earlier snapshot. Only target hit class is a",
+        "rejection gate; there is no matching attacker-class test.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "A CONTACT PASS SNAPSHOTS HOLDS BUT READS LIVE HIT CLASSES",
+        "WHAT THE PLAYER SEES:",
+        "Contact resolution follows the published fight frame. A",
+        "reaction is initialized for a later animation update.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy all three $802 hold bytes to $8FC, clearing $80E hit",
+        "flags in the same descending slot loop. Later reaction",
+        "setup clears a target's live hold, but this pass continues",
+        "to test its earlier snapshot. Only target hit class is a",
+        "rejection gate; there is no matching attacker-class test.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "SNAPSHOT HOLD COUNTERS FOR THIS CONTACT PASS",
+        "Copy all three hold counters before testing any pair, and clear the",
+        "three per-pass attacker-hit flags. Reaction setup can later clear a",
+        "live hold counter, but the remaining pair tests still use this snapshot."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 30348,
+      "address_hex": "$00768C",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "ContactPairCursor starts at 5 and selects one directed pair from the tables at $78C0/$78C6."
+      ]
+    },
+    {
+      "address": 30364,
+      "address_hex": "$00769C",
+      "old_source_comments": [
+        "Search indexes 9 down to 0; the trailing FF at $74BA is never part of the ten-pose lookup."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Search indexes 9 down to 0; the trailing FF at $74BA is never part of the ten-pose lookup."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Search attack indices 9 down to 0; the stored $FF after the pose list is not searched."
+      ]
+    },
+    {
+      "address": 30412,
+      "address_hex": "$0076CC",
+      "old_source_comments": [
+        "Record the first recognized attack pose, not the first successful hit."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Record the first recognized attack pose, not the first successful hit."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Record the first recognized attacking slot only while the stored byte is negative; this does not mean that a hit succeeded."
+      ]
+    },
+    {
+      "address": 30424,
+      "address_hex": "$0076D8",
+      "old_source_comments": [
+        "Use the hold count copied at the start of this contact pass."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Use the hold count copied at the start of this contact pass."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Use the hold count captured at the start of this contact pass."
+      ]
+    },
+    {
+      "address": 30432,
+      "address_hex": "$0076E0",
+      "old_source_comments": [
+        "Signed byte gate: 2..127 reject; 0/1 and $80..$FF pass. Ordinary hold values are 0..120."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Signed byte gate: 2..127 reject; 0/1 and $80..$FF pass. Ordinary hold values are 0..120."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Signed values 2..127 reject. Normal hold counters are 0..120, so only 0 and 1 pass in ordinary state."
+      ]
+    },
+    {
+      "address": 30468,
+      "address_hex": "$007704",
+      "old_source_comments": [
+        "A target with a nonzero hit class is already reacting and is skipped."
+      ],
+      "old_maintained_disassembly_comments": [
+        "A target with a nonzero hit class is already reacting and is skipped."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A nonzero target hit class means that the target is already in a hit reaction; skip this pair."
+      ]
+    },
+    {
+      "address": 30480,
+      "address_hex": "$007710",
+      "old_source_comments": [
+        "Discard any apparent register result and reread the target's hit-class byte after the resolver returns."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Discard any apparent register result and reread the target's hit-class byte after the resolver returns."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Ignore register contents from the resolver and reread the target hit-class byte to learn whether contact committed."
+      ]
+    },
+    {
+      "address": 30502,
+      "address_hex": "$007726",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "A HIT REPLACES THE CURSOR BEFORE ITS COMMON DECREMENT",
+        "WHAT THE PLAYER SEES:",
+        "Pair order can affect which opponents receive contact",
+        "reactions during one foreground pass.",
+        "HOW THE DATA IS REPRESENTED:",
+        "At cursors 5,4,3,2,1,0, hit replacements are 3,3,1,1,0,0.",
+        "The next cursors are therefore 2,2,0,0,-1,-1. With no hit,",
+        "descend normally through 2->0,2->1,1->0,1->2,0->1,0->2.",
+        "The bounded gate/traversal model permits at most two",
+        "commits and one per attacker/target. Supplied independent",
+        "hit outcomes do not prove a simultaneous playable scene.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "A HIT REPLACES THE CURSOR BEFORE ITS COMMON DECREMENT",
+        "WHAT THE PLAYER SEES:",
+        "Pair order can affect which opponents receive contact",
+        "reactions during one foreground pass.",
+        "HOW THE DATA IS REPRESENTED:",
+        "At cursors 5,4,3,2,1,0, hit replacements are 3,3,1,1,0,0.",
+        "The next cursors are therefore 2,2,0,0,-1,-1. With no hit,",
+        "descend normally through 2->0,2->1,1->0,1->2,0->1,0->2.",
+        "The bounded gate/traversal model permits at most two",
+        "commits and one per attacker/target. Supplied independent",
+        "hit outcomes do not prove a simultaneous playable scene.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "AFTER A HIT, SKIP PAIRS THAT MUST NOT BE TESTED AGAIN",
+        "For cursors 5,4,3,2,1,0 the replacement values are 3,3,1,1,0,0;",
+        "the common decrement then continues at 2,2,0,0,-1,-1. This keeps",
+        "the fixed pair order while preventing a successful branch from walking",
+        "through every later pair. One contact pass can commit at most two hits."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 30906,
+      "address_hex": "$0078BA",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "CONTACT PAIR ORDER AND POST-HIT CURSOR TABLES",
+        "The attacker and target arrays encode the six directed pairs. The",
+        "post-hit table replaces the current cursor before the common decrement.",
+        "These bytes control traversal order; they are not fighter IDs stored as state."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 30930,
+      "address_hex": "$0078D2",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "RESOLVE ONE ATTACKER/TARGET CONTACT",
+        "WHAT THE PLAYER SEES:",
+        "A qualifying blow gives the target a reaction and a floating score",
+        "label, while the attacker's numerical score and round pips change.",
+        "INPUTS AND DATA:",
+        "ActingFighterSlot and OtherFighterSlot select attacker and target.",
+        "AttackTypeIndex selects attack tables; target pose maps to one of",
+        "36 six-anchor contact shapes. These are not pixel collision masks.",
+        "Byte X anchors use X+offset when normal and X+40-offset mirrored.",
+        "Each enabled lane accepts an oriented delta from 0 through width.",
+        "STATE AND ORDER:",
+        "The first passing lane selects hit class, score, graphic and timers.",
+        "Commit target feedback, then award attacker score and round points,",
+        "then initialize the target's reaction move. A later animation update",
+        "supplies its new visible pose. No later lane awards a second hit.",
+        "The caller rereads the target's hit-class byte; D0 is not a Boolean",
+        "result. Shared scratch and CurrentFighterSlot are changed.",
+        "See docs/fighter-contact-contracts.md for the surrounding pair pass;",
+        "docs/special-contact-investigation.md records the observed cases.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "RESOLVE ONE ATTACKER/TARGET CONTACT",
+        "WHAT THE PLAYER SEES:",
+        "A qualifying blow gives the target a reaction and a floating score",
+        "label, while the attacker's numerical score and round pips change.",
+        "INPUTS AND DATA:",
+        "ActingFighterSlot and OtherFighterSlot select attacker and target.",
+        "AttackTypeIndex selects attack tables; target pose maps to one of",
+        "36 six-anchor contact shapes. These are not pixel collision masks.",
+        "Byte X anchors use X+offset when normal and X+40-offset mirrored.",
+        "Each enabled lane accepts an oriented delta from 0 through width.",
+        "STATE AND ORDER:",
+        "The first passing lane selects hit class, score, graphic and timers.",
+        "Commit target feedback, then award attacker score and round points,",
+        "then initialize the target's reaction move. A later animation update",
+        "supplies its new visible pose. No later lane awards a second hit.",
+        "The caller rereads the target's hit-class byte; D0 is not a Boolean",
+        "result. Shared scratch and CurrentFighterSlot are changed.",
+        "See docs/fighter-contact-contracts.md for the surrounding pair pass;",
+        "docs/special-contact-investigation.md records the observed cases.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "RESOLVE ONE ATTACKER/TARGET CONTACT",
+        "Map the target pose to a contact shape, apply two special shape rules,",
+        "then test the attack's enabled lanes in order. Each lane builds one",
+        "attack anchor and one target anchor, applies facing-dependent byte",
+        "arithmetic, and accepts an inclusive distance from zero through width.",
+        "The first passing lane selects hit class, score, floating graphic and",
+        "timers. Commit target state, award attacker score and round points,",
+        "then initialize the target reaction move. A later animation update",
+        "loads its first new pose. This routine uses geometry, not pixel masks."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 30952,
+      "address_hex": "$0078E8",
+      "old_source_comments": [
+        "No local pose bound check: every negative mapped byte rejects, not only $FF."
+      ],
+      "old_maintained_disassembly_comments": [
+        "No local pose bound check: every negative mapped byte rejects, not only $FF."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "There is no local pose bound check. Any negative mapped byte rejects the target, not only $FF."
+      ]
+    },
+    {
+      "address": 30966,
+      "address_hex": "$0078F6",
+      "old_source_comments": [
+        "Pose $20 maps to shape $17; attack index 2 substitutes shape $23.",
+        "A contact-shape ID selects anchor data, never the target's drawn pose."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Pose $20 maps to shape $17; attack index 2 substitutes shape $23.",
+        "A contact-shape ID selects anchor data, never the target's drawn pose."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Pose $20 normally maps to shape $17. Attack index 2 substitutes shape $23.",
+        "A contact-shape ID selects anchor data; it never replaces the target pose."
+      ]
+    },
+    {
+      "address": 31006,
+      "address_hex": "$00791E",
+      "old_source_comments": [
+        "Keep facing-pair bits 0..1 here; FighterPairGeometry retains the full byte."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Keep facing-pair bits 0..1 here; FighterPairGeometry retains the full byte."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Keep only the two facing bits for reaction and reach formulas; FighterPairGeometry retains the full code."
+      ]
+    },
+    {
+      "address": 31014,
+      "address_hex": "$007926",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "SPECIAL CONTACT SHAPE: ORIENTATION, NOT A DIFFERENT POSE",
+        "HOW THE DATA IS REPRESENTED:",
+        "Pose $1A maps to shape $13. Pair geometry 0 or 7 substitutes shape 0",
+        "without changing that pose or the pair-geometry byte. Other values",
+        "retain shape $13. Geometry uses byte-wrapped body references X+12",
+        "or X+28 for the two ordinary facing values.",
+        "Move $0A is a separate index: poses $19,$1B,$1A,$00 occupy entries",
+        "48..51. Holding the human request stops at $1B; release admits $1A.",
+        "Shape selection does not establish a hit. Lane/reach tests follow;",
+        "the later two-point test uses different geometry values, 1 and 6.",
+        "OBSERVATION LIMIT:",
+        "Geometry 0 clear and geometry 6 retain are observed. The exact",
+        "geometry-7 case remains open; see special-contact-investigation.md.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "SPECIAL CONTACT SHAPE: ORIENTATION, NOT A DIFFERENT POSE",
+        "HOW THE DATA IS REPRESENTED:",
+        "Pose $1A maps to shape $13. Pair geometry 0 or 7 substitutes shape 0",
+        "without changing that pose or the pair-geometry byte. Other values",
+        "retain shape $13. Geometry uses byte-wrapped body references X+12",
+        "or X+28 for the two ordinary facing values.",
+        "Move $0A is a separate index: poses $19,$1B,$1A,$00 occupy entries",
+        "48..51. Holding the human request stops at $1B; release admits $1A.",
+        "Shape selection does not establish a hit. Lane/reach tests follow;",
+        "the later two-point test uses different geometry values, 1 and 6.",
+        "OBSERVATION LIMIT:",
+        "Geometry 0 clear and geometry 6 retain are observed. The exact",
+        "geometry-7 case remains open; see special-contact-investigation.md.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "SPECIAL SHAPE RULE FOR TARGET POSE $1A",
+        "Pose $1A maps to shape $13. Pair geometry 0 or 7 changes the shape",
+        "to zero; other geometry values keep shape $13. The visible pose and",
+        "the stored geometry byte do not change. Shape selection alone is not",
+        "a hit: lane and reach tests still follow. Hit class 2 uses the separate",
+        "geometry test for values 1 and 6."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 31042,
+      "address_hex": "$007942",
+      "old_source_comments": [
+        "Only the shared contact-shape byte changes; visible pose remains intact."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Only the shared contact-shape byte changes; visible pose remains intact."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Clear only TargetContactShapeIndex; the target pose remains unchanged."
+      ]
+    },
+    {
+      "address": 31072,
+      "address_hex": "$007960",
+      "old_source_comments": [
+        "Every nonzero facing takes the mirrored formula; this code does not normalize it."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Every nonzero facing takes the mirrored formula; this code does not normalize it."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Facing zero uses X+offset. Any nonzero facing uses X+40-offset; this path does not normalize the facing byte."
+      ]
+    },
+    {
+      "address": 31130,
+      "address_hex": "$00799A",
+      "old_source_comments": [
+        "Test lanes 0..5 in order, using mask bits $20,$10,$08,$04,$02,$01.",
+        "Disabled lanes skip the shape read. Shape*6+lane is byte arithmetic;",
+        "the ordinary shape domain 0..35 fits the 216-byte anchor table."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Test lanes 0..5 in order, using mask bits $20,$10,$08,$04,$02,$01.",
+        "Disabled lanes skip the shape read. Shape*6+lane is byte arithmetic;",
+        "the ordinary shape domain 0..35 fits the 216-byte anchor table."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Test lanes 0..5 using mask bits $20,$10,$08,$04,$02,$01.",
+        "A disabled lane skips the target-shape table lookup."
+      ]
+    },
+    {
+      "address": 31184,
+      "address_hex": "$0079D0",
+      "old_source_comments": [
+        "SharedScratchByte1 receives a temporary shape-row/lane index, not fighter state."
+      ],
+      "old_maintained_disassembly_comments": [
+        "SharedScratchByte1 receives a temporary shape-row/lane index, not fighter state."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Store the temporary shape-row/lane index in SharedScratchByte1; this is not persistent fighter state."
+      ]
+    },
+    {
+      "address": 31198,
+      "address_hex": "$0079DE",
+      "old_source_comments": [
+        "Stored $80 means absent; the sign test rejects any byte from $80 through $FF."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Stored $80 means absent; the sign test rejects any byte from $80 through $FF."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A negative anchor byte is absent. Stored $80 is the normal absent value."
+      ]
+    },
+    {
+      "address": 31266,
+      "address_hex": "$007A22",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "CONTACT REACH INCLUDES BOTH ENDPOINTS",
+        "Let A/T be byte attack/target anchors and W the width, in coarse X",
+        "units. Facing-pair 0,1,2,3 forms A-T+W, A-T, T-A, T-A+W respectively,",
+        "modulo 256. Negative byte results reject. Remaining deltas are",
+        "zero-extended and accepted exactly when 0 <= delta <= W.",
+        "Stored widths are 4..7. No drawn-pixel intersection is involved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "CONTACT REACH INCLUDES BOTH ENDPOINTS",
+        "Let A/T be byte attack/target anchors and W the width, in coarse X",
+        "units. Facing-pair 0,1,2,3 forms A-T+W, A-T, T-A, T-A+W respectively,",
+        "modulo 256. Negative byte results reject. Remaining deltas are",
+        "zero-extended and accepted exactly when 0 <= delta <= W.",
+        "Stored widths are 4..7. No drawn-pixel intersection is involved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "TEST HORIZONTAL REACH WITH INCLUSIVE ENDPOINTS",
+        "Let A and T be byte attack and target anchors, and W the attack width.",
+        "Facing pairs 0,1,2,3 form A-T+W, A-T, T-A and T-A+W.",
+        "Byte results with the sign bit set reject. Otherwise zero-extend the",
+        "delta and accept it when delta <= W, including both endpoints.",
+        "Stored widths are 4..7 coarse-X units. No sprite pixels are compared."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 31388,
+      "address_hex": "$007A9C",
+      "old_source_comments": [
+        "Equality accepts the far endpoint before the following greater-or-equal rejection."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Equality accepts the far endpoint before the following greater-or-equal rejection."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Equality accepts the far endpoint of the contact interval."
+      ]
+    },
+    {
+      "address": 31394,
+      "address_hex": "$007AA2",
+      "old_source_comments": [
+        "For binary facings, geometry 1/6 selects hit class 2; the other six select class 1.",
+        "Score, floating graphic and recovery time come from independent class tables."
+      ],
+      "old_maintained_disassembly_comments": [
+        "For binary facings, geometry 1/6 selects hit class 2; the other six select class 1.",
+        "Score, floating graphic and recovery time come from independent class tables."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "For normal facing values, geometry 1 or 6 selects hit class 2; all other geometry values select class 1.",
+        "Score, floating graphic and recovery time come from separate class tables."
+      ]
+    },
+    {
+      "address": 31454,
+      "address_hex": "$007ADE",
+      "old_source_comments": [
+        "Display timer is recovery-25 modulo 256; interrupt service can interleave these stores."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Display timer is recovery-25 modulo 256; interrupt service can interleave these stores."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The floating-award timer is recovery minus 25 as a byte. It is separate from the target recovery timer."
+      ]
+    },
+    {
+      "address": 31476,
+      "address_hex": "$007AF4",
+      "old_source_comments": [
+        "D0.B is still the zero selection flag here, not hit class 2; D2.B is the attack index.",
+        "Two round points do not promise double numerical score: indices 7 and 9",
+        "award 1000 in either class. The binary class 2 is loaded at $7B2C."
+      ],
+      "old_maintained_disassembly_comments": [
+        "D0.B is still the zero selection flag here, not hit class 2; D2.B is the attack index.",
+        "Two round points do not promise double numerical score: indices 7 and 9",
+        "award 1000 in either class. The binary class 2 is loaded at $7B2C."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "D0.B still contains the class-selection table value here; D2.B remains the attack index.",
+        "Two round points do not require twice the numerical score; the tables are independent."
+      ]
+    },
+    {
+      "address": 31520,
+      "address_hex": "$007B20",
+      "old_source_comments": [
+        "The same byte subtraction applies to class 2; timer counts are not wall-clock durations."
+      ],
+      "old_maintained_disassembly_comments": [
+        "The same byte subtraction applies to class 2; timer counts are not wall-clock durations."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Class 2 uses the same recovery-minus-25 byte calculation for the floating-award timer."
+      ]
+    },
+    {
+      "address": 31536,
+      "address_hex": "$007B30",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "COMMIT TARGET FEEDBACK, THEN ATTACKER SCORE",
+        "D0.W is hit class 1 or 2; D1.W selects the target. Store that class",
+        "in its hit state and as PendingRoundPointIncrement. Set target-indexed",
+        "award colour-slot, X/Y and secondary recovery wait. Award X is byte",
+        "targetX+12; target slots 0,1,2 select Y positions 121,125,129.",
+        "Clear ScoreAwardLatch, select the attacker and mark its HitThisPass.",
+        "AwardScoreAndDrawDigits runs before AddRoundPointsAndDrawPips;",
+        "target reaction setup follows both calls. Active interrupts may run",
+        "between stores; this is not an atomic transaction.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "COMMIT TARGET FEEDBACK, THEN ATTACKER SCORE",
+        "D0.W is hit class 1 or 2; D1.W selects the target. Store that class",
+        "in its hit state and as PendingRoundPointIncrement. Set target-indexed",
+        "award colour-slot, X/Y and secondary recovery wait. Award X is byte",
+        "targetX+12; target slots 0,1,2 select Y positions 121,125,129.",
+        "Clear ScoreAwardLatch, select the attacker and mark its HitThisPass.",
+        "AwardScoreAndDrawDigits runs before AddRoundPointsAndDrawPips;",
+        "target reaction setup follows both calls. Active interrupts may run",
+        "between stores; this is not an atomic transaction.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "COMMIT TARGET FEEDBACK, THEN ATTACKER SCORE",
+        "D0.W is hit class 1 or 2 and D1.W selects the target. Store the",
+        "target hit class and the pending round-point increment. Record the",
+        "floating-award selector and position, and load the difficulty-based",
+        "secondary wait. Then select the attacker, clear the score latch, mark",
+        "HitThisPass, award the numerical score and draw round pips. Reaction",
+        "move setup follows those two HUD calls. Interrupts are not disabled,",
+        "so these stores are ordered but not one atomic transaction."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 31606,
+      "address_hex": "$007B76",
+      "old_source_comments": [
+        "Difficulty 0..5 selects waits 255,200,150,100,75,50; there is no local index bound check."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Difficulty 0..5 selects waits 255,200,150,100,75,50; there is no local index bound check."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Difficulty 0..5 selects secondary waits 255,200,150,100,75,50; there is no local bounds check."
+      ]
+    },
+    {
+      "address": 31624,
+      "address_hex": "$007B88",
+      "old_source_comments": [
+        "Signed comparison: ordinary attacker slots 0/1 update the foreground selector; slot 2 does not."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Signed comparison: ordinary attacker slots 0/1 update the foreground selector; slot 2 does not."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Ordinary attacker slots 0 and 1 update the foreground selector; slot 2 does not."
+      ]
+    },
+    {
+      "address": 31644,
+      "address_hex": "$007B9C",
+      "old_source_comments": [
+        "HitThisPass marks the attacker that connected; FighterHitClasses marks the target."
+      ],
+      "old_maintained_disassembly_comments": [
+        "HitThisPass marks the attacker that connected; FighterHitClasses marks the target."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "HitThisPass marks the attacker that connected. FighterHitClasses marks the target that is reacting."
+      ]
+    },
+    {
+      "address": 31660,
+      "address_hex": "$007BAC",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "INITIALIZE A REACTION WITHOUT REPLACING THE CURRENT POSE",
+        "Descriptor index is 4*attack+facingPair. Bit 7 supplies burst enable",
+        "as 0/1; the low seven bits supply the requested and forced move.",
+        "ANDI.W #$7F also establishes the zero high byte for the word index.",
+        "Setup clears target hold/playback/recovery fields but retains its",
+        "pose, X, facing, threat byte and hit class. The current slot remains",
+        "the target. D0.W returns its start cursor, not success/failure.",
+        "The preceding active score path leaves D5.W=0.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "INITIALIZE A REACTION WITHOUT REPLACING THE CURRENT POSE",
+        "Descriptor index is 4*attack+facingPair. Bit 7 supplies burst enable",
+        "as 0/1; the low seven bits supply the requested and forced move.",
+        "ANDI.W #$7F also establishes the zero high byte for the word index.",
+        "Setup clears target hold/playback/recovery fields but retains its",
+        "pose, X, facing, threat byte and hit class. The current slot remains",
+        "the target. D0.W returns its start cursor, not success/failure.",
+        "The preceding active score path leaves D5.W=0.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "INITIALIZE THE TARGET REACTION MOVE",
+        "Use 4*attack+facingPair to select a descriptor. Bit 7 becomes the",
+        "one-byte burst flag; the low seven bits become the requested and forced",
+        "reaction move. Clear target hold, reversal, frame and recovery latches,",
+        "but keep its current pose, X, facing, threat byte and hit class. The",
+        "first reaction pose is loaded by a later animation update, not here."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 31716,
+      "address_hex": "$007BE4",
+      "old_source_comments": [
+        "Store targetX+4, plus 18 for a nonzero facing, as a byte even if burst enable is zero."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Store targetX+4, plus 18 for a nonzero facing, as a byte even if burst enable is zero."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Store the target X plus 4, and add 18 for a nonzero facing, even when the burst flag is zero."
+      ]
+    },
+    {
+      "address": 31768,
+      "address_hex": "$007C18",
+      "old_source_comments": [
+        "A successful lane returns immediately; remaining lanes cannot add another award for this pair."
+      ],
+      "old_maintained_disassembly_comments": [
+        "A successful lane returns immediately; remaining lanes cannot add another award for this pair."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Return after the first accepted lane; one attacker/target pair cannot receive a second award in this call."
+      ]
+    },
+    {
+      "address": 31942,
+      "address_hex": "$007CC6",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "PIP COLOURS, HUD COLUMNS AND SCORE FIELD OFFSETS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three filled colours [1,4,5] precede three empty colours [3,3,3].",
+        "FighterHudColumns at $7D38 contains [0,10,20]; score columns at",
+        "$7D3B contain [40,50,60]. Total-score byte offsets [0,3,6] at $7D3E",
+        "precede score colours [1,4,5]. Relative to the $7D3E base, the score",
+        "routine reads columns at -3 and colours at +3.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "PIP COLOURS, HUD COLUMNS AND SCORE FIELD OFFSETS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three filled colours [1,4,5] precede three empty colours [3,3,3].",
+        "FighterHudColumns at $7D38 contains [0,10,20]; score columns at",
+        "$7D3B contain [40,50,60]. Total-score byte offsets [0,3,6] at $7D3E",
+        "precede score colours [1,4,5]. Relative to the $7D3E base, the score",
+        "routine reads columns at -3 and colours at +3.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "PIP COLOURS, HUD COLUMNS AND SCORE FIELD OFFSETS",
+        "Filled pip colours are 1,4,5 and empty pip colours are 3,3,3.",
+        "Fighter pip columns are 0,10,20; score columns are 40,50,60.",
+        "The total-score byte offsets are 0,3,6 and score colours are 1,4,5."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 31948,
+      "address_hex": "$007CCC",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "ADD ROUND POINTS AND REDRAW THE SIX PIPS",
+        "WHAT THE PLAYER SEES:",
+        "A hit normally adds one or two round points. The six pip cells are",
+        "separate from the numerical score handled by AwardScoreAndDrawDigits.",
+        "INPUTS AND DATA:",
+        "CurrentFighterSlot selects the fighter, normally 0..2.",
+        "PendingRoundPointIncrement is a byte increment, retained after use.",
+        "Add to FighterRoundPoints[slot] modulo 256. The signed comparison",
+        "replaces results $07..$7F with 7; bytes $80..$FF remain unchanged.",
+        "STATE AND DISPLAY:",
+        "Redraw six cells in both screen buffers, using a signed fill test.",
+        "Stored 7 fills all six; high-bit counts fill none. Zero increment",
+        "still redraws, and no score latch is consulted. HudTextColor remains",
+        "the last cell's selected colour. D0-D7/A0-A6 are preserved.",
+        "For 5+2, ADD.B already stores 7; the following store writes 7 again.",
+        "EVIDENCE AND LIMITS:",
+        "Human 3+2 and AI 5+2 are observed; human 5+2 is not established.",
+        "See docs/special-contact-investigation.md for the retained evidence.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "ADD ROUND POINTS AND REDRAW THE SIX PIPS",
+        "WHAT THE PLAYER SEES:",
+        "A hit normally adds one or two round points. The six pip cells are",
+        "separate from the numerical score handled by AwardScoreAndDrawDigits.",
+        "INPUTS AND DATA:",
+        "CurrentFighterSlot selects the fighter, normally 0..2.",
+        "PendingRoundPointIncrement is a byte increment, retained after use.",
+        "Add to FighterRoundPoints[slot] modulo 256. The signed comparison",
+        "replaces results $07..$7F with 7; bytes $80..$FF remain unchanged.",
+        "STATE AND DISPLAY:",
+        "Redraw six cells in both screen buffers, using a signed fill test.",
+        "Stored 7 fills all six; high-bit counts fill none. Zero increment",
+        "still redraws, and no score latch is consulted. HudTextColor remains",
+        "the last cell's selected colour. D0-D7/A0-A6 are preserved.",
+        "For 5+2, ADD.B already stores 7; the following store writes 7 again.",
+        "EVIDENCE AND LIMITS:",
+        "Human 3+2 and AI 5+2 are observed; human 5+2 is not established.",
+        "See docs/special-contact-investigation.md for the retained evidence.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "ADD ROUND POINTS AND REDRAW SIX PIPS",
+        "CurrentFighterSlot selects the fighter. Add the retained byte",
+        "PendingRoundPointIncrement to FighterRoundPoints modulo 256. A signed",
+        "comparison replaces results $07..$7F with 7; high-bit values are not",
+        "clamped. Draw exactly six pip cells in both buffers. Stored values 6",
+        "or 7 fill all six cells. A zero increment still redraws the display.",
+        "Round points are separate from the packed-BCD numerical score."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 31988,
+      "address_hex": "$007CF4",
+      "old_source_comments": [
+        "Signed comparison after byte wrapping, not an unsigned saturating add."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Signed comparison after byte wrapping, not an unsigned saturating add."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "This is a signed comparison after byte wrapping, not an unsigned saturating add."
+      ]
+    },
+    {
+      "address": 31996,
+      "address_hex": "$007CFC",
+      "old_source_comments": [
+        "With old count 5 and increment 2, this executes but writes the already stored 7."
+      ],
+      "old_maintained_disassembly_comments": [
+        "With old count 5 and increment 2, this executes but writes the already stored 7."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "For old value 5 and increment 2, ADD.B already stored 7; this store writes 7 again."
+      ]
+    },
+    {
+      "address": 32036,
+      "address_hex": "$007D24",
+      "old_source_comments": [
+        "Paint glyph $0C in both buffers; the glyph helper replaces plane bytes, including zero bits."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Paint glyph $0C in both buffers; the glyph helper replaces plane bytes, including zero bits."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Draw pip glyph $0C in both framebuffers; the HUD painter replaces the complete eight-pixel cell."
+      ]
+    },
+    {
+      "address": 32068,
+      "address_hex": "$007D44",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "ADD A PACKED-BCD SCORE AWARD AND REDRAW SIX DIGITS",
+        "WHAT THE PLAYER SEES:",
+        "The selected fighter's numerical score changes. Leading zero digits",
+        "are blanked, but the final digit is always drawn, including zero.",
+        "INPUTS AND DATA:",
+        "CurrentFighterSlot selects the fighter, normally 0..2.",
+        "PendingScoreHundredsBcd is packed BCD in hundreds: $02 means 200,",
+        "$10 means 1000. A nonzero ScoreAwardLatch skips arithmetic and drawing.",
+        "Otherwise copy the pending byte to the latch; a zero award leaves it",
+        "zero and still redraws. The pending byte is not cleared.",
+        "STATE AND DISPLAY:",
+        "Add to RoundScoreLowBcd[slot], carrying into RoundScoreHighBcd[slot].",
+        "Start a separate carry chain for the first two bytes of the fighter's",
+        "three-byte total; its final two decimal digits are unchanged.",
+        "Valid four-digit hundreds wrap modulo 10000; no saturation or BCD",
+        "validation occurs. Redraw both buffers and retain the fighter colour",
+        "in HudTextColor. D0-D4/A0-A2 are restored; the active path leaves",
+        "D5.W=0, unlike the early latch return.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "ADD A PACKED-BCD SCORE AWARD AND REDRAW SIX DIGITS",
+        "WHAT THE PLAYER SEES:",
+        "The selected fighter's numerical score changes. Leading zero digits",
+        "are blanked, but the final digit is always drawn, including zero.",
+        "INPUTS AND DATA:",
+        "CurrentFighterSlot selects the fighter, normally 0..2.",
+        "PendingScoreHundredsBcd is packed BCD in hundreds: $02 means 200,",
+        "$10 means 1000. A nonzero ScoreAwardLatch skips arithmetic and drawing.",
+        "Otherwise copy the pending byte to the latch; a zero award leaves it",
+        "zero and still redraws. The pending byte is not cleared.",
+        "STATE AND DISPLAY:",
+        "Add to RoundScoreLowBcd[slot], carrying into RoundScoreHighBcd[slot].",
+        "Start a separate carry chain for the first two bytes of the fighter's",
+        "three-byte total; its final two decimal digits are unchanged.",
+        "Valid four-digit hundreds wrap modulo 10000; no saturation or BCD",
+        "validation occurs. Redraw both buffers and retain the fighter colour",
+        "in HudTextColor. D0-D4/A0-A2 are restored; the active path leaves",
+        "D5.W=0, unlike the early latch return.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "ADD A PACKED-BCD SCORE AWARD AND REDRAW SIX DIGITS",
+        "CurrentFighterSlot selects the fighter. PendingScoreHundredsBcd stores",
+        "hundreds in packed BCD: $02 means 200 and $10 means 1000. A nonzero",
+        "ScoreAwardLatch skips the routine. Otherwise copy the pending byte to",
+        "the latch, add it to the two-byte round score, then start a separate",
+        "BCD carry chain for the first two bytes of the three-byte total score.",
+        "The final two decimal digits of the total are unchanged. Redraw six",
+        "digits in both buffers, blanking leading zeroes but always drawing the",
+        "last digit. The pending award byte is retained after the call."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 32096,
+      "address_hex": "$007D60",
+      "old_source_comments": [
+        "Clear X before each independent BCD chain; CLR.W D4 preserves X between its two ABCDs."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Clear X before each independent BCD chain; CLR.W D4 preserves X between its two ABCDs."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Clear X before the round-score BCD chain. CLR.W D4 preserves X between its two ABCD instructions."
+      ]
+    },
+    {
+      "address": 32146,
+      "address_hex": "$007D92",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "Clear X again before the independent total-score BCD chain."
+      ]
+    },
+    {
+      "address": 32220,
+      "address_hex": "$007DDC",
+      "old_source_comments": [
+        "HUD blank is eight-row-font index $0A; the five-row initials font uses $10 instead."
+      ],
+      "old_maintained_disassembly_comments": [
+        "HUD blank is eight-row-font index $0A; the five-row initials font uses $10 instead."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "HUD blank glyph is eight-row-font index $0A; the small initials font uses a different blank index."
+      ]
+    },
+    {
+      "address": 32248,
+      "address_hex": "$007DF8",
+      "old_source_comments": [
+        "At the last position, paint the low nibble even if all preceding digits were blanked."
+      ],
+      "old_maintained_disassembly_comments": [
+        "At the last position, paint the low nibble even if all preceding digits were blanked."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "At the sixth digit, draw the low nibble even when all earlier digits were blank."
+      ]
+    },
+    {
+      "address": 32280,
+      "address_hex": "$007E18",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "AWARD WHILE PRESERVING THE PENDING BYTE AND LATCH",
+        "Save PendingScoreHundredsBcd and ScoreAwardLatch, clear the latch,",
+        "call the ordinary award routine, then restore both bytes. The bonus",
+        "caller uses this entry at $BB40. Accumulated scores are not undone.",
+        "Byte pushes and pops through A7 follow 68000 stack alignment.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "AWARD WHILE PRESERVING THE PENDING BYTE AND LATCH",
+        "Save PendingScoreHundredsBcd and ScoreAwardLatch, clear the latch,",
+        "call the ordinary award routine, then restore both bytes. The bonus",
+        "caller uses this entry at $BB40. Accumulated scores are not undone.",
+        "Byte pushes and pops through A7 follow 68000 stack alignment.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "AWARD SCORE WITHOUT CHANGING THE PENDING AWARD STATE",
+        "Save PendingScoreHundredsBcd and ScoreAwardLatch, clear the latch, call",
+        "the normal score routine, then restore both bytes. The accumulated score",
+        "is not restored. Byte stack operations keep the 68000 stack even because",
+        "two bytes are pushed and two bytes are popped."
+      ],
+      "new_comments": []
+    }
+  ]
+}

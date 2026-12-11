@@ -1,0 +1,51 @@
+; R9 ordinary fighter CPU painter contracts. No new CODE ranges or data edits.
+; All new labels are internal code locations, not additional callable routines.
+; Exact bytes and packet bounds: tools/analyze-fighter-painter-contracts.py.
+
+LABEL ReadDrawnFighterEffectPose $009390
+LABEL ReturnFromSelectedFighter $0093C6
+LABEL ResolveFighter0PoseOffset $0093E6
+LABEL ReadFighter0PacketHeader $00942A
+LABEL LocateFighter0MaskPacket $00943E
+LABEL PaintFighter0PacketRow $00945A
+LABEL CompositeFighter0PacketPlanes $009484
+LABEL FinishFighter0PacketList $0094B4
+LABEL ReturnFromFighter0Painter $0094C6
+LABEL ResolveFighter1PoseOffset $0094E6
+LABEL ReadFighter1PacketHeader $00952A
+LABEL LocateFighter1MaskPacket $00953E
+LABEL PaintFighter1PacketRow $00955A
+LABEL CompositeFighter1PacketPlanes $009584
+LABEL FinishFighter1PacketList $0095BA
+LABEL ReturnFromFighter1Painter $0095CC
+LABEL ResolveFighter2PoseOffset $0095EC
+LABEL ReadFighter2PacketHeader $009630
+LABEL LocateFighter2MaskPacket $009644
+LABEL PaintFighter2PacketRow $009660
+LABEL CompositeFighter2PacketPlanes $00968A
+LABEL FinishFighter2PacketList $0096B8
+LABEL ReturnFromFighter2Painter $0096CA
+
+
+
+COMMENT $009424 Capture enable is sampled once into D5.W; no InVBlankService test exists in
+COMMENT $009424 these body painters.
+
+
+COMMENT $00943C Positive painter height H draws H rows; the shared record reader later
+COMMENT $00943C restores (H&$7F)+1.
+
+
+
+
+
+COMMENT $0094C6 Null and completed-list returns share RTS; no Boolean/result register is
+COMMENT $0094C6 defined for both paths.
+
+
+COMMENT $0095CC Direct body entry preserves A6; D0-D7/A0-A5 and condition codes have
+COMMENT $0095CC path-dependent scratch values.
+
+
+COMMENT $0096CA End of all three body painters; $96CC onward is pointer/flag data, not
+COMMENT $0096CA another painter instruction.

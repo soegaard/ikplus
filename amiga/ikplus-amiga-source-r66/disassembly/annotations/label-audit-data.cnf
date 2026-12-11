@@ -1,0 +1,78 @@
+; R15: data aliases, shared work bytes and explicit unresolved fields.
+; Every decision is cataloged in docs/label-audit-data.json.
+LABEL HumanControlledFighter1 $00060A
+LABEL HumanControlledFighter2 $00060B
+LABEL SmallGlyphEdgeHighlightMask $00062E
+LABEL SharedScratchByte1 $000653
+LABEL SharedScratchByte2 $000654
+LABEL HighScoreDrawSourceRow $000655
+LABEL HighScoreSortPairLimit $000656
+LABEL SharedScanIndex $00067C
+LABEL GeometryFirstFighterSlot $00068F
+LABEL GeometrySecondFighterSlot $000690
+LABEL BonusSlot4YInteger $0006C9
+LABEL BonusSlot4VelocityYFraction $0006D3
+LABEL BonusSlot4VelocityYInteger $0006DD
+LABEL BonusSlot4XFraction $0006E7
+LABEL BonusSlot4XInteger $0006F1
+LABEL BonusSlot4VelocityXInteger $0006FB
+LABEL BonusSlot4VelocityXFraction $000705
+LABEL BonusSlot1Flags $00070C
+LABEL BonusSlot2Flags $00070D
+LABEL BonusSlot3Flags $00070E
+LABEL BonusSlot4Flags $00070F
+LABEL BonusSlot5Flags $000710
+LABEL BonusSlot6Flags $000711
+LABEL BonusSlot7Flags $000712
+LABEL BonusSlot8Flags $000713
+LABEL BonusSlot9Flags $000714
+LABEL BonusSlot4Gravity $000719
+LABEL BonusSlot4FloorY $000723
+LABEL BombSlot1State $000748
+LABEL PauseSequenceCursor1 $0007CD
+LABEL PauseSequenceCursor2 $0007CE
+LABEL Fighter1RoundPoints $0007D3
+LABEL Fighter2RoundPoints $0007D4
+LABEL Fighter1HitClass $00080C
+LABEL Fighter2HitClass $00080D
+LABEL Fighter1HitThisPass $00080F
+LABEL Fighter2HitThisPass $000810
+LABEL Fighter1LastNonzeroRequest $000821
+LABEL SharedInputCodeScratch $00084A
+LABEL SceneSpeakerOccupiedStarts $000876
+LABEL SceneSpeakerOccupiedStart2 $000878
+LABEL SceneSpeakerOccupiedEnds $000879
+LABEL SceneSpeakerOccupiedEnd2 $00087B
+LABEL SceneSpeakerOccupiedSpans $00087C
+LABEL SceneSpeakerOccupiedSpan2 $00087E
+LABEL SceneSpeakerFreeRunStart $00087F
+LABEL SceneSpeakerFreeRunLength $000880
+LABEL PlayerMarkerBlinkTicks1 $0008F7
+LABEL SceneSpeakerOccupancyMap $000904
+LABEL HudPauseBlinkColorPair $006B30
+LABEL HudPauseText $006B32
+LABEL HudDemoText $006B37
+LABEL HudTimeLabelText $006B3C
+LABEL BonusShadowHeightWindowAnchor $00C14C
+COMMENT $00062E Mask for extra horizontal glyph-edge pixels; zero disables the edge
+COMMENT $00062E addition, not the glyph body.
+COMMENT $000653 Shared scratch: AI/contact arithmetic, text columns, fighter adjustment and
+COMMENT $000653 BCD glyph conversion use this byte.
+COMMENT $000654 Shared scratch: left playfield clamp boundary $11 or the high-score
+COMMENT $000654 packed-BCD rank accumulator, depending on the caller.
+COMMENT $000656 Byte pair-limit starts at 50 and shrinks after each adjacent-swap sort pass;
+COMMENT $000656 $657 has no assigned role.
+COMMENT $00067C Shared scan index: six contact shapes, visible high-score rows or sort
+COMMENT $00067C pairs; not one fixed fighter slot.
+COMMENT $00084A Shared human/shield input-code work byte; shield selection can replace the
+COMMENT $00084A sampled value with a derived index.
+COMMENT $0008F7 Second HUD-marker blink counter: the indexed loop at $6C8C visits slots 1
+COMMENT $0008F7 and 0 and decrements enabled nonzero counters.
+COMMENT $018CEE The absolute-short LEA loads numeric framebuffer offset $30D0, then adds
+COMMENT $018CEE DisplayFramebufferPtr; it does not call title code.
+COMMENT $018D38 The absolute-short LEA loads numeric framebuffer offset $3D52; it does not
+COMMENT $018D38 read the title-particle work record at that address.
+COMMENT $019778 BackgroundBitmap-2 is the flat background anchor matching both
+COMMENT $019778 framebuffer-minus-two anchors; D5 is added next.
+COMMENT $00C14C Height-window anchor: the painter starts at this address minus twice the
+COMMENT $00C14C accepted height selector, then reads eight words.

@@ -1,0 +1,203 @@
+; Current explanation of fighter body drawing, contact-mask capture and restoration.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/fighter-rendering-r52.json.
+
+BANNER $00648C RESTORE AND DRAW THE THREE FIGHTERS
+BANNER $00648C Restore the recorded strips from the previous foreground frame, then draw
+BANNER $00648C the current fighter poses. Fighter 2 is drawn first. Bit 0 of
+BANNER $00648C ForegroundFighterSelector chooses which of fighters 0 and 1 is drawn last.
+BANNER $00648C The last of those two appears in front where their pixels overlap.
+
+COMMENT $006492 Draw fighter 2 first, then the human-numbered fighter not selected for the
+COMMENT $006492 foreground, and finally the selected foreground fighter. The selector is
+COMMENT $006492 masked to bit 0.
+
+BANNER $009366 FIGHTER BODY-PAINTER DISPATCH TABLE
+BANNER $009366 Four absolute pointers select the fixed painter for slot 0, 1 or 2. Entry 3
+BANNER $009366 repeats the slot-2 painter because the caller masks its index with 3. All
+BANNER $009366 three painters decode the same pose packets but map their planes
+BANNER $009366 differently.
+
+BANNER $009376 DRAW THE CURRENT FIGHTER
+BANNER $009376 Mask CurrentFighterSlot to 0..3, remember that index, and call the selected
+BANNER $009376 body painter. The painter draws the body and its floor shadow. Afterwards,
+BANNER $009376 poses $24..$2F may also draw score and hit-reaction overlays.
+
+BANNER $009390 OPTIONAL HIT-FEEDBACK OVERLAYS
+BANNER $009390 Use the remembered dispatch index to read a pose byte. Only poses $24..$2F
+BANNER $009390 call the three overlay helpers; each helper has its own additional gates.
+BANNER $009390 Index 3 still reads byte $680 after using the slot-2 body painter, so this
+BANNER $009390 continuation does not behave like a normal fourth fighter slot.
+
+BANNER $0093C8 FIGHTER 0 BODY PAINTER
+BANNER $0093C8 Read slot-0 pose, X and facing. The pose table selects normal or mirrored
+BANNER $0093C8 packet data. Each packet contains a signed destination offset, a row count,
+BANNER $0093C8 then three 16-bit source-plane words per row. Their OR is the opacity mask.
+BANNER $0093C8 Fighter 0 writes destination planes as 0, P0, P1, P2. Each packet also
+BANNER $0093C8 records a strip for later background restoration. Optional mask capture ORs
+BANNER $0093C8 the same opacity into the one-bit fighter contact image.
+
+BANNER $0093E6 RESOLVE THE POSE PACKET LIST
+BANNER $0093E6 The unsigned pose byte indexes one of 96 longword offsets. Facing zero uses
+BANNER $0093E6 the original table; any nonzero facing uses the generated mirrored table.
+BANNER $0093E6 Both offsets are relative to $48220. A zero pointer returns immediately. A
+BANNER $0093E6 nonzero pointer to an empty list still reaches the finish path and shadow.
+
+COMMENT $0093F8 The subword phase is 2*(X AND 7), so the painter uses even rotations 0..14.
+COMMENT $0093F8 This routine treats X as a byte and performs no horizontal clipping.
+
+COMMENT $009416 A5 = DrawFramebufferPtr + $3BFC + ((X AND $F8) >> 2). $3BFC is screen row 96
+COMMENT $009416 minus four bytes, before the packet offset is added.
+
+BANNER $00942A READ ONE POSE-PACKET HEADER
+BANNER $00942A MOVEA.W sign-extends the stored destination offset. A zero whole count word
+BANNER $00942A ends the packet list. Otherwise append destination.L and the original
+BANNER $00942A count.W to the restoration list, then draw the low-seven-bit count as H
+BANNER $00942A rows. Known retail packets use heights 1..74. No local list-capacity check
+BANNER $00942A exists.
+
+COMMENT $009434 Append one six-byte restoration record. The painter does not write a new
+COMMENT $009434 terminator or check whether the fixed restoration-list storage is full.
+
+BANNER $00943E MAP THE SCREEN STRIP TO THE ONE-BIT FIGHTER MASK
+BANNER $00943E Let delta be destination minus DrawFramebufferPtr. Divide delta by 160, then
+BANNER $00943E use FighterMaskWritePtr + 40*quotient + remainder. The remainder is kept as
+BANNER $00943E a flat byte offset; it is not reduced modulo 40. Capture, when enabled, ORs
+BANNER $00943E the body opacity into this mask and advances forty bytes per painted row.
+
+BANNER $00945A PAINT ONE FIGHTER-PACKET ROW
+BANNER $00945A Read P0, P1 and P2 as zero-extended words, rotate them by the subword phase,
+BANNER $00945A then swap halves to align the pixels. Their OR is opacity M. Each
+BANNER $00945A destination plane uses (old AND NOT M) OR mapped-source. A1 advances one
+BANNER $00945A 160-byte screen row. The packet loop does not clip X or Y.
+
+COMMENT $00947A When fighter-mask capture is enabled, OR opacity into the current one-bit
+COMMENT $00947A row before inverting it for the four destination-plane writes.
+
+COMMENT $009484 Fighter 0 plane map: destination planes 0..3 receive 0, P0, P1 and P2.
+COMMENT $009484 Source color indexes 1..7 therefore become screen indexes 2,4,6,8,10,12,14.
+
+BANNER $0094B4 FINISH A NONNULL FIGHTER-0 POSE
+BANNER $0094B4 Publish the advanced restoration cursor, then draw the pose-dependent floor
+BANNER $0094B4 shadow using the same base address and subword phase. A null pose pointer
+BANNER $0094B4 skips this path; an empty packet list reaches it with an unchanged cursor.
+BANNER $0094B4 The direct body-painter entry preserves A6 only; other registers are
+BANNER $0094B4 scratch.
+
+BANNER $0094C8 FIGHTER 1 BODY PAINTER
+BANNER $0094C8 Use slot-1 pose, X and facing with the same packet format, coordinate rules,
+BANNER $0094C8 restoration records and optional fighter-mask capture as slot 0. The only
+BANNER $0094C8 pixel difference is the destination-plane map described below.
+
+COMMENT $0094E6 This fixed entry always reads slot-1 fields at $67E/$681/$684, independent
+COMMENT $0094E6 of CurrentFighterSlot and the remembered dispatch index.
+
+COMMENT $00952A Use the same signed packet offset, whole-word terminator, raw restoration
+COMMENT $00952A record and low-seven-bit row count as the fighter-0 decoder.
+
+COMMENT $00953E Calculate the slot-1 fighter-mask address with the same flat display-offset
+COMMENT $00953E formula.
+
+COMMENT $00955A Decode and align the three source-plane words; their OR is the opacity mask.
+
+COMMENT $00957E Capture body opacity in the writable work mask. Contact tests use the
+COMMENT $00957E separately published read mask, which can represent the previously published
+COMMENT $00957E frame.
+
+BANNER $009584 FIGHTER 1 DESTINATION-PLANE MAP
+BANNER $009584 Under the opacity mask, write P1, P0, P1 and P2 to destination planes 0..3.
+BANNER $009584 Source indexes 1..7 become screen indexes 2,5,7,8,10,13,15. Palette/Copper
+BANNER $009584 state supplies the displayed colors; these values are planar color indexes.
+
+COMMENT $0095BA Publish the restoration cursor, then draw the slot-1 floor shadow with the
+COMMENT $0095BA same base address and phase used by its body.
+
+BANNER $0095CE FIGHTER 2 BODY PAINTER
+BANNER $0095CE Use slot-2 pose, X and facing with the shared packet decoder,
+BANNER $0095CE restoration-list format and optional fighter-mask capture. Its
+BANNER $0095CE destination-plane map differs from the other two fighters.
+
+COMMENT $0095EC This fixed entry always reads slot-2 fields at $67F/$682/$685, even when
+COMMENT $0095EC dispatch-table index 3 selected the same painter.
+
+COMMENT $009630 Use the shared packet-header rules. No local pose-table or restoration-list
+COMMENT $009630 capacity check is added for slot 2.
+
+COMMENT $009644 Calculate the slot-2 fighter-mask address with the same flat display-offset
+COMMENT $009644 formula.
+
+COMMENT $009660 Use the slot-1 row decoder rules; the later destination-plane map differs.
+
+COMMENT $009684 When enabled, capture the same opacity used by the other two body painters.
+
+BANNER $00968A FIGHTER 2 DESTINATION-PLANE MAP
+BANNER $00968A Under the opacity mask, write P1, P0, zero and P2 to destination planes
+BANNER $00968A 0..3. Source indexes 1..7 become screen indexes 2,1,3,8,10,9,11. The cleared
+BANNER $00968A destination plane does not change the separate opacity captured for contact.
+
+COMMENT $0096B8 Publish the restoration cursor, then draw the slot-2 floor shadow with the
+COMMENT $0096B8 same base address and phase used by its body.
+
+BANNER $0096CC ONE-BIT CONTACT-MASK POINTERS
+BANNER $0096CC Two read pointers name the published fighter and secondary masks. Two write
+BANNER $0096CC pointers name the masks being built for the drawing buffer. The following
+BANNER $0096CC word flags independently enable fighter-body and secondary-mask capture.
+BANNER $0096CC Each one-bit image is 320 by 200 pixels with forty bytes per row.
+
+COMMENT $0096D8 SecondaryMaskWritePtr is used for the shield in ball mode and the kick
+COMMENT $0096D8 region in bomb mode. FighterMaskCaptureEnabled at $96DC controls body
+COMMENT $0096D8 capture; SecondaryMaskCaptureEnabled at $96DE controls this second image.
+
+
+
+BANNER $00ADAE RESTORE THE LOWER SCENE AND RESET BOTH LIST HEADS
+BANNER $00ADAE Copy the clean lower scene into both fixed framebuffers, then clear the
+BANNER $00ADAE first six bytes of each fighter restoration list. This creates an immediate
+BANNER $00ADAE zero terminator; it does not clear the full 360-byte list storage.
+
+BANNER $00ADCE RESTORE THE LOWER SCENE IN BOTH FIXED FRAMEBUFFERS
+BANNER $00ADCE Save DrawFramebufferPtr, restore buffer $78000, restore buffer $70000, then
+BANNER $00ADCE put the original pointer back. The called routine copies rows 117..199.
+
+BANNER $00ADF4 COPY THE CLEAN LOWER SCENE
+BANNER $00ADF4 Copy 83 complete four-plane rows from BackgroundBitmap to the selected draw
+BANNER $00ADF4 buffer, starting at byte offset $4920 (screen row 117). Each row is 160
+BANNER $00ADF4 bytes. This broad restore removes lower-scene UI and message graphics as
+BANNER $00ADF4 well as fighters.
+
+BANNER $00AE4A RESTORE A FIGHT FRAME BEFORE REDRAWING
+BANNER $00AE4A Replay the current list of recorded fighter strips from the clean
+BANNER $00AE4A background, then clear the separate eight-row floor-shadow plane. Body
+BANNER $00AE4A strips and floor shadows therefore use different cleanup paths.
+
+BANNER $00AE58 PREPARE TO READ THE FIGHTER RESTORATION LIST
+BANNER $00AE58 Load the current list base. Sample the fighter and secondary mask-capture
+BANNER $00AE58 flags once for the whole scan. D3 counts records; D6 remains zero for
+BANNER $00AE58 optional mask clears.
+
+BANNER $00AE6C READ ONE SIX-BYTE RESTORATION RECORD
+BANNER $00AE6C Each record is destination.L followed by the original packet count.W. A zero
+BANNER $00AE6C destination or zero whole count ends the scan. The pre-read limit accepts at
+BANNER $00AE6C most 59 records. Mask the count with $7F and use it directly as a DBF
+BANNER $00AE6C counter, so a normal stored height H restores H+1 rows. The full list is
+BANNER $00AE6C cleared on exit.
+
+COMMENT $00AE76 Read the destination longword first. Zero marks the end of the active
+COMMENT $00AE76 records.
+
+COMMENT $00AE82 No subtraction follows this mask: the row body runs (stored count AND $7F)+1
+COMMENT $00AE82 times.
+
+COMMENT $00AE8A For mask cleanup use o=destination AND $7FFE, then 40*(o DIV 160)+(o MOD
+COMMENT $00AE8A 160). This flat-offset conversion is not always the same as 40*Y plus a
+COMMENT $00AE8A screen column.
+
+BANNER $00AEBC RESTORE ONE RECORDED FOUR-PLANE ROW
+BANNER $00AEBC Copy one longword at offsets 0,40,80,120 from the clean background to the
+BANNER $00AEBC drawing buffer. If the sampled capture flags are nonzero, clear the matching
+BANNER $00AEBC longword in the fighter and/or secondary one-bit masks. Screen and
+BANNER $00AEBC background advance by 160 bytes; enabled mask pointers advance by forty.
+
+COMMENT $00AEF8 After a terminator or record-limit exit, clear the fixed 360-byte
+COMMENT $00AEF8 restoration list before returning.
+

@@ -1,0 +1,4447 @@
+{
+  "addresses": [
+    50596,
+    50604,
+    50702,
+    50862,
+    50888,
+    50904,
+    50908,
+    50938,
+    50978,
+    51006,
+    51046,
+    51070,
+    51138,
+    51140,
+    51246,
+    51338,
+    51420,
+    51462,
+    51470,
+    51504,
+    51530,
+    51548,
+    51572,
+    51574,
+    51586,
+    51614,
+    51620,
+    51634,
+    51664,
+    51670,
+    51674,
+    51680,
+    51718,
+    51754,
+    51828,
+    51834,
+    51840,
+    51864,
+    51876,
+    51912,
+    51944,
+    51964,
+    51988,
+    51992,
+    51996,
+    52012,
+    52026,
+    52032,
+    52064,
+    52220,
+    52254,
+    52268,
+    52292,
+    52326,
+    52342,
+    52388,
+    52416,
+    52466,
+    52534,
+    52616,
+    52620,
+    52634,
+    52668,
+    52674,
+    52698,
+    52740,
+    52806,
+    52828,
+    52888,
+    52912,
+    52926,
+    52930,
+    52976,
+    53006,
+    53020,
+    53196,
+    53234,
+    53254,
+    53260,
+    53280,
+    53284,
+    53302,
+    53332,
+    53344,
+    53378,
+    53388,
+    53420,
+    53432,
+    53528,
+    53544,
+    53560,
+    53594,
+    53680,
+    53686,
+    53702,
+    53710,
+    53732,
+    53776,
+    53786,
+    53802,
+    53806,
+    53820,
+    53880
+  ],
+  "new_rendered_comment_lines": 321,
+  "new_revision": "R57",
+  "note": "Exact R56 comments replaced or removed by the R57 bomb-bonus editorial authority.",
+  "old_listing_comments": {
+    "$00C5A4": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C5AC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB BONUS: RUN EACH ELIGIBLE HUMAN TURN",
+        "Prepare collision capture and try player slots 1 and 0. Each active human can",
+        "kick bombs while VBlank services bombs, fuses and fragments. Draining all",
+        "objects after 32 successful spawns awards 5,000 points. A fragment hit fails",
+        "the turn. Finish by restoring the scene, masks and saved fight speed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "$00C60E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "START ONE BOMB-BONUS PLAYER TURN",
+        "Skip a slot without human control. Reset ten object slots, spawn/fuse state and",
+        "player hit state; show the start message, then enable drawing and VBlank object",
+        "service before entering the outcome loop.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C6AE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WAIT FOR BOMB-BONUS SUCCESS OR FAILURE",
+        "Service foreground frames. A player hit starts the reaction path. Success",
+        "requires the spawning-complete latch and an active-object count of zero, then",
+        "awards 5,000 points and shows the success message.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C6C8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "AWARD BOMB-BONUS COMPLETION",
+        "The foreground gate requires no player hit, spawning complete and",
+        "an active-object count of zero from the ordered object scan.",
+        "A later spawn attempt sets completion after 32 successful births.",
+        "Repeated stores keep a latch set; they do not count completed bombs.",
+        "D0.B is zero here: clear the score latch before loading $50 BCD hundreds.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": []
+    },
+    "$00C6D8": {
+      "comments": [
+        "Award 5000 points to the current bonus player."
+      ],
+      "label_offsets": []
+    },
+    "$00C6DC": {
+      "comments": [
+        "After awarding, show the success message with a 100-tick hold."
+      ],
+      "label_offsets": []
+    },
+    "$00C6FA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BEGIN THE BOMB-BONUS HIT REACTION",
+        "Set hit class 1, force the selected reaction move and stop ordinary control.",
+        "Continue presenting frames while the reaction and existing objects drain.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00C722": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C73E": {
+      "comments": [
+        "After the drain, $C75A clears BallBonusEnabled ($69F), exactly as encoded in the retail image."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C766": {
+      "comments": [
+        "Success and drained failure join here. Decrement the player slot;",
+        "try the remaining slot or finish the round when the result is negative."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C77E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "LEAVE THE BOMB BONUS",
+        "Wait, reset the bonus scene, restore the lower scene and saved fight speed,",
+        "disable both collision-mask captures and bomb service, then return in fight mode.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00C7C2": {
+      "comments": [
+        "Return in mode 1 with bomb service and both capture words disabled,",
+        "collision masks cleared and the saved fight speed restored."
+      ],
+      "label_offsets": []
+    },
+    "$00C7C4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESET THE BOMB-BONUS SCENE IN BOTH DISPLAY BUFFERS",
+        "WHAT THE PLAYER SEES:",
+        "Old fighters and messages are removed before or after a turn.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Set all three pose IDs to $57, whose retail drawing packet is",
+        "empty, with X=120 and facing=1. Restore, update the message,",
+        "draw the selected fighter and swap twice to update both buffers.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "$00C82E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SERVICE ONE FOREGROUND BOMB-BONUS FRAME",
+        "Restore the scene and message, update the player unless hit, draw the fighter,",
+        "kick strip and central explosions, filter shadows, publish the frame and service",
+        "pose sounds. Fuse and fragment state advances separately in VBlank.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C88A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE BOMB-KICK CONTACT STRIP",
+        "Poses $20 and $15 can kick during their early hold.",
+        "The signed hold-byte test admits values below three; initialized holds",
+        "use 0..120. Coarse X depends on position, facing and pose span.",
+        "Draw one row at Y=184 from graphic $22DBC (first-plane word $AA00).",
+        "With $96DE enabled, the shared painter records opacity in the second",
+        "collision bitmap. In bomb mode this is the kick strip, not a shield.",
+        "Drawing the strip does not itself establish bomb contact.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$00C8DC": {
+      "comments": [
+        "Facing zero: strip X = fighter X + pose span - 4, modulo 256.",
+        "Pose $20 has span 36, giving fighter X + 32."
+      ],
+      "label_offsets": []
+    },
+    "$00C906": {
+      "comments": [
+        "Draw and capture strip opacity; bomb overlap and kick admission are",
+        "tested later by RestoreBombAndCheckKick."
+      ],
+      "label_offsets": []
+    },
+    "$00C90E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB OBJECT DISPATCH: EIGHT ABSOLUTE HANDLER POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "A bomb waits, burns part of its fuse, can wait again, then finishes",
+        "burning and bursts into a blast plus fragments.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Big-endian longword pointers indexed by (state AND 7)*4:",
+        "0=no-op, 1=initial wait, 2=early fuse, 3=middle wait, 4=late fuse,",
+        "5=no-op here (foreground blast), 6=fragment update, 7=no-op.",
+        "This table must remain data; its entries are not instructions.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00C930": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "VBLANK SERVICE FOR TEN BOMB OBJECT SLOTS",
+        "Return unless bomb service is enabled in mode 7. Visit slots 0 through 9 and",
+        "count active flags before each state handler. New fragments placed in later",
+        "slots can be serviced during the same scan. If the player is unhit, try a spawn.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C94A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COUNT AN ACTIVE SLOT BEFORE RUNNING ITS CURRENT STATE",
+        "WHAT THE PLAYER SEES:",
+        "Existing objects continue moving after a hit while new arrivals stop.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Test the WHOLE flags byte for nonzero; bit 0 alone is not the gate.",
+        "Count it, then dispatch through (separate state byte AND 7)*4.",
+        "State 5 still counts while its foreground blast awaits retirement.",
+        "Mutations of later slots are observed later in this same 0..9 scan.",
+        "Post-scan spawning is uncounted and undrawn until a later service;",
+        "it does not replace CurrentBonusObjectSlot, which has reached 10.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00C95C": {
+      "comments": [
+        "Count is incremented before the handler can deactivate this slot."
+      ],
+      "label_offsets": []
+    },
+    "$00C974": {
+      "comments": [
+        "Eight state slots resolve to six routines; 0,5,7 all call BombObjectNoOp."
+      ],
+      "label_offsets": []
+    },
+    "$00C976": {
+      "comments": [
+        "Increasing slot order lets freshly created later fragments update now."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C982": {
+      "comments": [
+        "A hit suppresses this new-spawn call; it did not suppress the preceding active handlers."
+      ],
+      "label_offsets": []
+    },
+    "$00C99E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SPAWN BOMBS INTO TWO RESERVED SLOT GROUPS",
+        "At countdown expiry, shorten the next interval and require one whole reserved",
+        "group to be free. A busy attempt still consumes the countdown. The first six",
+        "columns are scripted; later columns are random. Stop after 32 successful spawns.",
+        "Fuse wait is copied from the current global base, which decreases over the turn.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "$00C9A4": {
+      "comments": [
+        "BLT is SIGNED on the count byte; the initialized domain is 0..32, not every possible byte."
+      ],
+      "label_offsets": []
+    },
+    "$00C9B2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PAUSE OR EXPIRE THE BYTE SPAWN COUNTDOWN",
+        "WHAT THE PLAYER SEES:",
+        "Messages delay new arrivals; occupied groups can delay them further.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The signed spawn-count >=32 completion test has already run.",
+        "A visible message returns without decrement. Otherwise SUBQ.B",
+        "attempts only when its result is zero: an incoming zero wraps to",
+        "$FF, so another 255 eligible countdown visits precede the attempt.",
+        "The interval is zero-extended before its word comparison with 16.",
+        "Reload max(interval,16)-8 BEFORE either reserved-group vacancy test.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00C9D0": {
+      "comments": [
+        "Clamp the pre-subtraction interval to 16; subtracting eight below",
+        "gives a minimum reloaded interval of eight on the initialized path."
+      ],
+      "label_offsets": []
+    },
+    "$00C9D6": {
+      "comments": [
+        "Interval is reduced before checking whether a complete slot group is free."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C9DA": {
+      "comments": [
+        "Even a busy-group return keeps both the reduced interval and the reloaded countdown."
+      ],
+      "label_offsets": []
+    },
+    "$00C9E0": {
+      "comments": [
+        "Prefer parent 0 only when flags in all five slots {0,2,3,4,5} are zero."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CA06": {
+      "comments": [
+        "Parent 1 needs all five flags {1,6,7,8,9} zero; state bytes are not consulted."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CA2A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ALLOCATE A BOMB IN THE SELECTED RESERVED GROUP",
+        "D1.W selects parent 0/1; D2.W is its first fragment slot, 2/6.",
+        "Increment the successful-birth count, set parent flags/state to one",
+        "and initialize motion/fuse fields. Copy the old wait base before reducing",
+        "it.",
+        "Clear four fragment flags and five saved framebuffer longwords.",
+        "This is not a whole-record clear: fragment state, fractions, bounce",
+        "counts and other fields remain, as do the saved shadow pointers.",
+        "Drawing begins on the next object update.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00CA74": {
+      "comments": [
+        "Copy the current wait before the later count-27 rule clears its base."
+      ],
+      "label_offsets": []
+    },
+    "$00CA7A": {
+      "comments": [
+        "Clear the newly spawned bomb's central-explosion pose cursor to zero."
+      ],
+      "label_offsets": []
+    },
+    "$00CA80": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "READ THE SCRIPT CURSOR BEFORE SELECTING A COLUMN",
+        "WHAT THE PLAYER SEES:",
+        "Six initial positions precede positions selected from a random byte.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Read and increment a WORD cursor. Fetch table[cursor] before the",
+        "signed word comparison with 6. Normal cursors 6..31 discard that",
+        "fetched byte, including later reads into following instruction bytes.",
+        "These reads do not extend the ten stored column bytes into a table.",
+        "Later columns are (random AND 15)+3; coarse X is column*8+16.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00CA98": {
+      "comments": [
+        "For cursor>=6 this fetched byte is overwritten by the random column."
+      ],
+      "label_offsets": []
+    },
+    "$00CAA4": {
+      "comments": [
+        "After six scripted births, choose column (random AND 15)+3.",
+        "The following conversion gives coarse X = column*8+16."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CAC8": {
+      "comments": [
+        "Fragment flags are reset here; their stale state values are harmless while flags are zero."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CAE8": {
+      "comments": [
+        "Clear parent and four reserved fragment saved framebuffers, not saved shadow pointers."
+      ],
+      "label_offsets": []
+    },
+    "$00CAFC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "REDUCE THE WAIT USED BY FUTURE ALLOCATIONS AND STATE ONE",
+        "WHAT THE PLAYER SEES:",
+        "Later bombs spend less time in the waiting parts of their fuse.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Signed base>=4 subtracts two; new signed spawn count>=27 clears it.",
+        "From initialized base 48, spawns 1..23 copy 48,46,...,4;",
+        "spawns 24..27 copy 2 and spawns 28..32 copy 0. The 27th copy",
+        "precedes clearing the global base. State one reloads that live base",
+        "later, so its saved middle wait may be shorter than its first wait.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00CB14": {
+      "comments": [
+        "From birth 27 onward, clear the base after copying the initial wait.",
+        "On the initialized sequence, birth 27 keeps wait two; later births copy",
+        "zero."
+      ],
+      "label_offsets": []
+    },
+    "$00CB18": {
+      "comments": [
+        "Preserve this original NOP as the join after the count-27 base-wait decision."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CB1C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB STATE 1: INITIAL FUSE WAIT",
+        "Restore the old drawing and test a kick, then decrement the byte wait. At zero",
+        "or negative, enter state 2 and reload from the current global wait base.",
+        "Physics and drawing continue; a kick does not reset the fuse.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00CB2C": {
+      "comments": [
+        "Byte underflow from zero to $FF satisfies BMI immediately."
+      ],
+      "label_offsets": []
+    },
+    "$00CB3A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ADVANCE THE WAIT STATE USING THE DECREMENTED BYTE FLAGS",
+        "WHAT THE PLAYER SEES:",
+        "Finishing the first wait starts the early fuse without stopping motion.",
+        "HOW THE DATA IS REPRESENTED:",
+        "SUBQ.B then BMI/BEQ means RESULT zero or bit 7 set advances state.",
+        "Inputs $00/$01/$81..$FF advance; $80 becomes $7F and keeps waiting.",
+        "State one reloads the current base and still calls shared physics.",
+        "State three uses the same decrement test, enters four without a",
+        "reload, and also moves on that visit. No phase increment happens here.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00CB40": {
+      "comments": [
+        "Reload the live wait base, not the original spawn wait. An existing",
+        "bomb can therefore enter state 2 with zero after the base has been cleared."
+      ],
+      "label_offsets": []
+    },
+    "$00CB60": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FUSE GRAPHICS: POINTER TABLE WITH A CLAMPED INDEX",
+        "WHAT THE PLAYER SEES:",
+        "A sequence of small graphics shows the fuse changing above a bomb.",
+        "HOW THE DATA IS REPRESENTED:",
+        "39 absolute longword pointers are stored. The renderer uses",
+        "min(fusePhase AND 63,35), so entries 36..38 are not selected.",
+        "Draw/restore passes height 13 and bodyY-8 to the shared painter.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "$00CBFC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB STATE 2: EARLY FUSE",
+        "Every fourth master tick increments the fuse phase. At phase 26, enter the middle",
+        "wait if its byte is nonzero; otherwise explode. Other visits keep moving and",
+        "drawing the bomb.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00CC1E": {
+      "comments": [
+        "ADDQ.B wraps before the signed comparison with 26."
+      ],
+      "label_offsets": []
+    },
+    "$00CC2C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SELECT A MIDDLE WAIT OR AN EARLY EXPLOSION",
+        "WHAT THE PLAYER SEES:",
+        "A nonzero saved wait pauses the fuse; zero omits the final fuse stage.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A gated byte increment just reached signed phase>=26. Any nonzero",
+        "wait enters state 3 and still moves/draws. Zero calls fragment",
+        "creation and returns without this visit's movement or bomb redraw.",
+        "Late-fuse explosion similarly skips movement after signed phase>35.",
+        "Ordinary phases end at 26 or 36; arbitrary negative phase bytes",
+        "do not satisfy these signed comparisons merely by being above $7F.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00CC44": {
+      "comments": [
+        "A zero saved middle wait skips the remaining fuse stages.",
+        "Create fragments and return without this visit's movement or bomb redraw.",
+        "The shared explosion routine makes three fragments if the other parent",
+        "is active, otherwise four, and changes this parent to state 5."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CC66": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB STATE 3: MIDDLE FUSE WAIT",
+        "Restore and test a kick, decrement the wait, and enter the late fuse at zero or",
+        "negative. Physics and drawing continue during the wait.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00CC76": {
+      "comments": [
+        "The N/Z test is on the wrapped result, not a signed comparison of the original wait."
+      ],
+      "label_offsets": []
+    },
+    "$00CCA4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB STATE 4: LATE FUSE",
+        "Every fourth master tick increments the phase. A signed new phase above 35",
+        "creates fragments and starts the central explosion; otherwise the bomb continues",
+        "its normal physics and drawing.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00CCC0": {
+      "comments": [
+        "ADDQ.B wraps before the signed comparison with 35; normal final increment is 35 to 36."
+      ],
+      "label_offsets": []
+    },
+    "$00CCF2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CENTRAL BOMB EXPLOSION: NINE POSE IDS AND ONE SENTINEL",
+        "WHAT THE PLAYER SEES:",
+        "A circular blast expands and disperses at the bomb location.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ten bytes are stored: pose IDs $49..$51 followed by $FF.",
+        "Spawn clears the cursor. Drawing advances through indices",
+        "0..8, then index 9 clears the active parent and its state.",
+        "The instruction masks with $0F, but this is not a 16-byte",
+        "pose table; normal termination occurs at the tenth byte.",
+        "DrawBombExplosion saves fighter 2's pose/X/facing and mask",
+        "capture flag, substitutes this art, draws, then restores them.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00CD36": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE CENTRAL BOMB EXPLOSION",
+        "Temporarily borrow fighter slot 2 to draw nine explosion poses at bomb X minus 8.",
+        "Disable fighter-mask capture during the draw and restore all borrowed fighter",
+        "state before returning. The first pose requests the explosion sound.",
+        "The $FF sentinel or an out-of-range X retires the parent object.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "$00CD88": {
+      "comments": [
+        "Old explosion cursor zero, after X clipping: request ID $10 before advancing the cursor."
+      ],
+      "label_offsets": []
+    },
+    "$00CD8C": {
+      "comments": [
+        "Increment the stored cursor but index this pose with the old cursor retained in D0."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CD9A": {
+      "comments": [
+        "Select an explosion POSE; fragments use another graphics/state path."
+      ],
+      "label_offsets": []
+    },
+    "$00CDBC": {
+      "comments": [
+        "Direct painter call bypasses DrawSelectedFighter's hit-overlay dispatch."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CDC2": {
+      "comments": [
+        "Both draw and retirement restore borrowed fighter-2 bytes and the capture word."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CDDA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB STATE 6: MOVE AND SPIN A FRAGMENT",
+        "Restore/test the previous fragment, run shared physics, then add a signed spin",
+        "step selected by slot low bits and master-tick low bits. Phase wraps modulo 8;",
+        "graphic kind selects one of four artwork banks.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00CE04": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SPIN ONLY A FRAGMENT THAT SURVIVED SHARED MOVEMENT",
+        "WHAT THE PLAYER SEES:",
+        "Surviving pieces change their silhouette as they travel.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The old image was restored first; retired flags skip spin and draw.",
+        "Rows are 4*(slot AND 3); columns are tick AND 3. Both reserved",
+        "groups give piece ordinals 0..3 the same row order 2,3,0,1.",
+        "ADD.B then AND 7 implements signed step modulo eight even for $FF.",
+        "A new later slot starts at phase 7 but can spin before its first draw",
+        "during the scan that created it. Its cleared old pointer skips contact.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00CE46": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE A FRAGMENT AND TEST PLAYER CONTACT",
+        "Use the saved framebuffer and old coordinates. First-mask overlap sets the player",
+        "hit latch once, selects reaction $11 or $12 from velocity/facing, requests the",
+        "hit sound and reverses both fragment velocities. The fragment is not deleted.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00CE5C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONSUME THE OLD FRAGMENT DRAWING BEFORE CONTACT AND MOTION",
+        "WHAT THE PLAYER SEES:",
+        "A piece's previous silhouette is removed before the next one is drawn.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear the nonzero saved framebuffer BEFORE the raw OR/contact helper.",
+        "Shape uses current retained kind/phase and old position, with nine",
+        "rows. Helper D3 is first-mask overlap; D4 has no hit role here.",
+        "The helper itself does not test active flags; its normal state-six",
+        "caller was admitted by the service, then checks flags again on return.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00CE98": {
+      "comments": [
+        "Fraction ROXL.B supplies its old bit 7 to ROXL.W; the shared nine-bit X mask drops stale high bits."
+      ],
+      "label_offsets": []
+    },
+    "$00CEB0": {
+      "comments": [
+        "D3 tests the published fighter-body bitmap, not the second (kick) bitmap.",
+        "The work bitmap and current RAM pose may already describe a newer pose;",
+        "their contents cannot substitute for the published collision silhouette."
+      ],
+      "label_offsets": []
+    },
+    "$00CEBE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HANDLE THE FIRST FRAGMENT BODY CONTACT",
+        "Request sound $11 now; queue the same ID with delay 3. Set impact",
+        "cooldown to 50 and latch BonusPlayerHit. Leave this piece's flags/state.",
+        "The original X-velocity sign XOR facing bit 0 chooses reaction $11/$12.",
+        "Reverse both split velocities; the caller then moves the fragment with",
+        "gravity on the same visit. Later overlaps still restore the old drawing",
+        "but the hit latch prevents another reaction or velocity reversal.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "$00CEC2": {
+      "comments": [
+        "Same ID $11 is delayed by 3 eligible services as well as requested immediately below."
+      ],
+      "label_offsets": []
+    },
+    "$00CEF0": {
+      "comments": [
+        "ASL.B then ROXL.B moves the original integer sign bit into bit 0."
+      ],
+      "label_offsets": []
+    },
+    "$00CF0E": {
+      "comments": [
+        "First contact does not retire the piece; shared movement decides whether it survives afterward."
+      ],
+      "label_offsets": []
+    },
+    "$00CF1C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW A FRAGMENT AS A MASKED DARK SILHOUETTE",
+        "WHAT THE PLAYER SEES:",
+        "Small dark pieces tumble away from an explosion.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Save VBlankFramebufferPtr in the slot's previous-framebuffer",
+        "longword. Source address is $1DC94 + $640*(kind AND 3)",
+        "+ 2*(phase AND 7). Pass pixel X, Yinteger+96 and nine rows to",
+        "ClearSpriteSilhouette; all four planes are cleared",
+        "under its one-plane shape. This is CPU bitmap work, not a",
+        "hardware-sprite channel or a reuse of the ball sprite table.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00CFCC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CREATE THREE OR FOUR BOMB FRAGMENTS",
+        "Only parent slots 0 and 1 are accepted. Use that parent's reserved four-slot",
+        "group; create three pieces when the other parent is active, otherwise four.",
+        "Each piece gets state 6, gravity, floor, kind, phase and sampled velocities.",
+        "Existing fraction and bounce bytes in target slots are retained. The first piece",
+        "reads the unaligned parent X before later pieces use the masked X.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        8
+      ]
+    },
+    "$00CFF2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CHOOSE THREE OR FOUR PIECES FROM THE OTHER PARENT'S FLAGS",
+        "WHAT THE PLAYER SEES:",
+        "A burst can produce three or four separately moving pieces.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Accepted current slots are exactly 0/1. Other-parent flags nonzero",
+        "choose three, including an active state-five central blast. Otherwise",
+        "choose four. The entry does not verify that its target slots are free.",
+        "The ordinary spawner reserved the entire group and cleared its old",
+        "drawing pointers earlier; creation depends on that caller lifecycle.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00D006": {
+      "comments": [
+        "D3 already holds three or four; D6 starts the fragment ordinal at zero."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D00C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "INITIALIZE A FRAGMENT WITHOUT CLEARING ITS WHOLE RECORD",
+        "WHAT THE PLAYER SEES:",
+        "Pieces begin around the bomb and then move under their own gravity.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Write integer X/Y, both velocities, flags/state, kind, phase,",
+        "gravity and floor. Keep the target's X/Y fractions, bounce count,",
+        "shared sprite kind and unused fuse/blast bytes. Do not copy the",
+        "parent's fractions into a newly imagined packed position record.",
+        "Only the first piece reads the original parent X; AND $F8 changes",
+        "the parent before later reads. X/Y offset additions are byte-wrapped.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00D020": {
+      "comments": [
+        "First piece X is the original parent byte; later pieces use aligned X plus 0/4."
+      ],
+      "label_offsets": []
+    },
+    "$00D024": {
+      "comments": [
+        "Align the parent only after reading this iteration's original X."
+      ],
+      "label_offsets": []
+    },
+    "$00D036": {
+      "comments": [
+        "Y offsets $FE/$02 are added modulo 256, preserving the target's old Y fraction."
+      ],
+      "label_offsets": []
+    },
+    "$00D054": {
+      "comments": [
+        "Phase starts at 7; the same-scan fragment step may change it before its first drawing."
+      ],
+      "label_offsets": []
+    },
+    "$00D060": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COPY PARENT VX THEN ADD TWO TABLE BYTES WITHOUT CARRY",
+        "WHAT THE PLAYER SEES:",
+        "The pieces inherit horizontal direction with a table-selected spread.",
+        "HOW THE DATA IS REPRESENTED:",
+        "First random call uses bits 1..4 for one of sixteen VX adjustments;",
+        "a separate call selects VY. No independence of RNG results is implied.",
+        "ADD.B low, LSR.W 8, ADD.B high omits the fractional carry. Relative",
+        "to word addition it loses $0100 exactly when the low sum carries.",
+        "Audited ordinary bomb VX is 0 or +/-$0100, with fraction zero, so",
+        "all 48 normal-parent/table pairs happen to agree with word addition.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00D082": {
+      "comments": [
+        "Separate byte additions: no ADDX carry into the high VX byte below.",
+        "Preserve this byte ADD even though normal parent fractions make the carry difference inactive."
+      ],
+      "label_offsets": []
+    },
+    "$00D08C": {
+      "comments": [
+        "Consume another random byte for VY; each created piece makes two calls in this order."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D0AC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "KEEP THE PARENT ACTIVE FOR THE SEPARATE CENTRAL BLAST",
+        "WHAT THE PLAYER SEES:",
+        "The central blast can remain while its fragments travel independently.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Set only parent state=5 here. Preserve parent flags, velocities and",
+        "explosion cursor; the earlier spawn initialized the cursor to zero.",
+        "State five dispatches to a no-op in this service and keeps counting.",
+        "Foreground blast drawing later clears parent flags/state. That separate",
+        "event does not retire, reset or reunite its reserved fragment slots.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00D0B8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE BOMB BODY, FUSE AND FLOOR MARK",
+        "Clear the ten-row dark body mask, then draw a clamped 13-row fuse eight rows",
+        "above it. Save the framebuffer for later restoration/contact. The floor mark is",
+        "managed through the separate shadow pointer.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00D118": {
+      "comments": [
+        "Draw selects min(phase AND 63,35); restore below uses the identical index rule."
+      ],
+      "label_offsets": []
+    },
+    "$00D128": {
+      "comments": [
+        "Draw and restore both mask the phase, clamp it to 35, then scale to a longword pointer."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D138": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COMMIT THE BOMB DRAWING POINTER AND SERVICE ITS FLOOR MARK",
+        "WHAT THE PLAYER SEES:",
+        "The moving body/fuse and its floor mark have separate restoration state.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Body clear saved D1/D2/D6/D7/A1 around the scratch raw helper;",
+        "the colored fuse uses the preserving shared painter. Store A1 in",
+        "the old-framebuffer array, then call the shadow helper separately.",
+        "A direct inactive entry skips body/fuse, stores a zero framebuffer,",
+        "and still reaches the shadow call. Ordinary state handlers call",
+        "this entry only after shared movement leaves the flags nonzero.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00D15A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE A BOMB AND TEST THE KICK STRIP",
+        "Second-mask overlap means the player kicked the bomb. On the first kick, set the",
+        "handled flags, gravity $30, vertical velocity -3.0 and horizontal velocity",
+        "+1.0 or -1.0 from fighter facing, then award 100 points.",
+        "Fuse state and counters continue unchanged. Restore the old fuse and clear the",
+        "saved framebuffer before returning.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        8
+      ]
+    },
+    "$00D1B0": {
+      "comments": [
+        "Second collision bitmap: the short kick strip in bomb mode."
+      ],
+      "label_offsets": []
+    },
+    "$00D1B6": {
+      "comments": [
+        "A nonzero kick-mask overlap is already established. Reject it if",
+        "the object's already-kicked bit ($02) is set."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D1C6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "APPLY ONE KICK WITHOUT RESTARTING THE FUSE",
+        "An admitted kick launches the bomb and awards 100 points once.",
+        "The caller requires active flags, an old framebuffer, second-mask",
+        "overlap and a clear already-kicked bit. There is no player-hit gate here.",
+        "Replace flags with $13, gravity with $30 and signed 8.8 velocity with",
+        "VY=-$0300 and VX=+$0100 for facing zero, -$0100 otherwise.",
+        "Leave fuse state unchanged. On the normal floor path, flags $13 become",
+        "$03 after halving Y once. Bit $04 is absent, so X is not halved there.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$00D1CE": {
+      "comments": [
+        "This temporary X-integer value four is overwritten by one at $D1FC",
+        "before the facing-dependent sign change."
+      ],
+      "label_offsets": []
+    },
+    "$00D1E4": {
+      "comments": [
+        "$13 includes the already-kicked latch and the shared bounce-damping bit."
+      ],
+      "label_offsets": []
+    },
+    "$00D210": {
+      "comments": [
+        "Facing zero retains VX=+1.0; nonzero facing negates it to -1.0."
+      ],
+      "label_offsets": []
+    },
+    "$00D21A": {
+      "comments": [
+        "Set packed-BCD hundreds to $01. Save CurrentFighterSlot and select",
+        "SequenceFighterSlot so the bonus player receives the kick award."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D22A": {
+      "comments": [
+        "Commit the 100-point kick award; the 5000-point completion award is",
+        "separate."
+      ],
+      "label_offsets": []
+    },
+    "$00D22E": {
+      "comments": [
+        "Copy the score helper's current selection back to SequenceFighterSlot before restoring the saved slot."
+      ],
+      "label_offsets": []
+    },
+    "$00D23C": {
+      "comments": [
+        "Keep the saved pre-kick coordinates for old fuse restoration; motion occurs after this helper returns."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D278": {
+      "comments": [
+        "Unlike fragment restoration, this pointer is cleared after completed body/fuse restoration."
+      ],
+      "label_offsets": [
+        0
+      ]
+    }
+  },
+  "old_maintained_disassembly_comments": {
+    "$00C5A4": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C5AC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB BONUS: RUN EACH ELIGIBLE HUMAN TURN",
+        "Prepare collision capture and try player slots 1 and 0. Each active human can",
+        "kick bombs while VBlank services bombs, fuses and fragments. Draining all",
+        "objects after 32 successful spawns awards 5,000 points. A fragment hit fails",
+        "the turn. Finish by restoring the scene, masks and saved fight speed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "$00C60E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "START ONE BOMB-BONUS PLAYER TURN",
+        "Skip a slot without human control. Reset ten object slots, spawn/fuse state and",
+        "player hit state; show the start message, then enable drawing and VBlank object",
+        "service before entering the outcome loop.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C6AE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WAIT FOR BOMB-BONUS SUCCESS OR FAILURE",
+        "Service foreground frames. A player hit starts the reaction path. Success",
+        "requires the spawning-complete latch and an active-object count of zero, then",
+        "awards 5,000 points and shows the success message.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C6C8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "AWARD BOMB-BONUS COMPLETION",
+        "The foreground gate requires no player hit, spawning complete and",
+        "an active-object count of zero from the ordered object scan.",
+        "A later spawn attempt sets completion after 32 successful births.",
+        "Repeated stores keep a latch set; they do not count completed bombs.",
+        "D0.B is zero here: clear the score latch before loading $50 BCD hundreds.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": []
+    },
+    "$00C6D8": {
+      "comments": [
+        "Award 5000 points to the current bonus player."
+      ],
+      "label_offsets": []
+    },
+    "$00C6DC": {
+      "comments": [
+        "After awarding, show the success message with a 100-tick hold."
+      ],
+      "label_offsets": []
+    },
+    "$00C6FA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BEGIN THE BOMB-BONUS HIT REACTION",
+        "Set hit class 1, force the selected reaction move and stop ordinary control.",
+        "Continue presenting frames while the reaction and existing objects drain.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00C722": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C73E": {
+      "comments": [
+        "After the drain, $C75A clears BallBonusEnabled ($69F), exactly as encoded in the retail image."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C766": {
+      "comments": [
+        "Success and drained failure join here. Decrement the player slot;",
+        "try the remaining slot or finish the round when the result is negative."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C77E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "LEAVE THE BOMB BONUS",
+        "Wait, reset the bonus scene, restore the lower scene and saved fight speed,",
+        "disable both collision-mask captures and bomb service, then return in fight mode.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00C7C2": {
+      "comments": [
+        "Return in mode 1 with bomb service and both capture words disabled,",
+        "collision masks cleared and the saved fight speed restored."
+      ],
+      "label_offsets": []
+    },
+    "$00C7C4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESET THE BOMB-BONUS SCENE IN BOTH DISPLAY BUFFERS",
+        "WHAT THE PLAYER SEES:",
+        "Old fighters and messages are removed before or after a turn.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Set all three pose IDs to $57, whose retail drawing packet is",
+        "empty, with X=120 and facing=1. Restore, update the message,",
+        "draw the selected fighter and swap twice to update both buffers.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "$00C82E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SERVICE ONE FOREGROUND BOMB-BONUS FRAME",
+        "Restore the scene and message, update the player unless hit, draw the fighter,",
+        "kick strip and central explosions, filter shadows, publish the frame and service",
+        "pose sounds. Fuse and fragment state advances separately in VBlank.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C88A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE BOMB-KICK CONTACT STRIP",
+        "Poses $20 and $15 can kick during their early hold.",
+        "The signed hold-byte test admits values below three; initialized holds",
+        "use 0..120. Coarse X depends on position, facing and pose span.",
+        "Draw one row at Y=184 from graphic $22DBC (first-plane word $AA00).",
+        "With $96DE enabled, the shared painter records opacity in the second",
+        "collision bitmap. In bomb mode this is the kick strip, not a shield.",
+        "Drawing the strip does not itself establish bomb contact.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$00C8DC": {
+      "comments": [
+        "Facing zero: strip X = fighter X + pose span - 4, modulo 256.",
+        "Pose $20 has span 36, giving fighter X + 32."
+      ],
+      "label_offsets": []
+    },
+    "$00C906": {
+      "comments": [
+        "Draw and capture strip opacity; bomb overlap and kick admission are",
+        "tested later by RestoreBombAndCheckKick."
+      ],
+      "label_offsets": []
+    },
+    "$00C90E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB OBJECT DISPATCH: EIGHT ABSOLUTE HANDLER POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "A bomb waits, burns part of its fuse, can wait again, then finishes",
+        "burning and bursts into a blast plus fragments.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Big-endian longword pointers indexed by (state AND 7)*4:",
+        "0=no-op, 1=initial wait, 2=early fuse, 3=middle wait, 4=late fuse,",
+        "5=no-op here (foreground blast), 6=fragment update, 7=no-op.",
+        "This table must remain data; its entries are not instructions.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00C930": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "VBLANK SERVICE FOR TEN BOMB OBJECT SLOTS",
+        "Return unless bomb service is enabled in mode 7. Visit slots 0 through 9 and",
+        "count active flags before each state handler. New fragments placed in later",
+        "slots can be serviced during the same scan. If the player is unhit, try a spawn.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C94A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COUNT AN ACTIVE SLOT BEFORE RUNNING ITS CURRENT STATE",
+        "WHAT THE PLAYER SEES:",
+        "Existing objects continue moving after a hit while new arrivals stop.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Test the WHOLE flags byte for nonzero; bit 0 alone is not the gate.",
+        "Count it, then dispatch through (separate state byte AND 7)*4.",
+        "State 5 still counts while its foreground blast awaits retirement.",
+        "Mutations of later slots are observed later in this same 0..9 scan.",
+        "Post-scan spawning is uncounted and undrawn until a later service;",
+        "it does not replace CurrentBonusObjectSlot, which has reached 10.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00C95C": {
+      "comments": [
+        "Count is incremented before the handler can deactivate this slot."
+      ],
+      "label_offsets": []
+    },
+    "$00C974": {
+      "comments": [
+        "Eight state slots resolve to six routines; 0,5,7 all call BombObjectNoOp."
+      ],
+      "label_offsets": []
+    },
+    "$00C976": {
+      "comments": [
+        "Increasing slot order lets freshly created later fragments update now."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C982": {
+      "comments": [
+        "A hit suppresses this new-spawn call; it did not suppress the preceding active handlers."
+      ],
+      "label_offsets": []
+    },
+    "$00C99E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SPAWN BOMBS INTO TWO RESERVED SLOT GROUPS",
+        "At countdown expiry, shorten the next interval and require one whole reserved",
+        "group to be free. A busy attempt still consumes the countdown. The first six",
+        "columns are scripted; later columns are random. Stop after 32 successful spawns.",
+        "Fuse wait is copied from the current global base, which decreases over the turn.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "$00C9A4": {
+      "comments": [
+        "BLT is SIGNED on the count byte; the initialized domain is 0..32, not every possible byte."
+      ],
+      "label_offsets": []
+    },
+    "$00C9B2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PAUSE OR EXPIRE THE BYTE SPAWN COUNTDOWN",
+        "WHAT THE PLAYER SEES:",
+        "Messages delay new arrivals; occupied groups can delay them further.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The signed spawn-count >=32 completion test has already run.",
+        "A visible message returns without decrement. Otherwise SUBQ.B",
+        "attempts only when its result is zero: an incoming zero wraps to",
+        "$FF, so another 255 eligible countdown visits precede the attempt.",
+        "The interval is zero-extended before its word comparison with 16.",
+        "Reload max(interval,16)-8 BEFORE either reserved-group vacancy test.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00C9D0": {
+      "comments": [
+        "Clamp the pre-subtraction interval to 16; subtracting eight below",
+        "gives a minimum reloaded interval of eight on the initialized path."
+      ],
+      "label_offsets": []
+    },
+    "$00C9D6": {
+      "comments": [
+        "Interval is reduced before checking whether a complete slot group is free."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C9DA": {
+      "comments": [
+        "Even a busy-group return keeps both the reduced interval and the reloaded countdown."
+      ],
+      "label_offsets": []
+    },
+    "$00C9E0": {
+      "comments": [
+        "Prefer parent 0 only when flags in all five slots {0,2,3,4,5} are zero."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CA06": {
+      "comments": [
+        "Parent 1 needs all five flags {1,6,7,8,9} zero; state bytes are not consulted."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CA2A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ALLOCATE A BOMB IN THE SELECTED RESERVED GROUP",
+        "D1.W selects parent 0/1; D2.W is its first fragment slot, 2/6.",
+        "Increment the successful-birth count, set parent flags/state to one",
+        "and initialize motion/fuse fields. Copy the old wait base before reducing",
+        "it.",
+        "Clear four fragment flags and five saved framebuffer longwords.",
+        "This is not a whole-record clear: fragment state, fractions, bounce",
+        "counts and other fields remain, as do the saved shadow pointers.",
+        "Drawing begins on the next object update.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00CA74": {
+      "comments": [
+        "Copy the current wait before the later count-27 rule clears its base."
+      ],
+      "label_offsets": []
+    },
+    "$00CA7A": {
+      "comments": [
+        "Clear the newly spawned bomb's central-explosion pose cursor to zero."
+      ],
+      "label_offsets": []
+    },
+    "$00CA80": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "READ THE SCRIPT CURSOR BEFORE SELECTING A COLUMN",
+        "WHAT THE PLAYER SEES:",
+        "Six initial positions precede positions selected from a random byte.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Read and increment a WORD cursor. Fetch table[cursor] before the",
+        "signed word comparison with 6. Normal cursors 6..31 discard that",
+        "fetched byte, including later reads into following instruction bytes.",
+        "These reads do not extend the ten stored column bytes into a table.",
+        "Later columns are (random AND 15)+3; coarse X is column*8+16.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00CA98": {
+      "comments": [
+        "For cursor>=6 this fetched byte is overwritten by the random column."
+      ],
+      "label_offsets": []
+    },
+    "$00CAA4": {
+      "comments": [
+        "After six scripted births, choose column (random AND 15)+3.",
+        "The following conversion gives coarse X = column*8+16."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CAC8": {
+      "comments": [
+        "Fragment flags are reset here; their stale state values are harmless while flags are zero."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CAE8": {
+      "comments": [
+        "Clear parent and four reserved fragment saved framebuffers, not saved shadow pointers."
+      ],
+      "label_offsets": []
+    },
+    "$00CAFC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "REDUCE THE WAIT USED BY FUTURE ALLOCATIONS AND STATE ONE",
+        "WHAT THE PLAYER SEES:",
+        "Later bombs spend less time in the waiting parts of their fuse.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Signed base>=4 subtracts two; new signed spawn count>=27 clears it.",
+        "From initialized base 48, spawns 1..23 copy 48,46,...,4;",
+        "spawns 24..27 copy 2 and spawns 28..32 copy 0. The 27th copy",
+        "precedes clearing the global base. State one reloads that live base",
+        "later, so its saved middle wait may be shorter than its first wait.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00CB14": {
+      "comments": [
+        "From birth 27 onward, clear the base after copying the initial wait.",
+        "On the initialized sequence, birth 27 keeps wait two; later births copy",
+        "zero."
+      ],
+      "label_offsets": []
+    },
+    "$00CB18": {
+      "comments": [
+        "Preserve this original NOP as the join after the count-27 base-wait decision."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CB1C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB STATE 1: INITIAL FUSE WAIT",
+        "Restore the old drawing and test a kick, then decrement the byte wait. At zero",
+        "or negative, enter state 2 and reload from the current global wait base.",
+        "Physics and drawing continue; a kick does not reset the fuse.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00CB2C": {
+      "comments": [
+        "Byte underflow from zero to $FF satisfies BMI immediately."
+      ],
+      "label_offsets": []
+    },
+    "$00CB3A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ADVANCE THE WAIT STATE USING THE DECREMENTED BYTE FLAGS",
+        "WHAT THE PLAYER SEES:",
+        "Finishing the first wait starts the early fuse without stopping motion.",
+        "HOW THE DATA IS REPRESENTED:",
+        "SUBQ.B then BMI/BEQ means RESULT zero or bit 7 set advances state.",
+        "Inputs $00/$01/$81..$FF advance; $80 becomes $7F and keeps waiting.",
+        "State one reloads the current base and still calls shared physics.",
+        "State three uses the same decrement test, enters four without a",
+        "reload, and also moves on that visit. No phase increment happens here.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00CB40": {
+      "comments": [
+        "Reload the live wait base, not the original spawn wait. An existing",
+        "bomb can therefore enter state 2 with zero after the base has been cleared."
+      ],
+      "label_offsets": []
+    },
+    "$00CB60": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FUSE GRAPHICS: POINTER TABLE WITH A CLAMPED INDEX",
+        "WHAT THE PLAYER SEES:",
+        "A sequence of small graphics shows the fuse changing above a bomb.",
+        "HOW THE DATA IS REPRESENTED:",
+        "39 absolute longword pointers are stored. The renderer uses",
+        "min(fusePhase AND 63,35), so entries 36..38 are not selected.",
+        "Draw/restore passes height 13 and bodyY-8 to the shared painter.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "$00CBFC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB STATE 2: EARLY FUSE",
+        "Every fourth master tick increments the fuse phase. At phase 26, enter the middle",
+        "wait if its byte is nonzero; otherwise explode. Other visits keep moving and",
+        "drawing the bomb.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00CC1E": {
+      "comments": [
+        "ADDQ.B wraps before the signed comparison with 26."
+      ],
+      "label_offsets": []
+    },
+    "$00CC2C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SELECT A MIDDLE WAIT OR AN EARLY EXPLOSION",
+        "WHAT THE PLAYER SEES:",
+        "A nonzero saved wait pauses the fuse; zero omits the final fuse stage.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A gated byte increment just reached signed phase>=26. Any nonzero",
+        "wait enters state 3 and still moves/draws. Zero calls fragment",
+        "creation and returns without this visit's movement or bomb redraw.",
+        "Late-fuse explosion similarly skips movement after signed phase>35.",
+        "Ordinary phases end at 26 or 36; arbitrary negative phase bytes",
+        "do not satisfy these signed comparisons merely by being above $7F.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00CC44": {
+      "comments": [
+        "A zero saved middle wait skips the remaining fuse stages.",
+        "Create fragments and return without this visit's movement or bomb redraw.",
+        "The shared explosion routine makes three fragments if the other parent",
+        "is active, otherwise four, and changes this parent to state 5."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CC66": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB STATE 3: MIDDLE FUSE WAIT",
+        "Restore and test a kick, decrement the wait, and enter the late fuse at zero or",
+        "negative. Physics and drawing continue during the wait.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00CC76": {
+      "comments": [
+        "The N/Z test is on the wrapped result, not a signed comparison of the original wait."
+      ],
+      "label_offsets": []
+    },
+    "$00CCA4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB STATE 4: LATE FUSE",
+        "Every fourth master tick increments the phase. A signed new phase above 35",
+        "creates fragments and starts the central explosion; otherwise the bomb continues",
+        "its normal physics and drawing.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00CCC0": {
+      "comments": [
+        "ADDQ.B wraps before the signed comparison with 35; normal final increment is 35 to 36."
+      ],
+      "label_offsets": []
+    },
+    "$00CCF2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CENTRAL BOMB EXPLOSION: NINE POSE IDS AND ONE SENTINEL",
+        "WHAT THE PLAYER SEES:",
+        "A circular blast expands and disperses at the bomb location.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ten bytes are stored: pose IDs $49..$51 followed by $FF.",
+        "Spawn clears the cursor. Drawing advances through indices",
+        "0..8, then index 9 clears the active parent and its state.",
+        "The instruction masks with $0F, but this is not a 16-byte",
+        "pose table; normal termination occurs at the tenth byte.",
+        "DrawBombExplosion saves fighter 2's pose/X/facing and mask",
+        "capture flag, substitutes this art, draws, then restores them.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00CD36": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE CENTRAL BOMB EXPLOSION",
+        "Temporarily borrow fighter slot 2 to draw nine explosion poses at bomb X minus 8.",
+        "Disable fighter-mask capture during the draw and restore all borrowed fighter",
+        "state before returning. The first pose requests the explosion sound.",
+        "The $FF sentinel or an out-of-range X retires the parent object.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "$00CD88": {
+      "comments": [
+        "Old explosion cursor zero, after X clipping: request ID $10 before advancing the cursor."
+      ],
+      "label_offsets": []
+    },
+    "$00CD8C": {
+      "comments": [
+        "Increment the stored cursor but index this pose with the old cursor retained in D0."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CD9A": {
+      "comments": [
+        "Select an explosion POSE; fragments use another graphics/state path."
+      ],
+      "label_offsets": []
+    },
+    "$00CDBC": {
+      "comments": [
+        "Direct painter call bypasses DrawSelectedFighter's hit-overlay dispatch."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CDC2": {
+      "comments": [
+        "Both draw and retirement restore borrowed fighter-2 bytes and the capture word."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00CDDA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB STATE 6: MOVE AND SPIN A FRAGMENT",
+        "Restore/test the previous fragment, run shared physics, then add a signed spin",
+        "step selected by slot low bits and master-tick low bits. Phase wraps modulo 8;",
+        "graphic kind selects one of four artwork banks.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00CE04": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SPIN ONLY A FRAGMENT THAT SURVIVED SHARED MOVEMENT",
+        "WHAT THE PLAYER SEES:",
+        "Surviving pieces change their silhouette as they travel.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The old image was restored first; retired flags skip spin and draw.",
+        "Rows are 4*(slot AND 3); columns are tick AND 3. Both reserved",
+        "groups give piece ordinals 0..3 the same row order 2,3,0,1.",
+        "ADD.B then AND 7 implements signed step modulo eight even for $FF.",
+        "A new later slot starts at phase 7 but can spin before its first draw",
+        "during the scan that created it. Its cleared old pointer skips contact.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00CE46": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE A FRAGMENT AND TEST PLAYER CONTACT",
+        "Use the saved framebuffer and old coordinates. First-mask overlap sets the player",
+        "hit latch once, selects reaction $11 or $12 from velocity/facing, requests the",
+        "hit sound and reverses both fragment velocities. The fragment is not deleted.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00CE5C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONSUME THE OLD FRAGMENT DRAWING BEFORE CONTACT AND MOTION",
+        "WHAT THE PLAYER SEES:",
+        "A piece's previous silhouette is removed before the next one is drawn.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear the nonzero saved framebuffer BEFORE the raw OR/contact helper.",
+        "Shape uses current retained kind/phase and old position, with nine",
+        "rows. Helper D3 is first-mask overlap; D4 has no hit role here.",
+        "The helper itself does not test active flags; its normal state-six",
+        "caller was admitted by the service, then checks flags again on return.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00CE98": {
+      "comments": [
+        "Fraction ROXL.B supplies its old bit 7 to ROXL.W; the shared nine-bit X mask drops stale high bits."
+      ],
+      "label_offsets": []
+    },
+    "$00CEB0": {
+      "comments": [
+        "D3 tests the published fighter-body bitmap, not the second (kick) bitmap.",
+        "The work bitmap and current RAM pose may already describe a newer pose;",
+        "their contents cannot substitute for the published collision silhouette."
+      ],
+      "label_offsets": []
+    },
+    "$00CEBE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HANDLE THE FIRST FRAGMENT BODY CONTACT",
+        "Request sound $11 now; queue the same ID with delay 3. Set impact",
+        "cooldown to 50 and latch BonusPlayerHit. Leave this piece's flags/state.",
+        "The original X-velocity sign XOR facing bit 0 chooses reaction $11/$12.",
+        "Reverse both split velocities; the caller then moves the fragment with",
+        "gravity on the same visit. Later overlaps still restore the old drawing",
+        "but the hit latch prevents another reaction or velocity reversal.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "$00CEC2": {
+      "comments": [
+        "Same ID $11 is delayed by 3 eligible services as well as requested immediately below."
+      ],
+      "label_offsets": []
+    },
+    "$00CEF0": {
+      "comments": [
+        "ASL.B then ROXL.B moves the original integer sign bit into bit 0."
+      ],
+      "label_offsets": []
+    },
+    "$00CF0E": {
+      "comments": [
+        "First contact does not retire the piece; shared movement decides whether it survives afterward."
+      ],
+      "label_offsets": []
+    },
+    "$00CF1C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW A FRAGMENT AS A MASKED DARK SILHOUETTE",
+        "WHAT THE PLAYER SEES:",
+        "Small dark pieces tumble away from an explosion.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Save VBlankFramebufferPtr in the slot's previous-framebuffer",
+        "longword. Source address is $1DC94 + $640*(kind AND 3)",
+        "+ 2*(phase AND 7). Pass pixel X, Yinteger+96 and nine rows to",
+        "ClearSpriteSilhouette; all four planes are cleared",
+        "under its one-plane shape. This is CPU bitmap work, not a",
+        "hardware-sprite channel or a reuse of the ball sprite table.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00CFCC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CREATE THREE OR FOUR BOMB FRAGMENTS",
+        "Only parent slots 0 and 1 are accepted. Use that parent's reserved four-slot",
+        "group; create three pieces when the other parent is active, otherwise four.",
+        "Each piece gets state 6, gravity, floor, kind, phase and sampled velocities.",
+        "Existing fraction and bounce bytes in target slots are retained. The first piece",
+        "reads the unaligned parent X before later pieces use the masked X.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        8
+      ]
+    },
+    "$00CFF2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CHOOSE THREE OR FOUR PIECES FROM THE OTHER PARENT'S FLAGS",
+        "WHAT THE PLAYER SEES:",
+        "A burst can produce three or four separately moving pieces.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Accepted current slots are exactly 0/1. Other-parent flags nonzero",
+        "choose three, including an active state-five central blast. Otherwise",
+        "choose four. The entry does not verify that its target slots are free.",
+        "The ordinary spawner reserved the entire group and cleared its old",
+        "drawing pointers earlier; creation depends on that caller lifecycle.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00D006": {
+      "comments": [
+        "D3 already holds three or four; D6 starts the fragment ordinal at zero."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D00C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "INITIALIZE A FRAGMENT WITHOUT CLEARING ITS WHOLE RECORD",
+        "WHAT THE PLAYER SEES:",
+        "Pieces begin around the bomb and then move under their own gravity.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Write integer X/Y, both velocities, flags/state, kind, phase,",
+        "gravity and floor. Keep the target's X/Y fractions, bounce count,",
+        "shared sprite kind and unused fuse/blast bytes. Do not copy the",
+        "parent's fractions into a newly imagined packed position record.",
+        "Only the first piece reads the original parent X; AND $F8 changes",
+        "the parent before later reads. X/Y offset additions are byte-wrapped.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00D020": {
+      "comments": [
+        "First piece X is the original parent byte; later pieces use aligned X plus 0/4."
+      ],
+      "label_offsets": []
+    },
+    "$00D024": {
+      "comments": [
+        "Align the parent only after reading this iteration's original X."
+      ],
+      "label_offsets": []
+    },
+    "$00D036": {
+      "comments": [
+        "Y offsets $FE/$02 are added modulo 256, preserving the target's old Y fraction."
+      ],
+      "label_offsets": []
+    },
+    "$00D054": {
+      "comments": [
+        "Phase starts at 7; the same-scan fragment step may change it before its first drawing."
+      ],
+      "label_offsets": []
+    },
+    "$00D060": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COPY PARENT VX THEN ADD TWO TABLE BYTES WITHOUT CARRY",
+        "WHAT THE PLAYER SEES:",
+        "The pieces inherit horizontal direction with a table-selected spread.",
+        "HOW THE DATA IS REPRESENTED:",
+        "First random call uses bits 1..4 for one of sixteen VX adjustments;",
+        "a separate call selects VY. No independence of RNG results is implied.",
+        "ADD.B low, LSR.W 8, ADD.B high omits the fractional carry. Relative",
+        "to word addition it loses $0100 exactly when the low sum carries.",
+        "Audited ordinary bomb VX is 0 or +/-$0100, with fraction zero, so",
+        "all 48 normal-parent/table pairs happen to agree with word addition.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00D082": {
+      "comments": [
+        "Separate byte additions: no ADDX carry into the high VX byte below.",
+        "Preserve this byte ADD even though normal parent fractions make the carry difference inactive."
+      ],
+      "label_offsets": []
+    },
+    "$00D08C": {
+      "comments": [
+        "Consume another random byte for VY; each created piece makes two calls in this order."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D0AC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "KEEP THE PARENT ACTIVE FOR THE SEPARATE CENTRAL BLAST",
+        "WHAT THE PLAYER SEES:",
+        "The central blast can remain while its fragments travel independently.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Set only parent state=5 here. Preserve parent flags, velocities and",
+        "explosion cursor; the earlier spawn initialized the cursor to zero.",
+        "State five dispatches to a no-op in this service and keeps counting.",
+        "Foreground blast drawing later clears parent flags/state. That separate",
+        "event does not retire, reset or reunite its reserved fragment slots.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00D0B8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE BOMB BODY, FUSE AND FLOOR MARK",
+        "Clear the ten-row dark body mask, then draw a clamped 13-row fuse eight rows",
+        "above it. Save the framebuffer for later restoration/contact. The floor mark is",
+        "managed through the separate shadow pointer.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00D118": {
+      "comments": [
+        "Draw selects min(phase AND 63,35); restore below uses the identical index rule."
+      ],
+      "label_offsets": []
+    },
+    "$00D128": {
+      "comments": [
+        "Draw and restore both mask the phase, clamp it to 35, then scale to a longword pointer."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D138": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COMMIT THE BOMB DRAWING POINTER AND SERVICE ITS FLOOR MARK",
+        "WHAT THE PLAYER SEES:",
+        "The moving body/fuse and its floor mark have separate restoration state.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Body clear saved D1/D2/D6/D7/A1 around the scratch raw helper;",
+        "the colored fuse uses the preserving shared painter. Store A1 in",
+        "the old-framebuffer array, then call the shadow helper separately.",
+        "A direct inactive entry skips body/fuse, stores a zero framebuffer,",
+        "and still reaches the shadow call. Ordinary state handlers call",
+        "this entry only after shared movement leaves the flags nonzero.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00D15A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE A BOMB AND TEST THE KICK STRIP",
+        "Second-mask overlap means the player kicked the bomb. On the first kick, set the",
+        "handled flags, gravity $30, vertical velocity -3.0 and horizontal velocity",
+        "+1.0 or -1.0 from fighter facing, then award 100 points.",
+        "Fuse state and counters continue unchanged. Restore the old fuse and clear the",
+        "saved framebuffer before returning.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        8
+      ]
+    },
+    "$00D1B0": {
+      "comments": [
+        "Second collision bitmap: the short kick strip in bomb mode."
+      ],
+      "label_offsets": []
+    },
+    "$00D1B6": {
+      "comments": [
+        "A nonzero kick-mask overlap is already established. Reject it if",
+        "the object's already-kicked bit ($02) is set."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D1C6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "APPLY ONE KICK WITHOUT RESTARTING THE FUSE",
+        "An admitted kick launches the bomb and awards 100 points once.",
+        "The caller requires active flags, an old framebuffer, second-mask",
+        "overlap and a clear already-kicked bit. There is no player-hit gate here.",
+        "Replace flags with $13, gravity with $30 and signed 8.8 velocity with",
+        "VY=-$0300 and VX=+$0100 for facing zero, -$0100 otherwise.",
+        "Leave fuse state unchanged. On the normal floor path, flags $13 become",
+        "$03 after halving Y once. Bit $04 is absent, so X is not halved there.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$00D1CE": {
+      "comments": [
+        "This temporary X-integer value four is overwritten by one at $D1FC",
+        "before the facing-dependent sign change."
+      ],
+      "label_offsets": []
+    },
+    "$00D1E4": {
+      "comments": [
+        "$13 includes the already-kicked latch and the shared bounce-damping bit."
+      ],
+      "label_offsets": []
+    },
+    "$00D210": {
+      "comments": [
+        "Facing zero retains VX=+1.0; nonzero facing negates it to -1.0."
+      ],
+      "label_offsets": []
+    },
+    "$00D21A": {
+      "comments": [
+        "Set packed-BCD hundreds to $01. Save CurrentFighterSlot and select",
+        "SequenceFighterSlot so the bonus player receives the kick award."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D22A": {
+      "comments": [
+        "Commit the 100-point kick award; the 5000-point completion award is",
+        "separate."
+      ],
+      "label_offsets": []
+    },
+    "$00D22E": {
+      "comments": [
+        "Copy the score helper's current selection back to SequenceFighterSlot before restoring the saved slot."
+      ],
+      "label_offsets": []
+    },
+    "$00D23C": {
+      "comments": [
+        "Keep the saved pre-kick coordinates for old fuse restoration; motion occurs after this helper returns."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00D278": {
+      "comments": [
+        "Unlike fragment restoration, this pointer is cleared after completed body/fuse restoration."
+      ],
+      "label_offsets": [
+        0
+      ]
+    }
+  },
+  "old_rendered_comment_lines": 443,
+  "removed_annotation_directives": [
+    {
+      "address": 51140,
+      "directive": "BANNER $00C7C4 RESET THE BOMB-BONUS SCENE IN BOTH DISPLAY BUFFERS",
+      "line": 91,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51140,
+      "directive": "BANNER $00C7C4 WHAT THE PLAYER SEES:",
+      "line": 92,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51140,
+      "directive": "BANNER $00C7C4   Old fighters and messages are removed before or after a turn.",
+      "line": 93,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51140,
+      "directive": "BANNER $00C7C4 HOW THE DATA IS REPRESENTED:",
+      "line": 94,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51140,
+      "directive": "BANNER $00C7C4   Set all three pose IDs to $57, whose retail drawing packet is",
+      "line": 95,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51140,
+      "directive": "BANNER $00C7C4   empty, with X=120 and facing=1. Restore, update the message,",
+      "line": 96,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51140,
+      "directive": "BANNER $00C7C4   draw the selected fighter and swap twice to update both buffers.",
+      "line": 97,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51470,
+      "directive": "BANNER $00C90E BOMB OBJECT DISPATCH: EIGHT ABSOLUTE HANDLER POINTERS",
+      "line": 101,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51470,
+      "directive": "BANNER $00C90E WHAT THE PLAYER SEES:",
+      "line": 102,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51470,
+      "directive": "BANNER $00C90E   A bomb waits, burns part of its fuse, can wait again, then finishes",
+      "line": 103,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51470,
+      "directive": "BANNER $00C90E   burning and bursts into a blast plus fragments.",
+      "line": 104,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51470,
+      "directive": "BANNER $00C90E HOW THE DATA IS REPRESENTED:",
+      "line": 105,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51470,
+      "directive": "BANNER $00C90E   Big-endian longword pointers indexed by (state AND 7)*4:",
+      "line": 106,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51470,
+      "directive": "BANNER $00C90E   0=no-op, 1=initial wait, 2=early fuse, 3=middle wait, 4=late fuse,",
+      "line": 107,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51470,
+      "directive": "BANNER $00C90E   5=no-op here (foreground blast), 6=fragment update, 7=no-op.",
+      "line": 108,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51470,
+      "directive": "BANNER $00C90E   This table must remain data; its entries are not instructions.",
+      "line": 109,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 52064,
+      "directive": "BANNER $00CB60 FUSE GRAPHICS: POINTER TABLE WITH A CLAMPED INDEX",
+      "line": 114,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 52064,
+      "directive": "BANNER $00CB60 WHAT THE PLAYER SEES:",
+      "line": 115,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 52064,
+      "directive": "BANNER $00CB60   A sequence of small graphics shows the fuse changing above a bomb.",
+      "line": 116,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 52064,
+      "directive": "BANNER $00CB60 HOW THE DATA IS REPRESENTED:",
+      "line": 117,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 52064,
+      "directive": "BANNER $00CB60   39 absolute longword pointers are stored. The renderer uses",
+      "line": 118,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 52064,
+      "directive": "BANNER $00CB60   min(fusePhase AND 63,35), so entries 36..38 are not selected.",
+      "line": 119,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 52064,
+      "directive": "BANNER $00CB60   Draw/restore passes height 13 and bodyY-8 to the shared painter.",
+      "line": 120,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53020,
+      "directive": "BANNER $00CF1C DRAW A FRAGMENT AS A MASKED DARK SILHOUETTE",
+      "line": 128,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53020,
+      "directive": "BANNER $00CF1C WHAT THE PLAYER SEES:",
+      "line": 129,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53020,
+      "directive": "BANNER $00CF1C   Small dark pieces tumble away from an explosion.",
+      "line": 130,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53020,
+      "directive": "BANNER $00CF1C HOW THE DATA IS REPRESENTED:",
+      "line": 131,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53020,
+      "directive": "BANNER $00CF1C   Save VBlankFramebufferPtr in the slot's previous-framebuffer",
+      "line": 132,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53020,
+      "directive": "BANNER $00CF1C   longword. Source address is $1DC94 + $640*(kind AND 3)",
+      "line": 133,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53020,
+      "directive": "BANNER $00CF1C   + 2*(phase AND 7). Pass pixel X, Yinteger+96 and nine rows to",
+      "line": 134,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53020,
+      "directive": "BANNER $00CF1C   ClearSpriteSilhouette; all four planes are cleared",
+      "line": 135,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53020,
+      "directive": "BANNER $00CF1C   under its one-plane shape. This is CPU bitmap work, not a",
+      "line": 136,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53020,
+      "directive": "BANNER $00CF1C   hardware-sprite channel or a reuse of the ball sprite table.",
+      "line": 137,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51548,
+      "directive": "COMMENT $00C95C Count is incremented before the handler can deactivate this slot.",
+      "line": 142,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51574,
+      "directive": "COMMENT $00C976 Increasing slot order lets freshly created later fragments update now.",
+      "line": 143,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51670,
+      "directive": "COMMENT $00C9D6 Interval is reduced before checking whether a complete slot group is free.",
+      "line": 144,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51864,
+      "directive": "COMMENT $00CA98 For cursor>=6 this fetched byte is overwritten by the random column.",
+      "line": 145,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53284,
+      "directive": "COMMENT $00D024 Align the parent only after reading this iteration's original X.",
+      "line": 146,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53378,
+      "directive": "COMMENT $00D082 Separate byte additions: no ADDX carry into the high VX byte below.",
+      "line": 147,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53680,
+      "directive": "COMMENT $00D1B0 Second collision bitmap: the short kick strip in bomb mode.",
+      "line": 148,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 53732,
+      "directive": "COMMENT $00D1E4 $13 includes the already-kicked latch and the shared bounce-damping bit.",
+      "line": 149,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 51530,
+      "directive": "BANNER $00C94A COUNT AN ACTIVE SLOT BEFORE RUNNING ITS CURRENT STATE",
+      "line": 43,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51530,
+      "directive": "BANNER $00C94A WHAT THE PLAYER SEES:",
+      "line": 44,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51530,
+      "directive": "BANNER $00C94A   Existing objects continue moving after a hit while new arrivals stop.",
+      "line": 45,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51530,
+      "directive": "BANNER $00C94A HOW THE DATA IS REPRESENTED:",
+      "line": 46,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51530,
+      "directive": "BANNER $00C94A   Test the WHOLE flags byte for nonzero; bit 0 alone is not the gate.",
+      "line": 47,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51530,
+      "directive": "BANNER $00C94A   Count it, then dispatch through (separate state byte AND 7)*4.",
+      "line": 48,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51530,
+      "directive": "BANNER $00C94A   State 5 still counts while its foreground blast awaits retirement.",
+      "line": 49,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51530,
+      "directive": "BANNER $00C94A   Mutations of later slots are observed later in this same 0..9 scan.",
+      "line": 50,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51530,
+      "directive": "BANNER $00C94A   Post-scan spawning is uncounted and undrawn until a later service;",
+      "line": 51,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51530,
+      "directive": "BANNER $00C94A   it does not replace CurrentBonusObjectSlot, which has reached 10.",
+      "line": 52,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51586,
+      "directive": "COMMENT $00C982 A hit suppresses this new-spawn call; it did not suppress the preceding active handlers.",
+      "line": 53,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51634,
+      "directive": "BANNER $00C9B2 PAUSE OR EXPIRE THE BYTE SPAWN COUNTDOWN",
+      "line": 55,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51634,
+      "directive": "BANNER $00C9B2 WHAT THE PLAYER SEES:",
+      "line": 56,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51634,
+      "directive": "BANNER $00C9B2   Messages delay new arrivals; occupied groups can delay them further.",
+      "line": 57,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51634,
+      "directive": "BANNER $00C9B2 HOW THE DATA IS REPRESENTED:",
+      "line": 58,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51634,
+      "directive": "BANNER $00C9B2   The signed spawn-count >=32 completion test has already run.",
+      "line": 59,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51634,
+      "directive": "BANNER $00C9B2   A visible message returns without decrement. Otherwise SUBQ.B",
+      "line": 60,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51634,
+      "directive": "BANNER $00C9B2   attempts only when its result is zero: an incoming zero wraps to",
+      "line": 61,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51634,
+      "directive": "BANNER $00C9B2   $FF, so another 255 eligible countdown visits precede the attempt.",
+      "line": 62,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51634,
+      "directive": "BANNER $00C9B2   The interval is zero-extended before its word comparison with 16.",
+      "line": 63,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51634,
+      "directive": "BANNER $00C9B2   Reload max(interval,16)-8 BEFORE either reserved-group vacancy test.",
+      "line": 64,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51620,
+      "directive": "COMMENT $00C9A4 BLT is SIGNED on the count byte; the initialized domain is 0..32, not every possible byte.",
+      "line": 65,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51674,
+      "directive": "COMMENT $00C9DA Even a busy-group return keeps both the reduced interval and the reloaded countdown.",
+      "line": 66,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51680,
+      "directive": "COMMENT $00C9E0 Prefer parent 0 only when flags in all five slots {0,2,3,4,5} are zero.",
+      "line": 67,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51718,
+      "directive": "COMMENT $00CA06 Parent 1 needs all five flags {1,6,7,8,9} zero; state bytes are not consulted.",
+      "line": 68,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51912,
+      "directive": "COMMENT $00CAC8 Fragment flags are reset here; their stale state values are harmless while flags are zero.",
+      "line": 70,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51944,
+      "directive": "COMMENT $00CAE8 Clear parent and four reserved fragment saved framebuffers, not saved shadow pointers.",
+      "line": 71,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51840,
+      "directive": "BANNER $00CA80 READ THE SCRIPT CURSOR BEFORE SELECTING A COLUMN",
+      "line": 73,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51840,
+      "directive": "BANNER $00CA80 WHAT THE PLAYER SEES:",
+      "line": 74,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51840,
+      "directive": "BANNER $00CA80   Six initial positions precede positions selected from a random byte.",
+      "line": 75,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51840,
+      "directive": "BANNER $00CA80 HOW THE DATA IS REPRESENTED:",
+      "line": 76,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51840,
+      "directive": "BANNER $00CA80   Read and increment a WORD cursor. Fetch table[cursor] before the",
+      "line": 77,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51840,
+      "directive": "BANNER $00CA80   signed word comparison with 6. Normal cursors 6..31 discard that",
+      "line": 78,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51840,
+      "directive": "BANNER $00CA80   fetched byte, including later reads into following instruction bytes.",
+      "line": 79,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51840,
+      "directive": "BANNER $00CA80   These reads do not extend the ten stored column bytes into a table.",
+      "line": 80,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51840,
+      "directive": "BANNER $00CA80   Later columns are (random AND 15)+3; coarse X is column*8+16.",
+      "line": 81,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51964,
+      "directive": "BANNER $00CAFC REDUCE THE WAIT USED BY FUTURE ALLOCATIONS AND STATE ONE",
+      "line": 83,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51964,
+      "directive": "BANNER $00CAFC WHAT THE PLAYER SEES:",
+      "line": 84,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51964,
+      "directive": "BANNER $00CAFC   Later bombs spend less time in the waiting parts of their fuse.",
+      "line": 85,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51964,
+      "directive": "BANNER $00CAFC HOW THE DATA IS REPRESENTED:",
+      "line": 86,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51964,
+      "directive": "BANNER $00CAFC   Signed base>=4 subtracts two; new signed spawn count>=27 clears it.",
+      "line": 87,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51964,
+      "directive": "BANNER $00CAFC   From initialized base 48, spawns 1..23 copy 48,46,...,4;",
+      "line": 88,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51964,
+      "directive": "BANNER $00CAFC   spawns 24..27 copy 2 and spawns 28..32 copy 0. The 27th copy",
+      "line": 89,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51964,
+      "directive": "BANNER $00CAFC   precedes clearing the global base. State one reloads that live base",
+      "line": 90,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51964,
+      "directive": "BANNER $00CAFC   later, so its saved middle wait may be shorter than its first wait.",
+      "line": 91,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52026,
+      "directive": "BANNER $00CB3A ADVANCE THE WAIT STATE USING THE DECREMENTED BYTE FLAGS",
+      "line": 93,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52026,
+      "directive": "BANNER $00CB3A WHAT THE PLAYER SEES:",
+      "line": 94,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52026,
+      "directive": "BANNER $00CB3A   Finishing the first wait starts the early fuse without stopping motion.",
+      "line": 95,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52026,
+      "directive": "BANNER $00CB3A HOW THE DATA IS REPRESENTED:",
+      "line": 96,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52026,
+      "directive": "BANNER $00CB3A   SUBQ.B then BMI/BEQ means RESULT zero or bit 7 set advances state.",
+      "line": 97,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52026,
+      "directive": "BANNER $00CB3A   Inputs $00/$01/$81..$FF advance; $80 becomes $7F and keeps waiting.",
+      "line": 98,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52026,
+      "directive": "BANNER $00CB3A   State one reloads the current base and still calls shared physics.",
+      "line": 99,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52026,
+      "directive": "BANNER $00CB3A   State three uses the same decrement test, enters four without a",
+      "line": 100,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52026,
+      "directive": "BANNER $00CB3A   reload, and also moves on that visit. No phase increment happens here.",
+      "line": 101,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52012,
+      "directive": "COMMENT $00CB2C Byte underflow from zero to $FF satisfies BMI immediately.",
+      "line": 102,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52342,
+      "directive": "COMMENT $00CC76 The N/Z test is on the wrapped result, not a signed comparison of the original wait.",
+      "line": 103,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52268,
+      "directive": "BANNER $00CC2C SELECT A MIDDLE WAIT OR AN EARLY EXPLOSION",
+      "line": 105,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52268,
+      "directive": "BANNER $00CC2C WHAT THE PLAYER SEES:",
+      "line": 106,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52268,
+      "directive": "BANNER $00CC2C   A nonzero saved wait pauses the fuse; zero omits the final fuse stage.",
+      "line": 107,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52268,
+      "directive": "BANNER $00CC2C HOW THE DATA IS REPRESENTED:",
+      "line": 108,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52268,
+      "directive": "BANNER $00CC2C   A gated byte increment just reached signed phase>=26. Any nonzero",
+      "line": 109,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52268,
+      "directive": "BANNER $00CC2C   wait enters state 3 and still moves/draws. Zero calls fragment",
+      "line": 110,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52268,
+      "directive": "BANNER $00CC2C   creation and returns without this visit's movement or bomb redraw.",
+      "line": 111,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52268,
+      "directive": "BANNER $00CC2C   Late-fuse explosion similarly skips movement after signed phase>35.",
+      "line": 112,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52268,
+      "directive": "BANNER $00CC2C   Ordinary phases end at 26 or 36; arbitrary negative phase bytes",
+      "line": 113,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52268,
+      "directive": "BANNER $00CC2C   do not satisfy these signed comparisons merely by being above $7F.",
+      "line": 114,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52254,
+      "directive": "COMMENT $00CC1E ADDQ.B wraps before the signed comparison with 26.",
+      "line": 115,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52416,
+      "directive": "COMMENT $00CCC0 ADDQ.B wraps before the signed comparison with 35; normal final increment is 35 to 36.",
+      "line": 116,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52740,
+      "directive": "BANNER $00CE04 SPIN ONLY A FRAGMENT THAT SURVIVED SHARED MOVEMENT",
+      "line": 118,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52740,
+      "directive": "BANNER $00CE04 WHAT THE PLAYER SEES:",
+      "line": 119,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52740,
+      "directive": "BANNER $00CE04   Surviving pieces change their silhouette as they travel.",
+      "line": 120,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52740,
+      "directive": "BANNER $00CE04 HOW THE DATA IS REPRESENTED:",
+      "line": 121,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52740,
+      "directive": "BANNER $00CE04   The old image was restored first; retired flags skip spin and draw.",
+      "line": 122,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52740,
+      "directive": "BANNER $00CE04   Rows are 4*(slot AND 3); columns are tick AND 3. Both reserved",
+      "line": 123,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52740,
+      "directive": "BANNER $00CE04   groups give piece ordinals 0..3 the same row order 2,3,0,1.",
+      "line": 124,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52740,
+      "directive": "BANNER $00CE04   ADD.B then AND 7 implements signed step modulo eight even for $FF.",
+      "line": 125,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52740,
+      "directive": "BANNER $00CE04   A new later slot starts at phase 7 but can spin before its first draw",
+      "line": 126,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52740,
+      "directive": "BANNER $00CE04   during the scan that created it. Its cleared old pointer skips contact.",
+      "line": 127,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52828,
+      "directive": "BANNER $00CE5C CONSUME THE OLD FRAGMENT DRAWING BEFORE CONTACT AND MOTION",
+      "line": 129,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52828,
+      "directive": "BANNER $00CE5C WHAT THE PLAYER SEES:",
+      "line": 130,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52828,
+      "directive": "BANNER $00CE5C   A piece's previous silhouette is removed before the next one is drawn.",
+      "line": 131,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52828,
+      "directive": "BANNER $00CE5C HOW THE DATA IS REPRESENTED:",
+      "line": 132,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52828,
+      "directive": "BANNER $00CE5C   Clear the nonzero saved framebuffer BEFORE the raw OR/contact helper.",
+      "line": 133,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52828,
+      "directive": "BANNER $00CE5C   Shape uses current retained kind/phase and old position, with nine",
+      "line": 134,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52828,
+      "directive": "BANNER $00CE5C   rows. Helper D3 is first-mask overlap; D4 has no hit role here.",
+      "line": 135,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52828,
+      "directive": "BANNER $00CE5C   The helper itself does not test active flags; its normal state-six",
+      "line": 136,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52828,
+      "directive": "BANNER $00CE5C   caller was admitted by the service, then checks flags again on return.",
+      "line": 137,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52888,
+      "directive": "COMMENT $00CE98 Fraction ROXL.B supplies its old bit 7 to ROXL.W; the shared nine-bit X mask drops stale high bits.",
+      "line": 138,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 52976,
+      "directive": "COMMENT $00CEF0 ASL.B then ROXL.B moves the original integer sign bit into bit 0.",
+      "line": 140,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53006,
+      "directive": "COMMENT $00CF0E First contact does not retire the piece; shared movement decides whether it survives afterward.",
+      "line": 141,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53234,
+      "directive": "BANNER $00CFF2 CHOOSE THREE OR FOUR PIECES FROM THE OTHER PARENT'S FLAGS",
+      "line": 143,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53234,
+      "directive": "BANNER $00CFF2 WHAT THE PLAYER SEES:",
+      "line": 144,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53234,
+      "directive": "BANNER $00CFF2   A burst can produce three or four separately moving pieces.",
+      "line": 145,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53234,
+      "directive": "BANNER $00CFF2 HOW THE DATA IS REPRESENTED:",
+      "line": 146,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53234,
+      "directive": "BANNER $00CFF2   Accepted current slots are exactly 0/1. Other-parent flags nonzero",
+      "line": 147,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53234,
+      "directive": "BANNER $00CFF2   choose three, including an active state-five central blast. Otherwise",
+      "line": 148,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53234,
+      "directive": "BANNER $00CFF2   choose four. The entry does not verify that its target slots are free.",
+      "line": 149,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53234,
+      "directive": "BANNER $00CFF2   The ordinary spawner reserved the entire group and cleared its old",
+      "line": 150,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53234,
+      "directive": "BANNER $00CFF2   drawing pointers earlier; creation depends on that caller lifecycle.",
+      "line": 151,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53260,
+      "directive": "BANNER $00D00C INITIALIZE A FRAGMENT WITHOUT CLEARING ITS WHOLE RECORD",
+      "line": 153,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53260,
+      "directive": "BANNER $00D00C WHAT THE PLAYER SEES:",
+      "line": 154,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53260,
+      "directive": "BANNER $00D00C   Pieces begin around the bomb and then move under their own gravity.",
+      "line": 155,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53260,
+      "directive": "BANNER $00D00C HOW THE DATA IS REPRESENTED:",
+      "line": 156,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53260,
+      "directive": "BANNER $00D00C   Write integer X/Y, both velocities, flags/state, kind, phase,",
+      "line": 157,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53260,
+      "directive": "BANNER $00D00C   gravity and floor. Keep the target's X/Y fractions, bounce count,",
+      "line": 158,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53260,
+      "directive": "BANNER $00D00C   shared sprite kind and unused fuse/blast bytes. Do not copy the",
+      "line": 159,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53260,
+      "directive": "BANNER $00D00C   parent's fractions into a newly imagined packed position record.",
+      "line": 160,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53260,
+      "directive": "BANNER $00D00C   Only the first piece reads the original parent X; AND $F8 changes",
+      "line": 161,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53260,
+      "directive": "BANNER $00D00C   the parent before later reads. X/Y offset additions are byte-wrapped.",
+      "line": 162,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53280,
+      "directive": "COMMENT $00D020 First piece X is the original parent byte; later pieces use aligned X plus 0/4.",
+      "line": 163,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53302,
+      "directive": "COMMENT $00D036 Y offsets $FE/$02 are added modulo 256, preserving the target's old Y fraction.",
+      "line": 164,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53332,
+      "directive": "COMMENT $00D054 Phase starts at 7; the same-scan fragment step may change it before its first drawing.",
+      "line": 165,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53344,
+      "directive": "BANNER $00D060 COPY PARENT VX THEN ADD TWO TABLE BYTES WITHOUT CARRY",
+      "line": 167,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53344,
+      "directive": "BANNER $00D060 WHAT THE PLAYER SEES:",
+      "line": 168,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53344,
+      "directive": "BANNER $00D060   The pieces inherit horizontal direction with a table-selected spread.",
+      "line": 169,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53344,
+      "directive": "BANNER $00D060 HOW THE DATA IS REPRESENTED:",
+      "line": 170,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53344,
+      "directive": "BANNER $00D060   First random call uses bits 1..4 for one of sixteen VX adjustments;",
+      "line": 171,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53344,
+      "directive": "BANNER $00D060   a separate call selects VY. No independence of RNG results is implied.",
+      "line": 172,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53344,
+      "directive": "BANNER $00D060   ADD.B low, LSR.W 8, ADD.B high omits the fractional carry. Relative",
+      "line": 173,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53344,
+      "directive": "BANNER $00D060   to word addition it loses $0100 exactly when the low sum carries.",
+      "line": 174,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53344,
+      "directive": "BANNER $00D060   Audited ordinary bomb VX is 0 or +/-$0100, with fraction zero, so",
+      "line": 175,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53344,
+      "directive": "BANNER $00D060   all 48 normal-parent/table pairs happen to agree with word addition.",
+      "line": 176,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53378,
+      "directive": "COMMENT $00D082 Preserve this byte ADD even though normal parent fractions make the carry difference inactive.",
+      "line": 177,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53388,
+      "directive": "COMMENT $00D08C Consume another random byte for VY; each created piece makes two calls in this order.",
+      "line": 178,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53420,
+      "directive": "BANNER $00D0AC KEEP THE PARENT ACTIVE FOR THE SEPARATE CENTRAL BLAST",
+      "line": 180,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53420,
+      "directive": "BANNER $00D0AC WHAT THE PLAYER SEES:",
+      "line": 181,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53420,
+      "directive": "BANNER $00D0AC   The central blast can remain while its fragments travel independently.",
+      "line": 182,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53420,
+      "directive": "BANNER $00D0AC HOW THE DATA IS REPRESENTED:",
+      "line": 183,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53420,
+      "directive": "BANNER $00D0AC   Set only parent state=5 here. Preserve parent flags, velocities and",
+      "line": 184,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53420,
+      "directive": "BANNER $00D0AC   explosion cursor; the earlier spawn initialized the cursor to zero.",
+      "line": 185,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53420,
+      "directive": "BANNER $00D0AC   State five dispatches to a no-op in this service and keeps counting.",
+      "line": 186,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53420,
+      "directive": "BANNER $00D0AC   Foreground blast drawing later clears parent flags/state. That separate",
+      "line": 187,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53420,
+      "directive": "BANNER $00D0AC   event does not retire, reset or reunite its reserved fragment slots.",
+      "line": 188,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53560,
+      "directive": "BANNER $00D138 COMMIT THE BOMB DRAWING POINTER AND SERVICE ITS FLOOR MARK",
+      "line": 190,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53560,
+      "directive": "BANNER $00D138 WHAT THE PLAYER SEES:",
+      "line": 191,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53560,
+      "directive": "BANNER $00D138   The moving body/fuse and its floor mark have separate restoration state.",
+      "line": 192,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53560,
+      "directive": "BANNER $00D138 HOW THE DATA IS REPRESENTED:",
+      "line": 193,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53560,
+      "directive": "BANNER $00D138   Body clear saved D1/D2/D6/D7/A1 around the scratch raw helper;",
+      "line": 194,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53560,
+      "directive": "BANNER $00D138   the colored fuse uses the preserving shared painter. Store A1 in",
+      "line": 195,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53560,
+      "directive": "BANNER $00D138   the old-framebuffer array, then call the shadow helper separately.",
+      "line": 196,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53560,
+      "directive": "BANNER $00D138   A direct inactive entry skips body/fuse, stores a zero framebuffer,",
+      "line": 197,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53560,
+      "directive": "BANNER $00D138   and still reaches the shadow call. Ordinary state handlers call",
+      "line": 198,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53560,
+      "directive": "BANNER $00D138   this entry only after shared movement leaves the flags nonzero.",
+      "line": 199,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53528,
+      "directive": "COMMENT $00D118 Draw selects min(phase AND 63,35); restore below uses the identical index rule.",
+      "line": 200,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53806,
+      "directive": "COMMENT $00D22E Copy the score helper's current selection back to SequenceFighterSlot before restoring the saved slot.",
+      "line": 202,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53820,
+      "directive": "COMMENT $00D23C Keep the saved pre-kick coordinates for old fuse restoration; motion occurs after this helper returns.",
+      "line": 203,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 53880,
+      "directive": "COMMENT $00D278 Unlike fragment restoration, this pointer is cleared after completed body/fuse restoration.",
+      "line": 204,
+      "path": "disassembly/annotations/bomb-runtime-contracts.cnf"
+    },
+    {
+      "address": 51572,
+      "directive": "COMMENT $00C974 Eight state slots resolve to six routines; 0,5,7 all call BombObjectNoOp.",
+      "line": 27,
+      "path": "disassembly/annotations/dispatch-tables.cnf"
+    },
+    {
+      "address": 50888,
+      "directive": "BANNER $00C6C8 AWARD BOMB-BONUS COMPLETION",
+      "line": 257,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 50888,
+      "directive": "BANNER $00C6C8 The foreground gate requires no player hit, spawning complete and",
+      "line": 258,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 50888,
+      "directive": "BANNER $00C6C8 an active-object count of zero from the ordered object scan.",
+      "line": 259,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 50888,
+      "directive": "BANNER $00C6C8 A later spawn attempt sets completion after 32 successful births.",
+      "line": 260,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 50888,
+      "directive": "BANNER $00C6C8 Repeated stores keep a latch set; they do not count completed bombs.",
+      "line": 261,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 50888,
+      "directive": "BANNER $00C6C8 D0.B is zero here: clear the score latch before loading $50 BCD hundreds.",
+      "line": 262,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 50904,
+      "directive": "COMMENT $00C6D8 Award 5000 points to the current bonus player.",
+      "line": 264,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 50908,
+      "directive": "COMMENT $00C6DC After awarding, show the success message with a 100-tick hold.",
+      "line": 266,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51046,
+      "directive": "COMMENT $00C766 Success and drained failure join here. Decrement the player slot;",
+      "line": 268,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51046,
+      "directive": "COMMENT $00C766 try the remaining slot or finish the round when the result is negative.",
+      "line": 269,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51138,
+      "directive": "COMMENT $00C7C2 Return in mode 1 with bomb service and both capture words disabled,",
+      "line": 271,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51138,
+      "directive": "COMMENT $00C7C2 collision masks cleared and the saved fight speed restored.",
+      "line": 272,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51338,
+      "directive": "BANNER $00C88A DRAW THE BOMB-KICK CONTACT STRIP",
+      "line": 274,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51338,
+      "directive": "BANNER $00C88A Poses $20 and $15 can kick during their early hold.",
+      "line": 275,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51338,
+      "directive": "BANNER $00C88A The signed hold-byte test admits values below three; initialized holds",
+      "line": 276,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51338,
+      "directive": "BANNER $00C88A use 0..120. Coarse X depends on position, facing and pose span.",
+      "line": 277,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51338,
+      "directive": "BANNER $00C88A Draw one row at Y=184 from graphic $22DBC (first-plane word $AA00).",
+      "line": 278,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51338,
+      "directive": "BANNER $00C88A With $96DE enabled, the shared painter records opacity in the second",
+      "line": 279,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51338,
+      "directive": "BANNER $00C88A collision bitmap. In bomb mode this is the kick strip, not a shield.",
+      "line": 280,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51338,
+      "directive": "BANNER $00C88A Drawing the strip does not itself establish bomb contact.",
+      "line": 281,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51420,
+      "directive": "COMMENT $00C8DC Facing zero: strip X = fighter X + pose span - 4, modulo 256.",
+      "line": 283,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51420,
+      "directive": "COMMENT $00C8DC Pose $20 has span 36, giving fighter X + 32.",
+      "line": 284,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51462,
+      "directive": "COMMENT $00C906 Draw and capture strip opacity; bomb overlap and kick admission are",
+      "line": 286,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51462,
+      "directive": "COMMENT $00C906 tested later by RestoreBombAndCheckKick.",
+      "line": 287,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51664,
+      "directive": "COMMENT $00C9D0 Clamp the pre-subtraction interval to 16; subtracting eight below",
+      "line": 289,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51664,
+      "directive": "COMMENT $00C9D0 gives a minimum reloaded interval of eight on the initialized path.",
+      "line": 290,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51754,
+      "directive": "BANNER $00CA2A ALLOCATE A BOMB IN THE SELECTED RESERVED GROUP",
+      "line": 292,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51754,
+      "directive": "BANNER $00CA2A D1.W selects parent 0/1; D2.W is its first fragment slot, 2/6.",
+      "line": 293,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51754,
+      "directive": "BANNER $00CA2A Increment the successful-birth count, set parent flags/state to one",
+      "line": 294,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51754,
+      "directive": "BANNER $00CA2A and initialize motion/fuse fields. Copy the old wait base before reducing",
+      "line": 295,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51754,
+      "directive": "BANNER $00CA2A it.",
+      "line": 296,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51754,
+      "directive": "BANNER $00CA2A Clear four fragment flags and five saved framebuffer longwords.",
+      "line": 297,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51754,
+      "directive": "BANNER $00CA2A This is not a whole-record clear: fragment state, fractions, bounce",
+      "line": 298,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51754,
+      "directive": "BANNER $00CA2A counts and other fields remain, as do the saved shadow pointers.",
+      "line": 299,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51754,
+      "directive": "BANNER $00CA2A Drawing begins on the next object update.",
+      "line": 300,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51828,
+      "directive": "COMMENT $00CA74 Copy the current wait before the later count-27 rule clears its base.",
+      "line": 302,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51876,
+      "directive": "COMMENT $00CAA4 After six scripted births, choose column (random AND 15)+3.",
+      "line": 304,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51876,
+      "directive": "COMMENT $00CAA4 The following conversion gives coarse X = column*8+16.",
+      "line": 305,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51988,
+      "directive": "COMMENT $00CB14 From birth 27 onward, clear the base after copying the initial wait.",
+      "line": 307,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51988,
+      "directive": "COMMENT $00CB14 On the initialized sequence, birth 27 keeps wait two; later births copy",
+      "line": 308,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 51988,
+      "directive": "COMMENT $00CB14 zero.",
+      "line": 309,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52032,
+      "directive": "COMMENT $00CB40 Reload the live wait base, not the original spawn wait. An existing",
+      "line": 311,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52032,
+      "directive": "COMMENT $00CB40 bomb can therefore enter state 2 with zero after the base has been cleared.",
+      "line": 312,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52292,
+      "directive": "COMMENT $00CC44 A zero saved middle wait skips the remaining fuse stages.",
+      "line": 314,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52292,
+      "directive": "COMMENT $00CC44 Create fragments and return without this visit's movement or bomb redraw.",
+      "line": 315,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52292,
+      "directive": "COMMENT $00CC44 The shared explosion routine makes three fragments if the other parent",
+      "line": 316,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52292,
+      "directive": "COMMENT $00CC44 is active, otherwise four, and changes this parent to state 5.",
+      "line": 317,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52912,
+      "directive": "COMMENT $00CEB0 D3 tests the published fighter-body bitmap, not the second (kick) bitmap.",
+      "line": 319,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52912,
+      "directive": "COMMENT $00CEB0 The work bitmap and current RAM pose may already describe a newer pose;",
+      "line": 320,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52912,
+      "directive": "COMMENT $00CEB0 their contents cannot substitute for the published collision silhouette.",
+      "line": 321,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52926,
+      "directive": "BANNER $00CEBE HANDLE THE FIRST FRAGMENT BODY CONTACT",
+      "line": 323,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52926,
+      "directive": "BANNER $00CEBE Request sound $11 now; queue the same ID with delay 3. Set impact",
+      "line": 324,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52926,
+      "directive": "BANNER $00CEBE cooldown to 50 and latch BonusPlayerHit. Leave this piece's flags/state.",
+      "line": 325,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52926,
+      "directive": "BANNER $00CEBE The original X-velocity sign XOR facing bit 0 chooses reaction $11/$12.",
+      "line": 326,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52926,
+      "directive": "BANNER $00CEBE Reverse both split velocities; the caller then moves the fragment with",
+      "line": 327,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52926,
+      "directive": "BANNER $00CEBE gravity on the same visit. Later overlaps still restore the old drawing",
+      "line": 328,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 52926,
+      "directive": "BANNER $00CEBE but the hit latch prevents another reaction or velocity reversal.",
+      "line": 329,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53686,
+      "directive": "COMMENT $00D1B6 A nonzero kick-mask overlap is already established. Reject it if",
+      "line": 331,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53686,
+      "directive": "COMMENT $00D1B6 the object's already-kicked bit ($02) is set.",
+      "line": 332,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53702,
+      "directive": "BANNER $00D1C6 APPLY ONE KICK WITHOUT RESTARTING THE FUSE",
+      "line": 334,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53702,
+      "directive": "BANNER $00D1C6 An admitted kick launches the bomb and awards 100 points once.",
+      "line": 335,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53702,
+      "directive": "BANNER $00D1C6 The caller requires active flags, an old framebuffer, second-mask",
+      "line": 336,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53702,
+      "directive": "BANNER $00D1C6 overlap and a clear already-kicked bit. There is no player-hit gate here.",
+      "line": 337,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53702,
+      "directive": "BANNER $00D1C6 Replace flags with $13, gravity with $30 and signed 8.8 velocity with",
+      "line": 338,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53702,
+      "directive": "BANNER $00D1C6 VY=-$0300 and VX=+$0100 for facing zero, -$0100 otherwise.",
+      "line": 339,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53702,
+      "directive": "BANNER $00D1C6 Leave fuse state unchanged. On the normal floor path, flags $13 become",
+      "line": 340,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53702,
+      "directive": "BANNER $00D1C6 $03 after halving Y once. Bit $04 is absent, so X is not halved there.",
+      "line": 341,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53710,
+      "directive": "COMMENT $00D1CE This temporary X-integer value four is overwritten by one at $D1FC",
+      "line": 343,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53710,
+      "directive": "COMMENT $00D1CE before the facing-dependent sign change.",
+      "line": 344,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53776,
+      "directive": "COMMENT $00D210 Facing zero retains VX=+1.0; nonzero facing negates it to -1.0.",
+      "line": 346,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53786,
+      "directive": "COMMENT $00D21A Set packed-BCD hundreds to $01. Save CurrentFighterSlot and select",
+      "line": 348,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53786,
+      "directive": "COMMENT $00D21A SequenceFighterSlot so the bonus player receives the kick award.",
+      "line": 349,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53802,
+      "directive": "COMMENT $00D22A Commit the 100-point kick award; the 5000-point completion award is",
+      "line": 351,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 53802,
+      "directive": "COMMENT $00D22A separate.",
+      "line": 352,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 50604,
+      "directive": "BANNER $00C5AC BOMB BONUS: RUN EACH ELIGIBLE HUMAN TURN",
+      "line": 158,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50604,
+      "directive": "BANNER $00C5AC Prepare collision capture and try player slots 1 and 0. Each active human can",
+      "line": 159,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50604,
+      "directive": "BANNER $00C5AC kick bombs while VBlank services bombs, fuses and fragments. Draining all",
+      "line": 160,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50604,
+      "directive": "BANNER $00C5AC objects after 32 successful spawns awards 5,000 points. A fragment hit fails",
+      "line": 161,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50604,
+      "directive": "BANNER $00C5AC the turn. Finish by restoring the scene, masks and saved fight speed.",
+      "line": 162,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50702,
+      "directive": "BANNER $00C60E START ONE BOMB-BONUS PLAYER TURN",
+      "line": 164,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50702,
+      "directive": "BANNER $00C60E Skip a slot without human control. Reset ten object slots, spawn/fuse state and",
+      "line": 165,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50702,
+      "directive": "BANNER $00C60E player hit state; show the start message, then enable drawing and VBlank object",
+      "line": 166,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50702,
+      "directive": "BANNER $00C60E service before entering the outcome loop.",
+      "line": 167,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50862,
+      "directive": "BANNER $00C6AE WAIT FOR BOMB-BONUS SUCCESS OR FAILURE",
+      "line": 169,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50862,
+      "directive": "BANNER $00C6AE Service foreground frames. A player hit starts the reaction path. Success",
+      "line": 170,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50862,
+      "directive": "BANNER $00C6AE requires the spawning-complete latch and an active-object count of zero, then",
+      "line": 171,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50862,
+      "directive": "BANNER $00C6AE awards 5,000 points and shows the success message.",
+      "line": 172,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50938,
+      "directive": "BANNER $00C6FA BEGIN THE BOMB-BONUS HIT REACTION",
+      "line": 174,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50938,
+      "directive": "BANNER $00C6FA Set hit class 1, force the selected reaction move and stop ordinary control.",
+      "line": 175,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50938,
+      "directive": "BANNER $00C6FA Continue presenting frames while the reaction and existing objects drain.",
+      "line": 176,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51070,
+      "directive": "BANNER $00C77E LEAVE THE BOMB BONUS",
+      "line": 178,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51070,
+      "directive": "BANNER $00C77E Wait, reset the bonus scene, restore the lower scene and saved fight speed,",
+      "line": 179,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51070,
+      "directive": "BANNER $00C77E disable both collision-mask captures and bomb service, then return in fight mode.",
+      "line": 180,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51246,
+      "directive": "BANNER $00C82E SERVICE ONE FOREGROUND BOMB-BONUS FRAME",
+      "line": 182,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51246,
+      "directive": "BANNER $00C82E Restore the scene and message, update the player unless hit, draw the fighter,",
+      "line": 183,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51246,
+      "directive": "BANNER $00C82E kick strip and central explosions, filter shadows, publish the frame and service",
+      "line": 184,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51246,
+      "directive": "BANNER $00C82E pose sounds. Fuse and fragment state advances separately in VBlank.",
+      "line": 185,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51504,
+      "directive": "BANNER $00C930 VBLANK SERVICE FOR TEN BOMB OBJECT SLOTS",
+      "line": 187,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51504,
+      "directive": "BANNER $00C930 Return unless bomb service is enabled in mode 7. Visit slots 0 through 9 and",
+      "line": 188,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51504,
+      "directive": "BANNER $00C930 count active flags before each state handler. New fragments placed in later",
+      "line": 189,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51504,
+      "directive": "BANNER $00C930 slots can be serviced during the same scan. If the player is unhit, try a spawn.",
+      "line": 190,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51614,
+      "directive": "BANNER $00C99E SPAWN BOMBS INTO TWO RESERVED SLOT GROUPS",
+      "line": 192,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51614,
+      "directive": "BANNER $00C99E At countdown expiry, shorten the next interval and require one whole reserved",
+      "line": 193,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51614,
+      "directive": "BANNER $00C99E group to be free. A busy attempt still consumes the countdown. The first six",
+      "line": 194,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51614,
+      "directive": "BANNER $00C99E columns are scripted; later columns are random. Stop after 32 successful spawns.",
+      "line": 195,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51614,
+      "directive": "BANNER $00C99E Fuse wait is copied from the current global base, which decreases over the turn.",
+      "line": 196,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51996,
+      "directive": "BANNER $00CB1C BOMB STATE 1: INITIAL FUSE WAIT",
+      "line": 198,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51996,
+      "directive": "BANNER $00CB1C Restore the old drawing and test a kick, then decrement the byte wait. At zero",
+      "line": 199,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51996,
+      "directive": "BANNER $00CB1C or negative, enter state 2 and reload from the current global wait base.",
+      "line": 200,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 51996,
+      "directive": "BANNER $00CB1C Physics and drawing continue; a kick does not reset the fuse.",
+      "line": 201,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52220,
+      "directive": "BANNER $00CBFC BOMB STATE 2: EARLY FUSE",
+      "line": 203,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52220,
+      "directive": "BANNER $00CBFC Every fourth master tick increments the fuse phase. At phase 26, enter the middle",
+      "line": 204,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52220,
+      "directive": "BANNER $00CBFC wait if its byte is nonzero; otherwise explode. Other visits keep moving and",
+      "line": 205,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52220,
+      "directive": "BANNER $00CBFC drawing the bomb.",
+      "line": 206,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52326,
+      "directive": "BANNER $00CC66 BOMB STATE 3: MIDDLE FUSE WAIT",
+      "line": 208,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52326,
+      "directive": "BANNER $00CC66 Restore and test a kick, decrement the wait, and enter the late fuse at zero or",
+      "line": 209,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52326,
+      "directive": "BANNER $00CC66 negative. Physics and drawing continue during the wait.",
+      "line": 210,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52388,
+      "directive": "BANNER $00CCA4 BOMB STATE 4: LATE FUSE",
+      "line": 212,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52388,
+      "directive": "BANNER $00CCA4 Every fourth master tick increments the phase. A signed new phase above 35",
+      "line": 213,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52388,
+      "directive": "BANNER $00CCA4 creates fragments and starts the central explosion; otherwise the bomb continues",
+      "line": 214,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52388,
+      "directive": "BANNER $00CCA4 its normal physics and drawing.",
+      "line": 215,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52534,
+      "directive": "BANNER $00CD36 DRAW THE CENTRAL BOMB EXPLOSION",
+      "line": 217,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52534,
+      "directive": "BANNER $00CD36 Temporarily borrow fighter slot 2 to draw nine explosion poses at bomb X minus 8.",
+      "line": 218,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52534,
+      "directive": "BANNER $00CD36 Disable fighter-mask capture during the draw and restore all borrowed fighter",
+      "line": 219,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52534,
+      "directive": "BANNER $00CD36 state before returning. The first pose requests the explosion sound.",
+      "line": 220,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52534,
+      "directive": "BANNER $00CD36 The $FF sentinel or an out-of-range X retires the parent object.",
+      "line": 221,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52698,
+      "directive": "BANNER $00CDDA BOMB STATE 6: MOVE AND SPIN A FRAGMENT",
+      "line": 223,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52698,
+      "directive": "BANNER $00CDDA Restore/test the previous fragment, run shared physics, then add a signed spin",
+      "line": 224,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52698,
+      "directive": "BANNER $00CDDA step selected by slot low bits and master-tick low bits. Phase wraps modulo 8;",
+      "line": 225,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52698,
+      "directive": "BANNER $00CDDA graphic kind selects one of four artwork banks.",
+      "line": 226,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52806,
+      "directive": "BANNER $00CE46 RESTORE A FRAGMENT AND TEST PLAYER CONTACT",
+      "line": 228,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52806,
+      "directive": "BANNER $00CE46 Use the saved framebuffer and old coordinates. First-mask overlap sets the player",
+      "line": 229,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52806,
+      "directive": "BANNER $00CE46 hit latch once, selects reaction $11 or $12 from velocity/facing, requests the",
+      "line": 230,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52806,
+      "directive": "BANNER $00CE46 hit sound and reverses both fragment velocities. The fragment is not deleted.",
+      "line": 231,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53196,
+      "directive": "BANNER $00CFCC CREATE THREE OR FOUR BOMB FRAGMENTS",
+      "line": 233,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53196,
+      "directive": "BANNER $00CFCC Only parent slots 0 and 1 are accepted. Use that parent's reserved four-slot",
+      "line": 234,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53196,
+      "directive": "BANNER $00CFCC group; create three pieces when the other parent is active, otherwise four.",
+      "line": 235,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53196,
+      "directive": "BANNER $00CFCC Each piece gets state 6, gravity, floor, kind, phase and sampled velocities.",
+      "line": 236,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53196,
+      "directive": "BANNER $00CFCC Existing fraction and bounce bytes in target slots are retained. The first piece",
+      "line": 237,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53196,
+      "directive": "BANNER $00CFCC reads the unaligned parent X before later pieces use the masked X.",
+      "line": 238,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53432,
+      "directive": "BANNER $00D0B8 DRAW THE BOMB BODY, FUSE AND FLOOR MARK",
+      "line": 240,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53432,
+      "directive": "BANNER $00D0B8 Clear the ten-row dark body mask, then draw a clamped 13-row fuse eight rows",
+      "line": 241,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53432,
+      "directive": "BANNER $00D0B8 above it. Save the framebuffer for later restoration/contact. The floor mark is",
+      "line": 242,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53432,
+      "directive": "BANNER $00D0B8 managed through the separate shadow pointer.",
+      "line": 243,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53594,
+      "directive": "BANNER $00D15A RESTORE A BOMB AND TEST THE KICK STRIP",
+      "line": 245,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53594,
+      "directive": "BANNER $00D15A Second-mask overlap means the player kicked the bomb. On the first kick, set the",
+      "line": 246,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53594,
+      "directive": "BANNER $00D15A handled flags, gravity $30, vertical velocity -3.0 and horizontal velocity",
+      "line": 247,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53594,
+      "directive": "BANNER $00D15A +1.0 or -1.0 from fighter facing, then award 100 points.",
+      "line": 248,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53594,
+      "directive": "BANNER $00D15A Fuse state and counters continue unchanged. Restore the old fuse and clear the",
+      "line": 249,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 53594,
+      "directive": "BANNER $00D15A saved framebuffer before returning.",
+      "line": 250,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 52616,
+      "directive": "COMMENT $00CD88 Old explosion cursor zero, after X clipping: request ID $10 before advancing the cursor.",
+      "line": 59,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 52930,
+      "directive": "COMMENT $00CEC2 Same ID $11 is delayed by 3 eligible services as well as requested immediately below.",
+      "line": 60,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 51006,
+      "directive": "COMMENT $00C73E After the drain, $C75A clears BallBonusEnabled ($69F), exactly as encoded in the retail image.",
+      "line": 116,
+      "path": "disassembly/annotations/label-audit-bonus.cnf"
+    },
+    {
+      "address": 51992,
+      "directive": "COMMENT $00CB18 Preserve this original NOP as the join after the count-27 base-wait decision.",
+      "line": 117,
+      "path": "disassembly/annotations/label-audit-bonus.cnf"
+    },
+    {
+      "address": 52620,
+      "directive": "COMMENT $00CD8C Increment the stored cursor but index this pose with the old cursor retained in D0.",
+      "line": 118,
+      "path": "disassembly/annotations/label-audit-bonus.cnf"
+    },
+    {
+      "address": 52674,
+      "directive": "COMMENT $00CDC2 Both draw and retirement restore borrowed fighter-2 bytes and the capture word.",
+      "line": 119,
+      "path": "disassembly/annotations/label-audit-bonus.cnf"
+    },
+    {
+      "address": 53254,
+      "directive": "COMMENT $00D006 D3 already holds three or four; D6 starts the fragment ordinal at zero.",
+      "line": 120,
+      "path": "disassembly/annotations/label-audit-bonus.cnf"
+    },
+    {
+      "address": 53544,
+      "directive": "COMMENT $00D128 Draw and restore both mask the phase, clamp it to 35, then scale to a longword pointer.",
+      "line": 121,
+      "path": "disassembly/annotations/label-audit-bonus.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2 CENTRAL BOMB EXPLOSION: NINE POSE IDS AND ONE SENTINEL",
+      "line": 36,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2 WHAT THE PLAYER SEES:",
+      "line": 37,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2   A circular blast expands and disperses at the bomb location.",
+      "line": 38,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2 HOW THE DATA IS REPRESENTED:",
+      "line": 39,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2   Ten bytes are stored: pose IDs $49..$51 followed by $FF.",
+      "line": 40,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2   Spawn clears the cursor. Drawing advances through indices",
+      "line": 41,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2   0..8, then index 9 clears the active parent and its state.",
+      "line": 42,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2   The instruction masks with $0F, but this is not a 16-byte",
+      "line": 43,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2   pose table; normal termination occurs at the tenth byte.",
+      "line": 44,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2   DrawBombExplosion saves fighter 2's pose/X/facing and mask",
+      "line": 45,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52466,
+      "directive": "BANNER $00CCF2   capture flag, substitutes this art, draws, then restores them.",
+      "line": 46,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 51834,
+      "directive": "COMMENT $00CA7A Clear the newly spawned bomb's central-explosion pose cursor to zero.",
+      "line": 47,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52634,
+      "directive": "COMMENT $00CD9A Select an explosion POSE; fragments use another graphics/state path.",
+      "line": 48,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 52668,
+      "directive": "COMMENT $00CDBC Direct painter call bypasses DrawSelectedFighter's hit-overlay dispatch.",
+      "line": 49,
+      "path": "disassembly/annotations/special-poses.cnf"
+    }
+  ],
+  "removed_annotation_directives_count": 361,
+  "schema": "ikplus-r57-bomb-bonus-history-v1",
+  "source_revision": "R56",
+  "topic": "bomb bonus: spawning, fuse states, kicks, explosions and fragments"
+}

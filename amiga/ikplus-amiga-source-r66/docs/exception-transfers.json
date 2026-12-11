@@ -1,0 +1,1090 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "origin": 1536,
+    "byte_length": 362496,
+    "sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d"
+  },
+  "scope": {
+    "description": "Installed CPU vectors, explicit exception returns, stack redirections, demonstrated instruction writes, and two classification corrections in maintained recovered code.",
+    "not_proved": [
+      "Runtime occurrence of every installed exception or interrupt.",
+      "Global reachability through every conceivable computed or patched transfer.",
+      "Absence of additional code or stores in still-opaque image bytes.",
+      "Whole-program memory safety or a particular screen after code corruption."
+    ],
+    "existing_computed_dispatch_manifest": "dispatch-tables.json",
+    "existing_computed_dispatch_sites": [
+      11006,
+      21592,
+      37774,
+      42444,
+      51572,
+      54508,
+      102954
+    ]
+  },
+  "summary": {
+    "vector_writer_instructions": 11,
+    "distinct_vector_slots": 22,
+    "trap_instructions": 1,
+    "rte_instructions": 7,
+    "immediate_sr_assignments": 5,
+    "explicit_stack_rebases": 3,
+    "exception_pc_store_instructions": 2,
+    "ordinary_return_pc_store_instructions": 1,
+    "demonstrated_code_store_instructions": 3,
+    "new_instruction_bytes": 56,
+    "new_instructions": 15,
+    "code_declaration_bytes_reclassified_as_data": 14,
+    "false_instruction_bytes_removed": 6,
+    "false_instruction_rows_removed": 3,
+    "net_instruction_bytes": 50,
+    "net_instruction_rows": 12
+  },
+  "vector_writes": [
+    {
+      "instruction": 2850,
+      "vector_slots": [
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60
+      ],
+      "target": 2772,
+      "condition": "First-startup guard; fourteen loop stores. Exception occurrence is not established."
+    },
+    {
+      "instruction": 5100,
+      "vector_slots": [
+        112
+      ],
+      "target": 4812,
+      "condition": "ResetAudio3Effects, called by display enabling and fight initialization."
+    },
+    {
+      "instruction": 6066,
+      "vector_slots": [
+        128
+      ],
+      "target": 6072,
+      "condition": "Every EnterSupervisorStartup entry, immediately before TRAP #0."
+    },
+    {
+      "instruction": 6470,
+      "vector_slots": [
+        108
+      ],
+      "target": 6532,
+      "condition": "One-time game vector installation."
+    },
+    {
+      "instruction": 6478,
+      "vector_slots": [
+        120
+      ],
+      "target": 6584,
+      "condition": "One-time game vector installation."
+    },
+    {
+      "instruction": 6486,
+      "vector_slots": [
+        100
+      ],
+      "target": 6584,
+      "condition": "Replaces the temporary disk vector before CPU unmasking."
+    },
+    {
+      "instruction": 6494,
+      "vector_slots": [
+        104
+      ],
+      "target": 6584,
+      "condition": "One-time game vector installation."
+    },
+    {
+      "instruction": 6502,
+      "vector_slots": [
+        116
+      ],
+      "target": 6584,
+      "condition": "One-time game vector installation."
+    },
+    {
+      "instruction": 6510,
+      "vector_slots": [
+        112
+      ],
+      "target": 4812,
+      "condition": "One-time game vector installation."
+    },
+    {
+      "instruction": 6518,
+      "vector_slots": [
+        124
+      ],
+      "target": 6584,
+      "condition": "One-time game vector installation, level-7 autovector."
+    },
+    {
+      "instruction": 149340,
+      "vector_slots": [
+        100
+      ],
+      "target": 149584,
+      "condition": "Temporary startup disk vector; level 1 masked throughout the sole decoded call."
+    }
+  ],
+  "trap_paths": [
+    {
+      "instruction": 6070,
+      "number": 0,
+      "vector": 128,
+      "target": 6072,
+      "manual_pushes": [
+        6050,
+        6052
+      ],
+      "stack_rebase": 6074,
+      "returns_through_trap_frame": false,
+      "qualification": "TRAP_01 is the historical equate spelling for vector $80; the encoded instruction is TRAP #0."
+    }
+  ],
+  "exception_returns": [
+    {
+      "instruction": 4258,
+      "path": "synthetic_restart",
+      "contract": "Consumes new SR=$2000,PC=$AD4 at $4FA; A7 becomes $500."
+    },
+    {
+      "instruction": 4618,
+      "path": "vblank",
+      "contract": "Restores sixty saved register bytes; PC may have been rewritten."
+    },
+    {
+      "instruction": 4804,
+      "path": "copper",
+      "contract": "Restores D0-D7/A0-A6 and the hardware exception frame."
+    },
+    {
+      "instruction": 4922,
+      "path": "audio3",
+      "contract": "Restores D0-D2 and the hardware exception frame."
+    },
+    {
+      "instruction": 6582,
+      "path": "level3_no_recognized_source",
+      "contract": "No general-register save; acknowledges live request bits."
+    },
+    {
+      "instruction": 6594,
+      "path": "other_interrupt_acknowledge",
+      "contract": "Shared autovector target; no general-register save."
+    },
+    {
+      "instruction": 149622,
+      "path": "temporary_disk_completion",
+      "contract": "Restores D0/A6; normal cold-start caller masks this IRQ."
+    }
+  ],
+  "status_register_assignments": [
+    {
+      "instruction": 3994,
+      "value": 8704
+    },
+    {
+      "instruction": 4656,
+      "value": 8192
+    },
+    {
+      "instruction": 6080,
+      "value": 9984
+    },
+    {
+      "instruction": 6596,
+      "value": 9984
+    },
+    {
+      "instruction": 6694,
+      "value": 8192
+    }
+  ],
+  "stack_rebases": [
+    {
+      "instruction": 4242,
+      "new_a7": 1280,
+      "next_transfer": 4258,
+      "role": "synthetic_restart_rte"
+    },
+    {
+      "instruction": 6074,
+      "new_a7": 1280,
+      "role": "abandon_trap_frame"
+    },
+    {
+      "instruction": 115114,
+      "new_a7": 1320,
+      "next_transfer": 115140,
+      "role": "residual_cold_entry_jump"
+    }
+  ],
+  "return_pc_edits": [
+    {
+      "instruction": 4134,
+      "destination": "A7+62",
+      "source": "longword $648",
+      "condition": "Frozen on entry, keyboard service clears the flag.",
+      "consumed_by": 4618
+    },
+    {
+      "instruction": 4164,
+      "destination": "A7+62",
+      "source": 3978,
+      "condition": "Not frozen on entry, keyboard service sets the flag.",
+      "old_pc_saved_at": 4158,
+      "old_pc_storage": 1608,
+      "consumed_by": 4618
+    },
+    {
+      "instruction": 24256,
+      "destination": "(A7)",
+      "source": 3978,
+      "condition": "Word $61A nonzero during post-round recovery.",
+      "usual_old_pc": 2928,
+      "old_pc_preserved": false,
+      "consumed_by": 25042
+    }
+  ],
+  "synthetic_exception_frame": {
+    "stack_top_before_pushes": 1280,
+    "pc_push": 4248,
+    "pc_address": 1276,
+    "pc_value": 2772,
+    "sr_push": 4254,
+    "sr_address": 1274,
+    "sr_value": 8192,
+    "rte": 4258,
+    "stack_top_after_rte": 1280
+  },
+  "disk_completion_mask": {
+    "caller": 6154,
+    "sr_set_at": 6080,
+    "sr_value": 9984,
+    "completion_word": 149704,
+    "irq_enable": 149392,
+    "irq_disable": 149478,
+    "vector_replaced_at": 6486,
+    "cpu_unmasked_at": 6694,
+    "polls_if_completion_stays_zero": 1376256,
+    "qualification": "The sole decoded startup caller masks level 1. DMA and later signature tests do not require that CPU handler to execute."
+  },
+  "disk_status_consumers": [
+    {
+      "test": 4480,
+      "effective_address": 1562,
+      "prior_gate": "FightTimeBcd=$26, after VBlank suppression/freeze gates.",
+      "nonzero_effect": {
+        "hold_store": 4488,
+        "hold": 200,
+        "id_store": 4494,
+        "id": 24
+      }
+    },
+    {
+      "test": 24248,
+      "effective_address": 1562,
+      "nonzero_effect": "Rewrite the ordinary return PC at $5EC0."
+    }
+  ],
+  "code_writes": [
+    {
+      "instruction": 8006,
+      "destination": "$2484+4*i, starting i=0",
+      "value": "(incoming D0.L AND $FFFF0000) OR $00000060",
+      "width_bytes": 4,
+      "gate": "(AuxiliaryMessageId.W AND 31)=24; signed AuxiliaryMessageTicks.W<=50.",
+      "first_code_store_ordinal": 11,
+      "first_code_address": 9388,
+      "classification": "conditional established path; completion and visible result unproved"
+    },
+    {
+      "instruction": 8008,
+      "destination": 4966,
+      "width_bytes": 4,
+      "operation": "Subtract one modulo 2^32; loop at $1F46 while nonzero.",
+      "initial_value": 1316303868,
+      "first_result": 1316303867,
+      "overlaps": [
+        {
+          "address": 4966,
+          "meaning": "MusicServiceReturn RTS"
+        },
+        {
+          "address": 4968,
+          "meaning": "StopAllAudioAndMusic first opcode word"
+        }
+      ],
+      "classification": "same conditional message path"
+    },
+    {
+      "instruction": 115134,
+      "destination_start": 115086,
+      "destination_end_exclusive": 115126,
+      "width_bytes": 4,
+      "count": 10,
+      "value": 0,
+      "classification": "residual, no established external entry",
+      "following_transfer": {
+        "instruction": 115140,
+        "target": 1536
+      }
+    }
+  ],
+  "stack_operations_that_do_not_rewrite_returns": {
+    "collision_result_tail": {
+      "discard_saved_d0_d1": [
+        114406,
+        114408
+      ],
+      "restore_other_thirteen_registers": 114410,
+      "total_popped_register_bytes": 60,
+      "rts": 114414
+    },
+    "ordinary_saves": "Matched MOVEM and individual register/state pushes are not control-transfer edges."
+  },
+  "recovered_code": [
+    {
+      "start": 149648,
+      "end_exclusive": 149704,
+      "byte_length": 56,
+      "labels": {
+        "ResidualPulseStartupDriveLines": 149648,
+        "ResidualStartupDriveDelay": 149696
+      },
+      "status": "residual, no established external entry",
+      "instructions": [
+        {
+          "address": 149648,
+          "bytes_hex": "4bf900bfd100",
+          "assembly": "LEA $BFD100,A5"
+        },
+        {
+          "address": 149654,
+          "bytes_hex": "08d50003",
+          "assembly": "BSET #3,(A5)"
+        },
+        {
+          "address": 149658,
+          "bytes_hex": "08950007",
+          "assembly": "BCLR #7,(A5)"
+        },
+        {
+          "address": 149662,
+          "bytes_hex": "08950003",
+          "assembly": "BCLR #3,(A5)"
+        },
+        {
+          "address": 149666,
+          "bytes_hex": "08d50002",
+          "assembly": "BSET #2,(A5)"
+        },
+        {
+          "address": 149670,
+          "bytes_hex": "08950001",
+          "assembly": "BCLR #1,(A5)"
+        },
+        {
+          "address": 149674,
+          "bytes_hex": "61000014",
+          "assembly": "BSR.W ResidualStartupDriveDelay"
+        },
+        {
+          "address": 149678,
+          "bytes_hex": "08950000",
+          "assembly": "BCLR #0,(A5)"
+        },
+        {
+          "address": 149682,
+          "bytes_hex": "6100000c",
+          "assembly": "BSR.W ResidualStartupDriveDelay"
+        },
+        {
+          "address": 149686,
+          "bytes_hex": "08d50000",
+          "assembly": "BSET #0,(A5)"
+        },
+        {
+          "address": 149690,
+          "bytes_hex": "61000004",
+          "assembly": "BSR.W ResidualStartupDriveDelay"
+        },
+        {
+          "address": 149694,
+          "bytes_hex": "4e75",
+          "assembly": "RTS"
+        },
+        {
+          "address": 149696,
+          "bytes_hex": "72ff",
+          "assembly": "MOVEQ #-1,D1"
+        },
+        {
+          "address": 149698,
+          "bytes_hex": "51c9fffe",
+          "assembly": "DBF D1,$248C2"
+        },
+        {
+          "address": 149702,
+          "bytes_hex": "4e75",
+          "assembly": "RTS"
+        }
+      ],
+      "delay_dbf_executions_per_call": 65536,
+      "delay_calls": 3,
+      "clobbers": [
+        "A5",
+        "D1",
+        "CCR"
+      ],
+      "preceding_rts": 149646,
+      "following_data_word": 149704
+    }
+  ],
+  "new_island_reference_search": {
+    "instruction_candidates": [
+      {
+        "address": 149674,
+        "kind": "branch",
+        "target": 149696
+      },
+      {
+        "address": 149682,
+        "kind": "branch",
+        "target": 149696
+      },
+      {
+        "address": 149690,
+        "kind": "branch",
+        "target": 149696
+      },
+      {
+        "address": 149698,
+        "kind": "dbcc",
+        "target": 149698
+      }
+    ],
+    "absolute_longword_candidates": [],
+    "established_external_entries": [],
+    "limit": "Does not exclude every conceivable computed or patched entry."
+  },
+  "reclassified_data_ranges": [
+    {
+      "start": 48222,
+      "end_exclusive": 48228,
+      "bytes_hex": "111200ff40c0"
+    },
+    {
+      "start": 48340,
+      "end_exclusive": 48348,
+      "bytes_hex": "0100020304050607"
+    }
+  ],
+  "reclassified_data_tables": [
+    {
+      "start": 48222,
+      "end_exclusive": 48224,
+      "name": "BonusHitReactionMoveChoices",
+      "bytes_hex": "1112",
+      "read_instructions": [
+        48158,
+        53000
+      ],
+      "destination": 2264
+    },
+    {
+      "start": 48224,
+      "end_exclusive": 48226,
+      "name": "BallHitObjectVelocityXIntegersByFacing",
+      "bytes_hex": "00ff",
+      "read_instructions": [
+        48074
+      ],
+      "destination": 1787
+    },
+    {
+      "start": 48226,
+      "end_exclusive": 48228,
+      "name": "BallHitObjectVelocityXFractionsByFacing",
+      "bytes_hex": "40c0",
+      "read_instructions": [
+        48086
+      ],
+      "destination": 1797
+    },
+    {
+      "start": 48340,
+      "end_exclusive": 48348,
+      "name": "BallSpriteKindToggleMap",
+      "bytes_hex": "0100020304050607",
+      "read_instructions": [
+        48332
+      ],
+      "destination": "BonusObjectSpriteKinds[current_slot]"
+    }
+  ],
+  "removed_pseudo_instructions": [
+    {
+      "address": 48222,
+      "bytes_hex": "1112",
+      "old_assembly": "MOVE.B (A2),-(A0)"
+    },
+    {
+      "address": 48226,
+      "bytes_hex": "40c0",
+      "old_assembly": "MOVE SR,D0"
+    },
+    {
+      "address": 48340,
+      "bytes_hex": "0100",
+      "old_assembly": "BTST D0,D0"
+    }
+  ],
+  "unpromoted_candidate": {
+    "start": 2866,
+    "end_exclusive": 2872,
+    "bytes_hex": "4e714e754e75",
+    "reason": "NOP/RTS/RTS syntax alone is insufficient; no established decoded incoming transfer."
+  },
+  "instruction_anchors": [
+    {
+      "address": 2838,
+      "bytes_hex": "48e701c0"
+    },
+    {
+      "address": 2842,
+      "bytes_hex": "3e3c000d"
+    },
+    {
+      "address": 2846,
+      "bytes_hex": "41f80008"
+    },
+    {
+      "address": 2850,
+      "bytes_hex": "20fc00000ad4"
+    },
+    {
+      "address": 2856,
+      "bytes_hex": "51cffff8"
+    },
+    {
+      "address": 2864,
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 3982,
+      "bytes_hex": "48e7fffe"
+    },
+    {
+      "address": 3994,
+      "bytes_hex": "46fc2200"
+    },
+    {
+      "address": 4066,
+      "bytes_hex": "4a780618"
+    },
+    {
+      "address": 4112,
+      "bytes_hex": "4a78094c"
+    },
+    {
+      "address": 4120,
+      "bytes_hex": "4eb90000667a"
+    },
+    {
+      "address": 4126,
+      "bytes_hex": "4a78094c"
+    },
+    {
+      "address": 4134,
+      "bytes_hex": "2f780648003e"
+    },
+    {
+      "address": 4144,
+      "bytes_hex": "4eb90000667a"
+    },
+    {
+      "address": 4150,
+      "bytes_hex": "4a78094c"
+    },
+    {
+      "address": 4158,
+      "bytes_hex": "21ef003e0648"
+    },
+    {
+      "address": 4164,
+      "bytes_hex": "2f7c00000f8a003e"
+    },
+    {
+      "address": 4174,
+      "bytes_hex": "4a380939"
+    },
+    {
+      "address": 4242,
+      "bytes_hex": "2e7c00000500"
+    },
+    {
+      "address": 4248,
+      "bytes_hex": "2f3c00000ad4"
+    },
+    {
+      "address": 4254,
+      "bytes_hex": "3f3c2000"
+    },
+    {
+      "address": 4258,
+      "bytes_hex": "4e73"
+    },
+    {
+      "address": 4466,
+      "bytes_hex": "0c38002607df"
+    },
+    {
+      "address": 4476,
+      "bytes_hex": "41f8fe4a"
+    },
+    {
+      "address": 4480,
+      "bytes_hex": "4a6807d0"
+    },
+    {
+      "address": 4484,
+      "bytes_hex": "6700000e"
+    },
+    {
+      "address": 4488,
+      "bytes_hex": "31fc00c80952"
+    },
+    {
+      "address": 4494,
+      "bytes_hex": "31fc00180954"
+    },
+    {
+      "address": 4540,
+      "bytes_hex": "0c000001"
+    },
+    {
+      "address": 4552,
+      "bytes_hex": "0c00001c"
+    },
+    {
+      "address": 4568,
+      "bytes_hex": "53780952"
+    },
+    {
+      "address": 4608,
+      "bytes_hex": "4cdf7fff"
+    },
+    {
+      "address": 4618,
+      "bytes_hex": "4e73"
+    },
+    {
+      "address": 4656,
+      "bytes_hex": "46fc2000"
+    },
+    {
+      "address": 4660,
+      "bytes_hex": "48e7fffe"
+    },
+    {
+      "address": 4800,
+      "bytes_hex": "4cdf7fff"
+    },
+    {
+      "address": 4804,
+      "bytes_hex": "4e73"
+    },
+    {
+      "address": 4918,
+      "bytes_hex": "4cdf0007"
+    },
+    {
+      "address": 4922,
+      "bytes_hex": "4e73"
+    },
+    {
+      "address": 5100,
+      "bytes_hex": "21fc000012cc0070"
+    },
+    {
+      "address": 6050,
+      "bytes_hex": "42a7"
+    },
+    {
+      "address": 6052,
+      "bytes_hex": "3f3c0020"
+    },
+    {
+      "address": 6056,
+      "bytes_hex": "207c00000500"
+    },
+    {
+      "address": 6062,
+      "bytes_hex": "41fa0008"
+    },
+    {
+      "address": 6066,
+      "bytes_hex": "21c80080"
+    },
+    {
+      "address": 6070,
+      "bytes_hex": "4e40"
+    },
+    {
+      "address": 6074,
+      "bytes_hex": "2e7c00000500"
+    },
+    {
+      "address": 6080,
+      "bytes_hex": "46fc2700"
+    },
+    {
+      "address": 6112,
+      "bytes_hex": "4eb900001a2c"
+    },
+    {
+      "address": 6130,
+      "bytes_hex": "670000ce"
+    },
+    {
+      "address": 6154,
+      "bytes_hex": "4eb90002475c"
+    },
+    {
+      "address": 6184,
+      "bytes_hex": "4eb900001936"
+    },
+    {
+      "address": 6470,
+      "bytes_hex": "21fc00001984006c"
+    },
+    {
+      "address": 6478,
+      "bytes_hex": "21fc000019b80078"
+    },
+    {
+      "address": 6486,
+      "bytes_hex": "21fc000019b80064"
+    },
+    {
+      "address": 6494,
+      "bytes_hex": "21fc000019b80068"
+    },
+    {
+      "address": 6502,
+      "bytes_hex": "21fc000019b80074"
+    },
+    {
+      "address": 6510,
+      "bytes_hex": "21fc000012cc0070"
+    },
+    {
+      "address": 6518,
+      "bytes_hex": "21fc000019b8007c"
+    },
+    {
+      "address": 6548,
+      "bytes_hex": "0279001000dff01e"
+    },
+    {
+      "address": 6556,
+      "bytes_hex": "6600f88a"
+    },
+    {
+      "address": 6560,
+      "bytes_hex": "0279002000dff01e"
+    },
+    {
+      "address": 6568,
+      "bytes_hex": "6600f5e4"
+    },
+    {
+      "address": 6582,
+      "bytes_hex": "4e73"
+    },
+    {
+      "address": 6594,
+      "bytes_hex": "4e73"
+    },
+    {
+      "address": 6596,
+      "bytes_hex": "46fc2700"
+    },
+    {
+      "address": 6600,
+      "bytes_hex": "4eb813cc"
+    },
+    {
+      "address": 6686,
+      "bytes_hex": "33fcc03000dff09a"
+    },
+    {
+      "address": 6694,
+      "bytes_hex": "46fc2000"
+    },
+    {
+      "address": 7892,
+      "bytes_hex": "0c7800140952"
+    },
+    {
+      "address": 7898,
+      "bytes_hex": "6f000032"
+    },
+    {
+      "address": 7934,
+      "bytes_hex": "4eb900001f1c"
+    },
+    {
+      "address": 7944,
+      "bytes_hex": "4eb900001f1c"
+    },
+    {
+      "address": 7964,
+      "bytes_hex": "30380954"
+    },
+    {
+      "address": 7968,
+      "bytes_hex": "0240001f"
+    },
+    {
+      "address": 7972,
+      "bytes_hex": "41f900002484"
+    },
+    {
+      "address": 7984,
+      "bytes_hex": "e548"
+    },
+    {
+      "address": 7986,
+      "bytes_hex": "0c400060"
+    },
+    {
+      "address": 7994,
+      "bytes_hex": "3c380952"
+    },
+    {
+      "address": 7998,
+      "bytes_hex": "0c460032"
+    },
+    {
+      "address": 8002,
+      "bytes_hex": "6e00000a"
+    },
+    {
+      "address": 8006,
+      "bytes_hex": "20c0"
+    },
+    {
+      "address": 8008,
+      "bytes_hex": "53b81366"
+    },
+    {
+      "address": 8012,
+      "bytes_hex": "66f8"
+    },
+    {
+      "address": 24244,
+      "bytes_hex": "41f80be2"
+    },
+    {
+      "address": 24248,
+      "bytes_hex": "4a68fa38"
+    },
+    {
+      "address": 24252,
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 24256,
+      "bytes_hex": "2ebc00000f8a"
+    },
+    {
+      "address": 24644,
+      "bytes_hex": "4eb81f1c"
+    },
+    {
+      "address": 25042,
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 25952,
+      "bytes_hex": "4eb81f1c"
+    },
+    {
+      "address": 48074,
+      "bytes_hex": "11f0200006fb"
+    },
+    {
+      "address": 48086,
+      "bytes_hex": "11f020000705"
+    },
+    {
+      "address": 48158,
+      "bytes_hex": "11f0200008d8"
+    },
+    {
+      "address": 48220,
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 48332,
+      "bytes_hex": "11b400001000"
+    },
+    {
+      "address": 48338,
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 53000,
+      "bytes_hex": "11f1000008d8"
+    },
+    {
+      "address": 114106,
+      "bytes_hex": "48e7fffe"
+    },
+    {
+      "address": 114126,
+      "bytes_hex": "48e7fffe"
+    },
+    {
+      "address": 114396,
+      "bytes_hex": "4cdf7fff"
+    },
+    {
+      "address": 114406,
+      "bytes_hex": "241f"
+    },
+    {
+      "address": 114408,
+      "bytes_hex": "241f"
+    },
+    {
+      "address": 114410,
+      "bytes_hex": "4cdf7ffc"
+    },
+    {
+      "address": 114414,
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 115114,
+      "bytes_hex": "2e7c00000528"
+    },
+    {
+      "address": 115120,
+      "bytes_hex": "45f81234"
+    },
+    {
+      "address": 115124,
+      "bytes_hex": "47f90001c18e"
+    },
+    {
+      "address": 115130,
+      "bytes_hex": "303c0009"
+    },
+    {
+      "address": 115134,
+      "bytes_hex": "429b"
+    },
+    {
+      "address": 115136,
+      "bytes_hex": "51c8fffc"
+    },
+    {
+      "address": 115140,
+      "bytes_hex": "4ef80600"
+    },
+    {
+      "address": 149340,
+      "bytes_hex": "21fc000248500064"
+    },
+    {
+      "address": 149354,
+      "bytes_hex": "323c0bff"
+    },
+    {
+      "address": 149360,
+      "bytes_hex": "20c0"
+    },
+    {
+      "address": 149362,
+      "bytes_hex": "51c9fffc"
+    },
+    {
+      "address": 149380,
+      "bytes_hex": "4279000248c8"
+    },
+    {
+      "address": 149392,
+      "bytes_hex": "3b7cc002009a"
+    },
+    {
+      "address": 149442,
+      "bytes_hex": "343c0014"
+    },
+    {
+      "address": 149446,
+      "bytes_hex": "4a79000248c8"
+    },
+    {
+      "address": 149452,
+      "bytes_hex": "56c9fff8"
+    },
+    {
+      "address": 149456,
+      "bytes_hex": "56cafff4"
+    },
+    {
+      "address": 149478,
+      "bytes_hex": "3b7c0002009a"
+    },
+    {
+      "address": 149538,
+      "bytes_hex": "317cfffffcb8"
+    },
+    {
+      "address": 149572,
+      "bytes_hex": "317c0000fc54"
+    },
+    {
+      "address": 149584,
+      "bytes_hex": "48e78002"
+    },
+    {
+      "address": 149610,
+      "bytes_hex": "33fcffff000248c8"
+    },
+    {
+      "address": 149618,
+      "bytes_hex": "4cdf4001"
+    },
+    {
+      "address": 149622,
+      "bytes_hex": "4e73"
+    },
+    {
+      "address": 149646,
+      "bytes_hex": "4e75"
+    }
+  ]
+}

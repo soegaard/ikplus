@@ -1,0 +1,108 @@
+; R4 bomb bonus, its ten-slot object dispatcher, and shared object state.
+; The six recovered instruction ranges total 1,902 bytes. Their boundaries
+; leave dispatch pointers, animation tables and velocity tables as data.
+; Isolated IRA/vasm regeneration with these ranges matched the reference.
+
+CODE $00C92E $00C992
+CODE $00C99E $00CB60
+CODE $00CBFC $00CCF2
+CODE $00CDDA $00CE36
+CODE $00CE46 $00CF84
+CODE $00CFCC $00D284
+
+LABEL VBlankFramebufferPtr $000644
+LABEL SequenceFighterSlot $000679
+LABEL BonusSpawnCount $00069C
+LABEL BonusSpawningComplete $00069D
+LABEL BonusActiveObjectCount $00069E
+LABEL BallBonusEnabled $00069F
+LABEL BombBonusEnabled $0006A0
+LABEL CurrentBonusObjectSlot $0006A1
+LABEL BonusDeflectionSoundCooldown $0006A2
+LABEL BonusImpactSoundCooldown $0006A3
+LABEL BonusPlayerHit $0006A5
+
+LABEL BonusObjectYFractions $0006BB
+LABEL BonusObjectYIntegers $0006C5
+LABEL BonusObjectVelocityYFractions $0006CF
+LABEL BonusObjectVelocityYIntegers $0006D9
+LABEL BonusObjectXFractions $0006E3
+LABEL BonusObjectXIntegers $0006ED
+LABEL BonusObjectVelocityXIntegers $0006F7
+LABEL BonusObjectVelocityXFractions $000701
+LABEL BonusObjectFlags $00070B
+LABEL BonusObjectGravity $000715
+LABEL BonusObjectFloorY $00071F
+LABEL BonusObjectSpriteKinds $000729
+LABEL BonusObjectSpritePhases $000733
+LABEL BonusObjectBounceCounts $00073D
+LABEL BombObjectStates $000747
+LABEL BombFusePhases $000751
+LABEL BombFuseWaitTicks $00075B
+LABEL BombExplosionFrameCursors $000765
+LABEL BombFragmentGraphicKinds $00076F
+LABEL BonusObjectPreviousFramebuffers $00077A
+LABEL BonusObjectShadowPointers $0007A2
+LABEL BombSpawnInterval $0007CA
+LABEL BombSpawnCountdown $0007CB
+LABEL BombFuseWaitBase $0008D7
+LABEL BonusHitReactionMove $0008D8
+LABEL BonusSpawnDrawEnabled $0008DE
+LABEL BonusSpawnGravity $0008DF
+LABEL BombRoundDifficultyIndex $0008E9
+
+LABEL BombSpawnIntervalsByRound $00C5A4
+LABEL EnterBombBonusRound $00C5AC
+LABEL ResetBombBonusScene $00C7C4
+LABEL ServiceBombBonusFrame $00C82E
+LABEL DrawBombKickContactStrip $00C88A
+LABEL BombObjectStateHandlers $00C90E
+LABEL BombObjectNoOp $00C92E
+LABEL ServiceBombBonusObjects $00C930
+LABEL BombSpawnPatternCursor $00C992
+LABEL BombInitialSpawnColumns $00C994
+LABEL SpawnBombWhenReady $00C99E
+LABEL StepBombInitialFuseWait $00CB1C
+LABEL BombFuseSpritePointers $00CB60
+LABEL StepBombEarlyFuse $00CBFC
+LABEL StepBombMiddleFuseWait $00CC66
+LABEL StepBombLateFuse $00CCA4
+LABEL BombExplosionPoseIds $00CCF2
+LABEL DrawActiveBombExplosions $00CCFC
+LABEL DrawBombExplosion $00CD36
+LABEL StepBombFragment $00CDDA
+LABEL BombFragmentSpinSteps $00CE36
+LABEL RestoreBombFragmentAndCheckPlayer $00CE46
+LABEL DrawBombFragment $00CF1C
+LABEL BombFragmentXOffsets $00CF84
+LABEL BombFragmentYOffsets $00CF88
+LABEL BombFragmentVelocityXAdjustments $00CF8C
+LABEL BombFragmentInitialVelocityY $00CFAC
+LABEL ExplodeBombIntoFragments $00CFCC
+LABEL DrawBombBodyAndFuse $00D0B8
+LABEL RestoreBombAndCheckKick $00D15A
+LABEL BombFragmentMaskBank $01DC94
+LABEL BombKickContactStripRows $022DBC
+LABEL BombBodyMaskRows $022E7C
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

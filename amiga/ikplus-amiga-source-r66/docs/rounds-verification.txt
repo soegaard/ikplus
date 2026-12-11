@@ -1,0 +1,225 @@
+IK+ Amiga reconstruction R28 — verification record
+Date: 2026-10-28 (Europe/Copenhagen)
+
+RESULT: PASS
+
+SCOPE
+R28 executes the fourth ordinary-input investigation group from R26:
+exact round ties and inactive-player retention/removal. The native emulator
+was run locally with ordinary keyboard/controller input. There were no new
+game-RAM, register, program-counter, code, score or request-history patches,
+no selective AI freeze, and no new ADF acquisition.
+
+Runtime checkpoints retain the previously documented three NOPs at
+$180A..$180F in place of the retail disk-check JSR. The reconstructed
+assembly retains the original retail call. No special ID24 failure case
+is exercised by this campaign.
+
+BASELINE AND PRESERVATION
+  filename: ikplus-amiga-source-r27.zip
+  bytes: 172730073
+  SHA-256: 7b2d86950a74b02212f0515fee45fe916f10c17297f9cbf6c83c425f36c0046e
+  Historical regular files: 1420
+  Historical paths retained: 1420 / 1420
+  Byte-identical historical files: 1412
+  Intentionally changed historical files: 8
+  Missing or nonregular replacements: 0
+
+All 980 historical top-level runtime files remain byte-identical, including
+historical excluded/rejected evidence. The four nested runtime fixture files
+also remain byte-identical: 984 files and 398198056 bytes checked in total.
+
+Only these historical files change:
+  README.md
+  source/ikplus.asm
+  disassembly/ikplus-annotated
+  tools/finish-source.py
+  tools/regenerate.py
+  docs/source-index.json
+  docs/assembly-constants.md
+  docs/assembly-constants.tsv
+
+FINAL READABLE SOURCE
+  path: source/ikplus.asm
+  bytes: 2342335
+  lines: 49087
+  SHA-256: fb881dec291e613c76a3bb1469090be9d8bfda86f7a23a0d2bf45ad2e9ad7c11
+
+The two new annotation fragments contain COMMENT records at 16 existing
+addresses. No labels, instruction operands, code/data boundaries or executable
+bytes change. Independent comparison of all 10020 ordered instruction rows
+(address, mnemonic, operands and bytes) against the R27 archive is identical.
+The source introduction distinguishes R28 observations from historical R26
+zero-counter markers. Seven unresolved data fields remain unresolved.
+
+FULL REGENERATION
+Run from the R28 project root:
+  python3 tools/regenerate.py \
+    --original /workspace/scratch/b68f8ee7a366/local-r25/r24-reference.bin \
+    --ira /workspace/scratch/b68f8ee7a366/local-r25/ira-amigaports/ira \
+    --assembler /workspace/scratch/b68f8ee7a366/local-r25/vasm/vasmm68k_mot \
+    --include-dir /workspace/scratch/b68f8ee7a366/local-r25/amiga-includes/Include
+
+  Final integrated command status: PASS (exit 0)
+  PASS: source regenerated and byte-identically reassembled; historical
+  R19-R27 evidence and the R28 protocol, source contracts, snapshots and
+  counters verified
+
+This pipeline regenerates the source and indexes, assembles the retail image,
+and checks historical R19-R27 reports plus the R28 replay protocol, complete
+captures, topic contracts, cumulative coverage and historical-partition mapping.
+
+INDEPENDENT REASSEMBLY
+tools/verify.py assembled the regenerated source again to a separate output:
+  vasm 2.0f
+  M68k/CPU32/ColdFire backend 2.8c
+  Motorola syntax module 3.19f
+  binary output module 2.4
+  options: -no-opt -Fbin -L <listing> -Lall
+
+  Reconstructed image: 362496 bytes
+  Retail reference:   362496 bytes
+  SHA-256 of both: 009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+  Byte-for-byte comparison: identical
+  Maintained label addresses: 2643 / 2643 match
+  Source assembly constants: 39 / 39 match
+  Selected audio include constants: 10 / 10 match
+
+  Decoded instruction starts: 10020
+  Decoded instruction bytes: 40378
+  Contiguous CPU spans: 98
+  Record-layout equates: 32
+  Banner addresses: 615
+  Instruction-layout SHA-256:
+    f43ffc13fc9fe5bd78bcf85c274d5741519a617df9df56ac9be886fb3f6012d2
+
+OFFLINE REGRESSION TESTS
+Each command was executed against the regenerated source; all exit codes 0.
+
+  python3 tests/test-rounds-replay.py
+    82 tests passed
+  python3 tests/test-round-inactivity.py
+    52 tests passed
+  python3 tests/test-round-ties.py
+    28 tests passed
+  python3 tests/test-phase1-replay.py
+    77 tests passed
+  python3 tests/test-phase1-scenery.py
+    14 tests passed
+  python3 tests/test-phase1-german.py
+    22 tests passed
+  python3 tests/test-phase1-auxiliary.py
+    38 tests passed
+  python3 tests/test-unvisited-regions.py
+    46 tests passed
+  python3 tests/test-ball-completion-replay.py --fixture tests/fixtures/ball-replay
+    49 tests passed
+  python3 tests/test-ball-completion-runtime.py
+    60 tests passed
+
+  Total: 468 tests passed (162 R28 tests and 306 retained tests).
+
+The tests use in-memory or disposable copies, never canonical evidence or
+verification outputs. They do not run the emulator. The R28 protocol cases
+reject altered provenance, incomplete framing, invalid input, erased parent
+dependencies, path aliases, altered physical-log identity and false stop-phase
+claims. Topic tests reject incorrect inactivity, ranking and rendering claims.
+
+ACTUAL EMULATOR EXECUTION
+  Core: vAmiga 4.3.6
+  Core commit: 42bdfa2f70c0f1a34d6bad74a378c021cf04e42a
+  Observer bytes: 11902824
+  Observer SHA-256:
+    f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9
+  Observer source and patch: unchanged.
+
+  New complete canonical captures: 31
+    inactivity/continuation: 19
+    tie before/after captures: 12 (six eligible trials)
+  New emulated frames: 20853
+  New dispatches: 282331740
+  Previously unvisited instruction starts now observed: 26
+    planned inactivity starts: 25
+    incidental contact start $790A: 1
+  Incomplete/excluded R28 canonical attempts: 0
+
+All three inactivity cases hit their target on the first eligible round,
+round 2. Their round-1 negative controls remain in the corpus. White/red
+individual removals preserve count 2 and saved ranked mask 3 at the observed
+endpoints while clearing the relevant human flag. Both-idle clears both flags
+and count, displays scene $23 and reaches the actual dispatcher title call.
+The low-score prefix is $0000; signed/threshold boundary behavior is not tested.
+
+The six tie attempts are all retained valid misses: five lower-pair ties,
+one strict ordering, zero exact top-pair ties and zero all-three ties.
+All seven target instruction starts $5DC8/$5DCC/$5DD2/$5DD6/$5DDA/$5DE0/$5DE4
+remain unexecuted. Their post-ranking stops establish selected message IDs,
+not rendered result announcements. Negative trials do not prove unreachability.
+
+Four inactivity PNG previews were visually reviewed and independently compared
+with the canonical PPMs: all four are 912x313 and have identical RGB pixels.
+
+INDEPENDENT REPLAY
+All 31 canonical scenarios were independently executed with newly replayed
+parent snapshots for dependent captures. Exact per-address dispatch profiles,
+normalized complete logical traces, normalized full decoded snapshots, every
+Chip RAM byte, framebuffer files and both physical-observation files match.
+See runtime/rounds/replay-verification.json.
+
+Trace normalization removes only host input/checkpoint paths and wall-clock
+duration/rate. Snapshot normalization removes only its thumbnail timestamp.
+Provenance is checked separately. Physical logs are compared byte-for-byte.
+
+The initial full replay passed immediate capture checks. A later scan found
+one verification-only trace, inactive-both-message, missing its summary:
+  bytes: 34886
+  records: 49 (last event: stop)
+  SHA-256: 853ba44d19051c997cc41251ea43f1161f536d47408834ffdd69f076d73a040a
+
+The canonical trace was and remains complete:
+  bytes: 36003
+  records: 50 (last event: summary)
+  SHA-256: b8230b9a8ebd01a91437893fb573cbca5574c6e5641c4cc77c14b8f11f4888f2
+
+The cause is not established. The failed verification output was preserved
+without repair; its seven-capture both-idle dependency chain was run again
+in a new directory. The final comparison records the failed identity and
+uses that complete retry group. A later --check comparison passes all 31.
+No missing record was reconstructed. All original canonical captures remain
+complete. Verification executions are not added to gameplay coverage, and
+temporary verification build outputs are not bundled.
+
+ACCUMULATED R21-R28 COVERAGE
+  Canonical gameplay captures: 115
+  Decoded starts visited: 9636 / 10020 (96.167665%)
+  Direct-call target entries visited: 222 / 229
+  Unvisited starts: 384 in 45 contiguous runs
+  Frames across separate checkpoint workloads: 189907
+  Total recorded dispatches: 2490006885
+  Unexpected in-image starts: 0
+  Odd-PC dispatches: 0
+  Upper-alias dispatches: 0
+  Stable reference first-opcode addresses: 9635
+  Known listing-address variant: $180A, unchanged.
+
+Remaining R26 classes: 47 ordinary-input candidates, 69 data-contract-gated,
+189 residual, 72 retail-variant, 3 timing candidates and 4 unresolved starts.
+The historical R26 audit is preserved rather than rewritten after later runs.
+
+INTERPRETATION LIMITS
+Instruction-start coverage is not branch coverage or percentage understood.
+A breakpoint arrival is before dispatch. Zero-frame continuations still
+execute instructions. Remembered translated requests differ from current
+joystick state. Stored count and saved rank mask are not live active-flag
+recounts. Low-score examples do not settle signed score boundaries. Selected
+tie announcements are not claimed to have rendered. The title result is
+supported by a separate actual-call successor, not merely a mode value.
+
+PACKAGE SCOPE
+The full archive retains earlier source, tools, fixtures and runtime evidence,
+adds the R28 source comments and complete campaign, and excludes temporary
+build products, caches and hidden temporary files. External compiler binaries,
+Amiga includes and the separate retail reference image are not bundled.
+An independent native observer build is needed for executable replay.
+Explicitly rebuilt observers use the separate noncanonical option documented
+in runtime/rounds/README.md; it does not relax semantic output checks.

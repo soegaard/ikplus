@@ -1,0 +1,6114 @@
+{
+  "schema_version": 1,
+  "revision": "R11",
+  "provenance": {
+    "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "image_bytes": 362496,
+    "origin": 1536,
+    "method": "Literal opcodes and complete listing coverage; extracted original tables; finite arithmetic/control models with supplied external outcomes"
+  },
+  "summary": {
+    "new_code_bytes": 0,
+    "primary_instruction_bytes": 1902,
+    "support_instruction_bytes": 698,
+    "scoped_instruction_rows": 669,
+    "checked_instruction_rows": 676,
+    "exact_opcode_anchors": 93,
+    "table_count": 11,
+    "extracted_table_bytes": 298
+  },
+  "regions": [
+    {
+      "start": 51502,
+      "end_exclusive": 51602,
+      "instruction_rows": 26,
+      "byte_count": 100,
+      "role": "primary",
+      "sha256": "9841dee407ad6bff7ccc300c3b0ad20627c96252a3a268ec8cf2a2e38d9c2818"
+    },
+    {
+      "start": 51614,
+      "end_exclusive": 52064,
+      "instruction_rows": 107,
+      "byte_count": 450,
+      "role": "primary",
+      "sha256": "3bc85f9688fe6ded7a772f64e484147d991bdaffe76158309ac647615cbf3edf"
+    },
+    {
+      "start": 52220,
+      "end_exclusive": 52466,
+      "instruction_rows": 59,
+      "byte_count": 246,
+      "role": "primary",
+      "sha256": "05c19f0af8ccba33b7665f1aa51a6ab259723832409f142f7eea6dc49bdd6ddb"
+    },
+    {
+      "start": 52698,
+      "end_exclusive": 52790,
+      "instruction_rows": 23,
+      "byte_count": 92,
+      "role": "primary",
+      "sha256": "fd99db2f88881fd74acb1ee56fbf32a7ff1a5dd64d2fc313503a0c1d6b83a8b7"
+    },
+    {
+      "start": 52806,
+      "end_exclusive": 53124,
+      "instruction_rows": 89,
+      "byte_count": 318,
+      "role": "primary",
+      "sha256": "957d902d1bbd2ddb90a72e56004f33bf643d27306b1689513e74cf57e7f91880"
+    },
+    {
+      "start": 53196,
+      "end_exclusive": 53892,
+      "instruction_rows": 178,
+      "byte_count": 696,
+      "role": "primary",
+      "sha256": "3e2f5be7b074775139119d3457ae72e43029fcf55e544d72c2a0af78f2463c83"
+    },
+    {
+      "start": 47618,
+      "end_exclusive": 47706,
+      "instruction_rows": 23,
+      "byte_count": 88,
+      "role": "reused_support",
+      "sha256": "518d55dd44df9a3fe3674d154985401424f059be401f3661f20089cc069b60ff"
+    },
+    {
+      "start": 48348,
+      "end_exclusive": 48958,
+      "instruction_rows": 164,
+      "byte_count": 610,
+      "role": "reused_support",
+      "sha256": "9a40b05606f47074a193e8be1ec72e4459957f7f340a82495eb2cc5c50ca3a4c"
+    }
+  ],
+  "opcode_anchors": [
+    {
+      "address": 4530,
+      "bytes_hex": "4eb90000c930",
+      "purpose": "VBlank caller of the bomb service"
+    },
+    {
+      "address": 50740,
+      "bytes_hex": "323c00094eb90000ba02",
+      "purpose": "Reset slots nine through zero selectively"
+    },
+    {
+      "address": 50754,
+      "bytes_hex": "42790000c992",
+      "purpose": "Per-turn word spawn cursor reset"
+    },
+    {
+      "address": 50770,
+      "bytes_hex": "11c0069c11c0069d11c008d811c006a5",
+      "purpose": "Per-turn count, completion, reaction and hit resets"
+    },
+    {
+      "address": 50786,
+      "bytes_hex": "11fc003008d7",
+      "purpose": "Initial global fuse-wait base is 48"
+    },
+    {
+      "address": 50816,
+      "bytes_hex": "11fc001907cb",
+      "purpose": "Initial countdown is 25 independently of interval"
+    },
+    {
+      "address": 50876,
+      "bytes_hex": "1038069d67ec1038069e66e6",
+      "purpose": "Foreground success needs completion and observed count zero"
+    },
+    {
+      "address": 51504,
+      "bytes_hex": "4a3806a06700005a0c380007067866000050",
+      "purpose": "Enable and exact-mode gates precede all scan writes"
+    },
+    {
+      "address": 51522,
+      "bytes_hex": "4238069e423806a1",
+      "purpose": "Reset active observation and scan cursor"
+    },
+    {
+      "address": 51540,
+      "bytes_hex": "4a3010006700001c5238069e",
+      "purpose": "Any nonzero flag counts before its handler"
+    },
+    {
+      "address": 51552,
+      "bytes_hex": "1030103c02400007e540",
+      "purpose": "Mask the separate state byte to eight pointers"
+    },
+    {
+      "address": 51572,
+      "bytes_hex": "4e90523806a10c38000a06a16dc8",
+      "purpose": "Call, then advance the increasing slot cursor"
+    },
+    {
+      "address": 51586,
+      "bytes_hex": "4a3806a5660000084eb90000c99e",
+      "purpose": "Hit suppresses only the post-scan spawn call"
+    },
+    {
+      "address": 51614,
+      "bytes_hex": "0c380020069c6d00000c11fc0001069d",
+      "purpose": "Signed count gate precedes message/countdown work"
+    },
+    {
+      "address": 51634,
+      "bytes_hex": "4a38087366000162533807cb6600015a",
+      "purpose": "Visible message pauses; only byte decrement to zero attempts"
+    },
+    {
+      "address": 51650,
+      "bytes_hex": "4240103807ca0c4000106e00000811fc001007ca",
+      "purpose": "Zero-extended interval is floored to 16 before subtraction"
+    },
+    {
+      "address": 51670,
+      "bytes_hex": "513807ca11f807ca07cb",
+      "purpose": "Reduce and reload before testing vacancy"
+    },
+    {
+      "address": 51680,
+      "bytes_hex": "1038070b8038070d8038070e8038070f80380710",
+      "purpose": "First reservation is parent zero and fragments two through five"
+    },
+    {
+      "address": 51718,
+      "bytes_hex": "1038070c80380711803807128038071380380714",
+      "purpose": "Second reservation is parent one and fragments six through nine"
+    },
+    {
+      "address": 51754,
+      "bytes_hex": "5238069c",
+      "purpose": "Count successful allocation before storing fields"
+    },
+    {
+      "address": 51762,
+      "bytes_hex": "11bc0001100011bc0001103c",
+      "purpose": "Parent flags and separate state each become one"
+    },
+    {
+      "address": 51828,
+      "bytes_hex": "11b808d7105011bc0000105a",
+      "purpose": "Copy wait before reducing its base; reset blast cursor"
+    },
+    {
+      "address": 51846,
+      "bytes_hex": "30390000c99252790000c992",
+      "purpose": "Word cursor is read then incremented"
+    },
+    {
+      "address": 51864,
+      "bytes_hex": "183200000c4000066d00000e",
+      "purpose": "Eager column byte read precedes signed word six test"
+    },
+    {
+      "address": 51876,
+      "bytes_hex": "4eb8785c0240000f56403800",
+      "purpose": "Later column takes low four bits from a separate random call"
+    },
+    {
+      "address": 51888,
+      "bytes_hex": "e74c06440010118410e2423010d8",
+      "purpose": "Column becomes wrapped coarse X; parent X fraction is zeroed"
+    },
+    {
+      "address": 51902,
+      "bytes_hex": "11bc005610ba423010b0",
+      "purpose": "Parent Y integer is 86 and its fraction is cleared"
+    },
+    {
+      "address": 51916,
+      "bytes_hex": "42302000423020014230200242302003",
+      "purpose": "Only fragment flags are cleared here"
+    },
+    {
+      "address": 51944,
+      "bytes_hex": "42b1400042b1500042b1500442b1500842b1500c",
+      "purpose": "Clear previous framebuffer for parent and all four reserved fragments"
+    },
+    {
+      "address": 51964,
+      "bytes_hex": "0c38000408d76d000006553808d7",
+      "purpose": "Signed wait-base comparison precedes decrement by two"
+    },
+    {
+      "address": 51978,
+      "bytes_hex": "0c38001b069c6d000006423808d7",
+      "purpose": "New successful count 27 or above clears future wait base"
+    },
+    {
+      "address": 52012,
+      "bytes_hex": "533010006b00000867000004",
+      "purpose": "Wait transition uses decremented byte N or Z, not BLT"
+    },
+    {
+      "address": 52026,
+      "bytes_hex": "11bc000210ec11b808d71000",
+      "purpose": "Initial wait changes state to two and reloads the current base"
+    },
+    {
+      "address": 52038,
+      "bytes_hex": "4eb90000bcdc41f8070b4a30100067000008",
+      "purpose": "Physics precedes the active check for drawing"
+    },
+    {
+      "address": 52232,
+      "bytes_hex": "10380608024000036600003a",
+      "purpose": "Early phase increment has a master-tick low-two-bit gate"
+    },
+    {
+      "address": 52254,
+      "bytes_hex": "523010000c30001a10006d000022",
+      "purpose": "Increment byte, then compare signed against 26"
+    },
+    {
+      "address": 52272,
+      "bytes_hex": "4a3010006700000e",
+      "purpose": "Exactly zero saved wait selects immediate explosion"
+    },
+    {
+      "address": 52284,
+      "bytes_hex": "11bc000310006008",
+      "purpose": "Nonzero wait enters state three and continues with physics"
+    },
+    {
+      "address": 52292,
+      "bytes_hex": "4eb90000cfcc6018",
+      "purpose": "Early explosion skips subsequent physics/drawing"
+    },
+    {
+      "address": 52342,
+      "bytes_hex": "533010006b00000867000004",
+      "purpose": "Middle wait also branches on decremented byte N or Z"
+    },
+    {
+      "address": 52356,
+      "bytes_hex": "11bc000410ec",
+      "purpose": "Middle wait enters state four without advancing its phase"
+    },
+    {
+      "address": 52416,
+      "bytes_hex": "523010000c30002310006f00000c",
+      "purpose": "Late phase comparison is signed greater than 35"
+    },
+    {
+      "address": 52430,
+      "bytes_hex": "4eb90000cfcc6000001a",
+      "purpose": "Late explosion also skips physics and drawing"
+    },
+    {
+      "address": 52698,
+      "bytes_hex": "4eb90000ce46",
+      "purpose": "Fragment restores/tests old geometry before current-active check"
+    },
+    {
+      "address": 52714,
+      "bytes_hex": "4a301000670000444eb90000bcdc",
+      "purpose": "Only active fragment runs movement"
+    },
+    {
+      "address": 52732,
+      "bytes_hex": "4a30100067000032",
+      "purpose": "Retirement prevents spin and redraw"
+    },
+    {
+      "address": 52740,
+      "bytes_hex": "300102400003e5401438060802420003d002",
+      "purpose": "Spin row is slot low two bits, column is tick low two bits"
+    },
+    {
+      "address": 52772,
+      "bytes_hex": "d1301000023000071000",
+      "purpose": "Byte spin addition then modulo-eight reduction"
+    },
+    {
+      "address": 52820,
+      "bytes_hex": "28300000670000c042b00000",
+      "purpose": "Zero old framebuffer skips; nonzero pointer is cleared before contact helper"
+    },
+    {
+      "address": 52864,
+      "bytes_hex": "02400003c0fc0640d047d1c0",
+      "purpose": "Fragment source is kind bank times 1600 plus phase column"
+    },
+    {
+      "address": 52902,
+      "bytes_hex": "3c3c00094eb90001c0764a83",
+      "purpose": "Nine-row fragment contact uses first-mask D3"
+    },
+    {
+      "address": 52918,
+      "bytes_hex": "4a3806a56600005e",
+      "purpose": "Global first-hit latch suppresses later fragment reactions"
+    },
+    {
+      "address": 52930,
+      "bytes_hex": "11c1086f11fc0003086e4eb8159a11fc003206a3",
+      "purpose": "Immediate and delayed sound request plus impact cooldown"
+    },
+    {
+      "address": 52966,
+      "bytes_hex": "11fc000106a5",
+      "purpose": "Latch the first fragment hit without replacing object flags"
+    },
+    {
+      "address": 52972,
+      "bytes_hex": "103010ece300e310",
+      "purpose": "Two shifts carry the original VX integer sign to bit zero"
+    },
+    {
+      "address": 52988,
+      "bytes_hex": "b70002400001",
+      "purpose": "Reaction uses sign XOR facing low bit"
+    },
+    {
+      "address": 53006,
+      "bytes_hex": "4eb90000beb24eb90000beda",
+      "purpose": "First hit reverses both split velocities before movement"
+    },
+    {
+      "address": 53046,
+      "bytes_hex": "29895000",
+      "purpose": "Fragment draw stores VBlank framebuffer before raw drawing"
+    },
+    {
+      "address": 53112,
+      "bytes_hex": "3c3c00094eb90001bef0",
+      "purpose": "Fragment drawing clears a nine-row one-plane mask"
+    },
+    {
+      "address": 53210,
+      "bytes_hex": "0c01000067000012",
+      "purpose": "Parent zero selects reserved group two through five"
+    },
+    {
+      "address": 53226,
+      "bytes_hex": "0c010001660000c6",
+      "purpose": "Only parent one selects the other group; other slot values return"
+    },
+    {
+      "address": 53234,
+      "bytes_hex": "363c000441f8070b4a30400067000006363c0003",
+      "purpose": "Other parent's nonzero flags reduce cardinality from four to three"
+    },
+    {
+      "address": 53280,
+      "bytes_hex": "103010e2023000f810e2d0316000118020e2",
+      "purpose": "First fragment reads unaligned parent X before the parent is masked"
+    },
+    {
+      "address": 53298,
+      "bytes_hex": "103010bad0326000118020ba",
+      "purpose": "Y offset is a wrapped byte addition"
+    },
+    {
+      "address": 53310,
+      "bytes_hex": "11bc0001200011bc0006203c17862000",
+      "purpose": "Fragment flags one, state six and ordinal graphic kind"
+    },
+    {
+      "address": 53326,
+      "bytes_hex": "11bc0018200a11bc0007202811bc00742014",
+      "purpose": "Fragment gravity 24, phase seven and floor 116"
+    },
+    {
+      "address": 53348,
+      "bytes_hex": "11b01000200011b0100a200a",
+      "purpose": "Copy both parent VX halves before adjustment"
+    },
+    {
+      "address": 53366,
+      "bytes_hex": "4eb8785c0240001e38310000",
+      "purpose": "First random call selects VX word from bits one through four"
+    },
+    {
+      "address": 53378,
+      "bytes_hex": "d930200ae04cd9302000",
+      "purpose": "Two ordinary byte adds deliberately do not propagate low carry"
+    },
+    {
+      "address": 53388,
+      "bytes_hex": "4eb8785c0240001e38310020",
+      "purpose": "Second separate random call selects VY word"
+    },
+    {
+      "address": 53400,
+      "bytes_hex": "118420d8e04c118420e2",
+      "purpose": "Store selected VY fraction and integer"
+    },
+    {
+      "address": 53410,
+      "bytes_hex": "52425246bc436d00ff62",
+      "purpose": "Advance target slot and ordinal until three or four stores complete"
+    },
+    {
+      "address": 53420,
+      "bytes_hex": "41f8070b11bc0005103c",
+      "purpose": "Creation changes parent state to five, leaving its flags active"
+    },
+    {
+      "address": 53444,
+      "bytes_hex": "4a3470006700006e",
+      "purpose": "Inactive direct draw skips body/fuse but still stores zero pointer and services shadow"
+    },
+    {
+      "address": 53492,
+      "bytes_hex": "48e763404eb90001bef04cdf02c6",
+      "purpose": "Preserve coordinates, slot and framebuffer around raw body clear"
+    },
+    {
+      "address": 53528,
+      "bytes_hex": "0243003f0c4300236d000006363c0023",
+      "purpose": "Fuse draw masks phase then clamps to table index 35"
+    },
+    {
+      "address": 53568,
+      "bytes_hex": "29897000",
+      "purpose": "Body/fuse pointer stored after drawing, before shadow call"
+    },
+    {
+      "address": 53586,
+      "bytes_hex": "4eb90000c188",
+      "purpose": "Shared shadow helper follows body/fuse pointer commit"
+    },
+    {
+      "address": 53604,
+      "bytes_hex": "4a3470006700010e",
+      "purpose": "Inactive restore skips contacts and clears saved pointer"
+    },
+    {
+      "address": 53620,
+      "bytes_hex": "2a36500067000108",
+      "purpose": "No prior framebuffer returns without any contact"
+    },
+    {
+      "address": 53656,
+      "bytes_hex": "3c3c000a207c00022e7c",
+      "purpose": "Bomb contact requests ten rows from body mask"
+    },
+    {
+      "address": 53666,
+      "bytes_hex": "48e763404eb90001c0764cdf02c6",
+      "purpose": "Preserve geometry around body contact helper"
+    },
+    {
+      "address": 53680,
+      "bytes_hex": "4a8467000088",
+      "purpose": "Kick uses second-mask D4 only"
+    },
+    {
+      "address": 53694,
+      "bytes_hex": "0240000266000078",
+      "purpose": "Object bit one latches against repeated kicks"
+    },
+    {
+      "address": 53710,
+      "bytes_hex": "11bc00047000",
+      "purpose": "Temporary VX integer four is overwritten below"
+    },
+    {
+      "address": 53732,
+      "bytes_hex": "11bc0013100011bc0030100a",
+      "purpose": "Kick replaces flags with 19 and gravity with 48"
+    },
+    {
+      "address": 53744,
+      "bytes_hex": "11bc00fd10ce11bc000010c411bc000110ec11bc000010f6",
+      "purpose": "Kick assigns VY minus three and VX plus one in split 8.8"
+    },
+    {
+      "address": 53772,
+      "bytes_hex": "4a312000670000084eb90000beda",
+      "purpose": "Any nonzero facing byte negates kick VX"
+    },
+    {
+      "address": 53786,
+      "bytes_hex": "11fc0001083c1f38067a11f80679067a",
+      "purpose": "Stage BCD one hundred and temporarily select bonus player"
+    },
+    {
+      "address": 53802,
+      "bytes_hex": "4eb87e1811f8067a067911df067a",
+      "purpose": "Award then copy current player back before restoring old selection"
+    },
+    {
+      "address": 53848,
+      "bytes_hex": "0243003f0c4300236d000006363c0023",
+      "purpose": "Fuse restoration uses the same mask and clamp"
+    },
+    {
+      "address": 53874,
+      "bytes_hex": "4eb90001bca8",
+      "purpose": "Old colored fuse uses masked restoration, separate from body OR"
+    },
+    {
+      "address": 53880,
+      "bytes_hex": "49f8077ae54742b47000",
+      "purpose": "Clear previous framebuffer after completed body/fuse restoration"
+    }
+  ],
+  "decoded_instruction_evidence": [
+    {
+      "address": 4530,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000c930"
+    },
+    {
+      "address": 47618,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "4280"
+    },
+    {
+      "address": 47620,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 47624,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 47628,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806f7"
+    },
+    {
+      "address": 47632,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 47636,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80701"
+    },
+    {
+      "address": 47640,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 47644,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806d9"
+    },
+    {
+      "address": 47648,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 47652,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806cf"
+    },
+    {
+      "address": 47656,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 47660,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80729"
+    },
+    {
+      "address": 47664,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 47668,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80715"
+    },
+    {
+      "address": 47672,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 47676,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806ed"
+    },
+    {
+      "address": 47680,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 47684,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806c5"
+    },
+    {
+      "address": 47688,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 47692,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806e3"
+    },
+    {
+      "address": 47696,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 47700,
+      "mnemonic": "DBF",
+      "bytes_hex": "51c9ffae"
+    },
+    {
+      "address": 47704,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 48348,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 48350,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 48352,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4242"
+    },
+    {
+      "address": 48354,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4243"
+    },
+    {
+      "address": 48356,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 48360,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806cf"
+    },
+    {
+      "address": 48364,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48368,
+      "mnemonic": "LEA",
+      "bytes_hex": "43f80715"
+    },
+    {
+      "address": 48372,
+      "mnemonic": "ADD.B",
+      "bytes_hex": "d0311000"
+    },
+    {
+      "address": 48376,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48380,
+      "mnemonic": "LEA",
+      "bytes_hex": "45f806d9"
+    },
+    {
+      "address": 48384,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10321000"
+    },
+    {
+      "address": 48388,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4243"
+    },
+    {
+      "address": 48390,
+      "mnemonic": "ADDX.B",
+      "bytes_hex": "d103"
+    },
+    {
+      "address": 48392,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "15801000"
+    },
+    {
+      "address": 48396,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48400,
+      "mnemonic": "LEA",
+      "bytes_hex": "47f806bb"
+    },
+    {
+      "address": 48404,
+      "mnemonic": "ADD.B",
+      "bytes_hex": "d0331000"
+    },
+    {
+      "address": 48408,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "17801000"
+    },
+    {
+      "address": 48412,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10321000"
+    },
+    {
+      "address": 48416,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f806c5"
+    },
+    {
+      "address": 48420,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "16341000"
+    },
+    {
+      "address": 48424,
+      "mnemonic": "ADDX.B",
+      "bytes_hex": "d103"
+    },
+    {
+      "address": 48426,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "19801000"
+    },
+    {
+      "address": 48430,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8071f"
+    },
+    {
+      "address": 48434,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4243"
+    },
+    {
+      "address": 48436,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "16301000"
+    },
+    {
+      "address": 48440,
+      "mnemonic": "CMP.W",
+      "bytes_hex": "b043"
+    },
+    {
+      "address": 48442,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d000120"
+    },
+    {
+      "address": 48446,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8071f"
+    },
+    {
+      "address": 48450,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48454,
+      "mnemonic": "ASL.B",
+      "bytes_hex": "e300"
+    },
+    {
+      "address": 48456,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806c5"
+    },
+    {
+      "address": 48460,
+      "mnemonic": "SUB.B",
+      "bytes_hex": "90301000"
+    },
+    {
+      "address": 48464,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48468,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000beb2"
+    },
+    {
+      "address": 48474,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806d9"
+    },
+    {
+      "address": 48478,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48482,
+      "mnemonic": "OR.B",
+      "bytes_hex": "803010f6"
+    },
+    {
+      "address": 48486,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000028"
+    },
+    {
+      "address": 48490,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8073d"
+    },
+    {
+      "address": 48494,
+      "mnemonic": "ADDQ.B",
+      "bytes_hex": "52301000"
+    },
+    {
+      "address": 48498,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a3806a2"
+    },
+    {
+      "address": 48502,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000018"
+    },
+    {
+      "address": 48506,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a3806a3"
+    },
+    {
+      "address": 48510,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000010"
+    },
+    {
+      "address": 48514,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc000a06a3"
+    },
+    {
+      "address": 48520,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c0003"
+    },
+    {
+      "address": 48524,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb8159a"
+    },
+    {
+      "address": 48528,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 48530,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 48534,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 48538,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48542,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400008"
+    },
+    {
+      "address": 48546,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 48550,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000bf02"
+    },
+    {
+      "address": 48556,
+      "mnemonic": "NOP",
+      "bytes_hex": "4e71"
+    },
+    {
+      "address": 48558,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 48562,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48566,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400020"
+    },
+    {
+      "address": 48570,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700005e"
+    },
+    {
+      "address": 48574,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48578,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400010"
+    },
+    {
+      "address": 48582,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700001e"
+    },
+    {
+      "address": 48586,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000bf02"
+    },
+    {
+      "address": 48592,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 48596,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48600,
+      "mnemonic": "ANDI.B",
+      "bytes_hex": "020000ef"
+    },
+    {
+      "address": 48604,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48608,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef90000be40"
+    },
+    {
+      "address": 48614,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806cf"
+    },
+    {
+      "address": 48618,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48622,
+      "mnemonic": "ADD.B",
+      "bytes_hex": "d0301000"
+    },
+    {
+      "address": 48626,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48630,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806d9"
+    },
+    {
+      "address": 48634,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48638,
+      "mnemonic": "ADDX.B",
+      "bytes_hex": "d100"
+    },
+    {
+      "address": 48640,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48644,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 48648,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48652,
+      "mnemonic": "ORI.B",
+      "bytes_hex": "00000030"
+    },
+    {
+      "address": 48656,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48660,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef90000be40"
+    },
+    {
+      "address": 48666,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 48670,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48674,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400010"
+    },
+    {
+      "address": 48678,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000018"
+    },
+    {
+      "address": 48682,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000bf02"
+    },
+    {
+      "address": 48688,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 48692,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48696,
+      "mnemonic": "ANDI.B",
+      "bytes_hex": "020000ef"
+    },
+    {
+      "address": 48700,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48704,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 48708,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48712,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400004"
+    },
+    {
+      "address": 48716,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000036"
+    },
+    {
+      "address": 48720,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000bf20"
+    },
+    {
+      "address": 48726,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef90000be84"
+    },
+    {
+      "address": 48732,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806c5"
+    },
+    {
+      "address": 48736,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 48738,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48742,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c400068"
+    },
+    {
+      "address": 48746,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d000018"
+    },
+    {
+      "address": 48750,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 48754,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "42301000"
+    },
+    {
+      "address": 48758,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "423010e2"
+    },
+    {
+      "address": 48762,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "4230103c"
+    },
+    {
+      "address": 48766,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef90000beb0"
+    },
+    {
+      "address": 48772,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806e3"
+    },
+    {
+      "address": 48776,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48780,
+      "mnemonic": "ADD.B",
+      "bytes_hex": "d030101e"
+    },
+    {
+      "address": 48784,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48788,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 48790,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1030100a"
+    },
+    {
+      "address": 48794,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "16301014"
+    },
+    {
+      "address": 48798,
+      "mnemonic": "ADDX.B",
+      "bytes_hex": "d103"
+    },
+    {
+      "address": 48800,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1180100a"
+    },
+    {
+      "address": 48804,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c4000b7"
+    },
+    {
+      "address": 48808,
+      "mnemonic": "BGE.S",
+      "bytes_hex": "6cc4"
+    },
+    {
+      "address": 48810,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c400003"
+    },
+    {
+      "address": 48814,
+      "mnemonic": "BLT.S",
+      "bytes_hex": "6dbe"
+    },
+    {
+      "address": 48816,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 48818,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806cf"
+    },
+    {
+      "address": 48822,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48826,
+      "mnemonic": "EORI.B",
+      "bytes_hex": "0a0000ff"
+    },
+    {
+      "address": 48830,
+      "mnemonic": "ADDQ.B",
+      "bytes_hex": "5200"
+    },
+    {
+      "address": 48832,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48836,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806d9"
+    },
+    {
+      "address": 48840,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48844,
+      "mnemonic": "EORI.B",
+      "bytes_hex": "0a0000ff"
+    },
+    {
+      "address": 48848,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4243"
+    },
+    {
+      "address": 48850,
+      "mnemonic": "ADDX.B",
+      "bytes_hex": "d103"
+    },
+    {
+      "address": 48852,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48856,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 48858,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80701"
+    },
+    {
+      "address": 48862,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48866,
+      "mnemonic": "EORI.B",
+      "bytes_hex": "0a0000ff"
+    },
+    {
+      "address": 48870,
+      "mnemonic": "ADDQ.B",
+      "bytes_hex": "5200"
+    },
+    {
+      "address": 48872,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48876,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806f7"
+    },
+    {
+      "address": 48880,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48884,
+      "mnemonic": "EORI.B",
+      "bytes_hex": "0a0000ff"
+    },
+    {
+      "address": 48888,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4243"
+    },
+    {
+      "address": 48890,
+      "mnemonic": "ADDX.B",
+      "bytes_hex": "d103"
+    },
+    {
+      "address": 48892,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48896,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 48898,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806d9"
+    },
+    {
+      "address": 48902,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48906,
+      "mnemonic": "ASR.B",
+      "bytes_hex": "e200"
+    },
+    {
+      "address": 48908,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48912,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806cf"
+    },
+    {
+      "address": 48916,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48920,
+      "mnemonic": "ROXR.B",
+      "bytes_hex": "e210"
+    },
+    {
+      "address": 48922,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48926,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 48928,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806f7"
+    },
+    {
+      "address": 48932,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48936,
+      "mnemonic": "ASR.B",
+      "bytes_hex": "e200"
+    },
+    {
+      "address": 48938,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48942,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80701"
+    },
+    {
+      "address": 48946,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 48950,
+      "mnemonic": "ROXR.B",
+      "bytes_hex": "e210"
+    },
+    {
+      "address": 48952,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11801000"
+    },
+    {
+      "address": 48956,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 50740,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c0009"
+    },
+    {
+      "address": 50754,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "42790000c992"
+    },
+    {
+      "address": 50770,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11c0069c"
+    },
+    {
+      "address": 50786,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc003008d7"
+    },
+    {
+      "address": 50816,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc001907cb"
+    },
+    {
+      "address": 50876,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1038069d"
+    },
+    {
+      "address": 51502,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 51504,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a3806a0"
+    },
+    {
+      "address": 51508,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700005a"
+    },
+    {
+      "address": 51512,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c3800070678"
+    },
+    {
+      "address": 51518,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000050"
+    },
+    {
+      "address": 51522,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "4238069e"
+    },
+    {
+      "address": 51526,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "423806a1"
+    },
+    {
+      "address": 51530,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 51534,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 51536,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 51540,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a301000"
+    },
+    {
+      "address": 51544,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700001c"
+    },
+    {
+      "address": 51548,
+      "mnemonic": "ADDQ.B",
+      "bytes_hex": "5238069e"
+    },
+    {
+      "address": 51552,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1030103c"
+    },
+    {
+      "address": 51556,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400007"
+    },
+    {
+      "address": 51560,
+      "mnemonic": "ASL.W",
+      "bytes_hex": "e540"
+    },
+    {
+      "address": 51562,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f90000c90e"
+    },
+    {
+      "address": 51568,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "20700000"
+    },
+    {
+      "address": 51572,
+      "mnemonic": "JSR",
+      "bytes_hex": "4e90"
+    },
+    {
+      "address": 51574,
+      "mnemonic": "ADDQ.B",
+      "bytes_hex": "523806a1"
+    },
+    {
+      "address": 51578,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c38000a06a1"
+    },
+    {
+      "address": 51584,
+      "mnemonic": "BLT.S",
+      "bytes_hex": "6dc8"
+    },
+    {
+      "address": 51586,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a3806a5"
+    },
+    {
+      "address": 51590,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000008"
+    },
+    {
+      "address": 51594,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000c99e"
+    },
+    {
+      "address": 51600,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 51614,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c380020069c"
+    },
+    {
+      "address": 51620,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d00000c"
+    },
+    {
+      "address": 51624,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc0001069d"
+    },
+    {
+      "address": 51630,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000016a"
+    },
+    {
+      "address": 51634,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a380873"
+    },
+    {
+      "address": 51638,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000162"
+    },
+    {
+      "address": 51642,
+      "mnemonic": "SUBQ.B",
+      "bytes_hex": "533807cb"
+    },
+    {
+      "address": 51646,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "6600015a"
+    },
+    {
+      "address": 51650,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 51652,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "103807ca"
+    },
+    {
+      "address": 51656,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c400010"
+    },
+    {
+      "address": 51660,
+      "mnemonic": "BGT.W",
+      "bytes_hex": "6e000008"
+    },
+    {
+      "address": 51664,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc001007ca"
+    },
+    {
+      "address": 51670,
+      "mnemonic": "SUBQ.B",
+      "bytes_hex": "513807ca"
+    },
+    {
+      "address": 51674,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11f807ca07cb"
+    },
+    {
+      "address": 51680,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1038070b"
+    },
+    {
+      "address": 51684,
+      "mnemonic": "OR.B",
+      "bytes_hex": "8038070d"
+    },
+    {
+      "address": 51688,
+      "mnemonic": "OR.B",
+      "bytes_hex": "8038070e"
+    },
+    {
+      "address": 51692,
+      "mnemonic": "OR.B",
+      "bytes_hex": "8038070f"
+    },
+    {
+      "address": 51696,
+      "mnemonic": "OR.B",
+      "bytes_hex": "80380710"
+    },
+    {
+      "address": 51700,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000010"
+    },
+    {
+      "address": 51704,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c0000"
+    },
+    {
+      "address": 51708,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "343c0002"
+    },
+    {
+      "address": 51712,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "363c0001"
+    },
+    {
+      "address": 51716,
+      "mnemonic": "BRA.S",
+      "bytes_hex": "6024"
+    },
+    {
+      "address": 51718,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1038070c"
+    },
+    {
+      "address": 51722,
+      "mnemonic": "OR.B",
+      "bytes_hex": "80380711"
+    },
+    {
+      "address": 51726,
+      "mnemonic": "OR.B",
+      "bytes_hex": "80380712"
+    },
+    {
+      "address": 51730,
+      "mnemonic": "OR.B",
+      "bytes_hex": "80380713"
+    },
+    {
+      "address": 51734,
+      "mnemonic": "OR.B",
+      "bytes_hex": "80380714"
+    },
+    {
+      "address": 51738,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "660000fe"
+    },
+    {
+      "address": 51742,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c0001"
+    },
+    {
+      "address": 51746,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "343c0006"
+    },
+    {
+      "address": 51750,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "363c0000"
+    },
+    {
+      "address": 51754,
+      "mnemonic": "ADDQ.B",
+      "bytes_hex": "5238069c"
+    },
+    {
+      "address": 51758,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 51762,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00011000"
+    },
+    {
+      "address": 51768,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc0001103c"
+    },
+    {
+      "address": 51774,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc000010f6"
+    },
+    {
+      "address": 51780,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc000010ec"
+    },
+    {
+      "address": 51786,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00001028"
+    },
+    {
+      "address": 51792,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc0000100a"
+    },
+    {
+      "address": 51798,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc000010c4"
+    },
+    {
+      "address": 51804,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc000010ce"
+    },
+    {
+      "address": 51810,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00561014"
+    },
+    {
+      "address": 51816,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00001032"
+    },
+    {
+      "address": 51822,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00001046"
+    },
+    {
+      "address": 51828,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11b808d71050"
+    },
+    {
+      "address": 51834,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc0000105a"
+    },
+    {
+      "address": 51840,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 51842,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4244"
+    },
+    {
+      "address": 51844,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4245"
+    },
+    {
+      "address": 51846,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "30390000c992"
+    },
+    {
+      "address": 51852,
+      "mnemonic": "ADDQ.W",
+      "bytes_hex": "52790000c992"
+    },
+    {
+      "address": 51858,
+      "mnemonic": "LEA",
+      "bytes_hex": "45f90000c994"
+    },
+    {
+      "address": 51864,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "18320000"
+    },
+    {
+      "address": 51868,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c400006"
+    },
+    {
+      "address": 51872,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d00000e"
+    },
+    {
+      "address": 51876,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb8785c"
+    },
+    {
+      "address": 51880,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0240000f"
+    },
+    {
+      "address": 51884,
+      "mnemonic": "ADDQ.W",
+      "bytes_hex": "5640"
+    },
+    {
+      "address": 51886,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3800"
+    },
+    {
+      "address": 51888,
+      "mnemonic": "LSL.W",
+      "bytes_hex": "e74c"
+    },
+    {
+      "address": 51890,
+      "mnemonic": "ADDI.W",
+      "bytes_hex": "06440010"
+    },
+    {
+      "address": 51894,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "118410e2"
+    },
+    {
+      "address": 51898,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "423010d8"
+    },
+    {
+      "address": 51902,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc005610ba"
+    },
+    {
+      "address": 51908,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "423010b0"
+    },
+    {
+      "address": 51912,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 51916,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "42302000"
+    },
+    {
+      "address": 51920,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "42302001"
+    },
+    {
+      "address": 51924,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "42302002"
+    },
+    {
+      "address": 51928,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "42302003"
+    },
+    {
+      "address": 51932,
+      "mnemonic": "LEA",
+      "bytes_hex": "43f8077a"
+    },
+    {
+      "address": 51936,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3801"
+    },
+    {
+      "address": 51938,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3a02"
+    },
+    {
+      "address": 51940,
+      "mnemonic": "ASL.W",
+      "bytes_hex": "e544"
+    },
+    {
+      "address": 51942,
+      "mnemonic": "ASL.W",
+      "bytes_hex": "e545"
+    },
+    {
+      "address": 51944,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "42b14000"
+    },
+    {
+      "address": 51948,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "42b15000"
+    },
+    {
+      "address": 51952,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "42b15004"
+    },
+    {
+      "address": 51956,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "42b15008"
+    },
+    {
+      "address": 51960,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "42b1500c"
+    },
+    {
+      "address": 51964,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c38000408d7"
+    },
+    {
+      "address": 51970,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d000006"
+    },
+    {
+      "address": 51974,
+      "mnemonic": "SUBQ.B",
+      "bytes_hex": "553808d7"
+    },
+    {
+      "address": 51978,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c38001b069c"
+    },
+    {
+      "address": 51984,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d000006"
+    },
+    {
+      "address": 51988,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "423808d7"
+    },
+    {
+      "address": 51992,
+      "mnemonic": "NOP",
+      "bytes_hex": "4e71"
+    },
+    {
+      "address": 51994,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 51996,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d15a"
+    },
+    {
+      "address": 52002,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 52004,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 52008,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8075b"
+    },
+    {
+      "address": 52012,
+      "mnemonic": "SUBQ.B",
+      "bytes_hex": "53301000"
+    },
+    {
+      "address": 52016,
+      "mnemonic": "BMI.W",
+      "bytes_hex": "6b000008"
+    },
+    {
+      "address": 52020,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000004"
+    },
+    {
+      "address": 52024,
+      "mnemonic": "BRA.S",
+      "bytes_hex": "600c"
+    },
+    {
+      "address": 52026,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc000210ec"
+    },
+    {
+      "address": 52032,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11b808d71000"
+    },
+    {
+      "address": 52038,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000bcdc"
+    },
+    {
+      "address": 52044,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 52048,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a301000"
+    },
+    {
+      "address": 52052,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 52056,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d0b8"
+    },
+    {
+      "address": 52062,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 52220,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d15a"
+    },
+    {
+      "address": 52226,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 52228,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 52232,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10380608"
+    },
+    {
+      "address": 52236,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400003"
+    },
+    {
+      "address": 52240,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "6600003a"
+    },
+    {
+      "address": 52244,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 52246,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 52250,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80751"
+    },
+    {
+      "address": 52254,
+      "mnemonic": "ADDQ.B",
+      "bytes_hex": "52301000"
+    },
+    {
+      "address": 52258,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c30001a1000"
+    },
+    {
+      "address": 52264,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d000022"
+    },
+    {
+      "address": 52268,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8075b"
+    },
+    {
+      "address": 52272,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a301000"
+    },
+    {
+      "address": 52276,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700000e"
+    },
+    {
+      "address": 52280,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80747"
+    },
+    {
+      "address": 52284,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00031000"
+    },
+    {
+      "address": 52290,
+      "mnemonic": "BRA.S",
+      "bytes_hex": "6008"
+    },
+    {
+      "address": 52292,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000cfcc"
+    },
+    {
+      "address": 52298,
+      "mnemonic": "BRA.S",
+      "bytes_hex": "6018"
+    },
+    {
+      "address": 52300,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000bcdc"
+    },
+    {
+      "address": 52306,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 52310,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a301000"
+    },
+    {
+      "address": 52314,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 52318,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d0b8"
+    },
+    {
+      "address": 52324,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 52326,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d15a"
+    },
+    {
+      "address": 52332,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 52334,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 52338,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8075b"
+    },
+    {
+      "address": 52342,
+      "mnemonic": "SUBQ.B",
+      "bytes_hex": "53301000"
+    },
+    {
+      "address": 52346,
+      "mnemonic": "BMI.W",
+      "bytes_hex": "6b000008"
+    },
+    {
+      "address": 52350,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000004"
+    },
+    {
+      "address": 52354,
+      "mnemonic": "BRA.S",
+      "bytes_hex": "6006"
+    },
+    {
+      "address": 52356,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc000410ec"
+    },
+    {
+      "address": 52362,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000bcdc"
+    },
+    {
+      "address": 52368,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 52372,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a301000"
+    },
+    {
+      "address": 52376,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 52380,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d0b8"
+    },
+    {
+      "address": 52386,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 52388,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d15a"
+    },
+    {
+      "address": 52394,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10380608"
+    },
+    {
+      "address": 52398,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400003"
+    },
+    {
+      "address": 52402,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000024"
+    },
+    {
+      "address": 52406,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80751"
+    },
+    {
+      "address": 52410,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 52412,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 52416,
+      "mnemonic": "ADDQ.B",
+      "bytes_hex": "52301000"
+    },
+    {
+      "address": 52420,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c3000231000"
+    },
+    {
+      "address": 52426,
+      "mnemonic": "BLE.W",
+      "bytes_hex": "6f00000c"
+    },
+    {
+      "address": 52430,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000cfcc"
+    },
+    {
+      "address": 52436,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000001a"
+    },
+    {
+      "address": 52440,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000bcdc"
+    },
+    {
+      "address": 52446,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 52450,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a301000"
+    },
+    {
+      "address": 52454,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 52458,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d0b8"
+    },
+    {
+      "address": 52464,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 52698,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000ce46"
+    },
+    {
+      "address": 52704,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 52708,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 52710,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 52714,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a301000"
+    },
+    {
+      "address": 52718,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000044"
+    },
+    {
+      "address": 52722,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000bcdc"
+    },
+    {
+      "address": 52728,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 52732,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a301000"
+    },
+    {
+      "address": 52736,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000032"
+    },
+    {
+      "address": 52740,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3001"
+    },
+    {
+      "address": 52742,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400003"
+    },
+    {
+      "address": 52746,
+      "mnemonic": "ASL.W",
+      "bytes_hex": "e540"
+    },
+    {
+      "address": 52748,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "14380608"
+    },
+    {
+      "address": 52752,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02420003"
+    },
+    {
+      "address": 52756,
+      "mnemonic": "ADD.B",
+      "bytes_hex": "d002"
+    },
+    {
+      "address": 52758,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f90000ce36"
+    },
+    {
+      "address": 52764,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10300000"
+    },
+    {
+      "address": 52768,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80733"
+    },
+    {
+      "address": 52772,
+      "mnemonic": "ADD.B",
+      "bytes_hex": "d1301000"
+    },
+    {
+      "address": 52776,
+      "mnemonic": "ANDI.B",
+      "bytes_hex": "023000071000"
+    },
+    {
+      "address": 52782,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000cf1c"
+    },
+    {
+      "address": 52788,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 52806,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "4280"
+    },
+    {
+      "address": 52808,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "103806a1"
+    },
+    {
+      "address": 52812,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "2a00"
+    },
+    {
+      "address": 52814,
+      "mnemonic": "ASL.B",
+      "bytes_hex": "e500"
+    },
+    {
+      "address": 52816,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8077a"
+    },
+    {
+      "address": 52820,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "28300000"
+    },
+    {
+      "address": 52824,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "670000c0"
+    },
+    {
+      "address": 52828,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "42b00000"
+    },
+    {
+      "address": 52832,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "2244"
+    },
+    {
+      "address": 52834,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "207c0001dc94"
+    },
+    {
+      "address": 52840,
+      "mnemonic": "SUBA.L",
+      "bytes_hex": "9bcd"
+    },
+    {
+      "address": 52842,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f80733"
+    },
+    {
+      "address": 52846,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1e345000"
+    },
+    {
+      "address": 52850,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02470007"
+    },
+    {
+      "address": 52854,
+      "mnemonic": "ADD.W",
+      "bytes_hex": "de47"
+    },
+    {
+      "address": 52856,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f8076f"
+    },
+    {
+      "address": 52860,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10345000"
+    },
+    {
+      "address": 52864,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400003"
+    },
+    {
+      "address": 52868,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0fc0640"
+    },
+    {
+      "address": 52872,
+      "mnemonic": "ADD.W",
+      "bytes_hex": "d047"
+    },
+    {
+      "address": 52874,
+      "mnemonic": "ADDA.L",
+      "bytes_hex": "d1c0"
+    },
+    {
+      "address": 52876,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f806ed"
+    },
+    {
+      "address": 52880,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "12345000"
+    },
+    {
+      "address": 52884,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "183450f6"
+    },
+    {
+      "address": 52888,
+      "mnemonic": "ROXL.B",
+      "bytes_hex": "e314"
+    },
+    {
+      "address": 52890,
+      "mnemonic": "ROXL.W",
+      "bytes_hex": "e351"
+    },
+    {
+      "address": 52892,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4242"
+    },
+    {
+      "address": 52894,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "143450d8"
+    },
+    {
+      "address": 52898,
+      "mnemonic": "ADDI.W",
+      "bytes_hex": "06420060"
+    },
+    {
+      "address": 52902,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3c3c0009"
+    },
+    {
+      "address": 52906,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90001c076"
+    },
+    {
+      "address": 52912,
+      "mnemonic": "TST.L",
+      "bytes_hex": "4a83"
+    },
+    {
+      "address": 52914,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000066"
+    },
+    {
+      "address": 52918,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a3806a5"
+    },
+    {
+      "address": 52922,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "6600005e"
+    },
+    {
+      "address": 52926,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c0011"
+    },
+    {
+      "address": 52930,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11c1086f"
+    },
+    {
+      "address": 52934,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc0003086e"
+    },
+    {
+      "address": 52940,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb8159a"
+    },
+    {
+      "address": 52944,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc003206a3"
+    },
+    {
+      "address": 52950,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 52952,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 52956,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 52960,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4242"
+    },
+    {
+      "address": 52962,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "14380679"
+    },
+    {
+      "address": 52966,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc000106a5"
+    },
+    {
+      "address": 52972,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "103010ec"
+    },
+    {
+      "address": 52976,
+      "mnemonic": "ASL.B",
+      "bytes_hex": "e300"
+    },
+    {
+      "address": 52978,
+      "mnemonic": "ROXL.B",
+      "bytes_hex": "e310"
+    },
+    {
+      "address": 52980,
+      "mnemonic": "LEA",
+      "bytes_hex": "43f80683"
+    },
+    {
+      "address": 52984,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "16312000"
+    },
+    {
+      "address": 52988,
+      "mnemonic": "EOR.B",
+      "bytes_hex": "b700"
+    },
+    {
+      "address": 52990,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400001"
+    },
+    {
+      "address": 52994,
+      "mnemonic": "LEA",
+      "bytes_hex": "43f90000bc5e"
+    },
+    {
+      "address": 53000,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11f1000008d8"
+    },
+    {
+      "address": 53006,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000beb2"
+    },
+    {
+      "address": 53012,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000beda"
+    },
+    {
+      "address": 53018,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 53020,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "22780644"
+    },
+    {
+      "address": 53024,
+      "mnemonic": "SUBA.L",
+      "bytes_hex": "9bcd"
+    },
+    {
+      "address": 53026,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "207c0001dc94"
+    },
+    {
+      "address": 53032,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "4280"
+    },
+    {
+      "address": 53034,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "103806a1"
+    },
+    {
+      "address": 53038,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f8077a"
+    },
+    {
+      "address": 53042,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3a00"
+    },
+    {
+      "address": 53044,
+      "mnemonic": "ASL.W",
+      "bytes_hex": "e545"
+    },
+    {
+      "address": 53046,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "29895000"
+    },
+    {
+      "address": 53050,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "2a00"
+    },
+    {
+      "address": 53052,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f80733"
+    },
+    {
+      "address": 53056,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1e345000"
+    },
+    {
+      "address": 53060,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02470007"
+    },
+    {
+      "address": 53064,
+      "mnemonic": "ADD.W",
+      "bytes_hex": "de47"
+    },
+    {
+      "address": 53066,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f8076f"
+    },
+    {
+      "address": 53070,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10345000"
+    },
+    {
+      "address": 53074,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400003"
+    },
+    {
+      "address": 53078,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0fc0640"
+    },
+    {
+      "address": 53082,
+      "mnemonic": "ADD.W",
+      "bytes_hex": "d047"
+    },
+    {
+      "address": 53084,
+      "mnemonic": "ADDA.L",
+      "bytes_hex": "d1c0"
+    },
+    {
+      "address": 53086,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f806ed"
+    },
+    {
+      "address": 53090,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "12345000"
+    },
+    {
+      "address": 53094,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "183450f6"
+    },
+    {
+      "address": 53098,
+      "mnemonic": "ROXL.B",
+      "bytes_hex": "e314"
+    },
+    {
+      "address": 53100,
+      "mnemonic": "ROXL.W",
+      "bytes_hex": "e351"
+    },
+    {
+      "address": 53102,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4242"
+    },
+    {
+      "address": 53104,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "143450d8"
+    },
+    {
+      "address": 53108,
+      "mnemonic": "ADDI.W",
+      "bytes_hex": "06420060"
+    },
+    {
+      "address": 53112,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3c3c0009"
+    },
+    {
+      "address": 53116,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90001bef0"
+    },
+    {
+      "address": 53122,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 53196,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 53198,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 53202,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "343c0002"
+    },
+    {
+      "address": 53206,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "383c0001"
+    },
+    {
+      "address": 53210,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c010000"
+    },
+    {
+      "address": 53214,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000012"
+    },
+    {
+      "address": 53218,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "343c0006"
+    },
+    {
+      "address": 53222,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "383c0000"
+    },
+    {
+      "address": 53226,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c010001"
+    },
+    {
+      "address": 53230,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "660000c6"
+    },
+    {
+      "address": 53234,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "363c0004"
+    },
+    {
+      "address": 53238,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 53242,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a304000"
+    },
+    {
+      "address": 53246,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000006"
+    },
+    {
+      "address": 53250,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "363c0003"
+    },
+    {
+      "address": 53254,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 53256,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3c3c0000"
+    },
+    {
+      "address": 53260,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 53264,
+      "mnemonic": "LEA",
+      "bytes_hex": "43f90000cf84"
+    },
+    {
+      "address": 53270,
+      "mnemonic": "LEA",
+      "bytes_hex": "45f90000cf88"
+    },
+    {
+      "address": 53276,
+      "mnemonic": "LEA",
+      "bytes_hex": "47f8076f"
+    },
+    {
+      "address": 53280,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "103010e2"
+    },
+    {
+      "address": 53284,
+      "mnemonic": "ANDI.B",
+      "bytes_hex": "023000f810e2"
+    },
+    {
+      "address": 53290,
+      "mnemonic": "ADD.B",
+      "bytes_hex": "d0316000"
+    },
+    {
+      "address": 53294,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "118020e2"
+    },
+    {
+      "address": 53298,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "103010ba"
+    },
+    {
+      "address": 53302,
+      "mnemonic": "ADD.B",
+      "bytes_hex": "d0326000"
+    },
+    {
+      "address": 53306,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "118020ba"
+    },
+    {
+      "address": 53310,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00012000"
+    },
+    {
+      "address": 53316,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc0006203c"
+    },
+    {
+      "address": 53322,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "17862000"
+    },
+    {
+      "address": 53326,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc0018200a"
+    },
+    {
+      "address": 53332,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00072028"
+    },
+    {
+      "address": 53338,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00742014"
+    },
+    {
+      "address": 53344,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806f7"
+    },
+    {
+      "address": 53348,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11b010002000"
+    },
+    {
+      "address": 53354,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11b0100a200a"
+    },
+    {
+      "address": 53360,
+      "mnemonic": "LEA",
+      "bytes_hex": "43f90000cf8c"
+    },
+    {
+      "address": 53366,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb8785c"
+    },
+    {
+      "address": 53370,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0240001e"
+    },
+    {
+      "address": 53374,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "38310000"
+    },
+    {
+      "address": 53378,
+      "mnemonic": "ADD.B",
+      "bytes_hex": "d930200a"
+    },
+    {
+      "address": 53382,
+      "mnemonic": "LSR.W",
+      "bytes_hex": "e04c"
+    },
+    {
+      "address": 53384,
+      "mnemonic": "ADD.B",
+      "bytes_hex": "d9302000"
+    },
+    {
+      "address": 53388,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb8785c"
+    },
+    {
+      "address": 53392,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0240001e"
+    },
+    {
+      "address": 53396,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "38310020"
+    },
+    {
+      "address": 53400,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "118420d8"
+    },
+    {
+      "address": 53404,
+      "mnemonic": "LSR.W",
+      "bytes_hex": "e04c"
+    },
+    {
+      "address": 53406,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "118420e2"
+    },
+    {
+      "address": 53410,
+      "mnemonic": "ADDQ.W",
+      "bytes_hex": "5242"
+    },
+    {
+      "address": 53412,
+      "mnemonic": "ADDQ.W",
+      "bytes_hex": "5246"
+    },
+    {
+      "address": 53414,
+      "mnemonic": "CMP.W",
+      "bytes_hex": "bc43"
+    },
+    {
+      "address": 53416,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d00ff62"
+    },
+    {
+      "address": 53420,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 53424,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc0005103c"
+    },
+    {
+      "address": 53430,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 53432,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4247"
+    },
+    {
+      "address": 53434,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1e3806a1"
+    },
+    {
+      "address": 53438,
+      "mnemonic": "SUBA.L",
+      "bytes_hex": "93c9"
+    },
+    {
+      "address": 53440,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f8070b"
+    },
+    {
+      "address": 53444,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a347000"
+    },
+    {
+      "address": 53448,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700006e"
+    },
+    {
+      "address": 53452,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "22780644"
+    },
+    {
+      "address": 53456,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 53458,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 53460,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4242"
+    },
+    {
+      "address": 53462,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123470e2"
+    },
+    {
+      "address": 53466,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "143470d8"
+    },
+    {
+      "address": 53470,
+      "mnemonic": "ROXL.B",
+      "bytes_hex": "e312"
+    },
+    {
+      "address": 53472,
+      "mnemonic": "ROXL.W",
+      "bytes_hex": "e351"
+    },
+    {
+      "address": 53474,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "143470ba"
+    },
+    {
+      "address": 53478,
+      "mnemonic": "ADDI.W",
+      "bytes_hex": "06420060"
+    },
+    {
+      "address": 53482,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3c3c000a"
+    },
+    {
+      "address": 53486,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "207c00022e7c"
+    },
+    {
+      "address": 53492,
+      "mnemonic": "MOVEM.L",
+      "bytes_hex": "48e76340"
+    },
+    {
+      "address": 53496,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90001bef0"
+    },
+    {
+      "address": 53502,
+      "mnemonic": "MOVEM.L",
+      "bytes_hex": "4cdf02c6"
+    },
+    {
+      "address": 53506,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f8070b"
+    },
+    {
+      "address": 53510,
+      "mnemonic": "SUBI.W",
+      "bytes_hex": "04420008"
+    },
+    {
+      "address": 53514,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3c3c000d"
+    },
+    {
+      "address": 53518,
+      "mnemonic": "LEA",
+      "bytes_hex": "4df90000cb60"
+    },
+    {
+      "address": 53524,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "16347046"
+    },
+    {
+      "address": 53528,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0243003f"
+    },
+    {
+      "address": 53532,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c430023"
+    },
+    {
+      "address": 53536,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d000006"
+    },
+    {
+      "address": 53540,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "363c0023"
+    },
+    {
+      "address": 53544,
+      "mnemonic": "ASL.W",
+      "bytes_hex": "e543"
+    },
+    {
+      "address": 53546,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "20763000"
+    },
+    {
+      "address": 53550,
+      "mnemonic": "SUBA.L",
+      "bytes_hex": "9bcd"
+    },
+    {
+      "address": 53552,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 53554,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90001bafe"
+    },
+    {
+      "address": 53560,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f8077a"
+    },
+    {
+      "address": 53564,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3c07"
+    },
+    {
+      "address": 53566,
+      "mnemonic": "ASL.W",
+      "bytes_hex": "e547"
+    },
+    {
+      "address": 53568,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "29897000"
+    },
+    {
+      "address": 53572,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "20380644"
+    },
+    {
+      "address": 53576,
+      "mnemonic": "ADDI.L",
+      "bytes_hex": "068000007800"
+    },
+    {
+      "address": 53582,
+      "mnemonic": "SUBQ.L",
+      "bytes_hex": "5980"
+    },
+    {
+      "address": 53584,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "2c40"
+    },
+    {
+      "address": 53586,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000c188"
+    },
+    {
+      "address": 53592,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 53594,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4247"
+    },
+    {
+      "address": 53596,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1e3806a1"
+    },
+    {
+      "address": 53600,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f8070b"
+    },
+    {
+      "address": 53604,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a347000"
+    },
+    {
+      "address": 53608,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700010e"
+    },
+    {
+      "address": 53612,
+      "mnemonic": "LEA",
+      "bytes_hex": "4df8077a"
+    },
+    {
+      "address": 53616,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3a07"
+    },
+    {
+      "address": 53618,
+      "mnemonic": "ASL.W",
+      "bytes_hex": "e545"
+    },
+    {
+      "address": 53620,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "2a365000"
+    },
+    {
+      "address": 53624,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000108"
+    },
+    {
+      "address": 53628,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "2245"
+    },
+    {
+      "address": 53630,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 53632,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 53634,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4242"
+    },
+    {
+      "address": 53636,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123470e2"
+    },
+    {
+      "address": 53640,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "143470d8"
+    },
+    {
+      "address": 53644,
+      "mnemonic": "ROXL.B",
+      "bytes_hex": "e312"
+    },
+    {
+      "address": 53646,
+      "mnemonic": "ROXL.W",
+      "bytes_hex": "e351"
+    },
+    {
+      "address": 53648,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "143470ba"
+    },
+    {
+      "address": 53652,
+      "mnemonic": "ADDI.W",
+      "bytes_hex": "06420060"
+    },
+    {
+      "address": 53656,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3c3c000a"
+    },
+    {
+      "address": 53660,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "207c00022e7c"
+    },
+    {
+      "address": 53666,
+      "mnemonic": "MOVEM.L",
+      "bytes_hex": "48e76340"
+    },
+    {
+      "address": 53670,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90001c076"
+    },
+    {
+      "address": 53676,
+      "mnemonic": "MOVEM.L",
+      "bytes_hex": "4cdf02c6"
+    },
+    {
+      "address": 53680,
+      "mnemonic": "TST.L",
+      "bytes_hex": "4a84"
+    },
+    {
+      "address": 53682,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000088"
+    },
+    {
+      "address": 53686,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f8070b"
+    },
+    {
+      "address": 53690,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10347000"
+    },
+    {
+      "address": 53694,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400002"
+    },
+    {
+      "address": 53698,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000078"
+    },
+    {
+      "address": 53702,
+      "mnemonic": "MOVEM.L",
+      "bytes_hex": "48e7fffe"
+    },
+    {
+      "address": 53706,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f806f7"
+    },
+    {
+      "address": 53710,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00047000"
+    },
+    {
+      "address": 53716,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 53718,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "123806a1"
+    },
+    {
+      "address": 53722,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4242"
+    },
+    {
+      "address": 53724,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "14380679"
+    },
+    {
+      "address": 53728,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8070b"
+    },
+    {
+      "address": 53732,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00131000"
+    },
+    {
+      "address": 53738,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc0030100a"
+    },
+    {
+      "address": 53744,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc00fd10ce"
+    },
+    {
+      "address": 53750,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc000010c4"
+    },
+    {
+      "address": 53756,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc000110ec"
+    },
+    {
+      "address": 53762,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11bc000010f6"
+    },
+    {
+      "address": 53768,
+      "mnemonic": "LEA",
+      "bytes_hex": "43f80683"
+    },
+    {
+      "address": 53772,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a312000"
+    },
+    {
+      "address": 53776,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 53780,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000beda"
+    },
+    {
+      "address": 53786,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc0001083c"
+    },
+    {
+      "address": 53792,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1f38067a"
+    },
+    {
+      "address": 53796,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11f80679067a"
+    },
+    {
+      "address": 53802,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb87e18"
+    },
+    {
+      "address": 53806,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11f8067a0679"
+    },
+    {
+      "address": 53812,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11df067a"
+    },
+    {
+      "address": 53816,
+      "mnemonic": "MOVEM.L",
+      "bytes_hex": "4cdf7fff"
+    },
+    {
+      "address": 53820,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4247"
+    },
+    {
+      "address": 53822,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1e3806a1"
+    },
+    {
+      "address": 53826,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f8070b"
+    },
+    {
+      "address": 53830,
+      "mnemonic": "SUBI.W",
+      "bytes_hex": "04420008"
+    },
+    {
+      "address": 53834,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3c3c000d"
+    },
+    {
+      "address": 53838,
+      "mnemonic": "LEA",
+      "bytes_hex": "4df90000cb60"
+    },
+    {
+      "address": 53844,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "16347046"
+    },
+    {
+      "address": 53848,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0243003f"
+    },
+    {
+      "address": 53852,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c430023"
+    },
+    {
+      "address": 53856,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d000006"
+    },
+    {
+      "address": 53860,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "363c0023"
+    },
+    {
+      "address": 53864,
+      "mnemonic": "ASL.W",
+      "bytes_hex": "e543"
+    },
+    {
+      "address": 53866,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "20763000"
+    },
+    {
+      "address": 53870,
+      "mnemonic": "SUBA.L",
+      "bytes_hex": "9bcd"
+    },
+    {
+      "address": 53872,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 53874,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90001bca8"
+    },
+    {
+      "address": 53880,
+      "mnemonic": "LEA",
+      "bytes_hex": "49f8077a"
+    },
+    {
+      "address": 53884,
+      "mnemonic": "ASL.W",
+      "bytes_hex": "e547"
+    },
+    {
+      "address": 53886,
+      "mnemonic": "CLR.L",
+      "bytes_hex": "42b47000"
+    },
+    {
+      "address": 53890,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    }
+  ],
+  "tables": {
+    "BombSpawnIntervalsByRound": {
+      "address": 50596,
+      "end_exclusive": 50604,
+      "element_bytes": 1,
+      "bytes_hex": "96785a3232323219",
+      "values": [
+        150,
+        120,
+        90,
+        50,
+        50,
+        50,
+        50,
+        25
+      ]
+    },
+    "BombObjectStateHandlers": {
+      "address": 51470,
+      "end_exclusive": 51502,
+      "element_bytes": 4,
+      "bytes_hex": "0000c92e0000cb1c0000cbfc0000cc660000cca40000c92e0000cdda0000c92e",
+      "values": [
+        51502,
+        51996,
+        52220,
+        52326,
+        52388,
+        51502,
+        52698,
+        51502
+      ]
+    },
+    "BombSpawnPatternCursor": {
+      "address": 51602,
+      "end_exclusive": 51604,
+      "element_bytes": 2,
+      "bytes_hex": "0000",
+      "values": [
+        0
+      ]
+    },
+    "BombInitialSpawnColumns": {
+      "address": 51604,
+      "end_exclusive": 51614,
+      "element_bytes": 1,
+      "bytes_hex": "0807060c0d0e0a0a0a00",
+      "values": [
+        8,
+        7,
+        6,
+        12,
+        13,
+        14,
+        10,
+        10,
+        10,
+        0
+      ]
+    },
+    "BombFuseSpritePointers": {
+      "address": 52064,
+      "end_exclusive": 52220,
+      "element_bytes": 4,
+      "bytes_hex": "000203f0000203f2000203f4000203f6000203f8000203fa000203fc000203fe000204000002040200020c1000020c1200020c1400020c1600020c1800020c1a00020c1c00020c1e00020c2000020c2200021430000214320002143400021436000214380002143a0002143c00021c5000021c5200021c5400021c5600021c5800021c5a00021c5c00021c5e00021c6000021c6000021c6000021c60",
+      "values": [
+        132080,
+        132082,
+        132084,
+        132086,
+        132088,
+        132090,
+        132092,
+        132094,
+        132096,
+        132098,
+        134160,
+        134162,
+        134164,
+        134166,
+        134168,
+        134170,
+        134172,
+        134174,
+        134176,
+        134178,
+        136240,
+        136242,
+        136244,
+        136246,
+        136248,
+        136250,
+        136252,
+        138320,
+        138322,
+        138324,
+        138326,
+        138328,
+        138330,
+        138332,
+        138334,
+        138336,
+        138336,
+        138336,
+        138336
+      ]
+    },
+    "BombFragmentSpinSteps": {
+      "address": 52790,
+      "end_exclusive": 52806,
+      "element_bytes": 1,
+      "bytes_hex": "0001000100ff00ff0000000100ff0000",
+      "values": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        255,
+        0,
+        255,
+        0,
+        0,
+        0,
+        1,
+        0,
+        255,
+        0,
+        0
+      ]
+    },
+    "BombFragmentXOffsets": {
+      "address": 53124,
+      "end_exclusive": 53128,
+      "element_bytes": 1,
+      "bytes_hex": "00000404",
+      "values": [
+        0,
+        0,
+        4,
+        4
+      ]
+    },
+    "BombFragmentYOffsets": {
+      "address": 53128,
+      "end_exclusive": 53132,
+      "element_bytes": 1,
+      "bytes_hex": "fe02fe02",
+      "values": [
+        254,
+        2,
+        254,
+        2
+      ]
+    },
+    "BombFragmentVelocityXAdjustments": {
+      "address": 53132,
+      "end_exclusive": 53164,
+      "element_bytes": 2,
+      "bytes_hex": "ff41ff50ff60ff80ffa0ffc0ffe0fff000000010002000300050008000a000bf",
+      "values": [
+        65345,
+        65360,
+        65376,
+        65408,
+        65440,
+        65472,
+        65504,
+        65520,
+        0,
+        16,
+        32,
+        48,
+        80,
+        128,
+        160,
+        191
+      ]
+    },
+    "BombFragmentInitialVelocityY": {
+      "address": 53164,
+      "end_exclusive": 53196,
+      "element_bytes": 2,
+      "bytes_hex": "fd00fd00fd20fd40fd40fd60fd80fd80fd80fda0fdc0fde0fe00fe20fe40fe80",
+      "values": [
+        64768,
+        64768,
+        64800,
+        64832,
+        64832,
+        64864,
+        64896,
+        64896,
+        64896,
+        64928,
+        64960,
+        64992,
+        65024,
+        65056,
+        65088,
+        65152
+      ]
+    },
+    "BonusHitReactionMoveChoices": {
+      "address": 48222,
+      "end_exclusive": 48224,
+      "element_bytes": 1,
+      "bytes_hex": "1112",
+      "values": [
+        17,
+        18
+      ]
+    }
+  },
+  "service": {
+    "entry": 51504,
+    "gate": "BombBonusEnabled!=0 and GameMode==7",
+    "observed_count": "increment before each active handler; no post-handler recount",
+    "active_test": "entire flags byte nonzero",
+    "state_selector": "state byte &7",
+    "scan_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "current_slot_after_admitted_scan": 10,
+    "post_scan": "SpawnBombWhenReady only if BonusPlayerHit is zero",
+    "no_write_on_rejected_gate": true,
+    "newly_allocated_parent_counted_this_scan": false,
+    "later_fragment_slots_can_run_on_creation_scan": true
+  },
+  "spawn": {
+    "entry": 51614,
+    "normal_successful_count_domain": [
+      0,
+      32
+    ],
+    "count_gate": "signed byte >=32 sets completion before message or countdown",
+    "countdown": "visible message preserves; otherwise subtract one modulo 256, attempt only at zero",
+    "interval": "zero-extended byte: max(old,16)-8; commit/reload before vacancy",
+    "reserved_groups": [
+      [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        6,
+        7,
+        8,
+        9
+      ]
+    ],
+    "group_priority": [
+      0,
+      1
+    ],
+    "selected_parent_index": "D1.W; CurrentBonusObjectSlot is not rewritten",
+    "base_copy_order": "copy old wait; reduce signed base by two if >=4; then clear base if new signed count>=27",
+    "parent_y": 86,
+    "parent_floor": 86,
+    "parent_gravity": 0,
+    "prior_framebuffer_clears": "selected parent and all four reserved fragment longwords",
+    "shadow_pointer_cleared_here": false,
+    "draws_parent_here": false
+  },
+  "fuse": {
+    "restore_and_kick_before_control": true,
+    "wait_branch": "SUBQ.B then BMI/BEQ; result zero or bit7 set advances",
+    "phase_gate": "MasterVBlankTick &3 ==0; ADDQ.B wraps before signed comparison",
+    "early_threshold": "signed incremented phase>=26; nonzero wait enters three, zero explodes",
+    "late_threshold": "signed incremented phase>35 explodes",
+    "all_nonexploding_visits_call_physics": true,
+    "drawing_requires_surviving_flags": true,
+    "kick_resets_fuse": false
+  },
+  "fragment_creation": {
+    "entry": 53196,
+    "accepted_parent_slots": [
+      0,
+      1
+    ],
+    "other_parent_flag_test": "nonzero",
+    "pieces_if_other_parent_active": 3,
+    "pieces_otherwise": 4,
+    "does_not_test_fragment_vacancy": true,
+    "random_calls_per_piece": 2,
+    "random_word_index": "(random_byte &30)/2",
+    "parent_x_masked_inside_first_iteration": 248,
+    "target_position_fractions_retained": true,
+    "target_bounce_count_retained": true,
+    "saved_framebuffer_pointers_cleared_here": false,
+    "parent_state_after": 5,
+    "parent_flags_unchanged": true,
+    "parent_blast_cursor_unchanged": true
+  },
+  "fragment_contact": {
+    "entry": 52806,
+    "overlap_register": "D3",
+    "request_rows": 9,
+    "pointer_cleared_before_helper": true,
+    "global_hit_gate": true,
+    "object_flags_replaced": false,
+    "velocities_negated_before_movement": true,
+    "reaction_index": "((VX_integer>>7) XOR facing_byte)&1",
+    "sound_id": 17,
+    "delayed_sound_ticks": 3,
+    "impact_cooldown": 50
+  },
+  "kick_contact": {
+    "entry": 53594,
+    "overlap_register": "D4",
+    "request_rows": 10,
+    "required": "active flags, saved framebuffer, D4!=0, flag bit1 clear",
+    "global_hit_gate": false,
+    "new_flags": 19,
+    "gravity": 48,
+    "vy_word": 64768,
+    "vx_zero_facing": 256,
+    "vx_nonzero_facing": 65280,
+    "pending_score_hundreds_bcd": 1,
+    "restores_fuse_rows": 13,
+    "saved_pointer_cleared_after_completed_restore": true
+  },
+  "drawing": {
+    "fragment_source": "0x1DC94+0x640*(kind&3)+2*(phase&7)",
+    "fragment_rows": 9,
+    "body_rows": 10,
+    "fuse_rows": 13,
+    "normalized_pixel_x": "2*Xinteger + (Xfraction>>7)",
+    "body_y": "Yinteger+96",
+    "fuse_y": "Yinteger+88",
+    "fuse_pointer_index": "min(phase&63,35)",
+    "stored_fuse_pointers": 39,
+    "prior_framebuffer": "ten longwords indexed by four times slot",
+    "fragment_saves_before_draw": true,
+    "body_saves_after_draw": true,
+    "reused_contracts": [
+      "sprite-contracts.md",
+      "ball-bonus-contracts.md"
+    ]
+  },
+  "finite_checks": {
+    "case_counts": {
+      "flag_state_dispatch_pairs": 65536,
+      "scheduler_count_message_deadline_cases": 131072,
+      "reservation_occupancy_masks": 1024,
+      "interval_byte_values": 256,
+      "countdown_initial_values": 256,
+      "wait_decrement_cases": 512,
+      "initial_wait_reload_values": 256,
+      "phase_gate_cases": 4096,
+      "bounded_fuse_control_traces": 1208,
+      "split_x_addition_pairs": 1048576,
+      "normal_parent_x_velocity_adjustment_pairs": 48,
+      "fragment_random_byte_values": 256,
+      "fragment_x_origin_cases": 1024,
+      "fragment_y_offset_cases": 1024,
+      "fragment_preserved_byte_patterns": 1024,
+      "fragment_spin_cases": 8192,
+      "fragment_vertical_trajectories": 8192,
+      "reaction_integer_facing_pairs": 65536,
+      "split_negation_values": 65536,
+      "fragment_contact_gate_cases": 8,
+      "kick_flag_contact_facing_cases": 262144,
+      "normalized_fragment_x_cases": 262144,
+      "fuse_drawing_phase_values": 256,
+      "ordered_scan_fixtures": 7
+    },
+    "dispatch_histogram": {
+      "$00C92E": 24480,
+      "$00CB1C": 8160,
+      "$00CBFC": 8160,
+      "$00CC66": 8160,
+      "$00CCA4": 8160,
+      "$00CDDA": 8160,
+      "inactive": 256
+    },
+    "scheduler_gate_histogram": {
+      "complete": 49152,
+      "countdown": 40800,
+      "message": 40960,
+      "spawn": 160
+    },
+    "reservation_histogram": {
+      "0": 32,
+      "1": 31,
+      "None": 961
+    },
+    "interval_paths": [
+      {
+        "difficulty": 0,
+        "initial_interval": 150,
+        "attempt_reloads_until_eight": [
+          142,
+          134,
+          126,
+          118,
+          110,
+          102,
+          94,
+          86,
+          78,
+          70,
+          62,
+          54,
+          46,
+          38,
+          30,
+          22,
+          14,
+          8
+        ]
+      },
+      {
+        "difficulty": 1,
+        "initial_interval": 120,
+        "attempt_reloads_until_eight": [
+          112,
+          104,
+          96,
+          88,
+          80,
+          72,
+          64,
+          56,
+          48,
+          40,
+          32,
+          24,
+          16,
+          8
+        ]
+      },
+      {
+        "difficulty": 2,
+        "initial_interval": 90,
+        "attempt_reloads_until_eight": [
+          82,
+          74,
+          66,
+          58,
+          50,
+          42,
+          34,
+          26,
+          18,
+          10,
+          8
+        ]
+      },
+      {
+        "difficulty": 3,
+        "initial_interval": 50,
+        "attempt_reloads_until_eight": [
+          42,
+          34,
+          26,
+          18,
+          10,
+          8
+        ]
+      },
+      {
+        "difficulty": 4,
+        "initial_interval": 50,
+        "attempt_reloads_until_eight": [
+          42,
+          34,
+          26,
+          18,
+          10,
+          8
+        ]
+      },
+      {
+        "difficulty": 5,
+        "initial_interval": 50,
+        "attempt_reloads_until_eight": [
+          42,
+          34,
+          26,
+          18,
+          10,
+          8
+        ]
+      },
+      {
+        "difficulty": 6,
+        "initial_interval": 50,
+        "attempt_reloads_until_eight": [
+          42,
+          34,
+          26,
+          18,
+          10,
+          8
+        ]
+      },
+      {
+        "difficulty": 7,
+        "initial_interval": 25,
+        "attempt_reloads_until_eight": [
+          17,
+          9,
+          8
+        ]
+      }
+    ],
+    "interval_result_for_every_input_byte": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235,
+      236,
+      237,
+      238,
+      239,
+      240,
+      241,
+      242,
+      243,
+      244,
+      245,
+      246,
+      247
+    ],
+    "spawn_wait_sequence": [
+      {
+        "successful_spawn": 1,
+        "copied_wait": 48,
+        "base_after": 46
+      },
+      {
+        "successful_spawn": 2,
+        "copied_wait": 46,
+        "base_after": 44
+      },
+      {
+        "successful_spawn": 3,
+        "copied_wait": 44,
+        "base_after": 42
+      },
+      {
+        "successful_spawn": 4,
+        "copied_wait": 42,
+        "base_after": 40
+      },
+      {
+        "successful_spawn": 5,
+        "copied_wait": 40,
+        "base_after": 38
+      },
+      {
+        "successful_spawn": 6,
+        "copied_wait": 38,
+        "base_after": 36
+      },
+      {
+        "successful_spawn": 7,
+        "copied_wait": 36,
+        "base_after": 34
+      },
+      {
+        "successful_spawn": 8,
+        "copied_wait": 34,
+        "base_after": 32
+      },
+      {
+        "successful_spawn": 9,
+        "copied_wait": 32,
+        "base_after": 30
+      },
+      {
+        "successful_spawn": 10,
+        "copied_wait": 30,
+        "base_after": 28
+      },
+      {
+        "successful_spawn": 11,
+        "copied_wait": 28,
+        "base_after": 26
+      },
+      {
+        "successful_spawn": 12,
+        "copied_wait": 26,
+        "base_after": 24
+      },
+      {
+        "successful_spawn": 13,
+        "copied_wait": 24,
+        "base_after": 22
+      },
+      {
+        "successful_spawn": 14,
+        "copied_wait": 22,
+        "base_after": 20
+      },
+      {
+        "successful_spawn": 15,
+        "copied_wait": 20,
+        "base_after": 18
+      },
+      {
+        "successful_spawn": 16,
+        "copied_wait": 18,
+        "base_after": 16
+      },
+      {
+        "successful_spawn": 17,
+        "copied_wait": 16,
+        "base_after": 14
+      },
+      {
+        "successful_spawn": 18,
+        "copied_wait": 14,
+        "base_after": 12
+      },
+      {
+        "successful_spawn": 19,
+        "copied_wait": 12,
+        "base_after": 10
+      },
+      {
+        "successful_spawn": 20,
+        "copied_wait": 10,
+        "base_after": 8
+      },
+      {
+        "successful_spawn": 21,
+        "copied_wait": 8,
+        "base_after": 6
+      },
+      {
+        "successful_spawn": 22,
+        "copied_wait": 6,
+        "base_after": 4
+      },
+      {
+        "successful_spawn": 23,
+        "copied_wait": 4,
+        "base_after": 2
+      },
+      {
+        "successful_spawn": 24,
+        "copied_wait": 2,
+        "base_after": 2
+      },
+      {
+        "successful_spawn": 25,
+        "copied_wait": 2,
+        "base_after": 2
+      },
+      {
+        "successful_spawn": 26,
+        "copied_wait": 2,
+        "base_after": 2
+      },
+      {
+        "successful_spawn": 27,
+        "copied_wait": 2,
+        "base_after": 0
+      },
+      {
+        "successful_spawn": 28,
+        "copied_wait": 0,
+        "base_after": 0
+      },
+      {
+        "successful_spawn": 29,
+        "copied_wait": 0,
+        "base_after": 0
+      },
+      {
+        "successful_spawn": 30,
+        "copied_wait": 0,
+        "base_after": 0
+      },
+      {
+        "successful_spawn": 31,
+        "copied_wait": 0,
+        "base_after": 0
+      },
+      {
+        "successful_spawn": 32,
+        "copied_wait": 0,
+        "base_after": 0
+      }
+    ],
+    "normal_spawn_column_sequence": [
+      8,
+      7,
+      6,
+      12,
+      13,
+      14
+    ],
+    "eager_discarded_column_reads": [
+      {
+        "cursor": 6,
+        "address": 51610,
+        "stored_byte": 10
+      },
+      {
+        "cursor": 7,
+        "address": 51611,
+        "stored_byte": 10
+      },
+      {
+        "cursor": 8,
+        "address": 51612,
+        "stored_byte": 10
+      },
+      {
+        "cursor": 9,
+        "address": 51613,
+        "stored_byte": 0
+      },
+      {
+        "cursor": 10,
+        "address": 51614,
+        "stored_byte": 12
+      },
+      {
+        "cursor": 11,
+        "address": 51615,
+        "stored_byte": 56
+      },
+      {
+        "cursor": 12,
+        "address": 51616,
+        "stored_byte": 0
+      },
+      {
+        "cursor": 13,
+        "address": 51617,
+        "stored_byte": 32
+      },
+      {
+        "cursor": 14,
+        "address": 51618,
+        "stored_byte": 6
+      },
+      {
+        "cursor": 15,
+        "address": 51619,
+        "stored_byte": 156
+      },
+      {
+        "cursor": 16,
+        "address": 51620,
+        "stored_byte": 109
+      },
+      {
+        "cursor": 17,
+        "address": 51621,
+        "stored_byte": 0
+      },
+      {
+        "cursor": 18,
+        "address": 51622,
+        "stored_byte": 0
+      },
+      {
+        "cursor": 19,
+        "address": 51623,
+        "stored_byte": 12
+      },
+      {
+        "cursor": 20,
+        "address": 51624,
+        "stored_byte": 17
+      },
+      {
+        "cursor": 21,
+        "address": 51625,
+        "stored_byte": 252
+      },
+      {
+        "cursor": 22,
+        "address": 51626,
+        "stored_byte": 0
+      },
+      {
+        "cursor": 23,
+        "address": 51627,
+        "stored_byte": 1
+      },
+      {
+        "cursor": 24,
+        "address": 51628,
+        "stored_byte": 6
+      },
+      {
+        "cursor": 25,
+        "address": 51629,
+        "stored_byte": 157
+      },
+      {
+        "cursor": 26,
+        "address": 51630,
+        "stored_byte": 96
+      },
+      {
+        "cursor": 27,
+        "address": 51631,
+        "stored_byte": 0
+      },
+      {
+        "cursor": 28,
+        "address": 51632,
+        "stored_byte": 1
+      },
+      {
+        "cursor": 29,
+        "address": 51633,
+        "stored_byte": 106
+      },
+      {
+        "cursor": 30,
+        "address": 51634,
+        "stored_byte": 74
+      },
+      {
+        "cursor": 31,
+        "address": 51635,
+        "stored_byte": 56
+      }
+    ],
+    "wait_transition_inputs": [
+      {
+        "state": 1,
+        "inputs_advancing_state": [
+          0,
+          1,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ]
+      },
+      {
+        "state": 3,
+        "inputs_advancing_state": [
+          0,
+          1,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ]
+      }
+    ],
+    "phase_transition_histograms": {
+      "2": {
+        "2": 1844,
+        "5": 102,
+        "3": 102
+      },
+      "4": {
+        "4": 1864,
+        "5": 184
+      }
+    },
+    "fuse_control_traces": {
+      "domain": "spawn_wait even in 0..48; even reload_base from zero through the base after local spawn reduction; tick advances once per supplied eligible visit; no retirement or contacts; no claim that a full scheduler can realize every pair",
+      "count": 1208,
+      "eligible_visits_min": 102,
+      "eligible_visits_max": 236,
+      "final_phase_histogram": {
+        "26": 100,
+        "36": 1108
+      },
+      "examples": [
+        {
+          "spawn_wait": 0,
+          "reload_base": 0,
+          "first_visit_tick_mod_four": 0,
+          "visits": 105,
+          "stage_visits": {
+            "1": 1,
+            "2": 104
+          },
+          "exploding_phase": 26
+        },
+        {
+          "spawn_wait": 0,
+          "reload_base": 0,
+          "first_visit_tick_mod_four": 1,
+          "visits": 104,
+          "stage_visits": {
+            "1": 1,
+            "2": 103
+          },
+          "exploding_phase": 26
+        },
+        {
+          "spawn_wait": 2,
+          "reload_base": 0,
+          "first_visit_tick_mod_four": 0,
+          "visits": 105,
+          "stage_visits": {
+            "1": 2,
+            "2": 103
+          },
+          "exploding_phase": 26
+        },
+        {
+          "spawn_wait": 2,
+          "reload_base": 2,
+          "first_visit_tick_mod_four": 0,
+          "visits": 145,
+          "stage_visits": {
+            "1": 2,
+            "2": 103,
+            "3": 2,
+            "4": 38
+          },
+          "exploding_phase": 36
+        },
+        {
+          "spawn_wait": 48,
+          "reload_base": 2,
+          "first_visit_tick_mod_four": 0,
+          "visits": 189,
+          "stage_visits": {
+            "1": 48,
+            "2": 101,
+            "3": 2,
+            "4": 38
+          },
+          "exploding_phase": 36
+        },
+        {
+          "spawn_wait": 48,
+          "reload_base": 46,
+          "first_visit_tick_mod_four": 0,
+          "visits": 233,
+          "stage_visits": {
+            "1": 48,
+            "2": 101,
+            "3": 46,
+            "4": 38
+          },
+          "exploding_phase": 36
+        }
+      ]
+    },
+    "horizontal_addition": {
+      "pairs_differing_from_whole_word_add": 471040,
+      "exact_relation": "independent_byte_add = (word_add - 256*low_byte_carry) modulo 65536",
+      "normal_parent_vx_words": [
+        0,
+        256,
+        65280
+      ],
+      "normal_domain_difference_count": 0,
+      "synthetic_example": {
+        "parent_vx": 288,
+        "adjustment": 65520,
+        "actual": 16,
+        "whole_word_sum": 272
+      }
+    },
+    "fragment_written_fields": [
+      "flags",
+      "floor",
+      "fragment_kind",
+      "gravity",
+      "phase",
+      "state",
+      "vx_fraction",
+      "vx_integer",
+      "vy_fraction",
+      "vy_integer",
+      "x_integer",
+      "y_integer"
+    ],
+    "fragment_destination_opcode_evidence": [
+      {
+        "instruction_address": 53294,
+        "index_register": "D2.W",
+        "base_register_value": 1803,
+        "displacement": -30,
+        "destination_array": 1773
+      },
+      {
+        "instruction_address": 53306,
+        "index_register": "D2.W",
+        "base_register_value": 1803,
+        "displacement": -70,
+        "destination_array": 1733
+      },
+      {
+        "instruction_address": 53310,
+        "index_register": "D2.W",
+        "base_register_value": 1803,
+        "displacement": 0,
+        "destination_array": 1803
+      },
+      {
+        "instruction_address": 53316,
+        "index_register": "D2.W",
+        "base_register_value": 1803,
+        "displacement": 60,
+        "destination_array": 1863
+      },
+      {
+        "instruction_address": 53322,
+        "index_register": "D2.W",
+        "base_register_value": 1903,
+        "displacement": 0,
+        "destination_array": 1903
+      },
+      {
+        "instruction_address": 53326,
+        "index_register": "D2.W",
+        "base_register_value": 1803,
+        "displacement": 10,
+        "destination_array": 1813
+      },
+      {
+        "instruction_address": 53332,
+        "index_register": "D2.W",
+        "base_register_value": 1803,
+        "displacement": 40,
+        "destination_array": 1843
+      },
+      {
+        "instruction_address": 53338,
+        "index_register": "D2.W",
+        "base_register_value": 1803,
+        "displacement": 20,
+        "destination_array": 1823
+      },
+      {
+        "instruction_address": 53348,
+        "index_register": "D2.W",
+        "base_register_value": 1783,
+        "displacement": 0,
+        "destination_array": 1783
+      },
+      {
+        "instruction_address": 53354,
+        "index_register": "D2.W",
+        "base_register_value": 1783,
+        "displacement": 10,
+        "destination_array": 1793
+      },
+      {
+        "instruction_address": 53378,
+        "index_register": "D2.W",
+        "base_register_value": 1783,
+        "displacement": 10,
+        "destination_array": 1793
+      },
+      {
+        "instruction_address": 53384,
+        "index_register": "D2.W",
+        "base_register_value": 1783,
+        "displacement": 0,
+        "destination_array": 1783
+      },
+      {
+        "instruction_address": 53400,
+        "index_register": "D2.W",
+        "base_register_value": 1783,
+        "displacement": -40,
+        "destination_array": 1743
+      },
+      {
+        "instruction_address": 53406,
+        "index_register": "D2.W",
+        "base_register_value": 1783,
+        "displacement": -30,
+        "destination_array": 1753
+      }
+    ],
+    "fragment_retained_byte_fields": [
+      "blast_cursor",
+      "bounce_count",
+      "fuse_phase",
+      "fuse_wait",
+      "sprite_kind",
+      "x_fraction",
+      "y_fraction"
+    ],
+    "fragment_source_addresses": [
+      122004,
+      122006,
+      122008,
+      122010,
+      122012,
+      122014,
+      122016,
+      122018,
+      123604,
+      123606,
+      123608,
+      123610,
+      123612,
+      123614,
+      123616,
+      123618,
+      125204,
+      125206,
+      125208,
+      125210,
+      125212,
+      125214,
+      125216,
+      125218,
+      126804,
+      126806,
+      126808,
+      126810,
+      126812,
+      126814,
+      126816,
+      126818
+    ],
+    "spin_rows_signed": [
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        0,
+        -1,
+        0,
+        -1
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        -1,
+        0,
+        0
+      ]
+    ],
+    "spin_row_by_piece_ordinal": [
+      2,
+      3,
+      0,
+      1
+    ],
+    "no_contact_vertical_fixture": {
+      "domain": "parent Y integer 86; fragment Y integers 84/88, every retained fraction byte, each of 16 stored initial VY words; gravity 24, floor 116, flags one; X survival supplied",
+      "trajectories": 8192,
+      "eligible_visits_min": 40,
+      "eligible_visits_max": 70,
+      "floor_reflections": 0,
+      "retirement_histogram": {
+        "40": 256,
+        "41": 56,
+        "42": 200,
+        "44": 208,
+        "45": 48,
+        "46": 280,
+        "47": 232,
+        "48": 256,
+        "49": 256,
+        "50": 136,
+        "51": 360,
+        "52": 16,
+        "53": 256,
+        "54": 256,
+        "55": 256,
+        "56": 256,
+        "57": 152,
+        "58": 416,
+        "59": 456,
+        "60": 768,
+        "61": 256,
+        "62": 256,
+        "63": 384,
+        "64": 128,
+        "65": 512,
+        "66": 256,
+        "67": 256,
+        "68": 480,
+        "69": 240,
+        "70": 304
+      }
+    },
+    "fragment_contact_gates": [
+      {
+        "previous_framebuffer_nonzero": false,
+        "first_mask_nonzero": false,
+        "player_already_hit": false,
+        "restores": false,
+        "reacts": false,
+        "pointer_after": 0,
+        "object_flags_replaced": false
+      },
+      {
+        "previous_framebuffer_nonzero": false,
+        "first_mask_nonzero": false,
+        "player_already_hit": true,
+        "restores": false,
+        "reacts": false,
+        "pointer_after": 0,
+        "object_flags_replaced": false
+      },
+      {
+        "previous_framebuffer_nonzero": false,
+        "first_mask_nonzero": true,
+        "player_already_hit": false,
+        "restores": false,
+        "reacts": false,
+        "pointer_after": 0,
+        "object_flags_replaced": false
+      },
+      {
+        "previous_framebuffer_nonzero": false,
+        "first_mask_nonzero": true,
+        "player_already_hit": true,
+        "restores": false,
+        "reacts": false,
+        "pointer_after": 0,
+        "object_flags_replaced": false
+      },
+      {
+        "previous_framebuffer_nonzero": true,
+        "first_mask_nonzero": false,
+        "player_already_hit": false,
+        "restores": true,
+        "reacts": false,
+        "pointer_after": 0,
+        "object_flags_replaced": false
+      },
+      {
+        "previous_framebuffer_nonzero": true,
+        "first_mask_nonzero": false,
+        "player_already_hit": true,
+        "restores": true,
+        "reacts": false,
+        "pointer_after": 0,
+        "object_flags_replaced": false
+      },
+      {
+        "previous_framebuffer_nonzero": true,
+        "first_mask_nonzero": true,
+        "player_already_hit": false,
+        "restores": true,
+        "reacts": true,
+        "pointer_after": 0,
+        "object_flags_replaced": false
+      },
+      {
+        "previous_framebuffer_nonzero": true,
+        "first_mask_nonzero": true,
+        "player_already_hit": true,
+        "restores": true,
+        "reacts": false,
+        "pointer_after": 0,
+        "object_flags_replaced": false
+      }
+    ],
+    "kick_eligible_case_count": 32512,
+    "fuse_render_index_histogram": {
+      "0": 4,
+      "1": 4,
+      "2": 4,
+      "3": 4,
+      "4": 4,
+      "5": 4,
+      "6": 4,
+      "7": 4,
+      "8": 4,
+      "9": 4,
+      "10": 4,
+      "11": 4,
+      "12": 4,
+      "13": 4,
+      "14": 4,
+      "15": 4,
+      "16": 4,
+      "17": 4,
+      "18": 4,
+      "19": 4,
+      "20": 4,
+      "21": 4,
+      "22": 4,
+      "23": 4,
+      "24": 4,
+      "25": 4,
+      "26": 4,
+      "27": 4,
+      "28": 4,
+      "29": 4,
+      "30": 4,
+      "31": 4,
+      "32": 4,
+      "33": 4,
+      "34": 4,
+      "35": 116
+    },
+    "ordered_scan_fixtures": {
+      "post_scan_spawn": {
+        "events": [],
+        "observed_active_count": 0,
+        "active_slots_at_return": [
+          0
+        ],
+        "state_bytes_at_return": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "player_hit": false,
+        "spawned_after_scan": 0,
+        "current_slot_at_return": 10
+      },
+      "parent_zero_four_new_fragments": {
+        "events": [
+          {
+            "slot": 0,
+            "handler_state": 4,
+            "action": "explode",
+            "created_slots": [
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "slot": 2,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 3,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 4,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 5,
+            "handler_state": 6,
+            "action": "survive"
+          }
+        ],
+        "observed_active_count": 5,
+        "active_slots_at_return": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "state_bytes_at_return": [
+          5,
+          0,
+          6,
+          6,
+          6,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        "player_hit": false,
+        "spawned_after_scan": null,
+        "current_slot_at_return": 10
+      },
+      "both_parents_explode": {
+        "events": [
+          {
+            "slot": 0,
+            "handler_state": 4,
+            "action": "explode",
+            "created_slots": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "slot": 1,
+            "handler_state": 4,
+            "action": "explode",
+            "created_slots": [
+              6,
+              7,
+              8
+            ]
+          },
+          {
+            "slot": 2,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 3,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 4,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 6,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 7,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 8,
+            "handler_state": 6,
+            "action": "survive"
+          }
+        ],
+        "observed_active_count": 8,
+        "active_slots_at_return": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "state_bytes_at_return": [
+          5,
+          5,
+          6,
+          6,
+          6,
+          0,
+          6,
+          6,
+          6,
+          0
+        ],
+        "player_hit": false,
+        "spawned_after_scan": null,
+        "current_slot_at_return": 10
+      },
+      "first_parent_retires_before_second_explodes": {
+        "events": [
+          {
+            "slot": 0,
+            "handler_state": 4,
+            "action": "retire"
+          },
+          {
+            "slot": 1,
+            "handler_state": 4,
+            "action": "explode",
+            "created_slots": [
+              6,
+              7,
+              8,
+              9
+            ]
+          },
+          {
+            "slot": 6,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 7,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 8,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 9,
+            "handler_state": 6,
+            "action": "survive"
+          }
+        ],
+        "observed_active_count": 6,
+        "active_slots_at_return": [
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "state_bytes_at_return": [
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          6,
+          6,
+          6,
+          6
+        ],
+        "player_hit": false,
+        "spawned_after_scan": null,
+        "current_slot_at_return": 10
+      },
+      "fresh_fragments_retire_during_same_scan": {
+        "events": [
+          {
+            "slot": 0,
+            "handler_state": 4,
+            "action": "explode",
+            "created_slots": [
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "slot": 2,
+            "handler_state": 6,
+            "action": "retire"
+          },
+          {
+            "slot": 3,
+            "handler_state": 6,
+            "action": "retire"
+          },
+          {
+            "slot": 4,
+            "handler_state": 6,
+            "action": "retire"
+          },
+          {
+            "slot": 5,
+            "handler_state": 6,
+            "action": "retire"
+          }
+        ],
+        "observed_active_count": 5,
+        "active_slots_at_return": [
+          0
+        ],
+        "state_bytes_at_return": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "player_hit": false,
+        "spawned_after_scan": null,
+        "current_slot_at_return": 10
+      },
+      "first_fragment_hit_stops_only_new_spawn": {
+        "events": [
+          {
+            "slot": 0,
+            "handler_state": 4,
+            "action": "explode",
+            "created_slots": [
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "slot": 2,
+            "handler_state": 6,
+            "action": "hit",
+            "first_hit": true
+          },
+          {
+            "slot": 3,
+            "handler_state": 6,
+            "action": "hit",
+            "first_hit": false
+          },
+          {
+            "slot": 4,
+            "handler_state": 6,
+            "action": "survive"
+          },
+          {
+            "slot": 5,
+            "handler_state": 6,
+            "action": "survive"
+          }
+        ],
+        "observed_active_count": 5,
+        "active_slots_at_return": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "state_bytes_at_return": [
+          5,
+          0,
+          6,
+          6,
+          6,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        "player_hit": true,
+        "spawned_after_scan": null,
+        "current_slot_at_return": 10
+      },
+      "last_old_fragment_retires_then_group_reused": {
+        "events": [
+          {
+            "slot": 2,
+            "handler_state": 6,
+            "action": "retire"
+          }
+        ],
+        "observed_active_count": 1,
+        "active_slots_at_return": [
+          0
+        ],
+        "state_bytes_at_return": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "player_hit": false,
+        "spawned_after_scan": 0,
+        "current_slot_at_return": 10
+      }
+    }
+  },
+  "limits": [
+    "Static reconstruction only: no new runtime, playthrough, unpacking or timing claims",
+    "No geometric contact reachability: first/second-mask outcomes are supplied Boolean cases",
+    "No random-generator stream simulation: stored selector values are enumerated independently",
+    "Shared physics and initializer are covered in full; established drawing primitive contracts are reused",
+    "Ordered scans use specified handler survival, retirement and hit outcomes, not an interrupt scheduler",
+    "The vertical lifecycle fixture supplies horizontal survival and excludes body contacts",
+    "Arbitrary byte cases qualify instruction widths; they are not claims about initialized gameplay",
+    "No CODE, PTRS, raw-data classification or reconstructed bytes are changed"
+  ]
+}

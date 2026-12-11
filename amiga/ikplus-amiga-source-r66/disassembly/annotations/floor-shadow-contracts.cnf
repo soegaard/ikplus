@@ -1,0 +1,54 @@
+; R14: floor-shadow source selection, word composition and pixel resampling.
+; New names are internal stages, not additional independently called routines.
+; No CODE/PTRS additions; full opcode/data evidence is in the matching audit.
+
+LABEL PrepareFloorShadowSource $00AF88
+LABEL SelectMirroredFloorShadowBank $00AFA0
+LABEL ResolveFloorShadowPoseAddress $00AFA6
+LABEL PaintNextFloorShadowRow $00AFB2
+LABEL RotateFloorShadowSourceWords $00AFC6
+LABEL MergeFloorShadowLowWords $00AFD0
+LABEL SwapFloorShadowCarryWords $00AFE2
+LABEL MergeFloorShadowCarryWords $00AFEC
+LABEL AdvanceFloorShadowDestination $00B000
+LABEL ReturnFloorShadowPainter $00B008
+LABEL FilterShadowLeftRow193 $00B012
+LABEL FilterShadowLeftRow194 $00B038
+LABEL FilterShadowLeftRow195 $00B082
+LABEL FilterShadowLeftRow196 $00B0F8
+LABEL FilterShadowLeftRow197 $00B18C
+LABEL FilterShadowLeftRow198 $00B242
+LABEL FilterShadowLeftRow199 $00B312
+LABEL SelectRightFloorShadowBuffer $00B3FC
+LABEL FilterShadowRightRow193 $00B404
+LABEL FilterShadowRightRow194 $00B424
+LABEL FilterShadowRightRow195 $00B45C
+LABEL FilterShadowRightRow196 $00B4B4
+LABEL FilterShadowRightRow197 $00B524
+LABEL FilterShadowRightRow198 $00B5B0
+LABEL FilterShadowRightRow199 $00B650
+LABEL ReturnFloorShadowFilter $00B704
+
+
+
+
+
+
+
+
+
+COMMENT $00AF84 Exact title mode returns with arguments and all general registers unchanged.
+COMMENT $00B004 Eight body-first row visits; D6 high word survives and its low word finishes
+COMMENT $00B004 FFFF.
+COMMENT $00B038 Row 194: ordered left prefix widths 128,64,16 pixels.
+COMMENT $00B082 Row 195: ordered left prefix widths 128,96,64,32,16 pixels.
+COMMENT $00B0F8 Row 196: ordered left prefix widths 144,112,80,48,32,16 pixels.
+COMMENT $00B18C Row 197: ordered left prefix widths 144,128,96,80,48,32,16 pixels.
+COMMENT $00B242 Row 198: ordered left prefix widths 144,128,112,80,64,48,32,16 pixels.
+COMMENT $00B312 Row 199: ordered left prefix widths 144,128,112,96,80,64,48,32,16 pixels.
+COMMENT $00B424 Row 194: ordered right suffix widths 128,64,16 pixels.
+COMMENT $00B45C Row 195: ordered right suffix widths 128,96,64,32,16 pixels.
+COMMENT $00B4B4 Row 196: ordered right suffix widths 144,112,80,48,32,16 pixels.
+COMMENT $00B524 Row 197: ordered right suffix widths 144,128,96,80,48,32,16 pixels.
+COMMENT $00B5B0 Row 198: ordered right suffix widths 144,128,112,80,64,48,32,16 pixels.
+COMMENT $00B650 Row 199: ordered right suffix widths 144,128,112,96,80,64,48,32,16 pixels.

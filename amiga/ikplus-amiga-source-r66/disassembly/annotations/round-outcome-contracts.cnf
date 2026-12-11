@@ -1,0 +1,84 @@
+; R11: round-result branch, width and retained-state contracts.
+; All code addresses are existing decoded instruction starts. No new CODE.
+LABEL SecondPlaceFighterSlot $000696
+LABEL SwapComparedStandings $005D68
+LABEL AdvanceStandingComparison $005D86
+LABEL PackRankedHumanMask $005D8C
+LABEL CompareFirstAndThirdTie $005DC8
+LABEL SetAllFightersTiedClass $005DD6
+LABEL SetTopTwoTiedClass $005DE0
+LABEL CompareLowerTwoStandingKeys $005DEA
+LABEL SetLowerTwoTiedClass $005DFC
+LABEL SaveRoundResultMessage $005E38
+LABEL ResetNextPostRoundFighter $005E58
+LABEL MaskPostRoundAwardDisplay $005E72
+LABEL NormalizePostRoundRecoveryWait $005E80
+LABEL FinishPostRoundReset $005E92
+LABEL CheckPostRoundSoundSuppression $005EC6
+LABEL DrawPostRoundRecoveryFrame $005ED2
+LABEL CheckRoundInactivityEligibility $005F22
+LABEL TestBothHumansIdlePattern $005F2C
+LABEL CheckIdleFirstHuman $005F44
+LABEL CheckIdleSecondHuman $005F8A
+LABEL PublishTimeAwardMessage $006048
+LABEL SelectTimeAwardWinner $006064
+LABEL HoldBeforeContinuation $00609C
+LABEL CommitContinuationMode $0060D0
+LABEL RetainNextRankedHuman $0060F6
+LABEL FinishContinuationFlagUpdate $006114
+LABEL CheckContinuationMode $006142
+LABEL AcceptPauseToggle $00618A
+LABEL RejectPauseToggle $006198
+LABEL ReturnPauseToggleFlags $00619C
+LABEL CompareStandingHighScoreByte $0061E6
+LABEL CompareStandingLowScoreByte $0061F4
+LABEL ReturnStandingComparisonFlags $0061FE
+
+
+
+
+
+
+
+
+
+
+BANNER $0061E6 THREE UNSIGNED BYTE KEYS, RETURNED AS CONDITION CODES
+BANNER $0061E6 Round points take precedence over both round-score bytes. D1.W/D2.W index
+BANNER $0061E6 three arrays based at A3/A4/A5. Normal callers provide fighter slots 0..2;
+BANNER $0061E6 the helper does not mask those words. Clear D3.W/D4.W, then compare
+BANNER $0061E6 zero-extended bytes in order. Return at the first difference or after the
+BANNER $0061E6 third comparison. C/N mean left is worse, Z means all keys equal, V=0, X
+BANNER $0061E6 retained. D0,D1,D2 and address registers survive. D3/D4 keep their incoming
+BANNER $0061E6 upper words and return the last examined bytes in their low words.
+
+COMMENT $005D86 The initialized count 2 yields exactly three passes and ends at $FF.
+COMMENT $005D9A Shift the complete flag byte; binary 0/1 representation is a caller
+COMMENT $005D9A invariant.
+COMMENT $005DBE The comparison preserves D0, used later for the tie-class offset.
+COMMENT $005E08 The outcome sum wraps as a byte; there is no local 28-byte bounds check.
+COMMENT $005E2C All 256 possible random bytes map to 32 table slots; this is not a frequency
+COMMENT $005E2C measurement.
+COMMENT $005E6C Nonzero $40/$80/$C0 become zero after this mask.
+COMMENT $005E88 Normalize only a nonzero secondary wait; zero remains zero.
+COMMENT $005F06 Outcome index 1 skips the whole remaining-time award path.
+COMMENT $005F28 Valid BCD $80..$99 are negative under this byte comparison.
+COMMENT $005F34 Requires the AND result to equal 1, rather than merely be nonzero.
+COMMENT $005F5E Signed prefix test includes $8000..$FFFF; the last total-score byte is
+COMMENT $005F5E ignored.
+COMMENT $005F86 An individual slot-0 removal skips the slot-1 test and does not refresh
+COMMENT $005F86 HumanPlayerCount.
+COMMENT $00606E Award setup has already happened even when this zero-time branch is taken.
+COMMENT $006072 MOVE.B #1 clears Z without changing X; SBCD's sticky zero therefore starts
+COMMENT $006072 clear.
+COMMENT $006076 Valid-BCD result subtracts 1+X; N/V are undefined and are not used as the
+COMMENT $006076 loop test.
+COMMENT $006098 Reenter setup and test again; the loop observes zero on its next visit.
+COMMENT $0060C4 This is the earlier captured ranked mask, not a recount of the possibly
+COMMENT $0060C4 modified flags.
+COMMENT $0060FE AND the full shifted mask; correct Boolean selection assumes flag bytes 0/1.
+COMMENT $006116 Slot 2 is forced to computer control only on this mask-update path.
+COMMENT $00615E A cooldown return establishes Z=0 but leaves the complete incoming D0
+COMMENT $00615E unchanged.
+COMMENT $0061E0 The compared words contain only zero-extended bytes, so signed overflow is
+COMMENT $0061E0 impossible.

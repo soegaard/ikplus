@@ -1,0 +1,52 @@
+; R10 byte-painter and scene-panel contracts. No new CODE ranges or data edits.
+; New labels name internal instructions, not additional callable routines.
+; Complete opcode spans and finite models: analyze-text-painter-contracts.py.
+
+LABEL NormalizeHudGlyphCell $007C36
+LABEL LocateHudGlyphAndColor $007C64
+LABEL PaintHudGlyphRowBothBuffers $007C86
+LABEL RestoreHudGlyphRegisters $007CC0
+LABEL SaveSceneGlyphArguments $008C32
+LABEL LocateSceneGlyphDestination $008C3A
+LABEL PaintSceneGlyphSourceRow $008C7C
+LABEL AdvanceSceneGlyphSourceRow $008C96
+LABEL FinishSceneGlyphColumn $008C9E
+LABEL PaintMessagePanelLeftEdge $008CD6
+LABEL PaintMessagePanelInteriorColumn $008D06
+LABEL PaintMessagePanelRightEdge $008D24
+LABEL ReturnFromSceneMessagePanel $008D5C
+LABEL PaintPlanarByteRow $008D76
+LABEL RestorePlanarRowArguments $008DC2
+LABEL CopySceneMessageBackgroundRow $008DEA
+
+
+COMMENT $007C6E Only the low four color bits select the 16 eight-byte PlanarTextColorMasks
+COMMENT $007C6E entries.
+
+
+COMMENT $007CC4 RTS ends HUD code at $7CC6; the next six bytes are pip colors, not painter
+COMMENT $007CC4 instructions.
+
+
+COMMENT $008C42 MOVE.B and ASL.B replace/shift only the low byte; the signed D1.W index
+COMMENT $008C42 retains entry bits 8..15.
+COMMENT $008C48 Four valid line offsets encode rows 119/125/131/123. The painter does not
+COMMENT $008C48 validate the line index.
+COMMENT $008C54 Column is zero-extended then masked to 0..63; this does not clip it to the
+COMMENT $008C54 40 bytes of a plane.
+COMMENT $008C60 Font displacement is
+COMMENT $008C60 signed16(5*((entry_D0.W&$FF00)|((entry_D0.B-$30)&$FF))).
+
+
+
+COMMENT $008D58 Separate seven-row pointer sprite starts at row 138; its wrapper changes
+COMMENT $008D58 D0-D2/D6/A0/A1/A5 inputs.
+COMMENT $008D5C Rejected widths changed only D0.B. Accepted path leaves scratch count zero
+COMMENT $008D5C and cursor at last column.
+
+
+COMMENT $008DBE Body-first DBF runs unsigned16(entry_D3.W)+1 rows: $0000 means one and $FFFF
+COMMENT $008DBE means 65536.
+
+
+

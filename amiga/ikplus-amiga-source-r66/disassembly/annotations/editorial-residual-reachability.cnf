@@ -1,0 +1,75 @@
+; Current explanation of residual and diagnostic code.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact R49 comments are retained in docs/research-history/residual-reachability-r49.json.
+
+BANNER $00286A RESIDUAL TITLE-HISTORY STRIP
+BANNER $00286A No direct caller is known. The routine after it returns, so normal execution
+BANNER $00286A does not fall through here. Select large history entry (TitlePreviewFrame+3)
+BANNER $00286A AND 15, then call the shared replica painter with A0=$70002 and D4.W=39.
+BANNER $00286A D4=39 selects the ten-byte row path, not the ordinary twenty-byte
+BANNER $00286A large-history path. The result would be an 80-pixel strip for 39 rows. No
+BANNER $00286A input register is required. D0, D4, A0 and A1 are scratch.
+
+COMMENT $002884 Pass 39 rows. The shared painter uses its wide path only for D4=40.
+
+BANNER $0066E4 RESIDUAL KEYBOARD TICK GATE
+BANNER $0066E4 The preceding instruction jumps around this block, and no other incoming
+BANNER $0066E4 edge is known. It is not part of the normal keyboard-command path. If
+BANNER $0066E4 entered, compare MasterVBlankTick.B with 25 using a signed test. Only values
+BANNER $0066E4 25..127 continue to the no-human joystick-start check; values 0..24 and
+BANNER $0066E4 $80..$FF return.
+
+BANNER $00973E RESIDUAL COLLISION-MASK DISPLAY
+BANNER $00973E No normal command or caller is known. The two entries display one-bit
+BANNER $00973E contact images in fixed framebuffers when their enable words are nonzero.
+BANNER $00973E Skip to source row 112, then copy 80 rows to screen rows 16..95. Each source
+BANNER $00973E bit is written to all four planes, producing palette index 0 or 15. The
+BANNER $00973E routines do not publish a new display buffer.
+
+COMMENT $009764 The second image is the shield in ball mode and the kick strip in bomb mode.
+COMMENT $009764 A nonzero capture-enable word does not prove that this display entry runs.
+
+
+COMMENT $00978E Copy twenty source words per row; write each word to plane offsets 0, 40, 80
+COMMENT $00978E and 120.
+
+COMMENT $0097AA The wrappers pass 79, so this body-first DBF loop processes 80 rows.
+
+BANNER $00C538 RESIDUAL FIXED-WIDTH HEXADECIMAL WRITERS
+BANNER $00C538 No external caller is known. The three nested entries draw uppercase
+BANNER $00C538 hexadecimal digits through the normal HUD glyph painter in both buffers. D0
+BANNER $00C538 supplies 32, 16 or 8 input bits. D1.W is the HUD cell cursor. Output widths
+BANNER $00C538 are eight, four or two digits. Leading zeros are kept; there is no sign or
+BANNER $00C538 prefix. D0 and D2 are preserved; D1 advances.
+
+COMMENT $00C552 Draw D0.W as four digits, high byte before low byte.
+
+COMMENT $00C56C Draw D0.B as two digits, high nibble before low nibble.
+
+COMMENT $00C580 Nibbles 10..15 add seven, selecting HUD glyph indices 17..22 for A..F.
+
+COMMENT $00C582 Draw the high-nibble glyph. The glyph routine preserves D1, so this wrapper
+COMMENT $00C582 advances the cell cursor explicitly.
+
+COMMENT $00C598 Draw the low-nibble glyph and advance D1. Zeros are not suppressed.
+
+BANNER $01C18E RESIDUAL DATA PATCH AND COLD-ENTRY TRANSFER
+BANNER $01C18E No external entry is known. If entered, this path changes fighter data,
+BANNER $01C18E replaces the stack pointer, erases its own passed prefix and never returns.
+BANNER $01C18E For 96 entries, subtract $20 independently from both words at $48220+4*i and
+BANNER $01C18E from the word at $4C224+4*i. These are separate word operations, not one
+BANNER $01C18E longword relocation. Clear ten longwords at $1C18E..$1C1B5, then jump to
+BANNER $01C18E $600. The active clear loop and final jump remain outside the erased range.
+
+COMMENT $01C19C Subtract $20 from the high word, then the low word, of one pose-offset
+COMMENT $01C19C longword. Borrow is not carried between the two operations.
+
+COMMENT $01C1A0 The third subtraction writes $4C224+4*i through $4C3A0, inclusive.
+
+COMMENT $01C1AA Replace A7 with $528. This path has no caller-stack return contract.
+
+COMMENT $01C1B0 Load the numeric address $1234 into A2. This is not a branch or call.
+
+COMMENT $01C1BE Ten CLR.L stores erase 40 bytes that execution has already passed.
+
+COMMENT $01C1C8 The following zero-filled area is data, not part of the residual routine.

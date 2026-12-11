@@ -1,0 +1,278 @@
+; Current explanation of the ball-and-shield bonus.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/ball-shield-bonus-r55.json.
+
+BANNER $00B706 BALL BONUS: TWO PLAYER TURNS, FOREGROUND DRAWING AND VBLANK PHYSICS
+BANNER $00B706 Try human slot 1, then human slot 0. Each admitted player controls one
+BANNER $00B706 defender and shield while four ball slots move in VBlank. A body hit starts
+BANNER $00B706 a reaction. Completion requires spawning finished and no counted ball left,
+BANNER $00B706 then awards 5,000 points. After both turns, restore ordinary fight state.
+
+COMMENT $00B714 ClearBonusPresentation runs before SequenceFighterSlot is set to 1. With a
+COMMENT $00B714 clear hit byte, its two frame services can call SelectShieldPose with slot
+COMMENT $00B714 $FF. The resulting pointer-byte aliases are cleared before the first normal
+COMMENT $00B714 turn; no visible purpose is established for this ordering.
+
+COMMENT $00B744 Clear five saved framebuffer pointers, covering slots 0 through 4.
+
+BANNER $00B74A START ONE BALL-BONUS PLAYER TURN
+BANNER $00B74A Skip a slot without human control. Reset shared object fields for slots
+BANNER $00B74A 0..4, initialize shield state, speed, gravity, spawn count and hit state,
+BANNER $00B74A show the start message, clear both contact images, then enable drawing and
+BANNER $00B74A VBlank ball service. The distance accumulator is not cleared here.
+
+COMMENT $00B7A6 Store 3 in the unresolved byte at $8DA. No dedicated reader is established.
+
+BANNER $00B7F4 WAIT FOR SUCCESS OR A PLAYER HIT
+BANNER $00B7F4 Present one foreground frame. Test BonusPlayerHit first. Otherwise continue
+BANNER $00B7F4 until BonusSpawningComplete is nonzero and BonusActiveObjectCount is zero.
+BANNER $00B7F4 Slot 4, the shield object, is not included in that count.
+
+BANNER $00B80E AWARD BALL-BONUS COMPLETION
+BANNER $00B80E Clear the score-award latch and award packed-BCD $50 hundreds: 5,000 points.
+BANNER $00B80E The success gate counts completed spawning and remaining balls; it does not
+BANNER $00B80E count shield deflections. Then show scene message $15 and move to the next
+BANNER $00B80E eligible player.
+
+BANNER $00B84C START AND DRAIN THE HIT REACTION
+BANNER $00B84C Set hit class 1, install the reaction move chosen by the contact handler,
+BANNER $00B84C and keep presenting frames while the fighter reaction and counted balls
+BANNER $00B84C drain. The shield object in slot 4 does not keep this loop active.
+
+COMMENT $00B8A6 BonusActiveObjectCount covers ball slots 0..3 only.
+
+BANNER $00B8C4 LEAVE THE BALL BONUS
+BANNER $00B8C4 Wait 40 VBlanks, clear both bonus buffer cycles, restore the lower scene,
+BANNER $00B8C4 disable both contact captures and ball service, clear the contact images,
+BANNER $00B8C4 wait one more VBlank, then return in game mode 1.
+
+BANNER $00B8FE CLEAR THE BONUS PRESENTATION IN BOTH BUFFER CYCLES
+BANNER $00B8FE Store blank pose $57 and X=$88 for all fighters, disable shield drawing,
+BANNER $00B8FE hide the scene message and call ServiceBonusFrame twice. A service call can
+BANNER $00B8FE run SelectShieldPose again when BonusPlayerHit is zero, so this is not a
+BANNER $00B8FE pure final pose clear.
+
+BANNER $00B93E SERVICE ONE FOREGROUND BALL-BONUS FRAME
+BANNER $00B93E Restore the drawing background, update the scene message, select the current
+BANNER $00B93E shield state, draw fighter and shield, optionally filter the floor shadow,
+BANNER $00B93E then publish the frame. Ball contact, motion and spawning run in VBlank.
+
+BANNER $00B968 PUBLISH A BALL-BONUS FRAME
+BANNER $00B968 Set FrameVBlankCounter to 20, wait for the frame boundary and swap the fight
+BANNER $00B968 buffers. If SceneHoldVBlanks remains nonzero, repeat the whole foreground
+BANNER $00B968 service. The counter value is not a statement that one call lasts 20 frames.
+
+BANNER $00B97A DRAW THE CURRENT SHIELD ART
+BANNER $00B97A Require both BallShieldDrawEnabled and a nonzero slot-4 flags byte. Build
+BANNER $00B97A pixel X from the integer and top fraction bit, use Y+96, then draw 23 rows.
+BANNER $00B97A View 1 draws a second adjacent strip. The shared painter can also OR the
+BANNER $00B97A shield opacity into the secondary one-bit contact image.
+
+COMMENT $00B9D2 Views 0 and 2 use their fixed art. View 1 may use the alternate art when
+COMMENT $00B9D2 AlternateShieldGraphicEnabled is nonzero.
+
+BANNER $00BA02 CLEAR SELECTED FIELDS IN SHARED BONUS OBJECT ARRAYS
+BANNER $00BA02 D1.W is the highest slot index. Visit that slot down to zero and clear
+BANNER $00BA02 flags, X integer/fraction, X velocity, Y integer, Y velocity, gravity and
+BANNER $00BA02 sprite kind. Y fraction, floor, phase, bounce count and saved drawing
+BANNER $00BA02 pointers are not cleared by this routine.
+
+COMMENT $00BA04 The reset covers ten byte arrays only; it is not a packed-object clear.
+
+BANNER $00BA5A QUEUE DELAYED SOUNDS FOR TWO BONUS REACTION POSES
+BANNER $00BA5A Pose $2E selects sound $0D and pose $2A selects sound $0E. Either case
+BANNER $00BA5A writes the shared delayed-sound ID and reloads its delay to 3. Other poses
+BANNER $00BA5A leave the existing delayed request unchanged.
+
+BANNER $00BA8E VBLANK SERVICE FOR BALL OBJECTS
+BANNER $00BA8E Require game mode 5 and BallBonusEnabled. Build contact results for all four
+BANNER $00BA8E balls before moving any slot, then visit physical slots 4,3,2,1,0. After the
+BANNER $00BA8E scan, draw ball sprites and shadows and finally run the spawner.
+
+COMMENT $00BAAC Contact bytes for all four balls describe the published masks before this
+COMMENT $00BAAC service changes object positions.
+
+BANNER $00BABC FIVE PHYSICAL SLOTS, FOUR COUNTED BALLS
+BANNER $00BABC Any nonzero flags byte marks an active slot. Slot 4 receives motion and
+BANNER $00BABC sprite updates but no contact handling and no active-count increment. Ball
+BANNER $00BABC slots are counted before physics can retire them. A newly spawned ball is
+BANNER $00BABC neither counted nor drawn until a later service call.
+
+COMMENT $00BAE6 Flags bit $02 suppresses both shield and fighter contact for the rest of
+COMMENT $00BAE6 this projectile lifetime. Normal ball motion does not clear that bit.
+
+BANNER $00BAF6 HANDLE THE FIRST SHIELD CONTACT FOR ONE BALL
+BANNER $00BAF6 Shield contact has priority over fighter contact. Replace flags with $13,
+BANNER $00BAF6 negate X velocity, request a deflection sound and award 100 points to the
+BANNER $00BAF6 current bonus player. The ball remains active but cannot contact again.
+
+COMMENT $00BB10 Graphic kind 7 requests sound $0B; other kinds request $0F.
+
+BANNER $00BB50 HANDLE BALL CONTACT WITH THE FIGHTER
+BANNER $00BB50 Skip a ball already marked handled. The first body hit sets BonusPlayerHit,
+BANNER $00BB50 launches the shield object, chooses reaction move $11 or $12 from ball
+BANNER $00BB50 direction and fighter facing, changes the ball velocity and requests the hit
+BANNER $00BB50 sound. Later balls can still enter the shorter already-hit path.
+
+COMMENT $00BB74 After BonusPlayerHit is already set, a new ball-body contact negates that
+COMMENT $00BB74 ball's Y velocity and requests sound $03; it does not choose a new reaction.
+
+BANNER $00BB8C COMMIT THE FIRST PLAYER HIT
+BANNER $00BB8C Set BonusPlayerHit, configure slot 4 as a falling shield, zero the colliding
+BANNER $00BB8C ball's Y velocity and derive reaction move $11/$12 from X-velocity sign XOR
+BANNER $00BB8C fighter facing. Slot 4 was already visited in this service, so its new
+BANNER $00BB8C motion begins on the next VBlank ball scan.
+
+BANNER $00BC2E UPDATE ONE BALL AFTER CONTACT HANDLING
+BANNER $00BC2E Run the shared split-8.8 motion helper, then advance the sprite phase even
+BANNER $00BC2E if motion retired the slot. Contact state, physics and drawing state use
+BANNER $00BC2E separate arrays.
+
+BANNER $00BC64 ADVANCE ONE BALL SPRITE PHASE
+BANNER $00BC64 Negative X integer decrements the phase; zero or positive increments it.
+BANNER $00BC64 Wrap the initialized phase through 0..8. When flags contain $20 and master
+BANNER $00BC64 tick low three bits are zero, an eight-byte map swaps kinds 0 and 1 and
+BANNER $00BC64 leaves 2..7.
+
+
+BANNER $00BD3E REFLECT THE COARSE Y POSITION AT THE FLOOR
+BANNER $00BD3E Replace only the integer byte with (2*floor-Yinteger) modulo 256. Leave the
+BANNER $00BD3E Y fraction unchanged, then negate Y velocity and apply the bounce flags.
+BANNER $00BD3E This is not a full fixed-point reflection of the overshoot.
+
+BANNER $00BD90 APPLY BOUNCE FLAGS AFTER A FLOOR CONTACT
+BANNER $00BD90 Mask $08 halves Y first. Mask $20 alternates between an extra halve and a
+BANNER $00BD90 double using bit $10. Bit $10 without $20 gives one-shot damping. Mask $04
+BANNER $00BD90 finally halves X. These operations use the original branch order.
+
+COMMENT $00BE5C The Y>=104 retirement test is reached only when the object did not first
+COMMENT $00BE5C cross its floor. A value beyond both limits can therefore reflect instead.
+
+COMMENT $00BE6E Retirement clears flags, X integer and BombObjectStates[slot]. Other fields
+COMMENT $00BE6E remain until later setup overwrites or clears them.
+
+
+BANNER $00BF3E SPAWN BALLS AFTER A DISTANCE THRESHOLD
+BANNER $00BF3E Return after a player hit. Below integer distance 44, add the current split
+BANNER $00BF3E speed and return even when that addition crosses the threshold. At or above
+BANNER $00BF3E 44, find a free slot 3..0. Counts below 64 create a ball; a later
+BANNER $00BF3E threshold-qualified call with a vacancy sets BonusSpawningComplete after
+BANNER $00BF3E count 64.
+
+COMMENT $00BF78 Search slots 3 down to 0 and accept the first zero flags byte.
+
+BANNER $00BFAE INITIALIZE ONE SPAWNED BALL
+BANNER $00BFAE Copy the current split speed and gravity into the slot. A mixed tick/state
+BANNER $00BFAE byte selects side and one of eight Y values. A separate random byte selects
+BANNER $00BFAE initial sprite kind and phase. The reused slot keeps its old X fraction and
+BANNER $00BFAE bounce count.
+
+COMMENT $00C04E A negative side selector starts at X=182 and negates the copied X velocity;
+COMMENT $00C04E the other side starts at X=4 with positive velocity.
+
+COMMENT $00C058 Reset the split spawn-distance accumulator only after an actual spawn.
+
+BANNER $00C060 RAMP THE SPEED FOR THE NEXT BALL
+BANNER $00C060 Add raw $0008 after each spawn while the original bytewise gate admits it.
+BANNER $00C060 The selected eight-entry cap table is not a general 16-bit saturation rule.
+BANNER $00C060 Existing balls keep the speed copied at their own creation.
+
+COMMENT $00C0A2 Increase gravity by one while its signed byte is below 56. The new value
+COMMENT $00C0A2 applies only to later spawns.
+
+BANNER $00C0B2 CHOOSE INITIAL BALL ART
+BANNER $00C0B2 One random byte supplies both kind and phase through its low three bits. The
+BANNER $00C0B2 alternating-bounce path may overwrite both values after this call.
+
+BANNER $00C0E4 INITIALIZE THE ALTERNATING-BOUNCE VARIANT
+BANNER $00C0E4 If slot>=the difficulty threshold, replace flags with $31, kind with 1 and
+BANNER $00C0E4 phase with 0. Choose Y=32 or 48 from (master tick + byte[$1886F]) AND 1.
+BANNER $00C0E4 This is a slot threshold, not a random percentage.
+
+BANNER $00C124 BALL SPAWN TABLES
+BANNER $00C124 Eight Y choices are 32,48,64,32,48,64,32,32. Eight alternating-variant slot
+BANNER $00C124 thresholds are 4,3,3,4,2,1,0,1. Eight speed-cap fractions are
+BANNER $00C124 $40,$60,$80,$A0,$C0,$E0,$E0,$00. Difficulty is masked to 0..7.
+
+BANNER $00C164 DRAW SHADOWS FOR BALL SLOTS 3..0
+BANNER $00C164 Use VBlankFramebufferPtr+30716 as the row-base anchor, then visit the four
+BANNER $00C164 ball slots in descending order. Ball shadows are separate from the sprite
+BANNER $00C164 drawing loop and from the fighter floor-shadow system.
+
+BANNER $00C188 RESTORE AN OLD BONUS-OBJECT SHADOW
+BANNER $00C188 If the slot has a saved shadow pointer, restore eight four-byte rows in one
+BANNER $00C188 plane from BackgroundBitmap, then continue into the common shadow painter.
+
+BANNER $00C1E4 DRAW AN EIGHT-ROW BONUS-OBJECT SHADOW
+BANNER $00C1E4 Integer Y selects an overlapping eight-word source window near $C14C. Coarse
+BANNER $00C1E4 X selects shift and clipping masks. Mode 7 records a new shadow pointer only
+BANNER $00C1E4 when horizontal velocity is nonzero. The helper performs no general screen
+BANNER $00C1E4 clipping.
+
+BANNER $00C2C6 DRAW THE FOUR BALL SPRITES
+BANNER $00C2C6 Visit slots 3..0. Build pixel X as 2*Xinteger plus the top X-fraction bit,
+BANNER $00C2C6 use Yinteger+96, select art by kind and phase and request eleven rows. Store
+BANNER $00C2C6 the input framebuffer base for later restoration and contact tests. The loop
+BANNER $00C2C6 does not test the flags byte; retirement relies on Xinteger=0 and painter
+BANNER $00C2C6 clipping.
+
+BANNER $00C32C BUILD FOUR PAIRS OF CONTACT RESULTS
+BANNER $00C32C Clear fighter-contact and shield-contact bytes for slots 0..3. For each slot
+BANNER $00C32C with a saved framebuffer pointer, restore the old sprite area, reconstruct
+BANNER $00C32C its current geometry and test up to eleven rows against the published
+BANNER $00C32C fighter and secondary masks. Reduce D0 and D1 overlap bits to separate
+BANNER $00C32C Boolean bytes.
+
+COMMENT $00C3A8 Before the first player hit, require pixel X in [119,270). After a hit,
+COMMENT $00C3A8 bypass this extra X window and run the mask intersections directly.
+
+BANNER $00C3EC SELECT THE SEVEN-STATE SHIELD AND DEFENDER POSE
+BANNER $00C3EC Return unchanged after a player hit. Otherwise mask away fire, map the
+BANNER $00C3EC joystick direction to one of nine categories, apply a 7 by 9 state table,
+BANNER $00C3EC then update shield X/Y/view and defender facing, pose and X. These are
+BANNER $00C3EC direct pose writes, not a normal fighter move sequence.
+
+BANNER $00C3FA EARLY CALLER CAN INDEX THE SHIELD SELECTOR WITH SLOT $FF
+BANNER $00C3FA Before normal turn setup, ClearBonusPresentation can call this entry while
+BANNER $00C3FA SequenceFighterSlot is $FF. Indexed reads and writes then alias nearby RAM.
+BANNER $00C3FA The later five-longword pointer clear removes the three saved-pointer
+BANNER $00C3FA aliases, but does not clear the aliased state byte at $8F2. No visible
+BANNER $00C3FA effect is claimed.
+
+BANNER $00C406 NEUTRAL INPUT HOLDS THE CURRENT SHIELD STATE
+BANNER $00C406 The active-low low nibble selects a category; fire is ignored. Neutral input
+BANNER $00C406 selects category 3, which preserves every valid state 0..6. It is not the
+BANNER $00C406 same thing as center state 3. Moving through center and releasing is
+BANNER $00C406 required to stop there.
+
+COMMENT $00C420 Form the table index as (9*old_state + category) modulo 256. The byte add
+COMMENT $00C420 and byte copy perform the truncation; there is no later range check.
+
+COMMENT $00C438 Transition values $80 and $82 become 4*(old_facing XOR 1)+(value AND 3).
+
+COMMENT $00C452 The initialized domain state 0..6 and facing 0..1 is closed under all
+COMMENT $00C452 sixteen masked joystick inputs. Arbitrary RAM values are not checked.
+
+COMMENT $00C4BE The sixteen low-nibble inputs map to categories
+COMMENT $00C4BE 0,0,0,0,0,6,4,5,0,2,0,1,0,8,7,3.
+
+COMMENT $00C4CE Seven rows of nine transition bytes. Only center-state columns 7 and 8 use
+COMMENT $00C4CE the facing-relative markers $80 and $82.
+
+BANNER $00C530 DEFENDER POSES FOR THE SEVEN SHIELD STATES
+BANNER $00C530 States 0..6 use pose IDs $18,$23,$22,$3A,$18,$23,$22. States 0/4 share $18,
+BANNER $00C530 states 1/5 share $23, states 2/6 share $22 and center state 3 uses $3A. The
+BANNER $00C530 byte at $C537 is padding, not an eighth state.
+
+BANNER $00BC5E REACTION AND FALLING-SHIELD LOOKUP BYTES
+BANNER $00BC5E Three two-byte arrays follow the dispatcher RTS. The first holds reaction
+BANNER $00BC5E moves $11,$12. The next two hold slot-4 X-velocity integer bytes $00,$FF and
+BANNER $00BC5E fraction bytes $40,$C0, representing +0.25 and -0.25 in signed 8.8. These
+BANNER $00BC5E bytes are data; executable code resumes at $BC64.
+
+BANNER $00BCD4 BALL SPRITE-KIND TOGGLE MAP
+BANNER $00BCD4 Eight bytes map kinds 0..7 to 1,0,2,3,4,5,6,7. The phase service reads this
+BANNER $00BCD4 table only when flags contain $20 and (MasterVBlankTick AND 7) is zero. No
+BANNER $00BCD4 local bounds check is applied to an arbitrary kind byte.
+
+

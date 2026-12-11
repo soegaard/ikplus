@@ -1,0 +1,364 @@
+; R6: verified music state, list, pattern, descriptor and envelope data.
+; All code and data bytes remain unchanged. No CODE ranges are added.
+; PTRS locations are exact longword fields, not scans for pointer-shaped values.
+; Decoding/evidence and the 62-byte state layout are in docs/music-data.json.
+; Address-based names deliberately avoid guessed instrument or tune names.
+
+LABEL MusicInitialPatternSentinel $00D6CC
+LABEL MusicInitialPatternTrailer $00D6D0
+LABEL MusicBootstrapEvent $00D6D4
+LABEL MusicChannel1PatternList $00D6D6
+LABEL MusicChannel1PatternListTerminator $00DA8A
+LABEL MusicChannel1PatternListTrailer $00DA8E
+LABEL MusicChannel0PatternList $00DA92
+LABEL MusicChannel0PatternListTerminator $00DE66
+LABEL MusicChannel0PatternListTrailer $00DE6A
+LABEL MusicChannel2PatternList $00DE6E
+LABEL MusicChannel2PatternListTerminator $00E0FA
+LABEL MusicChannel2PatternListTrailer $00E0FE
+LABEL MusicChannel3PatternList $00E102
+LABEL MusicChannel3PatternListTerminator $00E74E
+LABEL MusicChannel3PatternListTrailer $00E752
+LABEL MusicPatternE764 $00E764
+LABEL MusicPatternE772 $00E772
+LABEL MusicPatternE7B8 $00E7B8
+LABEL MusicPatternE7DA $00E7DA
+LABEL MusicPatternE84C $00E84C
+LABEL MusicPatternE88C $00E88C
+LABEL MusicPatternE8D2 $00E8D2
+LABEL MusicPatternE918 $00E918
+LABEL MusicPatternE95E $00E95E
+LABEL MusicPatternE97E $00E97E
+LABEL MusicPatternE9B8 $00E9B8
+LABEL MusicPatternE9F0 $00E9F0
+LABEL MusicPatternEA66 $00EA66
+LABEL MusicPatternEA78 $00EA78
+LABEL MusicPatternEAD2 $00EAD2
+LABEL MusicPatternEB2C $00EB2C
+LABEL MusicPatternEB7E $00EB7E
+LABEL MusicPatternEBD8 $00EBD8
+LABEL MusicPatternEC42 $00EC42
+LABEL MusicPatternEC7C $00EC7C
+LABEL MusicPatternECB6 $00ECB6
+LABEL MusicPatternECF0 $00ECF0
+LABEL MusicPatternED26 $00ED26
+LABEL MusicPatternED84 $00ED84
+LABEL MusicPatternEDE2 $00EDE2
+LABEL MusicPatternEE40 $00EE40
+LABEL MusicPatternEE9E $00EE9E
+LABEL MusicPatternEED0 $00EED0
+LABEL MusicPatternEF02 $00EF02
+LABEL MusicPatternEF34 $00EF34
+LABEL MusicPatternEF5A $00EF5A
+LABEL MusicPatternEF8C $00EF8C
+LABEL MusicPatternEFBA $00EFBA
+LABEL MusicPatternEFFA $00EFFA
+LABEL MusicPatternF03A $00F03A
+LABEL MusicPatternF08C $00F08C
+LABEL MusicPatternF0FC $00F0FC
+LABEL MusicPatternF116 $00F116
+LABEL MusicPatternF1AC $00F1AC
+LABEL MusicPatternF1BE $00F1BE
+LABEL MusicPatternF262 $00F262
+LABEL MusicPatternF2A4 $00F2A4
+LABEL MusicPatternF2E8 $00F2E8
+LABEL MusicPatternF2FE $00F2FE
+LABEL MusicPatternF310 $00F310
+LABEL MusicPatternF386 $00F386
+LABEL MusicPatternF3FC $00F3FC
+LABEL MusicPatternF422 $00F422
+LABEL MusicPatternF440 $00F440
+LABEL MusicPatternF456 $00F456
+LABEL MusicPatternF472 $00F472
+LABEL MusicPatternF490 $00F490
+LABEL MusicPatternF4BE $00F4BE
+LABEL MusicPatternF4EC $00F4EC
+LABEL MusicPatternF51A $00F51A
+LABEL MusicPatternF548 $00F548
+LABEL MusicPatternF596 $00F596
+LABEL MusicPatternF5C4 $00F5C4
+LABEL MusicPatternF5F2 $00F5F2
+LABEL MusicPatternF61E $00F61E
+LABEL MusicPatternF646 $00F646
+LABEL MusicPatternF64C $00F64C
+LABEL MusicPatternF666 $00F666
+LABEL MusicPatternF67A $00F67A
+LABEL MusicPatternF68A $00F68A
+LABEL MusicPatternF694 $00F694
+LABEL MusicPatternF6AA $00F6AA
+LABEL MusicPatternF6D0 $00F6D0
+LABEL MusicPatternF6EE $00F6EE
+LABEL MusicPatternF720 $00F720
+LABEL MusicPatternF74E $00F74E
+LABEL MusicPatternF77C $00F77C
+LABEL MusicPatternF79E $00F79E
+LABEL MusicPatternF7C0 $00F7C0
+LABEL MusicPatternF7F2 $00F7F2
+LABEL MusicPatternF820 $00F820
+LABEL MusicPatternF868 $00F868
+LABEL MusicPatternF86E $00F86E
+LABEL MusicPatternF87A $00F87A
+LABEL MusicInstrumentDescriptorF886 $00F886
+LABEL MusicInstrumentDescriptorF8A2 $00F8A2
+LABEL MusicInstrumentDescriptorF8B0 $00F8B0
+LABEL MusicInstrumentDescriptorF8BE $00F8BE
+LABEL MusicInstrumentDescriptorF8CC $00F8CC
+LABEL MusicInstrumentDescriptorF8DA $00F8DA
+LABEL MusicInstrumentDescriptorF8E8 $00F8E8
+LABEL MusicInstrumentDescriptorF8F6 $00F8F6
+LABEL MusicInstrumentDescriptorF904 $00F904
+LABEL MusicInstrumentDescriptorF912 $00F912
+LABEL MusicInstrumentDescriptorF920 $00F920
+LABEL MusicInstrumentDescriptorF92E $00F92E
+LABEL MusicInstrumentDescriptorF944 $00F944
+LABEL MusicInstrumentDescriptorF94C $00F94C
+LABEL MusicInstrumentDescriptorF954 $00F954
+LABEL MusicZeroSample $00F9D6
+LABEL MusicEnvelopeFA06 $00FA06
+LABEL MusicEnvelopeFA16 $00FA16
+LABEL MusicEnvelopeFA1A $00FA1A
+LABEL MusicEnvelopeFA1E $00FA1E
+LABEL MusicEnvelopeFA22 $00FA22
+LABEL MusicEnvelopeFA26 $00FA26
+LABEL MusicEnvelopeFA2E $00FA2E
+LABEL MusicEnvelopeFA32 $00FA32
+LABEL MusicEnvelopeFA36 $00FA36
+LABEL MusicEnvelopeFA3A $00FA3A
+LABEL MusicEnvelopeFA3E $00FA3E
+LABEL MusicEnvelopeFA42 $00FA42
+LABEL MusicEnvelopeFA68 $00FA68
+LABEL MusicEnvelopeFAD4 $00FAD4
+LABEL MusicEnvelopeFAD8 $00FAD8
+LABEL MusicEnvelopeFAE4 $00FAE4
+LABEL MusicEnvelopeFAE8 $00FAE8
+LABEL MusicEnvelopeFAF0 $00FAF0
+LABEL MusicSampleFB74 $00FB74
+LABEL MusicSample102D4 $0102D4
+LABEL MusicSample13527 $013527
+LABEL MusicSample135A7 $0135A7
+LABEL MusicSample1375F $01375F
+LABEL MusicSample141A5 $0141A5
+LABEL MusicSample14905 $014905
+LABEL MusicSample161A8 $0161A8
+LABEL MusicSample16D08 $016D08
+LABEL MusicSample172A8 $0172A8
+
+; Initial state pointers (three longwords per 62-byte record), pattern lists,
+; and only the proven pointer fields of event/descriptor records.
+PTRS $00D5EA $00D5F6
+PTRS $00D628 $00D634
+PTRS $00D666 $00D672
+PTRS $00D6A4 $00D6B0
+PTRS $00D6D6 $00DA8A
+PTRS $00DA92 $00DE66
+PTRS $00DE6E $00E0FA
+PTRS $00E102 $00E74E
+PTRS $00E766 $00E76A
+PTRS $00E76C $00E770
+PTRS $00E774 $00E778
+PTRS $00E77A $00E77E
+PTRS $00E7BA $00E7BE
+PTRS $00E7C0 $00E7C4
+PTRS $00E7DC $00E7E0
+PTRS $00E7E2 $00E7E6
+PTRS $00E84E $00E852
+PTRS $00E88E $00E892
+PTRS $00E894 $00E898
+PTRS $00E8D4 $00E8D8
+PTRS $00E8DA $00E8DE
+PTRS $00E91A $00E91E
+PTRS $00E920 $00E924
+PTRS $00E960 $00E964
+PTRS $00E966 $00E96A
+PTRS $00E980 $00E984
+PTRS $00E986 $00E98A
+PTRS $00E9BA $00E9BE
+PTRS $00EA7A $00EA7E
+PTRS $00EA80 $00EA84
+PTRS $00EAD4 $00EAD8
+PTRS $00EADA $00EADE
+PTRS $00EB2E $00EB32
+PTRS $00EB34 $00EB38
+PTRS $00EB80 $00EB84
+PTRS $00EB86 $00EB8A
+PTRS $00EBDA $00EBDE
+PTRS $00EBE0 $00EBE4
+PTRS $00EC44 $00EC48
+PTRS $00EC4A $00EC4E
+PTRS $00EC7E $00EC82
+PTRS $00EC84 $00EC88
+PTRS $00ECB8 $00ECBC
+PTRS $00ECBE $00ECC2
+PTRS $00ECF2 $00ECF6
+PTRS $00ECF8 $00ECFC
+PTRS $00ED28 $00ED2C
+PTRS $00ED2E $00ED32
+PTRS $00ED86 $00ED8A
+PTRS $00ED8C $00ED90
+PTRS $00EDE4 $00EDE8
+PTRS $00EDEA $00EDEE
+PTRS $00EE42 $00EE46
+PTRS $00EE48 $00EE4C
+PTRS $00EEA0 $00EEA4
+PTRS $00EEA6 $00EEAA
+PTRS $00EED2 $00EED6
+PTRS $00EED8 $00EEDC
+PTRS $00EF04 $00EF08
+PTRS $00EF0A $00EF0E
+PTRS $00EF5C $00EF60
+PTRS $00EF62 $00EF66
+PTRS $00EF8E $00EF92
+PTRS $00EF94 $00EF98
+PTRS $00EFBC $00EFC0
+PTRS $00EFC2 $00EFC6
+PTRS $00EFFC $00F000
+PTRS $00F002 $00F006
+PTRS $00F03C $00F040
+PTRS $00F042 $00F046
+PTRS $00F08E $00F092
+PTRS $00F094 $00F098
+PTRS $00F0FE $00F102
+PTRS $00F104 $00F108
+PTRS $00F118 $00F11C
+PTRS $00F11E $00F122
+PTRS $00F1C0 $00F1C4
+PTRS $00F1C6 $00F1CA
+PTRS $00F264 $00F268
+PTRS $00F26A $00F26E
+PTRS $00F2EA $00F2EE
+PTRS $00F2F0 $00F2F4
+PTRS $00F300 $00F304
+PTRS $00F306 $00F30A
+PTRS $00F312 $00F316
+PTRS $00F318 $00F31C
+PTRS $00F388 $00F38C
+PTRS $00F38E $00F392
+PTRS $00F3FE $00F402
+PTRS $00F404 $00F408
+PTRS $00F424 $00F428
+PTRS $00F42A $00F42E
+PTRS $00F442 $00F446
+PTRS $00F448 $00F44C
+PTRS $00F458 $00F45C
+PTRS $00F45E $00F462
+PTRS $00F474 $00F478
+PTRS $00F47A $00F47E
+PTRS $00F492 $00F496
+PTRS $00F498 $00F49C
+PTRS $00F4C0 $00F4C4
+PTRS $00F4C6 $00F4CA
+PTRS $00F4EE $00F4F2
+PTRS $00F4F4 $00F4F8
+PTRS $00F51C $00F520
+PTRS $00F522 $00F526
+PTRS $00F54A $00F54E
+PTRS $00F550 $00F554
+PTRS $00F598 $00F59C
+PTRS $00F59E $00F5A2
+PTRS $00F5C6 $00F5CA
+PTRS $00F5CC $00F5D0
+PTRS $00F5F4 $00F5F8
+PTRS $00F5FA $00F5FE
+PTRS $00F620 $00F624
+PTRS $00F626 $00F62A
+PTRS $00F64E $00F652
+PTRS $00F654 $00F658
+PTRS $00F668 $00F66C
+PTRS $00F66E $00F672
+PTRS $00F67C $00F680
+PTRS $00F682 $00F686
+PTRS $00F696 $00F69A
+PTRS $00F69C $00F6A0
+PTRS $00F6AC $00F6B0
+PTRS $00F6B2 $00F6B6
+PTRS $00F6D2 $00F6D6
+PTRS $00F6D8 $00F6DC
+PTRS $00F6F0 $00F6F4
+PTRS $00F6F6 $00F6FA
+PTRS $00F722 $00F726
+PTRS $00F728 $00F72C
+PTRS $00F750 $00F754
+PTRS $00F756 $00F75A
+PTRS $00F77E $00F782
+PTRS $00F784 $00F788
+PTRS $00F7A0 $00F7A4
+PTRS $00F7A6 $00F7AA
+PTRS $00F7C2 $00F7C6
+PTRS $00F7C8 $00F7CC
+PTRS $00F7F4 $00F7F8
+PTRS $00F7FA $00F7FE
+PTRS $00F822 $00F826
+PTRS $00F828 $00F82C
+PTRS $00F888 $00F88C
+PTRS $00F88E $00F892
+PTRS $00F8A4 $00F8A8
+PTRS $00F8AA $00F8AE
+PTRS $00F8B2 $00F8B6
+PTRS $00F8B8 $00F8BC
+PTRS $00F8C0 $00F8C4
+PTRS $00F8C6 $00F8CA
+PTRS $00F8CE $00F8D2
+PTRS $00F8D4 $00F8D8
+PTRS $00F8DC $00F8E0
+PTRS $00F8E2 $00F8E6
+PTRS $00F8EA $00F8EE
+PTRS $00F8F0 $00F8F4
+PTRS $00F8F8 $00F8FC
+PTRS $00F8FE $00F902
+PTRS $00F906 $00F90A
+PTRS $00F90C $00F910
+PTRS $00F914 $00F918
+PTRS $00F91A $00F91E
+PTRS $00F922 $00F926
+PTRS $00F928 $00F92C
+PTRS $00F930 $00F934
+PTRS $00F936 $00F93A
+PTRS $00F946 $00F94A
+PTRS $00F94E $00F952
+PTRS $00F956 $00F95A
+
+
+
+
+
+
+
+BANNER $00E764 MUSIC EVENT STREAMS AND SHARED PATTERN TAILS
+BANNER $00E764 The music interpreter combines period/duration events with instrument,
+BANNER $00E764 envelope, rest and pitch-control commands. Names do not identify sounds. The
+BANNER $00E764 four lists reference 79 entry points containing 1030 distinct encoded
+BANNER $00E764 records: 745 period/duration notes and 285 control records. A word greater
+BANNER $00E764 than 100 is followed by a duration word. Command words are byte offsets into
+BANNER $00E764 the handler table; their payload lengths vary. Commands $04/$0C have one
+BANNER $00E764 pointer; $10 has four parameter words; $14 has six; $20 has one duration.
+BANNER $00E764 All 79 views end with $0008. Five entries share tails of earlier patterns;
+BANNER $00E764 do not duplicate bytes or count a shared tail twice when measuring stored
+BANNER $00E764 event data. Unreferenced gaps are retained; see docs/music-data.json for
+BANNER $00E764 exact spans.
+
+
+BANNER $00F9D6 ZERO-FILLED MUSIC SAMPLE USED BY LOOP DESCRIPTORS
+BANNER $00F9D6 Several attack/loop descriptors select this zero-filled loop afterward. Ten
+BANNER $00F9D6 referenced descriptors supply this address with length 16 words. The 32
+BANNER $00F9D6 requested bytes are all zero. More zero bytes follow, but their presence
+BANNER $00F9D6 does not enlarge the descriptor's requested playback length.
+
+
+BANNER $00FAF4 DUMMY AUDIO-3 REGISTER STORAGE WHILE AN EFFECT OWNS THE CHANNEL
+BANNER $00FAF4 The music sequence continues while the fourth hardware voice plays a
+BANNER $00FAF4 requested effect; music register writes go to this RAM area. The image
+BANNER $00FAF4 reserves 128 zero bytes from $FAF4 to $FB74. This player writes only the
+BANNER $00FAF4 first ten: sample address.L, word length.W, period.W and volume.W. It does
+BANNER $00FAF4 not copy this block back into audio registers when effect ownership ends; it
+BANNER $00FAF4 is a write sink, not a replayed snapshot.
+
+BANNER $00FB74 MUSIC SAMPLE BYTES REFERENCED BY THE DESCRIPTORS
+BANNER $00FB74 The music hardware reads these stored bytes under the descriptors' period,
+BANNER $00FB74 length and envelope controls. Sound identities are not assigned. Referenced
+BANNER $00FB74 descriptors select eleven addresses, including the separate zero loop at
+BANNER $00FB74 $F9D6. Lengths are written as hardware word counts. Some descriptors share
+BANNER $00FB74 an address with different lengths; addresses and requested ranges do not
+BANNER $00FB74 prove independent sample-asset boundaries. Odd stored addresses are
+BANNER $00FB74 preserved exactly; the player applies no software alignment mask in its
+BANNER $00FB74 descriptor-copy instructions.
+

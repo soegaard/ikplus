@@ -1,0 +1,211 @@
+; Current explanation of fighter pair geometry, contact, reactions and scoring.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; The exact R47 text is retained in docs/research-history/fighter-contact-scoring-r47.json.
+
+BANNER $007402 CLASSIFY TWO FIGHTERS BY POSITION AND FACING
+BANNER $007402 D2 selects the acting fighter and D1 the other fighter. Use body reference
+BANNER $007402 X+12 for facing 0 and X+28 for any nonzero facing. Subtract the two
+BANNER $007402 references as bytes. The sign gives the side bit; the two facing bytes form
+BANNER $007402 the low bits of the geometry code. For normal facing values 0/1, D0.B
+BANNER $007402 returns geometry 0..7. The routine also stores the signed-byte distance
+BANNER $007402 magnitude and that magnitude divided by four, then restores the two slot
+BANNER $007402 IDs.
+
+BANNER $007470 PACK THE GEOMETRY CODE AND DISTANCE
+BANNER $007470 Geometry is (side<<2)|(actingFacing<<1)|otherFacing. The facing bytes are
+BANNER $007470 not masked here, so raw non-binary values can set extra bits. Negate a
+BANNER $007470 negative byte difference to obtain its magnitude. Difference $80 therefore
+BANNER $007470 becomes unsigned 128. The quarter-distance is 0..32.
+
+COMMENT $007498 Store the magnitude of the wrapped signed-byte reference-X difference.
+
+COMMENT $00749C Divide the magnitude by four with a logical shift; the stored range is
+COMMENT $00749C 0..32.
+
+
+
+
+BANNER $007666 TEST SIX DIRECTED ATTACKER/TARGET PAIRS
+BANNER $007666 Visit 2->0, 2->1, 1->0, 1->2, 0->1 and 0->2. Require a recognized attack
+BANNER $007666 pose. In the normal hold-counter range, only 0 or 1 may attack; this
+BANNER $007666 prevents a held pose from scoring on every pass. Skip a target with a
+BANNER $007666 nonzero hit class. The resolver then checks the target pose, lane, facing
+BANNER $007666 and horizontal reach. Frame flags $01 and $40 are not hit gates.
+
+BANNER $007676 SNAPSHOT HOLD COUNTERS FOR THIS CONTACT PASS
+BANNER $007676 Copy all three hold counters before testing any pair, and clear the three
+BANNER $007676 per-pass attacker-hit flags. Reaction setup can later clear a live hold
+BANNER $007676 counter, but the remaining pair tests still use this snapshot.
+
+COMMENT $00768C ContactPairCursor starts at 5 and selects one directed pair from the tables
+COMMENT $00768C at $78C0/$78C6.
+
+COMMENT $00769C Search attack indices 9 down to 0; the stored $FF after the pose list is not
+COMMENT $00769C searched.
+
+COMMENT $0076CC Record the first recognized attacking slot only while the stored byte is
+COMMENT $0076CC negative; this does not mean that a hit succeeded.
+
+COMMENT $0076D8 Use the hold count captured at the start of this contact pass.
+
+COMMENT $0076E0 Signed values 2..127 reject. Normal hold counters are 0..120, so only 0 and
+COMMENT $0076E0 1 pass in ordinary state.
+
+COMMENT $007704 A nonzero target hit class means that the target is already in a hit
+COMMENT $007704 reaction; skip this pair.
+
+COMMENT $007710 Ignore register contents from the resolver and reread the target hit-class
+COMMENT $007710 byte to learn whether contact committed.
+
+BANNER $007726 AFTER A HIT, SKIP PAIRS THAT MUST NOT BE TESTED AGAIN
+BANNER $007726 For cursors 5,4,3,2,1,0 the replacement values are 3,3,1,1,0,0; the common
+BANNER $007726 decrement then continues at 2,2,0,0,-1,-1. This keeps the fixed pair order
+BANNER $007726 while preventing a successful branch from walking through every later pair.
+BANNER $007726 One contact pass can commit at most two hits.
+
+BANNER $0078BA CONTACT PAIR ORDER AND POST-HIT CURSOR TABLES
+BANNER $0078BA The attacker and target arrays encode the six directed pairs. The post-hit
+BANNER $0078BA table replaces the current cursor before the common decrement. These bytes
+BANNER $0078BA control traversal order; they are not fighter IDs stored as state.
+
+BANNER $0078D2 RESOLVE ONE ATTACKER/TARGET CONTACT
+BANNER $0078D2 Map the target pose to a contact shape, apply two special shape rules, then
+BANNER $0078D2 test the attack's enabled lanes in order. Each lane builds one attack anchor
+BANNER $0078D2 and one target anchor, applies facing-dependent byte arithmetic, and accepts
+BANNER $0078D2 an inclusive distance from zero through width. The first passing lane
+BANNER $0078D2 selects hit class, score, floating graphic and timers. Commit target state,
+BANNER $0078D2 award attacker score and round points, then initialize the target reaction
+BANNER $0078D2 move. A later animation update loads its first new pose. This routine uses
+BANNER $0078D2 geometry, not pixel masks.
+
+COMMENT $0078E8 There is no local pose bound check. Any negative mapped byte rejects the
+COMMENT $0078E8 target, not only $FF.
+
+COMMENT $0078F6 Pose $20 normally maps to shape $17. Attack index 2 substitutes shape $23. A
+COMMENT $0078F6 contact-shape ID selects anchor data; it never replaces the target pose.
+
+COMMENT $00791E Keep only the two facing bits for reaction and reach formulas;
+COMMENT $00791E FighterPairGeometry retains the full code.
+
+BANNER $007926 SPECIAL SHAPE RULE FOR TARGET POSE $1A
+BANNER $007926 Pose $1A maps to shape $13. Pair geometry 0 or 7 changes the shape to zero;
+BANNER $007926 other geometry values keep shape $13. The visible pose and the stored
+BANNER $007926 geometry byte do not change. Shape selection alone is not a hit: lane and
+BANNER $007926 reach tests still follow. Hit class 2 uses the separate geometry test for
+BANNER $007926 values 1 and 6.
+
+COMMENT $007942 Clear only TargetContactShapeIndex; the target pose remains unchanged.
+
+COMMENT $007960 Facing zero uses X+offset. Any nonzero facing uses X+40-offset; this path
+COMMENT $007960 does not normalize the facing byte.
+
+COMMENT $00799A Test lanes 0..5 using mask bits $20,$10,$08,$04,$02,$01. A disabled lane
+COMMENT $00799A skips the target-shape table lookup.
+
+COMMENT $0079D0 Store the temporary shape-row/lane index in SharedScratchByte1; this is not
+COMMENT $0079D0 persistent fighter state.
+
+COMMENT $0079DE A negative anchor byte is absent. Stored $80 is the normal absent value.
+
+BANNER $007A22 TEST HORIZONTAL REACH WITH INCLUSIVE ENDPOINTS
+BANNER $007A22 Let A and T be byte attack and target anchors, and W the attack width.
+BANNER $007A22 Facing pairs 0,1,2,3 form A-T+W, A-T, T-A and T-A+W. Byte results with the
+BANNER $007A22 sign bit set reject. Otherwise zero-extend the delta and accept it when
+BANNER $007A22 delta <= W, including both endpoints. Stored widths are 4..7 coarse-X units.
+BANNER $007A22 No sprite pixels are compared.
+
+COMMENT $007A9C Equality accepts the far endpoint of the contact interval.
+
+COMMENT $007AA2 For normal facing values, geometry 1 or 6 selects hit class 2; all other
+COMMENT $007AA2 geometry values select class 1. Score, floating graphic and recovery time
+COMMENT $007AA2 come from separate class tables.
+
+COMMENT $007ADE The floating-award timer is recovery minus 25 as a byte. It is separate from
+COMMENT $007ADE the target recovery timer.
+
+COMMENT $007AF4 D0.B still contains the class-selection table value here; D2.B remains the
+COMMENT $007AF4 attack index. Two round points do not require twice the numerical score; the
+COMMENT $007AF4 tables are independent.
+
+COMMENT $007B20 Class 2 uses the same recovery-minus-25 byte calculation for the
+COMMENT $007B20 floating-award timer.
+
+BANNER $007B30 COMMIT TARGET FEEDBACK, THEN ATTACKER SCORE
+BANNER $007B30 D0.W is hit class 1 or 2 and D1.W selects the target. Store the target hit
+BANNER $007B30 class and the pending round-point increment. Record the floating-award
+BANNER $007B30 selector and position, and load the difficulty-based secondary wait. Then
+BANNER $007B30 select the attacker, clear the score latch, mark HitThisPass, award the
+BANNER $007B30 numerical score and draw round pips. Reaction move setup follows those two
+BANNER $007B30 HUD calls. Interrupts are not disabled, so these stores are ordered but not
+BANNER $007B30 one atomic transaction.
+
+COMMENT $007B76 Difficulty 0..5 selects secondary waits 255,200,150,100,75,50; there is no
+COMMENT $007B76 local bounds check.
+
+COMMENT $007B88 Ordinary attacker slots 0 and 1 update the foreground selector; slot 2 does
+COMMENT $007B88 not.
+
+COMMENT $007B9C HitThisPass marks the attacker that connected. FighterHitClasses marks the
+COMMENT $007B9C target that is reacting.
+
+BANNER $007BAC INITIALIZE THE TARGET REACTION MOVE
+BANNER $007BAC Use 4*attack+facingPair to select a descriptor. Bit 7 becomes the one-byte
+BANNER $007BAC burst flag; the low seven bits become the requested and forced reaction
+BANNER $007BAC move. Clear target hold, reversal, frame and recovery latches, but keep its
+BANNER $007BAC current pose, X, facing, threat byte and hit class. The first reaction pose
+BANNER $007BAC is loaded by a later animation update, not here.
+
+COMMENT $007BE4 Store the target X plus 4, and add 18 for a nonzero facing, even when the
+COMMENT $007BE4 burst flag is zero.
+
+COMMENT $007C18 Return after the first accepted lane; one attacker/target pair cannot
+COMMENT $007C18 receive a second award in this call.
+
+BANNER $007CC6 PIP COLORS, HUD COLUMNS AND SCORE FIELD OFFSETS
+BANNER $007CC6 Filled pip colors are 1,4,5 and empty pip colors are 3,3,3. Fighter pip
+BANNER $007CC6 columns are 0,10,20; score columns are 40,50,60. The total-score byte
+BANNER $007CC6 offsets are 0,3,6 and score colors are 1,4,5.
+
+BANNER $007CCC ADD ROUND POINTS AND REDRAW SIX PIPS
+BANNER $007CCC CurrentFighterSlot selects the fighter. Add the retained byte
+BANNER $007CCC PendingRoundPointIncrement to FighterRoundPoints modulo 256. A signed
+BANNER $007CCC comparison replaces results $07..$7F with 7; high-bit values are not
+BANNER $007CCC clamped. Draw exactly six pip cells in both buffers. Stored values 6 or 7
+BANNER $007CCC fill all six cells. A zero increment still redraws the display. Round points
+BANNER $007CCC are separate from the packed-BCD numerical score.
+
+COMMENT $007CF4 This is a signed comparison after byte wrapping, not an unsigned saturating
+COMMENT $007CF4 add.
+
+COMMENT $007CFC For old value 5 and increment 2, ADD.B already stored 7; this store writes 7
+COMMENT $007CFC again.
+
+COMMENT $007D24 Draw pip glyph $0C in both framebuffers; the HUD painter replaces the
+COMMENT $007D24 complete eight-pixel cell.
+
+BANNER $007D44 ADD A PACKED-BCD SCORE AWARD AND REDRAW SIX DIGITS
+BANNER $007D44 CurrentFighterSlot selects the fighter. PendingScoreHundredsBcd stores
+BANNER $007D44 hundreds in packed BCD: $02 means 200 and $10 means 1000. A nonzero
+BANNER $007D44 ScoreAwardLatch skips the routine. Otherwise copy the pending byte to the
+BANNER $007D44 latch, add it to the two-byte round score, then start a separate BCD carry
+BANNER $007D44 chain for the first two bytes of the three-byte total score. The final two
+BANNER $007D44 decimal digits of the total are unchanged. Redraw six digits in both
+BANNER $007D44 buffers, blanking leading zeros but always drawing the last digit. The
+BANNER $007D44 pending award byte is retained after the call.
+
+COMMENT $007D60 Clear X before the round-score BCD chain. CLR.W D4 preserves X between its
+COMMENT $007D60 two ABCD instructions.
+
+COMMENT $007D92 Clear X again before the independent total-score BCD chain.
+
+COMMENT $007DDC HUD blank glyph is eight-row-font index $0A; the small initials font uses a
+COMMENT $007DDC different blank index.
+
+COMMENT $007DF8 At the sixth digit, draw the low nibble even when all earlier digits were
+COMMENT $007DF8 blank.
+
+BANNER $007E18 AWARD SCORE WITHOUT CHANGING THE PENDING AWARD STATE
+BANNER $007E18 Save PendingScoreHundredsBcd and ScoreAwardLatch, clear the latch, call the
+BANNER $007E18 normal score routine, then restore both bytes. The accumulated score is not
+BANNER $007E18 restored. Byte stack operations keep the 68000 stack even because two bytes
+BANNER $007E18 are pushed and two bytes are popped.

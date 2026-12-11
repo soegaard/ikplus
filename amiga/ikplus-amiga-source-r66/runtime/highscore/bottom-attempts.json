@@ -1,0 +1,95 @@
+{
+  "schema": "ikplus-bottom-attempts-r29-v1",
+  "protocol": "runtime/highscore/protocol.json",
+  "declared_before_execution": true,
+  "root": "runtime/late-bomb-evidence/turn-finish/final.vasnap",
+  "root_sha256": "adbce400a3d3ae6b357b61d84e07acc766819a2c356e85d6a6f5238875b8b180",
+  "root_observation": {
+    "pc": "0x00C7C2", "frame": 19352, "mode": 1,
+    "round_bcd": "0x06", "human_flags": [1, 1, 0],
+    "human_count": 2, "earned_scores": [100, 5000, 12800],
+    "visible_rows_44_to_49": [5600, 5500, 5400, 5300, 5200, 5100],
+    "workspace_score": 5000,
+    "qualification_target": "5200..5600 in this unchanged table, mapping stably to rows49..45; 5100 equality is not qualification."
+  },
+  "hypothesis": "After the bonus caller advances to an initialized normal round, red Down without fire requests move05 in either ordinary orientation. The move includes attack pose20, whose ordinary hit awards are200 or400. A finite Down pulse may earn a bottom-row score, after which neutral controls must allow white to leave first and the sole red human later to lose. Neither a successful hit nor this routing is assumed.",
+  "shared_setup": {
+    "name": "bottom-normal-entry",
+    "snapshot": "runtime/late-bomb-evidence/turn-finish/final.vasnap",
+    "input_script": "runtime/highscore/inputs/bottom-neutral.keys",
+    "frames": 1000, "sample_every": 5,
+    "breakpoints": ["0x0063AA"], "resume_breakpoints": false,
+    "required_endpoint": "Normal initialized round7, mode1, human flags1/1/0, count2, totals100/5000/12800, cleared round keys/history. A63AA arrival is before its NOP, not a dispatched call."
+  },
+  "trial_order": ["bottom-down-120", "bottom-down-240", "bottom-down-360"],
+  "maximum_earning_trials": 3,
+  "trials": {
+    "bottom-down-120": {
+      "snapshot": "runtime/highscore-evidence/bottom-normal-entry/final.vasnap",
+      "input_script": "runtime/highscore/inputs/bottom-down-120.keys",
+      "earning_frames": 121, "sample_every": 5, "breakpoints": [],
+      "red_down_start": 0, "red_release_frame": 120
+    },
+    "bottom-down-240": {
+      "snapshot": "runtime/highscore-evidence/bottom-normal-entry/final.vasnap",
+      "input_script": "runtime/highscore/inputs/bottom-down-240.keys",
+      "earning_frames": 241, "sample_every": 5, "breakpoints": [],
+      "red_down_start": 0, "red_release_frame": 240
+    },
+    "bottom-down-360": {
+      "snapshot": "runtime/highscore-evidence/bottom-normal-entry/final.vasnap",
+      "input_script": "runtime/highscore/inputs/bottom-down-360.keys",
+      "earning_frames": 361, "sample_every": 5, "breakpoints": [],
+      "red_down_start": 0, "red_release_frame": 360
+    }
+  },
+  "post_pulse_rule": "Decode every completed pulse endpoint before proceeding. A red score above5600, loss of its human flag, or changed table invalidates the intended bottom setup and ends that trial as a retained miss. Otherwise apply explicit neutral controls and allow at most8000 additional frames to the first candidate-source arrival atA152; an unfinished low move may still complete under neutral controls. No further earning input is introduced.",
+  "candidate_continuation": {
+    "name_suffix": "-candidate", "input_script": "runtime/highscore/inputs/bottom-neutral.keys",
+    "frames": 8000, "sample_every": 25,
+    "breakpoints": ["0x00A152"], "resume_breakpoints": false,
+    "admission": "Require third-place slot1, controller1, live copied source5200..5600 and unchanged visible threshold/table. Any other completed endpoint is a retained setup/score-routing miss. Do not enter the common browser for a failed bottom candidate without a separate layer-case allocation."
+  },
+  "success_boundaries": [
+    {"name_suffix": "-clamp-arrival", "frames": 25, "sample_every": 1, "breakpoints": ["0x00A220", "0x00A1A2"], "purpose": "Observe sorted candidate marker and all51 rows; target arrival is not execution."},
+    {"name_suffix": "-viewport-stored", "frames": 25, "sample_every": 1, "breakpoints": ["0x00A234"], "purpose": "Prove actual clamp dispatch and stores first45, selected=candidate-45."},
+    {"name_suffix": "-initials-arrival", "frames": 600, "sample_every": 5, "breakpoints": ["0x00A6EA"], "purpose": "Complete qualifying announcement and first actual high-score publication; stop before initials entry."},
+    {"name_suffix": "-initials-return", "frames": 3500, "sample_every": 25, "breakpoints": ["0x00A304"], "purpose": "Use three ordinary red fire presses to accept AAA, prove initials stores and cleanup; qualifying flow returns toward title, not common browser."}
+  ],
+  "initials_acceptance_if_reached": {
+    "port": 1,
+    "press_release_pairs": [[60,70],[120,130],[180,190]],
+    "initial_physical_controls": "Explicitly release both ports directions and fire; then only the three listed red fire pulses."
+  },
+  "stopping_rule": "Stop after the first fully attributed bottom-row witness or after all three declared trials. Keep all completed misses. No RAM, register, PC, score, table, random or AI edits. All external controls are reapplied after restore.",
+  "layering": "No standalone browser entry is authorized. Root approved the following no-input descendants after candidate-up-browser-first naturally selected bit0 and reject-up-browser-first selected bit1. These remain entry cases1 and2; no new random draw or browser entry is introduced.",
+  "layer_continuations_declared_before_execution": {
+    "input_script": "runtime/highscore/inputs/bottom-neutral.keys",
+    "frames_per_boundary": 25,
+    "sample_every": 1,
+    "resume_breakpoints": false,
+    "bit1": {
+      "root": "runtime/highscore-evidence/reject-up-browser-first/final.vasnap",
+      "ordered_stops": [
+        {"name": "layer-over-rows-before", "pc": "0x00A4B2"},
+        {"name": "layer-over-rows-after", "pc": "0x00A4B8"},
+        {"name": "layer-over-fighter-after", "pc": "0x00A4C4"},
+        {"name": "layer-over-filter-after", "pc": "0x00A4CA"},
+        {"name": "layer-over-published", "pc": "0x00A4CE"}
+      ],
+      "visible_successor": {"name": "layer-over-visible", "frames": 25, "sample_every": 5, "breakpoints": []}
+    },
+    "bit0": {
+      "root": "runtime/highscore-evidence/candidate-up-browser-first/final.vasnap",
+      "ordered_stops": [
+        {"name": "layer-under-fighter-before", "pc": "0x00A49A"},
+        {"name": "layer-under-fighter-after", "pc": "0x00A4A0"},
+        {"name": "layer-under-filter-after", "pc": "0x00A4A6"},
+        {"name": "layer-under-rows-after", "pc": "0x00A4AC"},
+        {"name": "layer-under-published", "pc": "0x00A4B0"}
+      ],
+      "visible_successor": {"name": "layer-under-visible", "frames": 25, "sample_every": 5, "breakpoints": []}
+    },
+    "claim_limit": "Each stopped PC is an arrival before that instruction. Its later successor must independently show dispatch. Published-frame pointer selection and a later PPM establish the selected image, not a visual pixel-overlap difference between unlike game states."
+  }
+}

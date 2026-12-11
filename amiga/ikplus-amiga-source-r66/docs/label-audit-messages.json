@@ -1,0 +1,4069 @@
+{
+  "schema_version": 1,
+  "topic": "messages",
+  "baseline_version": "R14",
+  "provenance": {
+    "baseline_source_sha256": "be6d45c124381af2f10538bce70034d34fae13ca4267f3a405809dd61e98d185",
+    "reference_image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "reference_image_bytes": 362496,
+    "origin": 1536,
+    "method": "Literal baseline instruction bytes, exact incoming transfer decoding and contextual control/data-flow review; no new runtime capture or CPU emulator."
+  },
+  "summary": {
+    "assigned_instruction_labels": 70,
+    "named": 70,
+    "retained": 0,
+    "new_code_bytes": 0,
+    "categories": {
+      "internal_stage": 13,
+      "join": 29,
+      "gate": 3,
+      "return": 9,
+      "loop": 16
+    },
+    "evidence_records": 496,
+    "distinct_evidence_instructions": 428,
+    "incoming_transfers": 81,
+    "new_banner_addresses": 4,
+    "comments": 26
+  },
+  "entries": [
+    {
+      "address": 31042,
+      "baseline_label": "LAB_04C4",
+      "decision": "named",
+      "name": "UseContactShapeZeroForPairGeometry",
+      "category": "internal_stage",
+      "enclosing_routine": "ResolveFighterAttackContact",
+      "explanation": "Replace target contact shape $13 with shape zero when the pair-geometry byte is zero or seven.",
+      "evidence": [
+        {
+          "address": 31018,
+          "bytes": "0c000013",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 31022,
+          "bytes": "66000016",
+          "mnemonic": "BNE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 31026,
+          "bytes": "1038068c",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 31030,
+          "bytes": "6700000a",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 31034,
+          "bytes": "0c000007",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 31038,
+          "bytes": "66000006",
+          "mnemonic": "BNE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 31042,
+          "bytes": "42380835",
+          "mnemonic": "CLR.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        31030
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32334,
+      "baseline_label": "LAB_04F6",
+      "decision": "named",
+      "name": "RestoreSuppressedSceneMessageArea",
+      "category": "internal_stage",
+      "enclosing_routine": "UpdateSceneMessage",
+      "explanation": "Restore the previous message area before hiding a changed negative ID or a changed nonnegative ID at least 40.",
+      "evidence": [
+        {
+          "address": 32312,
+          "bytes": "10380691",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32316,
+          "bytes": "6a000020",
+          "mnemonic": "BPL.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32320,
+          "bytes": "12380692",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32324,
+          "bytes": "b200",
+          "mnemonic": "CMP.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32326,
+          "bytes": "6700000c",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32330,
+          "bytes": "11c00692",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32334,
+          "bytes": "4eb9000082fa",
+          "mnemonic": "JSR",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32340,
+          "bytes": "42380873",
+          "mnemonic": "CLR.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32370,
+          "bytes": "b43c0028",
+          "mnemonic": "CMP.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32374,
+          "bytes": "6cd6",
+          "mnemonic": "BGE.S",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32374
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32340,
+      "baseline_label": "LAB_04F7",
+      "decision": "named",
+      "name": "ClearSceneMessageVisibleFlag",
+      "category": "join",
+      "enclosing_routine": "UpdateSceneMessage",
+      "explanation": "Clear the message-visible byte and jump to the common update return.",
+      "evidence": [
+        {
+          "address": 32326,
+          "bytes": "6700000c",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32334,
+          "bytes": "4eb9000082fa",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32340,
+          "bytes": "42380873",
+          "mnemonic": "CLR.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32344,
+          "bytes": "4ef900007ee2",
+          "mnemonic": "JMP",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32326
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32350,
+      "baseline_label": "LAB_04F8",
+      "decision": "named",
+      "name": "CheckSceneMessageIdChange",
+      "category": "gate",
+      "enclosing_routine": "UpdateSceneMessage",
+      "explanation": "Compare a nonnegative requested ID with the cached ID; equality goes directly to drawing before the changed-ID range check.",
+      "evidence": [
+        {
+          "address": 32312,
+          "bytes": "10380691",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32316,
+          "bytes": "6a000020",
+          "mnemonic": "BPL.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32350,
+          "bytes": "10380691",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32354,
+          "bytes": "b0380692",
+          "mnemonic": "CMP.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32358,
+          "bytes": "6700005c",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32362,
+          "bytes": "11c00692",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32370,
+          "bytes": "b43c0028",
+          "mnemonic": "CMP.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32374,
+          "bytes": "6cd6",
+          "mnemonic": "BGE.S",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32316
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32396,
+      "baseline_label": "LAB_04F9",
+      "decision": "named",
+      "name": "LoadSelectedSceneMessageWidth",
+      "category": "join",
+      "enclosing_routine": "UpdateSceneMessage",
+      "explanation": "Read the selected language's width byte, add two as a byte and store the panel width.",
+      "evidence": [
+        {
+          "address": 32376,
+          "bytes": "41f9000088fd",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32382,
+          "bytes": "4a780632",
+          "mnemonic": "TST.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32386,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32390,
+          "bytes": "41f90001b844",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32396,
+          "bytes": "10302000",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32400,
+          "bytes": "5400",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32402,
+          "bytes": "11c00872",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32386
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32426,
+      "baseline_label": "LAB_04FA",
+      "decision": "named",
+      "name": "PlaceNewSceneMessageSpeaker",
+      "category": "internal_stage",
+      "enclosing_routine": "UpdateSceneMessage",
+      "explanation": "Choose the speaker column when the old message is not visible, then set the decoration allocation budget to 40.",
+      "evidence": [
+        {
+          "address": 32406,
+          "bytes": "10380873",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32410,
+          "bytes": "6700000e",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32426,
+          "bytes": "4eb900007f44",
+          "mnemonic": "JSR",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32432,
+          "bytes": "11fc002808ea",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32410
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32438,
+      "baseline_label": "LAB_04FB",
+      "decision": "named",
+      "name": "RestoreSceneAreaForChangedMessage",
+      "category": "join",
+      "enclosing_routine": "UpdateSceneMessage",
+      "explanation": "Join the two positioning paths, restore the previous area and mark the new message visible before drawing.",
+      "evidence": [
+        {
+          "address": 32414,
+          "bytes": "4eb900008148",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32420,
+          "bytes": "4ef900007eb6",
+          "mnemonic": "JMP",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32426,
+          "bytes": "4eb900007f44",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32438,
+          "bytes": "4e71",
+          "mnemonic": "NOP",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32440,
+          "bytes": "4eb9000082fa",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32446,
+          "bytes": "11fc00010873",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32420
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32452,
+      "baseline_label": "LAB_04FC",
+      "decision": "named",
+      "name": "DrawCurrentSceneMessageAndSpeaker",
+      "category": "join",
+      "enclosing_routine": "UpdateSceneMessage",
+      "explanation": "Set panel color 4, draw the panel and interpreted text, then draw the speaker; the unchanged-ID path joins here.",
+      "evidence": [
+        {
+          "address": 32358,
+          "bytes": "6700005c",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32452,
+          "bytes": "11fc0004092c",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32458,
+          "bytes": "4eb900008ca8",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32464,
+          "bytes": "4eb900008a2e",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32470,
+          "bytes": "11fc00010873",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32476,
+          "bytes": "4eb900008194",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32358
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32482,
+      "baseline_label": "LAB_04FD",
+      "decision": "named",
+      "name": "ReturnFromSceneMessageUpdate",
+      "category": "return",
+      "enclosing_routine": "UpdateSceneMessage",
+      "explanation": "Return after either suppression or the complete panel, text and speaker path.",
+      "evidence": [
+        {
+          "address": 32344,
+          "bytes": "4ef900007ee2",
+          "mnemonic": "JMP",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32476,
+          "bytes": "4eb900008194",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32482,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32344
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32610,
+      "baseline_label": "LAB_0501",
+      "decision": "named",
+      "name": "BeginSceneMessageOccupancyMap",
+      "category": "internal_stage",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "For modes other than 6, prepare a descending clear of the 40-byte occupancy map.",
+      "evidence": [
+        {
+          "address": 32588,
+          "bytes": "0c3800060678",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32594,
+          "bytes": "6600000e",
+          "mnemonic": "BNE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32610,
+          "bytes": "143c0027",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32614,
+          "bytes": "4240",
+          "mnemonic": "CLR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32616,
+          "bytes": "41f80904",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32620,
+          "bytes": "11802000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32624,
+          "bytes": "51cafffa",
+          "mnemonic": "DBF",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32594
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32620,
+      "baseline_label": "LAB_0502",
+      "decision": "named",
+      "name": "ClearSceneMessageOccupancyCell",
+      "category": "loop",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Clear one map byte and repeat through indices 39 down to 0 using DBF.",
+      "evidence": [
+        {
+          "address": 32610,
+          "bytes": "143c0027",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32614,
+          "bytes": "4240",
+          "mnemonic": "CLR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32616,
+          "bytes": "41f80904",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32620,
+          "bytes": "11802000",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32624,
+          "bytes": "51cafffa",
+          "mnemonic": "DBF",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32624
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32634,
+      "baseline_label": "LAB_0503",
+      "decision": "named",
+      "name": "SeedMessageDecorationPhaseSlot",
+      "category": "loop",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Store slot & 3 as the initial phase for decoration slots 5 down to 0; slots 6 and 7 are outside this loop.",
+      "evidence": [
+        {
+          "address": 32630,
+          "bytes": "343c0005",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32634,
+          "bytes": "1002",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32636,
+          "bytes": "02400003",
+          "mnemonic": "ANDI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32640,
+          "bytes": "41f808a1",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32644,
+          "bytes": "11802000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32648,
+          "bytes": "51cafff0",
+          "mnemonic": "DBF",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32648
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32658,
+      "baseline_label": "LAB_0504",
+      "decision": "named",
+      "name": "MeasureNextMessageFighterSpan",
+      "category": "loop",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Measure each fighter's coarse start, pose-derived span and facing-dependent end, visiting slots 2 down to 0.",
+      "evidence": [
+        {
+          "address": 32654,
+          "bytes": "343c0002",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32658,
+          "bytes": "41f80680",
+          "mnemonic": "LEA",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32662,
+          "bytes": "10302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32666,
+          "bytes": "e408",
+          "mnemonic": "LSR.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32668,
+          "bytes": "04000004",
+          "mnemonic": "SUBI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32690,
+          "bytes": "12302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32700,
+          "bytes": "10301000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32720,
+          "bytes": "10302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32794,
+          "bytes": "51caff76",
+          "mnemonic": "DBF",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32794
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32678,
+      "baseline_label": "LAB_0505",
+      "decision": "named",
+      "name": "StoreInitialMessageFighterStart",
+      "category": "join",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Store max(0,(X>>2)-4) in the slot's provisional start byte, then derive its span from the pose-edge byte.",
+      "evidence": [
+        {
+          "address": 32666,
+          "bytes": "e408",
+          "mnemonic": "LSR.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32668,
+          "bytes": "04000004",
+          "mnemonic": "SUBI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32672,
+          "bytes": "6a000004",
+          "mnemonic": "BPL.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32676,
+          "bytes": "4240",
+          "mnemonic": "CLR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32678,
+          "bytes": "41f80876",
+          "mnemonic": "LEA",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32682,
+          "bytes": "11802000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32700,
+          "bytes": "10301000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32704,
+          "bytes": "e408",
+          "mnemonic": "LSR.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32706,
+          "bytes": "5200",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32712,
+          "bytes": "11802000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32672
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32770,
+      "baseline_label": "LAB_0506",
+      "decision": "named",
+      "name": "SetNormalMessageFighterSpanEnd",
+      "category": "internal_stage",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "For facing zero, add the slot's stored span to its start and store the resulting exclusive end byte.",
+      "evidence": [
+        {
+          "address": 32720,
+          "bytes": "10302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32724,
+          "bytes": "6700002c",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32770,
+          "bytes": "41f8087c",
+          "mnemonic": "LEA",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32774,
+          "bytes": "10302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32778,
+          "bytes": "41f80876",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32782,
+          "bytes": "43f80879",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32786,
+          "bytes": "d0302000",
+          "mnemonic": "ADD.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32790,
+          "bytes": "13802000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32724
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32794,
+      "baseline_label": "LAB_0507",
+      "decision": "named",
+      "name": "AdvanceMessageFighterSpanSlot",
+      "category": "join",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Join normal and mirrored span construction and advance the descending three-fighter loop.",
+      "evidence": [
+        {
+          "address": 32654,
+          "bytes": "343c0002",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32658,
+          "bytes": "41f80680",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32764,
+          "bytes": "4ef90000801a",
+          "mnemonic": "JMP",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32794,
+          "bytes": "51caff76",
+          "mnemonic": "DBF",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32764
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32826,
+      "baseline_label": "LAB_0508",
+      "decision": "named",
+      "name": "CheckMessageSlotTwoLeftEdge",
+      "category": "gate",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Test slot 2's start against 9 and replace it with zero when the signed byte is smaller.",
+      "evidence": [
+        {
+          "address": 32814,
+          "bytes": "6d00000a",
+          "mnemonic": "BLT.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32826,
+          "bytes": "10380878",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32830,
+          "bytes": "0c000009",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32834,
+          "bytes": "6c000006",
+          "mnemonic": "BGE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32838,
+          "bytes": "42380878",
+          "mnemonic": "CLR.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32814
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32842,
+      "baseline_label": "LAB_0509",
+      "decision": "named",
+      "name": "BeginMessageOccupancyMarking",
+      "category": "internal_stage",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Start occupancy marking with fighter slot zero after the slot 2 edge adjustments.",
+      "evidence": [
+        {
+          "address": 32806,
+          "bytes": "1038087b",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32810,
+          "bytes": "0c00001d",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32822,
+          "bytes": "11c0087b",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32834,
+          "bytes": "6c000006",
+          "mnemonic": "BGE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32838,
+          "bytes": "42380878",
+          "mnemonic": "CLR.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32842,
+          "bytes": "343c0000",
+          "mnemonic": "MOVE.W",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32846,
+          "bytes": "41f80876",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32834
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32846,
+      "baseline_label": "LAB_050A",
+      "decision": "named",
+      "name": "LoadMessageOccupiedRunStart",
+      "category": "loop",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Load the current fighter's start byte into D1 before marking its occupied run.",
+      "evidence": [
+        {
+          "address": 32846,
+          "bytes": "41f80876",
+          "mnemonic": "LEA",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32850,
+          "bytes": "12302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32890,
+          "bytes": "5202",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32892,
+          "bytes": "0c020003",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32896,
+          "bytes": "6dcc",
+          "mnemonic": "BLT.S",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32896
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32854,
+      "baseline_label": "LAB_050B",
+      "decision": "named",
+      "name": "MarkMessageOccupiedColumn",
+      "category": "loop",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Form slot+1 and write it at the current map index only when D1.B is signed-less-than 40.",
+      "evidence": [
+        {
+          "address": 32854,
+          "bytes": "1002",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32856,
+          "bytes": "5200",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32858,
+          "bytes": "0c010028",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32862,
+          "bytes": "6c00000a",
+          "mnemonic": "BGE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32866,
+          "bytes": "41f80904",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32870,
+          "bytes": "11801000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32886,
+          "bytes": "b003",
+          "mnemonic": "CMP.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32888,
+          "bytes": "6ddc",
+          "mnemonic": "BLT.S",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32888
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32874,
+      "baseline_label": "LAB_050C",
+      "decision": "named",
+      "name": "AdvanceMessageOccupiedColumn",
+      "category": "join",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Advance the byte column and repeat while it is signed-less-than the slot's exclusive end.",
+      "evidence": [
+        {
+          "address": 32862,
+          "bytes": "6c00000a",
+          "mnemonic": "BGE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32874,
+          "bytes": "5201",
+          "mnemonic": "ADDQ.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32876,
+          "bytes": "1001",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32878,
+          "bytes": "41f80879",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32882,
+          "bytes": "16302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32886,
+          "bytes": "b003",
+          "mnemonic": "CMP.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32888,
+          "bytes": "6ddc",
+          "mnemonic": "BLT.S",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32862
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32910,
+      "baseline_label": "LAB_050D",
+      "decision": "named",
+      "name": "ScanMessageOccupancyColumn",
+      "category": "loop",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Read the next occupancy byte; zero extends the current free run, while a nonzero cell compares that run with the best so far.",
+      "evidence": [
+        {
+          "address": 32898,
+          "bytes": "4242",
+          "mnemonic": "CLR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32900,
+          "bytes": "4241",
+          "mnemonic": "CLR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32902,
+          "bytes": "11c10880",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32906,
+          "bytes": "11c1087f",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32910,
+          "bytes": "41f80904",
+          "mnemonic": "LEA",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32914,
+          "bytes": "10301000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32918,
+          "bytes": "67000026",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32962,
+          "bytes": "0c010028",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32966,
+          "bytes": "6dc6",
+          "mnemonic": "BLT.S",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32966
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32922,
+      "baseline_label": "LAB_050E",
+      "decision": "named",
+      "name": "CompareMessageFreeRunLength",
+      "category": "join",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Compare the current free-run length with the saved length; replace the saved length and start only for a strictly longer run.",
+      "evidence": [
+        {
+          "address": 32922,
+          "bytes": "16380880",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32926,
+          "bytes": "b403",
+          "mnemonic": "CMP.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32928,
+          "bytes": "6d000014",
+          "mnemonic": "BLT.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32932,
+          "bytes": "67000010",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32936,
+          "bytes": "11c20880",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32940,
+          "bytes": "1001",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32942,
+          "bytes": "90380880",
+          "mnemonic": "SUB.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32946,
+          "bytes": "11c0087f",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32968,
+          "bytes": "67d0",
+          "mnemonic": "BEQ.S",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32968
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32950,
+      "baseline_label": "LAB_050F",
+      "decision": "named",
+      "name": "ResetMessageFreeRunCounter",
+      "category": "join",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Clear the current run length after comparing it, whether or not it replaced the best run.",
+      "evidence": [
+        {
+          "address": 32928,
+          "bytes": "6d000014",
+          "mnemonic": "BLT.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32932,
+          "bytes": "67000010",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32950,
+          "bytes": "4242",
+          "mnemonic": "CLR.W",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32952,
+          "bytes": "4ef9000080c0",
+          "mnemonic": "JMP",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32928,
+        32932
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32958,
+      "baseline_label": "LAB_0510",
+      "decision": "named",
+      "name": "CountMessageFreeColumn",
+      "category": "internal_stage",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Increment the byte count for the current zero-valued map run.",
+      "evidence": [
+        {
+          "address": 32914,
+          "bytes": "10301000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32918,
+          "bytes": "67000026",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32958,
+          "bytes": "5202",
+          "mnemonic": "ADDQ.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32960,
+          "bytes": "5201",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32918
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32960,
+      "baseline_label": "LAB_0511",
+      "decision": "named",
+      "name": "AdvanceMessageFreeRunScan",
+      "category": "join",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Advance the map position; at 40, flush the trailing run through the comparison path without reading map cell 40.",
+      "evidence": [
+        {
+          "address": 32952,
+          "bytes": "4ef9000080c0",
+          "mnemonic": "JMP",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 32960,
+          "bytes": "5201",
+          "mnemonic": "ADDQ.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32962,
+          "bytes": "0c010028",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32966,
+          "bytes": "6dc6",
+          "mnemonic": "BLT.S",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32968,
+          "bytes": "67d0",
+          "mnemonic": "BEQ.S",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32970,
+          "bytes": "10380880",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32952
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 32982,
+      "baseline_label": "LAB_0512",
+      "decision": "named",
+      "name": "CheckNarrowMessageGapLeftNeighbor",
+      "category": "loop",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "For a gap shorter than 6, inspect its preceding map byte; a signed value at least 3 shifts the saved start right and repeats.",
+      "evidence": [
+        {
+          "address": 32974,
+          "bytes": "0c000006",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32978,
+          "bytes": "6c00005e",
+          "mnemonic": "BGE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32982,
+          "bytes": "1438087f",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 32986,
+          "bytes": "5302",
+          "mnemonic": "SUBQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32988,
+          "bytes": "6b00003a",
+          "mnemonic": "BMI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32996,
+          "bytes": "10302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33000,
+          "bytes": "0c000003",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33004,
+          "bytes": "6d00000c",
+          "mnemonic": "BLT.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33008,
+          "bytes": "5238087f",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33012,
+          "bytes": "4ef9000080d6",
+          "mnemonic": "JMP",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33064,
+          "bytes": "4ef9000080d6",
+          "mnemonic": "JMP",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33012,
+        33064
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33018,
+      "baseline_label": "LAB_0513",
+      "decision": "named",
+      "name": "CheckNarrowMessageGapRightNeighbor",
+      "category": "internal_stage",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Read the map byte after the saved narrow run and move its start left when that signed byte is at least 3.",
+      "evidence": [
+        {
+          "address": 33004,
+          "bytes": "6d00000c",
+          "mnemonic": "BLT.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33018,
+          "bytes": "10380880",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33022,
+          "bytes": "d038087f",
+          "mnemonic": "ADD.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33026,
+          "bytes": "1400",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33032,
+          "bytes": "10302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33036,
+          "bytes": "0c000003",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33040,
+          "bytes": "6d000006",
+          "mnemonic": "BLT.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33044,
+          "bytes": "5338087f",
+          "mnemonic": "SUBQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33004
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33048,
+      "baseline_label": "LAB_0514",
+      "decision": "named",
+      "name": "CheckNarrowMessageGapRightLimit",
+      "category": "join",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Compare the saved start with 34; a signed start at least 34 is decremented before retrying the narrow-gap checks.",
+      "evidence": [
+        {
+          "address": 32988,
+          "bytes": "6b00003a",
+          "mnemonic": "BMI.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33040,
+          "bytes": "6d000006",
+          "mnemonic": "BLT.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33048,
+          "bytes": "1038087f",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33052,
+          "bytes": "0c000022",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33056,
+          "bytes": "6d00000c",
+          "mnemonic": "BLT.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33060,
+          "bytes": "5338087f",
+          "mnemonic": "SUBQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33064,
+          "bytes": "4ef9000080d6",
+          "mnemonic": "JMP",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32988,
+        33040
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33070,
+      "baseline_label": "LAB_0515",
+      "decision": "named",
+      "name": "ClearNarrowMessageGapLength",
+      "category": "internal_stage",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Clear the saved gap length after narrow-gap adjustment so final placement uses its start directly.",
+      "evidence": [
+        {
+          "address": 33056,
+          "bytes": "6d00000c",
+          "mnemonic": "BLT.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33070,
+          "bytes": "42380880",
+          "mnemonic": "CLR.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33074,
+          "bytes": "10380880",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33078,
+          "bytes": "67000006",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33056
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33074,
+      "baseline_label": "LAB_0516",
+      "decision": "named",
+      "name": "CenterSpeakerWithinMessageGap",
+      "category": "join",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "For a nonzero saved gap length, compute (length-6)>>1 as byte arithmetic; zero length skips this offset.",
+      "evidence": [
+        {
+          "address": 32974,
+          "bytes": "0c000006",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32978,
+          "bytes": "6c00005e",
+          "mnemonic": "BGE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33074,
+          "bytes": "10380880",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33078,
+          "bytes": "67000006",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33082,
+          "bytes": "5d00",
+          "mnemonic": "SUBQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33084,
+          "bytes": "e208",
+          "mnemonic": "LSR.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32978
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33086,
+      "baseline_label": "LAB_0517",
+      "decision": "named",
+      "name": "StoreMessageSpeakerFromGapStart",
+      "category": "join",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Add the computed centering offset to the saved gap start and store the speaker column.",
+      "evidence": [
+        {
+          "address": 33078,
+          "bytes": "67000006",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33082,
+          "bytes": "5d00",
+          "mnemonic": "SUBQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33084,
+          "bytes": "e208",
+          "mnemonic": "LSR.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33086,
+          "bytes": "d038087f",
+          "mnemonic": "ADD.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33090,
+          "bytes": "11c00874",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33078
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33094,
+      "baseline_label": "LAB_0518",
+      "decision": "named",
+      "name": "ContinueWithSceneTextPlacement",
+      "category": "join",
+      "enclosing_routine": "ChooseMessageSpeakerColumn",
+      "explanation": "Join fixed mode 6 and computed speaker placement, then fall through to ChooseSceneMessageLeftColumn.",
+      "evidence": [
+        {
+          "address": 32588,
+          "bytes": "0c3800060678",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32598,
+          "bytes": "11fc00220874",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 32604,
+          "bytes": "4ef900008146",
+          "mnemonic": "JMP",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33094,
+          "bytes": "4e71",
+          "mnemonic": "NOP",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33096,
+          "bytes": "10380874",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        32604
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33118,
+      "baseline_label": "LAB_051A",
+      "decision": "named",
+      "name": "CheckSceneMessageRightEdgePlacement",
+      "category": "gate",
+      "enclosing_routine": "ChooseSceneMessageLeftColumn",
+      "explanation": "After excluding signed speaker columns below 10, compare with 27 to choose right-edge placement or centered text.",
+      "evidence": [
+        {
+          "address": 33100,
+          "bytes": "0c00000a",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33104,
+          "bytes": "6c00000c",
+          "mnemonic": "BGE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33118,
+          "bytes": "0c00001b",
+          "mnemonic": "CMPI.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33122,
+          "bytes": "6d000012",
+          "mnemonic": "BLT.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33126,
+          "bytes": "90380872",
+          "mnemonic": "SUB.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33130,
+          "bytes": "5800",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33132,
+          "bytes": "11c00875",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33104
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33142,
+      "baseline_label": "LAB_051B",
+      "decision": "named",
+      "name": "CenterSceneTextAroundSpeaker",
+      "category": "internal_stage",
+      "enclosing_routine": "ChooseSceneMessageLeftColumn",
+      "explanation": "For the middle placement branch, use speaker+3-(width>>1), retaining byte arithmetic and the shared scratch byte.",
+      "evidence": [
+        {
+          "address": 33122,
+          "bytes": "6d000012",
+          "mnemonic": "BLT.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33142,
+          "bytes": "10380872",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33146,
+          "bytes": "e208",
+          "mnemonic": "LSR.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33148,
+          "bytes": "11c00652",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33152,
+          "bytes": "10380874",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33156,
+          "bytes": "5600",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33158,
+          "bytes": "90380652",
+          "mnemonic": "SUB.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33162,
+          "bytes": "11c00875",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33122
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33166,
+      "baseline_label": "LAB_051C",
+      "decision": "named",
+      "name": "ReturnFromSceneTextPlacement",
+      "category": "return",
+      "enclosing_routine": "ChooseSceneMessageLeftColumn",
+      "explanation": "Return after left, right or middle text placement.",
+      "evidence": [
+        {
+          "address": 33112,
+          "bytes": "4ef90000818e",
+          "mnemonic": "JMP",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33136,
+          "bytes": "4ef90000818e",
+          "mnemonic": "JMP",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33162,
+          "bytes": "11c00875",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33166,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33112,
+        33136
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33256,
+      "baseline_label": "LAB_051F",
+      "decision": "named",
+      "name": "DrawMessageSpeakerWithNormalFacing",
+      "category": "join",
+      "enclosing_routine": "DrawMessageSpeaker",
+      "explanation": "Join base-pose and animated-pose selection, force facing zero, draw at the speaker column and restore fighter 0's saved fields.",
+      "evidence": [
+        {
+          "address": 33184,
+          "bytes": "48a7e000",
+          "mnemonic": "MOVEM.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33208,
+          "bytes": "6c00002e",
+          "mnemonic": "BGE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33228,
+          "bytes": "6700001a",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33256,
+          "bytes": "42380683",
+          "mnemonic": "CLR.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33260,
+          "bytes": "10380874",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33264,
+          "bytes": "e500",
+          "mnemonic": "ASL.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33266,
+          "bytes": "06400014",
+          "mnemonic": "ADDI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33270,
+          "bytes": "11c00680",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33274,
+          "bytes": "4eb9000093c8",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33280,
+          "bytes": "4c9f0007",
+          "mnemonic": "MOVEM.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33284,
+          "bytes": "11c20680",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33288,
+          "bytes": "11c10683",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33292,
+          "bytes": "11c0067d",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33208,
+        33228
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33402,
+      "baseline_label": "LAB_0523",
+      "decision": "named",
+      "name": "VisitMessageDecorationSlot",
+      "category": "loop",
+      "enclosing_routine": "AnimateMessageSpeakerDecorations",
+      "explanation": "Visit decoration slots 7 down to 0, branching between existing phase, new allocation and skipped empty slot.",
+      "evidence": [
+        {
+          "address": 33370,
+          "bytes": "11fc000708b9",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33402,
+          "bytes": "1e3808b9",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33406,
+          "bytes": "4a327000",
+          "mnemonic": "TST.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33410,
+          "bytes": "66000032",
+          "mnemonic": "BNE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33414,
+          "bytes": "4a3808ea",
+          "mnemonic": "TST.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33418,
+          "bytes": "67000066",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33522,
+          "bytes": "533808b9",
+          "mnemonic": "SUBQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33526,
+          "bytes": "6a82",
+          "mnemonic": "BPL.S",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33526
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33462,
+      "baseline_label": "LAB_0524",
+      "decision": "named",
+      "name": "DecrementMessageDecorationPhase",
+      "category": "internal_stage",
+      "enclosing_routine": "AnimateMessageSpeakerDecorations",
+      "explanation": "Decrement an existing nonzero decoration phase before the common drawing path.",
+      "evidence": [
+        {
+          "address": 33406,
+          "bytes": "4a327000",
+          "mnemonic": "TST.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33410,
+          "bytes": "66000032",
+          "mnemonic": "BNE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33462,
+          "bytes": "53327000",
+          "mnemonic": "SUBQ.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33466,
+          "bytes": "4280",
+          "mnemonic": "CLR.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33410
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33466,
+      "baseline_label": "LAB_0525",
+      "decision": "named",
+      "name": "DrawMessageDecorationPhase",
+      "category": "join",
+      "enclosing_routine": "AnimateMessageSpeakerDecorations",
+      "explanation": "Draw either the newly allocated phase 3 or the decremented existing phase using the saved X/Y offsets.",
+      "evidence": [
+        {
+          "address": 33454,
+          "bytes": "19bc000370f8",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33460,
+          "bytes": "6004",
+          "mnemonic": "BRA.S",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33462,
+          "bytes": "53327000",
+          "mnemonic": "SUBQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33466,
+          "bytes": "4280",
+          "mnemonic": "CLR.L",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33486,
+          "bytes": "d2347000",
+          "mnemonic": "ADD.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33490,
+          "bytes": "14347008",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33498,
+          "bytes": "103470f8",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33504,
+          "bytes": "207c00022dc0",
+          "mnemonic": "MOVEA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33516,
+          "bytes": "4eb90001bb12",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33460
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 33522,
+      "baseline_label": "LAB_0526",
+      "decision": "named",
+      "name": "AdvanceMessageDecorationSlot",
+      "category": "join",
+      "enclosing_routine": "AnimateMessageSpeakerDecorations",
+      "explanation": "Join drawing and no-budget skip paths, decrement the slot byte and continue while its signed value is nonnegative.",
+      "evidence": [
+        {
+          "address": 33418,
+          "bytes": "67000066",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 33516,
+          "bytes": "4eb90001bb12",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 33522,
+          "bytes": "533808b9",
+          "mnemonic": "SUBQ.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 33526,
+          "bytes": "6a82",
+          "mnemonic": "BPL.S",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        33418
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 35768,
+      "baseline_label": "LAB_0564",
+      "decision": "named",
+      "name": "FinishSceneMessageLineToken",
+      "category": "join",
+      "enclosing_routine": "InterpretSceneMessage",
+      "explanation": "Consume the line token after either advancing/storing the line or ignoring it because the signed current line is at least 3.",
+      "evidence": [
+        {
+          "address": 35744,
+          "bytes": "0c000003",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 35748,
+          "bytes": "6c000012",
+          "mnemonic": "BGE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 35752,
+          "bytes": "11f808750886",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 35758,
+          "bytes": "52380886",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 35762,
+          "bytes": "5200",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 35764,
+          "bytes": "11c00885",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 35768,
+          "bytes": "4ef900008c1a",
+          "mnemonic": "JMP",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        35748
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 37372,
+      "baseline_label": "LAB_0585",
+      "decision": "named",
+      "name": "LoadHitReactionEffectPhase",
+      "category": "join",
+      "enclosing_routine": "DrawHitReactionEffect",
+      "explanation": "Load the phase after its preceding signed increment/reset test, then begin choosing the reaction-pose row.",
+      "evidence": [
+        {
+          "address": 37354,
+          "bytes": "52300000",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37358,
+          "bytes": "0c3000050000",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37364,
+          "bytes": "6d000006",
+          "mnemonic": "BLT.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 37368,
+          "bytes": "42300000",
+          "mnemonic": "CLR.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37372,
+          "bytes": "4284",
+          "mnemonic": "CLR.L",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 37374,
+          "bytes": "18300000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37380,
+          "bytes": "0c7800270940",
+          "mnemonic": "CMPI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        37364
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 37414,
+      "baseline_label": "LAB_0586",
+      "decision": "named",
+      "name": "SelectHitReactionEffectFacingRow",
+      "category": "join",
+      "enclosing_routine": "DrawHitReactionEffect",
+      "explanation": "Join the accepted reaction poses $27/$2B/$2F and add six to the word-table offset for nonzero facing.",
+      "evidence": [
+        {
+          "address": 37380,
+          "bytes": "0c7800270940",
+          "mnemonic": "CMPI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37386,
+          "bytes": "6700001a",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 37390,
+          "bytes": "5443",
+          "mnemonic": "ADDQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37392,
+          "bytes": "0c78002b0940",
+          "mnemonic": "CMPI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37398,
+          "bytes": "6700000e",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 37402,
+          "bytes": "5443",
+          "mnemonic": "ADDQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37404,
+          "bytes": "0c78002f0940",
+          "mnemonic": "CMPI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37410,
+          "bytes": "6600006a",
+          "mnemonic": "BNE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37414,
+          "bytes": "41f80683",
+          "mnemonic": "LEA",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 37418,
+          "bytes": "4a300000",
+          "mnemonic": "TST.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37422,
+          "bytes": "67000004",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37426,
+          "bytes": "5c43",
+          "mnemonic": "ADDQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        37386,
+        37398
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 37428,
+      "baseline_label": "LAB_0587",
+      "decision": "named",
+      "name": "LoadHitReactionEffectPosition",
+      "category": "join",
+      "enclosing_routine": "DrawHitReactionEffect",
+      "explanation": "Use the selected pose/facing row to compute X/Y and the two artwork-column pointers.",
+      "evidence": [
+        {
+          "address": 37422,
+          "bytes": "67000004",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 37428,
+          "bytes": "41f80680",
+          "mnemonic": "LEA",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 37436,
+          "bytes": "12300000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37446,
+          "bytes": "d2703000",
+          "mnemonic": "ADD.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37456,
+          "bytes": "34303000",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37460,
+          "bytes": "d643",
+          "mnemonic": "ADD.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37468,
+          "bytes": "20763000",
+          "mnemonic": "MOVEA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37472,
+          "bytes": "2c763018",
+          "mnemonic": "MOVEA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        37422
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 37518,
+      "baseline_label": "LAB_0588",
+      "decision": "named",
+      "name": "ReturnFromHitReactionEffect",
+      "category": "return",
+      "enclosing_routine": "DrawHitReactionEffect",
+      "explanation": "Return after drawing the two reaction columns or rejecting a zero timer or unsupported pose.",
+      "evidence": [
+        {
+          "address": 37342,
+          "bytes": "4a300000",
+          "mnemonic": "TST.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37346,
+          "bytes": "670000aa",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 37410,
+          "bytes": "6600006a",
+          "mnemonic": "BNE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 37512,
+          "bytes": "4eb90001bb12",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37518,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        37346,
+        37410
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 37628,
+      "baseline_label": "LAB_058A",
+      "decision": "named",
+      "name": "ReturnFromFloatingHitAward",
+      "category": "return",
+      "enclosing_routine": "DrawFloatingHitAward",
+      "explanation": "Return after drawing the two award columns or rejecting a zero award timer.",
+      "evidence": [
+        {
+          "address": 37536,
+          "bytes": "4a300000",
+          "mnemonic": "TST.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37540,
+          "bytes": "67000056",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 37610,
+          "bytes": "4eb90001bb12",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37622,
+          "bytes": "4eb90001bb12",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37628,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        37540
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 37732,
+      "baseline_label": "LAB_058C",
+      "decision": "named",
+      "name": "ReturnFromAdditionalHitEffect",
+      "category": "return",
+      "enclosing_routine": "DrawAdditionalHitEffect",
+      "explanation": "Return after drawing the extra overlay, or when its flag is clear or the pose is outside $28..$2A.",
+      "evidence": [
+        {
+          "address": 37638,
+          "bytes": "4a300000",
+          "mnemonic": "TST.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37642,
+          "bytes": "67000058",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 37652,
+          "bytes": "0c430028",
+          "mnemonic": "CMPI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37656,
+          "bytes": "6d00004a",
+          "mnemonic": "BLT.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 37660,
+          "bytes": "0c43002b",
+          "mnemonic": "CMPI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37664,
+          "bytes": "6c000042",
+          "mnemonic": "BGE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 37726,
+          "bytes": "4eb90001bb12",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 37732,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        37642,
+        37656,
+        37664
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 38692,
+      "baseline_label": "LAB_05B1",
+      "decision": "named",
+      "name": "ClearNextFortyByteRow",
+      "category": "loop",
+      "enclosing_routine": "ClearFortyByteRows",
+      "explanation": "Store ten zero longwords and repeat using D7.W as the inclusive DBF row count.",
+      "evidence": [
+        {
+          "address": 38690,
+          "bytes": "4281",
+          "mnemonic": "CLR.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38692,
+          "bytes": "20c1",
+          "mnemonic": "MOVE.L",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 38710,
+          "bytes": "20c1",
+          "mnemonic": "MOVE.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38712,
+          "bytes": "51cfffea",
+          "mnemonic": "DBF",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        38712
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 38754,
+      "baseline_label": "LAB_05B3",
+      "decision": "named",
+      "name": "ReturnFromResidualFighterMaskDisplay",
+      "category": "return",
+      "enclosing_routine": "ResidualDisplayFighterMask",
+      "explanation": "Return after the conditional residual fighter-mask display or immediately when capture is disabled.",
+      "evidence": [
+        {
+          "address": 38718,
+          "bytes": "4a79000096dc",
+          "mnemonic": "TST.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38724,
+          "bytes": "6700001c",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 38748,
+          "bytes": "4eb90000978a",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38754,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        38724
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving. No external caller into this residual display island has been established; local control flow does not prove ordinary gameplay reachability."
+    },
+    {
+      "address": 38792,
+      "baseline_label": "LAB_05B5",
+      "decision": "named",
+      "name": "ReturnFromResidualSecondMaskDisplay",
+      "category": "return",
+      "enclosing_routine": "ResidualDisplaySecondMask",
+      "explanation": "Return after the conditional residual second-mask display or immediately when capture is disabled.",
+      "evidence": [
+        {
+          "address": 38756,
+          "bytes": "4a79000096de",
+          "mnemonic": "TST.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38762,
+          "bytes": "6700001c",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 38786,
+          "bytes": "4eb90000978a",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38792,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        38762
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving. No external caller into this residual display island has been established; local control flow does not prove ordinary gameplay reachability."
+    },
+    {
+      "address": 38798,
+      "baseline_label": "LAB_05B7",
+      "decision": "named",
+      "name": "ResidualCopyMaskWordToFourPlanes",
+      "category": "loop",
+      "enclosing_routine": "ResidualCopyMaskToFourPlanes",
+      "explanation": "Copy one mask word to each of the four display planes; twenty words complete each row.",
+      "evidence": [
+        {
+          "address": 38794,
+          "bytes": "3c3c0013",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38798,
+          "bytes": "3018",
+          "mnemonic": "MOVE.W",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 38800,
+          "bytes": "3280",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38802,
+          "bytes": "33400028",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38806,
+          "bytes": "33400050",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38810,
+          "bytes": "33400078",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38814,
+          "bytes": "43e90002",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38818,
+          "bytes": "51ceffea",
+          "mnemonic": "DBF",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 38822,
+          "bytes": "43e90078",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 38826,
+          "bytes": "51cfffde",
+          "mnemonic": "DBF",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        38818
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving. No external caller into this residual display island has been established; local control flow does not prove ordinary gameplay reachability."
+    },
+    {
+      "address": 39340,
+      "baseline_label": "LAB_05C7",
+      "decision": "named",
+      "name": "FinishFighterRecoveryVisit",
+      "category": "join",
+      "enclosing_routine": "UpdateFighterAnimation",
+      "explanation": "Join recovery waiting and recovery-move initialization, then jump to FighterAnimationReturn without advancing the ordinary animation path.",
+      "evidence": [
+        {
+          "address": 39208,
+          "bytes": "66000082",
+          "mnemonic": "BNE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 39254,
+          "bytes": "6c000054",
+          "mnemonic": "BGE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 39308,
+          "bytes": "4eb900009830",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39314,
+          "bytes": "4ef9000099ac",
+          "mnemonic": "JMP",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 39320,
+          "bytes": "41f807f3",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39328,
+          "bytes": "66b8",
+          "mnemonic": "BNE.S",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39338,
+          "bytes": "67ae",
+          "mnemonic": "BEQ.S",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39340,
+          "bytes": "4ef900009c60",
+          "mnemonic": "JMP",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        39208,
+        39254,
+        39314
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 39800,
+      "baseline_label": "LAB_05D3",
+      "decision": "named",
+      "name": "FinishFighterPoseHoldVisit",
+      "category": "join",
+      "enclosing_routine": "UpdateFighterAnimation",
+      "explanation": "Join unchanged and incremented hold counters, then jump to the shared animation return.",
+      "evidence": [
+        {
+          "address": 39782,
+          "bytes": "4247",
+          "mnemonic": "CLR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39784,
+          "bytes": "1e301000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39788,
+          "bytes": "0c470078",
+          "mnemonic": "CMPI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39792,
+          "bytes": "6c000006",
+          "mnemonic": "BGE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 39796,
+          "bytes": "52301000",
+          "mnemonic": "ADDQ.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39800,
+          "bytes": "4ef900009c60",
+          "mnemonic": "JMP",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        39792
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 39870,
+      "baseline_label": "LAB_05D5",
+      "decision": "named",
+      "name": "SelectNextMoveAtFighterTransition",
+      "category": "internal_stage",
+      "enclosing_routine": "UpdateFighterAnimation",
+      "explanation": "Jump to StartNextFighterMove for active move 3 or a qualifying nonzero new request after transition/hold gates.",
+      "evidence": [
+        {
+          "address": 39814,
+          "bytes": "02400010",
+          "mnemonic": "ANDI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39818,
+          "bytes": "6700005a",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39826,
+          "bytes": "10302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39830,
+          "bytes": "6600004e",
+          "mnemonic": "BNE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39842,
+          "bytes": "0c000003",
+          "mnemonic": "CMPI.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39846,
+          "bytes": "67000016",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 39862,
+          "bytes": "10302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39866,
+          "bytes": "6700002a",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39870,
+          "bytes": "4ef900009a46",
+          "mnemonic": "JMP",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        39846
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 39896,
+      "baseline_label": "LAB_05D7",
+      "decision": "named",
+      "name": "ApplyBackwardWalkExitDisplacement",
+      "category": "join",
+      "enclosing_routine": "UpdateFighterAnimation",
+      "explanation": "Add the facing-selected byte displacement +3 or $FD (-3) to X, then select the next move.",
+      "evidence": [
+        {
+          "address": 39876,
+          "bytes": "303c0003",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39884,
+          "bytes": "12302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39888,
+          "bytes": "66000006",
+          "mnemonic": "BNE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 39892,
+          "bytes": "303c00fd",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39896,
+          "bytes": "41f80680",
+          "mnemonic": "LEA",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 39900,
+          "bytes": "d1302000",
+          "mnemonic": "ADD.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 39904,
+          "bytes": "4ef900009a46",
+          "mnemonic": "JMP",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        39888
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 40346,
+      "baseline_label": "LAB_05E4",
+      "decision": "named",
+      "name": "StoreMirroredFighterLeftClamp",
+      "category": "join",
+      "enclosing_routine": "ClampFighterToPlayfield",
+      "explanation": "Store the mirrored left-edge anchor after its negative-result-to-zero correction.",
+      "evidence": [
+        {
+          "address": 40322,
+          "bytes": "10380654",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 40332,
+          "bytes": "d0301000",
+          "mnemonic": "ADD.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 40336,
+          "bytes": "04400028",
+          "mnemonic": "SUBI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 40340,
+          "bytes": "6a000004",
+          "mnemonic": "BPL.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 40344,
+          "bytes": "4240",
+          "mnemonic": "CLR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 40346,
+          "bytes": "41f80680",
+          "mnemonic": "LEA",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 40350,
+          "bytes": "11802000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 40354,
+          "bytes": "4ef900009dec",
+          "mnemonic": "JMP",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        40340
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 40456,
+      "baseline_label": "LAB_05EA",
+      "decision": "named",
+      "name": "ReturnFromFighterPlayfieldClamp",
+      "category": "return",
+      "enclosing_routine": "ClampFighterToPlayfield",
+      "explanation": "Return after the X-wrap check, with values at least 208 replaced by 16 and smaller zero-extended byte values retained.",
+      "evidence": [
+        {
+          "address": 40432,
+          "bytes": "4240",
+          "mnemonic": "CLR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 40434,
+          "bytes": "10302000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 40438,
+          "bytes": "0c4000d0",
+          "mnemonic": "CMPI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 40442,
+          "bytes": "6d00000c",
+          "mnemonic": "BLT.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 40450,
+          "bytes": "11bc00102000",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 40456,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        40442
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 42162,
+      "baseline_label": "LAB_0607",
+      "decision": "named",
+      "name": "DrawHighScoreRowsBeforeFighterTwo",
+      "category": "internal_stage",
+      "enclosing_routine": "DrawHighScoreSceneFrame",
+      "explanation": "When the over-rows flag is nonzero, draw the high-score rows before fighter 2, then filter shadows and publish the frame.",
+      "evidence": [
+        {
+          "address": 42124,
+          "bytes": "4a38082a",
+          "mnemonic": "TST.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42128,
+          "bytes": "66000020",
+          "mnemonic": "BNE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 42162,
+          "bytes": "4eb90000ab94",
+          "mnemonic": "JSR",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 42168,
+          "bytes": "11fc0002067a",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42174,
+          "bytes": "4eb900009376",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42180,
+          "bytes": "4eb90000b00a",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42186,
+          "bytes": "4eb865a6",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        42128
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 42262,
+      "baseline_label": "LAB_0609",
+      "decision": "named",
+      "name": "WrapHighScoreBorderPattern",
+      "category": "join",
+      "enclosing_routine": "AnimateHighScoreBorder",
+      "explanation": "Mask the border pattern to 0..7 after optional phase-wrap decrement, then select the drawing callback for the second border pass.",
+      "evidence": [
+        {
+          "address": 42244,
+          "bytes": "54780944",
+          "mnemonic": "ADDQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42248,
+          "bytes": "0278003f0944",
+          "mnemonic": "ANDI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42254,
+          "bytes": "66000006",
+          "mnemonic": "BNE.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 42258,
+          "bytes": "53780942",
+          "mnemonic": "SUBQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42262,
+          "bytes": "027800070942",
+          "mnemonic": "ANDI.W",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 42268,
+          "bytes": "4df90001bafe",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42274,
+          "bytes": "42790000a5b0",
+          "mnemonic": "CLR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42280,
+          "bytes": "4eb90000a530",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        42254
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 42286,
+      "baseline_label": "LAB_060A",
+      "decision": "named",
+      "name": "ReturnFromHighScoreBorderAnimation",
+      "category": "return",
+      "enclosing_routine": "AnimateHighScoreBorder",
+      "explanation": "Return after restore/advance/redraw, or immediately when the border-enable word is zero.",
+      "evidence": [
+        {
+          "address": 42192,
+          "bytes": "4a780946",
+          "mnemonic": "TST.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42196,
+          "bytes": "67000058",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 42280,
+          "bytes": "4eb90000a530",
+          "mnemonic": "JSR",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42286,
+          "bytes": "4e75",
+          "mnemonic": "RTS",
+          "reason": "The named stage starts at this existing decoded instruction."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        42196
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 42304,
+      "baseline_label": "LAB_060C",
+      "decision": "named",
+      "name": "VisitHighScoreBorderTopPiece",
+      "category": "loop",
+      "enclosing_routine": "VisitHighScoreBorderPieces",
+      "explanation": "Visit four top-edge pieces, increasing X by 64 after each callback.",
+      "evidence": [
+        {
+          "address": 42288,
+          "bytes": "323c0050",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42292,
+          "bytes": "d2780944",
+          "mnemonic": "ADD.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42296,
+          "bytes": "343c0078",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42300,
+          "bytes": "363c0003",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42304,
+          "bytes": "4eb90000a5b2",
+          "mnemonic": "JSR",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 42310,
+          "bytes": "06410040",
+          "mnemonic": "ADDI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42314,
+          "bytes": "51cbfff4",
+          "mnemonic": "DBF",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        42314
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 42336,
+      "baseline_label": "LAB_060D",
+      "decision": "named",
+      "name": "VisitHighScoreBorderRightPiece",
+      "category": "loop",
+      "enclosing_routine": "VisitHighScoreBorderPieces",
+      "explanation": "Visit two right-edge pieces, increasing Y by 32 after each callback.",
+      "evidence": [
+        {
+          "address": 42318,
+          "bytes": "323c0150",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42322,
+          "bytes": "34380944",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42326,
+          "bytes": "e24a",
+          "mnemonic": "LSR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42328,
+          "bytes": "06420078",
+          "mnemonic": "ADDI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42332,
+          "bytes": "363c0001",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42336,
+          "bytes": "4eb90000a5b2",
+          "mnemonic": "JSR",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 42342,
+          "bytes": "06420020",
+          "mnemonic": "ADDI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42346,
+          "bytes": "51cbfff4",
+          "mnemonic": "DBF",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        42346
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 42366,
+      "baseline_label": "LAB_060E",
+      "decision": "named",
+      "name": "VisitHighScoreBorderBottomPiece",
+      "category": "loop",
+      "enclosing_routine": "VisitHighScoreBorderPieces",
+      "explanation": "Visit four bottom-edge pieces, decreasing X by 64 after each callback.",
+      "evidence": [
+        {
+          "address": 42350,
+          "bytes": "343c00b8",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42354,
+          "bytes": "323c0150",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42358,
+          "bytes": "92780944",
+          "mnemonic": "SUB.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42362,
+          "bytes": "363c0003",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42366,
+          "bytes": "4eb90000a5b2",
+          "mnemonic": "JSR",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 42372,
+          "bytes": "04410040",
+          "mnemonic": "SUBI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42376,
+          "bytes": "51cbfff4",
+          "mnemonic": "DBF",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        42376
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 42400,
+      "baseline_label": "LAB_060F",
+      "decision": "named",
+      "name": "VisitHighScoreBorderLeftPiece",
+      "category": "loop",
+      "enclosing_routine": "VisitHighScoreBorderPieces",
+      "explanation": "Visit two left-edge pieces, decreasing Y by 32 after each callback.",
+      "evidence": [
+        {
+          "address": 42380,
+          "bytes": "323c0050",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42384,
+          "bytes": "343c00b8",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42388,
+          "bytes": "36380944",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42392,
+          "bytes": "e24b",
+          "mnemonic": "LSR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42394,
+          "bytes": "9443",
+          "mnemonic": "SUB.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42396,
+          "bytes": "363c0001",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42400,
+          "bytes": "4eb90000a5b2",
+          "mnemonic": "JSR",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 42406,
+          "bytes": "04420020",
+          "mnemonic": "SUBI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42410,
+          "bytes": "51cbfff4",
+          "mnemonic": "DBF",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        42410
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 42484,
+      "baseline_label": "LAB_0614",
+      "decision": "named",
+      "name": "PrepareSharedSmallGlyphPainter",
+      "category": "join",
+      "enclosing_routine": "DrawSmallGlyphCurrentBuffer",
+      "explanation": "Join both-buffer and current-buffer entries, normalize the cell/glyph indices and prepare the common five-row painter.",
+      "evidence": [
+        {
+          "address": 42454,
+          "bytes": "48e7fff0",
+          "mnemonic": "MOVEM.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42458,
+          "bytes": "207c00078000",
+          "mnemonic": "MOVEA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42464,
+          "bytes": "227c00070000",
+          "mnemonic": "MOVEA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42470,
+          "bytes": "600c",
+          "mnemonic": "BRA.S",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 42472,
+          "bytes": "48e7fff0",
+          "mnemonic": "MOVEM.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42476,
+          "bytes": "20780638",
+          "mnemonic": "MOVEA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42480,
+          "bytes": "22780638",
+          "mnemonic": "MOVEA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42484,
+          "bytes": "024200ff",
+          "mnemonic": "ANDI.W",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 42488,
+          "bytes": "d4780658",
+          "mnemonic": "ADD.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42496,
+          "bytes": "024103ff",
+          "mnemonic": "ANDI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42500,
+          "bytes": "0240003f",
+          "mnemonic": "ANDI.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42572,
+          "bytes": "31fc0004093c",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        42470
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 42580,
+      "baseline_label": "LAB_0615",
+      "decision": "named",
+      "name": "DrawNextSmallGlyphRow",
+      "category": "loop",
+      "enclosing_routine": "DrawSmallGlyphCurrentBuffer",
+      "explanation": "Compose one glyph row into four planes and both destination pointers, advance one source row and repeat for five rows.",
+      "evidence": [
+        {
+          "address": 42572,
+          "bytes": "31fc0004093c",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42578,
+          "bytes": "4240",
+          "mnemonic": "CLR.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42580,
+          "bytes": "1012",
+          "mnemonic": "MOVE.B",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 42598,
+          "bytes": "c678062e",
+          "mnemonic": "AND.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42616,
+          "bytes": "1081",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42618,
+          "bytes": "1281",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42684,
+          "bytes": "11410078",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42688,
+          "bytes": "13410078",
+          "mnemonic": "MOVE.B",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42692,
+          "bytes": "45ea0001",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42696,
+          "bytes": "41e800a0",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42700,
+          "bytes": "43e900a0",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42704,
+          "bytes": "5378093c",
+          "mnemonic": "SUBQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 42708,
+          "bytes": "6a00ff7e",
+          "mnemonic": "BPL.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        42708
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 44558,
+      "baseline_label": "LAB_064E",
+      "decision": "named",
+      "name": "RestoreNextLowerSceneScanline",
+      "category": "loop",
+      "enclosing_routine": "RestoreLowerSceneBackground",
+      "explanation": "Copy all four 40-byte planes of one scanline; count $52 in DBF gives 83 rows starting at scanline 117.",
+      "evidence": [
+        {
+          "address": 44532,
+          "bytes": "20780638",
+          "mnemonic": "MOVEA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44536,
+          "bytes": "227c0002c5ca",
+          "mnemonic": "MOVEA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44542,
+          "bytes": "d1fc00004920",
+          "mnemonic": "ADDA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44548,
+          "bytes": "d3fc00004920",
+          "mnemonic": "ADDA.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44554,
+          "bytes": "3e3c0052",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44558,
+          "bytes": "4cd11c7f",
+          "mnemonic": "MOVEM.L",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 44562,
+          "bytes": "48d01c7f",
+          "mnemonic": "MOVEM.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44566,
+          "bytes": "4ce91c7f0028",
+          "mnemonic": "MOVEM.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44572,
+          "bytes": "48e81c7f0028",
+          "mnemonic": "MOVEM.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44578,
+          "bytes": "4ce91c7f0050",
+          "mnemonic": "MOVEM.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44584,
+          "bytes": "48e81c7f0050",
+          "mnemonic": "MOVEM.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44590,
+          "bytes": "4ce91c7f0078",
+          "mnemonic": "MOVEM.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44596,
+          "bytes": "48e81c7f0078",
+          "mnemonic": "MOVEM.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44602,
+          "bytes": "41e800a0",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44606,
+          "bytes": "43e900a0",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44610,
+          "bytes": "51cfffca",
+          "mnemonic": "DBF",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        44610
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 44764,
+      "baseline_label": "LAB_0653",
+      "decision": "named",
+      "name": "CheckRecordedSecondaryMaskClear",
+      "category": "join",
+      "enclosing_routine": "RestoreFighterBackgrounds",
+      "explanation": "After the optional fighter-mask clear, test the previously sampled secondary-mask-enable word and clear its current strip only when nonzero.",
+      "evidence": [
+        {
+          "address": 44638,
+          "bytes": "3839000096dc",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44644,
+          "bytes": "3a39000096de",
+          "mnemonic": "MOVE.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44752,
+          "bytes": "4a44",
+          "mnemonic": "TST.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44754,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 44758,
+          "bytes": "2886",
+          "mnemonic": "MOVE.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44760,
+          "bytes": "49ec0028",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44764,
+          "bytes": "4a45",
+          "mnemonic": "TST.W",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 44766,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44770,
+          "bytes": "2a86",
+          "mnemonic": "MOVE.L",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44772,
+          "bytes": "4bed0028",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        44754
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    },
+    {
+      "address": 44776,
+      "baseline_label": "LAB_0654",
+      "decision": "named",
+      "name": "AdvanceRecordedBackgroundRow",
+      "category": "join",
+      "enclosing_routine": "RestoreFighterBackgrounds",
+      "explanation": "Join secondary-mask-clear and skip paths, advance screen/background by 160 and repeat the inclusive recorded row count.",
+      "evidence": [
+        {
+          "address": 44766,
+          "bytes": "67000008",
+          "mnemonic": "BEQ.W",
+          "reason": "The encoded direct branch/jump/DBF target is this audited stage."
+        },
+        {
+          "address": 44772,
+          "bytes": "4bed0028",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44776,
+          "bytes": "41e800a0",
+          "mnemonic": "LEA",
+          "reason": "The named stage starts at this existing decoded instruction."
+        },
+        {
+          "address": 44780,
+          "bytes": "43e900a0",
+          "mnemonic": "LEA",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44784,
+          "bytes": "51c9ffca",
+          "mnemonic": "DBF",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        },
+        {
+          "address": 44788,
+          "bytes": "6000ff76",
+          "mnemonic": "BRA.W",
+          "reason": "Local condition, state access, transfer or loop instruction supporting the stated role."
+        }
+      ],
+      "incoming_instruction_addresses": [
+        44766
+      ],
+      "limits": "Internal stage within an established decoded routine; its name does not establish an independent callable entry. The explanation follows the stated local instruction path and does not establish every raw-input outcome or live interleaving."
+    }
+  ]
+}

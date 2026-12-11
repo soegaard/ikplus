@@ -1,0 +1,119 @@
+; Current explanation of cold startup and one-time data preparation.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/cold-startup-r58.json.
+
+BANNER $0016F2 DEFAULT HIGH-SCORE INITIALS
+BANNER $0016F2 Cold startup reads 51 records of three bytes. Subtract $30 from each byte to
+BANNER $0016F2 obtain the game font index. Byte $3C therefore becomes dot glyph $0C; the
+BANNER $0016F2 converted values are not ASCII. Rows 0..49 are visible. Row 50 is the
+BANNER $0016F2 insertion workspace. The 51 records spell a hint when read in rank order.
+
+BANNER $00178B STORED INITIALS AFTER THE 51-ROW INPUT
+BANNER $00178B Seven more ADM records occupy $178B..$179F. The cold-start loop ends after
+BANNER $00178B row 50 and does not read these 21 bytes. No other normal consumer is
+BANNER $00178B established.
+
+BANNER $0017B8 MACHINE STARTUP: COMMON AND COLD-ONLY WORK
+BANNER $0017B8 Always install supervisor stack $500, mask CPU interrupts, publish black
+BANNER $0017B8 palettes, disable game DMA/interrupts and clear TimingAdjustment. If
+BANNER $0017B8 signature $01010202 is already present, skip cold-only preparation. Both
+BANNER $0017B8 paths later reset session state and enter title mode.
+
+BANNER $001810 COLD-ONLY PREPARATION ORDER
+BANNER $001810 The signature is written before this block. Build mirrored fighter data,
+BANNER $001810 initialize scenery, reorder three art banks, clear the background shadow
+BANNER $001810 rows, install game vectors, clear COLOR00..COLOR15, copy the background to
+BANNER $001810 both screens, then create the default high-score rows.
+
+BANNER $001844 BUILD THE 51 DEFAULT HIGH-SCORE ROWS
+BANNER $001844 D2 selects row 0..50. D1 steps through 51 three-byte initials records.
+BANNER $001844 Convert each character to a font index and store it in one of three 51-byte
+BANNER $001844 glyph arrays. Clear the candidate flag and high score byte. The BCD low
+BANNER $001844 bytes become 00,99,98,...,50; the last two score digits are implied. After
+BANNER $001844 the loop, row 0 becomes 0100, or 10000 points.
+
+COMMENT $001856 Read one three-byte initials record; store its glyphs in the three arrays at
+COMMENT $001856 offsets 0, 51 and 102.
+
+COMMENT $00189C For these source bytes the preceding SUBI does not borrow, so X is zero.
+COMMENT $00189C SBCD therefore changes packed BCD 00 to 99, then 98 down to 50.
+
+BANNER $0018AC FIX THE FIRST SCORE AND ENABLE COLD-START AUDIO
+BANNER $0018AC The loop left row 0 at zero. Store high/low bytes 01/00 to make 10000
+BANNER $0018AC points, then enable sampled effects and music. Warm startup skips these
+BANNER $0018AC cold-only stores; common startup later enables music playback again.
+
+BANNER $001BC8 PACKED-ART CONVERSION GUARD
+BANNER $001BC8 This word is zero in the loaded image. Any nonzero value skips conversion.
+BANNER $001BC8 The converting path stores $FFFF before changing the first bank, so this is
+BANNER $001BC8 a started flag rather than proof that all three banks completed.
+
+BANNER $001BCA PREPARE THE THREE STORED ART BANKS ONCE
+BANNER $001BCA Convert BackgroundBitmap, the sprite bank beginning at FishLeftSpriteStrip,
+BANNER $001BCA and TitleGraphicsSheet in place. Each bank is 200 rows of 160 bytes. It is a
+BANNER $001BCA word permutation; it is not decompression or recoloring.
+
+BANNER $001BF8 CONVERT ONE 32,000-BYTE ART BANK
+BANNER $001BF8 A0 points to the first stored row. Process 200 rows through the shared
+BANNER $001BF8 160-byte scratch buffer. A0 and A5 finish at the first byte after the bank.
+
+BANNER $001BFE REORDER ONE 160-BYTE ART ROW
+BANNER $001BFE The stored row has twenty groups of four words: P0, P1, P2 and P3. The
+BANNER $001BFE prepared row has twenty P0 words, then twenty P1, P2 and P3 words. Buffer
+BANNER $001BFE the complete row before copying it back, so no unread input is lost.
+
+COMMENT $001C14 Scatter one 16-pixel group: write its four plane words to the four scratch
+COMMENT $001C14 spans.
+
+COMMENT $001C2A Copy all eighty buffered words back only after the complete source row has
+COMMENT $001C2A been read.
+
+BANNER $001C36 ART ROW SCRATCH BUFFER
+BANNER $001C36 Forty longwords provide 160 bytes: four 40-byte prepared plane spans. The
+BANNER $001C36 converter reuses this buffer for every row in all three banks.
+
+
+COMMENT $001CEC Store the same source word to $78000, then $70000; advance the source after
+COMMENT $001CEC the second read.
+
+BANNER $001CF6 BUILD THE OPPOSITE-FACING FIGHTER ART
+BANNER $001CF6 Create 96 mirrored pose offsets, mirror 768 floor-shadow rows, and build
+BANNER $001CF6 mirrored packet lists for every nonzero pose entry. Normal packet offsets
+BANNER $001CF6 are converted in place. Generated mirror data extends beyond the loaded
+BANNER $001CF6 image.
+
+BANNER $001D06 BUILD THE 96 MIRRORED POSE POINTERS
+BANNER $001D06 Copy each relative normal pointer. Keep zero entries zero; add $F600 to
+BANNER $001D06 every nonzero value. Both normal and mirrored values are resolved from base
+BANNER $001D06 $48220 by the fighter painters.
+
+BANNER $001D2C MIRROR 768 FLOOR-SHADOW ROWS
+BANNER $001D2C There are eight rows for each of 96 pose slots. Each row is five words (80
+BANNER $001D2C pixels). Reverse the word order and reverse the bits in every word.
+
+BANNER $001D72 VISIT THE 96 FIGHTER PACKET LISTS
+BANNER $001D72 D6 is the table byte offset 0,4,...,$17C. A zero pointer has no list. For a
+BANNER $001D72 nonzero pointer, resolve the normal list from $48220 and write its mirrored
+BANNER $001D72 list $F600 bytes later.
+
+BANNER $001D92 PREPARE ONE NORMAL HEADER AND ITS MIRROR
+BANNER $001D92 Convert the normal packet offset in place before reading the count. Mask the
+BANNER $001D92 count with $7F. Zero ends the list and writes a zero mirrored terminator; a
+BANNER $001D92 nonzero count writes a mirrored header followed by its rows.
+
+COMMENT $001DAA Write offset zero and count zero to terminate the mirrored packet list.
+
+COMMENT $001DB8 Mirror the prepared horizontal offset and store the masked row count; the
+COMMENT $001DB8 normal count word is unchanged.
+
+BANNER $001DC4 MIRROR ONE FIGHTER PACKET ROW
+BANNER $001DC4 Bit-reverse the P0, P1 and P2 words separately and keep their plane order.
+BANNER $001DC4 The mirrored header supplies the reflected horizontal placement.
+
+COMMENT $001DEA Advance the pose-table byte offset by four; stop at $180 after 96 entries.
+
+
+
+COMMENT $001E1A Sixteen ROXR/ROXL steps move every source bit. Because the accumulator
+COMMENT $001E1A starts at zero, the result does not depend on incoming X.
+

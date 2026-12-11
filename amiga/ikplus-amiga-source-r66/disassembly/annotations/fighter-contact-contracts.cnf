@@ -1,0 +1,43 @@
+; R10: normal fighter contact, reaction and pip contracts.
+; All addresses below are already decoded. No CODE/data reclassification.
+
+LABEL FirstRecognizedAttackSlot $00084E
+LABEL SnapshotFighterContactHolds $007676
+LABEL VisitNextContactPair $00768C
+LABEL FindRecognizedAttackPose $0076AC
+LABEL AdvanceContactPairCursor $0076C0
+LABEL RecordFirstRecognizedAttack $0076CC
+LABEL TestContactPoseHold $0076D8
+LABEL ReadTargetContactResult $007710
+LABEL ContinueContactPass $007736
+LABEL ReturnFromFighterContacts $00773A
+LABEL SelectSpecialTargetContactShape $0078F6
+LABEL StoreTargetContactShape $00790E
+LABEL TestContactShapeGeometry $007926
+LABEL LoadAttackContactWidth $007946
+LABEL BuildNormalAttackContactX $007982
+LABEL StoreAttackContactX $007992
+LABEL TestNextContactLane $00799A
+LABEL LoadTargetContactLane $0079BC
+LABEL BuildTargetContactAnchor $0079E8
+LABEL BuildNormalTargetContactX $007A12
+LABEL SelectContactSeparation $007A1E
+LABEL TestContactFacingPairZero $007A3C
+LABEL TestContactFacingPairTwo $007A54
+LABEL TestContactFacingPairThree $007A6A
+LABEL StoreContactHorizontalDelta $007A7E
+LABEL RejectCurrentContactLane $007A86
+LABEL TestContactWidth $007A8C
+LABEL SelectContactHitClass $007AA2
+LABEL UseHitClassTwoAward $007AF4
+LABEL CommitFighterContact $007B30
+LABEL SelectContactScoringFighter $007B90
+LABEL StartContactReaction $007BAC
+LABEL StoreHitBurstPosition $007BF2
+LABEL AdvanceContactLane $007C1E
+LABEL ReturnFromFighterContact $007C30
+LABEL AddPendingRoundPointIncrement $007CEC
+
+
+COMMENT $0076C0 The hit path also reaches this byte decrement; a table replacement is not
+COMMENT $0076C0 the next cursor itself.

@@ -1,0 +1,35 @@
+{
+  "schema": "ikplus-r34-fighting-evidence-plan-v1",
+  "status": "COMPLETE",
+  "initial_protocol": "runtime/fighting/protocol-initial.json",
+  "frozen_provenance": "runtime/fighting/frozen-provenance.json",
+  "dependent_control_amendment": "runtime/fighting/continuations.json",
+  "runner": "Fresh native build of same pinned R30-R33 observer source and vAmigaWeb core; R31 original score-white replay passed before R34 capturing.",
+  "run_order": [
+    "fight-first-commit",
+    "fight-five-point",
+    "fight-five-baseline",
+    "fight-five-opposite",
+    "fight-five-pivot",
+    "fight-five-fire",
+    "fight-first-award",
+    "fight-first-visible"
+  ],
+  "expected_results_measured_after_campaign_not_preclaimed": {
+    "fight-first-commit": {"frames": 117, "reason": "breakpoint", "stop_pc": "0x007B30", "points": [0, 0, 0], "mode": 1},
+    "fight-five-point": {"frames": 1025, "reason": "frame_limit", "stop_pc": "0x001984", "points": [5, 0, 2], "mode": 1},
+    "fight-five-baseline": {"frames": 350, "reason": "frame_limit", "stop_pc": "0x001984", "points": [5, 0, 2], "mode": 1},
+    "fight-five-opposite": {"frames": 350, "reason": "frame_limit", "stop_pc": "0x001984", "points": [6, 0, 2], "mode": 3},
+    "fight-five-pivot": {"frames": 350, "reason": "frame_limit", "stop_pc": "0x001984", "points": [6, 0, 2], "mode": 3},
+    "fight-five-fire": {"frames": 350, "reason": "frame_limit", "stop_pc": "0x001984", "points": [5, 0, 2], "mode": 1},
+    "fight-first-award": {"frames": 0, "reason": "breakpoint", "stop_pc": "0x007D02", "points": [1, 0, 0], "mode": 1},
+    "fight-first-visible": {"frames": 25, "reason": "frame_limit", "stop_pc": "0x001984", "points": [1, 0, 0], "mode": 1}
+  },
+  "excluded_attempts": [],
+  "total_new_canonical_runs": 8,
+  "total_new_gameplay_frames": 2567,
+  "five_plus_two": "Not observed: no post-five continuation reached class-two pre-dispatch $7AF4; neither the first hit's class-one point nor a transition to six demonstrates saturation to seven.",
+  "breakpoint_semantics": "An arrival at $7B30 or $7D02 has not dispatched the instruction at that address; instruction counters belong to earlier steps only.",
+  "replay": "The independent replay record is runtime/fighting/replay-verification.json. Its eight executions do not add coverage.",
+  "scope_exclusions": ["Retail disk-check boot path", "Synthetic CPU or RAM fixtures as gameplay", "Adaptive joystick search after negative outcomes"]
+}

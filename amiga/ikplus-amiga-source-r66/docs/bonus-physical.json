@@ -1,0 +1,1419 @@
+{
+  "directories_without_physical_evidence": [],
+  "limitations": [
+    "Physical transfers are not instruction-pause counts. A word transfer can touch several watched bytes; per-byte touch totals may exceed transfer totals.",
+    "CPU registers are captured in flight. cpu_pc_context can advance during prefetch before a write; only explicit logged_dispatch instruction attribution is used for classifications.",
+    "A logged dispatch can persist during exception handling. Known initializer classifications additionally require decoded destination address/width and applicable source-value contracts; a failed contract is retained as unclassified.",
+    "The 0x0192CC memory-to-memory MOVE source byte is outside the capture targets. Its zero-value check is explicitly conditional on the reference four-entry default table and the captured A0/D0 index, not a separate runtime read observation.",
+    "Initializer bus reads include 68000 CLR read-before-write behavior; these reads establish no gameplay purpose for the previous stored value.",
+    "AGNUS denotes the memory accessor, not a reliably identified individual DMA engine. CPU PC context does not attribute an AGNUS transfer to a CPU instruction.",
+    "Debugger/spypeek, patch, bulk copy, initialization, snapshot paths and non-Chip allocations are excluded; virtual hard drives must be disconnected.",
+    "A clean recorded run does not prove whole-game coverage, dead storage, or a new semantic name for an unresolved field.",
+    "Synthetic fixtures deliberately change machine state and are reported separately from gameplay evidence."
+  ],
+  "runs": [
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 47595605,
+        "agnus_writes": 0,
+        "cpu_reads": 77036996,
+        "cpu_writes": 8464509
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "d9657d8358fe312518f3079246f38ca309d497d77a04dd7c5b891d7dd65c341b"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "90c6a80e89729db07ac882c906da1bbf1e1c789e660a0eaa75b2bedae644c6f4"
+        },
+        "summary.json": {
+          "bytes": 1131,
+          "sha256": "0c5ed304c604e418523491b9ae19cd8d47a07b1067e017cbce4680cecb2b8a70"
+        },
+        "trace.jsonl": {
+          "bytes": 90850,
+          "sha256": "060a5a0798ce53eb0f0c944518e14ada4ac5ca35fba5044d4c81b4501a897696"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 2856,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "contact-edge-shuttle",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 25359355,
+        "agnus_writes": 0,
+        "cpu_reads": 40825383,
+        "cpu_writes": 4642411
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "ba69d853ac8c8404c6579ac092fd72ac47514d61715e3d9c6510bcc5740f0d70"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "58587997424b81c2967d986cef09f0481dfcde2dead3feba768b2279728e42bb"
+        },
+        "summary.json": {
+          "bytes": 1129,
+          "sha256": "348b78d9dcc22a80e4ae7a47f4a4ae837da59a204b6d81bb02c4034e213f0ccd"
+        },
+        "trace.jsonl": {
+          "bytes": 49610,
+          "sha256": "87be31b203b6f5294ee3415f9f371da56a69d40b5aad9230384de4cfd0ed4323"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 1528,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "contact-right-first-hit",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 31891765,
+        "agnus_writes": 0,
+        "cpu_reads": 51720266,
+        "cpu_writes": 5612260
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "3fadfa43ba5829600d94f6f6f49f6f946bd6399facfce1d4895c7401b41952f8"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "5c4fccb367b2fffc9e14df5576360e4b6d4e6fb91fa3dcec7a2770b91447a852"
+        },
+        "summary.json": {
+          "bytes": 1130,
+          "sha256": "b884715df40f0e76ce8a84c41f72b4eae8cddedece13dda4a4f805f09b6ec252"
+        },
+        "trace.jsonl": {
+          "bytes": 62006,
+          "sha256": "4d2a277e73ce4ef8f702ba44541c1a0b195a885fc667df39494356635fd28848"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 1919,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "contact-shuttle-180",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 35393437,
+        "agnus_writes": 0,
+        "cpu_reads": 57586958,
+        "cpu_writes": 6118907
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "1fd18f8a9e2eb04c6cd63f30d56e8eb27b64d457f54bfed9a59222b60af14f41"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "a303e7d3f1af0231f2bf1d70cb3f5e36a7c4c840b75a39d251fbc76f34ceba0c"
+        },
+        "summary.json": {
+          "bytes": 1131,
+          "sha256": "014b298f571d2349ee06fee119cd64a69e024e70458bc039303d0a9e11425c53"
+        },
+        "trace.jsonl": {
+          "bytes": 68715,
+          "sha256": "30c7014885cd0926967b0092ebbcbbdbcfa5b9ff63218c636611079e2f85d347"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 2129,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "contact-shuttle-220",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 36156048,
+        "agnus_writes": 0,
+        "cpu_reads": 58602069,
+        "cpu_writes": 6424803
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "284b0b17f7c1f8d8456da37a32301b811f165aabe8be4441e161f525fdd75928"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "e383b54c940bead7da2bb6cc61013fb685d6f7e1ec00e6172fe3bad9bedba130"
+        },
+        "summary.json": {
+          "bytes": 1130,
+          "sha256": "d792e4e45055ba7588bdf1e3fb3d6134cc8b45f989f893e13342c64d7267277d"
+        },
+        "trace.jsonl": {
+          "bytes": 70211,
+          "sha256": "18de31cc5e579fa02bae33b569ad4f0525b02a998998fff498e3e50baa84db66"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 2175,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "contact-shuttle-260",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 36171705,
+        "agnus_writes": 0,
+        "cpu_reads": 58569487,
+        "cpu_writes": 6453510
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "2860ee87c46169ace8d16dbaf37d6d214137390c9ebe0451ad620127af1a1f7b"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "64cf347d1de7de81e92372ef2b0eb5202f79c42b3558007ce6bea3846d46c686"
+        },
+        "summary.json": {
+          "bytes": 1132,
+          "sha256": "9e72f48a5c95dcc0e5cb4c43518728c5498914ee893ed67d5d10c7b618a0eb1b"
+        },
+        "trace.jsonl": {
+          "bytes": 69931,
+          "sha256": "af5026724330a5590d6d10711586b8946812333396a11fbef9d49c506ce8c620"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 2176,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "contact-shuttle-340",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 31875238,
+        "agnus_writes": 0,
+        "cpu_reads": 51789647,
+        "cpu_writes": 5596445
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "c039d95efad4b803ec9f36920465b96b7d3eda4eadc04af6c688b53dd8aa9c67"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "f428809a0bd9ace673c6a1f78c07a07c3c17170d2128a4921fbf3bdfcdd1259c"
+        },
+        "summary.json": {
+          "bytes": 1129,
+          "sha256": "3357fe2529b7fbbf308f97de46e2e68581c7cc3d77452b2f09cf1edd36374389"
+        },
+        "trace.jsonl": {
+          "bytes": 61439,
+          "sha256": "9b023309bc8b92fbfa00e19e75e3e27fff26f3751b8463e653d7c7a8da962bec"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 1918,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "contact-shuttle-380",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 31892522,
+        "agnus_writes": 0,
+        "cpu_reads": 51767918,
+        "cpu_writes": 5629619
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "d7e5365ea2d7992edbc3b204f7ee565646d5a201422ec9c01f83a1cb7ca651d8"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "4aaed5366472118c70e0bc48b0b97afa917d650b73a580c72938cd487562f292"
+        },
+        "summary.json": {
+          "bytes": 1130,
+          "sha256": "15f97bae27bf2a4b11e22a41e5e5c0435a940f570c4fd833bfae869b648095cc"
+        },
+        "trace.jsonl": {
+          "bytes": 61378,
+          "sha256": "6a9693423d17558cba9fb87c19ed81b5671280614987729c39023b99da0a6df0"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 1919,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "contact-shuttle-420",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 3487635,
+        "agnus_writes": 0,
+        "cpu_reads": 5534362,
+        "cpu_writes": 747034
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 347,
+          "sha256": "b180d9a1061cf8262bd53653eac57ca7de4d7fe76c38028f2be2a229f83de276"
+        },
+        "physical.jsonl": {
+          "bytes": 651,
+          "sha256": "b642b9be34cc26734e7521c09fd9bbb494d7e57bc0192169e1a1f04a6127b223"
+        },
+        "summary.json": {
+          "bytes": 1129,
+          "sha256": "e20d36725077a63466c71d9d88b5c32b127d1291ba334db25ab78ae4e99ddbda"
+        },
+        "trace.jsonl": {
+          "bytes": 12420,
+          "sha256": "730128b42bdedcbdae4a80c7c7dff31f9611a2a0c30066fc5196e58199f9bc2f"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 211,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "opposite-positive-commit",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 33266154,
+        "agnus_writes": 0,
+        "cpu_reads": 55015102,
+        "cpu_writes": 5219023
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "e20e21653f7c6d4bc28ff708d631c00126905afe14d542f5c514041a7febd9d8"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "48e8f36764f8fc15b8456ae888ba98dcab79776dab216636af1445ce75422f25"
+        },
+        "summary.json": {
+          "bytes": 1134,
+          "sha256": "221f7032d37185789514e46d25ad50f1ccc8a575cc6db6ecd53d49268a84bc2d"
+        },
+        "trace.jsonl": {
+          "bytes": 131189,
+          "sha256": "4d7089b6de26a52daf0ebc82eaf229bc08973f8ffe6254d77068a11350a6fa8d"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 2000,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        1,
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "opposite-turn-left95",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 33270000,
+        "agnus_writes": 0,
+        "cpu_reads": 54404898,
+        "cpu_writes": 5668597
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "08a5261adb7ee71975c3555fe88a6b44f155072ed4ecaafadf88419dc6affc0a"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "cf7ba99c95fc59d4b3a17f53e1a9e832425255eee5f73609569c28fcbe679e6c"
+        },
+        "summary.json": {
+          "bytes": 1133,
+          "sha256": "6d5210ed7f9e5c888567400cbd2e11b26e2bfed5fb6d9a136d0b92b75bf5d6e3"
+        },
+        "trace.jsonl": {
+          "bytes": 176192,
+          "sha256": "8ae4db13ec82da4f07de9055c43d3e04c479823cbf5ea0da99192ee8bf63221a"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 2000,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "opposite-turn-lowkick",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 16036608,
+        "agnus_writes": 0,
+        "cpu_reads": 26759900,
+        "cpu_writes": 2508714
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "edfaf0021977866c1cc0dba955de92a74f4f2c2aac1a54b754baf7ab0a134d35"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "114f65379393738b2056994422f3979df865e8da3ed3338db0e9838a0e202f50"
+        },
+        "summary.json": {
+          "bytes": 1129,
+          "sha256": "a006ede15d307c54552290d2a699bfd1dd591a64822e3ae8d826432cbdc54684"
+        },
+        "trace.jsonl": {
+          "bytes": 32567,
+          "sha256": "62d9e83eee6154b06bae511be79992008912227bac30fb38212cba49e5ab5041"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 966,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "survival-edge-left",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 30988111,
+        "agnus_writes": 0,
+        "cpu_reads": 50455972,
+        "cpu_writes": 5260864
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "d8f1608df46a050194f7b015cb38a126d36c9956363bd5a876768495662df5ce"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "3c3adfed4b7ce72d97e30b8b8c0c43ae3b6a050b0de4ecbccb97b6116eaf6203"
+        },
+        "summary.json": {
+          "bytes": 1129,
+          "sha256": "96df84cbe9b95acb74ae21613c64a202feb3184e9c0f71c864c72a710c8a9371"
+        },
+        "trace.jsonl": {
+          "bytes": 59292,
+          "sha256": "d110dca8ed9042fac6e5d351826122cd8df2e36236fa4336c1725c657581d8ac"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 1865,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "survival-edge-right",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 30937288,
+        "agnus_writes": 0,
+        "cpu_reads": 50940553,
+        "cpu_writes": 4982889
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "253adb6aebc2030d5e66cb9f4a1a21d3d35dfc6e9869e5ed21c9108dcb51365f"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "e92dcbc2f899733abca5fbef76a62f3e7ed808842ad4b2d82160f416c14311ac"
+        },
+        "summary.json": {
+          "bytes": 1131,
+          "sha256": "98fe3109e791fe4cf7387bffc97cb0a6cc8305b84a395f0542de2e5768bf8ebf"
+        },
+        "trace.jsonl": {
+          "bytes": 59849,
+          "sha256": "8e674461fa3ade65221fe9620a6a1e7f68b41a8c83c6b2b7868ce4597082d38e"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 1862,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "survival-right-down",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 22764661,
+        "agnus_writes": 0,
+        "cpu_reads": 37565381,
+        "cpu_writes": 3699036
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "7fbb1bc641d969b4ef3b258689fcf6a70060be78c0d4afc6d437ce83b1d76d2a"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "3e7fea5eee555d78b516fad80d44520d8cde340ad180ed3270e193e121b6064a"
+        },
+        "summary.json": {
+          "bytes": 1130,
+          "sha256": "58ae078cb254e29d84c561078a391d73e014ce7b55f9a17593177d2776f66d04"
+        },
+        "trace.jsonl": {
+          "bytes": 78204,
+          "sha256": "3f7d85fe4ee69a3c11d385bddd12d4dc676537aa4e4b016a393e8828bc08abf4"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 1373,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "survival-right-pulses",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 11794653,
+        "agnus_writes": 0,
+        "cpu_reads": 19596247,
+        "cpu_writes": 1838420
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "b47cc9dbfd69638a08edc11e3099a895d5724e2a1ffc8fdc7addfdb1148e213e"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "7045ef9c7fda7923f40015f231b090f292d928e70bde9931fda90f9c5b9f4753"
+        },
+        "summary.json": {
+          "bytes": 1129,
+          "sha256": "02a80de43c33e478cc49ad1b8eb22ad7c728617f487aaf0a1bb2bd75660f166c"
+        },
+        "trace.jsonl": {
+          "bytes": 25653,
+          "sha256": "3d45cb57f2d0a2fb9b5eda453d1d760958f50689f2d2a9e6e4e6f9f367d06a0d"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 711,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "survival-right-up",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 30992035,
+        "agnus_writes": 0,
+        "cpu_reads": 50509244,
+        "cpu_writes": 5307984
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {},
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 13918,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "c613d10d66d7a45af5b3a69c3adeeda59fb320388ac708bff61ed915637220f1"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "015c0f1f03a2e4e40ed5015d2cd926790881515afaceb41c3af1d19feda1571f"
+        },
+        "summary.json": {
+          "bytes": 1133,
+          "sha256": "1d5d371ae722df023c502465ecca8c0ee490b83d7816a912b3bdd2df5f348c7e"
+        },
+        "trace.jsonl": {
+          "bytes": 59991,
+          "sha256": "bdb4422f4f177fd740a9d156ea2a075e3e212288b4d03327037b0f5d0c23c797"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 1863,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [],
+      "observed_game_modes": [
+        7
+      ],
+      "per_watched_byte_touches": [],
+      "physical_transfers": 0,
+      "random_memory_read_records": [],
+      "run": "survival-right-upfire",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "transfer_groups": [],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    }
+  ],
+  "schema": "ikplus-physical-runtime-v1",
+  "scope": "Actual accesses to the bound Chip RAM allocation through CPU/AGNUS execution paths after address mapping.",
+  "targets_in_mask_bit_order": [
+    "0x00062C",
+    "0x00062D",
+    "0x0008DA",
+    "0x000903",
+    "0x01885A",
+    "0x01885B",
+    "0x01885C",
+    "0x01885D"
+  ],
+  "totals": {
+    "gameplay": {
+      "physical_transfers": 0,
+      "runs": 17,
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "unclassified_cpu_transfers": 0,
+      "watched_agnus_transfers": 0
+    },
+    "isolated_fixtures": {
+      "physical_transfers": 0,
+      "runs": 0,
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "unclassified_cpu_transfers": 0,
+      "watched_agnus_transfers": 0
+    }
+  },
+  "validation": {
+    "issue_count": 0,
+    "passed": true
+  }
+}

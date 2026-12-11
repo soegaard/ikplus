@@ -1,0 +1,43 @@
+; R7: exact sampled-effect extents and sound-ID request provenance.
+; Numeric suffixes are hexadecimal effect IDs, not audible names.
+; ID $00 retains the existing EffectSampleData label at $343CA.
+; All boundaries and byte counts are checked in docs/effect-samples.json.
+; The two offset arrays contain RELATIVE INTEGERS, so are not PTRS ranges.
+; No CODE ranges are added. Only existing DATA is named/formatted.
+
+LABEL PoseSoundTablePadding $0014E4
+LABEL EffectSample01 $035342
+LABEL EffectSample02 $0364C8
+LABEL EffectSample03 $0375A0
+LABEL EffectSample04 $0384B8
+LABEL EffectSample05 $0394B4
+LABEL EffectSample06 $03A6D0
+LABEL EffectSample07 $03C168
+LABEL EffectSample08 $03D1D0
+LABEL EffectSample09 $03E4CC
+LABEL EffectSample0A $03F17C
+LABEL EffectSample0B $03FA78
+LABEL EffectSample0C $040516
+LABEL EffectSample0D $040F40
+LABEL EffectSample0E $0426F0
+LABEL EffectSample0F $043B0E
+LABEL EffectSample10 $0452A0
+LABEL EffectSample11 $047928
+LABEL EffectSampleBankEnd $0481F8
+
+
+
+BANNER $0481F8 END OF EFFECT PAYLOAD AND FORTY ZERO BYTES
+BANNER $0481F8 No accepted effect interval selects these trailing bytes. Effect $11 ends
+BANNER $0481F8 immediately before this address. The next forty bytes are zero, then
+BANNER $0481F8 FighterPoseOffsets starts at $48220. This gap is separate from the five
+BANNER $0481F8 nonzero tails omitted by the sample-length arithmetic within the bank.
+
+COMMENT $000B08 Request ID $0F after StartFightGame in the restart path.
+COMMENT $00165C Every stored sample starts even; this low-bit clear moves none of them.
+COMMENT $00BA82 Poses $2E/$2A select IDs $0D/$0E; every qualifying call reloads delay 3.
+COMMENT $00BB80 Additional body contact after BonusPlayerHit was already set: request ID
+COMMENT $00BB80 $03.
+COMMENT $00BBA4 First body contact sets BonusPlayerHit and requests ID $11.
+COMMENT $00BD8C Shared ball/bomb/fragment floor bounce requests $03 only when both cooldowns
+COMMENT $00BD8C are zero.

@@ -1,0 +1,22 @@
+; R11 computer-control runtime contracts, branch order and register widths.
+; These names describe existing internal stages. No CODE or PTRS additions.
+; Static bounded replay uses explicit random bytes; it is not a playthrough.
+; Audit: tools/analyze-ai-runtime-contracts.py --image REF --check.
+
+LABEL StoreTickAiTargetBias $0028A6
+LABEL StoreTickAiResponseDifficulty $0028BC
+LABEL ApplyAiRoundInitiativeOverride $006F34
+LABEL AiRoundConfigurationReturn $006F40
+LABEL CheckAiSelectedOpponentHit $006F7C
+LABEL CheckComputerSlotControl $00700A
+LABEL ReturnWithoutComputerChoice $00701E
+LABEL PrepareComputerOpponentGeometry $007024
+LABEL CheckAiOpponentHoldCount $007072
+LABEL CheckAiThreatResponseDistance $00708E
+LABEL EnterAiInitiativeGate $00709A
+LABEL UseAiRestrictedResponseSample $0070F4
+LABEL UseAiGeneralResponseSample $007154
+LABEL ReturnAfterAiInitiativeGate $007198
+LABEL SelectAiAwayMiddleMove $0071F8
+LABEL ClearComputerMoveRequest $007290
+LABEL FoldAiChoiceSampleToLowNibble $0073F4

@@ -1,0 +1,4828 @@
+{
+  "schema_version": 1,
+  "version": "R17",
+  "origin": 1536,
+  "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+  "retained_catalog_sha256": "353b347ce3d555e24c49fda8c8385a7ff00e53d380ace5758f08318036227d7a",
+  "scope": "Readable representation of established water tables; no new code or runtime-use claims.",
+  "summary": {
+    "formatted_spans": 5,
+    "table_regions": 13,
+    "formatted_bytes": 952,
+    "canonical_data_rows": 102,
+    "instruction_evidence_rows": 265,
+    "literal_opcode_anchors": 38,
+    "shape_rows_stored": 22,
+    "shape_rows_consumed": 21,
+    "reflection_records": 9,
+    "shoreline_sites": 18,
+    "foam_offset_words": 160,
+    "drift_bytes": 16,
+    "stored_tail_bytes": 20,
+    "new_semantic_labels": 0,
+    "new_cpu_bytes": 0,
+    "new_pointer_bytes": 0
+  },
+  "spans": [
+    {
+      "name": "phase seeds",
+      "start": 100868,
+      "end_exclusive": 100894,
+      "start_label": "WaterInitialPhases",
+      "end_label": "InitializeWaterTables",
+      "bytes": 26,
+      "sha256": "a8c0d1db831b7ae1e246cf4a7d603df8e870040fc0e4b848a1008a6af56f478b"
+    },
+    {
+      "name": "wave and reflection lookup records",
+      "start": 100960,
+      "end_exclusive": 101442,
+      "start_label": "WaterOscillationTable",
+      "end_label": "StepWaterAndScenery",
+      "bytes": 482,
+      "sha256": "ac4702bc59cb0b35f9e0cbba4e76eed8f235058c8a887954236873ee1fd592b9"
+    },
+    {
+      "name": "parallel shoreline tables",
+      "start": 101718,
+      "end_exclusive": 101826,
+      "start_label": "ShorelineDestinationOffsets",
+      "end_label": "AnimateShoreline",
+      "bytes": 108,
+      "sha256": "935e8254bd99448d157eb01fa76aece311f33e22dfde788ce16e35df333289a9"
+    },
+    {
+      "name": "foam destination words",
+      "start": 101892,
+      "end_exclusive": 102212,
+      "start_label": "FoamPairedPositionOffsets",
+      "end_label": "AnimateWaterFoam",
+      "bytes": 320,
+      "sha256": "20039acc443c1a1198dc3b271ee56a489fa050968dcbf45c8f247afe29c56889"
+    },
+    {
+      "name": "phase drift bytes",
+      "start": 102800,
+      "end_exclusive": 102816,
+      "start_label": "WaterPhaseDriftSteps",
+      "end_label": "AdvanceWaterPhaseDrift",
+      "bytes": 16,
+      "sha256": "acb7e742b06ad8c6a2db4eb4cadd832d986fbc8d1d089a26abf5c6825916b137"
+    }
+  ],
+  "tables": {
+    "initial_phase_storage": {
+      "label": "WaterInitialPhases",
+      "address": 100868,
+      "end_exclusive": 100894,
+      "byte_count": 26,
+      "width": 1,
+      "values": [
+        0,
+        9,
+        20,
+        30,
+        6,
+        15,
+        22,
+        29,
+        4,
+        10,
+        16,
+        22,
+        27,
+        0,
+        4,
+        9,
+        13,
+        17,
+        21,
+        25,
+        28,
+        31,
+        31,
+        31,
+        31,
+        0
+      ],
+      "bytes": "0009141e060f161d040a10161b0004090d1115191c1f1f1f1f00",
+      "sha256": "a8c0d1db831b7ae1e246cf4a7d603df8e870040fc0e4b848a1008a6af56f478b"
+    },
+    "oscillation": {
+      "label": "WaterOscillationTable",
+      "address": 100960,
+      "end_exclusive": 100992,
+      "byte_count": 32,
+      "width": 1,
+      "values": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        10,
+        11,
+        11,
+        11,
+        11,
+        11,
+        10,
+        10,
+        9,
+        8,
+        7,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        4
+      ],
+      "bytes": "060708090a0a0b0b0b0b0b0a0a09080705040302010000000000000101020304",
+      "sha256": "aae771d79bb2219ed7857f984eab5e026de300f70f497e0e4fcb378f6d54c9ab"
+    },
+    "low_bit_runs": {
+      "label": "WaterLowBitRunMasks",
+      "address": 100992,
+      "end_exclusive": 101001,
+      "byte_count": 9,
+      "width": 1,
+      "values": [
+        0,
+        1,
+        3,
+        7,
+        15,
+        31,
+        63,
+        127,
+        255
+      ],
+      "bytes": "000103070f1f3f7fff",
+      "sha256": "9ad03fce81ca7a3d818862ea0f1053e6c6a2d0fd7a616309d6a71d35e9255222"
+    },
+    "high_bit_runs": {
+      "label": "WaterHighBitRunMasks",
+      "address": 101001,
+      "end_exclusive": 101010,
+      "byte_count": 9,
+      "width": 1,
+      "values": [
+        0,
+        128,
+        192,
+        224,
+        240,
+        248,
+        252,
+        254,
+        255
+      ],
+      "bytes": "0080c0e0f0f8fcfeff",
+      "sha256": "ac8f979e394b767457b7f86c76853c9c8cbe08c183180d2e7eb94e3203ccb9c7"
+    },
+    "row_offset_storage": {
+      "label": "WaterLookupRowOffsets",
+      "address": 101010,
+      "end_exclusive": 101034,
+      "byte_count": 24,
+      "width": 1,
+      "values": [
+        0,
+        12,
+        24,
+        36,
+        48,
+        60,
+        72,
+        84,
+        96,
+        108,
+        120,
+        132,
+        144,
+        156,
+        168,
+        180,
+        192,
+        204,
+        216,
+        228,
+        240,
+        240,
+        240,
+        240
+      ],
+      "bytes": "000c1824303c4854606c7884909ca8b4c0ccd8e4f0f0f0f0",
+      "sha256": "49b284a47273556ef779dd0b6219c8c817d1df777497157307328836b4af044a"
+    },
+    "row_shape_storage": {
+      "label": "WaterRowShapeVariants",
+      "address": 101034,
+      "end_exclusive": 101298,
+      "byte_count": 264,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        4,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4,
+        4,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        6,
+        6,
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5,
+        5,
+        6,
+        7,
+        0,
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        6,
+        7,
+        0,
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        7,
+        7,
+        0,
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        5,
+        5,
+        6,
+        7,
+        8,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5,
+        6,
+        7,
+        7,
+        8,
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        7,
+        8,
+        8
+      ],
+      "bytes": "000000000000000001010101000000000000000101010101000000000000010101010102000000000001010101020202000000000101010102020202000000000101010202020203000000000101010202020303000000010101020202030304000000010102020203030404000000010102020303030404000000010102020303040405000001010202030304040505000001010202030304040505000001010202030404050506000001010202030404050506000001010203030404050606000001010203030405050607000001020203040405060607000001020203040405060707000001020203040505060708000101020303040506070708000102020304040506070808",
+      "sha256": "cf4300ca88b0c1c68cacc53af9482b012282bddc6a02d5271d43ec4f1fb300d1"
+    },
+    "reflection_records": {
+      "label": "ReflectionMaskPatterns",
+      "address": 101298,
+      "end_exclusive": 101442,
+      "byte_count": 144,
+      "width": 4,
+      "values": [
+        4294967040,
+        16777215,
+        240,
+        251658240,
+        4294966272,
+        4194303,
+        992,
+        130023424,
+        4294963200,
+        1048575,
+        4032,
+        66060288,
+        4294950912,
+        262143,
+        16256,
+        33292288,
+        4294901760,
+        65535,
+        65280,
+        16711680,
+        4294705152,
+        16383,
+        261632,
+        8372224,
+        4293918720,
+        4095,
+        1047552,
+        4190208,
+        4290772992,
+        1023,
+        4192256,
+        2096128,
+        4278190080,
+        255,
+        16773120,
+        1048320
+      ],
+      "bytes": "ffffff0000ffffff000000f00f000000fffffc00003fffff000003e007c00000fffff000000fffff00000fc003f00000ffffc0000003ffff00003f8001fc0000ffff00000000ffff0000ff0000ff0000fffc000000003fff0003fe00007fc000fff0000000000fff000ffc00003ff000ffc00000000003ff003ff800001ffc00ff000000000000ff00fff000000fff00",
+      "sha256": "30abb55433be8564c060ce95643beccef4054d34983e295d8fe2db11cff2d13c"
+    },
+    "shoreline_destinations": {
+      "label": "ShorelineDestinationOffsets",
+      "address": 101718,
+      "end_exclusive": 101790,
+      "byte_count": 72,
+      "width": 4,
+      "values": [
+        14241,
+        14082,
+        13923,
+        13764,
+        13605,
+        13446,
+        13287,
+        13129,
+        12970,
+        12811,
+        12827,
+        12988,
+        13149,
+        13310,
+        13471,
+        13632,
+        13954,
+        14118
+      ],
+      "bytes": "000037a10000370200003663000035c40000352500003486000033e700003349000032aa0000320b0000321b000032bc0000335d000033fe0000349f000035400000368200003726",
+      "sha256": "ec7cfb9e5a9d624fda8d9a77f632f2f6614a6a7bf5a78ce68878b84f985fd309"
+    },
+    "shoreline_mask_indices": {
+      "label": "ShorelinePhaseByteOffsets",
+      "address": 101790,
+      "end_exclusive": 101826,
+      "byte_count": 36,
+      "width": 2,
+      "values": [
+        20,
+        19,
+        18,
+        16,
+        14,
+        13,
+        11,
+        10,
+        8,
+        5,
+        23,
+        24,
+        27,
+        30,
+        33,
+        35,
+        36,
+        38
+      ],
+      "bytes": "0014001300120010000e000d000b000a0008000500170018001b001e0021002300240026",
+      "sha256": "b40dab332fdb6f9675dc374f5489cb487404e42422b0b425c0384ff7f3c58b59"
+    },
+    "foam_paired_offsets": {
+      "label": "FoamPairedPositionOffsets",
+      "address": 101892,
+      "end_exclusive": 102020,
+      "byte_count": 128,
+      "width": 2,
+      "values": [
+        0,
+        1,
+        320,
+        321,
+        480,
+        481,
+        800,
+        801,
+        960,
+        961,
+        1120,
+        1121,
+        1280,
+        1281,
+        1440,
+        1441,
+        1600,
+        1601,
+        1760,
+        1761,
+        1920,
+        1921,
+        2080,
+        2081,
+        2240,
+        2241,
+        322,
+        323,
+        482,
+        483,
+        802,
+        803,
+        1122,
+        1123,
+        1442,
+        1443,
+        1762,
+        1763,
+        1922,
+        1923,
+        2082,
+        2083,
+        2242,
+        2243,
+        2402,
+        2403,
+        2562,
+        2563,
+        2882,
+        2883,
+        644,
+        645,
+        804,
+        805,
+        964,
+        965,
+        1124,
+        1125,
+        1284,
+        1285,
+        1444,
+        1445,
+        1444,
+        1125
+      ],
+      "bytes": "000000010140014101e001e10320032103c003c1046004610500050105a005a10640064106e006e1078007810820082108c008c10142014301e201e3032203230462046305a205a306e206e3078207830822082308c208c3096209630a020a030b420b43028402850324032503c403c5046404650504050505a405a505a40465",
+      "sha256": "4359ebd86609cf28f56867d791508b57b3cf6c6ade500cf6006dce80e44a79eb"
+    },
+    "foam_right_offsets": {
+      "label": "FoamRightPositionOffsets",
+      "address": 102020,
+      "end_exclusive": 102084,
+      "byte_count": 64,
+      "width": 2,
+      "values": [
+        2566,
+        2567,
+        2886,
+        2887,
+        3046,
+        3047,
+        3366,
+        3367,
+        1610,
+        1611,
+        1770,
+        1771,
+        1930,
+        1931,
+        2090,
+        2091,
+        1930,
+        1931,
+        1932,
+        1933,
+        2092,
+        2093,
+        2252,
+        2253,
+        2412,
+        2413,
+        1776,
+        1777,
+        1936,
+        1937,
+        1776,
+        1777
+      ],
+      "bytes": "0a060a070b460b470be60be70d260d27064a064b06ea06eb078a078b082a082b078a078b078c078d082c082d08cc08cd096c096d06f006f10790079106f006f1",
+      "sha256": "bd2aea50ff39137e990a68a5fd198aeff004864821556c97af5ac5d3cb9b4b0b"
+    },
+    "foam_left_offsets": {
+      "label": "FoamLeftPositionOffsets",
+      "address": 102084,
+      "end_exclusive": 102212,
+      "byte_count": 128,
+      "width": 2,
+      "values": [
+        2080,
+        2081,
+        2080,
+        2081,
+        1922,
+        1923,
+        2242,
+        2243,
+        2562,
+        2563,
+        2882,
+        2883,
+        3202,
+        3203,
+        3522,
+        3523,
+        2402,
+        2403,
+        3362,
+        3363,
+        1764,
+        1765,
+        2084,
+        2085,
+        2404,
+        2405,
+        2724,
+        2725,
+        3044,
+        3045,
+        3364,
+        3365,
+        1286,
+        1287,
+        1446,
+        1447,
+        1606,
+        1607,
+        1766,
+        1767,
+        1766,
+        1767,
+        1926,
+        1927,
+        2246,
+        2247,
+        2566,
+        2567,
+        2726,
+        2727,
+        2886,
+        2887,
+        3046,
+        3047,
+        3206,
+        3207,
+        1928,
+        1929,
+        2088,
+        2089,
+        2248,
+        2249,
+        2408,
+        2409
+      ],
+      "bytes": "08200821082008210782078308c208c30a020a030b420b430c820c830dc20dc3096209630d220d2306e406e508240825096409650aa40aa50be40be50d240d250506050705a605a70646064706e606e706e606e70786078708c608c70a060a070aa60aa70b460b470be60be70c860c87078807890828082908c808c909680969",
+      "sha256": "36ca2e68bb1d1a6191bdc1652258d5c1ce997973c4ca76848e455e31d6adca56"
+    },
+    "drift_steps": {
+      "label": "WaterPhaseDriftSteps",
+      "address": 102800,
+      "end_exclusive": 102816,
+      "byte_count": 16,
+      "width": 1,
+      "values": [
+        31,
+        1,
+        31,
+        31,
+        2,
+        28,
+        6,
+        30,
+        2,
+        30,
+        1,
+        31,
+        31,
+        1,
+        3,
+        29
+      ],
+      "bytes": "1f011f1f021c061e021e011f1f01031d",
+      "sha256": "acb7e742b06ad8c6a2db4eb4cadd832d986fbc8d1d089a26abf5c6825916b137"
+    }
+  },
+  "stored_tails": [
+    {
+      "table": "initial_phase_storage",
+      "address": 100889,
+      "byte_count": 5,
+      "bounded_consumer_elements": 21,
+      "stored_elements": 26,
+      "bytes": "1f1f1f1f00"
+    },
+    {
+      "table": "row_offset_storage",
+      "address": 101031,
+      "byte_count": 3,
+      "bounded_consumer_elements": 21,
+      "stored_elements": 24,
+      "bytes": "f0f0f0"
+    },
+    {
+      "table": "row_shape_storage",
+      "address": 101286,
+      "byte_count": 12,
+      "bounded_consumer_elements": 21,
+      "stored_elements": 22,
+      "bytes": "000102020304040506070808"
+    }
+  ],
+  "shoreline_sites": [
+    {
+      "site": 0,
+      "destination_address": 101718,
+      "mask_index_address": 101790,
+      "flat_offset": 14241,
+      "row": 89,
+      "byte_column": 1,
+      "mask_index": 20,
+      "mask_array": "primary",
+      "mask_row": 20
+    },
+    {
+      "site": 1,
+      "destination_address": 101722,
+      "mask_index_address": 101792,
+      "flat_offset": 14082,
+      "row": 88,
+      "byte_column": 2,
+      "mask_index": 19,
+      "mask_array": "primary",
+      "mask_row": 19
+    },
+    {
+      "site": 2,
+      "destination_address": 101726,
+      "mask_index_address": 101794,
+      "flat_offset": 13923,
+      "row": 87,
+      "byte_column": 3,
+      "mask_index": 18,
+      "mask_array": "primary",
+      "mask_row": 18
+    },
+    {
+      "site": 3,
+      "destination_address": 101730,
+      "mask_index_address": 101796,
+      "flat_offset": 13764,
+      "row": 86,
+      "byte_column": 4,
+      "mask_index": 16,
+      "mask_array": "primary",
+      "mask_row": 16
+    },
+    {
+      "site": 4,
+      "destination_address": 101734,
+      "mask_index_address": 101798,
+      "flat_offset": 13605,
+      "row": 85,
+      "byte_column": 5,
+      "mask_index": 14,
+      "mask_array": "primary",
+      "mask_row": 14
+    },
+    {
+      "site": 5,
+      "destination_address": 101738,
+      "mask_index_address": 101800,
+      "flat_offset": 13446,
+      "row": 84,
+      "byte_column": 6,
+      "mask_index": 13,
+      "mask_array": "primary",
+      "mask_row": 13
+    },
+    {
+      "site": 6,
+      "destination_address": 101742,
+      "mask_index_address": 101802,
+      "flat_offset": 13287,
+      "row": 83,
+      "byte_column": 7,
+      "mask_index": 11,
+      "mask_array": "primary",
+      "mask_row": 11
+    },
+    {
+      "site": 7,
+      "destination_address": 101746,
+      "mask_index_address": 101804,
+      "flat_offset": 13129,
+      "row": 82,
+      "byte_column": 9,
+      "mask_index": 10,
+      "mask_array": "primary",
+      "mask_row": 10
+    },
+    {
+      "site": 8,
+      "destination_address": 101750,
+      "mask_index_address": 101806,
+      "flat_offset": 12970,
+      "row": 81,
+      "byte_column": 10,
+      "mask_index": 8,
+      "mask_array": "primary",
+      "mask_row": 8
+    },
+    {
+      "site": 9,
+      "destination_address": 101754,
+      "mask_index_address": 101808,
+      "flat_offset": 12811,
+      "row": 80,
+      "byte_column": 11,
+      "mask_index": 5,
+      "mask_array": "primary",
+      "mask_row": 5
+    },
+    {
+      "site": 10,
+      "destination_address": 101758,
+      "mask_index_address": 101810,
+      "flat_offset": 12827,
+      "row": 80,
+      "byte_column": 27,
+      "mask_index": 23,
+      "mask_array": "secondary",
+      "mask_row": 2
+    },
+    {
+      "site": 11,
+      "destination_address": 101762,
+      "mask_index_address": 101812,
+      "flat_offset": 12988,
+      "row": 81,
+      "byte_column": 28,
+      "mask_index": 24,
+      "mask_array": "secondary",
+      "mask_row": 3
+    },
+    {
+      "site": 12,
+      "destination_address": 101766,
+      "mask_index_address": 101814,
+      "flat_offset": 13149,
+      "row": 82,
+      "byte_column": 29,
+      "mask_index": 27,
+      "mask_array": "secondary",
+      "mask_row": 6
+    },
+    {
+      "site": 13,
+      "destination_address": 101770,
+      "mask_index_address": 101816,
+      "flat_offset": 13310,
+      "row": 83,
+      "byte_column": 30,
+      "mask_index": 30,
+      "mask_array": "secondary",
+      "mask_row": 9
+    },
+    {
+      "site": 14,
+      "destination_address": 101774,
+      "mask_index_address": 101818,
+      "flat_offset": 13471,
+      "row": 84,
+      "byte_column": 31,
+      "mask_index": 33,
+      "mask_array": "secondary",
+      "mask_row": 12
+    },
+    {
+      "site": 15,
+      "destination_address": 101778,
+      "mask_index_address": 101820,
+      "flat_offset": 13632,
+      "row": 85,
+      "byte_column": 32,
+      "mask_index": 35,
+      "mask_array": "secondary",
+      "mask_row": 14
+    },
+    {
+      "site": 16,
+      "destination_address": 101782,
+      "mask_index_address": 101822,
+      "flat_offset": 13954,
+      "row": 87,
+      "byte_column": 34,
+      "mask_index": 36,
+      "mask_array": "secondary",
+      "mask_row": 15
+    },
+    {
+      "site": 17,
+      "destination_address": 101786,
+      "mask_index_address": 101824,
+      "flat_offset": 14118,
+      "row": 88,
+      "byte_column": 38,
+      "mask_index": 38,
+      "mask_array": "secondary",
+      "mask_row": 17
+    }
+  ],
+  "instruction_evidence": [
+    {
+      "address": 100894,
+      "mnemonic": "MOVE.W",
+      "bytes": "323c0014"
+    },
+    {
+      "address": 100898,
+      "mnemonic": "LEA",
+      "bytes": "41f900018a04"
+    },
+    {
+      "address": 100904,
+      "mnemonic": "LEA",
+      "bytes": "43f900018869"
+    },
+    {
+      "address": 100910,
+      "mnemonic": "LEA",
+      "bytes": "45f9000188e8"
+    },
+    {
+      "address": 100916,
+      "mnemonic": "LEA",
+      "bytes": "47f9000188be"
+    },
+    {
+      "address": 100922,
+      "mnemonic": "MOVE.B",
+      "bytes": "13b010001000"
+    },
+    {
+      "address": 100928,
+      "mnemonic": "MOVE.B",
+      "bytes": "13bc001f1015"
+    },
+    {
+      "address": 100934,
+      "mnemonic": "CLR.W",
+      "bytes": "425a"
+    },
+    {
+      "address": 100936,
+      "mnemonic": "CLR.W",
+      "bytes": "425b"
+    },
+    {
+      "address": 100938,
+      "mnemonic": "DBF",
+      "bytes": "51c9ffee"
+    },
+    {
+      "address": 100942,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc0020000188ca"
+    },
+    {
+      "address": 100950,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc0020000188cc"
+    },
+    {
+      "address": 100958,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 101442,
+      "mnemonic": "JSR",
+      "bytes": "4eb900019b6a"
+    },
+    {
+      "address": 101448,
+      "mnemonic": "JSR",
+      "bytes": "4eb900019904"
+    },
+    {
+      "address": 101454,
+      "mnemonic": "JSR",
+      "bytes": "4eb90001a300"
+    },
+    {
+      "address": 101460,
+      "mnemonic": "BTST",
+      "bytes": "083800000608"
+    },
+    {
+      "address": 101466,
+      "mnemonic": "BNE.W",
+      "bytes": "66000008"
+    },
+    {
+      "address": 101470,
+      "mnemonic": "JSR",
+      "bytes": "4eb900018c7e"
+    },
+    {
+      "address": 101476,
+      "mnemonic": "JSR",
+      "bytes": "4eb900018dc2"
+    },
+    {
+      "address": 101482,
+      "mnemonic": "JSR",
+      "bytes": "4eb900018f44"
+    },
+    {
+      "address": 101488,
+      "mnemonic": "JSR",
+      "bytes": "4eb900018ce2"
+    },
+    {
+      "address": 101494,
+      "mnemonic": "JSR",
+      "bytes": "4eb900019214"
+    },
+    {
+      "address": 101500,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 101502,
+      "mnemonic": "ADDQ.B",
+      "bytes": "52390001884e"
+    },
+    {
+      "address": 101508,
+      "mnemonic": "LEA",
+      "bytes": "41f900018869"
+    },
+    {
+      "address": 101514,
+      "mnemonic": "LEA",
+      "bytes": "43f900018a60"
+    },
+    {
+      "address": 101520,
+      "mnemonic": "LEA",
+      "bytes": "45f900018893"
+    },
+    {
+      "address": 101526,
+      "mnemonic": "LEA",
+      "bytes": "47f9000188a8"
+    },
+    {
+      "address": 101532,
+      "mnemonic": "LEA",
+      "bytes": "49f9000188e8"
+    },
+    {
+      "address": 101538,
+      "mnemonic": "LEA",
+      "bytes": "4bf90001887e"
+    },
+    {
+      "address": 101544,
+      "mnemonic": "LEA",
+      "bytes": "4df900018a92"
+    },
+    {
+      "address": 101550,
+      "mnemonic": "MOVE.W",
+      "bytes": "3e3c0014"
+    },
+    {
+      "address": 101554,
+      "mnemonic": "CLR.W",
+      "bytes": "4246"
+    },
+    {
+      "address": 101556,
+      "mnemonic": "MOVE.B",
+      "bytes": "1010"
+    },
+    {
+      "address": 101558,
+      "mnemonic": "ADD.B",
+      "bytes": "d01d"
+    },
+    {
+      "address": 101560,
+      "mnemonic": "ANDI.W",
+      "bytes": "0240001f"
+    },
+    {
+      "address": 101564,
+      "mnemonic": "MOVE.B",
+      "bytes": "10c0"
+    },
+    {
+      "address": 101566,
+      "mnemonic": "CLR.W",
+      "bytes": "4242"
+    },
+    {
+      "address": 101568,
+      "mnemonic": "MOVE.B",
+      "bytes": "14310000"
+    },
+    {
+      "address": 101572,
+      "mnemonic": "ADD.B",
+      "bytes": "d41e"
+    },
+    {
+      "address": 101574,
+      "mnemonic": "MOVE.B",
+      "bytes": "1031204a"
+    },
+    {
+      "address": 101578,
+      "mnemonic": "MOVE.B",
+      "bytes": "14f10020"
+    },
+    {
+      "address": 101582,
+      "mnemonic": "MOVE.B",
+      "bytes": "16f10029"
+    },
+    {
+      "address": 101586,
+      "mnemonic": "LSL.W",
+      "bytes": "e948"
+    },
+    {
+      "address": 101588,
+      "mnemonic": "MOVE.W",
+      "bytes": "38c0"
+    },
+    {
+      "address": 101590,
+      "mnemonic": "DBF",
+      "bytes": "51cfffdc"
+    },
+    {
+      "address": 101594,
+      "mnemonic": "JSR",
+      "bytes": "4eb9000191a0"
+    },
+    {
+      "address": 101600,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 101602,
+      "mnemonic": "LEA",
+      "bytes": "41f9000188e8"
+    },
+    {
+      "address": 101608,
+      "mnemonic": "LEA",
+      "bytes": "43f900018bb2"
+    },
+    {
+      "address": 101614,
+      "mnemonic": "LEA",
+      "bytes": "45f830d0"
+    },
+    {
+      "address": 101618,
+      "mnemonic": "ADDA.L",
+      "bytes": "d5f80634"
+    },
+    {
+      "address": 101622,
+      "mnemonic": "MOVE.L",
+      "bytes": "243cffffffff"
+    },
+    {
+      "address": 101628,
+      "mnemonic": "CLR.L",
+      "bytes": "4281"
+    },
+    {
+      "address": 101630,
+      "mnemonic": "MOVE.W",
+      "bytes": "3e3c0000"
+    },
+    {
+      "address": 101634,
+      "mnemonic": "MOVE.W",
+      "bytes": "30307000"
+    },
+    {
+      "address": 101638,
+      "mnemonic": "MOVE.L",
+      "bytes": "2481"
+    },
+    {
+      "address": 101640,
+      "mnemonic": "MOVE.L",
+      "bytes": "25410004"
+    },
+    {
+      "address": 101644,
+      "mnemonic": "MOVE.L",
+      "bytes": "25420028"
+    },
+    {
+      "address": 101648,
+      "mnemonic": "MOVE.L",
+      "bytes": "2542002c"
+    },
+    {
+      "address": 101652,
+      "mnemonic": "MOVE.L",
+      "bytes": "257100000050"
+    },
+    {
+      "address": 101658,
+      "mnemonic": "MOVE.L",
+      "bytes": "257100040054"
+    },
+    {
+      "address": 101664,
+      "mnemonic": "MOVE.L",
+      "bytes": "257100080078"
+    },
+    {
+      "address": 101670,
+      "mnemonic": "MOVE.L",
+      "bytes": "2571000c007c"
+    },
+    {
+      "address": 101676,
+      "mnemonic": "LEA",
+      "bytes": "45ea00a0"
+    },
+    {
+      "address": 101680,
+      "mnemonic": "ADDQ.W",
+      "bytes": "5447"
+    },
+    {
+      "address": 101682,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c47002a"
+    },
+    {
+      "address": 101686,
+      "mnemonic": "BLT.S",
+      "bytes": "6dca"
+    },
+    {
+      "address": 101688,
+      "mnemonic": "LEA",
+      "bytes": "45f83d52"
+    },
+    {
+      "address": 101692,
+      "mnemonic": "ADDA.L",
+      "bytes": "d5f80634"
+    },
+    {
+      "address": 101696,
+      "mnemonic": "MOVE.L",
+      "bytes": "203cc00fffc3"
+    },
+    {
+      "address": 101702,
+      "mnemonic": "AND.L",
+      "bytes": "c192"
+    },
+    {
+      "address": 101704,
+      "mnemonic": "AND.L",
+      "bytes": "c1aa0028"
+    },
+    {
+      "address": 101708,
+      "mnemonic": "AND.L",
+      "bytes": "c1aa0050"
+    },
+    {
+      "address": 101712,
+      "mnemonic": "AND.L",
+      "bytes": "c1aa0078"
+    },
+    {
+      "address": 101716,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 101826,
+      "mnemonic": "MOVEA.L",
+      "bytes": "26780634"
+    },
+    {
+      "address": 101830,
+      "mnemonic": "LEA",
+      "bytes": "49f900018893"
+    },
+    {
+      "address": 101836,
+      "mnemonic": "LEA",
+      "bytes": "4bf900018d9e"
+    },
+    {
+      "address": 101842,
+      "mnemonic": "LEA",
+      "bytes": "4df900018d56"
+    },
+    {
+      "address": 101848,
+      "mnemonic": "MOVE.W",
+      "bytes": "343c0000"
+    },
+    {
+      "address": 101852,
+      "mnemonic": "MOVEA.L",
+      "bytes": "225e"
+    },
+    {
+      "address": 101854,
+      "mnemonic": "ADDA.L",
+      "bytes": "d3cb"
+    },
+    {
+      "address": 101856,
+      "mnemonic": "MOVE.W",
+      "bytes": "30352000"
+    },
+    {
+      "address": 101860,
+      "mnemonic": "MOVE.B",
+      "bytes": "10340000"
+    },
+    {
+      "address": 101864,
+      "mnemonic": "MOVE.W",
+      "bytes": "3600"
+    },
+    {
+      "address": 101866,
+      "mnemonic": "NOT.W",
+      "bytes": "4643"
+    },
+    {
+      "address": 101868,
+      "mnemonic": "AND.B",
+      "bytes": "c711"
+    },
+    {
+      "address": 101870,
+      "mnemonic": "MOVE.B",
+      "bytes": "13400028"
+    },
+    {
+      "address": 101874,
+      "mnemonic": "MOVE.B",
+      "bytes": "13400050"
+    },
+    {
+      "address": 101878,
+      "mnemonic": "AND.B",
+      "bytes": "c7290078"
+    },
+    {
+      "address": 101882,
+      "mnemonic": "ADDQ.W",
+      "bytes": "5442"
+    },
+    {
+      "address": 101884,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c420024"
+    },
+    {
+      "address": 101888,
+      "mnemonic": "BLT.S",
+      "bytes": "6dda"
+    },
+    {
+      "address": 101890,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 102212,
+      "mnemonic": "LEA",
+      "bytes": "41f90007b2ba"
+    },
+    {
+      "address": 102218,
+      "mnemonic": "LEA",
+      "bytes": "43f9000732ba"
+    },
+    {
+      "address": 102224,
+      "mnemonic": "LEA",
+      "bytes": "45f90007bded"
+    },
+    {
+      "address": 102230,
+      "mnemonic": "LEA",
+      "bytes": "47f900073ded"
+    },
+    {
+      "address": 102236,
+      "mnemonic": "LEA",
+      "bytes": "49f900018893"
+    },
+    {
+      "address": 102242,
+      "mnemonic": "LEA",
+      "bytes": "4bf900018e04"
+    },
+    {
+      "address": 102248,
+      "mnemonic": "MOVE.W",
+      "bytes": "3e3c003f"
+    },
+    {
+      "address": 102252,
+      "mnemonic": "MOVE.W",
+      "bytes": "3039000188be"
+    },
+    {
+      "address": 102258,
+      "mnemonic": "MOVE.W",
+      "bytes": "3200"
+    },
+    {
+      "address": 102260,
+      "mnemonic": "NEG.W",
+      "bytes": "4441"
+    },
+    {
+      "address": 102262,
+      "mnemonic": "MOVE.B",
+      "bytes": "142c0013"
+    },
+    {
+      "address": 102266,
+      "mnemonic": "MOVE.B",
+      "bytes": "162c0029"
+    },
+    {
+      "address": 102270,
+      "mnemonic": "EOR.B",
+      "bytes": "b702"
+    },
+    {
+      "address": 102272,
+      "mnemonic": "MOVE.B",
+      "bytes": "11820000"
+    },
+    {
+      "address": 102276,
+      "mnemonic": "MOVE.B",
+      "bytes": "13820000"
+    },
+    {
+      "address": 102280,
+      "mnemonic": "MOVE.B",
+      "bytes": "15821000"
+    },
+    {
+      "address": 102284,
+      "mnemonic": "MOVE.B",
+      "bytes": "17821000"
+    },
+    {
+      "address": 102288,
+      "mnemonic": "BNE.W",
+      "bytes": "66000018"
+    },
+    {
+      "address": 102292,
+      "mnemonic": "MOVE.B",
+      "bytes": "10380608"
+    },
+    {
+      "address": 102296,
+      "mnemonic": "ADD.B",
+      "bytes": "d03900018869"
+    },
+    {
+      "address": 102302,
+      "mnemonic": "AND.W",
+      "bytes": "c047"
+    },
+    {
+      "address": 102304,
+      "mnemonic": "ADD.W",
+      "bytes": "d040"
+    },
+    {
+      "address": 102306,
+      "mnemonic": "MOVE.W",
+      "bytes": "33f50000000188be"
+    },
+    {
+      "address": 102314,
+      "mnemonic": "MOVE.W",
+      "bytes": "3039000188c0"
+    },
+    {
+      "address": 102320,
+      "mnemonic": "MOVE.W",
+      "bytes": "3200"
+    },
+    {
+      "address": 102322,
+      "mnemonic": "NEG.W",
+      "bytes": "4441"
+    },
+    {
+      "address": 102324,
+      "mnemonic": "MOVE.B",
+      "bytes": "1a3c00c3"
+    },
+    {
+      "address": 102328,
+      "mnemonic": "MOVE.B",
+      "bytes": "142c0011"
+    },
+    {
+      "address": 102332,
+      "mnemonic": "MOVE.B",
+      "bytes": "162c0027"
+    },
+    {
+      "address": 102336,
+      "mnemonic": "EOR.B",
+      "bytes": "bb02"
+    },
+    {
+      "address": 102338,
+      "mnemonic": "EOR.B",
+      "bytes": "b702"
+    },
+    {
+      "address": 102340,
+      "mnemonic": "MOVE.B",
+      "bytes": "11820000"
+    },
+    {
+      "address": 102344,
+      "mnemonic": "MOVE.B",
+      "bytes": "13820000"
+    },
+    {
+      "address": 102348,
+      "mnemonic": "MOVE.B",
+      "bytes": "15821000"
+    },
+    {
+      "address": 102352,
+      "mnemonic": "MOVE.B",
+      "bytes": "17821000"
+    },
+    {
+      "address": 102356,
+      "mnemonic": "BNE.W",
+      "bytes": "66000018"
+    },
+    {
+      "address": 102360,
+      "mnemonic": "MOVE.B",
+      "bytes": "10380608"
+    },
+    {
+      "address": 102364,
+      "mnemonic": "ADD.B",
+      "bytes": "d0390001886a"
+    },
+    {
+      "address": 102370,
+      "mnemonic": "AND.W",
+      "bytes": "c047"
+    },
+    {
+      "address": 102372,
+      "mnemonic": "ADD.W",
+      "bytes": "d040"
+    },
+    {
+      "address": 102374,
+      "mnemonic": "MOVE.W",
+      "bytes": "33f50000000188c0"
+    },
+    {
+      "address": 102382,
+      "mnemonic": "MOVE.W",
+      "bytes": "3039000188c2"
+    },
+    {
+      "address": 102388,
+      "mnemonic": "MOVE.W",
+      "bytes": "3200"
+    },
+    {
+      "address": 102390,
+      "mnemonic": "NEG.W",
+      "bytes": "4441"
+    },
+    {
+      "address": 102392,
+      "mnemonic": "MOVE.B",
+      "bytes": "142c0026"
+    },
+    {
+      "address": 102396,
+      "mnemonic": "MOVE.B",
+      "bytes": "162c0028"
+    },
+    {
+      "address": 102400,
+      "mnemonic": "EOR.B",
+      "bytes": "b702"
+    },
+    {
+      "address": 102402,
+      "mnemonic": "MOVE.B",
+      "bytes": "11820000"
+    },
+    {
+      "address": 102406,
+      "mnemonic": "MOVE.B",
+      "bytes": "13820000"
+    },
+    {
+      "address": 102410,
+      "mnemonic": "MOVE.B",
+      "bytes": "15821000"
+    },
+    {
+      "address": 102414,
+      "mnemonic": "MOVE.B",
+      "bytes": "17821000"
+    },
+    {
+      "address": 102418,
+      "mnemonic": "BNE.W",
+      "bytes": "66000018"
+    },
+    {
+      "address": 102422,
+      "mnemonic": "MOVE.B",
+      "bytes": "10380608"
+    },
+    {
+      "address": 102426,
+      "mnemonic": "ADD.B",
+      "bytes": "d0390001886b"
+    },
+    {
+      "address": 102432,
+      "mnemonic": "AND.W",
+      "bytes": "c047"
+    },
+    {
+      "address": 102434,
+      "mnemonic": "ADD.W",
+      "bytes": "d040"
+    },
+    {
+      "address": 102436,
+      "mnemonic": "MOVE.W",
+      "bytes": "33f50000000188c2"
+    },
+    {
+      "address": 102444,
+      "mnemonic": "MOVE.W",
+      "bytes": "3039000188c4"
+    },
+    {
+      "address": 102450,
+      "mnemonic": "MOVE.W",
+      "bytes": "3200"
+    },
+    {
+      "address": 102452,
+      "mnemonic": "NEG.W",
+      "bytes": "4441"
+    },
+    {
+      "address": 102454,
+      "mnemonic": "MOVE.B",
+      "bytes": "142c0006"
+    },
+    {
+      "address": 102458,
+      "mnemonic": "MOVE.B",
+      "bytes": "162c0020"
+    },
+    {
+      "address": 102462,
+      "mnemonic": "EOR.B",
+      "bytes": "b702"
+    },
+    {
+      "address": 102464,
+      "mnemonic": "MOVE.B",
+      "bytes": "11820000"
+    },
+    {
+      "address": 102468,
+      "mnemonic": "MOVE.B",
+      "bytes": "13820000"
+    },
+    {
+      "address": 102472,
+      "mnemonic": "MOVE.B",
+      "bytes": "15821000"
+    },
+    {
+      "address": 102476,
+      "mnemonic": "MOVE.B",
+      "bytes": "17821000"
+    },
+    {
+      "address": 102480,
+      "mnemonic": "BNE.W",
+      "bytes": "66000018"
+    },
+    {
+      "address": 102484,
+      "mnemonic": "MOVE.B",
+      "bytes": "10380608"
+    },
+    {
+      "address": 102488,
+      "mnemonic": "ADD.B",
+      "bytes": "d0390001886c"
+    },
+    {
+      "address": 102494,
+      "mnemonic": "AND.W",
+      "bytes": "c047"
+    },
+    {
+      "address": 102496,
+      "mnemonic": "ADD.W",
+      "bytes": "d040"
+    },
+    {
+      "address": 102498,
+      "mnemonic": "MOVE.W",
+      "bytes": "33f50000000188c4"
+    },
+    {
+      "address": 102506,
+      "mnemonic": "LEA",
+      "bytes": "41f90007b0d6"
+    },
+    {
+      "address": 102512,
+      "mnemonic": "LEA",
+      "bytes": "43f9000730d6"
+    },
+    {
+      "address": 102518,
+      "mnemonic": "LEA",
+      "bytes": "49f900018893"
+    },
+    {
+      "address": 102524,
+      "mnemonic": "LEA",
+      "bytes": "4bf900018e84"
+    },
+    {
+      "address": 102530,
+      "mnemonic": "MOVE.W",
+      "bytes": "3039000188c6"
+    },
+    {
+      "address": 102536,
+      "mnemonic": "MOVE.B",
+      "bytes": "142c000f"
+    },
+    {
+      "address": 102540,
+      "mnemonic": "MOVE.B",
+      "bytes": "162c0010"
+    },
+    {
+      "address": 102544,
+      "mnemonic": "EOR.B",
+      "bytes": "b702"
+    },
+    {
+      "address": 102546,
+      "mnemonic": "MOVE.B",
+      "bytes": "11820000"
+    },
+    {
+      "address": 102550,
+      "mnemonic": "MOVE.B",
+      "bytes": "13820000"
+    },
+    {
+      "address": 102554,
+      "mnemonic": "BNE.W",
+      "bytes": "66000024"
+    },
+    {
+      "address": 102558,
+      "mnemonic": "MOVE.B",
+      "bytes": "10380608"
+    },
+    {
+      "address": 102562,
+      "mnemonic": "ROL.B",
+      "bytes": "e718"
+    },
+    {
+      "address": 102564,
+      "mnemonic": "MOVE.B",
+      "bytes": "12390001886e"
+    },
+    {
+      "address": 102570,
+      "mnemonic": "EOR.B",
+      "bytes": "b300"
+    },
+    {
+      "address": 102572,
+      "mnemonic": "ADD.B",
+      "bytes": "d0390001886f"
+    },
+    {
+      "address": 102578,
+      "mnemonic": "ANDI.W",
+      "bytes": "0240001f"
+    },
+    {
+      "address": 102582,
+      "mnemonic": "ADD.W",
+      "bytes": "d040"
+    },
+    {
+      "address": 102584,
+      "mnemonic": "MOVE.W",
+      "bytes": "33f50000000188c6"
+    },
+    {
+      "address": 102592,
+      "mnemonic": "MOVE.W",
+      "bytes": "3039000188c8"
+    },
+    {
+      "address": 102598,
+      "mnemonic": "MOVE.B",
+      "bytes": "142c0010"
+    },
+    {
+      "address": 102602,
+      "mnemonic": "MOVE.B",
+      "bytes": "162c0011"
+    },
+    {
+      "address": 102606,
+      "mnemonic": "EOR.B",
+      "bytes": "b702"
+    },
+    {
+      "address": 102608,
+      "mnemonic": "MOVE.B",
+      "bytes": "11820000"
+    },
+    {
+      "address": 102612,
+      "mnemonic": "MOVE.B",
+      "bytes": "13820000"
+    },
+    {
+      "address": 102616,
+      "mnemonic": "BNE.W",
+      "bytes": "66000024"
+    },
+    {
+      "address": 102620,
+      "mnemonic": "MOVE.B",
+      "bytes": "10380608"
+    },
+    {
+      "address": 102624,
+      "mnemonic": "ROL.B",
+      "bytes": "ed18"
+    },
+    {
+      "address": 102626,
+      "mnemonic": "MOVE.B",
+      "bytes": "12390001886c"
+    },
+    {
+      "address": 102632,
+      "mnemonic": "EOR.B",
+      "bytes": "b300"
+    },
+    {
+      "address": 102634,
+      "mnemonic": "ADD.B",
+      "bytes": "d0390001886e"
+    },
+    {
+      "address": 102640,
+      "mnemonic": "ANDI.W",
+      "bytes": "0240001f"
+    },
+    {
+      "address": 102644,
+      "mnemonic": "ADD.W",
+      "bytes": "d040"
+    },
+    {
+      "address": 102646,
+      "mnemonic": "MOVE.W",
+      "bytes": "33f50000000188c8"
+    },
+    {
+      "address": 102654,
+      "mnemonic": "LEA",
+      "bytes": "41f90007b0c0"
+    },
+    {
+      "address": 102660,
+      "mnemonic": "LEA",
+      "bytes": "43f9000730c0"
+    },
+    {
+      "address": 102666,
+      "mnemonic": "LEA",
+      "bytes": "49f900018893"
+    },
+    {
+      "address": 102672,
+      "mnemonic": "LEA",
+      "bytes": "4bf900018ec4"
+    },
+    {
+      "address": 102678,
+      "mnemonic": "MOVE.W",
+      "bytes": "3039000188ca"
+    },
+    {
+      "address": 102684,
+      "mnemonic": "MOVE.B",
+      "bytes": "142c0010"
+    },
+    {
+      "address": 102688,
+      "mnemonic": "MOVE.B",
+      "bytes": "162c0025"
+    },
+    {
+      "address": 102692,
+      "mnemonic": "EOR.B",
+      "bytes": "b702"
+    },
+    {
+      "address": 102694,
+      "mnemonic": "ANDI.B",
+      "bytes": "020200df"
+    },
+    {
+      "address": 102698,
+      "mnemonic": "MOVE.B",
+      "bytes": "11820000"
+    },
+    {
+      "address": 102702,
+      "mnemonic": "MOVE.B",
+      "bytes": "13820000"
+    },
+    {
+      "address": 102706,
+      "mnemonic": "BNE.W",
+      "bytes": "66000020"
+    },
+    {
+      "address": 102710,
+      "mnemonic": "MOVE.B",
+      "bytes": "10380608"
+    },
+    {
+      "address": 102714,
+      "mnemonic": "SUB.B",
+      "bytes": "90390001884e"
+    },
+    {
+      "address": 102720,
+      "mnemonic": "ADD.B",
+      "bytes": "d0390001886d"
+    },
+    {
+      "address": 102726,
+      "mnemonic": "ANDI.W",
+      "bytes": "0240003f"
+    },
+    {
+      "address": 102730,
+      "mnemonic": "ADD.W",
+      "bytes": "d040"
+    },
+    {
+      "address": 102732,
+      "mnemonic": "MOVE.W",
+      "bytes": "33f50000000188ca"
+    },
+    {
+      "address": 102740,
+      "mnemonic": "MOVE.W",
+      "bytes": "3039000188cc"
+    },
+    {
+      "address": 102746,
+      "mnemonic": "MOVE.B",
+      "bytes": "142c0011"
+    },
+    {
+      "address": 102750,
+      "mnemonic": "MOVE.B",
+      "bytes": "162c0028"
+    },
+    {
+      "address": 102754,
+      "mnemonic": "EOR.B",
+      "bytes": "b702"
+    },
+    {
+      "address": 102756,
+      "mnemonic": "MOVE.B",
+      "bytes": "11820000"
+    },
+    {
+      "address": 102760,
+      "mnemonic": "MOVE.B",
+      "bytes": "13820000"
+    },
+    {
+      "address": 102764,
+      "mnemonic": "BNE.W",
+      "bytes": "66000020"
+    },
+    {
+      "address": 102768,
+      "mnemonic": "MOVE.B",
+      "bytes": "10380608"
+    },
+    {
+      "address": 102772,
+      "mnemonic": "ADD.B",
+      "bytes": "d0390001884e"
+    },
+    {
+      "address": 102778,
+      "mnemonic": "ADD.B",
+      "bytes": "d0390001886b"
+    },
+    {
+      "address": 102784,
+      "mnemonic": "ANDI.W",
+      "bytes": "0240003f"
+    },
+    {
+      "address": 102788,
+      "mnemonic": "ADD.W",
+      "bytes": "d040"
+    },
+    {
+      "address": 102790,
+      "mnemonic": "MOVE.W",
+      "bytes": "33f50000000188cc"
+    },
+    {
+      "address": 102798,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 102816,
+      "mnemonic": "TST.B",
+      "bytes": "4a390001884e"
+    },
+    {
+      "address": 102822,
+      "mnemonic": "BNE.S",
+      "bytes": "664a"
+    },
+    {
+      "address": 102824,
+      "mnemonic": "ADDQ.B",
+      "bytes": "52390001884f"
+    },
+    {
+      "address": 102830,
+      "mnemonic": "MOVE.B",
+      "bytes": "10390001884f"
+    },
+    {
+      "address": 102836,
+      "mnemonic": "LSR.B",
+      "bytes": "e808"
+    },
+    {
+      "address": 102838,
+      "mnemonic": "MOVE.B",
+      "bytes": "13c00001884d"
+    },
+    {
+      "address": 102844,
+      "mnemonic": "LEA",
+      "bytes": "41f900018869"
+    },
+    {
+      "address": 102850,
+      "mnemonic": "LEA",
+      "bytes": "43f900019190"
+    },
+    {
+      "address": 102856,
+      "mnemonic": "MOVE.W",
+      "bytes": "323c0014"
+    },
+    {
+      "address": 102860,
+      "mnemonic": "MOVE.W",
+      "bytes": "3001"
+    },
+    {
+      "address": 102862,
+      "mnemonic": "ANDI.W",
+      "bytes": "02400003"
+    },
+    {
+      "address": 102866,
+      "mnemonic": "NOP",
+      "bytes": "4e71"
+    },
+    {
+      "address": 102868,
+      "mnemonic": "ADD.B",
+      "bytes": "d0390001884d"
+    },
+    {
+      "address": 102874,
+      "mnemonic": "ANDI.W",
+      "bytes": "0240000f"
+    },
+    {
+      "address": 102878,
+      "mnemonic": "MOVE.B",
+      "bytes": "10310000"
+    },
+    {
+      "address": 102882,
+      "mnemonic": "ADD.B",
+      "bytes": "d0301000"
+    },
+    {
+      "address": 102886,
+      "mnemonic": "ANDI.W",
+      "bytes": "0240001f"
+    },
+    {
+      "address": 102890,
+      "mnemonic": "MOVE.B",
+      "bytes": "11801000"
+    },
+    {
+      "address": 102894,
+      "mnemonic": "DBF",
+      "bytes": "51c9ffdc"
+    },
+    {
+      "address": 102898,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 4454,
+      "mnemonic": "JSR",
+      "bytes": "4eb900018952"
+    },
+    {
+      "address": 6166,
+      "mnemonic": "JSR",
+      "bytes": "4eb90001894c"
+    },
+    {
+      "address": 100684,
+      "mnemonic": "JMP",
+      "bytes": "4ef900018958"
+    },
+    {
+      "address": 100690,
+      "mnemonic": "JMP",
+      "bytes": "4ef900018c42"
+    },
+    {
+      "address": 100696,
+      "mnemonic": "MOVE.L",
+      "bytes": "23fc00018c7e00018848"
+    },
+    {
+      "address": 100706,
+      "mnemonic": "CLR.B",
+      "bytes": "42390001884d"
+    },
+    {
+      "address": 100712,
+      "mnemonic": "CLR.B",
+      "bytes": "42390001884d"
+    },
+    {
+      "address": 100718,
+      "mnemonic": "CLR.B",
+      "bytes": "42390001884e"
+    },
+    {
+      "address": 100724,
+      "mnemonic": "CLR.B",
+      "bytes": "42390001884f"
+    },
+    {
+      "address": 100730,
+      "mnemonic": "JSR",
+      "bytes": "4eb900018a1e"
+    }
+  ],
+  "opcode_anchors": [
+    {
+      "address": 100696,
+      "bytes": "23fc00018c7e00018848",
+      "purpose": "store phase-handler address; service calls it directly"
+    },
+    {
+      "address": 100706,
+      "bytes": "42390001884d42390001884d42390001884e42390001884f",
+      "purpose": "duplicate window clear, then both byte counters"
+    },
+    {
+      "address": 100894,
+      "bytes": "323c0014",
+      "purpose": "DBF begins at twenty: twenty-one iterations"
+    },
+    {
+      "address": 100922,
+      "bytes": "13b01000100013bc001f1015425a425b51c9ffee",
+      "purpose": "reverse byte indexing, forward word clears"
+    },
+    {
+      "address": 100942,
+      "bytes": "33fc0020000188ca33fc0020000188cc4e75",
+      "purpose": "only foam slots six and seven seeded to thirty-two"
+    },
+    {
+      "address": 101442,
+      "bytes": "4eb900019b6a4eb9000199044eb90001a300",
+      "purpose": "three restoration calls precede the parity test"
+    },
+    {
+      "address": 101460,
+      "bytes": "083800000608660000084eb900018c7e",
+      "purpose": "even master byte admits phase call only"
+    },
+    {
+      "address": 101476,
+      "bytes": "4eb900018dc24eb900018f444eb900018ce24eb9000192144e75",
+      "purpose": "shoreline, foam, reflection, current-event call"
+    },
+    {
+      "address": 101502,
+      "bytes": "52390001884e",
+      "purpose": "phase-call counter is an eight-bit increment"
+    },
+    {
+      "address": 101550,
+      "bytes": "3e3c00144246",
+      "purpose": "twenty-one phase rows; D6 is cleared but unused"
+    },
+    {
+      "address": 101556,
+      "bytes": "1010d01d0240001f10c0",
+      "purpose": "byte phase addition followed by word mask thirty-one"
+    },
+    {
+      "address": 101566,
+      "bytes": "424214310000d41e1031204a",
+      "purpose": "zero word, byte oscillation plus row base, shape read"
+    },
+    {
+      "address": 101578,
+      "bytes": "14f1002016f10029e94838c0",
+      "purpose": "two nine-byte masks and sixteen-byte record stride"
+    },
+    {
+      "address": 101590,
+      "bytes": "51cfffdc4eb9000191a04e75",
+      "purpose": "drift happens after every mask and record offset is written"
+    },
+    {
+      "address": 101614,
+      "bytes": "45f830d0d5f80634",
+      "purpose": "reflection flat offset plus current display pointer"
+    },
+    {
+      "address": 101634,
+      "bytes": "30307000248125410004254200282542002c",
+      "purpose": "reflection reads a word offset and replaces planes zero and one"
+    },
+    {
+      "address": 101652,
+      "bytes": "2571000000502571000400542571000800782571000c007c",
+      "purpose": "two longwords each in planes two and three"
+    },
+    {
+      "address": 101676,
+      "bytes": "45ea00a054470c47002a6dca",
+      "purpose": "160-byte rows; even counter zero through forty"
+    },
+    {
+      "address": 101688,
+      "bytes": "45f83d52d5f80634203cc00fffc3c192c1aa0028c1aa0050c1aa00784e75",
+      "purpose": "last-row stencil AND in all four planes"
+    },
+    {
+      "address": 101848,
+      "bytes": "343c0000225ed3cb303520001034000036004643",
+      "purpose": "eighteen longword destinations and word mask-byte indices"
+    },
+    {
+      "address": 101868,
+      "bytes": "c7111340002813400050c729007854420c4200246dda4e75",
+      "purpose": "AND planes zero/three; replace one/two; eighteen iterations"
+    },
+    {
+      "address": 102212,
+      "bytes": "41f90007b2ba43f9000732ba45f90007bded47f900073ded",
+      "purpose": "four fixed paired framebuffer anchors"
+    },
+    {
+      "address": 102248,
+      "bytes": "3e3c003f3039000188be32004441",
+      "purpose": "word offset and NEG.W companion, sixty-four-way index mask"
+    },
+    {
+      "address": 102262,
+      "bytes": "142c0013162c0029b702",
+      "purpose": "first paired mask uses primary row nineteen and secondary row twenty"
+    },
+    {
+      "address": 102272,
+      "bytes": "1182000013820000158210001782100066000018",
+      "purpose": "four byte writes; nonzero value retains old offset"
+    },
+    {
+      "address": 102292,
+      "bytes": "10380608d03900018869c047d04033f50000000188be",
+      "purpose": "move only after zero write; doubled masked index"
+    },
+    {
+      "address": 102324,
+      "bytes": "1a3c00c3142c0011162c0027bb02b702",
+      "purpose": "second paired mask includes literal C3 XOR"
+    },
+    {
+      "address": 102506,
+      "bytes": "41f90007b0d643f9000730d6",
+      "purpose": "two fixed right-bank anchors"
+    },
+    {
+      "address": 102558,
+      "bytes": "10380608e71812390001886eb300d0390001886f0240001fd040",
+      "purpose": "eight-bit rotate three then XOR/add and thirty-two-way index"
+    },
+    {
+      "address": 102620,
+      "bytes": "10380608ed1812390001886cb300d0390001886e0240001fd040",
+      "purpose": "eight-bit rotate six then XOR/add"
+    },
+    {
+      "address": 102654,
+      "bytes": "41f90007b0c043f9000730c0",
+      "purpose": "two fixed left-bank anchors"
+    },
+    {
+      "address": 102684,
+      "bytes": "142c0010162c0025b702020200df",
+      "purpose": "same-row low/high XOR with bit five cleared"
+    },
+    {
+      "address": 102710,
+      "bytes": "1038060890390001884ed0390001886d0240003fd040",
+      "purpose": "left channel six uses tick minus phase-call counter"
+    },
+    {
+      "address": 102768,
+      "bytes": "10380608d0390001884ed0390001886b0240003fd040",
+      "purpose": "left channel seven uses tick plus phase-call counter"
+    },
+    {
+      "address": 102798,
+      "bytes": "4e75",
+      "purpose": "foam return is code before the sixteen drift bytes"
+    },
+    {
+      "address": 102816,
+      "bytes": "4a390001884e664a52390001884f10390001884fe80813c00001884d",
+      "purpose": "only phase-counter zero advances drift; use new high nibble"
+    },
+    {
+      "address": 102856,
+      "bytes": "323c00143001024000034e71d0390001884d0240000f",
+      "purpose": "reverse row loop; modulo-four row plus window, modulo sixteen"
+    },
+    {
+      "address": 102878,
+      "bytes": "10310000d03010000240001f1180100051c9ffdc4e75",
+      "purpose": "byte step and phase addition, modulo thirty-two store"
+    }
+  ],
+  "rows": [
+    {
+      "address": 100868,
+      "width": 1,
+      "values": [
+        0,
+        9,
+        20,
+        30,
+        6,
+        15,
+        22
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0009141e060f16",
+      "note": "consumed phase seeds 0..6"
+    },
+    {
+      "address": 100875,
+      "width": 1,
+      "values": [
+        29,
+        4,
+        10,
+        16,
+        22,
+        27,
+        0
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "1d040a10161b00",
+      "note": "consumed phase seeds 7..13"
+    },
+    {
+      "address": 100882,
+      "width": 1,
+      "values": [
+        4,
+        9,
+        13,
+        17,
+        21,
+        25,
+        28
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "04090d1115191c",
+      "note": "consumed phase seeds 14..20"
+    },
+    {
+      "address": 100889,
+      "width": 1,
+      "values": [
+        31,
+        31,
+        31,
+        31,
+        0
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "1f1f1f1f00",
+      "note": "stored seed tail; outside this initializer: indices 21..25"
+    },
+    {
+      "address": 100960,
+      "width": 1,
+      "values": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        10,
+        11,
+        11
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "060708090a0a0b0b",
+      "note": "oscillation phases 0..7"
+    },
+    {
+      "address": 100968,
+      "width": 1,
+      "values": [
+        11,
+        11,
+        11,
+        10,
+        10,
+        9,
+        8,
+        7
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0b0b0b0a0a090807",
+      "note": "oscillation phases 8..15"
+    },
+    {
+      "address": 100976,
+      "width": 1,
+      "values": [
+        5,
+        4,
+        3,
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0504030201000000",
+      "note": "oscillation phases 16..23"
+    },
+    {
+      "address": 100984,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        4
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0000000101020304",
+      "note": "oscillation phases 24..31"
+    },
+    {
+      "address": 100992,
+      "width": 1,
+      "values": [
+        0,
+        1,
+        3,
+        7,
+        15,
+        31,
+        63,
+        127,
+        255
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000103070f1f3f7fff",
+      "note": "low-bit masks for set-bit counts 0..8"
+    },
+    {
+      "address": 101001,
+      "width": 1,
+      "values": [
+        0,
+        128,
+        192,
+        224,
+        240,
+        248,
+        252,
+        254,
+        255
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0080c0e0f0f8fcfeff",
+      "note": "high-bit masks for set-bit counts 0..8"
+    },
+    {
+      "address": 101010,
+      "width": 1,
+      "values": [
+        0,
+        12,
+        24,
+        36,
+        48,
+        60,
+        72
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000c1824303c48",
+      "note": "consumed shape-row byte offsets 0..6"
+    },
+    {
+      "address": 101017,
+      "width": 1,
+      "values": [
+        84,
+        96,
+        108,
+        120,
+        132,
+        144,
+        156
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "54606c7884909c",
+      "note": "consumed shape-row byte offsets 7..13"
+    },
+    {
+      "address": 101024,
+      "width": 1,
+      "values": [
+        168,
+        180,
+        192,
+        204,
+        216,
+        228,
+        240
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "a8b4c0ccd8e4f0",
+      "note": "consumed shape-row byte offsets 14..20"
+    },
+    {
+      "address": 101031,
+      "width": 1,
+      "values": [
+        240,
+        240,
+        240
+      ],
+      "symbols": [
+        null,
+        null,
+        null
+      ],
+      "bytes": "f0f0f0",
+      "note": "stored row-offset tail; outside this loop: indices 21..23"
+    },
+    {
+      "address": 101034,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000000000000001010101",
+      "note": "shape row 0; oscillation choices 0..11"
+    },
+    {
+      "address": 101046,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000000000000101010101",
+      "note": "shape row 1; oscillation choices 0..11"
+    },
+    {
+      "address": 101058,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000000000010101010102",
+      "note": "shape row 2; oscillation choices 0..11"
+    },
+    {
+      "address": 101070,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000000001010101020202",
+      "note": "shape row 3; oscillation choices 0..11"
+    },
+    {
+      "address": 101082,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000000101010102020202",
+      "note": "shape row 4; oscillation choices 0..11"
+    },
+    {
+      "address": 101094,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000000101010202020203",
+      "note": "shape row 5; oscillation choices 0..11"
+    },
+    {
+      "address": 101106,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000000101010202020303",
+      "note": "shape row 6; oscillation choices 0..11"
+    },
+    {
+      "address": 101118,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        4
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000010101020202030304",
+      "note": "shape row 7; oscillation choices 0..11"
+    },
+    {
+      "address": 101130,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000010102020203030404",
+      "note": "shape row 8; oscillation choices 0..11"
+    },
+    {
+      "address": 101142,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4,
+        4
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000010102020303030404",
+      "note": "shape row 9; oscillation choices 0..11"
+    },
+    {
+      "address": 101154,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000010102020303040405",
+      "note": "shape row 10; oscillation choices 0..11"
+    },
+    {
+      "address": 101166,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000001010202030304040505",
+      "note": "shape row 11; oscillation choices 0..11"
+    },
+    {
+      "address": 101178,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000001010202030304040505",
+      "note": "shape row 12; oscillation choices 0..11"
+    },
+    {
+      "address": 101190,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000001010202030404050506",
+      "note": "shape row 13; oscillation choices 0..11"
+    },
+    {
+      "address": 101202,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000001010202030404050506",
+      "note": "shape row 14; oscillation choices 0..11"
+    },
+    {
+      "address": 101214,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        6,
+        6
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000001010203030404050606",
+      "note": "shape row 15; oscillation choices 0..11"
+    },
+    {
+      "address": 101226,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5,
+        5,
+        6,
+        7
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000001010203030405050607",
+      "note": "shape row 16; oscillation choices 0..11"
+    },
+    {
+      "address": 101238,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        6,
+        7
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000001020203040405060607",
+      "note": "shape row 17; oscillation choices 0..11"
+    },
+    {
+      "address": 101250,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        7,
+        7
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000001020203040405060707",
+      "note": "shape row 18; oscillation choices 0..11"
+    },
+    {
+      "address": 101262,
+      "width": 1,
+      "values": [
+        0,
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        5,
+        5,
+        6,
+        7,
+        8
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000001020203040505060708",
+      "note": "shape row 19; oscillation choices 0..11"
+    },
+    {
+      "address": 101274,
+      "width": 1,
+      "values": [
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5,
+        6,
+        7,
+        7,
+        8
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000101020303040506070708",
+      "note": "shape row 20; oscillation choices 0..11"
+    },
+    {
+      "address": 101286,
+      "width": 1,
+      "values": [
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        7,
+        8,
+        8
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000102020304040506070808",
+      "note": "shape row 21; oscillation choices 0..11; stored tail outside the 21-row consumer"
+    },
+    {
+      "address": 101298,
+      "width": 4,
+      "values": [
+        4294967040,
+        16777215,
+        240,
+        251658240
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "ffffff0000ffffff000000f00f000000",
+      "note": "reflection variant 0: plane 2 left/right, plane 3 left/right"
+    },
+    {
+      "address": 101314,
+      "width": 4,
+      "values": [
+        4294966272,
+        4194303,
+        992,
+        130023424
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "fffffc00003fffff000003e007c00000",
+      "note": "reflection variant 1: plane 2 left/right, plane 3 left/right"
+    },
+    {
+      "address": 101330,
+      "width": 4,
+      "values": [
+        4294963200,
+        1048575,
+        4032,
+        66060288
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "fffff000000fffff00000fc003f00000",
+      "note": "reflection variant 2: plane 2 left/right, plane 3 left/right"
+    },
+    {
+      "address": 101346,
+      "width": 4,
+      "values": [
+        4294950912,
+        262143,
+        16256,
+        33292288
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "ffffc0000003ffff00003f8001fc0000",
+      "note": "reflection variant 3: plane 2 left/right, plane 3 left/right"
+    },
+    {
+      "address": 101362,
+      "width": 4,
+      "values": [
+        4294901760,
+        65535,
+        65280,
+        16711680
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "ffff00000000ffff0000ff0000ff0000",
+      "note": "reflection variant 4: plane 2 left/right, plane 3 left/right"
+    },
+    {
+      "address": 101378,
+      "width": 4,
+      "values": [
+        4294705152,
+        16383,
+        261632,
+        8372224
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "fffc000000003fff0003fe00007fc000",
+      "note": "reflection variant 5: plane 2 left/right, plane 3 left/right"
+    },
+    {
+      "address": 101394,
+      "width": 4,
+      "values": [
+        4293918720,
+        4095,
+        1047552,
+        4190208
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "fff0000000000fff000ffc00003ff000",
+      "note": "reflection variant 6: plane 2 left/right, plane 3 left/right"
+    },
+    {
+      "address": 101410,
+      "width": 4,
+      "values": [
+        4290772992,
+        1023,
+        4192256,
+        2096128
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "ffc00000000003ff003ff800001ffc00",
+      "note": "reflection variant 7: plane 2 left/right, plane 3 left/right"
+    },
+    {
+      "address": 101426,
+      "width": 4,
+      "values": [
+        4278190080,
+        255,
+        16773120,
+        1048320
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "ff000000000000ff00fff000000fff00",
+      "note": "reflection variant 8: plane 2 left/right, plane 3 left/right"
+    },
+    {
+      "address": 101718,
+      "width": 4,
+      "values": [
+        14241
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "000037a1",
+      "note": "shoreline site 0: plane 0, row 89, byte column 1"
+    },
+    {
+      "address": 101722,
+      "width": 4,
+      "values": [
+        14082
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "00003702",
+      "note": "shoreline site 1: plane 0, row 88, byte column 2"
+    },
+    {
+      "address": 101726,
+      "width": 4,
+      "values": [
+        13923
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "00003663",
+      "note": "shoreline site 2: plane 0, row 87, byte column 3"
+    },
+    {
+      "address": 101730,
+      "width": 4,
+      "values": [
+        13764
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "000035c4",
+      "note": "shoreline site 3: plane 0, row 86, byte column 4"
+    },
+    {
+      "address": 101734,
+      "width": 4,
+      "values": [
+        13605
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "00003525",
+      "note": "shoreline site 4: plane 0, row 85, byte column 5"
+    },
+    {
+      "address": 101738,
+      "width": 4,
+      "values": [
+        13446
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "00003486",
+      "note": "shoreline site 5: plane 0, row 84, byte column 6"
+    },
+    {
+      "address": 101742,
+      "width": 4,
+      "values": [
+        13287
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "000033e7",
+      "note": "shoreline site 6: plane 0, row 83, byte column 7"
+    },
+    {
+      "address": 101746,
+      "width": 4,
+      "values": [
+        13129
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "00003349",
+      "note": "shoreline site 7: plane 0, row 82, byte column 9"
+    },
+    {
+      "address": 101750,
+      "width": 4,
+      "values": [
+        12970
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "000032aa",
+      "note": "shoreline site 8: plane 0, row 81, byte column 10"
+    },
+    {
+      "address": 101754,
+      "width": 4,
+      "values": [
+        12811
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0000320b",
+      "note": "shoreline site 9: plane 0, row 80, byte column 11"
+    },
+    {
+      "address": 101758,
+      "width": 4,
+      "values": [
+        12827
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0000321b",
+      "note": "shoreline site 10: plane 0, row 80, byte column 27"
+    },
+    {
+      "address": 101762,
+      "width": 4,
+      "values": [
+        12988
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "000032bc",
+      "note": "shoreline site 11: plane 0, row 81, byte column 28"
+    },
+    {
+      "address": 101766,
+      "width": 4,
+      "values": [
+        13149
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0000335d",
+      "note": "shoreline site 12: plane 0, row 82, byte column 29"
+    },
+    {
+      "address": 101770,
+      "width": 4,
+      "values": [
+        13310
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "000033fe",
+      "note": "shoreline site 13: plane 0, row 83, byte column 30"
+    },
+    {
+      "address": 101774,
+      "width": 4,
+      "values": [
+        13471
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0000349f",
+      "note": "shoreline site 14: plane 0, row 84, byte column 31"
+    },
+    {
+      "address": 101778,
+      "width": 4,
+      "values": [
+        13632
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "00003540",
+      "note": "shoreline site 15: plane 0, row 85, byte column 32"
+    },
+    {
+      "address": 101782,
+      "width": 4,
+      "values": [
+        13954
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "00003682",
+      "note": "shoreline site 16: plane 0, row 87, byte column 34"
+    },
+    {
+      "address": 101786,
+      "width": 4,
+      "values": [
+        14118
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "00003726",
+      "note": "shoreline site 17: plane 0, row 88, byte column 38"
+    },
+    {
+      "address": 101790,
+      "width": 2,
+      "values": [
+        20
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0014",
+      "note": "shoreline site 0: primary mask row 20"
+    },
+    {
+      "address": 101792,
+      "width": 2,
+      "values": [
+        19
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0013",
+      "note": "shoreline site 1: primary mask row 19"
+    },
+    {
+      "address": 101794,
+      "width": 2,
+      "values": [
+        18
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0012",
+      "note": "shoreline site 2: primary mask row 18"
+    },
+    {
+      "address": 101796,
+      "width": 2,
+      "values": [
+        16
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0010",
+      "note": "shoreline site 3: primary mask row 16"
+    },
+    {
+      "address": 101798,
+      "width": 2,
+      "values": [
+        14
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "000e",
+      "note": "shoreline site 4: primary mask row 14"
+    },
+    {
+      "address": 101800,
+      "width": 2,
+      "values": [
+        13
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "000d",
+      "note": "shoreline site 5: primary mask row 13"
+    },
+    {
+      "address": 101802,
+      "width": 2,
+      "values": [
+        11
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "000b",
+      "note": "shoreline site 6: primary mask row 11"
+    },
+    {
+      "address": 101804,
+      "width": 2,
+      "values": [
+        10
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "000a",
+      "note": "shoreline site 7: primary mask row 10"
+    },
+    {
+      "address": 101806,
+      "width": 2,
+      "values": [
+        8
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0008",
+      "note": "shoreline site 8: primary mask row 8"
+    },
+    {
+      "address": 101808,
+      "width": 2,
+      "values": [
+        5
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0005",
+      "note": "shoreline site 9: primary mask row 5"
+    },
+    {
+      "address": 101810,
+      "width": 2,
+      "values": [
+        23
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0017",
+      "note": "shoreline site 10: secondary mask row 2"
+    },
+    {
+      "address": 101812,
+      "width": 2,
+      "values": [
+        24
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0018",
+      "note": "shoreline site 11: secondary mask row 3"
+    },
+    {
+      "address": 101814,
+      "width": 2,
+      "values": [
+        27
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "001b",
+      "note": "shoreline site 12: secondary mask row 6"
+    },
+    {
+      "address": 101816,
+      "width": 2,
+      "values": [
+        30
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "001e",
+      "note": "shoreline site 13: secondary mask row 9"
+    },
+    {
+      "address": 101818,
+      "width": 2,
+      "values": [
+        33
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0021",
+      "note": "shoreline site 14: secondary mask row 12"
+    },
+    {
+      "address": 101820,
+      "width": 2,
+      "values": [
+        35
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0023",
+      "note": "shoreline site 15: secondary mask row 14"
+    },
+    {
+      "address": 101822,
+      "width": 2,
+      "values": [
+        36
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0024",
+      "note": "shoreline site 16: secondary mask row 15"
+    },
+    {
+      "address": 101824,
+      "width": 2,
+      "values": [
+        38
+      ],
+      "symbols": [
+        null
+      ],
+      "bytes": "0026",
+      "note": "shoreline site 17: secondary mask row 17"
+    },
+    {
+      "address": 101892,
+      "width": 2,
+      "values": [
+        0,
+        1,
+        320,
+        321,
+        480,
+        481,
+        800,
+        801
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "000000010140014101e001e103200321",
+      "note": "paired foam offset words 0..7"
+    },
+    {
+      "address": 101908,
+      "width": 2,
+      "values": [
+        960,
+        961,
+        1120,
+        1121,
+        1280,
+        1281,
+        1440,
+        1441
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "03c003c1046004610500050105a005a1",
+      "note": "paired foam offset words 8..15"
+    },
+    {
+      "address": 101924,
+      "width": 2,
+      "values": [
+        1600,
+        1601,
+        1760,
+        1761,
+        1920,
+        1921,
+        2080,
+        2081
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0640064106e006e10780078108200821",
+      "note": "paired foam offset words 16..23"
+    },
+    {
+      "address": 101940,
+      "width": 2,
+      "values": [
+        2240,
+        2241,
+        322,
+        323,
+        482,
+        483,
+        802,
+        803
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "08c008c10142014301e201e303220323",
+      "note": "paired foam offset words 24..31"
+    },
+    {
+      "address": 101956,
+      "width": 2,
+      "values": [
+        1122,
+        1123,
+        1442,
+        1443,
+        1762,
+        1763,
+        1922,
+        1923
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0462046305a205a306e206e307820783",
+      "note": "paired foam offset words 32..39"
+    },
+    {
+      "address": 101972,
+      "width": 2,
+      "values": [
+        2082,
+        2083,
+        2242,
+        2243,
+        2402,
+        2403,
+        2562,
+        2563
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0822082308c208c3096209630a020a03",
+      "note": "paired foam offset words 40..47"
+    },
+    {
+      "address": 101988,
+      "width": 2,
+      "values": [
+        2882,
+        2883,
+        644,
+        645,
+        804,
+        805,
+        964,
+        965
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0b420b43028402850324032503c403c5",
+      "note": "paired foam offset words 48..55"
+    },
+    {
+      "address": 102004,
+      "width": 2,
+      "values": [
+        1124,
+        1125,
+        1284,
+        1285,
+        1444,
+        1445,
+        1444,
+        1125
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "046404650504050505a405a505a40465",
+      "note": "paired foam offset words 56..63"
+    },
+    {
+      "address": 102020,
+      "width": 2,
+      "values": [
+        2566,
+        2567,
+        2886,
+        2887,
+        3046,
+        3047,
+        3366,
+        3367
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0a060a070b460b470be60be70d260d27",
+      "note": "right-bank foam offset words 0..7"
+    },
+    {
+      "address": 102036,
+      "width": 2,
+      "values": [
+        1610,
+        1611,
+        1770,
+        1771,
+        1930,
+        1931,
+        2090,
+        2091
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "064a064b06ea06eb078a078b082a082b",
+      "note": "right-bank foam offset words 8..15"
+    },
+    {
+      "address": 102052,
+      "width": 2,
+      "values": [
+        1930,
+        1931,
+        1932,
+        1933,
+        2092,
+        2093,
+        2252,
+        2253
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "078a078b078c078d082c082d08cc08cd",
+      "note": "right-bank foam offset words 16..23"
+    },
+    {
+      "address": 102068,
+      "width": 2,
+      "values": [
+        2412,
+        2413,
+        1776,
+        1777,
+        1936,
+        1937,
+        1776,
+        1777
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "096c096d06f006f10790079106f006f1",
+      "note": "right-bank foam offset words 24..31"
+    },
+    {
+      "address": 102084,
+      "width": 2,
+      "values": [
+        2080,
+        2081,
+        2080,
+        2081,
+        1922,
+        1923,
+        2242,
+        2243
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "08200821082008210782078308c208c3",
+      "note": "left-bank foam offset words 0..7"
+    },
+    {
+      "address": 102100,
+      "width": 2,
+      "values": [
+        2562,
+        2563,
+        2882,
+        2883,
+        3202,
+        3203,
+        3522,
+        3523
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0a020a030b420b430c820c830dc20dc3",
+      "note": "left-bank foam offset words 8..15"
+    },
+    {
+      "address": 102116,
+      "width": 2,
+      "values": [
+        2402,
+        2403,
+        3362,
+        3363,
+        1764,
+        1765,
+        2084,
+        2085
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "096209630d220d2306e406e508240825",
+      "note": "left-bank foam offset words 16..23"
+    },
+    {
+      "address": 102132,
+      "width": 2,
+      "values": [
+        2404,
+        2405,
+        2724,
+        2725,
+        3044,
+        3045,
+        3364,
+        3365
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "096409650aa40aa50be40be50d240d25",
+      "note": "left-bank foam offset words 24..31"
+    },
+    {
+      "address": 102148,
+      "width": 2,
+      "values": [
+        1286,
+        1287,
+        1446,
+        1447,
+        1606,
+        1607,
+        1766,
+        1767
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0506050705a605a70646064706e606e7",
+      "note": "left-bank foam offset words 32..39"
+    },
+    {
+      "address": 102164,
+      "width": 2,
+      "values": [
+        1766,
+        1767,
+        1926,
+        1927,
+        2246,
+        2247,
+        2566,
+        2567
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "06e606e70786078708c608c70a060a07",
+      "note": "left-bank foam offset words 40..47"
+    },
+    {
+      "address": 102180,
+      "width": 2,
+      "values": [
+        2726,
+        2727,
+        2886,
+        2887,
+        3046,
+        3047,
+        3206,
+        3207
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "0aa60aa70b460b470be60be70c860c87",
+      "note": "left-bank foam offset words 48..55"
+    },
+    {
+      "address": 102196,
+      "width": 2,
+      "values": [
+        1928,
+        1929,
+        2088,
+        2089,
+        2248,
+        2249,
+        2408,
+        2409
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "078807890828082908c808c909680969",
+      "note": "left-bank foam offset words 56..63"
+    },
+    {
+      "address": 102800,
+      "width": 1,
+      "values": [
+        31,
+        1,
+        31,
+        31,
+        2,
+        28,
+        6,
+        30,
+        2,
+        30,
+        1,
+        31,
+        31,
+        1,
+        3,
+        29
+      ],
+      "symbols": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "bytes": "1f011f1f021c061e021e011f1f01031d",
+      "note": "byte drift additions, reduced modulo 32; indices 0..15"
+    }
+  ],
+  "limits": [
+    "A stored tail is outside the specified bounded consumer; arbitrary other accesses are not excluded.",
+    "Reflection fields are plane words and shoreline/foam values are framebuffer-relative offsets, not CPU pointers.",
+    "Drift entries are bytes used modulo 32, not a signed-word table.",
+    "Formatting preserves table contents, code, scheduling, hardware register writes and all original bytes.",
+    "No emulator run, newly observed screen behavior or measured timing is claimed."
+  ]
+}

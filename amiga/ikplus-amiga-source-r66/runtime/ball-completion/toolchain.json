@@ -1,0 +1,113 @@
+{
+  "schema": "ikplus-r25-local-toolchain/1",
+  "root": "/workspace/scratch/b68f8ee7a366/local-r25",
+  "baseline_project": "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r25",
+  "baseline_content_revision_at_verification": "R24",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0",
+  "cmake": {
+    "version": "4.4.4",
+    "executable": "/workspace/scratch/b68f8ee7a366/local-r25/venv/bin/cmake"
+  },
+  "native_observer": {
+    "executable": "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+    "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9",
+    "core_repository": "https://github.com/vAmigaWeb/vAmigaWeb.git",
+    "core_commit": "42bdfa2f70c0f1a34d6bad74a378c021cf04e42a",
+    "core_version": "4.3.6",
+    "core_checkout": "/workspace/scratch/b68f8ee7a366/local-r25/vAmigaWeb",
+    "observer_source": "runtime/coverage/trace_main.cpp",
+    "observer_source_sha256": "feefebe59d9d88e3df67e8086f8ccfe93d0ca225605d5462579e4460cab7aa2c",
+    "patch": "runtime/coverage/vAmiga-core.patch",
+    "patch_sha256": "6fe76335e741312e83cd6d6d8f020a43252a0765f84b10c3a996f206a90936e4",
+    "patch_applied_unchanged": true,
+    "reverse_patch_check_passed": true,
+    "build_type": "Release",
+    "build_parallelism": 4,
+    "archives": [
+      "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/VACore/libVACore.a",
+      "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/VACore/ThirdParty/liblz4.a",
+      "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/VACore/ThirdParty/xdms/libxdms.a"
+    ],
+    "bit_identical_to_prior_compiled_executable_claimed": false
+  },
+  "vasm": {
+    "repository": "https://github.com/StarWolf3000/vasm-mirror.git",
+    "commit": "a13e7e728a3dd5a9ba468bf479119e0bc23e70fd",
+    "executable": "/workspace/scratch/b68f8ee7a366/local-r25/vasm/vasmm68k_mot",
+    "sha256": "08e35c3eabfcb801f014d75f1c975fbdda55d31b1d58c9d9bd9046e565d04347",
+    "version": "2.0f",
+    "m68k_backend": "2.8c",
+    "motorola_syntax": "3.19f",
+    "build_command": "make CPU=m68k SYNTAX=mot -j4"
+  },
+  "ira": {
+    "repository": "https://github.com/AmigaPorts/ira.git",
+    "commit": "bb7c11384a32c409341fdb0d16d715b7959a0290",
+    "executable": "/workspace/scratch/b68f8ee7a366/local-r25/ira-amigaports/ira",
+    "sha256": "8e0594396e555438b22e99b6e684b15d11cbd43028d7d96e89df504e85c0ba7e",
+    "version": "2.09",
+    "build_command": "mkdir -p obj && make -j4",
+    "source_edited": false,
+    "build_notes": [
+      "The upstream Makefile requires the obj directory to be created first.",
+      "GCC emitted legacy printf-format and unchecked-fread warnings; compilation and linking succeeded without source changes."
+    ]
+  },
+  "amiga_includes": {
+    "repository": "https://github.com/meithecatte/amiga-includes.git",
+    "commit": "899280c5bf164b439f0c025fb9fd5886bc83ccb5",
+    "include_directory": "/workspace/scratch/b68f8ee7a366/local-r25/amiga-includes/Include"
+  },
+  "verification": {
+    "assembly": {
+      "passed": true,
+      "log": "/workspace/scratch/b68f8ee7a366/local-r25/assembly-verification.txt",
+      "output": "/workspace/scratch/b68f8ee7a366/local-r25/r24-reference.bin",
+      "bytes": 362496,
+      "sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+      "maintained_label_addresses_matched": 2643,
+      "maintained_label_addresses_total": 2643,
+      "source_constants_matched": 39,
+      "source_constants_total": 39,
+      "audio_include_constants_matched": 10,
+      "audio_include_constants_total": 10
+    },
+    "shield_visible": {
+      "output": "/workspace/scratch/b68f8ee7a366/local-r25/shield-visible-smoke",
+      "snapshot": "runtime/checkpoints/shield-entry.vasnap",
+      "frames": 400,
+      "sample_every": 25,
+      "input_events": 0,
+      "physical_watch": true,
+      "instruction_coverage": true,
+      "ordinary_trace_records": 19,
+      "reference_trace": "runtime/evidence/shield-visible/trace.jsonl",
+      "all_normalized_trace_records_equal": true,
+      "normalization_excluded_fields": ["snapshot", "dispatch_logging", "coverage_enabled", "elapsed_seconds", "frames_per_second"],
+      "total_dispatches": 4972222,
+      "coverage_complete": true,
+      "fixture": false,
+      "physical_records_dropped": 0,
+      "physical_io_failed": false,
+      "limitation": "Retained shield-visible evidence contains no final snapshot or framebuffer, so the old-vs-new shield comparison covers recorded state and stop events, not full state bytes."
+    },
+    "startup_control": {
+      "output": "/workspace/scratch/b68f8ee7a366/local-r25/startup-smoke",
+      "report": "/workspace/scratch/b68f8ee7a366/local-r25/startup-smoke/coverage-equivalence.json",
+      "frames": 3000,
+      "passed": true,
+      "reference": "runtime/physical-evidence/control-observed",
+      "encoded_snapshot_bytes": 2781197,
+      "encoded_snapshot_differing_bytes_except_timestamp": 0,
+      "decoded_snapshot_bytes": 11389767,
+      "decoded_snapshot_differing_bytes_except_timestamp": 0,
+      "framebuffer_bytes": 856383,
+      "framebuffer_differing_bytes": 0,
+      "snapshot_normalization": "Only the eight thumbnail timestamp bytes are ignored, as implemented by the unchanged compare-runtime-state.py.",
+      "input_events_equal": true,
+      "replay_configuration_equal": true,
+      "serialized_configuration_equal": true,
+      "summary_except_performance_equal": true
+    }
+  }
+}

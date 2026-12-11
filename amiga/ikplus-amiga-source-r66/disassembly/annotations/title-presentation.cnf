@@ -1,0 +1,200 @@
+; R4 title presentation. Ranges are end-exclusive; inline palettes, stage
+; pointers, puzzle schedules, Copper words and state remain data.
+
+CODE $002A98 - $002B02
+CODE $002B86 - $002B88
+CODE $002B8C - $002C54
+CODE $002CB8 - $002D3C
+CODE $002FE2 - $00306C
+CODE $00308E - $00312C
+CODE $004E20 - $004E36
+CODE $004E56 - $004E6A
+CODE $004E8A - $004F02
+CODE $004F22 - $004F32
+CODE $004F52 - $004F62
+CODE $004F82 - $004F92
+CODE $004FB2 - $004FE2
+CODE $005002 - $005012
+CODE $005032 - $005042
+CODE $005062 - $005116
+CODE $005136 - $005180
+CODE $005206 - $0052CC
+CODE $0053CA - $0055DA
+CODE $0055DE - $00578C
+CODE $0058E0 - $005974
+CODE $0059BE - $005B30
+
+LABEL AlternateTitlePuzzleLayout $00062A
+LABEL TitlePaletteStepCounter $00095E
+LABEL TitleStageIndex $000960
+LABEL TitleStageAdvanceRequested $000962
+LABEL TitleScriptFinished $000964
+LABEL TitleStageTicks $000966
+LABEL TitleExitFrameCount $000968
+LABEL TitleFighterPreviewReady $00096A
+LABEL TitlePreviewFrame $00096C
+LABEL TitleHelpColorCursor $00096E
+LABEL TitleHelpRotationCycles $000970
+LABEL TitleHelpRotationSteps $000972
+LABEL TitleHelpColorDelay $000974
+
+LABEL RunTitlePresentation $0024AC
+LABEL TitleFighterPreviewLoop $0025F0
+LABEL TitleLargeHistoryPointers $0026EE
+LABEL TitleSmallHistoryPointers $00272E
+LABEL TitleReplicaPhaseOffsets $00276E
+LABEL TitleReplicaMirrorFlags $002785
+LABEL TitleReplicaHeights $00279B
+LABEL TitleReplicaDestinations $0027B2
+LABEL DrawTitleFighterReplicas $00280A
+LABEL CaptureHalfSizeFighterMask $0028C8
+LABEL CaptureQuarterSizeFighterMask $00290C
+LABEL CompressTitleMaskWords $00294A
+LABEL ReverseTitleMaskWord $00299C
+LABEL BlitTitleFighterReplica $0029E0
+LABEL TitleBlackPalette $002A1A
+LABEL TitleParticleBasePalette $002A3A
+LABEL TitleCurrentPalette $002A5A
+LABEL ResetTitleStageState $002A7A
+LABEL StepTitlePresentation $002A98
+LABEL TitleStageHandlers $002B02
+LABEL TitleStageIdle $002B86
+LABEL TitleWipeRasterOffset $002B88
+LABEL TitleParticleColorCursor $002B8A
+LABEL TitleStageInitializeParticles $002B8C
+LABEL TitleStageAnimateParticles $002BA4
+LABEL TitleParticleLatePaletteA $002C54
+LABEL TitleParticleLatePaletteB $002C64
+LABEL TitleParticleColorRamp $002C74
+LABEL SelectTitleWipeCopper $002CB8
+LABEL UpdateTitleWipeCopperWaits $002CD0
+LABEL TitleWipeCopperList $002D3C
+LABEL TitleWipeWait0 $002D68
+LABEL TitleWipeWait1 $002D8C
+LABEL TitleWipeWait2 $002DB0
+LABEL TitleWipeWait3 $002DD4
+LABEL TitleWipeWait4 $002DF8
+LABEL TitleWipeWait5 $002E1C
+LABEL TitleWipeWait6 $002E40
+LABEL TitleWipeWait7 $002E64
+LABEL TitleWipeWait8 $002E88
+LABEL TitleRandomWord $002E94
+LABEL TitleParticleStartPatterns $002EDC
+LABEL TitleParticleStartPatternPointers $002F0C
+LABEL TitleParticleSeedPatternIndex $002F1C
+LABEL InitializeTitleParticles $002F1E
+LABEL TitleParticleDirectionSetA $002FBA
+LABEL TitleParticleDirectionSetB $002FCA
+LABEL TitleParticleDirectionSetPointers $002FDA
+LABEL RedirectTitleLeadingParticles $002FE2
+LABEL TitleParticleBitMasks $00306E
+LABEL StepAndDrawTitleParticles $00308E
+LABEL TitleParticleRecords $00312C
+
+LABEL TitleStageFinishParticleMotion $004E20
+LABEL TitleParticleAccentPalette $004E36
+LABEL TitleStageFadeParticleAccent $004E56
+LABEL TitleParticleBlackTarget $004E6A
+LABEL TitleStageFadeParticlesToBlack $004E8A
+LABEL TitleStageClearScreen $004E9E
+LABEL TitleStageDrawLogo $004ED8
+LABEL TitleStageDrawUpperCredits $004EE6
+LABEL TitleStageDrawLowerCredits $004EF4
+LABEL TitleLogoPalette1 $004F02
+LABEL TitleStageFadeLogoPalette1 $004F22
+LABEL TitleLogoPalette2 $004F32
+LABEL TitleStageFadeLogoPalette2 $004F52
+LABEL TitleLogoPalette3 $004F62
+LABEL TitleStageFadeLogoPalette3 $004F82
+LABEL TitlePreviewReadyPalette $004F92
+LABEL TitleStageRevealFighterPreview $004FB2
+LABEL TitleStageHold300Ticks $004FD0
+LABEL TitleRedCreditPalette $004FE2
+LABEL TitleStageFadeCreditsRed $005002
+LABEL TitleHiddenCreditPalette $005012
+LABEL TitleStageHideCredits $005032
+LABEL TitleIsolatedCreditPalette $005042
+LABEL TitleStageIsolateCredits $005062
+LABEL TitleStageHold50Ticks $005082
+LABEL TitleStageFadeCreditsOut $005094
+LABEL TitleStagePrepareHelpColors $0050A4
+LABEL TitleStageClearCenterPanel $0050C2
+LABEL TitleStageHold20Ticks $005104
+LABEL TitlePuzzlePalette $005116
+LABEL TitleStageInitializePuzzle $005136
+LABEL TitlePuzzleTilesCopied $005180
+LABEL TitlePuzzleDestinationTile $005182
+LABEL TitlePuzzleTileStride $005184
+LABEL TitlePuzzleStrideChoices $005186
+LABEL TitlePuzzleTileMapA $00518E
+LABEL TitlePuzzleTileMapB $0051CA
+LABEL TitleStageRevealPuzzleTiles $005206
+LABEL GetTitlePuzzleTileAddress $0052A0
+LABEL TitlePuzzleShiftPixels $0052CC
+LABEL TitlePuzzleMoveIndex $0052CE
+LABEL TitlePuzzleMoveFinished $0052D0
+LABEL TitlePuzzleMoveColumnsA $0052D2
+LABEL TitlePuzzleMoveRowsA $0052EE
+LABEL TitlePuzzleMoveLengthsA $00530A
+LABEL TitlePuzzleMoveDirectionsA $005326
+LABEL TitlePuzzleMoveColumnsB $005342
+LABEL TitlePuzzleMoveRowsB $005360
+LABEL TitlePuzzleMoveLengthsB $00537E
+LABEL TitlePuzzleMoveDirectionsB $00539C
+LABEL TitlePuzzleShiftHandlers $0053BA
+LABEL TitleStageSlidePuzzleStrips $0053CA
+LABEL ShiftTitlePuzzleStripRight $005470
+LABEL ShiftTitlePuzzleStripLeft $0054B4
+LABEL ShiftTitlePuzzleStripUp $005504
+LABEL ShiftTitlePuzzleStripDown $005552
+LABEL TitleStageHoldPuzzle200Ticks $0055A4
+LABEL CycleTitlePuzzleColors $0055BC
+LABEL TitleSplitTicksLeft $0055DA
+LABEL TitleSplitPassesLeft $0055DC
+LABEL TitleStageInitializeCardSplit $0055DE
+LABEL TitleStageSplitCard $0055F6
+LABEL ShiftTitleCardHorizontally $00562E
+LABEL ShiftTitleCardVertically $0056AA
+LABEL TitleStageDrawHelpPanel $005712
+LABEL FadeTitlePaletteTowardTarget $005720
+LABEL TitleHelpColorLeadIn $00578C
+LABEL TitleHelpColorStream $00579C
+LABEL TitleStageAnimateHelpColors $0058E0
+LABEL CopyTitleLogoPanel $005974
+LABEL MaskTitleUpperCredits $0059BE
+LABEL MaskTitleLowerCredits $0059D2
+LABEL MaskTitleCreditRows $0059E2
+LABEL CopyTitleCreditsPanel $005A3E
+LABEL PromoteTitleCreditPixelsToHighPalette $005AC6
+LABEL CopyTitleHelpPanel $005AF2
+
+LABEL TitleGraphicsSheet $0248CA
+LABEL TitleHelpPanelBitmap $0248DE
+LABEL TitleCreditsBitmap $0293CA
+LABEL TitlePublisherCardBitmap $0293DE
+LABEL TitleLowerCreditsBitmap $02ACCA
+
+
+
+
+COMMENT $002AFE A0 comes from TitleStageHandlers; this is a verified indirect stage call.
+
+
+
+
+COMMENT $005218 The mask is literally zero, so this branch does not throttle the tile step.
+COMMENT $0053D4 This second zero mask likewise leaves the strip step unthrottled.
+COMMENT $005458 Indirect callback from TitlePuzzleShiftHandlers: right, down, left or up.
+
+
+
+
+
+
+BANNER $0248CA TITLE GRAPHICS SHEET: STORED AND RUNTIME LAYOUTS DIFFER
+BANNER $0248CA Logo, controls, Archer Maclean/Dave Lowe credits and a production/publisher
+BANNER $0248CA card supply the presentation's panels. The loaded sheet has twenty groups of
+BANNER $0248CA four plane words per scanline. Startup $1BF8 rearranges each 160-byte row
+BANNER $0248CA into four 40-byte plane rows, in place, for 200 scanlines. The title
+BANNER $0248CA routines address that converted runtime layout. Raw file bytes must not be
+BANNER $0248CA decoded with runtime plane offsets.

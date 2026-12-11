@@ -1,0 +1,1312 @@
+{
+  "addresses": [
+    1580,
+    2266,
+    2307,
+    4476,
+    7382,
+    9566,
+    22062,
+    38624,
+    100442,
+    100443,
+    100444,
+    100445,
+    102212,
+    104300
+  ],
+  "new_rendered_comment_lines": 76,
+  "new_revision": "R62",
+  "note": "Exact R61 comments replaced or extended by the naming and uncertainty audit authority.",
+  "old_listing_comments": {
+    "$00062C": {
+      "comment_indices": [
+        336,
+        337,
+        338
+      ],
+      "comments": [
+        "Cleared as one word during startup; no dedicated field use is identified.",
+        "Computed random-service reads can sample either byte. That generic access",
+        "does not establish a field-specific consumer."
+      ],
+      "entry_index": 339,
+      "label_indices": [
+        335
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 339
+    },
+    "$0008DA": {
+      "comment_indices": [
+        1087,
+        1088,
+        1089
+      ],
+      "comments": [
+        "Bonus setup writes byte 3 here; no dedicated field use is identified.",
+        "The surrounding DS.W grouping does not make this a word-sized field.",
+        "A computed random-service read can sample it without assigning ownership."
+      ],
+      "entry_index": 1090,
+      "label_indices": [
+        1086
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 1090
+    },
+    "$000903": {
+      "comment_indices": [
+        1159,
+        1160,
+        1161
+      ],
+      "comments": [
+        "Cleared for a new session; no dedicated field use is known.",
+        "The occupancy map begins at $904. Generic random-service sampling does not make",
+        "this byte an element before that map."
+      ],
+      "entry_index": 1162,
+      "label_indices": [
+        1158
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 1162
+    },
+    "$00117C": {
+      "comment_indices": [
+        2025,
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031,
+        2032,
+        2033,
+        2034,
+        2035,
+        2036,
+        2037,
+        2038
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FAILED DISK STATUS SELECTS THE SPECIAL AUXILIARY MESSAGE",
+        "WHAT THE PLAYER SEES:",
+        "A failed startup check can select auxiliary message 24 during",
+        "fighting. Its later renderer contains a code-writing path;",
+        "the resulting screen and timing have not been reproduced.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The preceding compare requires FightTimeBcd=$26. Absolute",
+        "short $FE4A sign-extends to $FFFFFE4A; displacement 2000",
+        "wraps the effective address to $061A, StartupDiskCheckFailed.",
+        "Nonzero writes hold=200 and ID=24 at $1188/$118E. This can",
+        "repeat while the time remains $26. The later hold decrement",
+        "still requires mode 1 and slot 0's move other than $1C.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2040,
+      "label_indices": [
+        2039
+      ],
+      "label_offsets": [
+        14
+      ],
+      "row_index": 2040
+    },
+    "$001CD6": {
+      "comment_indices": [
+        3267,
+        3268,
+        3269,
+        3270,
+        3271,
+        3272,
+        3273
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COPY THE BACKGROUND TO BOTH FIXED FRAMEBUFFERS",
+        "Input: none. Copy 16,000 words (32,000 bytes) from BackgroundBitmap to",
+        "$78000 and $70000. Each source word is read twice, once for each screen.",
+        "Return: A0=$342CA, A1=$7FD00, A2=$77D00 and D0.W=$FFFF; D0 upper is kept.",
+        "Display/draw pointers and the separate one-bit contact buffers are unchanged.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3275,
+      "label_indices": [
+        3274
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 3275
+    },
+    "$00255E": {
+      "comment_indices": [
+        3846,
+        3847,
+        3848,
+        3849,
+        3850,
+        3851,
+        3852,
+        3853
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE TITLE PREVIEW HISTORY",
+        "Clear sixteen large 800-byte masks and sixteen small 200-byte masks at",
+        "$68E20. The useful normal-history area is 16000 bytes. D7=$0FA0 with",
+        "DBF writes 4001 longwords, so this loop also clears four bytes at $6CCA0.",
+        "The preceding two-screen clear already blanks the reflected banks at",
+        "$78000. These history buffers are runtime work memory, not stored artwork.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3855,
+      "label_indices": [
+        3854
+      ],
+      "label_offsets": [
+        8
+      ],
+      "row_index": 3855
+    },
+    "$00562E": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 5882,
+      "label_indices": [
+        5881
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 5882
+    },
+    "$0096E0": {
+      "comment_indices": [
+        12137,
+        12138,
+        12139,
+        12140,
+        12141,
+        12142
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE FOUR BONUS CONTACT IMAGES",
+        "Clear two fighter-mask buffers and two secondary-mask buffers. Each block is",
+        "8000 bytes: 200 rows of forty bytes. The helper writes ten zero longwords",
+        "per row; callers pass D7=199 for exactly 200 rows.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 12144,
+      "label_indices": [
+        12143
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 12144
+    },
+    "$01885A": {
+      "comment_indices": [
+        23236,
+        23237,
+        23238,
+        23239,
+        23240,
+        23241,
+        23242,
+        23243,
+        23244,
+        23245,
+        23247
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "UNRESOLVED SCENERY BYTES",
+        "These four bytes have known writes but no dedicated reader or",
+        "separate visible effect.",
+        "$1885A is cleared for a basic event. $1885B and $1885C are cleared by",
+        "reset. $1885D receives one of four loaded zero defaults on bounded normal",
+        "entries. Do not infer meanings from adjacency. Bounded water and random",
+        "address analyses do not read them. Other computed access is not",
+        "proved absent.",
+        "------------------------------------------------------------------------------",
+        "Cleared during basic scenery placement."
+      ],
+      "entry_index": 23248,
+      "label_indices": [
+        23246
+      ],
+      "label_offsets": [
+        10
+      ],
+      "row_index": 23248
+    },
+    "$01885B": {
+      "comment_indices": [
+        23250
+      ],
+      "comments": [
+        "Cleared by scenery reset; no dedicated use is identified."
+      ],
+      "entry_index": 23251,
+      "label_indices": [
+        23249
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 23251
+    },
+    "$01885C": {
+      "comment_indices": [
+        23253
+      ],
+      "comments": [
+        "Cleared by scenery reset; no dedicated use is identified."
+      ],
+      "entry_index": 23254,
+      "label_indices": [
+        23252
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 23254
+    },
+    "$01885D": {
+      "comment_indices": [
+        23256
+      ],
+      "comments": [
+        "Receives BasicSceneryGroupDefaults[group]; the four loaded entries are zero."
+      ],
+      "entry_index": 23257,
+      "label_indices": [
+        23255
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 23257
+    },
+    "$018F44": {
+      "comment_indices": [
+        23728,
+        23729,
+        23730,
+        23731,
+        23732,
+        23733
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW AND RELOCATE WATER FOAM",
+        "Write eight state-controlled foam patterns into both fixed framebuffers.",
+        "A mark chooses a new table position only when the byte just written is zero.",
+        "The update uses current water phases and MasterVBlankTick; no random call occurs.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 23735,
+      "label_indices": [
+        23734
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 23735
+    },
+    "$01976C": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 24530,
+      "label_indices": [],
+      "label_offsets": [],
+      "row_index": 24530
+    }
+  },
+  "old_rendered_comment_lines": 64,
+  "old_upstream_comments": {
+    "$00062C": {
+      "comment_indices": [
+        187,
+        188,
+        189
+      ],
+      "comments": [
+        "Cleared as one word during startup; no dedicated field use is identified.",
+        "Computed random-service reads can sample either byte. That generic access",
+        "does not establish a field-specific consumer."
+      ],
+      "entry_index": 190,
+      "label_indices": [
+        186
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 190
+    },
+    "$0008DA": {
+      "comment_indices": [
+        938,
+        939,
+        940
+      ],
+      "comments": [
+        "Bonus setup writes byte 3 here; no dedicated field use is identified.",
+        "The surrounding DS.W grouping does not make this a word-sized field.",
+        "A computed random-service read can sample it without assigning ownership."
+      ],
+      "entry_index": 941,
+      "label_indices": [
+        937
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 941
+    },
+    "$000903": {
+      "comment_indices": [
+        1010,
+        1011,
+        1012
+      ],
+      "comments": [
+        "Cleared for a new session; no dedicated field use is known.",
+        "The occupancy map begins at $904. Generic random-service sampling does not make",
+        "this byte an element before that map."
+      ],
+      "entry_index": 1013,
+      "label_indices": [
+        1009
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 1013
+    },
+    "$00117C": {
+      "comment_indices": [
+        1750,
+        1751,
+        1752,
+        1753,
+        1754,
+        1755,
+        1756,
+        1757,
+        1758,
+        1759,
+        1760,
+        1761,
+        1762,
+        1763
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FAILED DISK STATUS SELECTS THE SPECIAL AUXILIARY MESSAGE",
+        "WHAT THE PLAYER SEES:",
+        "A failed startup check can select auxiliary message 24 during",
+        "fighting. Its later renderer contains a code-writing path;",
+        "the resulting screen and timing have not been reproduced.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The preceding compare requires FightTimeBcd=$26. Absolute",
+        "short $FE4A sign-extends to $FFFFFE4A; displacement 2000",
+        "wraps the effective address to $061A, StartupDiskCheckFailed.",
+        "Nonzero writes hold=200 and ID=24 at $1188/$118E. This can",
+        "repeat while the time remains $26. The later hold decrement",
+        "still requires mode 1 and slot 0's move other than $1C.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 1765,
+      "label_indices": [
+        1764
+      ],
+      "label_offsets": [
+        14
+      ],
+      "row_index": 1765
+    },
+    "$001CD6": {
+      "comment_indices": [
+        2824,
+        2825,
+        2826,
+        2827,
+        2828,
+        2829,
+        2830
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COPY THE BACKGROUND TO BOTH FIXED FRAMEBUFFERS",
+        "Input: none. Copy 16,000 words (32,000 bytes) from BackgroundBitmap to",
+        "$78000 and $70000. Each source word is read twice, once for each screen.",
+        "Return: A0=$342CA, A1=$7FD00, A2=$77D00 and D0.W=$FFFF; D0 upper is kept.",
+        "Display/draw pointers and the separate one-bit contact buffers are unchanged.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2832,
+      "label_indices": [
+        2831
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 2832
+    },
+    "$00255E": {
+      "comment_indices": [
+        3411,
+        3412,
+        3413,
+        3414,
+        3415,
+        3416,
+        3417,
+        3418
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE TITLE PREVIEW HISTORY",
+        "Clear sixteen large 800-byte masks and sixteen small 200-byte masks at",
+        "$68E20. The useful normal-history area is 16000 bytes. D7=$0FA0 with",
+        "DBF writes 4001 longwords, so this loop also clears four bytes at $6CCA0.",
+        "The preceding two-screen clear already blanks the reflected banks at",
+        "$78000. These history buffers are runtime work memory, not stored artwork.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3420,
+      "label_indices": [
+        3419
+      ],
+      "label_offsets": [
+        8
+      ],
+      "row_index": 3420
+    },
+    "$00562E": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 5241,
+      "label_indices": [
+        5240
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 5241
+    },
+    "$0096E0": {
+      "comment_indices": [
+        11273,
+        11274,
+        11275,
+        11276,
+        11277,
+        11278
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE FOUR BONUS CONTACT IMAGES",
+        "Clear two fighter-mask buffers and two secondary-mask buffers. Each block is",
+        "8000 bytes: 200 rows of forty bytes. The helper writes ten zero longwords",
+        "per row; callers pass D7=199 for exactly 200 rows.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 11280,
+      "label_indices": [
+        11279
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 11280
+    },
+    "$01885A": {
+      "comment_indices": [
+        21752,
+        21753,
+        21754,
+        21755,
+        21756,
+        21757,
+        21758,
+        21759,
+        21760,
+        21761,
+        21763
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "UNRESOLVED SCENERY BYTES",
+        "These four bytes have known writes but no dedicated reader or",
+        "separate visible effect.",
+        "$1885A is cleared for a basic event. $1885B and $1885C are cleared by",
+        "reset. $1885D receives one of four loaded zero defaults on bounded normal",
+        "entries. Do not infer meanings from adjacency. Bounded water and random",
+        "address analyses do not read them. Other computed access is not",
+        "proved absent.",
+        "------------------------------------------------------------------------------",
+        "Cleared during basic scenery placement."
+      ],
+      "entry_index": 21764,
+      "label_indices": [
+        21762
+      ],
+      "label_offsets": [
+        10
+      ],
+      "row_index": 21764
+    },
+    "$01885B": {
+      "comment_indices": [
+        21766
+      ],
+      "comments": [
+        "Cleared by scenery reset; no dedicated use is identified."
+      ],
+      "entry_index": 21767,
+      "label_indices": [
+        21765
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 21767
+    },
+    "$01885C": {
+      "comment_indices": [
+        21769
+      ],
+      "comments": [
+        "Cleared by scenery reset; no dedicated use is identified."
+      ],
+      "entry_index": 21770,
+      "label_indices": [
+        21768
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 21770
+    },
+    "$01885D": {
+      "comment_indices": [
+        21772
+      ],
+      "comments": [
+        "Receives BasicSceneryGroupDefaults[group]; the four loaded entries are zero."
+      ],
+      "entry_index": 21773,
+      "label_indices": [
+        21771
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 21773
+    },
+    "$018F44": {
+      "comment_indices": [
+        22216,
+        22217,
+        22218,
+        22219,
+        22220,
+        22221
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW AND RELOCATE WATER FOAM",
+        "Write eight state-controlled foam patterns into both fixed framebuffers.",
+        "A mark chooses a new table position only when the byte just written is zero.",
+        "The update uses current water phases and MasterVBlankTick; no random call occurs.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 22223,
+      "label_indices": [
+        22222
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 22223
+    },
+    "$01976C": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 22959,
+      "label_indices": [],
+      "label_offsets": [],
+      "row_index": 22959
+    }
+  },
+  "removed_annotation_directives": [
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0 CLEAR THE FOUR BONUS CONTACT IMAGES",
+      "line": 144,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0 Clear two fighter-mask buffers and two secondary-mask buffers. Each block is",
+      "line": 145,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0 8000 bytes: 200 rows of forty bytes. The helper writes ten zero longwords",
+      "line": 146,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 38624,
+      "directive": "BANNER $0096E0 per row; callers pass D7=199 for exactly 200 rows.",
+      "line": 147,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 1580,
+      "directive": "COMMENT $00062C Cleared as one word during startup; no dedicated field use is identified.",
+      "line": 5,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 1580,
+      "directive": "COMMENT $00062C Computed random-service reads can sample either byte. That generic access",
+      "line": 6,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 1580,
+      "directive": "COMMENT $00062C does not establish a field-specific consumer.",
+      "line": 7,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 2266,
+      "directive": "COMMENT $0008DA Bonus setup writes byte 3 here; no dedicated field use is identified.",
+      "line": 9,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 2266,
+      "directive": "COMMENT $0008DA The surrounding DS.W grouping does not make this a word-sized field.",
+      "line": 10,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 2266,
+      "directive": "COMMENT $0008DA A computed random-service read can sample it without assigning ownership.",
+      "line": 11,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A UNRESOLVED SCENERY BYTES",
+      "line": 116,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A These four bytes have known writes but no dedicated reader or",
+      "line": 117,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A separate visible effect.",
+      "line": 118,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A $1885A is cleared for a basic event. $1885B and $1885C are cleared by",
+      "line": 119,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A reset. $1885D receives one of four loaded zero defaults on bounded normal",
+      "line": 120,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A entries. Do not infer meanings from adjacency. Bounded water and random",
+      "line": 121,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A address analyses do not read them. Other computed access is not",
+      "line": 122,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "BANNER $01885A proved absent.",
+      "line": 123,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100442,
+      "directive": "COMMENT $01885A Cleared during basic scenery placement.",
+      "line": 124,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100443,
+      "directive": "COMMENT $01885B Cleared by scenery reset; no dedicated use is identified.",
+      "line": 126,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100444,
+      "directive": "COMMENT $01885C Cleared by scenery reset; no dedicated use is identified.",
+      "line": 128,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 100445,
+      "directive": "COMMENT $01885D Receives BasicSceneryGroupDefaults[group]; the four loaded entries are zero.",
+      "line": 130,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 2307,
+      "directive": "COMMENT $000903 Cleared for a new session; no dedicated field use is known.",
+      "line": 195,
+      "path": "disassembly/annotations/editorial-runtime-state.cnf"
+    },
+    {
+      "address": 2307,
+      "directive": "COMMENT $000903 The occupancy map begins at $904. Generic random-service sampling does not make",
+      "line": 196,
+      "path": "disassembly/annotations/editorial-runtime-state.cnf"
+    },
+    {
+      "address": 2307,
+      "directive": "COMMENT $000903 this byte an element before that map.",
+      "line": 197,
+      "path": "disassembly/annotations/editorial-runtime-state.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 COPY THE BACKGROUND TO BOTH FIXED FRAMEBUFFERS",
+      "line": 5,
+      "path": "disassembly/annotations/editorial-shared-utilities.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 Input: none. Copy 16,000 words (32,000 bytes) from BackgroundBitmap to",
+      "line": 6,
+      "path": "disassembly/annotations/editorial-shared-utilities.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 $78000 and $70000. Each source word is read twice, once for each screen.",
+      "line": 7,
+      "path": "disassembly/annotations/editorial-shared-utilities.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 Return: A0=$342CA, A1=$7FD00, A2=$77D00 and D0.W=$FFFF; D0 upper is kept.",
+      "line": 8,
+      "path": "disassembly/annotations/editorial-shared-utilities.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 Display/draw pointers and the separate one-bit contact buffers are unchanged.",
+      "line": 9,
+      "path": "disassembly/annotations/editorial-shared-utilities.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E CLEAR THE TITLE PREVIEW HISTORY",
+      "line": 5,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E Clear sixteen large 800-byte masks and sixteen small 200-byte masks at",
+      "line": 6,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E $68E20. The useful normal-history area is 16000 bytes. D7=$0FA0 with",
+      "line": 7,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E DBF writes 4001 longwords, so this loop also clears four bytes at $6CCA0.",
+      "line": 8,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E The preceding two-screen clear already blanks the reflected banks at",
+      "line": 9,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E $78000. These history buffers are runtime work memory, not stored artwork.",
+      "line": 10,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 102212,
+      "directive": "BANNER $018F44 DRAW AND RELOCATE WATER FOAM",
+      "line": 84,
+      "path": "disassembly/annotations/editorial-water-scenery.cnf"
+    },
+    {
+      "address": 102212,
+      "directive": "BANNER $018F44 Write eight state-controlled foam patterns into both fixed framebuffers.",
+      "line": 85,
+      "path": "disassembly/annotations/editorial-water-scenery.cnf"
+    },
+    {
+      "address": 102212,
+      "directive": "BANNER $018F44 A mark chooses a new table position only when the byte just written is zero.",
+      "line": 86,
+      "path": "disassembly/annotations/editorial-water-scenery.cnf"
+    },
+    {
+      "address": 102212,
+      "directive": "BANNER $018F44 The update uses current water phases and MasterVBlankTick; no random call occurs.",
+      "line": 87,
+      "path": "disassembly/annotations/editorial-water-scenery.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C FAILED DISK STATUS SELECTS THE SPECIAL AUXILIARY MESSAGE",
+      "line": 21,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C WHAT THE PLAYER SEES:",
+      "line": 22,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C   A failed startup check can select auxiliary message 24 during",
+      "line": 23,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C   fighting. Its later renderer contains a code-writing path;",
+      "line": 24,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C   the resulting screen and timing have not been reproduced.",
+      "line": 25,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C HOW THE DATA IS REPRESENTED:",
+      "line": 26,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C   The preceding compare requires FightTimeBcd=$26. Absolute",
+      "line": 27,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C   short $FE4A sign-extends to $FFFFFE4A; displacement 2000",
+      "line": 28,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C   wraps the effective address to $061A, StartupDiskCheckFailed.",
+      "line": 29,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C   Nonzero writes hold=200 and ID=24 at $1188/$118E. This can",
+      "line": 30,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C   repeat while the time remains $26. The later hold decrement",
+      "line": 31,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 4476,
+      "directive": "BANNER $00117C   still requires mode 1 and slot 0's move other than $1C.",
+      "line": 32,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    }
+  ],
+  "renames": [
+    {
+      "address": 1580,
+      "directive": "LABEL",
+      "evidence_class": "unresolved-storage",
+      "limitation": "Address and write width are established; no field-specific consumer or purpose is established.",
+      "new_name": "UnresolvedStartupWord062C",
+      "old_name": "LAB_001A"
+    },
+    {
+      "address": 2266,
+      "directive": "LABEL",
+      "evidence_class": "unresolved-storage",
+      "limitation": "Ball-bonus setup writes one byte; no field-specific reader or purpose is established.",
+      "new_name": "UnresolvedBonusByte08DA",
+      "old_name": "LAB_00F6"
+    },
+    {
+      "address": 2307,
+      "directive": "LABEL",
+      "evidence_class": "unresolved-storage",
+      "limitation": "Session setup clears one byte immediately before the occupancy map; ownership and purpose remain unresolved.",
+      "new_name": "UnresolvedSessionByte0903",
+      "old_name": "LAB_010E"
+    },
+    {
+      "address": 100442,
+      "directive": "LABEL",
+      "evidence_class": "unresolved-storage",
+      "limitation": "Basic-event placement clears one byte; no dedicated reader is established.",
+      "new_name": "UnresolvedSceneryByte1885A",
+      "old_name": "LAB_0828"
+    },
+    {
+      "address": 100443,
+      "directive": "LABEL",
+      "evidence_class": "unresolved-storage",
+      "limitation": "Scenery reset clears one byte; no dedicated reader is established.",
+      "new_name": "UnresolvedSceneryByte1885B",
+      "old_name": "LAB_0829"
+    },
+    {
+      "address": 100444,
+      "directive": "LABEL",
+      "evidence_class": "unresolved-storage",
+      "limitation": "Scenery reset clears one byte; no dedicated reader is established.",
+      "new_name": "UnresolvedSceneryByte1885C",
+      "old_name": "LAB_082A"
+    },
+    {
+      "address": 100445,
+      "directive": "LABEL",
+      "evidence_class": "producer-based-storage",
+      "limitation": "The exact producer is BasicSceneryGroupDefaults[group]; its later purpose remains unresolved.",
+      "new_name": "SceneryGroupDefaultByte",
+      "old_name": "LAB_082B"
+    },
+    {
+      "address": 421408,
+      "directive": "SYMBOL",
+      "evidence_class": "physical-contact-buffer",
+      "limitation": "First physical primary one-bit contact image.",
+      "new_name": "PrimaryContactMaskBufferA",
+      "old_name": "EXT_0009"
+    },
+    {
+      "address": 425888,
+      "directive": "SYMBOL",
+      "evidence_class": "title-work-buffer",
+      "limitation": "Fixed title-preview mask-capture base.",
+      "new_name": "TitlePreviewCaptureMaskBase",
+      "old_name": "EXT_000a"
+    },
+    {
+      "address": 429600,
+      "directive": "SYMBOL",
+      "evidence_class": "physical-contact-buffer",
+      "limitation": "Second physical primary one-bit contact image; title code also reuses part of it as history workspace.",
+      "new_name": "PrimaryContactMaskBufferB",
+      "old_name": "EXT_000b"
+    },
+    {
+      "address": 437792,
+      "directive": "SYMBOL",
+      "evidence_class": "physical-contact-buffer",
+      "limitation": "First physical secondary one-bit contact image.",
+      "new_name": "SecondaryContactMaskBufferA",
+      "old_name": "EXT_000c"
+    },
+    {
+      "address": 445984,
+      "directive": "SYMBOL",
+      "evidence_class": "physical-contact-buffer",
+      "limitation": "Second physical secondary one-bit contact image.",
+      "new_name": "SecondaryContactMaskBufferB",
+      "old_name": "EXT_000d"
+    },
+    {
+      "address": 458750,
+      "directive": "SYMBOL",
+      "evidence_class": "address-arithmetic",
+      "limitation": "Two-byte pre-base anchor used by spider drawing.",
+      "new_name": "FramebufferABaseMinus2",
+      "old_name": "EXT_000e"
+    },
+    {
+      "address": 458752,
+      "directive": "SYMBOL",
+      "evidence_class": "physical-framebuffer",
+      "limitation": "First physical 32,000-byte interleaved four-plane screen.",
+      "new_name": "FramebufferA",
+      "old_name": "EXT_000f"
+    },
+    {
+      "address": 458754,
+      "directive": "SYMBOL",
+      "evidence_class": "address-arithmetic",
+      "limitation": "Framebuffer A plus two bytes, used as an exact destination alias.",
+      "new_name": "FramebufferAPlus2",
+      "old_name": "EXT_0010"
+    },
+    {
+      "address": 458872,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Plane 3 base in the first row of framebuffer A.",
+      "new_name": "FramebufferAPlane3Base",
+      "old_name": "EXT_0011"
+    },
+    {
+      "address": 461312,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Plane 0, row 16 in framebuffer A.",
+      "new_name": "FramebufferAPlane0Row16",
+      "old_name": "EXT_0012"
+    },
+    {
+      "address": 465162,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 0, row 40, x=80 pixels.",
+      "new_name": "TitlePanelScreenBase",
+      "old_name": "EXT_0013"
+    },
+    {
+      "address": 468522,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 0, row 61, x=80 pixels.",
+      "new_name": "TitleCardPlane0Row61",
+      "old_name": "EXT_0014"
+    },
+    {
+      "address": 468562,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 1, row 61, x=80 pixels.",
+      "new_name": "TitleCardPlane1Row61",
+      "old_name": "EXT_0015"
+    },
+    {
+      "address": 468602,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 2, row 61, x=80 pixels.",
+      "new_name": "TitleCardPlane2Row61",
+      "old_name": "EXT_0016"
+    },
+    {
+      "address": 468642,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 3, row 61, x=80 pixels.",
+      "new_name": "TitleCardPlane3Row61",
+      "old_name": "EXT_0017"
+    },
+    {
+      "address": 468682,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 0, row 62, x=80 pixels.",
+      "new_name": "TitleCreditsScreenBase",
+      "old_name": "EXT_0018"
+    },
+    {
+      "address": 471232,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Left foam destination in framebuffer A.",
+      "new_name": "FramebufferALeftFoamBase",
+      "old_name": "EXT_0019"
+    },
+    {
+      "address": 471254,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Right foam destination in framebuffer A.",
+      "new_name": "FramebufferARightFoamBase",
+      "old_name": "EXT_001a"
+    },
+    {
+      "address": 471738,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Paired foam destination in framebuffer A.",
+      "new_name": "FramebufferAPairedFoamBase",
+      "old_name": "EXT_001b"
+    },
+    {
+      "address": 474605,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Mirrored paired-foam destination in framebuffer A.",
+      "new_name": "FramebufferAPairedFoamMirrorBase",
+      "old_name": "EXT_001c"
+    },
+    {
+      "address": 474682,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 2, row 99, x=80 pixels.",
+      "new_name": "TitleCardPlane2Row99",
+      "old_name": "EXT_001d"
+    },
+    {
+      "address": 474762,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 0, row 100, x=80 pixels.",
+      "new_name": "TitleCardPlane0Row100",
+      "old_name": "EXT_001e"
+    },
+    {
+      "address": 474842,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 2, row 100, x=80 pixels.",
+      "new_name": "TitleCardPlane2Row100",
+      "old_name": "EXT_001f"
+    },
+    {
+      "address": 475082,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 0, row 102, x=80 pixels.",
+      "new_name": "TitleLowerCreditsScreenBase",
+      "old_name": "EXT_0020"
+    },
+    {
+      "address": 480842,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 0, row 138, x=80 pixels.",
+      "new_name": "TitleCardPlane0Row138",
+      "old_name": "EXT_0021"
+    },
+    {
+      "address": 481322,
+      "directive": "SYMBOL",
+      "evidence_class": "fixed-screen-coordinate",
+      "limitation": "Framebuffer A, plane 0, row 141, x=80 pixels.",
+      "new_name": "TitleCreditsLowerClearBase",
+      "old_name": "EXT_0022"
+    },
+    {
+      "address": 490752,
+      "directive": "SYMBOL",
+      "evidence_class": "physical-framebuffer",
+      "limitation": "Exclusive end of the 32,000-byte framebuffer A allocation.",
+      "new_name": "FramebufferAEnd",
+      "old_name": "EXT_0023"
+    },
+    {
+      "address": 491518,
+      "directive": "SYMBOL",
+      "evidence_class": "address-arithmetic",
+      "limitation": "Two-byte pre-base anchor used by spider drawing.",
+      "new_name": "FramebufferBBaseMinus2",
+      "old_name": "EXT_0024"
+    },
+    {
+      "address": 491520,
+      "directive": "SYMBOL",
+      "evidence_class": "physical-framebuffer",
+      "limitation": "Second physical 32,000-byte interleaved four-plane screen.",
+      "new_name": "FramebufferB",
+      "old_name": "EXT_0025"
+    },
+    {
+      "address": 494080,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Plane 0, row 16 in framebuffer B.",
+      "new_name": "FramebufferBPlane0Row16",
+      "old_name": "EXT_0026"
+    },
+    {
+      "address": 504000,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Left foam destination in framebuffer B.",
+      "new_name": "FramebufferBLeftFoamBase",
+      "old_name": "EXT_0027"
+    },
+    {
+      "address": 504022,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Right foam destination in framebuffer B.",
+      "new_name": "FramebufferBRightFoamBase",
+      "old_name": "EXT_0028"
+    },
+    {
+      "address": 504506,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Paired foam destination in framebuffer B.",
+      "new_name": "FramebufferBPairedFoamBase",
+      "old_name": "EXT_0029"
+    },
+    {
+      "address": 507373,
+      "directive": "SYMBOL",
+      "evidence_class": "framebuffer-coordinate",
+      "limitation": "Mirrored paired-foam destination in framebuffer B.",
+      "new_name": "FramebufferBPairedFoamMirrorBase",
+      "old_name": "EXT_002a"
+    },
+    {
+      "address": 4294966858,
+      "directive": "SYMBOL",
+      "evidence_class": "signed-address-expression",
+      "limitation": "Sign-extended absolute-short value which reaches StartupDiskCheckFailed after adding 2000.",
+      "new_name": "StartupDiskCheckFailedMinus2000",
+      "old_name": "EXT_0057"
+    }
+  ],
+  "schema": "ikplus-r62-naming-uncertainty-history-v1",
+  "source_revision": "R61"
+}

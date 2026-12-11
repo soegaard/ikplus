@@ -1,0 +1,93 @@
+; R12: exact scenery-selection and periscope-script contracts.
+; Internal stages and byte scripts remain distinct; no new CODE/PTRS ranges.
+LABEL CheckScenerySelectionRequests $01924E
+LABEL ChooseRequestedFishScenery $019262
+LABEL ChooseRequestedBirdSite $019270
+LABEL CheckScenerySelectionTick $019282
+LABEL ChooseRandomSceneryGroup $019290
+LABEL InitializeBasicSceneryChoice $0192A0
+LABEL ChooseCyclicCrawlerSite $0192E8
+LABEL LoadBasicSceneryPlacement $01930C
+LABEL ChooseSceneryBirdFrameBank $019348
+LABEL ReturnScenerySelection $019364
+LABEL ChooseRequestedVisitor $019C2A
+LABEL CheckRequestedPeriscope $019C3C
+LABEL ChooseRequestedPeriscope $019C46
+LABEL ChooseRandomExtendedScenery $019C58
+LABEL MarkExtendedSceneryForInitialization $019C6A
+LABEL InitializePeriscopeSequence $01A18C
+LABEL ChoosePeriscopeScript $01A1B0
+LABEL ChoosePeriscopePosition $01A1BE
+LABEL CheckPeriscopeHold $01A1F0
+LABEL ReadPeriscopeScriptToken $01A204
+LABEL FinishPeriscopeSequence $01A22A
+LABEL DecodePeriscopeHoldToken $01A234
+LABEL MaskPeriscopeBodyFrame $01A24C
+LABEL StorePeriscopeBodyFrame $01A250
+LABEL AdvancePeriscopeScriptCursor $01A262
+LABEL StepPeriscopeWakeDelay $01A268
+LABEL AdvancePeriscopeWakeFrame $01A272
+LABEL PreparePeriscopeBodyDraw $01A292
+LABEL SelectPeriscopeBodySource $01A2C4
+LABEL DrawPeriscopeWake $01A2E0
+LABEL ReturnPeriscopeService $01A2FE
+LABEL ReturnPeriscopeRestore $01A326
+LABEL PeriscopeScript00 $01A080
+LABEL PeriscopeScript01 $01A0A4
+LABEL PeriscopeScript02 $01A0BB
+LABEL PeriscopeScript03 $01A0DB
+LABEL PeriscopeScript04 $01A0EE
+LABEL PeriscopeScript05 $01A107
+LABEL PeriscopeScript06 $01A110
+LABEL PeriscopeScript07 $01A121
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+COMMENT $01921A Masking the full word after the byte load discards inherited index bits
+COMMENT $01921A 8..15.
+COMMENT $019262 Fish request uses fixed choice $18 and skips the earlier random site draw.
+COMMENT $019270 This draw is also consumed on ordinary waiting calls where the next tick
+COMMENT $019270 gate fails.
+COMMENT $019298 D0 is zero-extended by RetailRandomByte, so signed word BGE divides ordinary
+COMMENT $019298 samples at 128.
+COMMENT $0192B0 Byte event count wraps; it is incremented only when preparing a basic group.
+COMMENT $0192EE Add 16 before masking the next cursor; an arbitrary stale byte can misindex
+COMMENT $0192EE this first placement.
+COMMENT $01932E The reset concerns shared state bytes, not all fields of every event
+COMMENT $01932E implementation.
+COMMENT $019C58 This is an additional draw after the ordinary branch's decisive value >=128.
+COMMENT $019C6A Set the shared initialization word; no selected handler call occurs here.
+COMMENT $01A18C Clear init before both random calls and reset script/hold/body/wake state as
+COMMENT $01A18C words.
+COMMENT $01A1C2 Offset bits 1..3 select position; bit 0 is ignored, unlike the separate
+COMMENT $01A1C2 script selector.
+COMMENT $01A1FA Even hold=1 bypasses token decoding after decrementing to zero.
+COMMENT $01A222 FF is checked before the high-bit hold rule and five-bit frame mask.
+COMMENT $01A23C A high-bit token can reload this hold repeatedly until its cursor phase test
+COMMENT $01A23C succeeds.
+COMMENT $01A24C Literal five-bit mask has 32 outcomes; actual stored scripts stay within 22
+COMMENT $01A24C body pointers.
+COMMENT $01A256 Read the byte addressed at $608; do not substitute another byte of a larger
+COMMENT $01A256 tick value.
+COMMENT $01A262 Cursor increments only on decode visits; hold visits never reach this
+COMMENT $01A262 instruction.
+COMMENT $01A26E BPL tests result N, not signed old_ticks<=0; old $8000 becomes $7FFF and
+COMMENT $01A26E does not advance.
+COMMENT $01A280 Signed comparison follows a wrapping word increment; modulo seven needs
+COMMENT $01A280 ordinary inputs.
+COMMENT $01A2BC FE still paints one row from frame zero and then draws the wake.
+COMMENT $01A2D6 Save the BODY address before the second painter changes
+COMMENT $01A2D6 LastSpriteDrawAddress.
+COMMENT $01A316 D6=11 is a body-first DBF counter in RestoreSceneryStrip: twelve rows, 192
+COMMENT $01A316 copied bytes.

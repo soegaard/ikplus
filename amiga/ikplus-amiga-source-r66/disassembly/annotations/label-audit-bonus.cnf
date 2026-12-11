@@ -1,0 +1,131 @@
+; R15: 101 automatic instruction labels at or above $B700.
+; Internal naming only: no new CODE/PTRS ranges, bytes or independent subroutines.
+; Evidence and limitations: docs/label-audit-bonus.json and .md.
+; Residual reachability and startup interrupt-mask limitations remain explicit.
+
+LABEL ClearBallBonusFramebufferSlots $00B744
+LABEL PresentBallBonusHitDrainFrame $00B890
+LABEL PublishBallBonusFrame $00B968
+LABEL DrawSelectedShieldStrip $00B9E0
+LABEL ReturnFromBonusShieldDraw $00BA00
+LABEL ClearNextBonusStateSlot $00BA04
+LABEL StoreBonusReactionSoundDelay $00BA82
+LABEL ReturnFromBonusReactionSound $00BA8C
+LABEL BeginEnabledBallBonusScan $00BAAC
+LABEL RequestBallDeflectionSound $00BB10
+LABEL ContinueBallAfterContactHandling $00BB4A
+LABEL MarkBallBodyContactHandled $00BC24
+LABEL AdvanceBallBonusSlotScan $00BC3A
+LABEL ReturnFromBallBonusDispatch $00BC5C
+LABEL AdvanceNonnegativeBallSpin $00BC8C
+LABEL CheckBallKindToggleGate $00BCA2
+LABEL ReturnFromBallSpritePhase $00BCD2
+LABEL CheckAlternatingBounceFlag $00BDAC
+LABEL ApplyOneShotBounceDamping $00BE1A
+LABEL CheckHorizontalBounceDamping $00BE40
+LABEL CheckUnreflectedBonusYLimit $00BE5C
+LABEL ReturnFromBonusFixedPoint $00BEB0
+LABEL ScanVacantBallSlot $00BF7C
+LABEL CommitVacantBallSlot $00BF92
+LABEL SetLeftBallSpawnOrigin $00C04E
+LABEL ResetBallSpawnDistance $00C058
+LABEL IncreaseBallSpawnSpeed $00C08C
+LABEL ReturnFromBallSpawn $00C122
+LABEL DrawNextBallShadow $00C17A
+LABEL PrepareRestoredBonusShadowHeight $00C1DA
+LABEL SelectBonusShadowHeightWindow $00C1F2
+LABEL CheckBonusShadowRightEdge $00C240
+LABEL LocateBonusShadowDestination $00C256
+LABEL ComposeBonusShadowRow $00C294
+LABEL ReturnFromBonusShadowDraw $00C2C4
+LABEL DrawNextBallSprite $00C2E8
+LABEL ClearNextBallContactFlags $00C33A
+LABEL TestNextBallContactSlot $00C360
+LABEL IntersectBallContactMasks $00C3C0
+LABEL CheckBallShieldContactResult $00C3D6
+LABEL AdvanceBallContactSlot $00C3E6
+LABEL ReturnFromShieldPoseSelection $00C4BC
+LABEL ResidualDrawHighHexNibble $00C582
+LABEL ResidualDrawLowHexNibble $00C598
+LABEL ClearBombBonusSavedPointers $00C606
+LABEL TryBombBonusPlayer $00C60E
+LABEL WaitForBombBonusOutcome $00C6AE
+LABEL BeginBombBonusHitReaction $00C6FA
+LABEL DrainBombBonusAfterHit $00C722
+LABEL PresentBombBonusHitDrainFrame $00C73E
+LABEL NextBombBonusPlayer $00C766
+LABEL FinishBombBonusRound $00C77E
+LABEL UpdateActiveBombBonusFighter $00C848
+LABEL DrawBombBonusFrameObjects $00C852
+LABEL CheckBombKickPoseHold $00C8AA
+LABEL LocateMirroredBombKickStrip $00C8E4
+LABEL DrawSelectedBombKickStrip $00C8EE
+LABEL ReturnFromBombKickStrip $00C90C
+LABEL ReturnFromBombObjectService $00C990
+LABEL ConvertBombSpawnColumnToPosition $00CAB0
+LABEL FinishBombSpawnInitialization $00CB18
+LABEL ReturnFromBombSpawn $00CB1A
+LABEL ReturnFromInitialBombFuseWait $00CB5E
+LABEL ReturnFromEarlyBombFuse $00CC64
+LABEL ReturnFromMiddleBombFuseWait $00CCA2
+LABEL ReturnFromLateBombFuse $00CCF0
+LABEL CheckSecondBombExplosion $00CD18
+LABEL ReturnFromActiveBombExplosions $00CD34
+LABEL AdvanceBombExplosionPoseCursor $00CD8C
+LABEL RetireBombCentralExplosion $00CDA4
+LABEL DrawBombExplosionThroughFighter2 $00CDBC
+LABEL RestoreExplosionBorrowedFighterState $00CDC2
+LABEL ReturnFromBombFragmentStep $00CE34
+LABEL ReturnFromBombFragmentContact $00CF1A
+LABEL InitializeBombFragmentLoopCounters $00D006
+LABEL ReturnFromBombFragmentCreation $00D0B6
+LABEL LoadClampedBombFuseDrawPointer $00D128
+LABEL LoadClampedBombFuseRestorePointer $00D268
+LABEL ReturnFromBombRestoreAndKick $00D282
+LABEL CheckSpriteDrawRightEdge $01BB88
+LABEL DrawSpriteWithoutRestoreRecord $01BC02
+LABEL ComposeSpritePlaneColors $01BC6E
+LABEL CheckSpriteRestoreRightEdge $01BD38
+LABEL CheckCollisionMaskRightEdge $01BE44
+LABEL FinalizeSilhouetteClearRows $01BF1E
+LABEL CheckSilhouetteClearRightEdge $01BF68
+LABEL PrepareSilhouetteClearMask $01BF7E
+LABEL FinalizeBackgroundMaskOrRows $01BFD6
+LABEL CheckBackgroundMaskOrRightEdge $01C020
+LABEL PrepareBackgroundMaskOrClip $01C036
+LABEL FinalizeSpriteContactRows $01C0A4
+LABEL CheckSpriteContactRightEdge $01C0EE
+LABEL ResidualAdjustPoseWords $01C19C
+LABEL ResidualEraseRestartPrefix $01C1BE
+LABEL ClearStartupDiskReadBuffer $024770
+LABEL PollStartupDiskDmaCompletion $0247C6
+LABEL BeginStartupSignatureAlignment $0247FA
+LABEL ScanStartupSignatureWords $024804
+LABEL RecordStartupDiskSignatureFailure $02481E
+LABEL CheckStartupSignaturePrecedingWord $02482E
+LABEL ResidualStartupDriveDelayLoop $0248C2
+
+COMMENT $00BDAC Original NOP joins optional bit-3 damping before the bit-5
+COMMENT $00BDAC alternating-bounce test.
+COMMENT $00BE1A Bit 5 is clear here; bit 4 optionally halves Y once and then clears itself.
+COMMENT $00BE40 Join vertical flag paths before the separate bit-2 horizontal damping test.
+COMMENT $00BF92 Store the vacant cursor before the count-64 test; the slot is not yet
+COMMENT $00BF92 activated.
+COMMENT $00C1F2 Entry baselines are $B5/$B6; admitted heights choose eight-word windows
+COMMENT $00C1F2 backward from $C14C.
+COMMENT $00C3C0 An already-set hit bypasses the 119 <= pixel-X < 270 prefilter before this
+COMMENT $00C3C0 intersection.
+
+
+COMMENT $0247C6 Nested DBNE exits on nonzero completion or expiry; the startup IPL-7
+COMMENT $0247C6 qualification remains.
+COMMENT $0247FA Reset the buffer cursor for each of sixteen alignment candidates; no
+COMMENT $0247FA hardware-read success is inferred.
+COMMENT $024804 DBEQ repeats on mismatch; $1D00 permits $1D01 overlapping longword reads at
+COMMENT $024804 a two-byte step.
+COMMENT $02481E Base $962 minus 840 addresses StartupDiskCheckFailed ($61A); store $FFFF
+COMMENT $02481E then finish drive selection.
+COMMENT $02482E A0 already advanced two: subtract four to read two bytes before the match;
+COMMENT $02482E first-position lookback starts $77FFE.
+COMMENT $0248C2 Residual self-targeting DBF: 65536 executions per established internal call;
+COMMENT $0248C2 elapsed time is unproved.

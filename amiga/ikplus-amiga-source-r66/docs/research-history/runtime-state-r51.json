@@ -1,0 +1,1052 @@
+{
+  "addresses": [
+    "0x000608",
+    "0x000612",
+    "0x000613",
+    "0x000618",
+    "0x000634",
+    "0x000648",
+    "0x000650",
+    "0x000652",
+    "0x000658",
+    "0x000678",
+    "0x00067D",
+    "0x000686",
+    "0x000691",
+    "0x000698",
+    "0x0006A7",
+    "0x0006BB",
+    "0x000747",
+    "0x00077A",
+    "0x0007CA",
+    "0x0007D2",
+    "0x0007E0",
+    "0x0007ED",
+    "0x0007F3",
+    "0x00080B",
+    "0x000829",
+    "0x000835",
+    "0x000842",
+    "0x000850",
+    "0x000862",
+    "0x000872",
+    "0x000876",
+    "0x000881",
+    "0x000888",
+    "0x0008BA",
+    "0x0008D3",
+    "0x0008DD",
+    "0x0008EC",
+    "0x000903",
+    "0x000904",
+    "0x00092C",
+    "0x000936",
+    "0x000952",
+    "0x000958",
+    "0x00095E",
+    "0x000976",
+    "0x00098E"
+  ],
+  "new_revision": "R52",
+  "note": "Exact R51 comments replaced by the R52 runtime-state editorial authority.",
+  "old_listing_comments": {
+    "0x000608": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000612": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SHARED TIMING ADJUSTMENT BYTE",
+        "WHAT THE PLAYER SEES:",
+        "This byte participates in frame pacing, the speed badge and",
+        "music-service skipping. The loaded and startup-cleared value",
+        "is zero; no nonzero setup is established by this audit.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Add it modulo 256 to the pacing-table index, subtract it in",
+        "the speed-badge index, and test nonzero in ServiceMusicTick.",
+        "The only explicit writer found is CLR.B at $17E6. Its uses",
+        "do not establish a PAL/NTSC setting or a measured frequency.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "0x000613": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000618": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000634": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000648": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000650": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000652": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SHARED BYTE SCRATCH: SEVERAL UNRELATED FOREGROUND SERVICES",
+        "WHAT THE PLAYER SEES:",
+        "No independent visible object belongs to this byte.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Startup, AI, contact, text, high-score and round code reuse",
+        "$652 for local counters, masks and intermediate arithmetic.",
+        "In round sorting it counts comparisons; during elimination",
+        "it shifts the continuation mask. Do not assign one global role.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "0x000658": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000678": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00067D": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER STATE: THREE PARALLEL BYTE ARRAYS",
+        "WHAT THE PLAYER SEES:",
+        "Three fighters can have different poses, positions and facing",
+        "directions in the same frame. The current slot is 0, 1 or 2.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each field is an array of three bytes, indexed by slot. Pose",
+        "IDs select drawing packets; X is in two-pixel coarse units;",
+        "facing selects the normal or mirrored drawing table. These",
+        "arrays are separate fields, not three contiguous structures.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "0x000686": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000691": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE REQUEST AND CACHE",
+        "SceneMessageId is the requested byte ID. A negative value suppresses the",
+        "message. PreviousSceneMessageId remembers the last request so an unchanged",
+        "message can be redrawn without choosing a new speaker position.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "0x000698": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0006A7": {
+      "comments": [
+        "Ten stored bytes; the ball contact loop clears and uses only slots 0..3."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0006BB": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BONUS OBJECTS: TEN PARALLEL BYTE FIELDS PER ARRAY",
+        "WHAT THE PLAYER SEES:",
+        "The two bonus modes reuse movement storage, but manage different",
+        "objects. Bomb mode uses two bombs plus up to eight fragment slots.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each named array has ten bytes, indexed by object slot 0..9.",
+        "Position and velocity halves are in SEPARATE arrays, not adjacent",
+        "16-bit fields: Y fraction/integer, VY fraction/integer, X fraction/",
+        "integer, then VX integer/fraction. ADD/ADDX pairs integrate them.",
+        "X integer is a two-pixel unit. Pixel X is 2*Xinteger+(Xfrac>>7).",
+        "Draw Y is Yinteger+96. Signed velocity high bytes allow reversal.",
+        "Flags and mode-specific state are distinct; nonzero flags mark an",
+        "active slot, while BombObjectStates selects a mode-7 handler.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        15
+      ]
+    },
+    "0x000747": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BOMB-ONLY STATE FIELDS AND SAVED DRAWING POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "Each bomb has an independently advancing fuse, followed by a",
+        "central blast and moving fragments.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ten-byte arrays hold state, fuse phase, wait count, explosion",
+        "cursor and fragment graphic kind. Bomb slots are 0/1; their",
+        "fragment groups are 2..5 and 6..9. State 5 is drawn by the",
+        "foreground frame service; state 6 is a VBlank-updated fragment.",
+        "$77A and $7A2 are ten-LONGWORD arrays, not more byte fields.",
+        "They remember the old framebuffer base and floor-shadow address.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "0x00077A": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0007CA": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0007D2": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0007E0": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0007ED": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0007F3": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER COMMANDS AND ANIMATION CURSORS",
+        "HOW THE DATA IS REPRESENTED:",
+        "RequestedMoves holds the command from human input or the AI.",
+        "ActiveMoves names the sequence currently playing. FrameCursors",
+        "and NextFrameCursors are byte offsets into three shared streams:",
+        "visible pose, signed horizontal displacement and frame flags.",
+        "MoveHeldFlags starts at 1 and latches to 0 when input changes.",
+        "PoseHoldCounters counts repeated visits to a held pose, up to",
+        "120. The contact pass also uses it to limit repeated hits.",
+        "ThreatPhaseFlags stores frame bit $40 for input and AI choices;",
+        "it is not itself a collision result or a damage-test flag.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "0x00080B": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000829": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000835": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000842": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000850": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000862": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000872": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE LAYOUT STATE",
+        "SceneMessageWidth includes the two panel-border cells. SceneMessageVisible is",
+        "a byte latch. MessageSpeakerColumn and SceneMessageLeftColumn are separate",
+        "40-column screen positions; they are not pixel coordinates.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "0x000876": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER SPANS USED FOR SPEAKER PLACEMENT",
+        "Three byte arrays hold occupied starts, exclusive ends and spans in the",
+        "40-column message grid. The selected free-run start and length are stored at",
+        "$87F/$880. Equal-length runs keep the earlier, leftmost result.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "0x000881": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000888": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0008BA": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0008D3": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0008DD": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x0008EC": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000903": {
+      "comments": [
+        "Cleared during session setup; no dedicated field use is identified.",
+        "It is adjacent to the occupancy map at $904, but proved map accesses start",
+        "at $904. A generic random-service read does not make it map[-1]."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000904": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE-SPEAKER OCCUPANCY MAP",
+        "Forty bytes represent columns 0..39. Zero means free; a nonzero byte records",
+        "which fighter span occupied that column during the current placement search.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "0x00092C": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000936": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000952": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "AUXILIARY MESSAGE STATE",
+        "AuxiliaryMessageTicks is a signed word countdown used by several drawing gates.",
+        "AuxiliaryMessageId is masked to five bits by the interpreter. The row-cell base",
+        "is a 40-column cell index, not a byte address.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "0x000958": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00095E": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x000976": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "0x00098E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HIGH SCORES: SIX PARALLEL ARRAYS",
+        "WHAT THE PLAYER SEES:",
+        "The ranking lists position, three initials, belt and score.",
+        "A qualifying player enters initials into the newly sorted row.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Six arrays each have 51 bytes: high/low packed-BCD score,",
+        "candidate marker, and three glyph-index arrays. The first",
+        "50 rows are displayed; row 50 is insertion workspace.",
+        "Scores omit the last two decimal digits, which are drawn as",
+        "zero. An initial is a font index, NOT an ASCII character.",
+        "Sorting swaps the same row positions in all six arrays.",
+        "------------------------------------------------------------------------------",
+        "Loaded bytes are all zero. Cold startup $1844 generates all 306 fields; ordinary session clear ends at $98B."
+      ],
+      "label_offsets": [
+        13
+      ]
+    }
+  },
+  "removed_directives": [
+    {
+      "address": 1703,
+      "directive": "COMMENT $0006A7 Ten stored bytes; the ball contact loop clears and uses only slots 0..3.",
+      "line": 44,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB BONUS OBJECTS: TEN PARALLEL BYTE FIELDS PER ARRAY",
+      "line": 88,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB WHAT THE PLAYER SEES:",
+      "line": 89,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB   The two bonus modes reuse movement storage, but manage different",
+      "line": 90,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB   objects. Bomb mode uses two bombs plus up to eight fragment slots.",
+      "line": 91,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB HOW THE DATA IS REPRESENTED:",
+      "line": 92,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB   Each named array has ten bytes, indexed by object slot 0..9.",
+      "line": 93,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB   Position and velocity halves are in SEPARATE arrays, not adjacent",
+      "line": 94,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB   16-bit fields: Y fraction/integer, VY fraction/integer, X fraction/",
+      "line": 95,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB   integer, then VX integer/fraction. ADD/ADDX pairs integrate them.",
+      "line": 96,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB   X integer is a two-pixel unit. Pixel X is 2*Xinteger+(Xfrac>>7).",
+      "line": 97,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB   Draw Y is Yinteger+96. Signed velocity high bytes allow reversal.",
+      "line": 98,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB   Flags and mode-specific state are distinct; nonzero flags mark an",
+      "line": 99,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1723,
+      "directive": "BANNER $0006BB   active slot, while BombObjectStates selects a mode-7 handler.",
+      "line": 100,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747 BOMB-ONLY STATE FIELDS AND SAVED DRAWING POINTERS",
+      "line": 102,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747 WHAT THE PLAYER SEES:",
+      "line": 103,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747   Each bomb has an independently advancing fuse, followed by a",
+      "line": 104,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747   central blast and moving fragments.",
+      "line": 105,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747 HOW THE DATA IS REPRESENTED:",
+      "line": 106,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747   Ten-byte arrays hold state, fuse phase, wait count, explosion",
+      "line": 107,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747   cursor and fragment graphic kind. Bomb slots are 0/1; their",
+      "line": 108,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747   fragment groups are 2..5 and 6..9. State 5 is drawn by the",
+      "line": 109,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747   foreground frame service; state 6 is a VBlank-updated fragment.",
+      "line": 110,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747   $77A and $7A2 are ten-LONGWORD arrays, not more byte fields.",
+      "line": 111,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1863,
+      "directive": "BANNER $000747   They remember the old framebuffer base and floor-shadow address.",
+      "line": 112,
+      "path": "disassembly/annotations/bomb-bonus.cnf"
+    },
+    {
+      "address": 1681,
+      "directive": "BANNER $000691 SCENE MESSAGE REQUEST AND CACHE",
+      "line": 10,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 1681,
+      "directive": "BANNER $000691 SceneMessageId is the requested byte ID. A negative value suppresses the",
+      "line": 11,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 1681,
+      "directive": "BANNER $000691 message. PreviousSceneMessageId remembers the last request so an unchanged",
+      "line": 12,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 1681,
+      "directive": "BANNER $000691 message can be redrawn without choosing a new speaker position.",
+      "line": 13,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2162,
+      "directive": "BANNER $000872 SCENE MESSAGE LAYOUT STATE",
+      "line": 15,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2162,
+      "directive": "BANNER $000872 SceneMessageWidth includes the two panel-border cells. SceneMessageVisible is",
+      "line": 16,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2162,
+      "directive": "BANNER $000872 a byte latch. MessageSpeakerColumn and SceneMessageLeftColumn are separate",
+      "line": 17,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2162,
+      "directive": "BANNER $000872 40-column screen positions; they are not pixel coordinates.",
+      "line": 18,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2166,
+      "directive": "BANNER $000876 FIGHTER SPANS USED FOR SPEAKER PLACEMENT",
+      "line": 20,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2166,
+      "directive": "BANNER $000876 Three byte arrays hold occupied starts, exclusive ends and spans in the",
+      "line": 21,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2166,
+      "directive": "BANNER $000876 40-column message grid. The selected free-run start and length are stored at",
+      "line": 22,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2166,
+      "directive": "BANNER $000876 $87F/$880. Equal-length runs keep the earlier, leftmost result.",
+      "line": 23,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2308,
+      "directive": "BANNER $000904 SCENE-SPEAKER OCCUPANCY MAP",
+      "line": 27,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2308,
+      "directive": "BANNER $000904 Forty bytes represent columns 0..39. Zero means free; a nonzero byte records",
+      "line": 28,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2308,
+      "directive": "BANNER $000904 which fighter span occupied that column during the current placement search.",
+      "line": 29,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2386,
+      "directive": "BANNER $000952 AUXILIARY MESSAGE STATE",
+      "line": 31,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2386,
+      "directive": "BANNER $000952 AuxiliaryMessageTicks is a signed word countdown used by several drawing gates.",
+      "line": 32,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2386,
+      "directive": "BANNER $000952 AuxiliaryMessageId is masked to five bits by the interpreter. The row-cell base",
+      "line": 33,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2386,
+      "directive": "BANNER $000952 is a 40-column cell index, not a byte address.",
+      "line": 34,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 2307,
+      "directive": "COMMENT $000903 Cleared during session setup; no dedicated field use is identified.",
+      "line": 13,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 2307,
+      "directive": "COMMENT $000903 It is adjacent to the occupancy map at $904, but proved map accesses start",
+      "line": 14,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 2307,
+      "directive": "COMMENT $000903 at $904. A generic random-service read does not make it map[-1].",
+      "line": 15,
+      "path": "disassembly/annotations/editorial-random-unresolved-state.cnf"
+    },
+    {
+      "address": 1661,
+      "directive": "BANNER $00067D FIGHTER STATE: THREE PARALLEL BYTE ARRAYS",
+      "line": 65,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 1661,
+      "directive": "BANNER $00067D WHAT THE PLAYER SEES:",
+      "line": 66,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 1661,
+      "directive": "BANNER $00067D   Three fighters can have different poses, positions and facing",
+      "line": 67,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 1661,
+      "directive": "BANNER $00067D   directions in the same frame. The current slot is 0, 1 or 2.",
+      "line": 68,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 1661,
+      "directive": "BANNER $00067D HOW THE DATA IS REPRESENTED:",
+      "line": 69,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 1661,
+      "directive": "BANNER $00067D   Each field is an array of three bytes, indexed by slot. Pose",
+      "line": 70,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 1661,
+      "directive": "BANNER $00067D   IDs select drawing packets; X is in two-pixel coarse units;",
+      "line": 71,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 1661,
+      "directive": "BANNER $00067D   facing selects the normal or mirrored drawing table. These",
+      "line": 72,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 1661,
+      "directive": "BANNER $00067D   arrays are separate fields, not three contiguous structures.",
+      "line": 73,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3 FIGHTER COMMANDS AND ANIMATION CURSORS",
+      "line": 75,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3 HOW THE DATA IS REPRESENTED:",
+      "line": 76,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3   RequestedMoves holds the command from human input or the AI.",
+      "line": 77,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3   ActiveMoves names the sequence currently playing. FrameCursors",
+      "line": 78,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3   and NextFrameCursors are byte offsets into three shared streams:",
+      "line": 79,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3   visible pose, signed horizontal displacement and frame flags.",
+      "line": 80,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3   MoveHeldFlags starts at 1 and latches to 0 when input changes.",
+      "line": 81,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3   PoseHoldCounters counts repeated visits to a held pose, up to",
+      "line": 82,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3   120. The contact pass also uses it to limit repeated hits.",
+      "line": 83,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3   ThreatPhaseFlags stores frame bit $40 for input and AI choices;",
+      "line": 84,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 2035,
+      "directive": "BANNER $0007F3   it is not itself a collision result or a damage-test flag.",
+      "line": 85,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 1554,
+      "directive": "BANNER $000612 SHARED TIMING ADJUSTMENT BYTE",
+      "line": 44,
+      "path": "disassembly/annotations/frame-timing.cnf"
+    },
+    {
+      "address": 1554,
+      "directive": "BANNER $000612 WHAT THE PLAYER SEES:",
+      "line": 45,
+      "path": "disassembly/annotations/frame-timing.cnf"
+    },
+    {
+      "address": 1554,
+      "directive": "BANNER $000612   This byte participates in frame pacing, the speed badge and",
+      "line": 46,
+      "path": "disassembly/annotations/frame-timing.cnf"
+    },
+    {
+      "address": 1554,
+      "directive": "BANNER $000612   music-service skipping. The loaded and startup-cleared value",
+      "line": 47,
+      "path": "disassembly/annotations/frame-timing.cnf"
+    },
+    {
+      "address": 1554,
+      "directive": "BANNER $000612   is zero; no nonzero setup is established by this audit.",
+      "line": 48,
+      "path": "disassembly/annotations/frame-timing.cnf"
+    },
+    {
+      "address": 1554,
+      "directive": "BANNER $000612 HOW THE DATA IS REPRESENTED:",
+      "line": 49,
+      "path": "disassembly/annotations/frame-timing.cnf"
+    },
+    {
+      "address": 1554,
+      "directive": "BANNER $000612   Add it modulo 256 to the pacing-table index, subtract it in",
+      "line": 50,
+      "path": "disassembly/annotations/frame-timing.cnf"
+    },
+    {
+      "address": 1554,
+      "directive": "BANNER $000612   the speed-badge index, and test nonzero in ServiceMusicTick.",
+      "line": 51,
+      "path": "disassembly/annotations/frame-timing.cnf"
+    },
+    {
+      "address": 1554,
+      "directive": "BANNER $000612   The only explicit writer found is CLR.B at $17E6. Its uses",
+      "line": 52,
+      "path": "disassembly/annotations/frame-timing.cnf"
+    },
+    {
+      "address": 1554,
+      "directive": "BANNER $000612   do not establish a PAL/NTSC setting or a measured frequency.",
+      "line": 53,
+      "path": "disassembly/annotations/frame-timing.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "COMMENT $00098E Loaded bytes are all zero. Cold startup $1844 generates all 306 fields; ordinary session clear ends at $98B.",
+      "line": 94,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 1618,
+      "directive": "BANNER $000652 SHARED BYTE SCRATCH: SEVERAL UNRELATED FOREGROUND SERVICES",
+      "line": 56,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 1618,
+      "directive": "BANNER $000652 WHAT THE PLAYER SEES:",
+      "line": 57,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 1618,
+      "directive": "BANNER $000652   No independent visible object belongs to this byte.",
+      "line": 58,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 1618,
+      "directive": "BANNER $000652 HOW THE DATA IS REPRESENTED:",
+      "line": 59,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 1618,
+      "directive": "BANNER $000652   Startup, AI, contact, text, high-score and round code reuse",
+      "line": 60,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 1618,
+      "directive": "BANNER $000652   $652 for local counters, masks and intermediate arithmetic.",
+      "line": 61,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 1618,
+      "directive": "BANNER $000652   In round sorting it counts comparisons; during elimination",
+      "line": 62,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 1618,
+      "directive": "BANNER $000652   it shifts the continuation mask. Do not assign one global role.",
+      "line": 63,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E HIGH SCORES: SIX PARALLEL ARRAYS",
+      "line": 122,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E WHAT THE PLAYER SEES:",
+      "line": 123,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E   The ranking lists position, three initials, belt and score.",
+      "line": 124,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E   A qualifying player enters initials into the newly sorted row.",
+      "line": 125,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E HOW THE DATA IS REPRESENTED:",
+      "line": 126,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E   Six arrays each have 51 bytes: high/low packed-BCD score,",
+      "line": 127,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E   candidate marker, and three glyph-index arrays. The first",
+      "line": 128,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E   50 rows are displayed; row 50 is insertion workspace.",
+      "line": 129,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E   Scores omit the last two decimal digits, which are drawn as",
+      "line": 130,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E   zero. An initial is a font index, NOT an ASCII character.",
+      "line": 131,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 2446,
+      "directive": "BANNER $00098E   Sorting swaps the same row positions in all six arrays.",
+      "line": 132,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    }
+  ],
+  "schema": "ikplus-r52-runtime-state-history-v1",
+  "source_revision": "R51",
+  "topic": "runtime state layout and ownership"
+}

@@ -1,0 +1,2155 @@
+{
+  "addresses": [
+    27352,
+    27374,
+    27440,
+    27458,
+    27520,
+    27576,
+    27578,
+    27662,
+    27682,
+    27714,
+    27724,
+    27788,
+    27848,
+    27872,
+    27886,
+    27898,
+    37262,
+    37334,
+    37354,
+    37380,
+    37414,
+    37462,
+    37520,
+    37544,
+    37558,
+    37580,
+    37630,
+    37652,
+    37692,
+    43236,
+    43244,
+    43258,
+    43272,
+    43320,
+    43352,
+    43370,
+    43402,
+    43420,
+    43452,
+    43466,
+    43492,
+    43538,
+    43730,
+    43778,
+    44868,
+    44882,
+    44886,
+    44896,
+    44926,
+    44936,
+    44944,
+    44954,
+    44978,
+    44998,
+    45008,
+    45036,
+    45056,
+    45066,
+    45074,
+    46076,
+    46084,
+    46848
+  ],
+  "baseline": "R50 source edition",
+  "note": "This file preserves the exact R50 prose replaced by the R51 editorial pass.",
+  "old_rendered_comments": {
+    "006AD8": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "STATUS DISPLAY: ROUND, TIME AND MODE TEXT",
+        "WHAT THE PLAYER SEES:",
+        "The top display shows the round number, time, and PAUSE/DEMO",
+        "text as the current game mode requires.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Packed BCD stores two decimal digits per byte. Shift/mask",
+        "operations split the nibbles for character rendering.",
+        "The status strings are five characters; the character painter",
+        "accepts the glyph index after subtracting ASCII '0'.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "STATUS DISPLAY: ROUND, TIME AND MODE TEXT",
+        "WHAT THE PLAYER SEES:",
+        "The top display shows the round number, time, and PAUSE/DEMO",
+        "text as the current game mode requires.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Packed BCD stores two decimal digits per byte. Shift/mask",
+        "operations split the nibbles for character rendering.",
+        "The status strings are five characters; the character painter",
+        "accepts the glyph index after subtracting ASCII '0'.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "006AEE": {
+      "annotated": [],
+      "source": []
+    },
+    "006B30": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "FIXED HUD STATUS LABELS AND PAUSE COLORS",
+        "WHAT THE PLAYER SEES:",
+        "The status label reads TIME=, DEMO or PAUSE; pause alternates two colors.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Two color bytes $0F,$05 precede three five-character strings. TIME= has",
+        "one trailing zero byte. The painter reads exactly five characters and",
+        "subtracts $30 for its font index; the zero is not a consumed character.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "FIXED HUD STATUS LABELS AND PAUSE COLORS",
+        "WHAT THE PLAYER SEES:",
+        "The status label reads TIME=, DEMO or PAUSE; pause alternates two colors.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Two color bytes $0F,$05 precede three five-character strings. TIME= has",
+        "one trailing zero byte. The painter reads exactly five characters and",
+        "subtracts $30 for its font index; the zero is not a consumed character.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "006B42": {
+      "annotated": [],
+      "source": []
+    },
+    "006B80": {
+      "annotated": [
+        "Pause text color uses master-tick bit 4, separately from the time-warning render counter."
+      ],
+      "source": [
+        "Pause text color uses master-tick bit 4, separately from the time-warning render counter."
+      ]
+    },
+    "006BB8": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "LOW-TIME HUD FLASH COLORS",
+        "WHAT THE PLAYER SEES:",
+        "The timer flashes near the end of an ordinary fight.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Only mode 1 with BCD time below $06 selects colors 1/7 using",
+        "(RenderFrameCounter >> 2) AND 1. Otherwise the color is 6.",
+        "The counter advances on publication entry, before the raster wait;",
+        "it does not count completed exchanges or independent VBlank ticks.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "LOW-TIME HUD FLASH COLORS",
+        "WHAT THE PLAYER SEES:",
+        "The timer flashes near the end of an ordinary fight.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Only mode 1 with BCD time below $06 selects colors 1/7 using",
+        "(RenderFrameCounter >> 2) AND 1. Otherwise the color is 6.",
+        "The counter advances on publication entry, before the raster wait;",
+        "it does not count completed exchanges or independent VBlank ticks.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "006BBA": {
+      "annotated": [],
+      "source": []
+    },
+    "006C0E": {
+      "annotated": [],
+      "source": []
+    },
+    "006C22": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE SPEED INDICATOR INTO BOTH SCREEN BUFFERS",
+        "WHAT THE PLAYER SEES:",
+        "The HUD reflects a speed selection when the option changes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Index=(FightSpeedSelection-byte[$612]); it selects a longword",
+        "bitmap pointer from $6C0E. The body at $6C4C draws two adjacent",
+        "word columns, five scanlines high, into both fixed framebuffers.",
+        "$6C42 shares that body with fixed art $2317C and a different X.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE SPEED INDICATOR INTO BOTH SCREEN BUFFERS",
+        "WHAT THE PLAYER SEES:",
+        "The HUD reflects a speed selection when the option changes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Index=(FightSpeedSelection-byte[$612]); it selects a longword",
+        "bitmap pointer from $6C0E. The body at $6C4C draws two adjacent",
+        "word columns, five scanlines high, into both fixed framebuffers.",
+        "$6C42 shares that body with fixed art $2317C and a different X.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "006C42": {
+      "annotated": [],
+      "source": []
+    },
+    "006C4C": {
+      "annotated": [
+        "Shared body: both callers have selected A0 and D1; paint both badge portions to both buffers."
+      ],
+      "source": [
+        "Shared body: both callers have selected A0 and D1; paint both badge portions to both buffers."
+      ]
+    },
+    "006C8C": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "HUD: BLINK THE TWO HUMAN-PLAYER MARKERS",
+        "WHAT THE PLAYER SEES:",
+        "A player's HUD marker alternates while its short blink",
+        "countdown runs. Both framebuffers receive the chosen marker.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2 visits slots 1 and 0. Human-control flags gate two bytes",
+        "at $8F6. After decrement, bit 2 selects the drawing variant.",
+        "$6CC8 has two X values and two pairs of bitmap pointers;",
+        "the second pair uses the same inactive bitmap for both slots.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "HUD: BLINK THE TWO HUMAN-PLAYER MARKERS",
+        "WHAT THE PLAYER SEES:",
+        "A player's HUD marker alternates while its short blink",
+        "countdown runs. Both framebuffers receive the chosen marker.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2 visits slots 1 and 0. Human-control flags gate two bytes",
+        "at $8F6. After decrement, bit 2 selects the drawing variant.",
+        "$6CC8 has two X values and two pairs of bitmap pointers;",
+        "the second pair uses the same inactive bitmap for both slots.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "006CC8": {
+      "annotated": [],
+      "source": []
+    },
+    "006CE0": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "HUD MARKER: SHARED-TAIL DRAWING ENTRIES",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2.W selects player 0 or 1 and is preserved on the stack.",
+        "The entries at $6CE0/$6CEE choose different bitmap-pointer",
+        "pairs, then share the tail at $6CFA to draw both buffers.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "HUD MARKER: SHARED-TAIL DRAWING ENTRIES",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2.W selects player 0 or 1 and is preserved on the stack.",
+        "The entries at $6CE0/$6CEE choose different bitmap-pointer",
+        "pairs, then share the tail at $6CFA to draw both buffers.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "006CEE": {
+      "annotated": [],
+      "source": []
+    },
+    "006CFA": {
+      "annotated": [
+        "Shared body for active/inactive artwork; both entries saved D2 before selecting A0."
+      ],
+      "source": [
+        "Shared body for active/inactive artwork; both entries saved D2 before selecting A0."
+      ]
+    },
+    "00918E": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "HIT-REACTION MARKS: SIX POSITION ROWS AND TWO STRIP POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "Small animated marks accompany selected stopped hit reactions.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The six rows are poses $27,$2B,$2F for facing zero, followed",
+        "by those same three poses for nonzero facing. X offsets are",
+        "signed coarse units; Y values are ordinary pixel rows.",
+        "Two six-longword arrays select the left/right 16-pixel strips.",
+        "Each pointer receives 4*phase for a five-frame animation.",
+        "DrawHitReactionEffect requires a nonzero hit-recovery timer.",
+        "It advances phase before checking the three accepted poses.",
+        "The two columns are drawn 16 pixels apart for twelve rows.",
+        "------------------------------------------------------------------------------",
+        "The preceding scene font includes stored encoded $5F; ordinary scene-script literals stop before that code."
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "HIT-REACTION MARKS: SIX POSITION ROWS AND TWO STRIP POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "Small animated marks accompany selected stopped hit reactions.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The six rows are poses $27,$2B,$2F for facing zero, followed",
+        "by those same three poses for nonzero facing. X offsets are",
+        "signed coarse units; Y values are ordinary pixel rows.",
+        "Two six-longword arrays select the left/right 16-pixel strips.",
+        "Each pointer receives 4*phase for a five-frame animation.",
+        "DrawHitReactionEffect requires a nonzero hit-recovery timer.",
+        "It advances phase before checking the three accepted poses.",
+        "The two columns are drawn 16 pixels apart for twelve rows.",
+        "------------------------------------------------------------------------------",
+        "The preceding scene font includes stored encoded $5F; ordinary scene-script literals stop before that code."
+      ]
+    },
+    "0091D6": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "HIT FEEDBACK: FRAME-CYCLED REACTION GRAPHICS",
+        "HOW THE DATA IS REPRESENTED:",
+        "A per-fighter phase at $8C1 cycles modulo five. The helper",
+        "accepts poses $27/$2B/$2F, with facing-dependent position",
+        "and bitmap pointer tables at $918E/$919A/$91A6.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "HIT FEEDBACK: FRAME-CYCLED REACTION GRAPHICS",
+        "HOW THE DATA IS REPRESENTED:",
+        "A per-fighter phase at $8C1 cycles modulo five. The helper",
+        "accepts poses $27/$2B/$2F, with facing-dependent position",
+        "and bitmap pointer tables at $918E/$919A/$91A6.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0091EA": {
+      "annotated": [
+        "Increment-before-use: phase wraps to zero at five; contact does not reset it here."
+      ],
+      "source": [
+        "Increment-before-use: phase wraps to zero at five; contact does not reset it here."
+      ]
+    },
+    "009204": {
+      "annotated": [],
+      "source": []
+    },
+    "009226": {
+      "annotated": [
+        "Pose rows begin at word offsets 0, 2, 4; nonzero facing adds 6 for the other three rows."
+      ],
+      "source": [
+        "Pose rows begin at word offsets 0, 2, 4; nonzero facing adds 6 for the other three rows."
+      ]
+    },
+    "009256": {
+      "annotated": [],
+      "source": []
+    },
+    "009290": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "HIT FEEDBACK: FLOATING POINT-AWARD GRAPHICS",
+        "WHAT THE PLAYER SEES:",
+        "A successful strike briefly displays its point award beside",
+        "the affected fighter, in the attacker's identifying color.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$8BB+slot is the display timer. $8C4+slot selects one of six",
+        "original numeric images: 100,200,400,500,800,1000.",
+        "Sprite address = $234AC + 4*selector + 1600*attackerSlot.",
+        "$8CA/$8CD store X/Y; two adjacent strips form the image.",
+        "The three attacker-color bands are ten source scanlines apart.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "HIT FEEDBACK: FLOATING POINT-AWARD GRAPHICS",
+        "WHAT THE PLAYER SEES:",
+        "A successful strike briefly displays its point award beside",
+        "the affected fighter, in the attacker's identifying color.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$8BB+slot is the display timer. $8C4+slot selects one of six",
+        "original numeric images: 100,200,400,500,800,1000.",
+        "Sprite address = $234AC + 4*selector + 1600*attackerSlot.",
+        "$8CA/$8CD store X/Y; two adjacent strips form the image.",
+        "The three attacker-color bands are ten source scanlines apart.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0092A8": {
+      "annotated": [],
+      "source": []
+    },
+    "0092B6": {
+      "annotated": [],
+      "source": []
+    },
+    "0092CC": {
+      "annotated": [],
+      "source": []
+    },
+    "0092FE": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "HIT FEEDBACK: ADDITIONAL POSE-DEPENDENT OVERLAY",
+        "HOW THE DATA IS REPRESENTED:",
+        "Flag array $8E0 enables a second overlay for poses $28..$2A.",
+        "Bitmap selection comes from $23860+4*(pose-$28); X is",
+        "saved at $8E5+slot and the draw origin uses Y=131.",
+        "Exact visual naming of this effect remains unassigned.",
+        "------------------------------------------------------------------------------",
+        "The burst flag comes from reaction-descriptor bit 7, stored at $8E0+slot."
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "HIT FEEDBACK: ADDITIONAL POSE-DEPENDENT OVERLAY",
+        "HOW THE DATA IS REPRESENTED:",
+        "Flag array $8E0 enables a second overlay for poses $28..$2A.",
+        "Bitmap selection comes from $23860+4*(pose-$28); X is",
+        "saved at $8E5+slot and the draw origin uses Y=131.",
+        "Exact visual naming of this effect remains unassigned.",
+        "------------------------------------------------------------------------------",
+        "The burst flag comes from reaction-descriptor bit 7, stored at $8E0+slot."
+      ]
+    },
+    "009314": {
+      "annotated": [],
+      "source": []
+    },
+    "00933C": {
+      "annotated": [],
+      "source": []
+    },
+    "00A8E4": {
+      "annotated": [],
+      "source": []
+    },
+    "00A8EC": {
+      "annotated": [],
+      "source": []
+    },
+    "00A8FA": {
+      "annotated": [],
+      "source": []
+    },
+    "00A908": {
+      "annotated": [],
+      "source": []
+    },
+    "00A938": {
+      "annotated": [],
+      "source": []
+    },
+    "00A958": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "SELECT SCORE-DERIVED LOWER-SCENE BELT COLORS",
+        "WHAT THE PLAYER SEES:",
+        "Human fighters can use belt colors selected from score rank;",
+        "pause mode and computer slots use explicit default colors.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The entry at $A938 first sets lower COLOR09 state to $0CC0.",
+        "Mode 6 writes defaults $0C00/$0E6E to $61E/$620 and returns.",
+        "Otherwise each human flag selects a score-rank lookup in",
+        "its existing word table; a nonhuman slot keeps its default.",
+        "This changes RAM words, copied later to COLOR12/COLOR13 data",
+        "inside the scene Copper list. No register write occurs here.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "SELECT SCORE-DERIVED LOWER-SCENE BELT COLORS",
+        "WHAT THE PLAYER SEES:",
+        "Human fighters can use belt colors selected from score rank;",
+        "pause mode and computer slots use explicit default colors.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The entry at $A938 first sets lower COLOR09 state to $0CC0.",
+        "Mode 6 writes defaults $0C00/$0E6E to $61E/$620 and returns.",
+        "Otherwise each human flag selects a score-rank lookup in",
+        "its existing word table; a nonhuman slot keeps its default.",
+        "This changes RAM words, copied later to COLOR12/COLOR13 data",
+        "inside the scene Copper list. No register write occurs here.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00A96A": {
+      "annotated": [],
+      "source": []
+    },
+    "00A98A": {
+      "annotated": [],
+      "source": []
+    },
+    "00A99C": {
+      "annotated": [],
+      "source": []
+    },
+    "00A9BC": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "BELT RANK: COMPARE A SCORE AGAINST ORDERED THRESHOLDS",
+        "WHAT THE PLAYER SEES:",
+        "Scores determine the displayed belt name and fighter color.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D7.W contains the two significant packed-BCD score bytes",
+        "(hundreds). Twenty-three word thresholds select rank 0..23.",
+        "D1.W returns the rank; D0 and A0 are preserved. The same",
+        "rank indexes eight-byte names and separate color tables.",
+        "This routine uses the original signed word comparisons;",
+        "comments do not replace them with decimal conversion.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "BELT RANK: COMPARE A SCORE AGAINST ORDERED THRESHOLDS",
+        "WHAT THE PLAYER SEES:",
+        "Scores determine the displayed belt name and fighter color.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D7.W contains the two significant packed-BCD score bytes",
+        "(hundreds). Twenty-three word thresholds select rank 0..23.",
+        "D1.W returns the rank; D0 and A0 are preserved. The same",
+        "rank indexes eight-byte names and separate color tables.",
+        "This routine uses the original signed word comparisons;",
+        "comments do not replace them with decimal conversion.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00A9CA": {
+      "annotated": [
+        "Threshold equality advances rank. Signed D7.W with bit 15 set exits at rank zero, including valid BCD $8000..$9999 (800000..999900 points)."
+      ],
+      "source": [
+        "Threshold equality advances rank. Signed D7.W with bit 15 set exits at rank zero, including valid BCD $8000..$9999 (800000..999900 points)."
+      ]
+    },
+    "00A9E4": {
+      "annotated": [
+        "Twenty-three words are ordered transition thresholds in packed-BCD hundreds; the last $1250 is 125000 points."
+      ],
+      "source": [
+        "Twenty-three words are ordered transition thresholds in packed-BCD hundreds; the last $1250 is 125000 points."
+      ]
+    },
+    "00AA12": {
+      "annotated": [],
+      "source": []
+    },
+    "00AAD2": {
+      "annotated": [
+        "Twenty-four $0RGB words for fighter zero. Ranks 15..23 contain literal zero words; table presence does not imply an immediate hardware write."
+      ],
+      "source": [
+        "Twenty-four $0RGB words for fighter zero. Ranks 15..23 contain literal zero words; table presence does not imply an immediate hardware write."
+      ]
+    },
+    "00AB02": {
+      "annotated": [
+        "Twenty-four $0RGB words for fighter one; its green/purple/brown shades differ from fighter zero's table."
+      ],
+      "source": [
+        "Twenty-four $0RGB words for fighter one; its green/purple/brown shades differ from fighter zero's table."
+      ]
+    },
+    "00AF44": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE SHADOW AREA IN THE BACKGROUND IMAGE",
+        "WHAT THE PLAYER SEES:",
+        "The background prepared at startup has an empty shadow plane.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$AF44 selects background base $2C5CA; $AF52 selects the drawing",
+        "framebuffer. Both enter $AF56, which clears 40 bytes in each",
+        "of eight rows, beginning at base+30720 with a 160-byte stride.",
+        "The other three planes in each scanline remain untouched.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE SHADOW AREA IN THE BACKGROUND IMAGE",
+        "WHAT THE PLAYER SEES:",
+        "The background prepared at startup has an empty shadow plane.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$AF44 selects background base $2C5CA; $AF52 selects the drawing",
+        "framebuffer. Both enter $AF56, which clears 40 bytes in each",
+        "of eight rows, beginning at base+30720 with a 160-byte stride.",
+        "The other three planes in each scanline remain untouched.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00AF52": {
+      "annotated": [],
+      "source": []
+    },
+    "00AF56": {
+      "annotated": [],
+      "source": []
+    },
+    "00AF60": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "CLEAR ONLY THE STATIC FLOOR-SHADOW PLANE",
+        "WHAT THE PLAYER SEES:",
+        "The bottom shadow area starts without old plane-zero marks.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ten longword zeros clear forty bytes, then skip 120 bytes.",
+        "Eight iterations touch plane zero in rows 192..199 only.",
+        "Cold startup applies this after bank conversion and before",
+        "copying the background. Other planes and rows are retained.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "CLEAR ONLY THE STATIC FLOOR-SHADOW PLANE",
+        "WHAT THE PLAYER SEES:",
+        "The bottom shadow area starts without old plane-zero marks.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ten longword zeros clear forty bytes, then skip 120 bytes.",
+        "Eight iterations touch plane zero in rows 192..199 only.",
+        "Cold startup applies this after bank conversion and before",
+        "copying the background. Other planes and rows are retained.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00AF7E": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "DRAW A POSE-DEPENDENT FLOOR SHADOW",
+        "WHAT THE PLAYER SEES:",
+        "The fighter contributes an eight-row, one-bit floor shadow.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Only mode byte 8 returns before masking pose/facing arguments.",
+        "Low pose byte selects an 80-byte slot; low facing byte zero",
+        "selects normal data, any nonzero value the prepared mirror.",
+        "Five source words per row feed ten OR.W stores into six",
+        "adjacent destination words. Eight rows advance by 160 bytes.",
+        "No local clipping, restoration record or collision store.",
+        "A5 and D7 are implicit anchor/phase inputs from the body painter.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "DRAW A POSE-DEPENDENT FLOOR SHADOW",
+        "WHAT THE PLAYER SEES:",
+        "The fighter contributes an eight-row, one-bit floor shadow.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Only mode byte 8 returns before masking pose/facing arguments.",
+        "Low pose byte selects an 80-byte slot; low facing byte zero",
+        "selects normal data, any nonzero value the prepared mirror.",
+        "Five source words per row feed ten OR.W stores into six",
+        "adjacent destination words. Eight rows advance by 160 bytes.",
+        "No local clipping, restoration record or collision store.",
+        "A5 and D7 are implicit anchor/phase inputs from the body painter.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00AF88": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "SELECT THE SHADOW SLOT WITHOUT AN ARTWORK-RANGE CHECK",
+        "WHAT THE PLAYER SEES:",
+        "The current pose and facing choose the reusable shadow mask.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ANDI.W keeps each argument low byte but preserves its high word.",
+        "MULU then makes D0.L = 80*pose, at most 20400, so indexed D0.W",
+        "is nonnegative. The prepared bank has 96 slots; this code does",
+        "not limit a raw pose byte to that declared artwork population.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "SELECT THE SHADOW SLOT WITHOUT AN ARTWORK-RANGE CHECK",
+        "WHAT THE PLAYER SEES:",
+        "The current pose and facing choose the reusable shadow mask.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ANDI.W keeps each argument low byte but preserves its high word.",
+        "MULU then makes D0.L = 80*pose, at most 20400, so indexed D0.W",
+        "is nonnegative. The prepared bank has 96 slots; this code does",
+        "not limit a raw pose byte to that declared artwork population.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00AF90": {
+      "annotated": [
+        "Unsigned low-byte pose times 80 fits positive signed D0.W for every byte value."
+      ],
+      "source": [
+        "Unsigned low-byte pose times 80 fits positive signed D0.W for every byte value."
+      ]
+    },
+    "00AF9A": {
+      "annotated": [
+        "Any nonzero low facing byte selects the prepared mirrored shadow bank."
+      ],
+      "source": [
+        "Any nonzero low facing byte selects the prepared mirrored shadow bank."
+      ]
+    },
+    "00AFB2": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "PAINT EIGHT SHADOW ROWS WITH FIVE CLEARED DATA REGISTERS",
+        "WHAT THE PLAYER SEES:",
+        "Each local mask row adds shadow bits to the existing plane.",
+        "HOW THE DATA IS REPRESENTED:",
+        "MOVEQ clears D0..D4 completely before loading five source words.",
+        "Each row accesses twelve destination bytes through ten word ORs.",
+        "D6.W=7 gives eight rows; the final DBF leaves its low word FFFF.",
+        "Zero source bits still cause destination read/write operations.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "PAINT EIGHT SHADOW ROWS WITH FIVE CLEARED DATA REGISTERS",
+        "WHAT THE PLAYER SEES:",
+        "Each local mask row adds shadow bits to the existing plane.",
+        "HOW THE DATA IS REPRESENTED:",
+        "MOVEQ clears D0..D4 completely before loading five source words.",
+        "Each row accesses twelve destination bytes through ten word ORs.",
+        "D6.W=7 gives eight rows; the final DBF leaves its low word FFFF.",
+        "Zero source bits still cause destination read/write operations.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00AFC6": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "SPLIT EACH ROTATED WORD BETWEEN TWO DESTINATION WORDS",
+        "WHAT THE PLAYER SEES:",
+        "The floor shadow follows the fighter horizontal subword phase.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ROR.L uses D7 low six bits; ordinary body callers supply 0,2,..14.",
+        "Zero-extended source words rotate in 32 bits. First merge their",
+        "low words, then SWAP and merge spill words one word farther right.",
+        "Raw counts 16..63 retain the original rotate behavior.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "SPLIT EACH ROTATED WORD BETWEEN TWO DESTINATION WORDS",
+        "WHAT THE PLAYER SEES:",
+        "The floor shadow follows the fighter horizontal subword phase.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ROR.L uses D7 low six bits; ordinary body callers supply 0,2,..14.",
+        "Zero-extended source words rotate in 32 bits. First merge their",
+        "low words, then SWAP and merge spill words one word farther right.",
+        "Raw counts 16..63 retain the original rotate behavior.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00AFD0": {
+      "annotated": [
+        "First five OR.W stores merge low rotated halves into destination words 0..4."
+      ],
+      "source": [
+        "First five OR.W stores merge low rotated halves into destination words 0..4."
+      ]
+    },
+    "00AFEC": {
+      "annotated": [
+        "Five spill OR.W stores merge swapped halves into destination words 1..5."
+      ],
+      "source": [
+        "Five spill OR.W stores merge swapped halves into destination words 1..5."
+      ]
+    },
+    "00B000": {
+      "annotated": [
+        "Advance one interleaved scanline; the six-word footprint is not clipped locally."
+      ],
+      "source": [
+        "Advance one interleaved scanline; the six-word footprint is not clipped locally."
+      ]
+    },
+    "00B00A": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "RESHAPE THE FLOOR-SHADOW SIDES WITH OUTWARD PIXEL SHIFTS",
+        "WHAT THE PLAYER SEES:",
+        "Lower shadow rows receive progressively stronger side deformation.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Only plane-zero rows 193..199 are filtered; row 192 stays unchanged.",
+        "Thirty-nine left prefixes and thirty-nine mirrored right suffixes",
+        "each shift by one pixel and repeat the inner boundary pixel.",
+        "Nested spans act in source order: the outermost displacement by",
+        "row is 1,3,5,6,7,8,9 pixels. The central band is not shifted.",
+        "The routine has 333 memory rotates plus 39 arithmetic shifts:",
+        "372 word writes cover 236 distinct bytes for a stable buffer.",
+        "No local mode/tick gate; calling again applies the filter again.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "RESHAPE THE FLOOR-SHADOW SIDES WITH OUTWARD PIXEL SHIFTS",
+        "WHAT THE PLAYER SEES:",
+        "Lower shadow rows receive progressively stronger side deformation.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Only plane-zero rows 193..199 are filtered; row 192 stays unchanged.",
+        "Thirty-nine left prefixes and thirty-nine mirrored right suffixes",
+        "each shift by one pixel and repeat the inner boundary pixel.",
+        "Nested spans act in source order: the outermost displacement by",
+        "row is 1,3,5,6,7,8,9 pixels. The central band is not shifted.",
+        "The routine has 333 memory rotates plus 39 arithmetic shifts:",
+        "372 word writes cover 236 distinct bytes for a stable buffer.",
+        "No local mode/tick gate; calling again applies the filter again.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00B012": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "LEFT PREFIXES: SEED X FROM THE RIGHTMOST PIXEL",
+        "WHAT THE PLAYER SEES:",
+        "Selected left-side pixels move one position toward the screen edge.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Read the rightmost word, then LSR.W D0 puts its bit zero into X.",
+        "ROXL visits that same word and successively earlier words.",
+        "The prefix rightmost pixel is duplicated; adjacent words receive",
+        "each other through X. Every prefix seeds X independently.",
+        "Row 193 uses one 112-pixel prefix; later rows use nested prefixes.",
+        "------------------------------------------------------------------------------",
+        "Row 193: ordered left prefix widths 112 pixels."
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "LEFT PREFIXES: SEED X FROM THE RIGHTMOST PIXEL",
+        "WHAT THE PLAYER SEES:",
+        "Selected left-side pixels move one position toward the screen edge.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Read the rightmost word, then LSR.W D0 puts its bit zero into X.",
+        "ROXL visits that same word and successively earlier words.",
+        "The prefix rightmost pixel is duplicated; adjacent words receive",
+        "each other through X. Every prefix seeds X independently.",
+        "Row 193 uses one 112-pixel prefix; later rows use nested prefixes.",
+        "------------------------------------------------------------------------------",
+        "Row 193: ordered left prefix widths 112 pixels."
+      ]
+    },
+    "00B3FC": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "SAMPLE THE DRAWING BUFFER AGAIN FOR THE RIGHT HALF",
+        "WHAT THE PLAYER SEES:",
+        "A separate pass applies the matching deformation on the right.",
+        "HOW THE DATA IS REPRESENTED:",
+        "MOVEA.L rereads DrawFramebufferPtr rather than restoring the first",
+        "sampled base. Supplied unequal values direct the two halves to",
+        "different buffers; no live interrupt race is inferred here.",
+        "A0 then addresses row 193, byte 20, and advances by 160 per row.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "SAMPLE THE DRAWING BUFFER AGAIN FOR THE RIGHT HALF",
+        "WHAT THE PLAYER SEES:",
+        "A separate pass applies the matching deformation on the right.",
+        "HOW THE DATA IS REPRESENTED:",
+        "MOVEA.L rereads DrawFramebufferPtr rather than restoring the first",
+        "sampled base. Supplied unequal values direct the two halves to",
+        "different buffers; no live interrupt race is inferred here.",
+        "A0 then addresses row 193, byte 20, and advances by 160 per row.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00B404": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "RIGHT SUFFIXES: REPEAT THE LEFTMOST PIXEL WITH ASR",
+        "WHAT THE PLAYER SEES:",
+        "Selected right-side pixels move one position toward the screen edge.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ASR shifts the first word and repeats bit 15 at its left boundary.",
+        "ROXR propagates X through later words. The suffix widths mirror",
+        "the left prefixes and are applied in the same nested order.",
+        "The incoming X flag has no effect on either independently seeded half.",
+        "------------------------------------------------------------------------------",
+        "Row 193: ordered right suffix widths 112 pixels."
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "RIGHT SUFFIXES: REPEAT THE LEFTMOST PIXEL WITH ASR",
+        "WHAT THE PLAYER SEES:",
+        "Selected right-side pixels move one position toward the screen edge.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ASR shifts the first word and repeats bit 15 at its left boundary.",
+        "ROXR propagates X through later words. The suffix widths mirror",
+        "the left prefixes and are applied in the same nested order.",
+        "The incoming X flag has no effect on either independently seeded half.",
+        "------------------------------------------------------------------------------",
+        "Row 193: ordered right suffix widths 112 pixels."
+      ]
+    },
+    "00B700": {
+      "annotated": [
+        "The final ASR determines X/NZVC; all later instructions leave those flags alone."
+      ],
+      "source": [
+        "The final ASR determines X/NZVC; all later instructions leave those flags alone."
+      ]
+    }
+  },
+  "removed_directives": [
+    {
+      "address": 44896,
+      "directive": "BANNER $00AF60 CLEAR ONLY THE STATIC FLOOR-SHADOW PLANE",
+      "line": 40,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 44896,
+      "directive": "BANNER $00AF60 WHAT THE PLAYER SEES:",
+      "line": 41,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 44896,
+      "directive": "BANNER $00AF60   The bottom shadow area starts without old plane-zero marks.",
+      "line": 42,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 44896,
+      "directive": "BANNER $00AF60 HOW THE DATA IS REPRESENTED:",
+      "line": 43,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 44896,
+      "directive": "BANNER $00AF60   Ten longword zeros clear forty bytes, then skip 120 bytes.",
+      "line": 44,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 44896,
+      "directive": "BANNER $00AF60   Eight iterations touch plane zero in rows 192..199 only.",
+      "line": 45,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 44896,
+      "directive": "BANNER $00AF60   Cold startup applies this after bank conversion and before",
+      "line": 46,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 44896,
+      "directive": "BANNER $00AF60   copying the background. Other planes and rows are retained.",
+      "line": 47,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958 SELECT SCORE-DERIVED LOWER-SCENE BELT COLORS",
+      "line": 40,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958 WHAT THE PLAYER SEES:",
+      "line": 41,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958   Human fighters can use belt colors selected from score rank;",
+      "line": 42,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958   pause mode and computer slots use explicit default colors.",
+      "line": 43,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958 HOW THE DATA IS REPRESENTED:",
+      "line": 44,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958   The entry at $A938 first sets lower COLOR09 state to $0CC0.",
+      "line": 45,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958   Mode 6 writes defaults $0C00/$0E6E to $61E/$620 and returns.",
+      "line": 46,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958   Otherwise each human flag selects a score-rank lookup in",
+      "line": 47,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958   its existing word table; a nonhuman slot keeps its default.",
+      "line": 48,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958   This changes RAM words, copied later to COLOR12/COLOR13 data",
+      "line": 49,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 43352,
+      "directive": "BANNER $00A958   inside the scene Copper list. No register write occurs here.",
+      "line": 50,
+      "path": "disassembly/annotations/display-copper.cnf"
+    },
+    {
+      "address": 27352,
+      "directive": "BANNER $006AD8 STATUS DISPLAY: ROUND, TIME AND MODE TEXT",
+      "line": 79,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 27352,
+      "directive": "BANNER $006AD8 WHAT THE PLAYER SEES:",
+      "line": 80,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 27352,
+      "directive": "BANNER $006AD8   The top display shows the round number, time, and PAUSE/DEMO",
+      "line": 81,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 27352,
+      "directive": "BANNER $006AD8   text as the current game mode requires.",
+      "line": 82,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 27352,
+      "directive": "BANNER $006AD8 HOW THE DATA IS REPRESENTED:",
+      "line": 83,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 27352,
+      "directive": "BANNER $006AD8   Packed BCD stores two decimal digits per byte. Shift/mask",
+      "line": 84,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 27352,
+      "directive": "BANNER $006AD8   operations split the nibbles for character rendering.",
+      "line": 85,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 27352,
+      "directive": "BANNER $006AD8   The status strings are five characters; the character painter",
+      "line": 86,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 27352,
+      "directive": "BANNER $006AD8   accepts the glyph index after subtracting ASCII '0'.",
+      "line": 87,
+      "path": "disassembly/annotations/fight-control.cnf"
+    },
+    {
+      "address": 37520,
+      "directive": "BANNER $009290 HIT FEEDBACK: FLOATING POINT-AWARD GRAPHICS",
+      "line": 105,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37520,
+      "directive": "BANNER $009290 WHAT THE PLAYER SEES:",
+      "line": 106,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37520,
+      "directive": "BANNER $009290   A successful strike briefly displays its point award beside",
+      "line": 107,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37520,
+      "directive": "BANNER $009290   the affected fighter, in the attacker's identifying color.",
+      "line": 108,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37520,
+      "directive": "BANNER $009290 HOW THE DATA IS REPRESENTED:",
+      "line": 109,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37520,
+      "directive": "BANNER $009290   $8BB+slot is the display timer. $8C4+slot selects one of six",
+      "line": 110,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37520,
+      "directive": "BANNER $009290   original numeric images: 100,200,400,500,800,1000.",
+      "line": 111,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37520,
+      "directive": "BANNER $009290   Sprite address = $234AC + 4*selector + 1600*attackerSlot.",
+      "line": 112,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37520,
+      "directive": "BANNER $009290   $8CA/$8CD store X/Y; two adjacent strips form the image.",
+      "line": 113,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37520,
+      "directive": "BANNER $009290   The three attacker-color bands are ten source scanlines apart.",
+      "line": 114,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37334,
+      "directive": "BANNER $0091D6 HIT FEEDBACK: FRAME-CYCLED REACTION GRAPHICS",
+      "line": 116,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37334,
+      "directive": "BANNER $0091D6 HOW THE DATA IS REPRESENTED:",
+      "line": 117,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37334,
+      "directive": "BANNER $0091D6   A per-fighter phase at $8C1 cycles modulo five. The helper",
+      "line": 118,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37334,
+      "directive": "BANNER $0091D6   accepts poses $27/$2B/$2F, with facing-dependent position",
+      "line": 119,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37334,
+      "directive": "BANNER $0091D6   and bitmap pointer tables at $918E/$919A/$91A6.",
+      "line": 120,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37630,
+      "directive": "BANNER $0092FE HIT FEEDBACK: ADDITIONAL POSE-DEPENDENT OVERLAY",
+      "line": 122,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37630,
+      "directive": "BANNER $0092FE HOW THE DATA IS REPRESENTED:",
+      "line": 123,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37630,
+      "directive": "BANNER $0092FE   Flag array $8E0 enables a second overlay for poses $28..$2A.",
+      "line": 124,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37630,
+      "directive": "BANNER $0092FE   Bitmap selection comes from $23860+4*(pose-$28); X is",
+      "line": 125,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37630,
+      "directive": "BANNER $0092FE   saved at $8E5+slot and the draw origin uses Y=131.",
+      "line": 126,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 37630,
+      "directive": "BANNER $0092FE   Exact visual naming of this effect remains unassigned.",
+      "line": 127,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E DRAW A POSE-DEPENDENT FLOOR SHADOW",
+      "line": 32,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E WHAT THE PLAYER SEES:",
+      "line": 33,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E   The fighter contributes an eight-row, one-bit floor shadow.",
+      "line": 34,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E HOW THE DATA IS REPRESENTED:",
+      "line": 35,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E   Only mode byte 8 returns before masking pose/facing arguments.",
+      "line": 36,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E   Low pose byte selects an 80-byte slot; low facing byte zero",
+      "line": 37,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E   selects normal data, any nonzero value the prepared mirror.",
+      "line": 38,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E   Five source words per row feed ten OR.W stores into six",
+      "line": 39,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E   adjacent destination words. Eight rows advance by 160 bytes.",
+      "line": 40,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E   No local clipping, restoration record or collision store.",
+      "line": 41,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44926,
+      "directive": "BANNER $00AF7E   A5 and D7 are implicit anchor/phase inputs from the body painter.",
+      "line": 42,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44936,
+      "directive": "BANNER $00AF88 SELECT THE SHADOW SLOT WITHOUT AN ARTWORK-RANGE CHECK",
+      "line": 44,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44936,
+      "directive": "BANNER $00AF88 WHAT THE PLAYER SEES:",
+      "line": 45,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44936,
+      "directive": "BANNER $00AF88   The current pose and facing choose the reusable shadow mask.",
+      "line": 46,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44936,
+      "directive": "BANNER $00AF88 HOW THE DATA IS REPRESENTED:",
+      "line": 47,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44936,
+      "directive": "BANNER $00AF88   ANDI.W keeps each argument low byte but preserves its high word.",
+      "line": 48,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44936,
+      "directive": "BANNER $00AF88   MULU then makes D0.L = 80*pose, at most 20400, so indexed D0.W",
+      "line": 49,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44936,
+      "directive": "BANNER $00AF88   is nonnegative. The prepared bank has 96 slots; this code does",
+      "line": 50,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44936,
+      "directive": "BANNER $00AF88   not limit a raw pose byte to that declared artwork population.",
+      "line": 51,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44978,
+      "directive": "BANNER $00AFB2 PAINT EIGHT SHADOW ROWS WITH FIVE CLEARED DATA REGISTERS",
+      "line": 53,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44978,
+      "directive": "BANNER $00AFB2 WHAT THE PLAYER SEES:",
+      "line": 54,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44978,
+      "directive": "BANNER $00AFB2   Each local mask row adds shadow bits to the existing plane.",
+      "line": 55,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44978,
+      "directive": "BANNER $00AFB2 HOW THE DATA IS REPRESENTED:",
+      "line": 56,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44978,
+      "directive": "BANNER $00AFB2   MOVEQ clears D0..D4 completely before loading five source words.",
+      "line": 57,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44978,
+      "directive": "BANNER $00AFB2   Each row accesses twelve destination bytes through ten word ORs.",
+      "line": 58,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44978,
+      "directive": "BANNER $00AFB2   D6.W=7 gives eight rows; the final DBF leaves its low word FFFF.",
+      "line": 59,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44978,
+      "directive": "BANNER $00AFB2   Zero source bits still cause destination read/write operations.",
+      "line": 60,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44998,
+      "directive": "BANNER $00AFC6 SPLIT EACH ROTATED WORD BETWEEN TWO DESTINATION WORDS",
+      "line": 62,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44998,
+      "directive": "BANNER $00AFC6 WHAT THE PLAYER SEES:",
+      "line": 63,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44998,
+      "directive": "BANNER $00AFC6   The floor shadow follows the fighter horizontal subword phase.",
+      "line": 64,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44998,
+      "directive": "BANNER $00AFC6 HOW THE DATA IS REPRESENTED:",
+      "line": 65,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44998,
+      "directive": "BANNER $00AFC6   ROR.L uses D7 low six bits; ordinary body callers supply 0,2,..14.",
+      "line": 66,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44998,
+      "directive": "BANNER $00AFC6   Zero-extended source words rotate in 32 bits. First merge their",
+      "line": 67,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44998,
+      "directive": "BANNER $00AFC6   low words, then SWAP and merge spill words one word farther right.",
+      "line": 68,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44998,
+      "directive": "BANNER $00AFC6   Raw counts 16..63 retain the original rotate behavior.",
+      "line": 69,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A RESHAPE THE FLOOR-SHADOW SIDES WITH OUTWARD PIXEL SHIFTS",
+      "line": 71,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A WHAT THE PLAYER SEES:",
+      "line": 72,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A   Lower shadow rows receive progressively stronger side deformation.",
+      "line": 73,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A HOW THE DATA IS REPRESENTED:",
+      "line": 74,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A   Only plane-zero rows 193..199 are filtered; row 192 stays unchanged.",
+      "line": 75,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A   Thirty-nine left prefixes and thirty-nine mirrored right suffixes",
+      "line": 76,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A   each shift by one pixel and repeat the inner boundary pixel.",
+      "line": 77,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A   Nested spans act in source order: the outermost displacement by",
+      "line": 78,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A   row is 1,3,5,6,7,8,9 pixels. The central band is not shifted.",
+      "line": 79,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A   The routine has 333 memory rotates plus 39 arithmetic shifts:",
+      "line": 80,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A   372 word writes cover 236 distinct bytes for a stable buffer.",
+      "line": 81,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45066,
+      "directive": "BANNER $00B00A   No local mode/tick gate; calling again applies the filter again.",
+      "line": 82,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45074,
+      "directive": "BANNER $00B012 LEFT PREFIXES: SEED X FROM THE RIGHTMOST PIXEL",
+      "line": 84,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45074,
+      "directive": "BANNER $00B012 WHAT THE PLAYER SEES:",
+      "line": 85,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45074,
+      "directive": "BANNER $00B012   Selected left-side pixels move one position toward the screen edge.",
+      "line": 86,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45074,
+      "directive": "BANNER $00B012 HOW THE DATA IS REPRESENTED:",
+      "line": 87,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45074,
+      "directive": "BANNER $00B012   Read the rightmost word, then LSR.W D0 puts its bit zero into X.",
+      "line": 88,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45074,
+      "directive": "BANNER $00B012   ROXL visits that same word and successively earlier words.",
+      "line": 89,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45074,
+      "directive": "BANNER $00B012   The prefix rightmost pixel is duplicated; adjacent words receive",
+      "line": 90,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45074,
+      "directive": "BANNER $00B012   each other through X. Every prefix seeds X independently.",
+      "line": 91,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45074,
+      "directive": "BANNER $00B012   Row 193 uses one 112-pixel prefix; later rows use nested prefixes.",
+      "line": 92,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46076,
+      "directive": "BANNER $00B3FC SAMPLE THE DRAWING BUFFER AGAIN FOR THE RIGHT HALF",
+      "line": 94,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46076,
+      "directive": "BANNER $00B3FC WHAT THE PLAYER SEES:",
+      "line": 95,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46076,
+      "directive": "BANNER $00B3FC   A separate pass applies the matching deformation on the right.",
+      "line": 96,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46076,
+      "directive": "BANNER $00B3FC HOW THE DATA IS REPRESENTED:",
+      "line": 97,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46076,
+      "directive": "BANNER $00B3FC   MOVEA.L rereads DrawFramebufferPtr rather than restoring the first",
+      "line": 98,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46076,
+      "directive": "BANNER $00B3FC   sampled base. Supplied unequal values direct the two halves to",
+      "line": 99,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46076,
+      "directive": "BANNER $00B3FC   different buffers; no live interrupt race is inferred here.",
+      "line": 100,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46076,
+      "directive": "BANNER $00B3FC   A0 then addresses row 193, byte 20, and advances by 160 per row.",
+      "line": 101,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46084,
+      "directive": "BANNER $00B404 RIGHT SUFFIXES: REPEAT THE LEFTMOST PIXEL WITH ASR",
+      "line": 103,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46084,
+      "directive": "BANNER $00B404 WHAT THE PLAYER SEES:",
+      "line": 104,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46084,
+      "directive": "BANNER $00B404   Selected right-side pixels move one position toward the screen edge.",
+      "line": 105,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46084,
+      "directive": "BANNER $00B404 HOW THE DATA IS REPRESENTED:",
+      "line": 106,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46084,
+      "directive": "BANNER $00B404   ASR shifts the first word and repeats bit 15 at its left boundary.",
+      "line": 107,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46084,
+      "directive": "BANNER $00B404   ROXR propagates X through later words. The suffix widths mirror",
+      "line": 108,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46084,
+      "directive": "BANNER $00B404   the left prefixes and are applied in the same nested order.",
+      "line": 109,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46084,
+      "directive": "BANNER $00B404   The incoming X flag has no effect on either independently seeded half.",
+      "line": 110,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44944,
+      "directive": "COMMENT $00AF90 Unsigned low-byte pose times 80 fits positive signed D0.W for every byte value.",
+      "line": 113,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 44954,
+      "directive": "COMMENT $00AF9A Any nonzero low facing byte selects the prepared mirrored shadow bank.",
+      "line": 114,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45008,
+      "directive": "COMMENT $00AFD0 First five OR.W stores merge low rotated halves into destination words 0..4.",
+      "line": 115,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45036,
+      "directive": "COMMENT $00AFEC Five spill OR.W stores merge swapped halves into destination words 1..5.",
+      "line": 116,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45056,
+      "directive": "COMMENT $00B000 Advance one interleaved scanline; the six-word footprint is not clipped locally.",
+      "line": 117,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 45074,
+      "directive": "COMMENT $00B012 Row 193: ordered left prefix widths 112 pixels.",
+      "line": 119,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46084,
+      "directive": "COMMENT $00B404 Row 193: ordered right suffix widths 112 pixels.",
+      "line": 126,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 46848,
+      "directive": "COMMENT $00B700 The final ASR determines X/NZVC; all later instructions leave those flags alone.",
+      "line": 133,
+      "path": "disassembly/annotations/floor-shadow-contracts.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "COMMENT $00918E The preceding scene font includes stored encoded $5F; ordinary scene-script literals stop before that code.",
+      "line": 3,
+      "path": "disassembly/annotations/font-layout.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44 CLEAR THE SHADOW AREA IN THE BACKGROUND IMAGE",
+      "line": 48,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44 WHAT THE PLAYER SEES:",
+      "line": 49,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44   The background prepared at startup has an empty shadow plane.",
+      "line": 50,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44 HOW THE DATA IS REPRESENTED:",
+      "line": 51,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44   $AF44 selects background base $2C5CA; $AF52 selects the drawing",
+      "line": 52,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44   framebuffer. Both enter $AF56, which clears 40 bytes in each",
+      "line": 53,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44   of eight rows, beginning at base+30720 with a 160-byte stride.",
+      "line": 54,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44   The other three planes in each scanline remain untouched.",
+      "line": 55,
+      "path": "disassembly/annotations/graphics-services.cnf"
+    },
+    {
+      "address": 43466,
+      "directive": "COMMENT $00A9CA Threshold equality advances rank. Signed D7.W with bit 15 set exits at rank zero, including valid BCD $8000..$9999 (800000..999900 points).",
+      "line": 140,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 43492,
+      "directive": "COMMENT $00A9E4 Twenty-three words are ordered transition thresholds in packed-BCD hundreds; the last $1250 is 125000 points.",
+      "line": 142,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 43730,
+      "directive": "COMMENT $00AAD2 Twenty-four $0RGB words for fighter zero. Ranks 15..23 contain literal zero words; table presence does not imply an immediate hardware write.",
+      "line": 143,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 43778,
+      "directive": "COMMENT $00AB02 Twenty-four $0RGB words for fighter one; its green/purple/brown shades differ from fighter zero's table.",
+      "line": 144,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 27520,
+      "directive": "COMMENT $006B80 Pause text color uses master-tick bit 4, separately from the time-warning render counter.",
+      "line": 112,
+      "path": "disassembly/annotations/label-audit-control.cnf"
+    },
+    {
+      "address": 27724,
+      "directive": "COMMENT $006C4C Shared body: both callers have selected A0 and D1; paint both badge portions to both buffers.",
+      "line": 114,
+      "path": "disassembly/annotations/label-audit-control.cnf"
+    },
+    {
+      "address": 27898,
+      "directive": "COMMENT $006CFA Shared body for active/inactive artwork; both entries saved D2 before selecting A0.",
+      "line": 115,
+      "path": "disassembly/annotations/label-audit-control.cnf"
+    },
+    {
+      "address": 27440,
+      "directive": "BANNER $006B30 ------------------------------------------------------------------------------",
+      "line": 68,
+      "path": "disassembly/annotations/label-audit-data.cnf"
+    },
+    {
+      "address": 27440,
+      "directive": "BANNER $006B30 FIXED HUD STATUS LABELS AND PAUSE COLORS",
+      "line": 69,
+      "path": "disassembly/annotations/label-audit-data.cnf"
+    },
+    {
+      "address": 27440,
+      "directive": "BANNER $006B30 WHAT THE PLAYER SEES:",
+      "line": 70,
+      "path": "disassembly/annotations/label-audit-data.cnf"
+    },
+    {
+      "address": 27440,
+      "directive": "BANNER $006B30 The status label reads TIME=, DEMO or PAUSE; pause alternates two colors.",
+      "line": 71,
+      "path": "disassembly/annotations/label-audit-data.cnf"
+    },
+    {
+      "address": 27440,
+      "directive": "BANNER $006B30 HOW THE DATA IS REPRESENTED:",
+      "line": 72,
+      "path": "disassembly/annotations/label-audit-data.cnf"
+    },
+    {
+      "address": 27440,
+      "directive": "BANNER $006B30 Two color bytes $0F,$05 precede three five-character strings. TIME= has",
+      "line": 73,
+      "path": "disassembly/annotations/label-audit-data.cnf"
+    },
+    {
+      "address": 27440,
+      "directive": "BANNER $006B30 one trailing zero byte. The painter reads exactly five characters and",
+      "line": 74,
+      "path": "disassembly/annotations/label-audit-data.cnf"
+    },
+    {
+      "address": 27440,
+      "directive": "BANNER $006B30 subtracts $30 for its font index; the zero is not a consumed character.",
+      "line": 75,
+      "path": "disassembly/annotations/label-audit-data.cnf"
+    },
+    {
+      "address": 27440,
+      "directive": "BANNER $006B30 ------------------------------------------------------------------------------",
+      "line": 76,
+      "path": "disassembly/annotations/label-audit-data.cnf"
+    },
+    {
+      "address": 37414,
+      "directive": "COMMENT $009226 Pose rows begin at word offsets 0, 2, 4; nonzero facing adds 6 for the other three rows.",
+      "line": 80,
+      "path": "disassembly/annotations/label-audit-messages.cnf"
+    },
+    {
+      "address": 27576,
+      "directive": "BANNER $006BB8 LOW-TIME HUD FLASH COLORS",
+      "line": 87,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 27576,
+      "directive": "BANNER $006BB8 WHAT THE PLAYER SEES:",
+      "line": 88,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 27576,
+      "directive": "BANNER $006BB8   The timer flashes near the end of an ordinary fight.",
+      "line": 89,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 27576,
+      "directive": "BANNER $006BB8 HOW THE DATA IS REPRESENTED:",
+      "line": 90,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 27576,
+      "directive": "BANNER $006BB8   Only mode 1 with BCD time below $06 selects colors 1/7 using",
+      "line": 91,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 27576,
+      "directive": "BANNER $006BB8   (RenderFrameCounter >> 2) AND 1. Otherwise the color is 6.",
+      "line": 92,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 27576,
+      "directive": "BANNER $006BB8   The counter advances on publication entry, before the raster wait;",
+      "line": 93,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 27576,
+      "directive": "BANNER $006BB8   it does not count completed exchanges or independent VBlank ticks.",
+      "line": 94,
+      "path": "disassembly/annotations/round-results.cnf"
+    },
+    {
+      "address": 27682,
+      "directive": "BANNER $006C22 DRAW THE SPEED INDICATOR INTO BOTH SCREEN BUFFERS",
+      "line": 64,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 27682,
+      "directive": "BANNER $006C22 WHAT THE PLAYER SEES:",
+      "line": 65,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 27682,
+      "directive": "BANNER $006C22   The HUD reflects a speed selection when the option changes.",
+      "line": 66,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 27682,
+      "directive": "BANNER $006C22 HOW THE DATA IS REPRESENTED:",
+      "line": 67,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 27682,
+      "directive": "BANNER $006C22   Index=(FightSpeedSelection-byte[$612]); it selects a longword",
+      "line": 68,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 27682,
+      "directive": "BANNER $006C22   bitmap pointer from $6C0E. The body at $6C4C draws two adjacent",
+      "line": 69,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 27682,
+      "directive": "BANNER $006C22   word columns, five scanlines high, into both fixed framebuffers.",
+      "line": 70,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 27682,
+      "directive": "BANNER $006C22   $6C42 shares that body with fixed art $2317C and a different X.",
+      "line": 71,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E HIT-REACTION MARKS: SIX POSITION ROWS AND TWO STRIP POINTERS",
+      "line": 25,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E WHAT THE PLAYER SEES:",
+      "line": 26,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E   Small animated marks accompany selected stopped hit reactions.",
+      "line": 27,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E HOW THE DATA IS REPRESENTED:",
+      "line": 28,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E   The six rows are poses $27,$2B,$2F for facing zero, followed",
+      "line": 29,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E   by those same three poses for nonzero facing. X offsets are",
+      "line": 30,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E   signed coarse units; Y values are ordinary pixel rows.",
+      "line": 31,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E   Two six-longword arrays select the left/right 16-pixel strips.",
+      "line": 32,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E   Each pointer receives 4*phase for a five-frame animation.",
+      "line": 33,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E   DrawHitReactionEffect requires a nonzero hit-recovery timer.",
+      "line": 34,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E   It advances phase before checking the three accepted poses.",
+      "line": 35,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37262,
+      "directive": "BANNER $00918E   The two columns are drawn 16 pixels apart for twelve rows.",
+      "line": 36,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37354,
+      "directive": "COMMENT $0091EA Increment-before-use: phase wraps to zero at five; contact does not reset it here.",
+      "line": 37,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 37630,
+      "directive": "COMMENT $0092FE The burst flag comes from reaction-descriptor bit 7, stored at $8E0+slot.",
+      "line": 39,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 27788,
+      "directive": "BANNER $006C8C HUD: BLINK THE TWO HUMAN-PLAYER MARKERS",
+      "line": 135,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27788,
+      "directive": "BANNER $006C8C WHAT THE PLAYER SEES:",
+      "line": 136,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27788,
+      "directive": "BANNER $006C8C   A player's HUD marker alternates while its short blink",
+      "line": 137,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27788,
+      "directive": "BANNER $006C8C   countdown runs. Both framebuffers receive the chosen marker.",
+      "line": 138,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27788,
+      "directive": "BANNER $006C8C HOW THE DATA IS REPRESENTED:",
+      "line": 139,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27788,
+      "directive": "BANNER $006C8C   D2 visits slots 1 and 0. Human-control flags gate two bytes",
+      "line": 140,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27788,
+      "directive": "BANNER $006C8C   at $8F6. After decrement, bit 2 selects the drawing variant.",
+      "line": 141,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27788,
+      "directive": "BANNER $006C8C   $6CC8 has two X values and two pairs of bitmap pointers;",
+      "line": 142,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27788,
+      "directive": "BANNER $006C8C   the second pair uses the same inactive bitmap for both slots.",
+      "line": 143,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27872,
+      "directive": "BANNER $006CE0 HUD MARKER: SHARED-TAIL DRAWING ENTRIES",
+      "line": 144,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27872,
+      "directive": "BANNER $006CE0 HOW THE DATA IS REPRESENTED:",
+      "line": 145,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27872,
+      "directive": "BANNER $006CE0   D2.W selects player 0 or 1 and is preserved on the stack.",
+      "line": 146,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27872,
+      "directive": "BANNER $006CE0   The entries at $6CE0/$6CEE choose different bitmap-pointer",
+      "line": 147,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 27872,
+      "directive": "BANNER $006CE0   pairs, then share the tail at $6CFA to draw both buffers.",
+      "line": 148,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 43452,
+      "directive": "BANNER $00A9BC BELT RANK: COMPARE A SCORE AGAINST ORDERED THRESHOLDS",
+      "line": 161,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 43452,
+      "directive": "BANNER $00A9BC WHAT THE PLAYER SEES:",
+      "line": 162,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 43452,
+      "directive": "BANNER $00A9BC   Scores determine the displayed belt name and fighter color.",
+      "line": 163,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 43452,
+      "directive": "BANNER $00A9BC HOW THE DATA IS REPRESENTED:",
+      "line": 164,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 43452,
+      "directive": "BANNER $00A9BC   D7.W contains the two significant packed-BCD score bytes",
+      "line": 165,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 43452,
+      "directive": "BANNER $00A9BC   (hundreds). Twenty-three word thresholds select rank 0..23.",
+      "line": 166,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 43452,
+      "directive": "BANNER $00A9BC   D1.W returns the rank; D0 and A0 are preserved. The same",
+      "line": 167,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 43452,
+      "directive": "BANNER $00A9BC   rank indexes eight-byte names and separate color tables.",
+      "line": 168,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 43452,
+      "directive": "BANNER $00A9BC   This routine uses the original signed word comparisons;",
+      "line": 169,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    },
+    {
+      "address": 43452,
+      "directive": "BANNER $00A9BC   comments do not replace them with decimal conversion.",
+      "line": 170,
+      "path": "disassembly/annotations/text-highscores.cnf"
+    }
+  ],
+  "schema": "ikplus-r51-fight-presentation-history-v1"
+}

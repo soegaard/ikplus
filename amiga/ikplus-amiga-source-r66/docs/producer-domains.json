@@ -1,0 +1,654 @@
+{
+  "schema": "ikplus-r33-producer-domain-audit-v1",
+  "date": "2026-10-28",
+  "status": "PASS",
+  "scope": "R26 follow-up group9, static_followup only; no new emulator runs or changes to historical evidence",
+  "baseline": {
+    "archive": "ikplus-amiga-source-r32.zip",
+    "archive_bytes": 374630579,
+    "archive_sha256": "22f7d9f0655c2832eca435d0017638a411e2d253ddf1bb1a75f81fe200671384",
+    "source_sha256_r32": "7456928cb35b90a2c01b141794e200ceb11e474b553f8eafa220d04761352d27",
+    "retail_image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d"
+  },
+  "source": {
+    "bytes": 2361013,
+    "sha256": "c6bc8aa9592fddd69ee12ddf58e9ae026bc58ea509851e74d9401598dabca933",
+    "original_instruction_encodings_checked": 48,
+    "instruction_anchors": [
+      {
+        "address": "0x00104E",
+        "mnemonic": "TST.B",
+        "operands": "GameRestartRequested.W",
+        "encoded_hex": "4a380939"
+      },
+      {
+        "address": "0x006A06",
+        "mnemonic": "MOVE.B",
+        "operands": "D1,HumanControlledFighters.W",
+        "encoded_hex": "11c10609"
+      },
+      {
+        "address": "0x006A0A",
+        "mnemonic": "MOVE.B",
+        "operands": "D2,HumanControlledFighter1.W",
+        "encoded_hex": "11c2060a"
+      },
+      {
+        "address": "0x006A0E",
+        "mnemonic": "MOVE.B",
+        "operands": "#$01,GameRestartRequested.W",
+        "encoded_hex": "11fc00010939"
+      },
+      {
+        "address": "0x00705C",
+        "mnemonic": "MOVE.B",
+        "operands": "OtherFighterSlot.W,D1",
+        "encoded_hex": "12380686"
+      },
+      {
+        "address": "0x007064",
+        "mnemonic": "MOVE.B",
+        "operands": "(0,A0,D1.W),D0",
+        "encoded_hex": "10301000"
+      },
+      {
+        "address": "0x00707C",
+        "mnemonic": "MOVE.B",
+        "operands": "(0,A0,D1.W),D0",
+        "encoded_hex": "10301000"
+      },
+      {
+        "address": "0x007080",
+        "mnemonic": "CMPI.W",
+        "operands": "#$0004,D0",
+        "encoded_hex": "0c400004"
+      },
+      {
+        "address": "0x007084",
+        "mnemonic": "BLT.W",
+        "operands": "CheckAiThreatResponseDistance",
+        "encoded_hex": "6d000008"
+      },
+      {
+        "address": "0x007088",
+        "mnemonic": "JMP",
+        "operands": "CheckAiIdleInitiative",
+        "encoded_hex": "4ef900007160"
+      },
+      {
+        "address": "0x00983E",
+        "mnemonic": "MOVE.B",
+        "operands": "D0,(0,A0,D2.W)",
+        "encoded_hex": "11802000"
+      },
+      {
+        "address": "0x00984A",
+        "mnemonic": "MOVE.B",
+        "operands": "(0,A0,D1.W),D0",
+        "encoded_hex": "10301000"
+      },
+      {
+        "address": "0x00987C",
+        "mnemonic": "CLR.B",
+        "operands": "(0,A0,D2.W)",
+        "encoded_hex": "42302000"
+      },
+      {
+        "address": "0x009A34",
+        "mnemonic": "MOVE.B",
+        "operands": "(0,A0,D2.W),(0,A1,D2.W)",
+        "encoded_hex": "13b020002000"
+      },
+      {
+        "address": "0x009A64",
+        "mnemonic": "MOVE.B",
+        "operands": "(0,A0,D1.W),D3",
+        "encoded_hex": "16301000"
+      },
+      {
+        "address": "0x009AAE",
+        "mnemonic": "MOVE.B",
+        "operands": "(0,A2,D1.W),D0",
+        "encoded_hex": "10321000"
+      },
+      {
+        "address": "0x009ACE",
+        "mnemonic": "MOVE.B",
+        "operands": "D0,(0,A0,D2.W)",
+        "encoded_hex": "11802000"
+      },
+      {
+        "address": "0x009B1E",
+        "mnemonic": "CLR.B",
+        "operands": "(0,A0,D2.W)",
+        "encoded_hex": "42302000"
+      },
+      {
+        "address": "0x009B74",
+        "mnemonic": "ADDQ.B",
+        "operands": "#1,(0,A0,D1.W)",
+        "encoded_hex": "52301000"
+      },
+      {
+        "address": "0x00B766",
+        "mnemonic": "MOVE.W",
+        "operands": "#$0004,D1",
+        "encoded_hex": "323c0004"
+      },
+      {
+        "address": "0x00BD38",
+        "mnemonic": "CMP.W",
+        "operands": "D3,D0",
+        "encoded_hex": "b043"
+      },
+      {
+        "address": "0x00BD50",
+        "mnemonic": "MOVE.B",
+        "operands": "D0,(0,A0,D1.W)",
+        "encoded_hex": "11801000"
+      },
+      {
+        "address": "0x00BE72",
+        "mnemonic": "CLR.B",
+        "operands": "(0,A0,D1.W)",
+        "encoded_hex": "42301000"
+      },
+      {
+        "address": "0x00BFCC",
+        "mnemonic": "MOVE.B",
+        "operands": "D0,(0,A0,D1.W)",
+        "encoded_hex": "11801000"
+      },
+      {
+        "address": "0x00BFF6",
+        "mnemonic": "MOVE.B",
+        "operands": "(0,A0,D2.W),(0,A1,D1.W)",
+        "encoded_hex": "13b020001000"
+      },
+      {
+        "address": "0x00C2C8",
+        "mnemonic": "CLR.W",
+        "operands": "D2",
+        "encoded_hex": "4242"
+      },
+      {
+        "address": "0x00C2FA",
+        "mnemonic": "MOVE.B",
+        "operands": "(0,A3,D3.W),D2",
+        "encoded_hex": "14333000"
+      },
+      {
+        "address": "0x00C2FE",
+        "mnemonic": "ADDI.W",
+        "operands": "#$0060,D2",
+        "encoded_hex": "06420060"
+      },
+      {
+        "address": "0x00C37C",
+        "mnemonic": "MOVE.B",
+        "operands": "(0,A3,D3.W),D2",
+        "encoded_hex": "14333000"
+      },
+      {
+        "address": "0x00C380",
+        "mnemonic": "ADDI.W",
+        "operands": "#$0060,D2",
+        "encoded_hex": "06420060"
+      },
+      {
+        "address": "0x00C3A2",
+        "mnemonic": "JSR",
+        "operands": "RestoreSpriteBackgroundAtPixelX",
+        "encoded_hex": "4eb90001bca8"
+      },
+      {
+        "address": "0x00C3C0",
+        "mnemonic": "JSR",
+        "operands": "IntersectCollisionBitplanes",
+        "encoded_hex": "4eb90001bdba"
+      },
+      {
+        "address": "0x00D0E6",
+        "mnemonic": "ADDI.W",
+        "operands": "#$0060,D2",
+        "encoded_hex": "06420060"
+      },
+      {
+        "address": "0x00D106",
+        "mnemonic": "SUBI.W",
+        "operands": "#$0008,D2",
+        "encoded_hex": "04420008"
+      },
+      {
+        "address": "0x00D190",
+        "mnemonic": "MOVE.B",
+        "operands": "(-70,A4,D7.W),D2",
+        "encoded_hex": "143470ba"
+      },
+      {
+        "address": "0x00D194",
+        "mnemonic": "ADDI.W",
+        "operands": "#$0060,D2",
+        "encoded_hex": "06420060"
+      },
+      {
+        "address": "0x00D246",
+        "mnemonic": "SUBI.W",
+        "operands": "#$0008,D2",
+        "encoded_hex": "04420008"
+      },
+      {
+        "address": "0x00D272",
+        "mnemonic": "JSR",
+        "operands": "RestoreSpriteBackgroundAtPixelX",
+        "encoded_hex": "4eb90001bca8"
+      },
+      {
+        "address": "0x01BCCE",
+        "mnemonic": "ANDI.L",
+        "operands": "#$00000fff,D2",
+        "encoded_hex": "028200000fff"
+      },
+      {
+        "address": "0x01BCD4",
+        "mnemonic": "CMPI.W",
+        "operands": "#$00c8,D2",
+        "encoded_hex": "0c4200c8"
+      },
+      {
+        "address": "0x01BCE0",
+        "mnemonic": "CMPI.W",
+        "operands": "#$00c9,D3",
+        "encoded_hex": "0c4300c9"
+      },
+      {
+        "address": "0x01BCE8",
+        "mnemonic": "MOVE.W",
+        "operands": "#$00c8,D6",
+        "encoded_hex": "3c3c00c8"
+      },
+      {
+        "address": "0x01BCEC",
+        "mnemonic": "SUB.W",
+        "operands": "D2,D6",
+        "encoded_hex": "9c42"
+      },
+      {
+        "address": "0x01BDE0",
+        "mnemonic": "ANDI.L",
+        "operands": "#$000000ff,D2",
+        "encoded_hex": "0282000000ff"
+      },
+      {
+        "address": "0x01BDE6",
+        "mnemonic": "CMPI.W",
+        "operands": "#$00c8,D2",
+        "encoded_hex": "0c4200c8"
+      },
+      {
+        "address": "0x01BDF2",
+        "mnemonic": "CMPI.W",
+        "operands": "#$00c9,D3",
+        "encoded_hex": "0c4300c9"
+      },
+      {
+        "address": "0x01BDFA",
+        "mnemonic": "MOVE.W",
+        "operands": "#$00c8,D6",
+        "encoded_hex": "3c3c00c8"
+      },
+      {
+        "address": "0x01BDFE",
+        "mnemonic": "SUB.W",
+        "operands": "D2,D6",
+        "encoded_hex": "9c42"
+      }
+    ]
+  },
+  "ai": {
+    "consumer": {
+      "pc": "0x007088",
+      "condition": "opponent threat!=0 AND u8(hold)>=4",
+      "hold_comparison": "CLR.W D0; MOVE.B hold,D0; CMP.W #4; BLT; zero-extended",
+      "source_anchors": [
+        "0x00705C",
+        "0x007064",
+        "0x00707C",
+        "0x007080",
+        "0x007084",
+        "0x007088"
+      ]
+    },
+    "all_256_move_bytes": {
+      "nonempty_spans": 128,
+      "aliased_nonempty_spans": 87,
+      "union_cursor_count": 243,
+      "min_cursor": 0,
+      "max_cursor": 242,
+      "largest_exclusive_end": 243,
+      "simultaneous_flag_indices_in_full_256_byte_window": [
+        255
+      ],
+      "simultaneous_flag_values_in_full_window": [
+        90
+      ],
+      "simultaneous_flag_indices_admitted_by_any_byte_move": [],
+      "nominal_move_count": 41,
+      "nominal_frame_cursor_count": 243,
+      "nominal_hold_then_later_threat_within_same_move": false
+    },
+    "ai_request_closure_overapproximation": {
+      "candidate_move_ids": 54,
+      "aliased_with_hold_then_later_threat": [
+        {
+          "move": "0x48",
+          "start": 12,
+          "end_exclusive": 59,
+          "first_hold_then_threat": [
+            19,
+            22
+          ],
+          "within_span_pairs": 45
+        },
+        {
+          "move": "0x54",
+          "start": 22,
+          "end_exclusive": 69,
+          "first_hold_then_threat": [
+            23,
+            26
+          ],
+          "within_span_pairs": 50
+        }
+      ],
+      "ownership_limitation": "The retained AI-table upper approximation contains these alias IDs, but their selection in real gameplay is not established. AI animation cannot increment the human-only pose-hold counter; every move initializer clears hold. No normal source writer establishes a required AI->human->AI control handoff without reset at these cursors."
+    },
+    "writer_and_handoff_audit": {
+      "threat": {
+        "frame_load": "0x009ACE: frame flag AND $40, overwrite threat per slot",
+        "clearing": "game state reset also clears $817+slot",
+        "move_initializer": "0x00987C clears hold; does NOT clear threat"
+      },
+      "hold": {
+        "initializer_clear": "0x00987C",
+        "held_release_clear": "0x009B1E",
+        "increment": "0x009B74, human frame $08, matching current request, cap 120",
+        "invariant_at_increment": "same frame load $9ACE wrote threat zero before hold increments"
+      },
+      "owner_paths": {
+        "start": "$6A06/$6A0A writes humans, $6A0E requests a restart, $104E handles request in that VBlank",
+        "idle_result": "$5F66/$5FAC/$5FD0/$5FD4 clear human flags in results before a later round initialization",
+        "highscore": "$A1B2/$A1B6 clear flags; $A30C..$A314 clear them again at title",
+        "source_scope": "No established ordinary in-place AI->human->AI handoff with preserved hold/aliased move."
+      }
+    },
+    "assessment": "bounded_nominal_invariant_with_explicit_alias_ownership_gap",
+    "limitation": "This is not an unconditional proof of never reaching $7088: arbitrary RAM/PC changes, undocumented indexed writes, direct alternate entries, and unestablished in-place handoffs are outside the initialized ordinary-path model. The $48/$54 histories are *synthetic producer hypotheses*, not gameplay observations."
+  },
+  "geometry": {
+    "source_call_families": [
+      {
+        "name": "scene_pointer",
+        "entry": "0x007F06/0x007F10",
+        "normalized_y": 138,
+        "height": 7,
+        "bottom_test_sum": 145,
+        "outcome": "ordinary"
+      },
+      {
+        "name": "highscore_border",
+        "entry": "0x00A5CC via A6=0x01BCA8",
+        "normalized_y_range_inclusive": [
+          120,
+          184
+        ],
+        "height": 3,
+        "largest_bottom_test_sum": 187,
+        "outcome": "ordinary"
+      },
+      {
+        "name": "ball_masked_restoration",
+        "entry": "0x00C3A2",
+        "normalized_y_range_inclusive_if_admitted": [
+          96,
+          181
+        ],
+        "height": 11,
+        "largest_bottom_test_sum": 192,
+        "preimage_to_clip": [
+          94,
+          103
+        ],
+        "outcome": "ordinary_or_rejected",
+        "register_iteration": {
+          "slot_count": 4,
+          "inter_slot_register_high_bytes": [
+            {
+              "slot_ordinal": 0,
+              "possible_d2_high_words": 2,
+              "high_byte_values": [
+                0,
+                1
+              ]
+            },
+            {
+              "slot_ordinal": 1,
+              "possible_d2_high_words": 3,
+              "high_byte_values": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "slot_ordinal": 2,
+              "possible_d2_high_words": 4,
+              "high_byte_values": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "slot_ordinal": 3,
+              "possible_d2_high_words": 5,
+              "high_byte_values": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "accepted_y_min": 96,
+          "accepted_y_max": 181,
+          "accepted_normalized_y_count": 86,
+          "clipped_y_count": 0,
+          "clipped_pairs": []
+        }
+      },
+      {
+        "name": "bomb_fuse_restoration",
+        "entry": "0x00D272",
+        "normalized_y_range_inclusive_if_admitted": [
+          88,
+          174
+        ],
+        "height": 13,
+        "largest_bottom_test_sum": 187,
+        "preimage_to_clip": [
+          100,
+          111
+        ],
+        "outcome": "ordinary_or_rejected"
+      }
+    ],
+    "ball": {
+      "initialized_turn": "$B766 D1=4 -> $BA02 clears slot0..4 Y integer; $BFF6/$C11C spawns Y=32,48,64 or32,48",
+      "floor_assignment": "$BFCC writes $55 (85) per spawn; slot4 shield floor is separate",
+      "physics": "$BD38/$BD50: postY=y if y<85 else (170-y)&255",
+      "postupdate_closure": {
+        "floor": 85,
+        "preintegrated_input_count": 256,
+        "postupdate_y_count": 171,
+        "intervals_inclusive": [
+          [
+            0,
+            85
+          ],
+          [
+            171,
+            255
+          ]
+        ]
+      },
+      "retirement": "$BE72 clears flags/X, leaves Y; all four draw/contact loops visit flag-zero slots",
+      "collision": {
+        "caller": "$C3C0, height11; D2 & $FF; Y=(u8(ballY+96))",
+        "clip_preimage": [
+          94,
+          103
+        ],
+        "admitted_normalized_y_min": 11,
+        "admitted_normalized_y_max": 181,
+        "admitted_normalized_y_count": 171,
+        "clipped_pairs": [],
+        "saved_framebuffer_precondition": "Nonzero $77A+4*slot; no flags test at $C364",
+        "horizontal_precondition": "Before hit: 119<=pixelX<270; after hit skipped"
+      },
+      "masked_restore": {
+        "caller": "$C3A2, height11; D2 & $FFF; byte writes in a four-slot loop",
+        "same_frame_as_collision": true,
+        "register_model": {
+          "slot_count": 4,
+          "inter_slot_register_high_bytes": [
+            {
+              "slot_ordinal": 0,
+              "possible_d2_high_words": 2,
+              "high_byte_values": [
+                0,
+                1
+              ]
+            },
+            {
+              "slot_ordinal": 1,
+              "possible_d2_high_words": 3,
+              "high_byte_values": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "slot_ordinal": 2,
+              "possible_d2_high_words": 4,
+              "high_byte_values": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "slot_ordinal": 3,
+              "possible_d2_high_words": 5,
+              "high_byte_values": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "accepted_y_min": 96,
+          "accepted_y_max": 181,
+          "accepted_normalized_y_count": 86,
+          "clipped_y_count": 0,
+          "clipped_pairs": []
+        },
+        "clipped_pairs": []
+      }
+    },
+    "bomb": {
+      "initialized_turn": "$C634 D1=9 -> $BA02 clears all ten Y integers; parent spawn slots0/1 receive Y=86 and floor=86",
+      "floor_assignment": "Parent floor 86 remains through $D1E4 kick; fragments slots2..9 get floor116 and do NOT call $D272",
+      "physics": "$BD38/$BD50: postY=y if y<86 else (172-y)&255",
+      "postupdate_closure": {
+        "floor": 86,
+        "preintegrated_input_count": 256,
+        "postupdate_y_count": 170,
+        "intervals_inclusive": [
+          [
+            0,
+            86
+          ],
+          [
+            173,
+            255
+          ]
+        ]
+      },
+      "fuse": {
+        "caller": "$D272, height13, Y=parentY+96-8; D2 word",
+        "clip_preimage": [
+          100,
+          111
+        ],
+        "admitted_normalized_y_min": 88,
+        "admitted_normalized_y_max": 174,
+        "admitted_normalized_y_count": 87,
+        "clipped_pairs": []
+      }
+    },
+    "reviewed_targets": {
+      "restore": {
+        "pc": "0x01BCE8",
+        "new_dispatches": 0,
+        "assessment": "excluded_under_initialized_caller_domains",
+        "unmodeled_cases": [
+          "arbitrary external Y/floor RAM writes",
+          "unestablished callback/alternate caller"
+        ]
+      },
+      "collision": {
+        "pc": "0x01BDFA",
+        "new_dispatches": 0,
+        "assessment": "excluded_under_initialized_ball_slots",
+        "unmodeled_cases": [
+          "arbitrary external Y/floor RAM writes",
+          "unestablished alternate helper entry"
+        ]
+      }
+    },
+    "explicit_limit": "This is a closed byte arithmetic domain for the four established initialized call families. It is NOT a global proof against unmodeled RAM aliases, patched callers, direct mid-routine entry, zero/malformed height or a new caller. Arbitrary synthetic helper Y=190 is not evidence of a sprite at that row."
+  },
+  "coverage": {
+    "canonical_runs": 191,
+    "canonical_frames": 277610,
+    "canonical_dispatches": 3651069794,
+    "visited_instruction_starts": 9653,
+    "total_instruction_starts": 10020,
+    "unvisited_instruction_starts": 367,
+    "direct_call_targets_seen": 222,
+    "R33_new_captures": 0,
+    "R33_new_frames": 0,
+    "R33_new_dispatches": 0,
+    "R33_new_visited_starts": 0,
+    "target_dispatch_counters": {
+      "0x007088": 0,
+      "0x01BCE8": 0,
+      "0x01BDFA": 0
+    },
+    "not_branch_or_gameplay_completion_coverage": true
+  },
+  "classification": {
+    "0x007088": "nominally_excluded_but_alias_control_handoff_unproved",
+    "0x01BCE8": "closed_under_initialized_four_caller_contracts",
+    "0x01BDFA": "closed_under_initialized_ball_collision_caller",
+    "partition_changed": false,
+    "next_roadmap_group": 10
+  }
+}

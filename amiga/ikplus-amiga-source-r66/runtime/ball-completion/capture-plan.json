@@ -1,0 +1,87 @@
+{
+  "schema": "ikplus-ball-completion-plan-r25-v1",
+  "checkpoint": {
+    "path": "runtime/checkpoints/shield-entry.vasnap",
+    "sha256": "89dd52180c82efa9086adfa2a5e10e2479a6b64a163282219b7c3316ef712d84",
+    "start_frame": 9709,
+    "start_pc": "0x00B7A6"
+  },
+  "baseline_runs": [],
+  "run_order": [
+    "completion-before",
+    "completion-after",
+    "success-ready",
+    "award-before",
+    "award-after",
+    "turn-finish"
+  ],
+  "interpretation": "Six separate ordinary-input continuous replays from the original shield-entry checkpoint. Pre-dispatch terminal stops isolate the first completion latch, success gate and score award. The last run continues through the following human turn and restores normal mode. No planning snapshots, RAM edits or forced execution are used.",
+  "runs": {
+    "completion-before": {
+      "frames": 7000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00BFA2"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint",
+      "input_script": "runtime/ball-completion/inputs/success.keys",
+      "input_sha256": "3bde9e31d107bfb1bbc0c5a55a75a568d987391cb05781918e0fdb0dad9d57d0"
+    },
+    "completion-after": {
+      "frames": 7000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00BFA8"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint",
+      "input_script": "runtime/ball-completion/inputs/success.keys",
+      "input_sha256": "3bde9e31d107bfb1bbc0c5a55a75a568d987391cb05781918e0fdb0dad9d57d0"
+    },
+    "success-ready": {
+      "frames": 7000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00B80E"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint",
+      "input_script": "runtime/ball-completion/inputs/success.keys",
+      "input_sha256": "3bde9e31d107bfb1bbc0c5a55a75a568d987391cb05781918e0fdb0dad9d57d0"
+    },
+    "award-before": {
+      "frames": 7000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00B81E"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint",
+      "input_script": "runtime/ball-completion/inputs/success.keys",
+      "input_sha256": "3bde9e31d107bfb1bbc0c5a55a75a568d987391cb05781918e0fdb0dad9d57d0"
+    },
+    "award-after": {
+      "frames": 7000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00B822"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint",
+      "input_script": "runtime/ball-completion/inputs/success.keys",
+      "input_sha256": "3bde9e31d107bfb1bbc0c5a55a75a568d987391cb05781918e0fdb0dad9d57d0"
+    },
+    "turn-finish": {
+      "frames": 7000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00B8FC"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint",
+      "input_script": "runtime/ball-completion/inputs/success.keys",
+      "input_sha256": "3bde9e31d107bfb1bbc0c5a55a75a568d987391cb05781918e0fdb0dad9d57d0"
+    }
+  }
+}

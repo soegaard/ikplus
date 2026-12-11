@@ -1,0 +1,6574 @@
+{
+  "schema": "ikplus-highscore-runtime-r21-v1",
+  "run_order": [
+    "score-attack-a",
+    "score-attack-b",
+    "score-qualify",
+    "score-initials"
+  ],
+  "method": "Decode final snapshots independently; validate complete ordinary, physical and dispatch captures; check actual scores, delivered controller inputs, pre-dispatch breakpoint semantics, stable six-array insertion and saved initials.",
+  "source": {
+    "file": "source/ikplus.asm",
+    "decoded_instruction_layout_sha256": "1949134a9d2ba00010eb9c52e183456f339a31ea51aaeace6c17111225f5dea5",
+    "hash_scope": "Ordered decoded instruction addresses and bytes; comments and descriptive prose are excluded."
+  },
+  "snapshot_decoder": {
+    "file": "tools/compare-runtime-state.py",
+    "bytes": 19709,
+    "sha256": "13a052707b74343106a79316ddd023c882ebd87ded133d6d8c7812f894f540d8"
+  },
+  "coverage_validator": {
+    "file": "tools/analyze-instruction-coverage.py",
+    "bytes": 31249,
+    "sha256": "7cdfdf3af71059110e84d3d8ce3a225c5200513062a984dc1a557ce73c20be0e"
+  },
+  "notes": [
+    "The $A6EA breakpoint records arrival before the first instruction executes; its dispatch belongs to the following initials run.",
+    "Scores are decoded from packed BCD in the final Chip RAM image; attack names or dispatch counts are not used to invent score totals.",
+    "The trajectory can include ordinary losses/restarts and remaining-time bonuses. It is one reproduced input route, not a general winning controller.",
+    "Coverage identifies started instructions and their first opcode words, not every extension word or every RAM write."
+  ],
+  "runs": {
+    "score-attack-a": {
+      "status": "verified",
+      "capture_complete": true,
+      "physical_capture": {
+        "complete": true,
+        "target_transfers": 14,
+        "dropped": 0,
+        "io_failed": false
+      },
+      "initial_frame": 5911,
+      "final_frame": 8911,
+      "frames_executed": 3000,
+      "dispatches": 40392421,
+      "files": [
+        {
+          "file": "score-attack-a/coverage.json",
+          "bytes": 617261,
+          "sha256": "87dc186ee2f5d384a74ea1deba0925ec7d1ff8a7f77d9e111744afdfd1cb256e"
+        },
+        {
+          "file": "score-attack-a/trace.jsonl",
+          "bytes": 39548,
+          "sha256": "73d6496d84d8dbff8ff55de03426288f34141ec87a5546f9f367070e0f9c5433"
+        },
+        {
+          "file": "score-attack-a/summary.json",
+          "bytes": 1131,
+          "sha256": "57985a95704b0fc9430731ab94a0c20e1ac4e6600be156e9f88f6b5dc6c3dcf5"
+        },
+        {
+          "file": "score-attack-a/final.vasnap",
+          "bytes": 2791640,
+          "sha256": "5b7393887d5ea431580782a08f18f62e8d6629cb9fdb4ad88874c9ecce3d1a50"
+        },
+        {
+          "file": "score-attack-a/physical.jsonl",
+          "bytes": 18824,
+          "sha256": "a8c02474a6ccb4d9be1b15fac3bbf5d4806df1df09f73fa8a8c4458415f1b5e5"
+        },
+        {
+          "file": "score-attack-a/physical-summary.json",
+          "bytes": 352,
+          "sha256": "4cea9989802ec6f97cfe7ff94f61b4bac9b1fd3034eca147454398357fbaf273"
+        }
+      ],
+      "checks": [
+        {
+          "check": "executed frame count",
+          "observed": 3000,
+          "expected": 3000,
+          "passed": true
+        },
+        {
+          "check": "finish reason",
+          "observed": "frame_limit",
+          "expected": "frame_limit",
+          "passed": true
+        },
+        {
+          "check": "requested frame count",
+          "observed": 3000,
+          "expected": 3000,
+          "passed": true
+        },
+        {
+          "check": "start/summary requested frames",
+          "observed": 3000,
+          "expected": 3000,
+          "passed": true
+        },
+        {
+          "check": "complete normal stop records",
+          "observed": 9,
+          "expected": 9,
+          "passed": true
+        },
+        {
+          "check": "watch_stops",
+          "observed": 9,
+          "expected": 9,
+          "passed": true
+        },
+        {
+          "check": "breakpoint_stops",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "exact ordinary controller input",
+          "observed": [
+            [
+              0,
+              2,
+              "RELEASE_XY"
+            ],
+            [
+              0,
+              2,
+              "PRESS_FIRE"
+            ],
+            [
+              0,
+              2,
+              "PULL_UP"
+            ],
+            [
+              0,
+              2,
+              "PULL_LEFT"
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              2,
+              "RELEASE_XY"
+            ],
+            [
+              0,
+              2,
+              "PRESS_FIRE"
+            ],
+            [
+              0,
+              2,
+              "PULL_UP"
+            ],
+            [
+              0,
+              2,
+              "PULL_LEFT"
+            ]
+          ],
+          "passed": true
+        },
+        {
+          "check": "controller events applied at scheduled frames",
+          "observed": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "start joystick count",
+          "observed": 4,
+          "expected": 4,
+          "passed": true
+        },
+        {
+          "check": "summary joystick count",
+          "observed": 4,
+          "expected": 4,
+          "passed": true
+        },
+        {
+          "check": "no scheduled keyboard input",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_scheduled",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_pressed",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_released",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "no keyboard delivery records",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "snapshot PC matches final summary",
+          "observed": "0x001984",
+          "expected": "0x001984",
+          "passed": true
+        },
+        {
+          "check": "snapshot game_mode matches final summary",
+          "observed": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "snapshot human_flags matches final summary",
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "snapshot round_points matches final summary",
+          "observed": [
+            3,
+            4,
+            2
+          ],
+          "expected": [
+            3,
+            4,
+            2
+          ],
+          "passed": true
+        },
+        {
+          "check": "human slot0 total points",
+          "observed": 2000,
+          "expected": 2000,
+          "passed": true
+        },
+        {
+          "check": "observed mode",
+          "observed": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "human participation after this stage",
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ],
+      "dispatch_checks": [],
+      "input_events": [
+        {
+          "event": "joystick_event",
+          "input_id": 0,
+          "port": 2,
+          "action": "RELEASE_XY",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": -1,
+          "y": -1,
+          "fire": true
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 1,
+          "port": 2,
+          "action": "PRESS_FIRE",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": -1,
+          "y": -1,
+          "fire": true
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 2,
+          "port": 2,
+          "action": "PULL_UP",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": -1,
+          "y": -1,
+          "fire": true
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 3,
+          "port": 2,
+          "action": "PULL_LEFT",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": -1,
+          "y": -1,
+          "fire": true
+        }
+      ],
+      "final_snapshot": {
+        "version": [
+          4,
+          3,
+          6,
+          0
+        ],
+        "cpu_pc": "0x001984",
+        "cpu_pc0": "0x001984",
+        "chip_bytes": 2097152,
+        "normalized_decoded_sha256": "d1feeda60274cd9e9ee31bb54c562f57d51c3d92fa2ae1bc64fa84b4c9a8aadd",
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "round_points": [
+          3,
+          4,
+          2
+        ],
+        "total_scores": [
+          {
+            "slot": 0,
+            "address": "0x0007D6",
+            "packed_bcd_hex": "002000",
+            "points": 2000
+          },
+          {
+            "slot": 1,
+            "address": "0x0007D9",
+            "packed_bcd_hex": "001000",
+            "points": 1000
+          },
+          {
+            "slot": 2,
+            "address": "0x0007DC",
+            "packed_bcd_hex": "000800",
+            "points": 800
+          }
+        ],
+        "fighter_x": [
+          25,
+          48,
+          30
+        ],
+        "fighter_facings": [
+          0,
+          1,
+          1
+        ],
+        "fighter_poses": [
+          65,
+          0,
+          0
+        ],
+        "third_place_slot": 0,
+        "initials_player_slot": 0,
+        "candidate_row": 0,
+        "character_index": 0,
+        "selected_glyph": "0x00",
+        "accepted_glyph_buffer": [
+          "0x00",
+          "0x00",
+          "0x00"
+        ],
+        "accepted_initials": "<00><00><00>",
+        "border_enabled_word": "0x0000",
+        "score_table": [
+          {
+            "row": 0,
+            "raw_fields": [
+              1,
+              0,
+              0,
+              39,
+              24,
+              41
+            ],
+            "score_points": 10000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x27",
+              "0x18",
+              "0x29"
+            ],
+            "initials": "WHY"
+          },
+          {
+            "row": 1,
+            "raw_fields": [
+              0,
+              153,
+              0,
+              30,
+              31,
+              36
+            ],
+            "score_points": 9900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1E",
+              "0x1F",
+              "0x24"
+            ],
+            "initials": "NOT"
+          },
+          {
+            "row": 2,
+            "raw_fields": [
+              0,
+              152,
+              0,
+              36,
+              34,
+              41
+            ],
+            "score_points": 9800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x22",
+              "0x29"
+            ],
+            "initials": "TRY"
+          },
+          {
+            "row": 3,
+            "raw_fields": [
+              0,
+              151,
+              0,
+              32,
+              34,
+              21
+            ],
+            "score_points": 9700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x20",
+              "0x22",
+              "0x15"
+            ],
+            "initials": "PRE"
+          },
+          {
+            "row": 4,
+            "raw_fields": [
+              0,
+              150,
+              0,
+              35,
+              35,
+              25
+            ],
+            "score_points": 9600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x23",
+              "0x19"
+            ],
+            "initials": "SSI"
+          },
+          {
+            "row": 5,
+            "raw_fields": [
+              0,
+              149,
+              0,
+              30,
+              23,
+              36
+            ],
+            "score_points": 9500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1E",
+              "0x17",
+              "0x24"
+            ],
+            "initials": "NGT"
+          },
+          {
+            "row": 6,
+            "raw_fields": [
+              0,
+              148,
+              0,
+              24,
+              21,
+              17
+            ],
+            "score_points": 9400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x18",
+              "0x15",
+              "0x11"
+            ],
+            "initials": "HEA"
+          },
+          {
+            "row": 7,
+            "raw_fields": [
+              0,
+              147,
+              0,
+              35,
+              36,
+              21
+            ],
+            "score_points": 9300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x24",
+              "0x15"
+            ],
+            "initials": "STE"
+          },
+          {
+            "row": 8,
+            "raw_fields": [
+              0,
+              146,
+              0,
+              34,
+              25,
+              35
+            ],
+            "score_points": 9200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x19",
+              "0x23"
+            ],
+            "initials": "RIS"
+          },
+          {
+            "row": 9,
+            "raw_fields": [
+              0,
+              145,
+              0,
+              27,
+              27,
+              21
+            ],
+            "score_points": 9100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1B",
+              "0x1B",
+              "0x15"
+            ],
+            "initials": "KKE"
+          },
+          {
+            "row": 10,
+            "raw_fields": [
+              0,
+              144,
+              0,
+              41,
+              31,
+              34
+            ],
+            "score_points": 9000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "YOR"
+          },
+          {
+            "row": 11,
+            "raw_fields": [
+              0,
+              137,
+              0,
+              36,
+              24,
+              21
+            ],
+            "score_points": 8900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x18",
+              "0x15"
+            ],
+            "initials": "THE"
+          },
+          {
+            "row": 12,
+            "raw_fields": [
+              0,
+              136,
+              0,
+              36,
+              27,
+              21
+            ],
+            "score_points": 8800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x1B",
+              "0x15"
+            ],
+            "initials": "TKE"
+          },
+          {
+            "row": 13,
+            "raw_fields": [
+              0,
+              135,
+              0,
+              41,
+              22,
+              31
+            ],
+            "score_points": 8700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x16",
+              "0x1F"
+            ],
+            "initials": "YFO"
+          },
+          {
+            "row": 14,
+            "raw_fields": [
+              0,
+              134,
+              0,
+              34,
+              36,
+              34
+            ],
+            "score_points": 8600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x24",
+              "0x22"
+            ],
+            "initials": "RTR"
+          },
+          {
+            "row": 15,
+            "raw_fields": [
+              0,
+              133,
+              0,
+              31,
+              37,
+              35
+            ],
+            "score_points": 8500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x25",
+              "0x23"
+            ],
+            "initials": "OUS"
+          },
+          {
+            "row": 16,
+            "raw_fields": [
+              0,
+              132,
+              0,
+              21,
+              34,
+              35
+            ],
+            "score_points": 8400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x22",
+              "0x23"
+            ],
+            "initials": "ERS"
+          },
+          {
+            "row": 17,
+            "raw_fields": [
+              0,
+              131,
+              0,
+              36,
+              31,
+              20
+            ],
+            "score_points": 8300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x1F",
+              "0x14"
+            ],
+            "initials": "TOD"
+          },
+          {
+            "row": 18,
+            "raw_fields": [
+              0,
+              130,
+              0,
+              34,
+              31,
+              32
+            ],
+            "score_points": 8200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x1F",
+              "0x20"
+            ],
+            "initials": "ROP"
+          },
+          {
+            "row": 19,
+            "raw_fields": [
+              0,
+              129,
+              0,
+              31,
+              34,
+              36
+            ],
+            "score_points": 8100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x22",
+              "0x24"
+            ],
+            "initials": "ORT"
+          },
+          {
+            "row": 20,
+            "raw_fields": [
+              0,
+              128,
+              0,
+              24,
+              21,
+              35
+            ],
+            "score_points": 8000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x18",
+              "0x15",
+              "0x23"
+            ],
+            "initials": "HES"
+          },
+          {
+            "row": 21,
+            "raw_fields": [
+              0,
+              121,
+              0,
+              27,
+              21,
+              41
+            ],
+            "score_points": 7900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1B",
+              "0x15",
+              "0x29"
+            ],
+            "initials": "KEY"
+          },
+          {
+            "row": 22,
+            "raw_fields": [
+              0,
+              120,
+              0,
+              22,
+              31,
+              34
+            ],
+            "score_points": 7800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "FOR"
+          },
+          {
+            "row": 23,
+            "raw_fields": [
+              0,
+              119,
+              0,
+              35,
+              24,
+              17
+            ],
+            "score_points": 7700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x18",
+              "0x11"
+            ],
+            "initials": "SHA"
+          },
+          {
+            "row": 24,
+            "raw_fields": [
+              0,
+              118,
+              0,
+              20,
+              31,
+              39
+            ],
+            "score_points": 7600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x14",
+              "0x1F",
+              "0x27"
+            ],
+            "initials": "DOW"
+          },
+          {
+            "row": 25,
+            "raw_fields": [
+              0,
+              117,
+              0,
+              35,
+              12,
+              12
+            ],
+            "score_points": 7500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x0C",
+              "0x0C"
+            ],
+            "initials": "S.."
+          },
+          {
+            "row": 26,
+            "raw_fields": [
+              0,
+              116,
+              0,
+              12,
+              29,
+              31
+            ],
+            "score_points": 7400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x0C",
+              "0x1D",
+              "0x1F"
+            ],
+            "initials": ".MO"
+          },
+          {
+            "row": 27,
+            "raw_fields": [
+              0,
+              115,
+              0,
+              35,
+              36,
+              31
+            ],
+            "score_points": 7300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x24",
+              "0x1F"
+            ],
+            "initials": "STO"
+          },
+          {
+            "row": 28,
+            "raw_fields": [
+              0,
+              114,
+              0,
+              22,
+              36,
+              24
+            ],
+            "score_points": 7200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x24",
+              "0x18"
+            ],
+            "initials": "FTH"
+          },
+          {
+            "row": 29,
+            "raw_fields": [
+              0,
+              113,
+              0,
+              21,
+              36,
+              39
+            ],
+            "score_points": 7100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x24",
+              "0x27"
+            ],
+            "initials": "ETW"
+          },
+          {
+            "row": 30,
+            "raw_fields": [
+              0,
+              112,
+              0,
+              21,
+              30,
+              36
+            ],
+            "score_points": 7000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x1E",
+              "0x24"
+            ],
+            "initials": "ENT"
+          },
+          {
+            "row": 31,
+            "raw_fields": [
+              0,
+              105,
+              0,
+              41,
+              19,
+              31
+            ],
+            "score_points": 6900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x13",
+              "0x1F"
+            ],
+            "initials": "YCO"
+          },
+          {
+            "row": 32,
+            "raw_fields": [
+              0,
+              104,
+              0,
+              20,
+              21,
+              35
+            ],
+            "score_points": 6800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x14",
+              "0x15",
+              "0x23"
+            ],
+            "initials": "DES"
+          },
+          {
+            "row": 33,
+            "raw_fields": [
+              0,
+              103,
+              0,
+              17,
+              34,
+              21
+            ],
+            "score_points": 6700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x22",
+              "0x15"
+            ],
+            "initials": "ARE"
+          },
+          {
+            "row": 34,
+            "raw_fields": [
+              0,
+              102,
+              0,
+              22,
+              31,
+              37
+            ],
+            "score_points": 6600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x25"
+            ],
+            "initials": "FOU"
+          },
+          {
+            "row": 35,
+            "raw_fields": [
+              0,
+              101,
+              0,
+              34,
+              28,
+              21
+            ],
+            "score_points": 6500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x1C",
+              "0x15"
+            ],
+            "initials": "RLE"
+          },
+          {
+            "row": 36,
+            "raw_fields": [
+              0,
+              100,
+              0,
+              36,
+              36,
+              21
+            ],
+            "score_points": 6400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x24",
+              "0x15"
+            ],
+            "initials": "TTE"
+          },
+          {
+            "row": 37,
+            "raw_fields": [
+              0,
+              99,
+              0,
+              34,
+              35,
+              28
+            ],
+            "score_points": 6300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x23",
+              "0x1C"
+            ],
+            "initials": "RSL"
+          },
+          {
+            "row": 38,
+            "raw_fields": [
+              0,
+              98,
+              0,
+              31,
+              30,
+              23
+            ],
+            "score_points": 6200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x1E",
+              "0x17"
+            ],
+            "initials": "ONG"
+          },
+          {
+            "row": 39,
+            "raw_fields": [
+              0,
+              97,
+              0,
+              22,
+              31,
+              34
+            ],
+            "score_points": 6100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "FOR"
+          },
+          {
+            "row": 40,
+            "raw_fields": [
+              0,
+              96,
+              0,
+              21,
+              40,
+              17
+            ],
+            "score_points": 6000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x28",
+              "0x11"
+            ],
+            "initials": "EXA"
+          },
+          {
+            "row": 41,
+            "raw_fields": [
+              0,
+              89,
+              0,
+              29,
+              32,
+              28
+            ],
+            "score_points": 5900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1D",
+              "0x20",
+              "0x1C"
+            ],
+            "initials": "MPL"
+          },
+          {
+            "row": 42,
+            "raw_fields": [
+              0,
+              88,
+              0,
+              21,
+              36,
+              34
+            ],
+            "score_points": 5800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x24",
+              "0x22"
+            ],
+            "initials": "ETR"
+          },
+          {
+            "row": 43,
+            "raw_fields": [
+              0,
+              87,
+              0,
+              41,
+              36,
+              41
+            ],
+            "score_points": 5700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x24",
+              "0x29"
+            ],
+            "initials": "YTY"
+          },
+          {
+            "row": 44,
+            "raw_fields": [
+              0,
+              86,
+              0,
+              32,
+              25,
+              30
+            ],
+            "score_points": 5600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x20",
+              "0x19",
+              "0x1E"
+            ],
+            "initials": "PIN"
+          },
+          {
+            "row": 45,
+            "raw_fields": [
+              0,
+              85,
+              0,
+              23,
+              22,
+              25
+            ],
+            "score_points": 5500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x17",
+              "0x16",
+              "0x19"
+            ],
+            "initials": "GFI"
+          },
+          {
+            "row": 46,
+            "raw_fields": [
+              0,
+              84,
+              0,
+              35,
+              24,
+              12
+            ],
+            "score_points": 5400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x18",
+              "0x0C"
+            ],
+            "initials": "SH."
+          },
+          {
+            "row": 47,
+            "raw_fields": [
+              0,
+              83,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          },
+          {
+            "row": 48,
+            "raw_fields": [
+              0,
+              82,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          },
+          {
+            "row": 49,
+            "raw_fields": [
+              0,
+              81,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          },
+          {
+            "row": 50,
+            "raw_fields": [
+              0,
+              0,
+              1,
+              17,
+              20,
+              29
+            ],
+            "score_points": 0,
+            "candidate_marker": 1,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          }
+        ]
+      }
+    },
+    "score-attack-b": {
+      "status": "verified",
+      "capture_complete": true,
+      "physical_capture": {
+        "complete": true,
+        "target_transfers": 27,
+        "dropped": 0,
+        "io_failed": false
+      },
+      "initial_frame": 8911,
+      "final_frame": 14911,
+      "frames_executed": 6000,
+      "dispatches": 79405574,
+      "files": [
+        {
+          "file": "score-attack-b/coverage.json",
+          "bytes": 772940,
+          "sha256": "cdf1bf5a96ea792c8540fccb24f206f028cd6023eaae545fd17ab73b530533c9"
+        },
+        {
+          "file": "score-attack-b/trace.jsonl",
+          "bytes": 77882,
+          "sha256": "9bc68b5d87e3e888e7fdec44e8a0da0126b3328e6bd219ef799e2e901b241c39"
+        },
+        {
+          "file": "score-attack-b/summary.json",
+          "bytes": 1134,
+          "sha256": "9bd5e962d000dcbad4581cc8fafa0efa9d936ab8712f603c5074b160d9aaf43a"
+        },
+        {
+          "file": "score-attack-b/final.vasnap",
+          "bytes": 2791500,
+          "sha256": "dc950a44136b2d9879bc53888da74197e3f4c8e89695636a300080b52b4a3efe"
+        },
+        {
+          "file": "score-attack-b/physical.jsonl",
+          "bytes": 35725,
+          "sha256": "d36a2039bc9755fa6dfda5cf22a2b769e27ac9b9013bdf1ba42af5f8645d7ebf"
+        },
+        {
+          "file": "score-attack-b/physical-summary.json",
+          "bytes": 356,
+          "sha256": "6decc4aacb40487bd9407480ebcf959f8744561fbe42b01204ad7483ac640836"
+        }
+      ],
+      "checks": [
+        {
+          "check": "executed frame count",
+          "observed": 6000,
+          "expected": 6000,
+          "passed": true
+        },
+        {
+          "check": "finish reason",
+          "observed": "frame_limit",
+          "expected": "frame_limit",
+          "passed": true
+        },
+        {
+          "check": "requested frame count",
+          "observed": 6000,
+          "expected": 6000,
+          "passed": true
+        },
+        {
+          "check": "start/summary requested frames",
+          "observed": 6000,
+          "expected": 6000,
+          "passed": true
+        },
+        {
+          "check": "complete normal stop records",
+          "observed": 18,
+          "expected": 18,
+          "passed": true
+        },
+        {
+          "check": "watch_stops",
+          "observed": 18,
+          "expected": 18,
+          "passed": true
+        },
+        {
+          "check": "breakpoint_stops",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "exact ordinary controller input",
+          "observed": [
+            [
+              0,
+              2,
+              "RELEASE_XY"
+            ],
+            [
+              0,
+              2,
+              "PRESS_FIRE"
+            ],
+            [
+              0,
+              2,
+              "PULL_UP"
+            ],
+            [
+              0,
+              2,
+              "PULL_LEFT"
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              2,
+              "RELEASE_XY"
+            ],
+            [
+              0,
+              2,
+              "PRESS_FIRE"
+            ],
+            [
+              0,
+              2,
+              "PULL_UP"
+            ],
+            [
+              0,
+              2,
+              "PULL_LEFT"
+            ]
+          ],
+          "passed": true
+        },
+        {
+          "check": "controller events applied at scheduled frames",
+          "observed": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "start joystick count",
+          "observed": 4,
+          "expected": 4,
+          "passed": true
+        },
+        {
+          "check": "summary joystick count",
+          "observed": 4,
+          "expected": 4,
+          "passed": true
+        },
+        {
+          "check": "no scheduled keyboard input",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_scheduled",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_pressed",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_released",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "no keyboard delivery records",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "snapshot PC matches final summary",
+          "observed": "0x001984",
+          "expected": "0x001984",
+          "passed": true
+        },
+        {
+          "check": "snapshot game_mode matches final summary",
+          "observed": 3,
+          "expected": 3,
+          "passed": true
+        },
+        {
+          "check": "snapshot human_flags matches final summary",
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "snapshot round_points matches final summary",
+          "observed": [
+            0,
+            4,
+            2
+          ],
+          "expected": [
+            0,
+            4,
+            2
+          ],
+          "passed": true
+        },
+        {
+          "check": "human slot0 total points",
+          "observed": 8900,
+          "expected": 8900,
+          "passed": true
+        },
+        {
+          "check": "observed mode",
+          "observed": 3,
+          "expected": 3,
+          "passed": true
+        },
+        {
+          "check": "human participation after this stage",
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ],
+      "dispatch_checks": [],
+      "input_events": [
+        {
+          "event": "joystick_event",
+          "input_id": 0,
+          "port": 2,
+          "action": "RELEASE_XY",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": -1,
+          "y": -1,
+          "fire": true
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 1,
+          "port": 2,
+          "action": "PRESS_FIRE",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": -1,
+          "y": -1,
+          "fire": true
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 2,
+          "port": 2,
+          "action": "PULL_UP",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": -1,
+          "y": -1,
+          "fire": true
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 3,
+          "port": 2,
+          "action": "PULL_LEFT",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": -1,
+          "y": -1,
+          "fire": true
+        }
+      ],
+      "final_snapshot": {
+        "version": [
+          4,
+          3,
+          6,
+          0
+        ],
+        "cpu_pc": "0x001984",
+        "cpu_pc0": "0x001984",
+        "chip_bytes": 2097152,
+        "normalized_decoded_sha256": "a9e72714393c8faa6ac41ac4499c83c7b08ff707e63ed0b6040c40f307c0cedd",
+        "game_mode": 3,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "round_points": [
+          0,
+          4,
+          2
+        ],
+        "total_scores": [
+          {
+            "slot": 0,
+            "address": "0x0007D6",
+            "packed_bcd_hex": "008900",
+            "points": 8900
+          },
+          {
+            "slot": 1,
+            "address": "0x0007D9",
+            "packed_bcd_hex": "001600",
+            "points": 1600
+          },
+          {
+            "slot": 2,
+            "address": "0x0007DC",
+            "packed_bcd_hex": "000800",
+            "points": 800
+          }
+        ],
+        "fighter_x": [
+          23,
+          39,
+          102
+        ],
+        "fighter_facings": [
+          0,
+          1,
+          1
+        ],
+        "fighter_poses": [
+          0,
+          0,
+          0
+        ],
+        "third_place_slot": 0,
+        "initials_player_slot": 128,
+        "candidate_row": 0,
+        "character_index": 0,
+        "selected_glyph": "0x00",
+        "accepted_glyph_buffer": [
+          "0x00",
+          "0x00",
+          "0x00"
+        ],
+        "accepted_initials": "<00><00><00>",
+        "border_enabled_word": "0x0000",
+        "score_table": [
+          {
+            "row": 0,
+            "raw_fields": [
+              1,
+              0,
+              0,
+              39,
+              24,
+              41
+            ],
+            "score_points": 10000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x27",
+              "0x18",
+              "0x29"
+            ],
+            "initials": "WHY"
+          },
+          {
+            "row": 1,
+            "raw_fields": [
+              0,
+              153,
+              0,
+              30,
+              31,
+              36
+            ],
+            "score_points": 9900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1E",
+              "0x1F",
+              "0x24"
+            ],
+            "initials": "NOT"
+          },
+          {
+            "row": 2,
+            "raw_fields": [
+              0,
+              152,
+              0,
+              36,
+              34,
+              41
+            ],
+            "score_points": 9800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x22",
+              "0x29"
+            ],
+            "initials": "TRY"
+          },
+          {
+            "row": 3,
+            "raw_fields": [
+              0,
+              151,
+              0,
+              32,
+              34,
+              21
+            ],
+            "score_points": 9700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x20",
+              "0x22",
+              "0x15"
+            ],
+            "initials": "PRE"
+          },
+          {
+            "row": 4,
+            "raw_fields": [
+              0,
+              150,
+              0,
+              35,
+              35,
+              25
+            ],
+            "score_points": 9600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x23",
+              "0x19"
+            ],
+            "initials": "SSI"
+          },
+          {
+            "row": 5,
+            "raw_fields": [
+              0,
+              149,
+              0,
+              30,
+              23,
+              36
+            ],
+            "score_points": 9500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1E",
+              "0x17",
+              "0x24"
+            ],
+            "initials": "NGT"
+          },
+          {
+            "row": 6,
+            "raw_fields": [
+              0,
+              148,
+              0,
+              24,
+              21,
+              17
+            ],
+            "score_points": 9400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x18",
+              "0x15",
+              "0x11"
+            ],
+            "initials": "HEA"
+          },
+          {
+            "row": 7,
+            "raw_fields": [
+              0,
+              147,
+              0,
+              35,
+              36,
+              21
+            ],
+            "score_points": 9300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x24",
+              "0x15"
+            ],
+            "initials": "STE"
+          },
+          {
+            "row": 8,
+            "raw_fields": [
+              0,
+              146,
+              0,
+              34,
+              25,
+              35
+            ],
+            "score_points": 9200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x19",
+              "0x23"
+            ],
+            "initials": "RIS"
+          },
+          {
+            "row": 9,
+            "raw_fields": [
+              0,
+              145,
+              0,
+              27,
+              27,
+              21
+            ],
+            "score_points": 9100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1B",
+              "0x1B",
+              "0x15"
+            ],
+            "initials": "KKE"
+          },
+          {
+            "row": 10,
+            "raw_fields": [
+              0,
+              144,
+              0,
+              41,
+              31,
+              34
+            ],
+            "score_points": 9000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "YOR"
+          },
+          {
+            "row": 11,
+            "raw_fields": [
+              0,
+              137,
+              0,
+              36,
+              24,
+              21
+            ],
+            "score_points": 8900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x18",
+              "0x15"
+            ],
+            "initials": "THE"
+          },
+          {
+            "row": 12,
+            "raw_fields": [
+              0,
+              136,
+              0,
+              36,
+              27,
+              21
+            ],
+            "score_points": 8800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x1B",
+              "0x15"
+            ],
+            "initials": "TKE"
+          },
+          {
+            "row": 13,
+            "raw_fields": [
+              0,
+              135,
+              0,
+              41,
+              22,
+              31
+            ],
+            "score_points": 8700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x16",
+              "0x1F"
+            ],
+            "initials": "YFO"
+          },
+          {
+            "row": 14,
+            "raw_fields": [
+              0,
+              134,
+              0,
+              34,
+              36,
+              34
+            ],
+            "score_points": 8600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x24",
+              "0x22"
+            ],
+            "initials": "RTR"
+          },
+          {
+            "row": 15,
+            "raw_fields": [
+              0,
+              133,
+              0,
+              31,
+              37,
+              35
+            ],
+            "score_points": 8500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x25",
+              "0x23"
+            ],
+            "initials": "OUS"
+          },
+          {
+            "row": 16,
+            "raw_fields": [
+              0,
+              132,
+              0,
+              21,
+              34,
+              35
+            ],
+            "score_points": 8400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x22",
+              "0x23"
+            ],
+            "initials": "ERS"
+          },
+          {
+            "row": 17,
+            "raw_fields": [
+              0,
+              131,
+              0,
+              36,
+              31,
+              20
+            ],
+            "score_points": 8300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x1F",
+              "0x14"
+            ],
+            "initials": "TOD"
+          },
+          {
+            "row": 18,
+            "raw_fields": [
+              0,
+              130,
+              0,
+              34,
+              31,
+              32
+            ],
+            "score_points": 8200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x1F",
+              "0x20"
+            ],
+            "initials": "ROP"
+          },
+          {
+            "row": 19,
+            "raw_fields": [
+              0,
+              129,
+              0,
+              31,
+              34,
+              36
+            ],
+            "score_points": 8100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x22",
+              "0x24"
+            ],
+            "initials": "ORT"
+          },
+          {
+            "row": 20,
+            "raw_fields": [
+              0,
+              128,
+              0,
+              24,
+              21,
+              35
+            ],
+            "score_points": 8000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x18",
+              "0x15",
+              "0x23"
+            ],
+            "initials": "HES"
+          },
+          {
+            "row": 21,
+            "raw_fields": [
+              0,
+              121,
+              0,
+              27,
+              21,
+              41
+            ],
+            "score_points": 7900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1B",
+              "0x15",
+              "0x29"
+            ],
+            "initials": "KEY"
+          },
+          {
+            "row": 22,
+            "raw_fields": [
+              0,
+              120,
+              0,
+              22,
+              31,
+              34
+            ],
+            "score_points": 7800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "FOR"
+          },
+          {
+            "row": 23,
+            "raw_fields": [
+              0,
+              119,
+              0,
+              35,
+              24,
+              17
+            ],
+            "score_points": 7700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x18",
+              "0x11"
+            ],
+            "initials": "SHA"
+          },
+          {
+            "row": 24,
+            "raw_fields": [
+              0,
+              118,
+              0,
+              20,
+              31,
+              39
+            ],
+            "score_points": 7600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x14",
+              "0x1F",
+              "0x27"
+            ],
+            "initials": "DOW"
+          },
+          {
+            "row": 25,
+            "raw_fields": [
+              0,
+              117,
+              0,
+              35,
+              12,
+              12
+            ],
+            "score_points": 7500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x0C",
+              "0x0C"
+            ],
+            "initials": "S.."
+          },
+          {
+            "row": 26,
+            "raw_fields": [
+              0,
+              116,
+              0,
+              12,
+              29,
+              31
+            ],
+            "score_points": 7400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x0C",
+              "0x1D",
+              "0x1F"
+            ],
+            "initials": ".MO"
+          },
+          {
+            "row": 27,
+            "raw_fields": [
+              0,
+              115,
+              0,
+              35,
+              36,
+              31
+            ],
+            "score_points": 7300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x24",
+              "0x1F"
+            ],
+            "initials": "STO"
+          },
+          {
+            "row": 28,
+            "raw_fields": [
+              0,
+              114,
+              0,
+              22,
+              36,
+              24
+            ],
+            "score_points": 7200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x24",
+              "0x18"
+            ],
+            "initials": "FTH"
+          },
+          {
+            "row": 29,
+            "raw_fields": [
+              0,
+              113,
+              0,
+              21,
+              36,
+              39
+            ],
+            "score_points": 7100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x24",
+              "0x27"
+            ],
+            "initials": "ETW"
+          },
+          {
+            "row": 30,
+            "raw_fields": [
+              0,
+              112,
+              0,
+              21,
+              30,
+              36
+            ],
+            "score_points": 7000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x1E",
+              "0x24"
+            ],
+            "initials": "ENT"
+          },
+          {
+            "row": 31,
+            "raw_fields": [
+              0,
+              105,
+              0,
+              41,
+              19,
+              31
+            ],
+            "score_points": 6900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x13",
+              "0x1F"
+            ],
+            "initials": "YCO"
+          },
+          {
+            "row": 32,
+            "raw_fields": [
+              0,
+              104,
+              0,
+              20,
+              21,
+              35
+            ],
+            "score_points": 6800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x14",
+              "0x15",
+              "0x23"
+            ],
+            "initials": "DES"
+          },
+          {
+            "row": 33,
+            "raw_fields": [
+              0,
+              103,
+              0,
+              17,
+              34,
+              21
+            ],
+            "score_points": 6700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x22",
+              "0x15"
+            ],
+            "initials": "ARE"
+          },
+          {
+            "row": 34,
+            "raw_fields": [
+              0,
+              102,
+              0,
+              22,
+              31,
+              37
+            ],
+            "score_points": 6600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x25"
+            ],
+            "initials": "FOU"
+          },
+          {
+            "row": 35,
+            "raw_fields": [
+              0,
+              101,
+              0,
+              34,
+              28,
+              21
+            ],
+            "score_points": 6500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x1C",
+              "0x15"
+            ],
+            "initials": "RLE"
+          },
+          {
+            "row": 36,
+            "raw_fields": [
+              0,
+              100,
+              0,
+              36,
+              36,
+              21
+            ],
+            "score_points": 6400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x24",
+              "0x15"
+            ],
+            "initials": "TTE"
+          },
+          {
+            "row": 37,
+            "raw_fields": [
+              0,
+              99,
+              0,
+              34,
+              35,
+              28
+            ],
+            "score_points": 6300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x23",
+              "0x1C"
+            ],
+            "initials": "RSL"
+          },
+          {
+            "row": 38,
+            "raw_fields": [
+              0,
+              98,
+              0,
+              31,
+              30,
+              23
+            ],
+            "score_points": 6200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x1E",
+              "0x17"
+            ],
+            "initials": "ONG"
+          },
+          {
+            "row": 39,
+            "raw_fields": [
+              0,
+              97,
+              0,
+              22,
+              31,
+              34
+            ],
+            "score_points": 6100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "FOR"
+          },
+          {
+            "row": 40,
+            "raw_fields": [
+              0,
+              96,
+              0,
+              21,
+              40,
+              17
+            ],
+            "score_points": 6000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x28",
+              "0x11"
+            ],
+            "initials": "EXA"
+          },
+          {
+            "row": 41,
+            "raw_fields": [
+              0,
+              89,
+              0,
+              29,
+              32,
+              28
+            ],
+            "score_points": 5900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1D",
+              "0x20",
+              "0x1C"
+            ],
+            "initials": "MPL"
+          },
+          {
+            "row": 42,
+            "raw_fields": [
+              0,
+              88,
+              0,
+              21,
+              36,
+              34
+            ],
+            "score_points": 5800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x24",
+              "0x22"
+            ],
+            "initials": "ETR"
+          },
+          {
+            "row": 43,
+            "raw_fields": [
+              0,
+              87,
+              0,
+              41,
+              36,
+              41
+            ],
+            "score_points": 5700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x24",
+              "0x29"
+            ],
+            "initials": "YTY"
+          },
+          {
+            "row": 44,
+            "raw_fields": [
+              0,
+              86,
+              0,
+              32,
+              25,
+              30
+            ],
+            "score_points": 5600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x20",
+              "0x19",
+              "0x1E"
+            ],
+            "initials": "PIN"
+          },
+          {
+            "row": 45,
+            "raw_fields": [
+              0,
+              85,
+              0,
+              23,
+              22,
+              25
+            ],
+            "score_points": 5500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x17",
+              "0x16",
+              "0x19"
+            ],
+            "initials": "GFI"
+          },
+          {
+            "row": 46,
+            "raw_fields": [
+              0,
+              84,
+              0,
+              35,
+              24,
+              12
+            ],
+            "score_points": 5400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x18",
+              "0x0C"
+            ],
+            "initials": "SH."
+          },
+          {
+            "row": 47,
+            "raw_fields": [
+              0,
+              83,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          },
+          {
+            "row": 48,
+            "raw_fields": [
+              0,
+              82,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          },
+          {
+            "row": 49,
+            "raw_fields": [
+              0,
+              81,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          },
+          {
+            "row": 50,
+            "raw_fields": [
+              0,
+              32,
+              1,
+              12,
+              12,
+              12
+            ],
+            "score_points": 2000,
+            "candidate_marker": 1,
+            "glyphs": [
+              "0x0C",
+              "0x0C",
+              "0x0C"
+            ],
+            "initials": "..."
+          }
+        ]
+      }
+    },
+    "score-qualify": {
+      "status": "verified",
+      "capture_complete": true,
+      "physical_capture": {
+        "complete": true,
+        "target_transfers": 0,
+        "dropped": 0,
+        "io_failed": false
+      },
+      "initial_frame": 14911,
+      "final_frame": 15608,
+      "frames_executed": 697,
+      "dispatches": 8958991,
+      "files": [
+        {
+          "file": "score-qualify/coverage.json",
+          "bytes": 455321,
+          "sha256": "e257977075e8c1cc9dcc97bc51c80166ab244be3864a2baeb2bc27163700f617"
+        },
+        {
+          "file": "score-qualify/trace.jsonl",
+          "bytes": 24447,
+          "sha256": "abe42bdfb38477fa1e4571a56072882276d6c3c54b331fe16e5a2604bbd8716b"
+        },
+        {
+          "file": "score-qualify/summary.json",
+          "bytes": 1126,
+          "sha256": "094b2225be67bbf075cdd74002703c07c896e905dbc761ab6644b260c0720cb0"
+        },
+        {
+          "file": "score-qualify/final.vasnap",
+          "bytes": 2794254,
+          "sha256": "18486c3655df2a81a974a2c6da9be027a039893f136e817fbfc05d47289820ad"
+        },
+        {
+          "file": "score-qualify/physical.jsonl",
+          "bytes": 654,
+          "sha256": "7771e7cb3f655fd714ec5f885de93a88da28794d6f73dfd3e7c923090e5f3042"
+        },
+        {
+          "file": "score-qualify/physical-summary.json",
+          "bytes": 350,
+          "sha256": "95d7d117bdb265f622c3f23a9bb23eb3de717be4657f866a9fe202ef0c90d2ce"
+        }
+      ],
+      "checks": [
+        {
+          "check": "executed frame count",
+          "observed": 697,
+          "expected": 697,
+          "passed": true
+        },
+        {
+          "check": "finish reason",
+          "observed": "breakpoint",
+          "expected": "breakpoint",
+          "passed": true
+        },
+        {
+          "check": "requested frame count",
+          "observed": 3000,
+          "expected": 3000,
+          "passed": true
+        },
+        {
+          "check": "start/summary requested frames",
+          "observed": 3000,
+          "expected": 3000,
+          "passed": true
+        },
+        {
+          "check": "complete normal stop records",
+          "observed": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "watch_stops",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "breakpoint_stops",
+          "observed": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "exact ordinary controller input",
+          "observed": [
+            [
+              0,
+              2,
+              "RELEASE_XY"
+            ],
+            [
+              0,
+              2,
+              "RELEASE_FIRE"
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              2,
+              "RELEASE_XY"
+            ],
+            [
+              0,
+              2,
+              "RELEASE_FIRE"
+            ]
+          ],
+          "passed": true
+        },
+        {
+          "check": "controller events applied at scheduled frames",
+          "observed": [
+            0,
+            0
+          ],
+          "expected": [
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "start joystick count",
+          "observed": 2,
+          "expected": 2,
+          "passed": true
+        },
+        {
+          "check": "summary joystick count",
+          "observed": 2,
+          "expected": 2,
+          "passed": true
+        },
+        {
+          "check": "no scheduled keyboard input",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_scheduled",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_pressed",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_released",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "no keyboard delivery records",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "snapshot PC matches final summary",
+          "observed": "0x00A6EA",
+          "expected": "0x00A6EA",
+          "passed": true
+        },
+        {
+          "check": "snapshot game_mode matches final summary",
+          "observed": 4,
+          "expected": 4,
+          "passed": true
+        },
+        {
+          "check": "snapshot human_flags matches final summary",
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "snapshot round_points matches final summary",
+          "observed": [
+            0,
+            4,
+            2
+          ],
+          "expected": [
+            0,
+            4,
+            2
+          ],
+          "passed": true
+        },
+        {
+          "check": "human slot0 total points",
+          "observed": 8900,
+          "expected": 8900,
+          "passed": true
+        },
+        {
+          "check": "observed mode",
+          "observed": 4,
+          "expected": 4,
+          "passed": true
+        },
+        {
+          "check": "human participation after this stage",
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "candidate row",
+          "observed": 12,
+          "expected": 12,
+          "passed": true
+        },
+        {
+          "check": "candidate marker",
+          "observed": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "candidate score",
+          "observed": 8900,
+          "expected": 8900,
+          "passed": true
+        },
+        {
+          "check": "equal-score predecessor",
+          "observed": [
+            0,
+            137,
+            0
+          ],
+          "expected": [
+            0,
+            137,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "candidate markers identify only row12",
+          "observed": [
+            12
+          ],
+          "expected": [
+            12
+          ],
+          "passed": true
+        },
+        {
+          "check": "border enabled word",
+          "observed": "0x0001",
+          "expected": "0x0001",
+          "passed": true
+        },
+        {
+          "check": "controller selector",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "losing human slot",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "snapshot halted at initials entry",
+          "observed": "0x00A6EA",
+          "expected": "0x00A6EA",
+          "passed": true
+        },
+        {
+          "check": "snapshot instruction PC at initials entry",
+          "observed": "0x00A6EA",
+          "expected": "0x00A6EA",
+          "passed": true
+        },
+        {
+          "check": "unaccepted initials are ellipses",
+          "observed": [
+            12,
+            12,
+            12
+          ],
+          "expected": [
+            12,
+            12,
+            12
+          ],
+          "passed": true
+        },
+        {
+          "check": "one pre-dispatch requested breakpoint",
+          "observed": [
+            [
+              "requested_breakpoint",
+              "0x00A6EA",
+              "0x00A6EA",
+              false
+            ]
+          ],
+          "expected": [
+            [
+              "requested_breakpoint",
+              "0x00A6EA",
+              "0x00A6EA",
+              false
+            ]
+          ],
+          "passed": true
+        }
+      ],
+      "dispatch_checks": [
+        {
+          "label": "process high-score entry",
+          "pc": "0x00A110",
+          "source_first_opcode": "0x4240",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A110",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x4240",
+            "last_opcode": "0x4240",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "clear visible candidate markers",
+          "pc": "0x00A146",
+          "source_first_opcode": "0x1180",
+          "required_minimum": 50,
+          "required_maximum": 50,
+          "dispatches": 50,
+          "observed": {
+            "pc": "0x00A146",
+            "count": 50,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x1180",
+            "last_opcode": "0x1180",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "copy candidate low score byte",
+          "pc": "0x00A168",
+          "source_first_opcode": "0x11F0",
+          "required_minimum": 1,
+          "required_maximum": 1,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A168",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x11F0",
+            "last_opcode": "0x11F0",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "copy candidate high score byte",
+          "pc": "0x00A16E",
+          "source_first_opcode": "0x11F0",
+          "required_minimum": 1,
+          "required_maximum": 1,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A16E",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x11F0",
+            "last_opcode": "0x11F0",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "accepted qualification sort call",
+          "pc": "0x00A1DE",
+          "source_first_opcode": "0x4EB9",
+          "required_minimum": 1,
+          "required_maximum": 1,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A1DE",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x4EB9",
+            "last_opcode": "0x4EB9",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "save candidate row",
+          "pc": "0x00A202",
+          "source_first_opcode": "0x11C2",
+          "required_minimum": 1,
+          "required_maximum": 1,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A202",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x11C2",
+            "last_opcode": "0x11C2",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "enable border",
+          "pc": "0x00A27A",
+          "source_first_opcode": "0x31FC",
+          "required_minimum": 1,
+          "required_maximum": 1,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A27A",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x31FC",
+            "last_opcode": "0x31FC",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "call initials routine",
+          "pc": "0x00A28A",
+          "source_first_opcode": "0x4EB9",
+          "required_minimum": 1,
+          "required_maximum": 1,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A28A",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x4EB9",
+            "last_opcode": "0x4EB9",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "row-swap entry",
+          "pc": "0x00AD7E",
+          "source_first_opcode": "0x48E7",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 38,
+          "observed": {
+            "pc": "0x00AD7E",
+            "count": 38,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x48E7",
+            "last_opcode": "0x48E7",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "first actual field-swap store",
+          "pc": "0x00AD90",
+          "source_first_opcode": "0x11B0",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 228,
+          "observed": {
+            "pc": "0x00AD90",
+            "count": 228,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x11B0",
+            "last_opcode": "0x11B0",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "second actual field-swap store",
+          "pc": "0x00AD96",
+          "source_first_opcode": "0x1183",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 228,
+          "observed": {
+            "pc": "0x00AD96",
+            "count": 228,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x1183",
+            "last_opcode": "0x1183",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "belt-name painter entry",
+          "pc": "0x00A8EC",
+          "source_first_opcode": "0x48E7",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 6,
+          "observed": {
+            "pc": "0x00A8EC",
+            "count": 6,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x48E7",
+            "last_opcode": "0x48E7",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "belt glyph painter call",
+          "pc": "0x00A924",
+          "source_first_opcode": "0x4EB9",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 48,
+          "observed": {
+            "pc": "0x00A924",
+            "count": 48,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x4EB9",
+            "last_opcode": "0x4EB9",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "initials entry not dispatched before breakpoint",
+          "pc": "0x00A6EA",
+          "source_first_opcode": "0x4240",
+          "required_minimum": 0,
+          "required_maximum": 0,
+          "dispatches": 0,
+          "observed": null,
+          "opcode_matches_source": null,
+          "passed": true
+        }
+      ],
+      "input_events": [
+        {
+          "event": "joystick_event",
+          "input_id": 0,
+          "port": 2,
+          "action": "RELEASE_XY",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": 0,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 1,
+          "port": 2,
+          "action": "RELEASE_FIRE",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": 0,
+          "y": 0,
+          "fire": false
+        }
+      ],
+      "final_snapshot": {
+        "version": [
+          4,
+          3,
+          6,
+          0
+        ],
+        "cpu_pc": "0x00A6EA",
+        "cpu_pc0": "0x00A6EA",
+        "chip_bytes": 2097152,
+        "normalized_decoded_sha256": "4b6d7377408ec81cc356c7be9379de6968584264fcc70c7a9876d8776655bcd4",
+        "game_mode": 4,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "round_points": [
+          0,
+          4,
+          2
+        ],
+        "total_scores": [
+          {
+            "slot": 0,
+            "address": "0x0007D6",
+            "packed_bcd_hex": "008900",
+            "points": 8900
+          },
+          {
+            "slot": 1,
+            "address": "0x0007D9",
+            "packed_bcd_hex": "001600",
+            "points": 1600
+          },
+          {
+            "slot": 2,
+            "address": "0x0007DC",
+            "packed_bcd_hex": "000800",
+            "points": 800
+          }
+        ],
+        "fighter_x": [
+          20,
+          39,
+          102
+        ],
+        "fighter_facings": [
+          0,
+          1,
+          1
+        ],
+        "fighter_poses": [
+          48,
+          87,
+          87
+        ],
+        "third_place_slot": 0,
+        "initials_player_slot": 0,
+        "candidate_row": 12,
+        "character_index": 0,
+        "selected_glyph": "0x00",
+        "accepted_glyph_buffer": [
+          "0x00",
+          "0x00",
+          "0x00"
+        ],
+        "accepted_initials": "<00><00><00>",
+        "border_enabled_word": "0x0001",
+        "score_table": [
+          {
+            "row": 0,
+            "raw_fields": [
+              1,
+              0,
+              0,
+              39,
+              24,
+              41
+            ],
+            "score_points": 10000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x27",
+              "0x18",
+              "0x29"
+            ],
+            "initials": "WHY"
+          },
+          {
+            "row": 1,
+            "raw_fields": [
+              0,
+              153,
+              0,
+              30,
+              31,
+              36
+            ],
+            "score_points": 9900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1E",
+              "0x1F",
+              "0x24"
+            ],
+            "initials": "NOT"
+          },
+          {
+            "row": 2,
+            "raw_fields": [
+              0,
+              152,
+              0,
+              36,
+              34,
+              41
+            ],
+            "score_points": 9800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x22",
+              "0x29"
+            ],
+            "initials": "TRY"
+          },
+          {
+            "row": 3,
+            "raw_fields": [
+              0,
+              151,
+              0,
+              32,
+              34,
+              21
+            ],
+            "score_points": 9700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x20",
+              "0x22",
+              "0x15"
+            ],
+            "initials": "PRE"
+          },
+          {
+            "row": 4,
+            "raw_fields": [
+              0,
+              150,
+              0,
+              35,
+              35,
+              25
+            ],
+            "score_points": 9600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x23",
+              "0x19"
+            ],
+            "initials": "SSI"
+          },
+          {
+            "row": 5,
+            "raw_fields": [
+              0,
+              149,
+              0,
+              30,
+              23,
+              36
+            ],
+            "score_points": 9500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1E",
+              "0x17",
+              "0x24"
+            ],
+            "initials": "NGT"
+          },
+          {
+            "row": 6,
+            "raw_fields": [
+              0,
+              148,
+              0,
+              24,
+              21,
+              17
+            ],
+            "score_points": 9400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x18",
+              "0x15",
+              "0x11"
+            ],
+            "initials": "HEA"
+          },
+          {
+            "row": 7,
+            "raw_fields": [
+              0,
+              147,
+              0,
+              35,
+              36,
+              21
+            ],
+            "score_points": 9300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x24",
+              "0x15"
+            ],
+            "initials": "STE"
+          },
+          {
+            "row": 8,
+            "raw_fields": [
+              0,
+              146,
+              0,
+              34,
+              25,
+              35
+            ],
+            "score_points": 9200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x19",
+              "0x23"
+            ],
+            "initials": "RIS"
+          },
+          {
+            "row": 9,
+            "raw_fields": [
+              0,
+              145,
+              0,
+              27,
+              27,
+              21
+            ],
+            "score_points": 9100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1B",
+              "0x1B",
+              "0x15"
+            ],
+            "initials": "KKE"
+          },
+          {
+            "row": 10,
+            "raw_fields": [
+              0,
+              144,
+              0,
+              41,
+              31,
+              34
+            ],
+            "score_points": 9000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "YOR"
+          },
+          {
+            "row": 11,
+            "raw_fields": [
+              0,
+              137,
+              0,
+              36,
+              24,
+              21
+            ],
+            "score_points": 8900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x18",
+              "0x15"
+            ],
+            "initials": "THE"
+          },
+          {
+            "row": 12,
+            "raw_fields": [
+              0,
+              137,
+              1,
+              12,
+              12,
+              12
+            ],
+            "score_points": 8900,
+            "candidate_marker": 1,
+            "glyphs": [
+              "0x0C",
+              "0x0C",
+              "0x0C"
+            ],
+            "initials": "..."
+          },
+          {
+            "row": 13,
+            "raw_fields": [
+              0,
+              136,
+              0,
+              36,
+              27,
+              21
+            ],
+            "score_points": 8800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x1B",
+              "0x15"
+            ],
+            "initials": "TKE"
+          },
+          {
+            "row": 14,
+            "raw_fields": [
+              0,
+              135,
+              0,
+              41,
+              22,
+              31
+            ],
+            "score_points": 8700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x16",
+              "0x1F"
+            ],
+            "initials": "YFO"
+          },
+          {
+            "row": 15,
+            "raw_fields": [
+              0,
+              134,
+              0,
+              34,
+              36,
+              34
+            ],
+            "score_points": 8600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x24",
+              "0x22"
+            ],
+            "initials": "RTR"
+          },
+          {
+            "row": 16,
+            "raw_fields": [
+              0,
+              133,
+              0,
+              31,
+              37,
+              35
+            ],
+            "score_points": 8500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x25",
+              "0x23"
+            ],
+            "initials": "OUS"
+          },
+          {
+            "row": 17,
+            "raw_fields": [
+              0,
+              132,
+              0,
+              21,
+              34,
+              35
+            ],
+            "score_points": 8400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x22",
+              "0x23"
+            ],
+            "initials": "ERS"
+          },
+          {
+            "row": 18,
+            "raw_fields": [
+              0,
+              131,
+              0,
+              36,
+              31,
+              20
+            ],
+            "score_points": 8300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x1F",
+              "0x14"
+            ],
+            "initials": "TOD"
+          },
+          {
+            "row": 19,
+            "raw_fields": [
+              0,
+              130,
+              0,
+              34,
+              31,
+              32
+            ],
+            "score_points": 8200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x1F",
+              "0x20"
+            ],
+            "initials": "ROP"
+          },
+          {
+            "row": 20,
+            "raw_fields": [
+              0,
+              129,
+              0,
+              31,
+              34,
+              36
+            ],
+            "score_points": 8100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x22",
+              "0x24"
+            ],
+            "initials": "ORT"
+          },
+          {
+            "row": 21,
+            "raw_fields": [
+              0,
+              128,
+              0,
+              24,
+              21,
+              35
+            ],
+            "score_points": 8000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x18",
+              "0x15",
+              "0x23"
+            ],
+            "initials": "HES"
+          },
+          {
+            "row": 22,
+            "raw_fields": [
+              0,
+              121,
+              0,
+              27,
+              21,
+              41
+            ],
+            "score_points": 7900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1B",
+              "0x15",
+              "0x29"
+            ],
+            "initials": "KEY"
+          },
+          {
+            "row": 23,
+            "raw_fields": [
+              0,
+              120,
+              0,
+              22,
+              31,
+              34
+            ],
+            "score_points": 7800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "FOR"
+          },
+          {
+            "row": 24,
+            "raw_fields": [
+              0,
+              119,
+              0,
+              35,
+              24,
+              17
+            ],
+            "score_points": 7700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x18",
+              "0x11"
+            ],
+            "initials": "SHA"
+          },
+          {
+            "row": 25,
+            "raw_fields": [
+              0,
+              118,
+              0,
+              20,
+              31,
+              39
+            ],
+            "score_points": 7600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x14",
+              "0x1F",
+              "0x27"
+            ],
+            "initials": "DOW"
+          },
+          {
+            "row": 26,
+            "raw_fields": [
+              0,
+              117,
+              0,
+              35,
+              12,
+              12
+            ],
+            "score_points": 7500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x0C",
+              "0x0C"
+            ],
+            "initials": "S.."
+          },
+          {
+            "row": 27,
+            "raw_fields": [
+              0,
+              116,
+              0,
+              12,
+              29,
+              31
+            ],
+            "score_points": 7400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x0C",
+              "0x1D",
+              "0x1F"
+            ],
+            "initials": ".MO"
+          },
+          {
+            "row": 28,
+            "raw_fields": [
+              0,
+              115,
+              0,
+              35,
+              36,
+              31
+            ],
+            "score_points": 7300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x24",
+              "0x1F"
+            ],
+            "initials": "STO"
+          },
+          {
+            "row": 29,
+            "raw_fields": [
+              0,
+              114,
+              0,
+              22,
+              36,
+              24
+            ],
+            "score_points": 7200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x24",
+              "0x18"
+            ],
+            "initials": "FTH"
+          },
+          {
+            "row": 30,
+            "raw_fields": [
+              0,
+              113,
+              0,
+              21,
+              36,
+              39
+            ],
+            "score_points": 7100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x24",
+              "0x27"
+            ],
+            "initials": "ETW"
+          },
+          {
+            "row": 31,
+            "raw_fields": [
+              0,
+              112,
+              0,
+              21,
+              30,
+              36
+            ],
+            "score_points": 7000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x1E",
+              "0x24"
+            ],
+            "initials": "ENT"
+          },
+          {
+            "row": 32,
+            "raw_fields": [
+              0,
+              105,
+              0,
+              41,
+              19,
+              31
+            ],
+            "score_points": 6900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x13",
+              "0x1F"
+            ],
+            "initials": "YCO"
+          },
+          {
+            "row": 33,
+            "raw_fields": [
+              0,
+              104,
+              0,
+              20,
+              21,
+              35
+            ],
+            "score_points": 6800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x14",
+              "0x15",
+              "0x23"
+            ],
+            "initials": "DES"
+          },
+          {
+            "row": 34,
+            "raw_fields": [
+              0,
+              103,
+              0,
+              17,
+              34,
+              21
+            ],
+            "score_points": 6700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x22",
+              "0x15"
+            ],
+            "initials": "ARE"
+          },
+          {
+            "row": 35,
+            "raw_fields": [
+              0,
+              102,
+              0,
+              22,
+              31,
+              37
+            ],
+            "score_points": 6600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x25"
+            ],
+            "initials": "FOU"
+          },
+          {
+            "row": 36,
+            "raw_fields": [
+              0,
+              101,
+              0,
+              34,
+              28,
+              21
+            ],
+            "score_points": 6500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x1C",
+              "0x15"
+            ],
+            "initials": "RLE"
+          },
+          {
+            "row": 37,
+            "raw_fields": [
+              0,
+              100,
+              0,
+              36,
+              36,
+              21
+            ],
+            "score_points": 6400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x24",
+              "0x15"
+            ],
+            "initials": "TTE"
+          },
+          {
+            "row": 38,
+            "raw_fields": [
+              0,
+              99,
+              0,
+              34,
+              35,
+              28
+            ],
+            "score_points": 6300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x23",
+              "0x1C"
+            ],
+            "initials": "RSL"
+          },
+          {
+            "row": 39,
+            "raw_fields": [
+              0,
+              98,
+              0,
+              31,
+              30,
+              23
+            ],
+            "score_points": 6200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x1E",
+              "0x17"
+            ],
+            "initials": "ONG"
+          },
+          {
+            "row": 40,
+            "raw_fields": [
+              0,
+              97,
+              0,
+              22,
+              31,
+              34
+            ],
+            "score_points": 6100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "FOR"
+          },
+          {
+            "row": 41,
+            "raw_fields": [
+              0,
+              96,
+              0,
+              21,
+              40,
+              17
+            ],
+            "score_points": 6000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x28",
+              "0x11"
+            ],
+            "initials": "EXA"
+          },
+          {
+            "row": 42,
+            "raw_fields": [
+              0,
+              89,
+              0,
+              29,
+              32,
+              28
+            ],
+            "score_points": 5900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1D",
+              "0x20",
+              "0x1C"
+            ],
+            "initials": "MPL"
+          },
+          {
+            "row": 43,
+            "raw_fields": [
+              0,
+              88,
+              0,
+              21,
+              36,
+              34
+            ],
+            "score_points": 5800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x24",
+              "0x22"
+            ],
+            "initials": "ETR"
+          },
+          {
+            "row": 44,
+            "raw_fields": [
+              0,
+              87,
+              0,
+              41,
+              36,
+              41
+            ],
+            "score_points": 5700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x24",
+              "0x29"
+            ],
+            "initials": "YTY"
+          },
+          {
+            "row": 45,
+            "raw_fields": [
+              0,
+              86,
+              0,
+              32,
+              25,
+              30
+            ],
+            "score_points": 5600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x20",
+              "0x19",
+              "0x1E"
+            ],
+            "initials": "PIN"
+          },
+          {
+            "row": 46,
+            "raw_fields": [
+              0,
+              85,
+              0,
+              23,
+              22,
+              25
+            ],
+            "score_points": 5500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x17",
+              "0x16",
+              "0x19"
+            ],
+            "initials": "GFI"
+          },
+          {
+            "row": 47,
+            "raw_fields": [
+              0,
+              84,
+              0,
+              35,
+              24,
+              12
+            ],
+            "score_points": 5400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x18",
+              "0x0C"
+            ],
+            "initials": "SH."
+          },
+          {
+            "row": 48,
+            "raw_fields": [
+              0,
+              83,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          },
+          {
+            "row": 49,
+            "raw_fields": [
+              0,
+              82,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          },
+          {
+            "row": 50,
+            "raw_fields": [
+              0,
+              81,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          }
+        ]
+      }
+    },
+    "score-initials": {
+      "status": "verified",
+      "capture_complete": true,
+      "physical_capture": {
+        "complete": true,
+        "target_transfers": 0,
+        "dropped": 0,
+        "io_failed": false
+      },
+      "initial_frame": 15608,
+      "final_frame": 16108,
+      "frames_executed": 500,
+      "dispatches": 5895865,
+      "files": [
+        {
+          "file": "score-initials/coverage.json",
+          "bytes": 299517,
+          "sha256": "ce6e8887a76b06eb3649552706a4183f6e79ed17ee5cc2c86f452d522373c0c3"
+        },
+        {
+          "file": "score-initials/trace.jsonl",
+          "bytes": 19441,
+          "sha256": "5e04088d56f36f7423a193d53e667a89b31f1996b51377c7039e6dd89a6e4660"
+        },
+        {
+          "file": "score-initials/summary.json",
+          "bytes": 1127,
+          "sha256": "9f42ca75d6833d59a2ff4a478554754a3bb4081aee99ab0330b0fd8eeb9ba9b0"
+        },
+        {
+          "file": "score-initials/final.vasnap",
+          "bytes": 2791766,
+          "sha256": "b2070206b1c7b27a63011efd174c72e97ba18ded1537bf2ab37cd31412ff00f2"
+        },
+        {
+          "file": "score-initials/physical.jsonl",
+          "bytes": 653,
+          "sha256": "40c1e0fafe93bd1e4c053173e0e9c0c483905d7eb61d4fa4cd5c200f15d28ab9"
+        },
+        {
+          "file": "score-initials/physical-summary.json",
+          "bytes": 349,
+          "sha256": "bb070fd91fb859a4126d93734a438f51c755e08fe767cc276f899dcad58de4d4"
+        }
+      ],
+      "checks": [
+        {
+          "check": "executed frame count",
+          "observed": 500,
+          "expected": 500,
+          "passed": true
+        },
+        {
+          "check": "finish reason",
+          "observed": "frame_limit",
+          "expected": "frame_limit",
+          "passed": true
+        },
+        {
+          "check": "requested frame count",
+          "observed": 500,
+          "expected": 500,
+          "passed": true
+        },
+        {
+          "check": "start/summary requested frames",
+          "observed": 500,
+          "expected": 500,
+          "passed": true
+        },
+        {
+          "check": "complete normal stop records",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "watch_stops",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "breakpoint_stops",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "exact ordinary controller input",
+          "observed": [
+            [
+              0,
+              2,
+              "RELEASE_XY"
+            ],
+            [
+              0,
+              2,
+              "RELEASE_FIRE"
+            ],
+            [
+              60,
+              2,
+              "PRESS_FIRE"
+            ],
+            [
+              70,
+              2,
+              "RELEASE_FIRE"
+            ],
+            [
+              90,
+              2,
+              "PULL_RIGHT"
+            ],
+            [
+              110,
+              2,
+              "RELEASE_X"
+            ],
+            [
+              120,
+              2,
+              "PRESS_FIRE"
+            ],
+            [
+              130,
+              2,
+              "RELEASE_FIRE"
+            ],
+            [
+              150,
+              2,
+              "PULL_LEFT"
+            ],
+            [
+              170,
+              2,
+              "RELEASE_X"
+            ],
+            [
+              180,
+              2,
+              "PRESS_FIRE"
+            ],
+            [
+              190,
+              2,
+              "RELEASE_FIRE"
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              2,
+              "RELEASE_XY"
+            ],
+            [
+              0,
+              2,
+              "RELEASE_FIRE"
+            ],
+            [
+              60,
+              2,
+              "PRESS_FIRE"
+            ],
+            [
+              70,
+              2,
+              "RELEASE_FIRE"
+            ],
+            [
+              90,
+              2,
+              "PULL_RIGHT"
+            ],
+            [
+              110,
+              2,
+              "RELEASE_X"
+            ],
+            [
+              120,
+              2,
+              "PRESS_FIRE"
+            ],
+            [
+              130,
+              2,
+              "RELEASE_FIRE"
+            ],
+            [
+              150,
+              2,
+              "PULL_LEFT"
+            ],
+            [
+              170,
+              2,
+              "RELEASE_X"
+            ],
+            [
+              180,
+              2,
+              "PRESS_FIRE"
+            ],
+            [
+              190,
+              2,
+              "RELEASE_FIRE"
+            ]
+          ],
+          "passed": true
+        },
+        {
+          "check": "controller events applied at scheduled frames",
+          "observed": [
+            0,
+            0,
+            60,
+            70,
+            90,
+            110,
+            120,
+            130,
+            150,
+            170,
+            180,
+            190
+          ],
+          "expected": [
+            0,
+            0,
+            60,
+            70,
+            90,
+            110,
+            120,
+            130,
+            150,
+            170,
+            180,
+            190
+          ],
+          "passed": true
+        },
+        {
+          "check": "start joystick count",
+          "observed": 12,
+          "expected": 12,
+          "passed": true
+        },
+        {
+          "check": "summary joystick count",
+          "observed": 12,
+          "expected": 12,
+          "passed": true
+        },
+        {
+          "check": "no scheduled keyboard input",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_scheduled",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_pressed",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "inputs_released",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "no keyboard delivery records",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "snapshot PC matches final summary",
+          "observed": "0x001984",
+          "expected": "0x001984",
+          "passed": true
+        },
+        {
+          "check": "snapshot game_mode matches final summary",
+          "observed": 4,
+          "expected": 4,
+          "passed": true
+        },
+        {
+          "check": "snapshot human_flags matches final summary",
+          "observed": [
+            0,
+            0,
+            0
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "snapshot round_points matches final summary",
+          "observed": [
+            0,
+            4,
+            2
+          ],
+          "expected": [
+            0,
+            4,
+            2
+          ],
+          "passed": true
+        },
+        {
+          "check": "human slot0 total points",
+          "observed": 8900,
+          "expected": 8900,
+          "passed": true
+        },
+        {
+          "check": "observed mode",
+          "observed": 4,
+          "expected": 4,
+          "passed": true
+        },
+        {
+          "check": "human participation after this stage",
+          "observed": [
+            0,
+            0,
+            0
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "candidate row",
+          "observed": 12,
+          "expected": 12,
+          "passed": true
+        },
+        {
+          "check": "candidate marker",
+          "observed": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "candidate score",
+          "observed": 8900,
+          "expected": 8900,
+          "passed": true
+        },
+        {
+          "check": "equal-score predecessor",
+          "observed": [
+            0,
+            137,
+            0
+          ],
+          "expected": [
+            0,
+            137,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "check": "candidate markers identify only row12",
+          "observed": [
+            12
+          ],
+          "expected": [
+            12
+          ],
+          "passed": true
+        },
+        {
+          "check": "border enabled word",
+          "observed": "0x0001",
+          "expected": "0x0001",
+          "passed": true
+        },
+        {
+          "check": "controller selector",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "losing human slot",
+          "observed": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "three accepted glyphs in buffer",
+          "observed": [
+            "0x11",
+            "0x15",
+            "0x28"
+          ],
+          "expected": [
+            "0x11",
+            "0x15",
+            "0x28"
+          ],
+          "passed": true
+        },
+        {
+          "check": "three initials arrays saved AEX",
+          "observed": [
+            17,
+            21,
+            40
+          ],
+          "expected": [
+            17,
+            21,
+            40
+          ],
+          "passed": true
+        },
+        {
+          "check": "acceptance reached third position",
+          "observed": 2,
+          "expected": 2,
+          "passed": true
+        }
+      ],
+      "dispatch_checks": [
+        {
+          "label": "initials entry dispatched",
+          "pc": "0x00A6EA",
+          "source_first_opcode": "0x4240",
+          "required_minimum": 1,
+          "required_maximum": 1,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A6EA",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x4240",
+            "last_opcode": "0x4240",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "decrement selected glyph",
+          "pc": "0x00A794",
+          "source_first_opcode": "0x5338",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 4,
+          "observed": {
+            "pc": "0x00A794",
+            "count": 4,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x5338",
+            "last_opcode": "0x5338",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "increment selected glyph",
+          "pc": "0x00A7D2",
+          "source_first_opcode": "0x5238",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 4,
+          "observed": {
+            "pc": "0x00A7D2",
+            "count": 4,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x5238",
+            "last_opcode": "0x5238",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "save accepted glyph into buffer",
+          "pc": "0x00A848",
+          "source_first_opcode": "0x11B8",
+          "required_minimum": 3,
+          "required_maximum": 3,
+          "dispatches": 3,
+          "observed": {
+            "pc": "0x00A848",
+            "count": 3,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x11B8",
+            "last_opcode": "0x11B8",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "save first initial into row array",
+          "pc": "0x00A8A2",
+          "source_first_opcode": "0x1390",
+          "required_minimum": 1,
+          "required_maximum": 1,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A8A2",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x1390",
+            "last_opcode": "0x1390",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "save second initial into row array",
+          "pc": "0x00A8AA",
+          "source_first_opcode": "0x13A8",
+          "required_minimum": 1,
+          "required_maximum": 1,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A8AA",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x13A8",
+            "last_opcode": "0x13A8",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "save third initial into row array",
+          "pc": "0x00A8B4",
+          "source_first_opcode": "0x13A8",
+          "required_minimum": 1,
+          "required_maximum": 1,
+          "dispatches": 1,
+          "observed": {
+            "pc": "0x00A8B4",
+            "count": 1,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x13A8",
+            "last_opcode": "0x13A8",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "both-buffer glyph painter",
+          "pc": "0x00A5D6",
+          "source_first_opcode": "0x48E7",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 192,
+          "observed": {
+            "pc": "0x00A5D6",
+            "count": 192,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x48E7",
+            "last_opcode": "0x48E7",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "border restore walker call",
+          "pc": "0x00A4FE",
+          "source_first_opcode": "0x4EB9",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 499,
+          "observed": {
+            "pc": "0x00A4FE",
+            "count": 499,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x4EB9",
+            "last_opcode": "0x4EB9",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "border draw walker call",
+          "pc": "0x00A528",
+          "source_first_opcode": "0x4EB9",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 499,
+          "observed": {
+            "pc": "0x00A528",
+            "count": 499,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x4EB9",
+            "last_opcode": "0x4EB9",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        },
+        {
+          "label": "actual indirect border callback",
+          "pc": "0x00A5CC",
+          "source_first_opcode": "0x4E96",
+          "required_minimum": 1,
+          "required_maximum": null,
+          "dispatches": 11976,
+          "observed": {
+            "pc": "0x00A5CC",
+            "count": 11976,
+            "upper_alias_dispatches": 0,
+            "first_opcode": "0x4E96",
+            "last_opcode": "0x4E96",
+            "opcode_varied": false
+          },
+          "opcode_matches_source": true,
+          "passed": true
+        }
+      ],
+      "input_events": [
+        {
+          "event": "joystick_event",
+          "input_id": 0,
+          "port": 2,
+          "action": "RELEASE_XY",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": 0,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 1,
+          "port": 2,
+          "action": "RELEASE_FIRE",
+          "requested_frame": 0,
+          "elapsed_frames": 0,
+          "x": 0,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 2,
+          "port": 2,
+          "action": "PRESS_FIRE",
+          "requested_frame": 60,
+          "elapsed_frames": 60,
+          "x": 0,
+          "y": 0,
+          "fire": true
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 3,
+          "port": 2,
+          "action": "RELEASE_FIRE",
+          "requested_frame": 70,
+          "elapsed_frames": 70,
+          "x": 0,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 4,
+          "port": 2,
+          "action": "PULL_RIGHT",
+          "requested_frame": 90,
+          "elapsed_frames": 90,
+          "x": 1,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 5,
+          "port": 2,
+          "action": "RELEASE_X",
+          "requested_frame": 110,
+          "elapsed_frames": 110,
+          "x": 0,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 6,
+          "port": 2,
+          "action": "PRESS_FIRE",
+          "requested_frame": 120,
+          "elapsed_frames": 120,
+          "x": 0,
+          "y": 0,
+          "fire": true
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 7,
+          "port": 2,
+          "action": "RELEASE_FIRE",
+          "requested_frame": 130,
+          "elapsed_frames": 130,
+          "x": 0,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 8,
+          "port": 2,
+          "action": "PULL_LEFT",
+          "requested_frame": 150,
+          "elapsed_frames": 150,
+          "x": -1,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 9,
+          "port": 2,
+          "action": "RELEASE_X",
+          "requested_frame": 170,
+          "elapsed_frames": 170,
+          "x": 0,
+          "y": 0,
+          "fire": false
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 10,
+          "port": 2,
+          "action": "PRESS_FIRE",
+          "requested_frame": 180,
+          "elapsed_frames": 180,
+          "x": 0,
+          "y": 0,
+          "fire": true
+        },
+        {
+          "event": "joystick_event",
+          "input_id": 11,
+          "port": 2,
+          "action": "RELEASE_FIRE",
+          "requested_frame": 190,
+          "elapsed_frames": 190,
+          "x": 0,
+          "y": 0,
+          "fire": false
+        }
+      ],
+      "final_snapshot": {
+        "version": [
+          4,
+          3,
+          6,
+          0
+        ],
+        "cpu_pc": "0x001984",
+        "cpu_pc0": "0x001984",
+        "chip_bytes": 2097152,
+        "normalized_decoded_sha256": "8be1498b274cbc0580a9a96369f399455276746c2a07042fe4c14e6c7e18617a",
+        "game_mode": 4,
+        "human_flags": [
+          0,
+          0,
+          0
+        ],
+        "round_points": [
+          0,
+          4,
+          2
+        ],
+        "total_scores": [
+          {
+            "slot": 0,
+            "address": "0x0007D6",
+            "packed_bcd_hex": "008900",
+            "points": 8900
+          },
+          {
+            "slot": 1,
+            "address": "0x0007D9",
+            "packed_bcd_hex": "001600",
+            "points": 1600
+          },
+          {
+            "slot": 2,
+            "address": "0x0007DC",
+            "packed_bcd_hex": "000800",
+            "points": 800
+          }
+        ],
+        "fighter_x": [
+          20,
+          39,
+          102
+        ],
+        "fighter_facings": [
+          0,
+          1,
+          1
+        ],
+        "fighter_poses": [
+          48,
+          87,
+          87
+        ],
+        "third_place_slot": 0,
+        "initials_player_slot": 0,
+        "candidate_row": 12,
+        "character_index": 2,
+        "selected_glyph": "0x11",
+        "accepted_glyph_buffer": [
+          "0x11",
+          "0x15",
+          "0x28"
+        ],
+        "accepted_initials": "AEX",
+        "border_enabled_word": "0x0001",
+        "score_table": [
+          {
+            "row": 0,
+            "raw_fields": [
+              1,
+              0,
+              0,
+              39,
+              24,
+              41
+            ],
+            "score_points": 10000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x27",
+              "0x18",
+              "0x29"
+            ],
+            "initials": "WHY"
+          },
+          {
+            "row": 1,
+            "raw_fields": [
+              0,
+              153,
+              0,
+              30,
+              31,
+              36
+            ],
+            "score_points": 9900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1E",
+              "0x1F",
+              "0x24"
+            ],
+            "initials": "NOT"
+          },
+          {
+            "row": 2,
+            "raw_fields": [
+              0,
+              152,
+              0,
+              36,
+              34,
+              41
+            ],
+            "score_points": 9800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x22",
+              "0x29"
+            ],
+            "initials": "TRY"
+          },
+          {
+            "row": 3,
+            "raw_fields": [
+              0,
+              151,
+              0,
+              32,
+              34,
+              21
+            ],
+            "score_points": 9700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x20",
+              "0x22",
+              "0x15"
+            ],
+            "initials": "PRE"
+          },
+          {
+            "row": 4,
+            "raw_fields": [
+              0,
+              150,
+              0,
+              35,
+              35,
+              25
+            ],
+            "score_points": 9600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x23",
+              "0x19"
+            ],
+            "initials": "SSI"
+          },
+          {
+            "row": 5,
+            "raw_fields": [
+              0,
+              149,
+              0,
+              30,
+              23,
+              36
+            ],
+            "score_points": 9500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1E",
+              "0x17",
+              "0x24"
+            ],
+            "initials": "NGT"
+          },
+          {
+            "row": 6,
+            "raw_fields": [
+              0,
+              148,
+              0,
+              24,
+              21,
+              17
+            ],
+            "score_points": 9400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x18",
+              "0x15",
+              "0x11"
+            ],
+            "initials": "HEA"
+          },
+          {
+            "row": 7,
+            "raw_fields": [
+              0,
+              147,
+              0,
+              35,
+              36,
+              21
+            ],
+            "score_points": 9300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x24",
+              "0x15"
+            ],
+            "initials": "STE"
+          },
+          {
+            "row": 8,
+            "raw_fields": [
+              0,
+              146,
+              0,
+              34,
+              25,
+              35
+            ],
+            "score_points": 9200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x19",
+              "0x23"
+            ],
+            "initials": "RIS"
+          },
+          {
+            "row": 9,
+            "raw_fields": [
+              0,
+              145,
+              0,
+              27,
+              27,
+              21
+            ],
+            "score_points": 9100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1B",
+              "0x1B",
+              "0x15"
+            ],
+            "initials": "KKE"
+          },
+          {
+            "row": 10,
+            "raw_fields": [
+              0,
+              144,
+              0,
+              41,
+              31,
+              34
+            ],
+            "score_points": 9000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "YOR"
+          },
+          {
+            "row": 11,
+            "raw_fields": [
+              0,
+              137,
+              0,
+              36,
+              24,
+              21
+            ],
+            "score_points": 8900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x18",
+              "0x15"
+            ],
+            "initials": "THE"
+          },
+          {
+            "row": 12,
+            "raw_fields": [
+              0,
+              137,
+              1,
+              17,
+              21,
+              40
+            ],
+            "score_points": 8900,
+            "candidate_marker": 1,
+            "glyphs": [
+              "0x11",
+              "0x15",
+              "0x28"
+            ],
+            "initials": "AEX"
+          },
+          {
+            "row": 13,
+            "raw_fields": [
+              0,
+              136,
+              0,
+              36,
+              27,
+              21
+            ],
+            "score_points": 8800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x1B",
+              "0x15"
+            ],
+            "initials": "TKE"
+          },
+          {
+            "row": 14,
+            "raw_fields": [
+              0,
+              135,
+              0,
+              41,
+              22,
+              31
+            ],
+            "score_points": 8700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x16",
+              "0x1F"
+            ],
+            "initials": "YFO"
+          },
+          {
+            "row": 15,
+            "raw_fields": [
+              0,
+              134,
+              0,
+              34,
+              36,
+              34
+            ],
+            "score_points": 8600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x24",
+              "0x22"
+            ],
+            "initials": "RTR"
+          },
+          {
+            "row": 16,
+            "raw_fields": [
+              0,
+              133,
+              0,
+              31,
+              37,
+              35
+            ],
+            "score_points": 8500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x25",
+              "0x23"
+            ],
+            "initials": "OUS"
+          },
+          {
+            "row": 17,
+            "raw_fields": [
+              0,
+              132,
+              0,
+              21,
+              34,
+              35
+            ],
+            "score_points": 8400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x22",
+              "0x23"
+            ],
+            "initials": "ERS"
+          },
+          {
+            "row": 18,
+            "raw_fields": [
+              0,
+              131,
+              0,
+              36,
+              31,
+              20
+            ],
+            "score_points": 8300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x1F",
+              "0x14"
+            ],
+            "initials": "TOD"
+          },
+          {
+            "row": 19,
+            "raw_fields": [
+              0,
+              130,
+              0,
+              34,
+              31,
+              32
+            ],
+            "score_points": 8200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x1F",
+              "0x20"
+            ],
+            "initials": "ROP"
+          },
+          {
+            "row": 20,
+            "raw_fields": [
+              0,
+              129,
+              0,
+              31,
+              34,
+              36
+            ],
+            "score_points": 8100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x22",
+              "0x24"
+            ],
+            "initials": "ORT"
+          },
+          {
+            "row": 21,
+            "raw_fields": [
+              0,
+              128,
+              0,
+              24,
+              21,
+              35
+            ],
+            "score_points": 8000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x18",
+              "0x15",
+              "0x23"
+            ],
+            "initials": "HES"
+          },
+          {
+            "row": 22,
+            "raw_fields": [
+              0,
+              121,
+              0,
+              27,
+              21,
+              41
+            ],
+            "score_points": 7900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1B",
+              "0x15",
+              "0x29"
+            ],
+            "initials": "KEY"
+          },
+          {
+            "row": 23,
+            "raw_fields": [
+              0,
+              120,
+              0,
+              22,
+              31,
+              34
+            ],
+            "score_points": 7800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "FOR"
+          },
+          {
+            "row": 24,
+            "raw_fields": [
+              0,
+              119,
+              0,
+              35,
+              24,
+              17
+            ],
+            "score_points": 7700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x18",
+              "0x11"
+            ],
+            "initials": "SHA"
+          },
+          {
+            "row": 25,
+            "raw_fields": [
+              0,
+              118,
+              0,
+              20,
+              31,
+              39
+            ],
+            "score_points": 7600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x14",
+              "0x1F",
+              "0x27"
+            ],
+            "initials": "DOW"
+          },
+          {
+            "row": 26,
+            "raw_fields": [
+              0,
+              117,
+              0,
+              35,
+              12,
+              12
+            ],
+            "score_points": 7500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x0C",
+              "0x0C"
+            ],
+            "initials": "S.."
+          },
+          {
+            "row": 27,
+            "raw_fields": [
+              0,
+              116,
+              0,
+              12,
+              29,
+              31
+            ],
+            "score_points": 7400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x0C",
+              "0x1D",
+              "0x1F"
+            ],
+            "initials": ".MO"
+          },
+          {
+            "row": 28,
+            "raw_fields": [
+              0,
+              115,
+              0,
+              35,
+              36,
+              31
+            ],
+            "score_points": 7300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x24",
+              "0x1F"
+            ],
+            "initials": "STO"
+          },
+          {
+            "row": 29,
+            "raw_fields": [
+              0,
+              114,
+              0,
+              22,
+              36,
+              24
+            ],
+            "score_points": 7200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x24",
+              "0x18"
+            ],
+            "initials": "FTH"
+          },
+          {
+            "row": 30,
+            "raw_fields": [
+              0,
+              113,
+              0,
+              21,
+              36,
+              39
+            ],
+            "score_points": 7100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x24",
+              "0x27"
+            ],
+            "initials": "ETW"
+          },
+          {
+            "row": 31,
+            "raw_fields": [
+              0,
+              112,
+              0,
+              21,
+              30,
+              36
+            ],
+            "score_points": 7000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x1E",
+              "0x24"
+            ],
+            "initials": "ENT"
+          },
+          {
+            "row": 32,
+            "raw_fields": [
+              0,
+              105,
+              0,
+              41,
+              19,
+              31
+            ],
+            "score_points": 6900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x13",
+              "0x1F"
+            ],
+            "initials": "YCO"
+          },
+          {
+            "row": 33,
+            "raw_fields": [
+              0,
+              104,
+              0,
+              20,
+              21,
+              35
+            ],
+            "score_points": 6800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x14",
+              "0x15",
+              "0x23"
+            ],
+            "initials": "DES"
+          },
+          {
+            "row": 34,
+            "raw_fields": [
+              0,
+              103,
+              0,
+              17,
+              34,
+              21
+            ],
+            "score_points": 6700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x22",
+              "0x15"
+            ],
+            "initials": "ARE"
+          },
+          {
+            "row": 35,
+            "raw_fields": [
+              0,
+              102,
+              0,
+              22,
+              31,
+              37
+            ],
+            "score_points": 6600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x25"
+            ],
+            "initials": "FOU"
+          },
+          {
+            "row": 36,
+            "raw_fields": [
+              0,
+              101,
+              0,
+              34,
+              28,
+              21
+            ],
+            "score_points": 6500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x1C",
+              "0x15"
+            ],
+            "initials": "RLE"
+          },
+          {
+            "row": 37,
+            "raw_fields": [
+              0,
+              100,
+              0,
+              36,
+              36,
+              21
+            ],
+            "score_points": 6400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x24",
+              "0x24",
+              "0x15"
+            ],
+            "initials": "TTE"
+          },
+          {
+            "row": 38,
+            "raw_fields": [
+              0,
+              99,
+              0,
+              34,
+              35,
+              28
+            ],
+            "score_points": 6300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x22",
+              "0x23",
+              "0x1C"
+            ],
+            "initials": "RSL"
+          },
+          {
+            "row": 39,
+            "raw_fields": [
+              0,
+              98,
+              0,
+              31,
+              30,
+              23
+            ],
+            "score_points": 6200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1F",
+              "0x1E",
+              "0x17"
+            ],
+            "initials": "ONG"
+          },
+          {
+            "row": 40,
+            "raw_fields": [
+              0,
+              97,
+              0,
+              22,
+              31,
+              34
+            ],
+            "score_points": 6100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x16",
+              "0x1F",
+              "0x22"
+            ],
+            "initials": "FOR"
+          },
+          {
+            "row": 41,
+            "raw_fields": [
+              0,
+              96,
+              0,
+              21,
+              40,
+              17
+            ],
+            "score_points": 6000,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x28",
+              "0x11"
+            ],
+            "initials": "EXA"
+          },
+          {
+            "row": 42,
+            "raw_fields": [
+              0,
+              89,
+              0,
+              29,
+              32,
+              28
+            ],
+            "score_points": 5900,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x1D",
+              "0x20",
+              "0x1C"
+            ],
+            "initials": "MPL"
+          },
+          {
+            "row": 43,
+            "raw_fields": [
+              0,
+              88,
+              0,
+              21,
+              36,
+              34
+            ],
+            "score_points": 5800,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x15",
+              "0x24",
+              "0x22"
+            ],
+            "initials": "ETR"
+          },
+          {
+            "row": 44,
+            "raw_fields": [
+              0,
+              87,
+              0,
+              41,
+              36,
+              41
+            ],
+            "score_points": 5700,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x29",
+              "0x24",
+              "0x29"
+            ],
+            "initials": "YTY"
+          },
+          {
+            "row": 45,
+            "raw_fields": [
+              0,
+              86,
+              0,
+              32,
+              25,
+              30
+            ],
+            "score_points": 5600,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x20",
+              "0x19",
+              "0x1E"
+            ],
+            "initials": "PIN"
+          },
+          {
+            "row": 46,
+            "raw_fields": [
+              0,
+              85,
+              0,
+              23,
+              22,
+              25
+            ],
+            "score_points": 5500,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x17",
+              "0x16",
+              "0x19"
+            ],
+            "initials": "GFI"
+          },
+          {
+            "row": 47,
+            "raw_fields": [
+              0,
+              84,
+              0,
+              35,
+              24,
+              12
+            ],
+            "score_points": 5400,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x23",
+              "0x18",
+              "0x0C"
+            ],
+            "initials": "SH."
+          },
+          {
+            "row": 48,
+            "raw_fields": [
+              0,
+              83,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5300,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          },
+          {
+            "row": 49,
+            "raw_fields": [
+              0,
+              82,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5200,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          },
+          {
+            "row": 50,
+            "raw_fields": [
+              0,
+              81,
+              0,
+              17,
+              20,
+              29
+            ],
+            "score_points": 5100,
+            "candidate_marker": 0,
+            "glyphs": [
+              "0x11",
+              "0x14",
+              "0x1D"
+            ],
+            "initials": "ADM"
+          }
+        ]
+      }
+    }
+  },
+  "chain": {
+    "status": "verified",
+    "checks": [
+      {
+        "check": "score-attack-b loads preceding final snapshot filename",
+        "observed": [
+          "score-attack-a",
+          "final.vasnap"
+        ],
+        "expected": [
+          "score-attack-a",
+          "final.vasnap"
+        ],
+        "passed": true
+      },
+      {
+        "check": "score-attack-b starts at preceding final frame",
+        "observed": 8911,
+        "expected": 8911,
+        "passed": true
+      },
+      {
+        "check": "score-attack-b starts at preceding final PC",
+        "observed": "0x001984",
+        "expected": "0x001984",
+        "passed": true
+      },
+      {
+        "check": "score-attack-b starts with preceding game_mode",
+        "observed": 1,
+        "expected": 1,
+        "passed": true
+      },
+      {
+        "check": "score-attack-b starts with preceding human_flags",
+        "observed": [
+          1,
+          0,
+          0
+        ],
+        "expected": [
+          1,
+          0,
+          0
+        ],
+        "passed": true
+      },
+      {
+        "check": "score-attack-b starts with preceding round_points",
+        "observed": [
+          3,
+          4,
+          2
+        ],
+        "expected": [
+          3,
+          4,
+          2
+        ],
+        "passed": true
+      },
+      {
+        "check": "score-attack-b starts with preceding round_number_bcd",
+        "observed": 1,
+        "expected": 1,
+        "passed": true
+      },
+      {
+        "check": "score-qualify loads preceding final snapshot filename",
+        "observed": [
+          "score-attack-b",
+          "final.vasnap"
+        ],
+        "expected": [
+          "score-attack-b",
+          "final.vasnap"
+        ],
+        "passed": true
+      },
+      {
+        "check": "score-qualify starts at preceding final frame",
+        "observed": 14911,
+        "expected": 14911,
+        "passed": true
+      },
+      {
+        "check": "score-qualify starts at preceding final PC",
+        "observed": "0x001984",
+        "expected": "0x001984",
+        "passed": true
+      },
+      {
+        "check": "score-qualify starts with preceding game_mode",
+        "observed": 3,
+        "expected": 3,
+        "passed": true
+      },
+      {
+        "check": "score-qualify starts with preceding human_flags",
+        "observed": [
+          1,
+          0,
+          0
+        ],
+        "expected": [
+          1,
+          0,
+          0
+        ],
+        "passed": true
+      },
+      {
+        "check": "score-qualify starts with preceding round_points",
+        "observed": [
+          0,
+          4,
+          2
+        ],
+        "expected": [
+          0,
+          4,
+          2
+        ],
+        "passed": true
+      },
+      {
+        "check": "score-qualify starts with preceding round_number_bcd",
+        "observed": 4,
+        "expected": 4,
+        "passed": true
+      },
+      {
+        "check": "score-initials loads preceding final snapshot filename",
+        "observed": [
+          "score-qualify",
+          "final.vasnap"
+        ],
+        "expected": [
+          "score-qualify",
+          "final.vasnap"
+        ],
+        "passed": true
+      },
+      {
+        "check": "score-initials starts at preceding final frame",
+        "observed": 15608,
+        "expected": 15608,
+        "passed": true
+      },
+      {
+        "check": "score-initials starts at preceding final PC",
+        "observed": "0x00A6EA",
+        "expected": "0x00A6EA",
+        "passed": true
+      },
+      {
+        "check": "score-initials starts with preceding game_mode",
+        "observed": 4,
+        "expected": 4,
+        "passed": true
+      },
+      {
+        "check": "score-initials starts with preceding human_flags",
+        "observed": [
+          1,
+          0,
+          0
+        ],
+        "expected": [
+          1,
+          0,
+          0
+        ],
+        "passed": true
+      },
+      {
+        "check": "score-initials starts with preceding round_points",
+        "observed": [
+          0,
+          4,
+          2
+        ],
+        "expected": [
+          0,
+          4,
+          2
+        ],
+        "passed": true
+      },
+      {
+        "check": "score-initials starts with preceding round_number_bcd",
+        "observed": 4,
+        "expected": 4,
+        "passed": true
+      },
+      {
+        "check": "last visible score before qualification",
+        "observed": 5100,
+        "expected": 5100,
+        "passed": true
+      },
+      {
+        "check": "observed candidate is strictly above last visible score",
+        "observed": true,
+        "expected": true,
+        "passed": true
+      },
+      {
+        "check": "complete six-array table matches stable insertion",
+        "observed": {
+          "rows": 51,
+          "fields_per_row": 6
+        },
+        "expected": "Exact stable-table transformation described by the check",
+        "passed": true
+      },
+      {
+        "check": "equal predecessor preserves its original initials",
+        "observed": [
+          0,
+          137,
+          0,
+          36,
+          24,
+          21
+        ],
+        "expected": [
+          0,
+          137,
+          0,
+          36,
+          24,
+          21
+        ],
+        "passed": true
+      },
+      {
+        "check": "initials completion changes only candidate initials fields",
+        "observed": {
+          "rows": 51,
+          "fields_per_row": 6
+        },
+        "expected": "Exact stable-table transformation described by the check",
+        "passed": true
+      },
+      {
+        "check": "0x00AD90 swaps all six fields per row swap",
+        "observed": 228,
+        "expected": 228,
+        "passed": true
+      },
+      {
+        "check": "0x00AD96 swaps all six fields per row swap",
+        "observed": 228,
+        "expected": 228,
+        "passed": true
+      }
+    ],
+    "qualifying_score_points": 8900,
+    "previous_last_visible_score_points": 5100,
+    "candidate_row": 12,
+    "final_initials": "AEX"
+  },
+  "horizontal_bounce_damping": {
+    "scope": "Source facts for the audited ordinary ball, bomb and fragment lifecycle; not a whole-program reachability proof.",
+    "required_condition": "The sole direct call at $BE50 requires object flags bit2 ($04) at floor reflection.",
+    "audit_conclusion": "The listed ordinary initializers and contact/bounce updates do not introduce bit2; an unvisited horizontal-halving helper is consistent with dormant shared-physics support.",
+    "instructions": [
+      {
+        "pc": "0x00BE48",
+        "bytes": "02400004",
+        "instruction": "ANDI.W\t#$0004,D0"
+      },
+      {
+        "pc": "0x00BE50",
+        "bytes": "4eb90000bf20",
+        "instruction": "JSR\tHalveBonusVelocityX"
+      },
+      {
+        "pc": "0x00BF20",
+        "bytes": "41f806f7",
+        "instruction": "LEA\tBonusObjectVelocityXIntegers.W,A0"
+      },
+      {
+        "pc": "0x00B7B8",
+        "bytes": "11fc0001070f",
+        "instruction": "MOVE.B\t#$01,BonusSlot4Flags.W"
+      },
+      {
+        "pc": "0x00C018",
+        "bytes": "11bc00011000",
+        "instruction": "MOVE.B\t#$01,(0,A0,D1.W)"
+      },
+      {
+        "pc": "0x00C0E8",
+        "bytes": "11bc00311000",
+        "instruction": "MOVE.B\t#$31,(0,A0,D1.W)"
+      },
+      {
+        "pc": "0x00BB1C",
+        "bytes": "303c0013",
+        "instruction": "MOVE.W\t#$0013,D0"
+      },
+      {
+        "pc": "0x00BB24",
+        "bytes": "11801000",
+        "instruction": "MOVE.B\tD0,(0,A0,D1.W)"
+      },
+      {
+        "pc": "0x00BC28",
+        "bytes": "11bc00131000",
+        "instruction": "MOVE.B\t#$13,(0,A0,D1.W)"
+      },
+      {
+        "pc": "0x00CA32",
+        "bytes": "11bc00011000",
+        "instruction": "MOVE.B\t#$01,(0,A0,D1.W)"
+      },
+      {
+        "pc": "0x00D03E",
+        "bytes": "11bc00012000",
+        "instruction": "MOVE.B\t#$01,(0,A0,D2.W)"
+      },
+      {
+        "pc": "0x00D1E4",
+        "bytes": "11bc00131000",
+        "instruction": "MOVE.B\t#$13,(0,A0,D1.W)"
+      },
+      {
+        "pc": "0x00BB6C",
+        "bytes": "00000010",
+        "instruction": "ORI.B\t#$10,D0"
+      },
+      {
+        "pc": "0x00BDDC",
+        "bytes": "11801000",
+        "instruction": "MOVE.B\tD0,(0,A0,D1.W)"
+      },
+      {
+        "pc": "0x00BE10",
+        "bytes": "11801000",
+        "instruction": "MOVE.B\tD0,(0,A0,D1.W)"
+      },
+      {
+        "pc": "0x00BE3C",
+        "bytes": "11801000",
+        "instruction": "MOVE.B\tD0,(0,A0,D1.W)"
+      }
+    ],
+    "observed_helper_dispatches": {
+      "score-attack-a": 0,
+      "score-attack-b": 0,
+      "score-qualify": 0,
+      "score-initials": 0
+    }
+  },
+  "status": "verified",
+  "frames_executed": 10197
+}

@@ -1,0 +1,118 @@
+; R3: interrupt dispatch, effect requests and the four-channel music player.
+; All CODE ranges were decoded from the verified R2 image. Ends are exclusive.
+; Keep the sample/countdown words and music command tables as data.
+; R12 clarifies signed Copper phases, qualified completion and retained state.
+
+CODE $00120C $0012C6
+CODE $0012CC $0013BE
+CODE $0015E6 $0016F2
+CODE $001984 $0019C4
+CODE $00D284 $00D4C2
+CODE $00D4CA $00D4EE
+CODE $00D51A $00D5D2
+
+LABEL ServiceTitleVBlank $00120C
+LABEL GameCopperInterrupt $001228
+LABEL Audio3StopSample $0012C6
+LABEL Audio3InterruptCountdown $0012CA
+LABEL Audio3SampleInterrupt $0012CC
+LABEL ServiceMusicTick $00133C
+LABEL MusicServiceReturn $001366
+LABEL StopAllAudioAndMusic $001368
+LABEL EnableMusicPlayback $0013BE
+LABEL ResetAudio3Effects $0013CC
+LABEL SelectFighterPoseSound $0014E6
+LABEL RequestSoundEffect $00159A
+LABEL PromotePendingSoundEffect $0015E6
+LABEL ReserveAudio3ForEffect $0015FA
+LABEL ProgramAudio3Sample $00162C
+LABEL InstallGameInterruptVectors $001936
+LABEL LastInterruptRequestBits $001980
+LABEL LastInterruptEnableBits $001982
+LABEL DispatchLevel3Interrupt $001984
+LABEL AcknowledgeOtherInterrupt $0019B8
+LABEL EnableGameDisplayAndInterrupts $0019C4
+LABEL DisableGameDmaAndInterrupts $001A2C
+
+LABEL MusicPlaybackEnabled $000610
+LABEL SoundEffectsEnabled $000611
+LABEL InVBlankService $000616
+LABEL MusicVolumeScale $000626
+LABEL FighterPreviousSoundPoses $000864
+LABEL SelectedPoseSoundId $000867
+LABEL PoseSoundPoseId $000868
+LABEL PoseSoundFrameFlags $00086A
+LABEL PoseSoundFighterSlot $00086B
+LABEL DelayedSoundTicks $00086E
+LABEL DelayedSoundId $00086F
+LABEL MusicSkipTickCounter $000902
+LABEL Audio3EffectActive $00094E
+LABEL CopperAudioPhase $0015D8
+LABEL MainSoundRequestPending $0015DA
+LABEL ActiveSoundRequest $0015DC
+LABEL MainSoundRequestId $0015DE
+LABEL ActiveSoundId $0015E0
+LABEL InterruptSoundRequestId $0015E2
+LABEL InterruptSoundRequestPending $0015E4
+
+LABEL SoundTriggerPoseIds $00145C
+LABEL MovementSoundIds $00146D
+LABEL MovementSoundDelays $00147E
+LABEL MovementDelayedSoundIds $00148F
+LABEL ContactSoundIds $0014A0
+LABEL ContactSoundDelays $0014B1
+LABEL ContactDelayedSoundIds $0014C2
+LABEL ReactionSoundIds $0014D3
+LABEL EffectSampleStartOffsets $0342CA
+LABEL EffectSampleEndOffsets $03434A
+LABEL EffectSampleData $0343CA
+
+LABEL StepAllMusicChannels $00D284
+LABEL StepMusicChannel $00D308
+LABEL UpdateMusicPitchAndVolume $00D334
+LABEL ApplyMusicVolumeEnvelope $00D3F0
+LABEL StartMusicSampleAttack $00D418
+LABEL SwitchMusicSampleToLoop $00D430
+LABEL ReadNextMusicEvent $00D448
+LABEL DecodeMusicEventWord $00D44C
+LABEL MusicCommandRest $00D49A
+LABEL ZeroMusicEnvelope $00D4C2
+LABEL FinishMusicNote $00D4CA
+LABEL DispatchMusicCommand $00D4E2
+LABEL MusicCommandJumpTable $00D4EE
+LABEL MusicCommandReturn $00D51A
+LABEL MusicCommandClearCiaBit1 $00D51E
+LABEL MusicCommandSetCiaBit1 $00D52A
+LABEL MusicCommandSelectInstrument $00D536
+LABEL MusicCommandAdvancePattern $00D566
+LABEL MusicCommandSetEnvelope $00D580
+LABEL MusicCommandSetPeriodSlide $00D588
+LABEL MusicCommandSetPitchModulation $00D594
+LABEL MusicCommandClearPeriodSlide $00D5AA
+LABEL MusicCommandClearPitchModulation $00D5B2
+LABEL RestartMusicPatternList $00D5BA
+LABEL MusicPeriodChanged $00D5D2
+LABEL MusicChannel0State $00D5D4
+LABEL MusicChannel1State $00D612
+LABEL MusicChannel2State $00D650
+LABEL MusicChannel3State $00D68E
+LABEL MusicAudio3DummyRegisters $00FAF4
+
+
+
+
+
+COMMENT $001366 This RTS address is also modified by the special message path at $1F48.
+
+
+
+
+
+COMMENT $001672 LSR.W then ANDI.L $7FFE preserves the retail even-word length rule.
+
+
+
+
+
+
+

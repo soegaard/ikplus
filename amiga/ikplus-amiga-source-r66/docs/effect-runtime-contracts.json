@@ -1,0 +1,3666 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "image_bytes": 362496,
+    "origin": 1536,
+    "method": "Pinned literal-opcode subset evaluator compared with independent field-level contracts; external reads and random returns are supplied fixtures"
+  },
+  "summary": {
+    "new_code_bytes": 0,
+    "primary_ranges": 6,
+    "instruction_rows_checked": 206,
+    "instruction_bytes_checked": 952,
+    "exact_opcode_anchors": 37,
+    "data_regions": 4
+  },
+  "regions": [
+    {
+      "start": 4426,
+      "end_exclusive": 4454,
+      "sha256": "c9bce6cf81248ab8ec7d4807feeae4c5317dd3ce65342da9f3b00d54c51a3c0f"
+    },
+    {
+      "start": 4648,
+      "end_exclusive": 4806,
+      "sha256": "aad581b0d4b7ac4499a557c3532d899b9f6da04239d336eb0e0433e5d0be3c95"
+    },
+    {
+      "start": 4812,
+      "end_exclusive": 4924,
+      "sha256": "1326911f75f0b9acb006bc8ed54d44fb24bae43608ad6e6620a269509e144732"
+    },
+    {
+      "start": 5068,
+      "end_exclusive": 5212,
+      "sha256": "2ea7c439d0ff6ee372d229699220a6a55a888ef97513a4b7acbf1c825efa2381"
+    },
+    {
+      "start": 5350,
+      "end_exclusive": 5592,
+      "sha256": "140086e00cb689dd4d5ec97b4a2d31c5d61d10f1ab7ccebe888a7d37d8d59076"
+    },
+    {
+      "start": 5606,
+      "end_exclusive": 5874,
+      "sha256": "7beae404c2b5e1a7648b26f544b235abc37016d82dd9c1b25cd06856477a6e5a"
+    }
+  ],
+  "data_regions": [
+    {
+      "start": 4806,
+      "end_exclusive": 4812,
+      "purpose": "placeholder and countdown",
+      "sha256": "1412fbcf5cb52f26acb9b65912f3ccb425eef4176de246c83ff140cb7c712355"
+    },
+    {
+      "start": 5212,
+      "end_exclusive": 5350,
+      "purpose": "existing R7 pose arrays and alignment",
+      "sha256": "f6c9d181206ce6b33ce3ff05bccde71e87cddb942ea7d905aed18a74959850b6"
+    },
+    {
+      "start": 5592,
+      "end_exclusive": 5606,
+      "purpose": "seven mutable words",
+      "sha256": "e7ecebbc590bc88b3761fa6cd03d749f87463dabb67021a5c6768c25ec68b3f2"
+    },
+    {
+      "start": 213706,
+      "end_exclusive": 213962,
+      "purpose": "existing R7 sample offset arrays",
+      "sha256": "3ae3a1a9a82164c55c9c2065bc75f88639b7259970ad1e65ce8e790ee8256209"
+    }
+  ],
+  "state_fields": [
+    {
+      "name": "enabled",
+      "address": 1553,
+      "width": 1
+    },
+    {
+      "name": "in_vblank",
+      "address": 1558,
+      "width": 1
+    },
+    {
+      "name": "mode",
+      "address": 1656,
+      "width": 1
+    },
+    {
+      "name": "tick",
+      "address": 1544,
+      "width": 1
+    },
+    {
+      "name": "spawn_count",
+      "address": 1692,
+      "width": 1
+    },
+    {
+      "name": "owner",
+      "address": 2382,
+      "width": 2
+    },
+    {
+      "name": "countdown",
+      "address": 4810,
+      "width": 2
+    },
+    {
+      "name": "phase",
+      "address": 5592,
+      "width": 2
+    },
+    {
+      "name": "main_pending",
+      "address": 5594,
+      "width": 2
+    },
+    {
+      "name": "active_pending",
+      "address": 5596,
+      "width": 2
+    },
+    {
+      "name": "main_id",
+      "address": 5598,
+      "width": 2
+    },
+    {
+      "name": "active_id",
+      "address": 5600,
+      "width": 2
+    },
+    {
+      "name": "interrupt_id",
+      "address": 5602,
+      "width": 2
+    },
+    {
+      "name": "interrupt_pending",
+      "address": 5604,
+      "width": 2
+    },
+    {
+      "name": "delay_ticks",
+      "address": 2158,
+      "width": 1
+    },
+    {
+      "name": "delay_id",
+      "address": 2159,
+      "width": 1
+    },
+    {
+      "name": "selected_pose_id",
+      "address": 2151,
+      "width": 1
+    },
+    {
+      "name": "pose",
+      "address": 2152,
+      "width": 1
+    },
+    {
+      "name": "frame_flags",
+      "address": 2154,
+      "width": 1
+    },
+    {
+      "name": "slot",
+      "address": 2155,
+      "width": 1
+    }
+  ],
+  "request_contract": {
+    "mask_width": 2,
+    "mask": 31,
+    "comparison_width": 1,
+    "comparison": "signed >=18 after mask",
+    "accepted_ids": [
+      0,
+      17
+    ],
+    "enable_and_context_width": 1,
+    "gate": "nonzero",
+    "write_order": [
+      "selected ID word",
+      "selected pending word =1"
+    ],
+    "d1_upper_word_preserved": true,
+    "all_other_general_registers_preserved": true,
+    "rejected_requests_clear_nothing": true
+  },
+  "promotion_contract": {
+    "order": [
+      "copy main pending to active pending",
+      "if zero copy interrupt pending to active pending",
+      "if selected clear selected pending",
+      "copy selected ID to active ID",
+      "owner =$FFFF",
+      "INTENA =$0400",
+      "DMACON =$0008"
+    ],
+    "main_priority": true,
+    "copies_pending_verbatim": true,
+    "no_pending_clears_active_pending": true,
+    "never_clears_source_ids": true,
+    "retains_unselected_pending": true,
+    "retains_phase_countdown_and_delayed_pair": true
+  },
+  "copper_contract": {
+    "phase_width": 2,
+    "first_stage_words": [
+      [
+        0,
+        0
+      ],
+      [
+        32768,
+        65535
+      ]
+    ],
+    "second_stage_words": [
+      1
+    ],
+    "later_stage_words": [
+      [
+        2,
+        32767
+      ]
+    ],
+    "signed_comparison": true,
+    "active_gate": "nonzero word",
+    "first_stage_write_order": [
+      "AUD3VOL=0",
+      "AUD3PER=1",
+      "INTENA=$0400",
+      "DMACON=$0008"
+    ],
+    "second_stage": "countdown=2, then programmer; retained request and ID except programmer rejection",
+    "later_stage": "program unless countdown equals 1, then clear active ID followed by active pending",
+    "phase_increment": "every path, modulo 65536",
+    "resets_ownership": false,
+    "entry_order": [
+      "INTREQ=$0010",
+      "SR=$2000",
+      "save D0-D7/A0-A6"
+    ]
+  },
+  "completion_contract": {
+    "request_read_address": 14675998,
+    "read_modify_write_mask": 1024,
+    "absent_bit": "skip countdown and framebuffer reads; still final INTREQ=$0400",
+    "qualifying_order": [
+      "INTREQ=$0400",
+      "13 longword reads at $78000",
+      "decrement countdown word",
+      "if result !=1: DMACON, INTENA, AUD3PER, AUD3LCH longword, AUD3LEN, owner clear",
+      "INTREQ=$0400"
+    ],
+    "only_incoming_countdown_retaining_owner": 2,
+    "zero_wraps_to": 65535,
+    "does_not_test_active_request_or_owner": true,
+    "stop_preserves_volume": true,
+    "stop_pointer": 4806,
+    "stop_length_words": 1,
+    "retains_request_latches_active_id_phase_and_delayed_pair": true,
+    "preserves_general_registers": true
+  },
+  "programmer_contract": {
+    "accepted_id_source": 5600,
+    "write_widths": [
+      4,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "write_addresses": [
+      14676176,
+      14676180,
+      14676182,
+      14676184,
+      14676122,
+      14676118
+    ],
+    "ordinary_random_calls": 2,
+    "mode5_random_calls": 0,
+    "mode7_random_calls": 0,
+    "accepted_path_does_not_clear_requests_or_set_owner": true,
+    "invalid_clears": [
+      5596,
+      5594
+    ],
+    "invalid_retains": [
+      5604,
+      5602,
+      5600,
+      2382,
+      4810,
+      5592
+    ],
+    "sample_projection_from_existing_R7_catalog": [
+      {
+        "id": 0,
+        "start_offset": 0,
+        "end_offset": 3960,
+        "address_written": 213962,
+        "length_word": 1980
+      },
+      {
+        "id": 1,
+        "start_offset": 3960,
+        "end_offset": 8446,
+        "address_written": 217922,
+        "length_word": 2242
+      },
+      {
+        "id": 2,
+        "start_offset": 8446,
+        "end_offset": 12758,
+        "address_written": 222408,
+        "length_word": 2156
+      },
+      {
+        "id": 3,
+        "start_offset": 12758,
+        "end_offset": 16622,
+        "address_written": 226720,
+        "length_word": 1932
+      },
+      {
+        "id": 4,
+        "start_offset": 16622,
+        "end_offset": 20714,
+        "address_written": 230584,
+        "length_word": 2046
+      },
+      {
+        "id": 5,
+        "start_offset": 20714,
+        "end_offset": 25350,
+        "address_written": 234676,
+        "length_word": 2318
+      },
+      {
+        "id": 6,
+        "start_offset": 25350,
+        "end_offset": 32158,
+        "address_written": 239312,
+        "length_word": 3404
+      },
+      {
+        "id": 7,
+        "start_offset": 32158,
+        "end_offset": 36358,
+        "address_written": 246120,
+        "length_word": 2100
+      },
+      {
+        "id": 8,
+        "start_offset": 36358,
+        "end_offset": 41218,
+        "address_written": 250320,
+        "length_word": 2430
+      },
+      {
+        "id": 9,
+        "start_offset": 41218,
+        "end_offset": 44466,
+        "address_written": 255180,
+        "length_word": 1624
+      },
+      {
+        "id": 10,
+        "start_offset": 44466,
+        "end_offset": 46766,
+        "address_written": 258428,
+        "length_word": 1150
+      },
+      {
+        "id": 11,
+        "start_offset": 46766,
+        "end_offset": 49484,
+        "address_written": 260728,
+        "length_word": 1358
+      },
+      {
+        "id": 12,
+        "start_offset": 49484,
+        "end_offset": 52086,
+        "address_written": 263446,
+        "length_word": 1300
+      },
+      {
+        "id": 13,
+        "start_offset": 52086,
+        "end_offset": 58150,
+        "address_written": 266048,
+        "length_word": 3032
+      },
+      {
+        "id": 14,
+        "start_offset": 58150,
+        "end_offset": 63300,
+        "address_written": 272112,
+        "length_word": 2574
+      },
+      {
+        "id": 15,
+        "start_offset": 63300,
+        "end_offset": 69334,
+        "address_written": 277262,
+        "length_word": 3016
+      },
+      {
+        "id": 16,
+        "start_offset": 69334,
+        "end_offset": 79198,
+        "address_written": 283296,
+        "length_word": 4932
+      },
+      {
+        "id": 17,
+        "start_offset": 79198,
+        "end_offset": 81454,
+        "address_written": 293160,
+        "length_word": 1128
+      }
+    ]
+  },
+  "register_contract": {
+    "request_changes": [
+      "D1 low word",
+      "N/Z/V/C"
+    ],
+    "request_preserves_x": true,
+    "promotion_and_reset_preserve_general_registers_and_x": true,
+    "valid_program_may_change": [
+      "D0 except mode 7",
+      "D1-D4",
+      "A6",
+      "condition codes"
+    ],
+    "programmer_preserves": [
+      "D5-D7",
+      "A0-A5",
+      "A7 on return"
+    ],
+    "rejected_program_changes": [
+      "D1 low word",
+      "N/Z/V/C"
+    ],
+    "valid_program_final_nzvc": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "valid_program_x": "Mode 5: carry from final word tick addition; all other modes: zero for stored even lengths and byte random returns",
+    "copper_saves": "D0-D7/A0-A6",
+    "audio_saves": "D0-D2",
+    "exception_returns": "RTE restores saved exception status; evaluator abstracts its frame and termination"
+  },
+  "lifecycle_contract": {
+    "reset_entry": 5068,
+    "reset_effect_state_fields_cleared": [],
+    "reset_reinstalls_vector": [
+      112,
+      4812
+    ],
+    "global_audio_stop_effect_state_fields_cleared": [],
+    "session_clear_interval": [
+      1616,
+      2444
+    ],
+    "session_clear_includes": [
+      "owner",
+      "delay_ticks",
+      "delay_id",
+      "previous poses and pose scratch"
+    ],
+    "session_clear_excludes": [
+      "countdown",
+      "phase",
+      "main/interrupt/active pending and IDs",
+      "enabled"
+    ]
+  },
+  "pose_and_delayed_contract": {
+    "slot_order": [
+      2,
+      1,
+      0
+    ],
+    "disabled_pose_dispatch_preserves_previous_poses": true,
+    "enabled_dispatch_stores_previous_before_change_test": true,
+    "contact_precedes_reaction_precedes_movement": true,
+    "movement_mask": 77,
+    "signed_positive_delays": [
+      1,
+      127
+    ],
+    "immediate_acceptance": "signed byte >=0",
+    "independent_last_writers": true,
+    "selector_precondition": "D1 bits 8..15 zero, established by dispatcher; slot byte alone does not clear them",
+    "expiry_retains_delayed_id": true,
+    "delay_unit": "entry into eligible countdown block, not every VBlank"
+  },
+  "decoded_instruction_evidence": [
+    {
+      "address": 4426,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a38086e"
+    },
+    {
+      "address": 4430,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000016"
+    },
+    {
+      "address": 4434,
+      "mnemonic": "SUBQ.B",
+      "bytes_hex": "5338086e"
+    },
+    {
+      "address": 4438,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "6600000e"
+    },
+    {
+      "address": 4442,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 4444,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1238086f"
+    },
+    {
+      "address": 4448,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000159a"
+    },
+    {
+      "address": 4648,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc001000dff09c"
+    },
+    {
+      "address": 4656,
+      "mnemonic": "MOVE",
+      "bytes_hex": "46fc2000"
+    },
+    {
+      "address": 4660,
+      "mnemonic": "MOVEM.L",
+      "bytes_hex": "48e7fffe"
+    },
+    {
+      "address": 4664,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c790001000015d8"
+    },
+    {
+      "address": 4672,
+      "mnemonic": "BGT.W",
+      "bytes_hex": "6e000050"
+    },
+    {
+      "address": 4676,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000030"
+    },
+    {
+      "address": 4680,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a79000015dc"
+    },
+    {
+      "address": 4686,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700006a"
+    },
+    {
+      "address": 4690,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000000dff0d8"
+    },
+    {
+      "address": 4698,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000100dff0d6"
+    },
+    {
+      "address": 4706,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc040000dff09a"
+    },
+    {
+      "address": 4714,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000800dff096"
+    },
+    {
+      "address": 4722,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "60000046"
+    },
+    {
+      "address": 4726,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a79000015dc"
+    },
+    {
+      "address": 4732,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700003c"
+    },
+    {
+      "address": 4736,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc0002000012ca"
+    },
+    {
+      "address": 4744,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000162c"
+    },
+    {
+      "address": 4750,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000002a"
+    },
+    {
+      "address": 4754,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a79000015dc"
+    },
+    {
+      "address": 4760,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000020"
+    },
+    {
+      "address": 4764,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c790001000012ca"
+    },
+    {
+      "address": 4772,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 4776,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000162c"
+    },
+    {
+      "address": 4782,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4279000015e0"
+    },
+    {
+      "address": 4788,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4279000015dc"
+    },
+    {
+      "address": 4794,
+      "mnemonic": "ADDQ.W",
+      "bytes_hex": "5279000015d8"
+    },
+    {
+      "address": 4800,
+      "mnemonic": "MOVEM.L",
+      "bytes_hex": "4cdf7fff"
+    },
+    {
+      "address": 4804,
+      "mnemonic": "RTE",
+      "bytes_hex": "4e73"
+    },
+    {
+      "address": 4812,
+      "mnemonic": "MOVEM.L",
+      "bytes_hex": "48e7e000"
+    },
+    {
+      "address": 4816,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0279040000dff01e"
+    },
+    {
+      "address": 4824,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000054"
+    },
+    {
+      "address": 4828,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc040000dff09c"
+    },
+    {
+      "address": 4836,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "303c000c"
+    },
+    {
+      "address": 4840,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "223900078000"
+    },
+    {
+      "address": 4846,
+      "mnemonic": "DBF",
+      "bytes_hex": "51c8fff8"
+    },
+    {
+      "address": 4850,
+      "mnemonic": "SUBQ.W",
+      "bytes_hex": "537812ca"
+    },
+    {
+      "address": 4854,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c78000112ca"
+    },
+    {
+      "address": 4860,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000030"
+    },
+    {
+      "address": 4864,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000800dff096"
+    },
+    {
+      "address": 4872,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc040000dff09a"
+    },
+    {
+      "address": 4880,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000100dff0d6"
+    },
+    {
+      "address": 4888,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "23fc000012c600dff0d0"
+    },
+    {
+      "address": 4898,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000100dff0d4"
+    },
+    {
+      "address": 4906,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4278094e"
+    },
+    {
+      "address": 4910,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc040000dff09c"
+    },
+    {
+      "address": 4918,
+      "mnemonic": "MOVEM.L",
+      "bytes_hex": "4cdf0007"
+    },
+    {
+      "address": 4922,
+      "mnemonic": "RTE",
+      "bytes_hex": "4e73"
+    },
+    {
+      "address": 5068,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000000dff0d8"
+    },
+    {
+      "address": 5076,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000100dff0d6"
+    },
+    {
+      "address": 5084,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000800dff096"
+    },
+    {
+      "address": 5092,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc040000dff09a"
+    },
+    {
+      "address": 5100,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "21fc000012cc0070"
+    },
+    {
+      "address": 5108,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 5110,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 5112,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4241"
+    },
+    {
+      "address": 5114,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4242"
+    },
+    {
+      "address": 5116,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a380611"
+    },
+    {
+      "address": 5120,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000058"
+    },
+    {
+      "address": 5124,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc0002086b"
+    },
+    {
+      "address": 5130,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc00ff0867"
+    },
+    {
+      "address": 5136,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4242"
+    },
+    {
+      "address": 5138,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1438086b"
+    },
+    {
+      "address": 5142,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8067d"
+    },
+    {
+      "address": 5146,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10302000"
+    },
+    {
+      "address": 5150,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f80864"
+    },
+    {
+      "address": 5154,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "16302000"
+    },
+    {
+      "address": 5158,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11802000"
+    },
+    {
+      "address": 5162,
+      "mnemonic": "CMP.B",
+      "bytes_hex": "b003"
+    },
+    {
+      "address": 5164,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000018"
+    },
+    {
+      "address": 5168,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11c00868"
+    },
+    {
+      "address": 5172,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8081a"
+    },
+    {
+      "address": 5176,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10302000"
+    },
+    {
+      "address": 5180,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11c0086a"
+    },
+    {
+      "address": 5184,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb9000014e6"
+    },
+    {
+      "address": 5190,
+      "mnemonic": "SUBQ.B",
+      "bytes_hex": "5338086b"
+    },
+    {
+      "address": 5194,
+      "mnemonic": "BPL.S",
+      "bytes_hex": "6ac4"
+    },
+    {
+      "address": 5196,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "12380867"
+    },
+    {
+      "address": 5200,
+      "mnemonic": "BMI.W",
+      "bytes_hex": "6b000008"
+    },
+    {
+      "address": 5204,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000159a"
+    },
+    {
+      "address": 5210,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 5350,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4242"
+    },
+    {
+      "address": 5352,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10380868"
+    },
+    {
+      "address": 5356,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8145c"
+    },
+    {
+      "address": 5360,
+      "mnemonic": "CMP.B",
+      "bytes_hex": "b0302000"
+    },
+    {
+      "address": 5364,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000010"
+    },
+    {
+      "address": 5368,
+      "mnemonic": "ADDQ.B",
+      "bytes_hex": "5202"
+    },
+    {
+      "address": 5370,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c020011"
+    },
+    {
+      "address": 5374,
+      "mnemonic": "BLT.S",
+      "bytes_hex": "6dec"
+    },
+    {
+      "address": 5376,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef900001598"
+    },
+    {
+      "address": 5382,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1238086b"
+    },
+    {
+      "address": 5386,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8080e"
+    },
+    {
+      "address": 5390,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a301000"
+    },
+    {
+      "address": 5394,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700002e"
+    },
+    {
+      "address": 5398,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f814a0"
+    },
+    {
+      "address": 5402,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10302000"
+    },
+    {
+      "address": 5406,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f814b1"
+    },
+    {
+      "address": 5410,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "16302000"
+    },
+    {
+      "address": 5414,
+      "mnemonic": "BMI.W",
+      "bytes_hex": "6b000066"
+    },
+    {
+      "address": 5418,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000062"
+    },
+    {
+      "address": 5422,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11c3086e"
+    },
+    {
+      "address": 5426,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f814c2"
+    },
+    {
+      "address": 5430,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11f02000086f"
+    },
+    {
+      "address": 5436,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef90000158e"
+    },
+    {
+      "address": 5442,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8080b"
+    },
+    {
+      "address": 5446,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10301000"
+    },
+    {
+      "address": 5450,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000010"
+    },
+    {
+      "address": 5454,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f814d3"
+    },
+    {
+      "address": 5458,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10302000"
+    },
+    {
+      "address": 5462,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef90000158e"
+    },
+    {
+      "address": 5468,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1038086a"
+    },
+    {
+      "address": 5472,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0240004d"
+    },
+    {
+      "address": 5476,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000032"
+    },
+    {
+      "address": 5480,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8146d"
+    },
+    {
+      "address": 5484,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10302000"
+    },
+    {
+      "address": 5488,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8147e"
+    },
+    {
+      "address": 5492,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "16302000"
+    },
+    {
+      "address": 5496,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000014"
+    },
+    {
+      "address": 5500,
+      "mnemonic": "BMI.W",
+      "bytes_hex": "6b000010"
+    },
+    {
+      "address": 5504,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11c3086e"
+    },
+    {
+      "address": 5508,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f8148f"
+    },
+    {
+      "address": 5512,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11f02000086f"
+    },
+    {
+      "address": 5518,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a00"
+    },
+    {
+      "address": 5520,
+      "mnemonic": "BMI.W",
+      "bytes_hex": "6b000006"
+    },
+    {
+      "address": 5524,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11c00867"
+    },
+    {
+      "address": 5528,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 5530,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0241001f"
+    },
+    {
+      "address": 5534,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c010012"
+    },
+    {
+      "address": 5538,
+      "mnemonic": "BGE.W",
+      "bytes_hex": "6c000032"
+    },
+    {
+      "address": 5542,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a380611"
+    },
+    {
+      "address": 5546,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700002a"
+    },
+    {
+      "address": 5550,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a380616"
+    },
+    {
+      "address": 5554,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000014"
+    },
+    {
+      "address": 5558,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33c1000015e2"
+    },
+    {
+      "address": 5564,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc0001000015e4"
+    },
+    {
+      "address": 5572,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "60000010"
+    },
+    {
+      "address": 5576,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33c1000015de"
+    },
+    {
+      "address": 5582,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc0001000015da"
+    },
+    {
+      "address": 5590,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 5606,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31f815da15dc"
+    },
+    {
+      "address": 5612,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000026"
+    },
+    {
+      "address": 5616,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "427815da"
+    },
+    {
+      "address": 5620,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31f815de15e0"
+    },
+    {
+      "address": 5626,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31fcffff094e"
+    },
+    {
+      "address": 5632,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc040000dff09a"
+    },
+    {
+      "address": 5640,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000800dff096"
+    },
+    {
+      "address": 5648,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "60000018"
+    },
+    {
+      "address": 5652,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31f815e415dc"
+    },
+    {
+      "address": 5658,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700000e"
+    },
+    {
+      "address": 5662,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "427815e4"
+    },
+    {
+      "address": 5666,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31f815e215e0"
+    },
+    {
+      "address": 5672,
+      "mnemonic": "BRA.S",
+      "bytes_hex": "60d0"
+    },
+    {
+      "address": 5674,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 5676,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323815e0"
+    },
+    {
+      "address": 5680,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0241001f"
+    },
+    {
+      "address": 5684,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c010012"
+    },
+    {
+      "address": 5688,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d00000e"
+    },
+    {
+      "address": 5692,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "427815dc"
+    },
+    {
+      "address": 5696,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "427815da"
+    },
+    {
+      "address": 5700,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "600000aa"
+    },
+    {
+      "address": 5704,
+      "mnemonic": "LSL.W",
+      "bytes_hex": "e549"
+    },
+    {
+      "address": 5706,
+      "mnemonic": "LEA",
+      "bytes_hex": "4df9000342ca"
+    },
+    {
+      "address": 5712,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "26361000"
+    },
+    {
+      "address": 5716,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "2803"
+    },
+    {
+      "address": 5718,
+      "mnemonic": "ADDI.L",
+      "bytes_hex": "0683000343ca"
+    },
+    {
+      "address": 5724,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0243fffe"
+    },
+    {
+      "address": 5728,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "23c300dff0d0"
+    },
+    {
+      "address": 5734,
+      "mnemonic": "LEA",
+      "bytes_hex": "4df90003434a"
+    },
+    {
+      "address": 5740,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "26361000"
+    },
+    {
+      "address": 5744,
+      "mnemonic": "SUB.L",
+      "bytes_hex": "9684"
+    },
+    {
+      "address": 5746,
+      "mnemonic": "LSR.W",
+      "bytes_hex": "e24b"
+    },
+    {
+      "address": 5748,
+      "mnemonic": "ANDI.L",
+      "bytes_hex": "028300007ffe"
+    },
+    {
+      "address": 5754,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33c300dff0d4"
+    },
+    {
+      "address": 5760,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "343c0166"
+    },
+    {
+      "address": 5764,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c3800070678"
+    },
+    {
+      "address": 5770,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000046"
+    },
+    {
+      "address": 5774,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c3800050678"
+    },
+    {
+      "address": 5780,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "6600001e"
+    },
+    {
+      "address": 5784,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "343c01a4"
+    },
+    {
+      "address": 5788,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "4240"
+    },
+    {
+      "address": 5790,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "1038069c"
+    },
+    {
+      "address": 5794,
+      "mnemonic": "ADD.W",
+      "bytes_hex": "d040"
+    },
+    {
+      "address": 5796,
+      "mnemonic": "SUB.W",
+      "bytes_hex": "9440"
+    },
+    {
+      "address": 5798,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "10380608"
+    },
+    {
+      "address": 5802,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "02400007"
+    },
+    {
+      "address": 5806,
+      "mnemonic": "ADD.W",
+      "bytes_hex": "d440"
+    },
+    {
+      "address": 5808,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "60000020"
+    },
+    {
+      "address": 5812,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000785c"
+    },
+    {
+      "address": 5818,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0240003f"
+    },
+    {
+      "address": 5822,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3200"
+    },
+    {
+      "address": 5824,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000785c"
+    },
+    {
+      "address": 5830,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0240000f"
+    },
+    {
+      "address": 5834,
+      "mnemonic": "ADD.W",
+      "bytes_hex": "d041"
+    },
+    {
+      "address": 5836,
+      "mnemonic": "ADDI.W",
+      "bytes_hex": "0640013a"
+    },
+    {
+      "address": 5840,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3400"
+    },
+    {
+      "address": 5842,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33c200dff0d6"
+    },
+    {
+      "address": 5848,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc004000dff0d8"
+    },
+    {
+      "address": 5856,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc840000dff09a"
+    },
+    {
+      "address": 5864,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc820800dff096"
+    },
+    {
+      "address": 5872,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    }
+  ],
+  "opcode_anchors": [
+    {
+      "address": 3998,
+      "bytes_hex": "4279000015d811fc00010616",
+      "meaning": "VBlank clears phase before setting the byte context latch",
+      "instructions": [
+        {
+          "address": 3998,
+          "mnemonic": "CLR.W",
+          "bytes_hex": "4279000015d8"
+        },
+        {
+          "address": 4004,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11fc00010616"
+        }
+      ]
+    },
+    {
+      "address": 4034,
+      "bytes_hex": "4eb9000015e64eb90000133c",
+      "meaning": "Promotion precedes the music call and the later delayed-request block",
+      "instructions": [
+        {
+          "address": 4034,
+          "mnemonic": "JSR",
+          "bytes_hex": "4eb9000015e6"
+        },
+        {
+          "address": 4040,
+          "mnemonic": "JSR",
+          "bytes_hex": "4eb90000133c"
+        }
+      ]
+    },
+    {
+      "address": 4066,
+      "bytes_hex": "4a78061867000026",
+      "meaning": "Screen suppression can bypass later delayed service",
+      "instructions": [
+        {
+          "address": 4066,
+          "mnemonic": "TST.W",
+          "bytes_hex": "4a780618"
+        },
+        {
+          "address": 4070,
+          "mnemonic": "BEQ.W",
+          "bytes_hex": "67000026"
+        }
+      ]
+    },
+    {
+      "address": 4174,
+      "bytes_hex": "4a38093967000050",
+      "meaning": "Restart dispatch precedes the delayed service",
+      "instructions": [
+        {
+          "address": 4174,
+          "mnemonic": "TST.B",
+          "bytes_hex": "4a380939"
+        },
+        {
+          "address": 4178,
+          "mnemonic": "BEQ.W",
+          "bytes_hex": "67000050"
+        }
+      ]
+    },
+    {
+      "address": 4236,
+      "bytes_hex": "11fc00000616",
+      "meaning": "Restart clears the VBlank context byte before replacing the exception frame",
+      "instructions": [
+        {
+          "address": 4236,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11fc00000616"
+        }
+      ]
+    },
+    {
+      "address": 4260,
+      "bytes_hex": "0c38000806786600001c",
+      "meaning": "Title mode branches before the active-service countdown block",
+      "instructions": [
+        {
+          "address": 4260,
+          "mnemonic": "CMPI.B",
+          "bytes_hex": "0c3800080678"
+        },
+        {
+          "address": 4266,
+          "mnemonic": "BNE.W",
+          "bytes_hex": "6600001c"
+        }
+      ]
+    },
+    {
+      "address": 4318,
+      "bytes_hex": "4a78094c6600011a",
+      "meaning": "A nonzero foreground-freeze word bypasses the delayed service",
+      "instructions": [
+        {
+          "address": 4318,
+          "mnemonic": "TST.W",
+          "bytes_hex": "4a78094c"
+        },
+        {
+          "address": 4322,
+          "mnemonic": "BNE.W",
+          "bytes_hex": "6600011a"
+        }
+      ]
+    },
+    {
+      "address": 4608,
+      "bytes_hex": "4cdf7fff11fc000006164e73",
+      "meaning": "Ordinary VBlank exit restores general registers and clears its context byte",
+      "instructions": [
+        {
+          "address": 4608,
+          "mnemonic": "MOVEM.L",
+          "bytes_hex": "4cdf7fff"
+        },
+        {
+          "address": 4612,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11fc00000616"
+        },
+        {
+          "address": 4618,
+          "mnemonic": "RTE",
+          "bytes_hex": "4e73"
+        }
+      ]
+    },
+    {
+      "address": 4664,
+      "bytes_hex": "0c790001000015d86e00005067000030",
+      "meaning": "Copper compares a word with one, then uses signed BGT and equality",
+      "instructions": [
+        {
+          "address": 4664,
+          "mnemonic": "CMPI.W",
+          "bytes_hex": "0c790001000015d8"
+        },
+        {
+          "address": 4672,
+          "mnemonic": "BGT.W",
+          "bytes_hex": "6e000050"
+        },
+        {
+          "address": 4676,
+          "mnemonic": "BEQ.W",
+          "bytes_hex": "67000030"
+        }
+      ]
+    },
+    {
+      "address": 4764,
+      "bytes_hex": "0c790001000012ca67000008",
+      "meaning": "Later Copper processing skips programming only at countdown one",
+      "instructions": [
+        {
+          "address": 4764,
+          "mnemonic": "CMPI.W",
+          "bytes_hex": "0c790001000012ca"
+        },
+        {
+          "address": 4772,
+          "mnemonic": "BEQ.W",
+          "bytes_hex": "67000008"
+        }
+      ]
+    },
+    {
+      "address": 4816,
+      "bytes_hex": "0279040000dff01e67000054",
+      "meaning": "Original ANDI targets read-address INTREQR; its result gates completion work",
+      "instructions": [
+        {
+          "address": 4816,
+          "mnemonic": "ANDI.W",
+          "bytes_hex": "0279040000dff01e"
+        },
+        {
+          "address": 4824,
+          "mnemonic": "BEQ.W",
+          "bytes_hex": "67000054"
+        }
+      ]
+    },
+    {
+      "address": 4836,
+      "bytes_hex": "303c000c22390007800051c8fff8",
+      "meaning": "DBF from twelve performs thirteen longword reads at the same external address",
+      "instructions": [
+        {
+          "address": 4836,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "303c000c"
+        },
+        {
+          "address": 4840,
+          "mnemonic": "MOVE.L",
+          "bytes_hex": "223900078000"
+        },
+        {
+          "address": 4846,
+          "mnemonic": "DBF",
+          "bytes_hex": "51c8fff8"
+        }
+      ]
+    },
+    {
+      "address": 4850,
+      "bytes_hex": "537812ca0c78000112ca67000030",
+      "meaning": "Word decrement precedes the equality-one completion decision",
+      "instructions": [
+        {
+          "address": 4850,
+          "mnemonic": "SUBQ.W",
+          "bytes_hex": "537812ca"
+        },
+        {
+          "address": 4854,
+          "mnemonic": "CMPI.W",
+          "bytes_hex": "0c78000112ca"
+        },
+        {
+          "address": 4860,
+          "mnemonic": "BEQ.W",
+          "bytes_hex": "67000030"
+        }
+      ]
+    },
+    {
+      "address": 4968,
+      "bytes_hex": "33fc000000dff0a833fc000000dff0b833fc000000dff0c833fc000000dff0d833fc000100dff0a633fc000100dff0b633fc000100dff0c633fc000100dff0d633fc078000dff09a33fc000f00dff096423806104e75",
+      "meaning": "Global audio stop changes hardware and music enable, retaining effect software latches",
+      "instructions": [
+        {
+          "address": 4968,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc000000dff0a8"
+        },
+        {
+          "address": 4976,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc000000dff0b8"
+        },
+        {
+          "address": 4984,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc000000dff0c8"
+        },
+        {
+          "address": 4992,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc000000dff0d8"
+        },
+        {
+          "address": 5000,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc000100dff0a6"
+        },
+        {
+          "address": 5008,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc000100dff0b6"
+        },
+        {
+          "address": 5016,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc000100dff0c6"
+        },
+        {
+          "address": 5024,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc000100dff0d6"
+        },
+        {
+          "address": 5032,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc078000dff09a"
+        },
+        {
+          "address": 5040,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc000f00dff096"
+        },
+        {
+          "address": 5048,
+          "mnemonic": "CLR.B",
+          "bytes_hex": "42380610"
+        },
+        {
+          "address": 5052,
+          "mnemonic": "RTS",
+          "bytes_hex": "4e75"
+        }
+      ]
+    },
+    {
+      "address": 5100,
+      "bytes_hex": "21fc000012cc00704e75",
+      "meaning": "Effect reset reinstalls the level-four vector, then returns without clearing effect state",
+      "instructions": [
+        {
+          "address": 5100,
+          "mnemonic": "MOVE.L",
+          "bytes_hex": "21fc000012cc0070"
+        },
+        {
+          "address": 5108,
+          "mnemonic": "RTS",
+          "bytes_hex": "4e75"
+        }
+      ]
+    },
+    {
+      "address": 5154,
+      "bytes_hex": "1630200011802000b00367000018",
+      "meaning": "Previous pose is replaced before the pose-change branch",
+      "instructions": [
+        {
+          "address": 5154,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "16302000"
+        },
+        {
+          "address": 5158,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11802000"
+        },
+        {
+          "address": 5162,
+          "mnemonic": "CMP.B",
+          "bytes_hex": "b003"
+        },
+        {
+          "address": 5164,
+          "mnemonic": "BEQ.W",
+          "bytes_hex": "67000018"
+        }
+      ]
+    },
+    {
+      "address": 5422,
+      "bytes_hex": "11c3086e41f814c211f02000086f",
+      "meaning": "Contact scheduling writes delay first, delayed ID second",
+      "instructions": [
+        {
+          "address": 5422,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11c3086e"
+        },
+        {
+          "address": 5426,
+          "mnemonic": "LEA",
+          "bytes_hex": "41f814c2"
+        },
+        {
+          "address": 5430,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11f02000086f"
+        }
+      ]
+    },
+    {
+      "address": 5504,
+      "bytes_hex": "11c3086e41f8148f11f02000086f",
+      "meaning": "Movement scheduling also writes delay before delayed ID",
+      "instructions": [
+        {
+          "address": 5504,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11c3086e"
+        },
+        {
+          "address": 5508,
+          "mnemonic": "LEA",
+          "bytes_hex": "41f8148f"
+        },
+        {
+          "address": 5512,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11f02000086f"
+        }
+      ]
+    },
+    {
+      "address": 5530,
+      "bytes_hex": "0241001f0c0100126c000032",
+      "meaning": "Mask the word before the signed byte rejection test",
+      "instructions": [
+        {
+          "address": 5530,
+          "mnemonic": "ANDI.W",
+          "bytes_hex": "0241001f"
+        },
+        {
+          "address": 5534,
+          "mnemonic": "CMPI.B",
+          "bytes_hex": "0c010012"
+        },
+        {
+          "address": 5538,
+          "mnemonic": "BGE.W",
+          "bytes_hex": "6c000032"
+        }
+      ]
+    },
+    {
+      "address": 5558,
+      "bytes_hex": "33c1000015e233fc0001000015e4",
+      "meaning": "Interrupt request stores its ID before pending one",
+      "instructions": [
+        {
+          "address": 5558,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33c1000015e2"
+        },
+        {
+          "address": 5564,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc0001000015e4"
+        }
+      ]
+    },
+    {
+      "address": 5576,
+      "bytes_hex": "33c1000015de33fc0001000015da",
+      "meaning": "Foreground request stores its ID before pending one",
+      "instructions": [
+        {
+          "address": 5576,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33c1000015de"
+        },
+        {
+          "address": 5582,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc0001000015da"
+        }
+      ]
+    },
+    {
+      "address": 5606,
+      "bytes_hex": "31f815da15dc67000026427815da31f815de15e0",
+      "meaning": "Promotion copies main pending verbatim before testing and consuming it",
+      "instructions": [
+        {
+          "address": 5606,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "31f815da15dc"
+        },
+        {
+          "address": 5612,
+          "mnemonic": "BEQ.W",
+          "bytes_hex": "67000026"
+        },
+        {
+          "address": 5616,
+          "mnemonic": "CLR.W",
+          "bytes_hex": "427815da"
+        },
+        {
+          "address": 5620,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "31f815de15e0"
+        }
+      ]
+    },
+    {
+      "address": 5652,
+      "bytes_hex": "31f815e415dc6700000e427815e431f815e215e060d0",
+      "meaning": "Only a zero main pending word reaches the interrupt latch",
+      "instructions": [
+        {
+          "address": 5652,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "31f815e415dc"
+        },
+        {
+          "address": 5658,
+          "mnemonic": "BEQ.W",
+          "bytes_hex": "6700000e"
+        },
+        {
+          "address": 5662,
+          "mnemonic": "CLR.W",
+          "bytes_hex": "427815e4"
+        },
+        {
+          "address": 5666,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "31f815e215e0"
+        },
+        {
+          "address": 5672,
+          "mnemonic": "BRA.S",
+          "bytes_hex": "60d0"
+        }
+      ]
+    },
+    {
+      "address": 5692,
+      "bytes_hex": "427815dc427815da600000aa",
+      "meaning": "Invalid programmer ID clears active and main pending, not the interrupt latch or owner",
+      "instructions": [
+        {
+          "address": 5692,
+          "mnemonic": "CLR.W",
+          "bytes_hex": "427815dc"
+        },
+        {
+          "address": 5696,
+          "mnemonic": "CLR.W",
+          "bytes_hex": "427815da"
+        },
+        {
+          "address": 5700,
+          "mnemonic": "BRA.W",
+          "bytes_hex": "600000aa"
+        }
+      ]
+    },
+    {
+      "address": 5716,
+      "bytes_hex": "28030683000343ca0243fffe23c300dff0d0",
+      "meaning": "Retain relative start, add base and clear low pointer bit before the longword store",
+      "instructions": [
+        {
+          "address": 5716,
+          "mnemonic": "MOVE.L",
+          "bytes_hex": "2803"
+        },
+        {
+          "address": 5718,
+          "mnemonic": "ADDI.L",
+          "bytes_hex": "0683000343ca"
+        },
+        {
+          "address": 5724,
+          "mnemonic": "ANDI.W",
+          "bytes_hex": "0243fffe"
+        },
+        {
+          "address": 5728,
+          "mnemonic": "MOVE.L",
+          "bytes_hex": "23c300dff0d0"
+        }
+      ]
+    },
+    {
+      "address": 5744,
+      "bytes_hex": "9684e24b028300007ffe33c300dff0d4",
+      "meaning": "Long subtraction, low-word shift and long mask produce the programmed length",
+      "instructions": [
+        {
+          "address": 5744,
+          "mnemonic": "SUB.L",
+          "bytes_hex": "9684"
+        },
+        {
+          "address": 5746,
+          "mnemonic": "LSR.W",
+          "bytes_hex": "e24b"
+        },
+        {
+          "address": 5748,
+          "mnemonic": "ANDI.L",
+          "bytes_hex": "028300007ffe"
+        },
+        {
+          "address": 5754,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33c300dff0d4"
+        }
+      ]
+    },
+    {
+      "address": 5812,
+      "bytes_hex": "4eb90000785c0240003f32004eb90000785c0240000fd0410640013a3400",
+      "meaning": "Ordinary programming consumes two supplied random-byte returns, in order",
+      "instructions": [
+        {
+          "address": 5812,
+          "mnemonic": "JSR",
+          "bytes_hex": "4eb90000785c"
+        },
+        {
+          "address": 5818,
+          "mnemonic": "ANDI.W",
+          "bytes_hex": "0240003f"
+        },
+        {
+          "address": 5822,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "3200"
+        },
+        {
+          "address": 5824,
+          "mnemonic": "JSR",
+          "bytes_hex": "4eb90000785c"
+        },
+        {
+          "address": 5830,
+          "mnemonic": "ANDI.W",
+          "bytes_hex": "0240000f"
+        },
+        {
+          "address": 5834,
+          "mnemonic": "ADD.W",
+          "bytes_hex": "d041"
+        },
+        {
+          "address": 5836,
+          "mnemonic": "ADDI.W",
+          "bytes_hex": "0640013a"
+        },
+        {
+          "address": 5840,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "3400"
+        }
+      ]
+    },
+    {
+      "address": 5842,
+      "bytes_hex": "33c200dff0d633fc004000dff0d833fc840000dff09a33fc820800dff096",
+      "meaning": "Final write order is period, volume, interrupt enable, DMA enable",
+      "instructions": [
+        {
+          "address": 5842,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33c200dff0d6"
+        },
+        {
+          "address": 5848,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc004000dff0d8"
+        },
+        {
+          "address": 5856,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc840000dff09a"
+        },
+        {
+          "address": 5864,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc820800dff096"
+        }
+      ]
+    },
+    {
+      "address": 6454,
+      "bytes_hex": "33fc7fff00dff09a33fc7fff00dff09c",
+      "meaning": "Vector installation first clears enables and requests",
+      "instructions": [
+        {
+          "address": 6454,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc7fff00dff09a"
+        },
+        {
+          "address": 6462,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "33fc7fff00dff09c"
+        }
+      ]
+    },
+    {
+      "address": 6510,
+      "bytes_hex": "21fc000012cc0070",
+      "meaning": "Vector installer also selects the audio-three handler",
+      "instructions": [
+        {
+          "address": 6510,
+          "mnemonic": "MOVE.L",
+          "bytes_hex": "21fc000012cc0070"
+        }
+      ]
+    },
+    {
+      "address": 6600,
+      "bytes_hex": "4eb813cc",
+      "meaning": "Display enabling calls the hardware/vector reset helper",
+      "instructions": [
+        {
+          "address": 6600,
+          "mnemonic": "JSR",
+          "bytes_hex": "4eb813cc"
+        }
+      ]
+    },
+    {
+      "address": 24222,
+      "bytes_hex": "0c380006086f6600000831fc00010958",
+      "meaning": "Post-round suppression reads delayed ID six without checking countdown",
+      "instructions": [
+        {
+          "address": 24222,
+          "mnemonic": "CMPI.B",
+          "bytes_hex": "0c380006086f"
+        },
+        {
+          "address": 24228,
+          "mnemonic": "BNE.W",
+          "bytes_hex": "66000008"
+        },
+        {
+          "address": 24232,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "31fc00010958"
+        }
+      ]
+    },
+    {
+      "address": 30662,
+      "bytes_hex": "303c033b41f806504230000051c8fffa",
+      "meaning": "Session clear covers bytes $650 through $98B inclusive",
+      "instructions": [
+        {
+          "address": 30662,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "303c033b"
+        },
+        {
+          "address": 30666,
+          "mnemonic": "LEA",
+          "bytes_hex": "41f80650"
+        },
+        {
+          "address": 30670,
+          "mnemonic": "CLR.B",
+          "bytes_hex": "42300000"
+        },
+        {
+          "address": 30674,
+          "mnemonic": "DBF",
+          "bytes_hex": "51c8fffa"
+        }
+      ]
+    },
+    {
+      "address": 30812,
+      "bytes_hex": "4eb90000786a0280000000ff4e75",
+      "meaning": "Random wrapper zero-extends the supplied byte in D0",
+      "instructions": [
+        {
+          "address": 30812,
+          "mnemonic": "JSR",
+          "bytes_hex": "4eb90000786a"
+        },
+        {
+          "address": 30818,
+          "mnemonic": "ANDI.L",
+          "bytes_hex": "0280000000ff"
+        },
+        {
+          "address": 30824,
+          "mnemonic": "RTS",
+          "bytes_hex": "4e75"
+        }
+      ]
+    },
+    {
+      "address": 47746,
+      "bytes_hex": "11c1086f11fc0003086e",
+      "meaning": "Bonus recovery writes delayed ID before count three",
+      "instructions": [
+        {
+          "address": 47746,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11c1086f"
+        },
+        {
+          "address": 47750,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11fc0003086e"
+        }
+      ]
+    },
+    {
+      "address": 52926,
+      "bytes_hex": "323c001111c1086f11fc0003086e4eb8159a",
+      "meaning": "Fragment contact stores ID seventeen, delay three, then requests it immediately",
+      "instructions": [
+        {
+          "address": 52926,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "323c0011"
+        },
+        {
+          "address": 52930,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11c1086f"
+        },
+        {
+          "address": 52934,
+          "mnemonic": "MOVE.B",
+          "bytes_hex": "11fc0003086e"
+        },
+        {
+          "address": 52940,
+          "mnemonic": "JSR",
+          "bytes_hex": "4eb8159a"
+        }
+      ]
+    },
+    {
+      "address": 53982,
+      "bytes_hex": "4a78094e6700001445f90000faf4323c82003a3c00006000000a323c82083a3c00084eb90000d3084e75",
+      "meaning": "Music chooses dummy or real audio-three fields from the ownership word",
+      "instructions": [
+        {
+          "address": 53982,
+          "mnemonic": "TST.W",
+          "bytes_hex": "4a78094e"
+        },
+        {
+          "address": 53986,
+          "mnemonic": "BEQ.W",
+          "bytes_hex": "67000014"
+        },
+        {
+          "address": 53990,
+          "mnemonic": "LEA",
+          "bytes_hex": "45f90000faf4"
+        },
+        {
+          "address": 53996,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "323c8200"
+        },
+        {
+          "address": 54000,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "3a3c0000"
+        },
+        {
+          "address": 54004,
+          "mnemonic": "BRA.W",
+          "bytes_hex": "6000000a"
+        },
+        {
+          "address": 54008,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "323c8208"
+        },
+        {
+          "address": 54012,
+          "mnemonic": "MOVE.W",
+          "bytes_hex": "3a3c0008"
+        },
+        {
+          "address": 54016,
+          "mnemonic": "JSR",
+          "bytes_hex": "4eb90000d308"
+        },
+        {
+          "address": 54022,
+          "mnemonic": "RTS",
+          "bytes_hex": "4e75"
+        }
+      ]
+    }
+  ],
+  "finite_checks": {
+    "requests": {
+      "all_word_inputs": 65536,
+      "accepted_word_inputs": 36864,
+      "byte_gate_cases": 2048,
+      "d1_upper_word_preserved": true,
+      "agreement": "Literal-opcode writes and final memory versus mask/gate/latch contract"
+    },
+    "promotion": {
+      "cases": 48,
+      "pending_values": [
+        0,
+        1,
+        32768,
+        65535
+      ],
+      "agreement": "Ordered copies/clears, verbatim pending value, main priority, and retained unselected state"
+    },
+    "programmer": {
+      "cases": 4128,
+      "accepted_ids": 18,
+      "rejected_masked_ids": 14,
+      "bonus_count_values": 256,
+      "tick_residues": 8,
+      "ordinary_masked_return_pairs": 1024,
+      "all_mode_bytes": 256,
+      "ordinary_arithmetic_period_range": [
+        314,
+        392
+      ],
+      "bonus_word_period_intervals": [
+        [
+          0,
+          427
+        ],
+        [
+          65446,
+          65535
+        ]
+      ],
+      "bonus_distinct_word_periods": 518,
+      "agreement": "All hardware write widths/order/values, rejection clears, and random-return consumption"
+    },
+    "copper": {
+      "all_phase_words": 65536,
+      "phase_class_counts": {
+        "first": 32769,
+        "later": 32766,
+        "one": 1
+      },
+      "active_path_cases": 240,
+      "comparison_signed": true,
+      "agreement": "Opcode branch flags versus interval partition; ordered writes, state retention and phase wrap"
+    },
+    "completion": {
+      "all_countdown_words_in_suffix": 65536,
+      "suffix_interval": [
+        4850,
+        4918
+      ],
+      "incoming_words_retaining_owner": [
+        2
+      ],
+      "complete_handler_cases": 24,
+      "qualifying_framebuffer_reads": 13,
+      "other_framebuffer_reads": 0,
+      "agreement": "Modulo decrement/equality and ordered stop writes; complete supplied-read fixtures also verify register preservation"
+    },
+    "delayed": {
+      "cases": 3072,
+      "all_count_bytes": 256,
+      "tested_id_bytes": [
+        0,
+        17,
+        18,
+        31,
+        224,
+        255
+      ],
+      "agreement": "Eligible-entry count expiry, retained ID, enable rejection, masking and interrupt-latch overwrite"
+    },
+    "poses": {
+      "cases": 6660,
+      "pose_bytes": 256,
+      "branch_contexts": 7,
+      "all_frame_flag_bytes_for_each_stored_row": 256,
+      "three_slot_combinations": 512,
+      "disabled_and_non_boolean_enable_cases": 4,
+      "agreement": "Original table bytes and branch evaluator versus independent selection/last-writer contracts; previous-pose and delay retention included"
+    },
+    "reset": {
+      "cases": 1,
+      "ordered_writes": [
+        {
+          "pc": 5068,
+          "address": 14676184,
+          "width": 2,
+          "value": 0
+        },
+        {
+          "pc": 5076,
+          "address": 14676182,
+          "width": 2,
+          "value": 1
+        },
+        {
+          "pc": 5084,
+          "address": 14676118,
+          "width": 2,
+          "value": 8
+        },
+        {
+          "pc": 5092,
+          "address": 14676122,
+          "width": 2,
+          "value": 1024
+        },
+        {
+          "pc": 5100,
+          "address": 112,
+          "width": 4,
+          "value": 4812
+        }
+      ],
+      "effect_state_bytes_unchanged": true,
+      "general_registers_unchanged": true
+    },
+    "disabled_option_retention": {
+      "cases": 5,
+      "result": "Zero SoundEffectsEnabled does not gate promotion, Copper or direct programming; it gates new requests and pose dispatch"
+    }
+  },
+  "supplied_cpu_entry_schedules": [
+    {
+      "name": "first_completion_before_late_copper",
+      "supplied_entry_order": [
+        "promote",
+        "copper",
+        "copper",
+        "audio",
+        "copper",
+        "audio"
+      ],
+      "programmed_period_words": [
+        375
+      ],
+      "consumed_random_returns": 2,
+      "traces": [
+        {
+          "entry": 5606,
+          "method": "promote",
+          "writes": [
+            {
+              "pc": 5606,
+              "address": 5596,
+              "width": 2,
+              "value": 1
+            },
+            {
+              "pc": 5616,
+              "address": 5594,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 5620,
+              "address": 5600,
+              "width": 2,
+              "value": 6
+            },
+            {
+              "pc": 5626,
+              "address": 2382,
+              "width": 2,
+              "value": 65535
+            },
+            {
+              "pc": 5632,
+              "address": 14676122,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 5640,
+              "address": 14676118,
+              "width": 2,
+              "value": 8
+            }
+          ],
+          "supplied_external_reads": [],
+          "supplied_random_returns_consumed": [],
+          "state_after": {
+            "owner": 65535,
+            "countdown": 0,
+            "phase": 0,
+            "main_pending": 0,
+            "active_pending": 1,
+            "active_id": 6,
+            "interrupt_pending": 1
+          }
+        },
+        {
+          "entry": 4648,
+          "method": "copper",
+          "writes": [
+            {
+              "pc": 4648,
+              "address": 14676124,
+              "width": 2,
+              "value": 16
+            },
+            {
+              "pc": 4690,
+              "address": 14676184,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 4698,
+              "address": 14676182,
+              "width": 2,
+              "value": 1
+            },
+            {
+              "pc": 4706,
+              "address": 14676122,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4714,
+              "address": 14676118,
+              "width": 2,
+              "value": 8
+            },
+            {
+              "pc": 4794,
+              "address": 5592,
+              "width": 2,
+              "value": 1
+            }
+          ],
+          "supplied_external_reads": [],
+          "supplied_random_returns_consumed": [],
+          "state_after": {
+            "owner": 65535,
+            "countdown": 0,
+            "phase": 1,
+            "main_pending": 0,
+            "active_pending": 1,
+            "active_id": 6,
+            "interrupt_pending": 1
+          }
+        },
+        {
+          "entry": 4648,
+          "method": "copper",
+          "writes": [
+            {
+              "pc": 4648,
+              "address": 14676124,
+              "width": 2,
+              "value": 16
+            },
+            {
+              "pc": 4736,
+              "address": 4810,
+              "width": 2,
+              "value": 2
+            },
+            {
+              "pc": 5728,
+              "address": 14676176,
+              "width": 4,
+              "value": 239312
+            },
+            {
+              "pc": 5754,
+              "address": 14676180,
+              "width": 2,
+              "value": 3404
+            },
+            {
+              "pc": 5842,
+              "address": 14676182,
+              "width": 2,
+              "value": 375
+            },
+            {
+              "pc": 5848,
+              "address": 14676184,
+              "width": 2,
+              "value": 64
+            },
+            {
+              "pc": 5856,
+              "address": 14676122,
+              "width": 2,
+              "value": 33792
+            },
+            {
+              "pc": 5864,
+              "address": 14676118,
+              "width": 2,
+              "value": 33288
+            },
+            {
+              "pc": 4794,
+              "address": 5592,
+              "width": 2,
+              "value": 2
+            }
+          ],
+          "supplied_external_reads": [],
+          "supplied_random_returns_consumed": [
+            49,
+            140
+          ],
+          "state_after": {
+            "owner": 65535,
+            "countdown": 2,
+            "phase": 2,
+            "main_pending": 0,
+            "active_pending": 1,
+            "active_id": 6,
+            "interrupt_pending": 1
+          }
+        },
+        {
+          "entry": 4812,
+          "method": "audio",
+          "writes": [
+            {
+              "pc": 4816,
+              "address": 14675998,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4828,
+              "address": 14676124,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4850,
+              "address": 4810,
+              "width": 2,
+              "value": 1
+            },
+            {
+              "pc": 4910,
+              "address": 14676124,
+              "width": 2,
+              "value": 1024
+            }
+          ],
+          "supplied_external_reads": [
+            {
+              "pc": 4816,
+              "address": 14675998,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544960
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544961
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544962
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544963
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544964
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544965
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544966
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544967
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544968
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544969
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544970
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544971
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544972
+            }
+          ],
+          "supplied_random_returns_consumed": [],
+          "state_after": {
+            "owner": 65535,
+            "countdown": 1,
+            "phase": 2,
+            "main_pending": 0,
+            "active_pending": 1,
+            "active_id": 6,
+            "interrupt_pending": 1
+          }
+        },
+        {
+          "entry": 4648,
+          "method": "copper",
+          "writes": [
+            {
+              "pc": 4648,
+              "address": 14676124,
+              "width": 2,
+              "value": 16
+            },
+            {
+              "pc": 4782,
+              "address": 5600,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 4788,
+              "address": 5596,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 4794,
+              "address": 5592,
+              "width": 2,
+              "value": 3
+            }
+          ],
+          "supplied_external_reads": [],
+          "supplied_random_returns_consumed": [],
+          "state_after": {
+            "owner": 65535,
+            "countdown": 1,
+            "phase": 3,
+            "main_pending": 0,
+            "active_pending": 0,
+            "active_id": 0,
+            "interrupt_pending": 1
+          }
+        },
+        {
+          "entry": 4812,
+          "method": "audio",
+          "writes": [
+            {
+              "pc": 4816,
+              "address": 14675998,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4828,
+              "address": 14676124,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4850,
+              "address": 4810,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 4864,
+              "address": 14676118,
+              "width": 2,
+              "value": 8
+            },
+            {
+              "pc": 4872,
+              "address": 14676122,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4880,
+              "address": 14676182,
+              "width": 2,
+              "value": 1
+            },
+            {
+              "pc": 4888,
+              "address": 14676176,
+              "width": 4,
+              "value": 4806
+            },
+            {
+              "pc": 4898,
+              "address": 14676180,
+              "width": 2,
+              "value": 1
+            },
+            {
+              "pc": 4906,
+              "address": 2382,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 4910,
+              "address": 14676124,
+              "width": 2,
+              "value": 1024
+            }
+          ],
+          "supplied_external_reads": [
+            {
+              "pc": 4816,
+              "address": 14675998,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544960
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544961
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544962
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544963
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544964
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544965
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544966
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544967
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544968
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544969
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544970
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544971
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544972
+            }
+          ],
+          "supplied_random_returns_consumed": [],
+          "state_after": {
+            "owner": 0,
+            "countdown": 0,
+            "phase": 3,
+            "main_pending": 0,
+            "active_pending": 0,
+            "active_id": 0,
+            "interrupt_pending": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "both_completions_after_late_copper",
+      "supplied_entry_order": [
+        "promote",
+        "copper",
+        "copper",
+        "copper",
+        "audio",
+        "audio"
+      ],
+      "programmed_period_words": [
+        375,
+        355
+      ],
+      "consumed_random_returns": 4,
+      "traces": [
+        {
+          "entry": 5606,
+          "method": "promote",
+          "writes": [
+            {
+              "pc": 5606,
+              "address": 5596,
+              "width": 2,
+              "value": 1
+            },
+            {
+              "pc": 5616,
+              "address": 5594,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 5620,
+              "address": 5600,
+              "width": 2,
+              "value": 6
+            },
+            {
+              "pc": 5626,
+              "address": 2382,
+              "width": 2,
+              "value": 65535
+            },
+            {
+              "pc": 5632,
+              "address": 14676122,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 5640,
+              "address": 14676118,
+              "width": 2,
+              "value": 8
+            }
+          ],
+          "supplied_external_reads": [],
+          "supplied_random_returns_consumed": [],
+          "state_after": {
+            "owner": 65535,
+            "countdown": 0,
+            "phase": 0,
+            "main_pending": 0,
+            "active_pending": 1,
+            "active_id": 6,
+            "interrupt_pending": 1
+          }
+        },
+        {
+          "entry": 4648,
+          "method": "copper",
+          "writes": [
+            {
+              "pc": 4648,
+              "address": 14676124,
+              "width": 2,
+              "value": 16
+            },
+            {
+              "pc": 4690,
+              "address": 14676184,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 4698,
+              "address": 14676182,
+              "width": 2,
+              "value": 1
+            },
+            {
+              "pc": 4706,
+              "address": 14676122,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4714,
+              "address": 14676118,
+              "width": 2,
+              "value": 8
+            },
+            {
+              "pc": 4794,
+              "address": 5592,
+              "width": 2,
+              "value": 1
+            }
+          ],
+          "supplied_external_reads": [],
+          "supplied_random_returns_consumed": [],
+          "state_after": {
+            "owner": 65535,
+            "countdown": 0,
+            "phase": 1,
+            "main_pending": 0,
+            "active_pending": 1,
+            "active_id": 6,
+            "interrupt_pending": 1
+          }
+        },
+        {
+          "entry": 4648,
+          "method": "copper",
+          "writes": [
+            {
+              "pc": 4648,
+              "address": 14676124,
+              "width": 2,
+              "value": 16
+            },
+            {
+              "pc": 4736,
+              "address": 4810,
+              "width": 2,
+              "value": 2
+            },
+            {
+              "pc": 5728,
+              "address": 14676176,
+              "width": 4,
+              "value": 239312
+            },
+            {
+              "pc": 5754,
+              "address": 14676180,
+              "width": 2,
+              "value": 3404
+            },
+            {
+              "pc": 5842,
+              "address": 14676182,
+              "width": 2,
+              "value": 375
+            },
+            {
+              "pc": 5848,
+              "address": 14676184,
+              "width": 2,
+              "value": 64
+            },
+            {
+              "pc": 5856,
+              "address": 14676122,
+              "width": 2,
+              "value": 33792
+            },
+            {
+              "pc": 5864,
+              "address": 14676118,
+              "width": 2,
+              "value": 33288
+            },
+            {
+              "pc": 4794,
+              "address": 5592,
+              "width": 2,
+              "value": 2
+            }
+          ],
+          "supplied_external_reads": [],
+          "supplied_random_returns_consumed": [
+            49,
+            140
+          ],
+          "state_after": {
+            "owner": 65535,
+            "countdown": 2,
+            "phase": 2,
+            "main_pending": 0,
+            "active_pending": 1,
+            "active_id": 6,
+            "interrupt_pending": 1
+          }
+        },
+        {
+          "entry": 4648,
+          "method": "copper",
+          "writes": [
+            {
+              "pc": 4648,
+              "address": 14676124,
+              "width": 2,
+              "value": 16
+            },
+            {
+              "pc": 5728,
+              "address": 14676176,
+              "width": 4,
+              "value": 239312
+            },
+            {
+              "pc": 5754,
+              "address": 14676180,
+              "width": 2,
+              "value": 3404
+            },
+            {
+              "pc": 5842,
+              "address": 14676182,
+              "width": 2,
+              "value": 355
+            },
+            {
+              "pc": 5848,
+              "address": 14676184,
+              "width": 2,
+              "value": 64
+            },
+            {
+              "pc": 5856,
+              "address": 14676122,
+              "width": 2,
+              "value": 33792
+            },
+            {
+              "pc": 5864,
+              "address": 14676118,
+              "width": 2,
+              "value": 33288
+            },
+            {
+              "pc": 4782,
+              "address": 5600,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 4788,
+              "address": 5596,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 4794,
+              "address": 5592,
+              "width": 2,
+              "value": 3
+            }
+          ],
+          "supplied_external_reads": [],
+          "supplied_random_returns_consumed": [
+            162,
+            247
+          ],
+          "state_after": {
+            "owner": 65535,
+            "countdown": 2,
+            "phase": 3,
+            "main_pending": 0,
+            "active_pending": 0,
+            "active_id": 0,
+            "interrupt_pending": 1
+          }
+        },
+        {
+          "entry": 4812,
+          "method": "audio",
+          "writes": [
+            {
+              "pc": 4816,
+              "address": 14675998,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4828,
+              "address": 14676124,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4850,
+              "address": 4810,
+              "width": 2,
+              "value": 1
+            },
+            {
+              "pc": 4910,
+              "address": 14676124,
+              "width": 2,
+              "value": 1024
+            }
+          ],
+          "supplied_external_reads": [
+            {
+              "pc": 4816,
+              "address": 14675998,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544960
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544961
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544962
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544963
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544964
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544965
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544966
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544967
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544968
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544969
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544970
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544971
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544972
+            }
+          ],
+          "supplied_random_returns_consumed": [],
+          "state_after": {
+            "owner": 65535,
+            "countdown": 1,
+            "phase": 3,
+            "main_pending": 0,
+            "active_pending": 0,
+            "active_id": 0,
+            "interrupt_pending": 1
+          }
+        },
+        {
+          "entry": 4812,
+          "method": "audio",
+          "writes": [
+            {
+              "pc": 4816,
+              "address": 14675998,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4828,
+              "address": 14676124,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4850,
+              "address": 4810,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 4864,
+              "address": 14676118,
+              "width": 2,
+              "value": 8
+            },
+            {
+              "pc": 4872,
+              "address": 14676122,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4880,
+              "address": 14676182,
+              "width": 2,
+              "value": 1
+            },
+            {
+              "pc": 4888,
+              "address": 14676176,
+              "width": 4,
+              "value": 4806
+            },
+            {
+              "pc": 4898,
+              "address": 14676180,
+              "width": 2,
+              "value": 1
+            },
+            {
+              "pc": 4906,
+              "address": 2382,
+              "width": 2,
+              "value": 0
+            },
+            {
+              "pc": 4910,
+              "address": 14676124,
+              "width": 2,
+              "value": 1024
+            }
+          ],
+          "supplied_external_reads": [
+            {
+              "pc": 4816,
+              "address": 14675998,
+              "width": 2,
+              "value": 1024
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544960
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544961
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544962
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544963
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544964
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544965
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544966
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544967
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544968
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544969
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544970
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544971
+            },
+            {
+              "pc": 4840,
+              "address": 491520,
+              "width": 4,
+              "value": 270544972
+            }
+          ],
+          "supplied_random_returns_consumed": [],
+          "state_after": {
+            "owner": 0,
+            "countdown": 0,
+            "phase": 3,
+            "main_pending": 0,
+            "active_pending": 0,
+            "active_id": 0,
+            "interrupt_pending": 1
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "No new CODE ranges or changed original bytes",
+    "Instruction operands in the manifest are represented by address/opcode/mnemonic, so source label renaming does not alter evidence",
+    "The evaluator rejects unsupported opcodes and is bounded at 2048 instructions per supplied entry",
+    "Calls, returns, MOVEM saves and RTE termination use abstract stacks; no exception-frame bus traffic, prefetch, cycles or nesting is simulated",
+    "Hardware writes are instruction-level events; MOVE.L is recorded as width four, not as an asserted bus-transaction schedule",
+    "INTREQR is read-only in the primary manual; the original read-modify-write instruction is preserved, and its physical effect is not inferred",
+    "No Paula/DMA execution, generated interrupt arrival, measured sound duration, listening, emulator playthrough or hardware test",
+    "Random-byte returns and $78000/INTREQR reads are supplied inputs; the shared random generator and external display memory are not executed",
+    "The two schedules demonstrate consequences of supplied entry order, not actual observed hardware ordering",
+    "Synthetic high-bit phases, unusual countdowns and noncanonical pending words demonstrate local widths and retention without asserting ordinary reachability"
+  ],
+  "primary_references": [
+    {
+      "title": "Amiga Hardware Reference Manual, Appendix A",
+      "url": "https://www.theflatnet.de/pub/cbm/amiga/AmigaDevDocs/hard_a.html",
+      "scope": "Custom register addresses, AUD3 bit 10, DMA channel/master bits, set/clear writes and read-only INTREQR"
+    },
+    {
+      "title": "Motorola M68000 Family Programmer's Reference Manual",
+      "url": "https://www.nxp.com/docs/en/reference-manual/M68000PM.pdf",
+      "scope": "Instruction widths, condition-code branch rules, word-index sign extension, register-save and RTE semantics"
+    }
+  ]
+}

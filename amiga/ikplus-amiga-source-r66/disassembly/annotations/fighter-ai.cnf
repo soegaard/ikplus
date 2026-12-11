@@ -1,0 +1,57 @@
+; R3 computer-fighter control and table-driven move selection.
+; All instruction regions are already present in the automatic CODE map.
+; Named internal blocks are branch destinations, not additional JSR contracts.
+; No familiar attack names are inferred from move numbers.
+
+LABEL HumanPlayerCount $00060C
+LABEL HumanPlayerMask $00060D
+LABEL FightDifficultyIndex $00083D
+LABEL ComputerControlOutsideFight $0008F8
+LABEL AiResponseDifficulty $0008FF
+LABEL AiInitiativeDifficulty $000900
+LABEL AiTargetTableBias $000901
+
+LABEL ConfigureTickDrivenAiSettings $002890
+LABEL FighterFirstOpponentSlots $006E5E
+LABEL FighterSecondOpponentSlots $006E61
+LABEL FacingEachOtherGeometryFlags $006E64
+LABEL AiRoundResponseOverrides $006EEC
+LABEL AiRoundInitiativeOverrides $006EF4
+LABEL AiRoundTargetBiases $006EFC
+LABEL ConfigureAiForRound $006F04
+LABEL SelectComputerOpponent $006F42
+LABEL SelectOpponentByRoundPoints $006F50
+LABEL SelectSinglePlayerOpponent $006F96
+LABEL StoreComputerOpponent $006FD8
+LABEL AiSinglePlayerPrimaryTargets $006FDE
+LABEL AiSinglePlayerFallbackTargets $006FE4
+LABEL UpdateComputerFighterControl $006FF0
+LABEL EvaluateComputerOpponentThreat $00705C
+LABEL TryRestrictedAiThreatResponse $0070D4
+LABEL LookupAiThreatResponse $0070FC
+LABEL TryGeneralAiThreatResponse $007132
+LABEL CheckAiIdleInitiative $007160
+LABEL TestAiInitiativeThreshold $007176
+LABEL SelectAiProactiveMove $00719E
+LABEL SelectAiMoveByPairGeometry $0071C8
+LABEL SelectAiAwayCloseMove $007202
+LABEL SelectAiAwayLongRangeMove $007212
+LABEL SelectAiFacingMove $007222
+LABEL SelectAiDistanceRowMove $007248
+LABEL StartComputerSelectedMove $00727E
+LABEL ComputerControlReturn $0072A0
+LABEL AiRestrictedResponseThresholds $0072A2
+LABEL AiGeneralResponseThresholds $0072A8
+LABEL AiInitiativeThresholds $0072AE
+LABEL AiDistanceChoiceCounts $0072B4
+LABEL AiFacingAwayGeometryFlags $0072BA
+LABEL AiOpponentMoveResponseClasses $0072D2
+LABEL AiMovesAgainstHitTarget $0072F6
+LABEL AiAwayLongRangeMoves $007303
+LABEL AiAwayCloseMoves $00730F
+LABEL AiFacingLongRangeMoves $00731B
+LABEL AiThreatResponseMoves $007327
+LABEL AiFacingCloseRangeMoves $007367
+LABEL AiDistanceRowOffsets $0073D3
+LABEL RandomAiChoiceIndex $0073DE
+LABEL UpdateFightersOneAndTwo $007772

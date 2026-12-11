@@ -1,0 +1,93 @@
+subsystem_id	subsystem_title	role	label	address	source_line	listing_kind	primary_guide
+startup-machine	Startup, machine ownership and interrupts	supervisor entry	EnterSupervisorStartup	$0017A0	2820	instruction	startup-interrupts-and-frames.md
+startup-machine	Startup, machine ownership and interrupts	cold-only mirrored art	ColdStartupBuildMirroredArt	$001810	2870	instruction	startup-interrupts-and-frames.md
+startup-machine	Startup, machine ownership and interrupts	cold-only packed-art conversion	ColdStartupConvertPackedArt	$00181C	2873	instruction	startup-interrupts-and-frames.md
+startup-machine	Startup, machine ownership and interrupts	shared VBlank handler	GameVBlankInterrupt	$000F8E	1857	instruction	startup-interrupts-and-frames.md
+startup-machine	Startup, machine ownership and interrupts	foreground handoff	EnterModeDispatchAfterStartup	$000B0E	1392	instruction	startup-interrupts-and-frames.md
+display-copper	Display publication, Copper programs and palettes	scene color refresh	RefreshSceneCopperColors	$000EC4	1782	instruction	copper-display-and-palettes.md
+display-copper	Display publication, Copper programs and palettes	Copper interrupt service	GameCopperInterrupt	$001228	2151	instruction	copper-display-and-palettes.md
+display-copper	Display publication, Copper programs and palettes	fight-frame publication	PublishFightFrame	$0065C4	7856	instruction	copper-display-and-palettes.md
+display-copper	Display publication, Copper programs and palettes	next drawing allocation	SelectNextDrawFramebuffer	$0065F6	7871	instruction	copper-display-and-palettes.md
+display-copper	Display publication, Copper programs and palettes	published allocation	SelectPublishedFramebuffer	$006608	7877	instruction	copper-display-and-palettes.md
+display-copper	Display publication, Copper programs and palettes	title-wipe list selection	SelectTitleWipeCopper	$002CB8	4732	instruction	copper-display-and-palettes.md
+mode-round	Foreground modes, fight passes and round flow	foreground dispatcher	DispatchGameMode	$000B38	1426	instruction	game-modes-and-round-flow.md
+mode-round	Foreground modes, fight passes and round flow	normal fight pass	StepFightRound	$001E4A	3553	instruction	game-modes-and-round-flow.md
+mode-round	Foreground modes, fight passes and round flow	round-cycle transition	AdvanceRoundCycle	$00623C	7465	instruction	game-modes-and-round-flow.md
+mode-round	Foreground modes, fight passes and round flow	bonus-mode selection	SelectNextBonusMode	$006342	7577	instruction	game-modes-and-round-flow.md
+mode-round	Foreground modes, fight passes and round flow	results-mode gate	CheckRoundResultsMode	$000B62	1435	instruction	game-modes-and-round-flow.md
+input-pause	Keyboard, joystick and pause control	physical polling	PollKeyboardAndJoysticks	$001A48	3069	instruction	keyboard-input-and-pause.md
+input-pause	Keyboard, joystick and pause control	global keyboard commands	ServiceKeyboardCommands	$00667A	7936	instruction	keyboard-input-and-pause.md
+input-pause	Keyboard, joystick and pause control	joystick translation	TranslatePlayerJoystickCommands	$006D24	8671	instruction	keyboard-input-and-pause.md
+input-pause	Keyboard, joystick and pause control	pause request	CheckPauseRequest	$00615A	7332	instruction	keyboard-input-and-pause.md
+input-pause	Keyboard, joystick and pause control	pause foreground service	RunPauseMode	$005B42	6691	instruction	keyboard-input-and-pause.md
+fighter-control	Human control, computer choice and animation	three-fighter update	UpdateAllFighters	$00777E	9739	instruction	fighter-input-and-animation.md
+fighter-control	Human control, computer choice and animation	human move sample	SampleHumanMoveInput	$006D4E	8691	instruction	fighter-input-and-animation.md
+fighter-control	Human control, computer choice and animation	computer control	UpdateComputerFighterControl	$006FF0	8962	instruction	fighter-input-and-animation.md
+fighter-control	Human control, computer choice and animation	computer move commit	StartComputerSelectedMove	$00727E	9243	instruction	fighter-input-and-animation.md
+fighter-control	Human control, computer choice and animation	animation-stream update	UpdateFighterAnimation	$0098F8	12646	instruction	fighter-input-and-animation.md
+fighter-rendering	Fighter drawing, restoration and frame pacing	restore-and-draw pass	RestoreAndDrawFighters	$00648C	7738	instruction	fighter-drawing-and-restoration.md
+fighter-rendering	Fighter drawing, restoration and frame pacing	fighter slot 0 painter	DrawFighterSlot0	$0093C8	12005	instruction	fighter-drawing-and-restoration.md
+fighter-rendering	Fighter drawing, restoration and frame pacing	fighter slot 1 painter	DrawFighterSlot1	$0094C8	12156	instruction	fighter-drawing-and-restoration.md
+fighter-rendering	Fighter drawing, restoration and frame pacing	fighter slot 2 painter	DrawFighterSlot2	$0095CE	12277	instruction	fighter-drawing-and-restoration.md
+fighter-rendering	Fighter drawing, restoration and frame pacing	fight pacing and publication	WaitAndSwapFightFrame	$0065A6	7833	instruction	fighter-drawing-and-restoration.md
+contact-scoring	Fighter contact, reactions and scoring	all-pairs contact pass	CheckAllFighterContacts	$007666	9585	instruction	fighter-contact-and-scoring.md
+contact-scoring	Fighter contact, reactions and scoring	one attack test	ResolveFighterAttackContact	$0078D2	9939	instruction	fighter-contact-and-scoring.md
+contact-scoring	Fighter contact, reactions and scoring	hit-class selection	SelectContactHitClass	$007AA2	10105	instruction	fighter-contact-and-scoring.md
+contact-scoring	Fighter contact, reactions and scoring	round-point award	AddRoundPointsAndDrawPips	$007CCC	10352	instruction	fighter-contact-and-scoring.md
+contact-scoring	Fighter contact, reactions and scoring	numerical-score award	AwardScoreAndDrawDigits	$007D44	10421	instruction	fighter-contact-and-scoring.md
+fight-presentation	Fight HUD, feedback, belts and shadows	published-frame HUD refresh	RefreshPublishedFrameHud	$00662E	7885	instruction	fight-hud-feedback-and-shadows.md
+fight-presentation	Fight HUD, feedback, belts and shadows	round status text	DrawRoundStatusHud	$006AD8	8441	instruction	fight-hud-feedback-and-shadows.md
+fight-presentation	Fight HUD, feedback, belts and shadows	floating award image	DrawFloatingHitAward	$009290	11870	instruction	fight-hud-feedback-and-shadows.md
+fight-presentation	Fight HUD, feedback, belts and shadows	belt-color update	UpdateFighterBeltColors	$00A938	14248	instruction	fight-hud-feedback-and-shadows.md
+fight-presentation	Fight HUD, feedback, belts and shadows	one fighter shadow	DrawFighterFloorShadow	$00AF7E	14879	instruction	fight-hud-feedback-and-shadows.md
+round-highscore	Round results, continuation and high scores	result-message selection	SelectRoundResultMessage	$005E04	6967	instruction	round-results-and-highscores.md
+round-highscore	Round results, continuation and high scores	high-score mode entry	ProcessHighScoreEntry	$00A110	13427	instruction	round-results-and-highscores.md
+round-highscore	Round results, continuation and high scores	six-array sort	SortHighScoreRows	$00AD16	14576	instruction	round-results-and-highscores.md
+round-highscore	Round results, continuation and high scores	high-score browser	BrowseHighScoreTable	$00A32C	13661	instruction	round-results-and-highscores.md
+round-highscore	Round results, continuation and high scores	visible-row drawing	DrawVisibleHighScoreRows	$00AB94	14458	instruction	round-results-and-highscores.md
+messages-localization	Messages, text bytecode and localization	auxiliary overlay	DrawAuxiliaryMessage	$001F1C	3639	instruction	messages-and-localization.md
+messages-localization	Messages, text bytecode and localization	scene bytecode interpreter	InterpretSceneMessage	$008A2E	11235	instruction	messages-and-localization.md
+messages-localization	Messages, text bytecode and localization	panel painter	DrawSceneMessagePanel	$008CA8	11480	instruction	messages-and-localization.md
+messages-localization	Messages, text bytecode and localization	speaker painter	DrawMessageSpeaker	$008194	10878	instruction	messages-and-localization.md
+messages-localization	Messages, text bytecode and localization	scene glyph painter	DrawSceneMessageCharacter	$008C2A	11406	instruction	messages-and-localization.md
+title	Title preview, particles, puzzle and panels	foreground title service	RunTitlePresentation	$0024AC	3905	instruction	title-animation-and-panels.md
+title	Title preview, particles, puzzle and panels	VBlank stage dispatcher	StepTitlePresentation	$002A98	4553	instruction	title-animation-and-panels.md
+title	Title preview, particles, puzzle and panels	miniature fighters	DrawTitleFighterReplicas	$00280A	4237	instruction	title-animation-and-panels.md
+title	Title preview, particles, puzzle and panels	particle initialization	TitleStageInitializeParticles	$002B8C	4652	instruction	title-animation-and-panels.md
+title	Title preview, particles, puzzle and panels	puzzle initialization	TitleStageInitializePuzzle	$005136	5512	instruction	title-animation-and-panels.md
+title	Title preview, particles, puzzle and panels	help panel	TitleStageDrawHelpPanel	$005712	6106	instruction	title-animation-and-panels.md
+water-scenery	Water and ambient scenery	combined water/scenery service	StepWaterAndScenery	$018C42	23906	instruction	water-and-ambient-scenery.md
+water-scenery	Water and ambient scenery	water phase update	AnimateWaterPhases	$018C7E	23928	instruction	water-and-ambient-scenery.md
+water-scenery	Water and ambient scenery	ambient event selection	DispatchSceneryEvents	$01922C	24345	instruction	water-and-ambient-scenery.md
+water-scenery	Water and ambient scenery	bird event	AnimateFlyingBirds	$0193E6	24517	instruction	water-and-ambient-scenery.md
+water-scenery	Water and ambient scenery	spider event	AnimateHangingSpider	$0196A2	24864	instruction	water-and-ambient-scenery.md
+water-scenery	Water and ambient scenery	leaf event	AnimateFallingLeaves	$019CE4	25430	instruction	water-and-ambient-scenery.md
+ball-shield	Ball-and-shield bonus	bonus-round entry	EnterBonusRound	$00B706	15491	instruction	ball-and-shield-bonus.md
+ball-shield	Ball-and-shield bonus	foreground frame service	ServiceBonusFrame	$00B93E	15684	instruction	ball-and-shield-bonus.md
+ball-shield	Ball-and-shield bonus	ball dispatcher	DispatchBonusBall	$00BA8E	15813	instruction	ball-and-shield-bonus.md
+ball-shield	Ball-and-shield bonus	collision pass	CheckBonusCollisions	$00C32C	16689	instruction	ball-and-shield-bonus.md
+ball-shield	Ball-and-shield bonus	shield state machine	SelectShieldPose	$00C3EC	16764	instruction	ball-and-shield-bonus.md
+ball-shield	Ball-and-shield bonus	bonus-frame publication	PublishBallBonusFrame	$00B968	15699	instruction	ball-and-shield-bonus.md
+bomb	Bomb bonus	bomb-round entry	EnterBombBonusRound	$00C5AC	16952	instruction	bomb-bonus.md
+bomb	Bomb bonus	foreground frame service	ServiceBombBonusFrame	$00C82E	17154	instruction	bomb-bonus.md
+bomb	Bomb bonus	ten-slot object dispatcher	ServiceBombBonusObjects	$00C930	17253	instruction	bomb-bonus.md
+bomb	Bomb bonus	spawn service	SpawnBombWhenReady	$00C99E	17308	instruction	bomb-bonus.md
+bomb	Bomb bonus	fragment update	StepBombFragment	$00CDDA	17702	instruction	bomb-bonus.md
+bomb	Bomb bonus	frame-object drawing	DrawBombBonusFrameObjects	$00C852	17164	instruction	bomb-bonus.md
+audio	Sampled effects and music	foreground effect request	RequestSoundEffect	$00159A	2600	instruction	music-and-sound.md
+audio	Sampled effects and music	request promotion	PromotePendingSoundEffect	$0015E6	2641	instruction	music-and-sound.md
+audio	Sampled effects and music	sample programming	ProgramAudio3Sample	$00162C	2671	instruction	music-and-sound.md
+audio	Sampled effects and music	VBlank music gate	ServiceMusicTick	$00133C	2262	instruction	music-and-sound.md
+audio	Sampled effects and music	four-voice step	StepAllMusicChannels	$00D284	18152	instruction	music-and-sound.md
+audio	Sampled effects and music	one music voice	StepMusicChannel	$00D308	18199	instruction	music-and-sound.md
+graphics-text	Packed art, planar painters and text	packed-art conversion	ConvertPackedWordsToScanlinePlanes	$001BF8	3300	instruction	graphics-text-and-packed-art.md
+graphics-text	Packed art, planar painters and text	four-plane byte painter	PaintPlanarByteRows	$008D72	11554	instruction	graphics-text-and-packed-art.md
+graphics-text	Packed art, planar painters and text	fight frame with message	DrawFightFrameWithMessage	$001EA2	3588	instruction	graphics-text-and-packed-art.md
+graphics-text	Packed art, planar painters and text	small glyph painter	DrawSmallGlyphCurrentBuffer	$00A5E8	13905	instruction	graphics-text-and-packed-art.md
+graphics-text	Packed art, planar painters and text	pixel-X restoration wrapper	RestoreSpriteBackgroundAtPixelX	$01BCA8	26835	instruction	graphics-text-and-packed-art.md
+shared-services	Shared waits, randomness and low-level utilities	VBlank-count wait	WaitVBlankTicks	$00773C	9687	instruction	shared-low-level-utilities.md
+shared-services	Shared waits, randomness and low-level utilities	raster-range wait	WaitForRasterRange	$00775C	9717	instruction	shared-low-level-utilities.md
+shared-services	Shared waits, randomness and low-level utilities	retail random byte	RetailRandomByte	$00785C	9847	instruction	shared-low-level-utilities.md
+shared-services	Shared waits, randomness and low-level utilities	sixteen-bit reversal	ReverseWordBits	$001E10	3511	instruction	shared-low-level-utilities.md
+shared-services	Shared waits, randomness and low-level utilities	scenery strip restoration	RestoreSceneryStrip	$019B92	25320	instruction	shared-low-level-utilities.md
+shared-services	Shared waits, randomness and low-level utilities	forty-byte row clear	ClearFortyByteRows	$009722	12437	instruction	shared-low-level-utilities.md

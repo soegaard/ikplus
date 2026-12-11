@@ -1,0 +1,1765 @@
+{
+  "schema": "ikplus-r47-messages-localization-history-v1",
+  "baseline": "R46 source edition",
+  "topic": "scene messages, auxiliary messages, speaker placement and language tables",
+  "addresses": [
+    {
+      "address": 1586,
+      "address_hex": "$000632",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "LANGUAGE SELECTION WORD",
+        "Zero selects the English tables. Any nonzero word selects German where the",
+        "calling routine checks this field. Scene text, auxiliary Help text, fighter",
+        "names, belt names and fixed headings use separate language-dependent tables."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 1681,
+      "address_hex": "$000691",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "SCENE MESSAGE REQUEST AND CACHE",
+        "SceneMessageId is the requested byte ID. A negative value suppresses the",
+        "message. PreviousSceneMessageId remembers the last request so an unchanged",
+        "message can be redrawn without choosing a new speaker position."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 2162,
+      "address_hex": "$000872",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "SCENE MESSAGE LAYOUT STATE",
+        "SceneMessageWidth includes the two panel-border cells. SceneMessageVisible is",
+        "a byte latch. MessageSpeakerColumn and SceneMessageLeftColumn are separate",
+        "40-column screen positions; they are not pixel coordinates."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 2166,
+      "address_hex": "$000876",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "MESSAGE SPEAKER PLACEMENT: OCCUPIED COLUMNS AND THE LONGEST FREE RUN",
+        "WHAT THE PLAYER SEES:",
+        "The speaker is placed using a free horizontal run between occupied spans.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three byte arrays at $876,$879,$87C hold starts, exclusive ends and spans.",
+        "A forty-byte map at $904 is scanned from left to right; $87F/$880 retain",
+        "the start and length. Only a strictly longer run replaces the current best.",
+        "Later inward adjustments precede final speaker selection. The signed-byte",
+        "marking loop is not a general raw-coordinate clipping guarantee.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "MESSAGE SPEAKER PLACEMENT: OCCUPIED COLUMNS AND THE LONGEST FREE RUN",
+        "WHAT THE PLAYER SEES:",
+        "The speaker is placed using a free horizontal run between occupied spans.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three byte arrays at $876,$879,$87C hold starts, exclusive ends and spans.",
+        "A forty-byte map at $904 is scanned from left to right; $87F/$880 retain",
+        "the start and length. Only a strictly longer run replaces the current best.",
+        "Later inward adjustments precede final speaker selection. The signed-byte",
+        "marking loop is not a general raw-coordinate clipping guarantee.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "FIGHTER SPANS USED FOR SPEAKER PLACEMENT",
+        "Three byte arrays hold occupied starts, exclusive ends and spans in the",
+        "40-column message grid. The selected free-run start and length are stored at",
+        "$87F/$880. Equal-length runs keep the earlier, leftmost result."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 2174,
+      "address_hex": "$00087E",
+      "old_source_comments": [
+        "End columns have already been computed when $8020 overwrites this third span byte with ten."
+      ],
+      "old_maintained_disassembly_comments": [
+        "End columns have already been computed when $8020 overwrites this third span byte with ten."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The three end columns are already stored when this third span byte is replaced with ten."
+      ]
+    },
+    {
+      "address": 2308,
+      "address_hex": "$000904",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "SCENE-SPEAKER OCCUPANCY MAP",
+        "Forty bytes represent columns 0..39. Zero means free; a nonzero byte records",
+        "which fighter span occupied that column during the current placement search."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 2386,
+      "address_hex": "$000952",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "AUXILIARY MESSAGE STATE",
+        "AuxiliaryMessageTicks is a signed word countdown used by several drawing gates.",
+        "AuxiliaryMessageId is masked to five bits by the interpreter. The row-cell base",
+        "is a 40-column cell index, not a byte address."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 7886,
+      "address_hex": "$001ECE",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "AUXILIARY TEXT: TIMER GATE AND SHADOW DRAWING ORDER",
+        "WHAT THE PLAYER SEES:",
+        "Auxiliary text shares the fight frame with the fighters and floor shadows.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear word $062E, then draw text only when the signed timer is >20.",
+        "Color code $0F draws text before the shadow filter. Other codes set",
+        "$062E=$FFFF, filter first, then draw text and join at frame publication.",
+        "The code tests a palette index; it does not establish a permanent RGB color.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "AUXILIARY TEXT: TIMER GATE AND SHADOW DRAWING ORDER",
+        "WHAT THE PLAYER SEES:",
+        "Auxiliary text shares the fight frame with the fighters and floor shadows.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear word $062E, then draw text only when the signed timer is >20.",
+        "Color code $0F draws text before the shadow filter. Other codes set",
+        "$062E=$FFFF, filter first, then draw text and join at frame publication.",
+        "The code tests a palette index; it does not establish a permanent RGB color.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "GATE AUXILIARY TEXT IN A FIGHT FRAME",
+        "Draw auxiliary text only while the signed timer is greater than 20. Palette",
+        "index $0F is drawn before the floor-shadow filter. Other colors are drawn",
+        "after filtering, with the small-glyph edge mask set to $FFFF."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 7944,
+      "address_hex": "$001F08",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "COLOR-15 AUXILIARY TEXT IS DRAWN BEFORE THE SHADOW FILTER",
+        "The fight caller requires a signed hold greater than 20.",
+        "Of the declared color entries, only ID19 uses palette index 15.",
+        "Its shadow-slant message is drawn before filtering, unlike the",
+        "other auxiliary-message colors. Palette index 15 is not a fixed RGB.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "COLOR-15 AUXILIARY TEXT IS DRAWN BEFORE THE SHADOW FILTER",
+        "The fight caller requires a signed hold greater than 20.",
+        "Of the declared color entries, only ID19 uses palette index 15.",
+        "Its shadow-slant message is drawn before filtering, unlike the",
+        "other auxiliary-message colors. Palette index 15 is not a fixed RGB.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "DRAW COLOR-$0F AUXILIARY TEXT BEFORE SHADOW FILTERING",
+        "The fight-frame caller has already required a signed timer above 20. Among",
+        "the declared messages, ID $13 uses palette index $0F. The value is a palette",
+        "index; it is not a fixed RGB color."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 7950,
+      "address_hex": "$001F0E",
+      "old_source_comments": [
+        "Filter after color-15 auxiliary text and before frame publication."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Filter after color-15 auxiliary text and before frame publication."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Apply the floor-shadow filter, then continue to the common frame-publication path."
+      ]
+    },
+    {
+      "address": 7964,
+      "address_hex": "$001F1C",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "AUXILIARY TEXT: HINTS, BELT NAMES AND SPECIAL MESSAGES",
+        "WHAT THE PLAYER SEES:",
+        "Additional messages can overlay the scene, including current",
+        "belt names and the original game's miscellaneous text.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A separate pointer table and color table select a byte stream.",
+        "$9B ends it, $9C starts the next 40-cell row, bytes $00..$14",
+        "skip that many cells, and $20 is a one-cell space. Commands",
+        "$9F/$A0 insert eight-character belt names for players 0/1.",
+        "Other glyph bytes are reduced by $30 before drawing.",
+        "This interpreter is distinct from InterpretSceneMessage.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "AUXILIARY TEXT: HINTS, BELT NAMES AND SPECIAL MESSAGES",
+        "WHAT THE PLAYER SEES:",
+        "Additional messages can overlay the scene, including current",
+        "belt names and the original game's miscellaneous text.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A separate pointer table and color table select a byte stream.",
+        "$9B ends it, $9C starts the next 40-cell row, bytes $00..$14",
+        "skip that many cells, and $20 is a one-cell space. Commands",
+        "$9F/$A0 insert eight-character belt names for players 0/1.",
+        "Other glyph bytes are reduced by $30 before drawing.",
+        "This interpreter is distinct from InterpretSceneMessage.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "INTERPRET ONE AUXILIARY MESSAGE",
+        "Mask the ID to 0..31, select its color and language-dependent pointer, then",
+        "draw a small-font stream. $9B ends; $9C starts the next 40-cell row;",
+        "$00..$14 advance that many cells; $20 advances one cell; $9F/$A0 insert",
+        "the eight-glyph belt names for player slots 0 and 1. Other bytes select",
+        "small-font glyph (byte-$30) AND $3F. This is not the scene-message grammar."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 7968,
+      "address_hex": "$001F20",
+      "old_source_comments": [
+        "The low-five-bit mask is wider than the 24-entry German pointer table."
+      ],
+      "old_maintained_disassembly_comments": [
+        "The low-five-bit mask is wider than the 24-entry German pointer table."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The five-bit mask permits IDs 0..31. The German table contains only 24 pointers."
+      ]
+    },
+    {
+      "address": 7986,
+      "address_hex": "$001F32",
+      "old_source_comments": [
+        "Scaled offset $60 is auxiliary ID 24; this branch precedes language-table selection."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Scaled offset $60 is auxiliary ID 24; this branch precedes language-table selection."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Scaled offset $60 is ID 24. Test its special path before choosing a language table."
+      ]
+    },
+    {
+      "address": 7994,
+      "address_hex": "$001F3A",
+      "old_source_comments": [
+        "For auxiliary ID24, signed hold <=50 enters the image-writing loop;",
+        "a larger hold continues to ordinary pointer selection."
+      ],
+      "old_maintained_disassembly_comments": [
+        "For auxiliary ID24, signed hold <=50 enters the image-writing loop;",
+        "a larger hold continues to ordinary pointer selection."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "ID 24 enters the special write loop when the signed timer is 50 or less."
+      ]
+    },
+    {
+      "address": 8006,
+      "address_hex": "$001F46",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "SPECIAL MESSAGE PATH WRITES THROUGH THE LOADED IMAGE",
+        "Entry requires masked auxiliary ID24 and signed hold <=50.",
+        "The fight caller also requires hold >20; result/recovery callers",
+        "require only nonzero hold. No particular visible failure is established.",
+        "A0 starts at $2484. D0.W=$60, but its incoming upper word is retained.",
+        "Write D0.L to successive longwords and decrement the longword at",
+        "$1366 until it is zero. That location spans an RTS and the next",
+        "opcode, not a dedicated RAM counter. Store eleven reaches code $24AC.",
+        "Interrupts and overwritten code can change execution before the",
+        "arithmetic countdown finishes; loop completion must not be assumed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "SPECIAL MESSAGE PATH WRITES THROUGH THE LOADED IMAGE",
+        "Entry requires masked auxiliary ID24 and signed hold <=50.",
+        "The fight caller also requires hold >20; result/recovery callers",
+        "require only nonzero hold. No particular visible failure is established.",
+        "A0 starts at $2484. D0.W=$60, but its incoming upper word is retained.",
+        "Write D0.L to successive longwords and decrement the longword at",
+        "$1366 until it is zero. That location spans an RTS and the next",
+        "opcode, not a dedicated RAM counter. Store eleven reaches code $24AC.",
+        "Interrupts and overwritten code can change execution before the",
+        "arithmetic countdown finishes; loop completion must not be assumed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "SPECIAL ID-24 WRITE LOOP \u2014 PRESERVE THE ORIGINAL CODE",
+        "A0 begins at $2484 and D0.W is $0060. The loop writes D0.L to successive",
+        "longwords while subtracting one from the longword at $1366. That address",
+        "covers instruction bytes, not a declared counter. Later writes also reach",
+        "loaded code. Do not describe this as a normal text effect or assume completion."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 8008,
+      "address_hex": "$001F48",
+      "old_source_comments": [
+        "Four-byte code write: original $4E7533FC becomes $4E7533FB on the first subtraction."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Four-byte code write: original $4E7533FC becomes $4E7533FB on the first subtraction."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The first subtraction changes code bytes $4E7533FC to $4E7533FB."
+      ]
+    },
+    {
+      "address": 8034,
+      "address_hex": "$001F62",
+      "old_source_comments": [
+        "English slots 25..31 are zero; German slots 24..31 read following metadata/text, not valid declared pointers."
+      ],
+      "old_maintained_disassembly_comments": [
+        "English slots 25..31 are zero; German slots 24..31 read following metadata/text, not valid declared pointers."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Use the English table when UseGermanText is zero, otherwise the German table. German IDs 24..31 read the following metadata/text because there is no local bounds check."
+      ]
+    },
+    {
+      "address": 8042,
+      "address_hex": "$001F6A",
+      "old_source_comments": [
+        "A zero selected text pointer cancels the auxiliary hold and message ID."
+      ],
+      "old_maintained_disassembly_comments": [
+        "A zero selected text pointer cancels the auxiliary hold and message ID."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A null pointer cancels the auxiliary timer and message ID, then returns."
+      ]
+    },
+    {
+      "address": 8160,
+      "address_hex": "$001FE0",
+      "old_source_comments": [
+        "Command $A0 derives player 1's belt name from the two high BCD",
+        "total-score bytes."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Command $A0 derives player 1's belt name from the two high BCD",
+        "total-score bytes."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Command $A0 derives player slot 1's belt rank from its two high packed-BCD score bytes."
+      ]
+    },
+    {
+      "address": 8190,
+      "address_hex": "$001FFE",
+      "old_source_comments": [
+        "The callee masks the resulting font index with $3F; auxiliary $5F therefore draws glyph 47."
+      ],
+      "old_maintained_disassembly_comments": [
+        "The callee masks the resulting font index with $3F; auxiliary $5F therefore draws glyph 47."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The small painter masks the derived font index with $3F; auxiliary byte $5F therefore selects glyph 47."
+      ]
+    },
+    {
+      "address": 8206,
+      "address_hex": "$00200E",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "ENGLISH AUXILIARY MESSAGE POINTERS AND ZERO RESERVE",
+        "WHAT THE PLAYER SEES:",
+        "Help describes current participants/belts; keyboard signatures select",
+        "additional stored messages. The two warning IDs share one stream.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Twenty-five nonzero pointer slots are followed by sixteen zero longs.",
+        "DrawAuxiliaryMessage masks the ID with $1F, so only slots 0..31 can",
+        "be selected: IDs 25..31 are null; slots 32..40 are outside that mask.",
+        "IDs 5 and 6 both point to EnglishAuxiliaryMessage05. German IDs 4..23",
+        "reuse the English addresses. The English ID-24 path is conditional",
+        "and has a separate destructive write branch; see its exact opcodes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "ENGLISH AUXILIARY MESSAGE POINTERS AND ZERO RESERVE",
+        "WHAT THE PLAYER SEES:",
+        "Help describes current participants/belts; keyboard signatures select",
+        "additional stored messages. The two warning IDs share one stream.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Twenty-five nonzero pointer slots are followed by sixteen zero longs.",
+        "DrawAuxiliaryMessage masks the ID with $1F, so only slots 0..31 can",
+        "be selected: IDs 25..31 are null; slots 32..40 are outside that mask.",
+        "IDs 5 and 6 both point to EnglishAuxiliaryMessage05. German IDs 4..23",
+        "reuse the English addresses. The English ID-24 path is conditional",
+        "and has a separate destructive write branch; see its exact opcodes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "ENGLISH AUXILIARY POINTER TABLE",
+        "Twenty-five nonzero pointers are followed by sixteen zero longwords. The",
+        "five-bit ID mask reaches slots 0..31: IDs 25..31 are null. Slots 32..40",
+        "exist in storage but cannot be selected by that mask. IDs 5 and 6 alias",
+        "the same warning stream."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 8370,
+      "address_hex": "$0020B2",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "AUXILIARY STREAMS: CELL MOVEMENT, BELTS AND FONT CODES",
+        "WHAT THE PLAYER SEES:",
+        "Text starts at scanline 121; each $9C advances eight scanlines.",
+        "Nine leading row tokens place the belt/help messages near the bottom.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$00..$14 add that many cells; $20 skips one without painting.",
+        "$9B returns, $9C adds forty to the row base and clears the cell index.",
+        "$9F/$A0 insert eight glyphs from the score-derived belt of slot 0/1.",
+        "Other bytes use font index (byte-$30) AND $3F in the small painter.",
+        "This is not the scene grammar: $0A is a cell skip, not a ranked name.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "AUXILIARY STREAMS: CELL MOVEMENT, BELTS AND FONT CODES",
+        "WHAT THE PLAYER SEES:",
+        "Text starts at scanline 121; each $9C advances eight scanlines.",
+        "Nine leading row tokens place the belt/help messages near the bottom.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$00..$14 add that many cells; $20 skips one without painting.",
+        "$9B returns, $9C adds forty to the row base and clears the cell index.",
+        "$9F/$A0 insert eight glyphs from the score-derived belt of slot 0/1.",
+        "Other bytes use font index (byte-$30) AND $3F in the small painter.",
+        "This is not the scene grammar: $0A is a cell skip, not a ranked name.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "AUXILIARY MESSAGE STREAMS",
+        "Streams use cell movement and the five-row small font. Nine leading $9C",
+        "tokens move Help and belt text near the bottom of the screen. Here $0A",
+        "means advance ten cells; it does not insert a ranked fighter name."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 9324,
+      "address_hex": "$00246C",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "ADJACENT TERMINATED TEXT WITHOUT A POINTER-TABLE ENTRY",
+        "WHAT THE PLAYER SEES:",
+        "No display of this separate string is established by the reviewed paths.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The preceding ID-24 stream ends at $246B. This distinct stream at",
+        "$246C says MUST BE TYPED 4 TIMES and ends at $2482. No table entry",
+        "or full 32-bit address literal targets $246C. Do not join the strings",
+        "across the end token or infer an active four-use keyboard command.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "ADJACENT TERMINATED TEXT WITHOUT A POINTER-TABLE ENTRY",
+        "WHAT THE PLAYER SEES:",
+        "No display of this separate string is established by the reviewed paths.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The preceding ID-24 stream ends at $246B. This distinct stream at",
+        "$246C says MUST BE TYPED 4 TIMES and ends at $2482. No table entry",
+        "or full 32-bit address literal targets $246C. Do not join the strings",
+        "across the end token or infer an active four-use keyboard command.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "UNREFERENCED TERMINATED AUXILIARY STRING",
+        "This separate stream says MUST BE TYPED 4 TIMES and ends at $2482. No",
+        "pointer-table entry or complete stored address selects $246C. Keep it",
+        "separate from the preceding ID-24 stream and do not claim a live command."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 9347,
+      "address_hex": "$002483",
+      "old_source_comments": [
+        "One zero alignment byte after the unreferenced terminated string; not its terminator."
+      ],
+      "old_maintained_disassembly_comments": [
+        "One zero alignment byte after the unreferenced terminated string; not its terminator."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "One zero alignment byte follows the unreferenced stream; it is not the stream terminator."
+      ]
+    },
+    {
+      "address": 32306,
+      "address_hex": "$007E32",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGES: UPDATE, POSITION AND DRAW",
+        "WHAT THE PLAYER SEES:",
+        "The scene presents result announcements and short comments",
+        "beside an animated speaking figure, clear of the fighters.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Message IDs are bytes. Changing the ID restores the old",
+        "message area in both buffers; negative IDs suppress drawing.",
+        "Valid IDs below 40 choose width, color and stream pointers.",
+        "The speaker column and text-left column are separate bytes.",
+        "The font, panel and speaker are drawn through separate paths.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGES: UPDATE, POSITION AND DRAW",
+        "WHAT THE PLAYER SEES:",
+        "The scene presents result announcements and short comments",
+        "beside an animated speaking figure, clear of the fighters.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Message IDs are bytes. Changing the ID restores the old",
+        "message area in both buffers; negative IDs suppress drawing.",
+        "Valid IDs below 40 choose width, color and stream pointers.",
+        "The speaker column and text-left column are separate bytes.",
+        "The font, panel and speaker are drawn through separate paths.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "UPDATE AND DRAW THE CURRENT SCENE MESSAGE",
+        "A negative requested ID suppresses the message. When that ID changes, restore",
+        "the old message area in both buffers. A changed ID below 40 loads its width",
+        "and may choose a new speaker position. Drawing the panel, text and speaker",
+        "uses three separate paths."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 32350,
+      "address_hex": "$007E5E",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE CACHE: CHANGED AND UNCHANGED IDS",
+        "WHAT THE PLAYER SEES:",
+        "A retained message redraws without choosing a new speaker position.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Compare requested and previous ID bytes before the changed-ID gate.",
+        "Equality joins panel/text/speaker drawing directly at $7EC4.",
+        "A changed nonnegative ID is stored, then compared with 40.",
+        "This local ordering is not a universal bound on every later read.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "An unchanged nonnegative ID joins drawing before the changed-ID range check at $7E72."
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE CACHE: CHANGED AND UNCHANGED IDS",
+        "WHAT THE PLAYER SEES:",
+        "A retained message redraws without choosing a new speaker position.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Compare requested and previous ID bytes before the changed-ID gate.",
+        "Equality joins panel/text/speaker drawing directly at $7EC4.",
+        "A changed nonnegative ID is stored, then compared with 40.",
+        "This local ordering is not a universal bound on every later read.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "An unchanged nonnegative ID joins drawing before the changed-ID range check at $7E72."
+      ],
+      "new_banner": [
+        "HANDLE AN UNCHANGED OR CHANGED NONNEGATIVE ID",
+        "An unchanged ID goes directly to drawing and keeps the existing placement.",
+        "A changed ID is cached first, then IDs 40 and above restore/suppress instead",
+        "of selecting width and text tables."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 32390,
+      "address_hex": "$007E86",
+      "old_source_comments": [
+        "Select the German width table; the caller adds two border cells."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Select the German width table; the caller adds two border cells."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "For German text, use the German width table. The stored width later gains two panel-border cells."
+      ]
+    },
+    {
+      "address": 32426,
+      "address_hex": "$007EAA",
+      "old_source_comments": [
+        "Only the not-yet-visible path chooses a new speaker location and reloads the allocation budget."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Only the not-yet-visible path chooses a new speaker location and reloads the allocation budget."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Choose a new speaker column only when no scene message is currently visible."
+      ]
+    },
+    {
+      "address": 32432,
+      "address_hex": "$007EB0",
+      "old_source_comments": [
+        "A budget of forty new mark allocations, not a forty-frame duration."
+      ],
+      "old_maintained_disassembly_comments": [
+        "A budget of forty new mark allocations, not a forty-frame duration."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Reload forty possible decoration allocations; this is not a forty-frame timer."
+      ]
+    },
+    {
+      "address": 32484,
+      "address_hex": "$007EE4",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE THE MESSAGE PANEL'S TAPERED POINTER",
+        "WHAT THE PLAYER SEES:",
+        "The short pointer below an old message disappears cleanly.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Use the converted seven-row graphic at $22E7E as an opacity",
+        "mask. Coarse X is 4*MessageSpeakerColumn+19 and Y is 138.",
+        "Restore matching background pixels first in the display",
+        "framebuffer, then in the drawing framebuffer. The panel's",
+        "full-width 21-row band is restored separately at $8DD0.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE THE MESSAGE PANEL'S TAPERED POINTER",
+        "WHAT THE PLAYER SEES:",
+        "The short pointer below an old message disappears cleanly.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Use the converted seven-row graphic at $22E7E as an opacity",
+        "mask. Coarse X is 4*MessageSpeakerColumn+19 and Y is 138.",
+        "Restore matching background pixels first in the display",
+        "framebuffer, then in the drawing framebuffer. The panel's",
+        "full-width 21-row band is restored separately at $8DD0.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "RESTORE THE MESSAGE POINTER IN BOTH BUFFERS",
+        "Use the seven-row pointer graphic as an opacity mask at coarse X",
+        "4*MessageSpeakerColumn+19 and Y=138. Restore the display buffer first, then",
+        "the drawing buffer. The full 21-row message band is restored separately."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 32536,
+      "address_hex": "$007F18",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE MESSAGE PANEL'S TAPERED POINTER",
+        "WHAT THE PLAYER SEES:",
+        "A short tapered extension joins the panel to the figure below.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The seven-row graphic at $22E7E uses palette index 4 after",
+        "startup artwork conversion. Pass coarse X=4*column+19,",
+        "Y=138 and height=7 to BlitMaskedObject in the drawing buffer.",
+        "D0=1 requests the ordinary foreground restoration entry.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE MESSAGE PANEL'S TAPERED POINTER",
+        "WHAT THE PLAYER SEES:",
+        "A short tapered extension joins the panel to the figure below.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The seven-row graphic at $22E7E uses palette index 4 after",
+        "startup artwork conversion. Pass coarse X=4*column+19,",
+        "Y=138 and height=7 to BlitMaskedObject in the drawing buffer.",
+        "D0=1 requests the ordinary foreground restoration entry.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "DRAW THE MESSAGE POINTER",
+        "Draw the same seven-row graphic into the current drawing buffer at coarse X",
+        "4*MessageSpeakerColumn+19 and Y=138. D0=1 enables normal restoration-list",
+        "recording for this foreground object."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 32580,
+      "address_hex": "$007F44",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE PLACEMENT: FIND SPACE BETWEEN FIGHTERS",
+        "WHAT THE PLAYER SEES:",
+        "The speaker is placed in available horizontal space instead",
+        "of always covering the same fighter.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A 40-byte occupancy map at $904 is filled from fighter X,",
+        "pose-edge span and facing. The longest free run supplies a",
+        "preferred column; narrow runs receive edge corrections.",
+        "Mode 6 uses fixed column 34. The fall-through routine at",
+        "$8148 positions the text using its width and speaker column.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE PLACEMENT: FIND SPACE BETWEEN FIGHTERS",
+        "WHAT THE PLAYER SEES:",
+        "The speaker is placed in available horizontal space instead",
+        "of always covering the same fighter.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A 40-byte occupancy map at $904 is filled from fighter X,",
+        "pose-edge span and facing. The longest free run supplies a",
+        "preferred column; narrow runs receive edge corrections.",
+        "Mode 6 uses fixed column 34. The fall-through routine at",
+        "$8148 positions the text using its width and speaker column.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "CHOOSE A SPEAKER COLUMN",
+        "Mode 6 uses fixed column 34. Otherwise clear a 40-byte occupancy map, mark",
+        "the three fighter spans, keep the first longest free run, adjust a run shorter",
+        "than six cells, and then place the text from the chosen speaker column."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 32598,
+      "address_hex": "$007F56",
+      "old_source_comments": [
+        "Mode 6 uses fixed speaker column 34 and bypasses the occupancy search."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Mode 6 uses fixed speaker column 34 and bypasses the occupancy search."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Mode 6 fixes the speaker at column 34 and skips the occupancy search."
+      ]
+    },
+    {
+      "address": 32620,
+      "address_hex": "$007F6C",
+      "old_source_comments": [
+        "D2 starts at 39: clear exactly forty bytes, descending through index zero."
+      ],
+      "old_maintained_disassembly_comments": [
+        "D2 starts at 39: clear exactly forty bytes, descending through index zero."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Clear exactly forty occupancy bytes, from index 39 down through index 0."
+      ]
+    },
+    {
+      "address": 32630,
+      "address_hex": "$007F76",
+      "old_source_comments": [
+        "This loop initializes only six decoration phases; slots 6/7 retain state."
+      ],
+      "old_maintained_disassembly_comments": [
+        "This loop initializes only six decoration phases; slots 6/7 retain state."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Only decoration phase slots 5..0 are seeded here; slots 6 and 7 keep their current values."
+      ]
+    },
+    {
+      "address": 32634,
+      "address_hex": "$007F7A",
+      "old_source_comments": [
+        "Seed only decoration slots 5..0 with slot & 3; slots 6 and 7 retain their phases."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Seed only decoration slots 5..0 with slot & 3; slots 6 and 7 retain their phases."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Seed each visited decoration phase with slot AND 3."
+      ]
+    },
+    {
+      "address": 32826,
+      "address_hex": "$00803A",
+      "old_source_comments": [
+        "This correction addresses fighter slot 2 specifically; it is not a search for the leftmost fighter."
+      ],
+      "old_maintained_disassembly_comments": [
+        "This correction addresses fighter slot 2 specifically; it is not a search for the leftmost fighter."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Apply this edge correction to fighter slot 2 specifically; it is not a search for the leftmost fighter."
+      ]
+    },
+    {
+      "address": 32842,
+      "address_hex": "$00804A",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "MESSAGE OCCUPANCY: THREE FIGHTER SPANS",
+        "WHAT THE PLAYER SEES:",
+        "The speaker search accounts for horizontal fighter coverage.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Start/end arrays at $876/$879 contain three byte entries each.",
+        "Mark the $904 map with slot+1 while stepping toward each end.",
+        "The column and end comparisons are signed byte comparisons.",
+        "The map was cleared for forty bytes; raw values are not clipped",
+        "by a complete 0..39 bounds test in this marker.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "MESSAGE OCCUPANCY: THREE FIGHTER SPANS",
+        "WHAT THE PLAYER SEES:",
+        "The speaker search accounts for horizontal fighter coverage.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Start/end arrays at $876/$879 contain three byte entries each.",
+        "Mark the $904 map with slot+1 while stepping toward each end.",
+        "The column and end comparisons are signed byte comparisons.",
+        "The map was cleared for forty bytes; raw values are not clipped",
+        "by a complete 0..39 bounds test in this marker.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "MARK THE THREE FIGHTER SPANS",
+        "For slots 0, 1 and 2, step from the stored start to the exclusive end and",
+        "write slot+1 in the occupancy map. Start/end calculations use fighter X,",
+        "pose edge span and facing. The loop uses signed byte comparisons."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 32854,
+      "address_hex": "$008056",
+      "old_source_comments": [
+        "The upper test is signed CMP.B/BGE; it is not a general raw-input array-bounds check."
+      ],
+      "old_maintained_disassembly_comments": [
+        "The upper test is signed CMP.B/BGE; it is not a general raw-input array-bounds check."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The signed upper test is not a complete clipping rule for arbitrary raw state."
+      ]
+    },
+    {
+      "address": 32910,
+      "address_hex": "$00808E",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "MESSAGE SPEAKER SEARCH: RETAIN THE FIRST LONGEST FREE RUN",
+        "WHAT THE PLAYER SEES:",
+        "Available horizontal space supplies the preferred speaker column.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Zero map bytes extend D2.B; occupied bytes terminate that run.",
+        "Save a run only if it is strictly longer than the saved byte.",
+        "$87F stores the start and $880 the length; equal runs retain",
+        "the earlier result. At index 40 flush a trailing run without",
+        "reading another map byte. Short-run corrections follow separately.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "MESSAGE SPEAKER SEARCH: RETAIN THE FIRST LONGEST FREE RUN",
+        "WHAT THE PLAYER SEES:",
+        "Available horizontal space supplies the preferred speaker column.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Zero map bytes extend D2.B; occupied bytes terminate that run.",
+        "Save a run only if it is strictly longer than the saved byte.",
+        "$87F stores the start and $880 the length; equal runs retain",
+        "the earlier result. At index 40 flush a trailing run without",
+        "reading another map byte. Short-run corrections follow separately.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "FIND THE FIRST LONGEST FREE RUN",
+        "A zero map byte extends the current run. An occupied byte compares that run",
+        "with the saved best. Store only a strictly longer run, so equal lengths keep",
+        "the earlier start. At column 40, compare the trailing run without reading cell 40."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 32922,
+      "address_hex": "$00809A",
+      "old_source_comments": [
+        "Equal-length free runs do not replace the previous best: both BLT and BEQ skip the stores."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Equal-length free runs do not replace the previous best: both BLT and BEQ skip the stores."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Equal-length runs do not replace the saved result; the first longest run wins."
+      ]
+    },
+    {
+      "address": 32960,
+      "address_hex": "$0080C0",
+      "old_source_comments": [
+        "At column 40 compare the trailing run once more without reading occupancy cell 40."
+      ],
+      "old_maintained_disassembly_comments": [
+        "At column 40 compare the trailing run once more without reading occupancy cell 40."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "At column 40, flush the trailing free run once without reading past the map."
+      ]
+    },
+    {
+      "address": 32970,
+      "address_hex": "$0080CA",
+      "old_source_comments": [
+        "A longest free run of at least six cells uses the normal centering path.",
+        "Shorter runs enter the neighboring-cell correction below."
+      ],
+      "old_maintained_disassembly_comments": [
+        "A longest free run of at least six cells uses the normal centering path.",
+        "Shorter runs enter the neighboring-cell correction below."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A saved run of at least six cells uses normal centering. Shorter runs enter the neighbor-adjustment path."
+      ]
+    },
+    {
+      "address": 32982,
+      "address_hex": "$0080D6",
+      "old_source_comments": [
+        "Adjust a short gap using its neighboring occupancy bytes, then clear",
+        "the saved length before centering. State wraps as bytes; tests are signed.",
+        "Ordinary execution of this path is not established. The local algorithm",
+        "does not provide a general bounds or termination guarantee for raw state."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Adjust a short gap using its neighboring occupancy bytes, then clear",
+        "the saved length before centering. State wraps as bytes; tests are signed.",
+        "Ordinary execution of this path is not established. The local algorithm",
+        "does not provide a general bounds or termination guarantee for raw state."
+      ],
+      "new_banner": [
+        "ADJUST A NARROW FREE RUN",
+        "Inspect the neighboring occupancy bytes and move the saved start inward, then",
+        "clear the saved length before final placement. Arithmetic wraps as bytes and",
+        "comparisons are signed. No ordinary-play witness for this path is established."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 32986,
+      "address_hex": "$0080DA",
+      "old_source_comments": [
+        "This changes only D2.B; with the full-entry zero high byte, byte underflow gives $00FF, not the map[-1] index $FFFF. BMI also precedes the load."
+      ],
+      "old_maintained_disassembly_comments": [
+        "This changes only D2.B; with the full-entry zero high byte, byte underflow gives $00FF, not the map[-1] index $FFFF. BMI also precedes the load."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "SUBQ.B changes only D2.B. With the cleared high byte, underflow gives word $00FF; BMI runs before the map load."
+      ]
+    },
+    {
+      "address": 33074,
+      "address_hex": "$008132",
+      "old_source_comments": [
+        "Nonzero gap length uses (length-6)>>1; a length cleared by narrow-gap adjustment contributes zero."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Nonzero gap length uses (length-6)>>1; a length cleared by narrow-gap adjustment contributes zero."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "For a nonzero run length, add (length-6)>>1. A cleared narrow-run length contributes zero."
+      ]
+    },
+    {
+      "address": 33094,
+      "address_hex": "$008146",
+      "old_source_comments": [
+        "The fixed mode-6 branch also joins here and falls through into the text-left-column routine."
+      ],
+      "old_maintained_disassembly_comments": [
+        "The fixed mode-6 branch also joins here and falls through into the text-left-column routine."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The fixed mode-6 path joins here before the common text-left-column calculation."
+      ]
+    },
+    {
+      "address": 33118,
+      "address_hex": "$00815E",
+      "old_source_comments": [
+        "Signed column tests split text placement at 10 and 27; arithmetic and stored columns remain bytes."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Signed column tests split text placement at 10 and 27; arithmetic and stored columns remain bytes."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Signed speaker-column tests split left, centered and right-edge text placement at columns 10 and 27."
+      ]
+    },
+    {
+      "address": 33166,
+      "address_hex": "$00818E",
+      "old_source_comments": [
+        "Return with the speaker and text columns stored; drawing is separate."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Return with the speaker and text columns stored; drawing is separate."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Return after storing the speaker and text-left columns; drawing happens later."
+      ]
+    },
+    {
+      "address": 33168,
+      "address_hex": "$008190",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "MESSAGE SPEAKER: FOUR PHASES OVER THREE POSES",
+        "HOW THE DATA IS REPRESENTED:",
+        "Bytes are $46,$47,$48,$47, selected by RenderFrameCounter&3.",
+        "Bias $00 gives that set; bias $0C gives $52,$53,$54,$53.",
+        "The bias is a pose-number displacement, not an RGB palette.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "MESSAGE SPEAKER: FOUR PHASES OVER THREE POSES",
+        "HOW THE DATA IS REPRESENTED:",
+        "Bytes are $46,$47,$48,$47, selected by RenderFrameCounter&3.",
+        "Bias $00 gives that set; bias $0C gives $52,$53,$54,$53.",
+        "The bias is a pose-number displacement, not an RGB palette.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "MESSAGE-SPEAKER POSE CYCLE",
+        "The four phases are poses $46,$47,$48,$47. MessageSpeakerPoseBias adds either",
+        "$00 or $0C. The bias changes pose IDs; it is not a color value."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 33172,
+      "address_hex": "$008194",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "MESSAGE FIGURE: TEMPORARILY BORROW FIGHTER ZERO",
+        "WHAT THE PLAYER SEES:",
+        "A small figure accompanies scene messages. Selected messages",
+        "animate it; a keyboard option chooses the alternate artwork.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Save fighter 0's pose, facing and X; choose base pose $46+bias.",
+        "If the signed byte FrameVBlankCounter is below 10 and the",
+        "message animation flag is nonzero, use the four-phase table.",
+        "Force facing zero and coarse X=4*MessageSpeakerColumn+20,",
+        "call DrawFighterSlot0 directly, then restore all three fields.",
+        "This is a temporary rendering substitution, not a move ID.",
+        "The ordinary pose-dependent hit-overlay dispatcher is bypassed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "MESSAGE FIGURE: TEMPORARILY BORROW FIGHTER ZERO",
+        "WHAT THE PLAYER SEES:",
+        "A small figure accompanies scene messages. Selected messages",
+        "animate it; a keyboard option chooses the alternate artwork.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Save fighter 0's pose, facing and X; choose base pose $46+bias.",
+        "If the signed byte FrameVBlankCounter is below 10 and the",
+        "message animation flag is nonzero, use the four-phase table.",
+        "Force facing zero and coarse X=4*MessageSpeakerColumn+20,",
+        "call DrawFighterSlot0 directly, then restore all three fields.",
+        "This is a temporary rendering substitution, not a move ID.",
+        "The ordinary pose-dependent hit-overlay dispatcher is bypassed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "DRAW THE MESSAGE SPEAKER BY BORROWING FIGHTER SLOT 0",
+        "Save slot 0 pose, facing and X. Select the base or animated speaker pose, force",
+        "facing zero, draw at coarse X=4*column+20, then restore the three saved bytes.",
+        "This is a temporary drawing substitution, not a move or fighter-state update."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 33224,
+      "address_hex": "$0081C8",
+      "old_source_comments": [
+        "Message-indexed flags are separate from the four pose-cycle bytes."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Message-indexed flags are separate from the four pose-cycle bytes."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The message-indexed animation flag is separate from the four pose-cycle bytes."
+      ]
+    },
+    {
+      "address": 33370,
+      "address_hex": "$00825A",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "ANIMATE SMALL MARKS AROUND THE MESSAGE FIGURE",
+        "WHAT THE PLAYER SEES:",
+        "Small dot and cross shapes appear at varying positions around",
+        "the figure, change shape briefly and disappear.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three eight-byte phase/X-offset/Y-offset arrays begin at",
+        "$8A1/$8A9/$8B1. Visit slots 7 down to 0. A free slot consumes",
+        "one allocation from $8EA, samples independent position tables",
+        "and starts phase 3. Later calls draw phases 2,1,0 at that",
+        "same position. The budget is allocations, not elapsed frames.",
+        "Four adjacent converted graphic columns start at $22DC0;",
+        "each has five rows. Draw at coarse X=4*column+14+Xoffset,",
+        "Y=140+Yoffset, with foreground restoration recording.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "ANIMATE SMALL MARKS AROUND THE MESSAGE FIGURE",
+        "WHAT THE PLAYER SEES:",
+        "Small dot and cross shapes appear at varying positions around",
+        "the figure, change shape briefly and disappear.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three eight-byte phase/X-offset/Y-offset arrays begin at",
+        "$8A1/$8A9/$8B1. Visit slots 7 down to 0. A free slot consumes",
+        "one allocation from $8EA, samples independent position tables",
+        "and starts phase 3. Later calls draw phases 2,1,0 at that",
+        "same position. The budget is allocations, not elapsed frames.",
+        "Four adjacent converted graphic columns start at $22DC0;",
+        "each has five rows. Draw at coarse X=4*column+14+Xoffset,",
+        "Y=140+Yoffset, with foreground restoration recording.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "ANIMATE SMALL MARKS AROUND THE SPEAKER",
+        "Visit eight decoration slots. A free slot consumes one allocation, samples",
+        "independent X/Y tables and starts at phase 3. Existing phases count down before",
+        "drawing. The allocation budget counts new marks; it is not elapsed time."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 33402,
+      "address_hex": "$00827A",
+      "old_source_comments": [
+        "Visit all eight slots, from 7 down to 0, independently of the six-slot phase seeding loop."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Visit all eight slots, from 7 down to 0, independently of the six-slot phase seeding loop."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Visit slots 7 down to 0, including the two slots not seeded by the placement routine."
+      ]
+    },
+    {
+      "address": 33434,
+      "address_hex": "$00829A",
+      "old_source_comments": [
+        "Sample X from 32 bytes; the byte at $8238 is not selected."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Sample X from 32 bytes; the byte at $8238 is not selected."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Choose X from the first 32 table bytes; the byte at $8238 is outside this selection."
+      ]
+    },
+    {
+      "address": 33448,
+      "address_hex": "$0082A8",
+      "old_source_comments": [
+        "Sample Y independently from $8239..$8258; $8259 is not selected."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Sample Y independently from $8239..$8258; $8259 is not selected."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Choose Y independently from $8239..$8258; the byte at $8259 is outside this selection."
+      ]
+    },
+    {
+      "address": 33462,
+      "address_hex": "$0082B6",
+      "old_source_comments": [
+        "Existing nonzero phases decrement before drawing; a newly allocated phase 3 skips this decrement."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Existing nonzero phases decrement before drawing; a newly allocated phase 3 skips this decrement."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "An existing nonzero phase decrements before drawing; a newly allocated phase 3 does not."
+      ]
+    },
+    {
+      "address": 33612,
+      "address_hex": "$00834C",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "ENGLISH SCENE SCRIPTS: RESULT RANKS AND ANNOUNCEMENTS",
+        "WHAT THE PLAYER SEES:",
+        "Result text uses the current first/second/third-place fighter names;",
+        "other scripts provide prompts, high-score and bonus announcements.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Names $0A/$0B/$0C resolve through FighterStandings and include the",
+        "slot-specific trailing blank and temporary name color. $40 is a",
+        "blank glyph. Punctuation differs from ASCII: $3C is dot, $3D plus.",
+        "Each physically distinct stream has one numeric label. End bytes are",
+        "included in its span; IDs $21/$22 are separate one-byte empty streams.",
+        "See docs/text-scripts.json for exact bytes, tokens and selection evidence.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "ENGLISH SCENE SCRIPTS: RESULT RANKS AND ANNOUNCEMENTS",
+        "WHAT THE PLAYER SEES:",
+        "Result text uses the current first/second/third-place fighter names;",
+        "other scripts provide prompts, high-score and bonus announcements.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Names $0A/$0B/$0C resolve through FighterStandings and include the",
+        "slot-specific trailing blank and temporary name color. $40 is a",
+        "blank glyph. Punctuation differs from ASCII: $3C is dot, $3D plus.",
+        "Each physically distinct stream has one numeric label. End bytes are",
+        "included in its span; IDs $21/$22 are separate one-byte empty streams.",
+        "See docs/text-scripts.json for exact bytes, tokens and selection evidence.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "ENGLISH SCENE-MESSAGE STREAMS",
+        "These streams provide result text, prompts and bonus/high-score messages.",
+        "$0A/$0B/$0C insert the fighters ranked first, second and third. $40 is the",
+        "font blank glyph. Keep the stored spelling and token bytes unchanged."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 35110,
+      "address_hex": "$008926",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE POINTER TABLE: STORED SLOTS VERSUS ACCEPTED IDS",
+        "WHAT THE PLAYER SEES:",
+        "Normal callers select result, attract, bonus and high-score messages.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Forty-two longword pointers are stored. InterpretSceneMessage accepts",
+        "only IDs 0..39. IDs 38..41 alias ID 31; the last two fail the ID gate.",
+        "IDs 33/34 are empty streams. Reviewed callers select 0..32 and 35..37;",
+        "no selector for accepted IDs 33/34/38/39 was found in those paths.",
+        "Widths have forty active bytes plus one English/two German pad bytes.",
+        "Shared color and speaker-animation arrays physically hold 48 bytes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE POINTER TABLE: STORED SLOTS VERSUS ACCEPTED IDS",
+        "WHAT THE PLAYER SEES:",
+        "Normal callers select result, attract, bonus and high-score messages.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Forty-two longword pointers are stored. InterpretSceneMessage accepts",
+        "only IDs 0..39. IDs 38..41 alias ID 31; the last two fail the ID gate.",
+        "IDs 33/34 are empty streams. Reviewed callers select 0..32 and 35..37;",
+        "no selector for accepted IDs 33/34/38/39 was found in those paths.",
+        "Widths have forty active bytes plus one English/two German pad bytes.",
+        "Shared color and speaker-animation arrays physically hold 48 bytes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "SCENE MESSAGE POINTER TABLE",
+        "Forty-two pointers are stored. UpdateSceneMessage accepts changed IDs 0..39.",
+        "Slots 40 and 41 are stored aliases but are rejected by that gate. Some accepted",
+        "IDs have no located ordinary selector; storage does not prove reachability."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 35326,
+      "address_hex": "$0089FE",
+      "old_source_comments": [
+        "Forty-eight bytes are stored; the normal message-ID range is 0..39."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Forty-eight bytes are stored; the normal message-ID range is 0..39."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Forty-eight speaker-animation flag bytes are stored; normal scene-message IDs use only 0..39."
+      ]
+    },
+    {
+      "address": 35374,
+      "address_hex": "$008A2E",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE BYTECODE INTERPRETER",
+        "WHAT THE PLAYER SEES:",
+        "Announcements mix colored fighter names, decimal values,",
+        "line breaks and occasional double-height emphasis.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$01..$09 emit that many spaces. $0A..$0C substitute names",
+        "through the first/second/third-place slot permutation.",
+        "$30..$5E are glyph codes; $40 is the font's blank glyph.",
+        "$9A enables doubled rows, $9B ends, $9C advances a line,",
+        "$9D emits MessageNumberBcd, and $9E disables doubled rows.",
+        "A leading $9A also selects line 3; leading $9E restores",
+        "the saved line. Only $9C resets the horizontal cursor.",
+        "The byte cursor stops when it reaches $80. Other unhandled",
+        "bytes are skipped. $00 is not a terminator: the legacy",
+        "byte-count loop would emit 256 spaces for that value.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE BYTECODE INTERPRETER",
+        "WHAT THE PLAYER SEES:",
+        "Announcements mix colored fighter names, decimal values,",
+        "line breaks and occasional double-height emphasis.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$01..$09 emit that many spaces. $0A..$0C substitute names",
+        "through the first/second/third-place slot permutation.",
+        "$30..$5E are glyph codes; $40 is the font's blank glyph.",
+        "$9A enables doubled rows, $9B ends, $9C advances a line,",
+        "$9D emits MessageNumberBcd, and $9E disables doubled rows.",
+        "A leading $9A also selects line 3; leading $9E restores",
+        "the saved line. Only $9C resets the horizontal cursor.",
+        "The byte cursor stops when it reaches $80. Other unhandled",
+        "bytes are skipped. $00 is not a terminator: the legacy",
+        "byte-count loop would emit 256 spaces for that value.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "INTERPRET ONE SCENE-MESSAGE STREAM",
+        "Select the English or German pointer, then read byte tokens until $9B or byte",
+        "offset $80. $01..$09 draw that many blanks; $0A..$0C insert ranked names;",
+        "$30..$5E draw font glyphs; $9A/$9E select double/normal height; $9C starts",
+        "the next line; $9D draws two BCD digits. Other bytes are consumed with no draw."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 35394,
+      "address_hex": "$008A42",
+      "old_source_comments": [
+        "For a previous scene ID of at least 40, use width three, restore the",
+        "message band in both buffers and return."
+      ],
+      "old_maintained_disassembly_comments": [
+        "For a previous scene ID of at least 40, use width three, restore the",
+        "message band in both buffers and return."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "If the cached ID is at least 40, use width three and restore the current band before pointer selection."
+      ]
+    },
+    {
+      "address": 35474,
+      "address_hex": "$008A92",
+      "old_source_comments": [
+        "Use GermanSceneMessagePointers when UseGermanText is nonzero."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Use GermanSceneMessagePointers when UseGermanText is nonzero."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Use GermanSceneMessagePointers when UseGermanText is nonzero."
+      ]
+    },
+    {
+      "address": 35552,
+      "address_hex": "$008AE0",
+      "old_source_comments": [
+        "Resolve a result-rank placeholder through FighterStandings before choosing a name/color."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Resolve a result-rank placeholder through FighterStandings before choosing a name/color."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Resolve a name token through FighterStandings, then select that fighter slot's name, length and color."
+      ]
+    },
+    {
+      "address": 35592,
+      "address_hex": "$008B08",
+      "old_source_comments": [
+        "Temporarily use the substituted fighter name's text color."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Temporarily use the substituted fighter name's text color."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Use the fighter name color only while drawing the substituted name; restore the message color afterwards."
+      ]
+    },
+    {
+      "address": 35616,
+      "address_hex": "$008B20",
+      "old_source_comments": [
+        "Choose the German fighter-name table after the rank token has been",
+        "resolved through FighterStandings; the token is not a fixed fighter ID."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Choose the German fighter-name table after the rank token has been",
+        "resolved through FighterStandings; the token is not a fixed fighter ID."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "For German text, change only the character base to GermanFighterNames; the original length/offset arrays remain in use."
+      ]
+    },
+    {
+      "address": 35660,
+      "address_hex": "$008B4C",
+      "old_source_comments": [
+        "Exclusive upper glyph bound: skip $5F even though Font8x5Rows contains its U-umlaut glyph."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Exclusive upper glyph bound: skip $5F even though Font8x5Rows contains its U-umlaut glyph."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The upper glyph bound is exclusive: encoded $5F is consumed but not drawn, even though the font stores an umlaut glyph there."
+      ]
+    },
+    {
+      "address": 35694,
+      "address_hex": "$008B6E",
+      "old_source_comments": [
+        "Only stream offset zero changes the line to 3 when enabling doubled source rows."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Only stream offset zero changes the line to 3 when enabling doubled source rows."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A leading $9A also saves the current line and selects line 3; a later $9A changes height only."
+      ]
+    },
+    {
+      "address": 35768,
+      "address_hex": "$008BB8",
+      "old_source_comments": [
+        "A line token at signed line >= 3 still advances the stream byte offset through this join."
+      ],
+      "old_maintained_disassembly_comments": [
+        "A line token at signed line >= 3 still advances the stream byte offset through this join."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A line token at signed line 3 or above changes no line/column state, but the stream offset still advances."
+      ]
+    },
+    {
+      "address": 35782,
+      "address_hex": "$008BC6",
+      "old_source_comments": [
+        "Two cells: high nibble as blank when zero, then low nibble; following stream bytes may append 00."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Two cells: high nibble as blank when zero, then low nibble; following stream bytes may append 00."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Draw two BCD cells: a zero high nibble becomes a blank, then draw the low nibble."
+      ]
+    },
+    {
+      "address": 35836,
+      "address_hex": "$008BFC",
+      "old_source_comments": [
+        "The remaining recognized command is $9E, which restores normal height.",
+        "The catalogued scene streams contain no $9E. Their $5F and $21 bytes",
+        "fall through as ignored tokens, not height changes or literal glyphs."
+      ],
+      "old_maintained_disassembly_comments": [
+        "The remaining recognized command is $9E, which restores normal height.",
+        "The catalogued scene streams contain no $9E. Their $5F and $21 bytes",
+        "fall through as ignored tokens, not height changes or literal glyphs."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The remaining recognized control token is $9E, which restores normal source-row height."
+      ]
+    },
+    {
+      "address": 35840,
+      "address_hex": "$008C00",
+      "old_source_comments": [
+        "Skip an unrecognized token without drawing or changing text height."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Skip an unrecognized token without drawing or changing text height."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Consume an unrecognized token without drawing or changing the text column."
+      ]
+    },
+    {
+      "address": 35844,
+      "address_hex": "$008C04",
+      "old_source_comments": [
+        "For $9E, restore normal height; at byte offset zero also restore the",
+        "saved line before advancing the stream."
+      ],
+      "old_maintained_disassembly_comments": [
+        "For $9E, restore normal height; at byte offset zero also restore the",
+        "saved line before advancing the stream."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "For a leading $9E, restore the saved line as well as normal height; later $9E tokens change height only."
+      ]
+    },
+    {
+      "address": 35866,
+      "address_hex": "$008C1A",
+      "old_source_comments": [
+        "The byte offset reaching $80 ends decoding; every extracted scene stream reaches $9B earlier."
+      ],
+      "old_maintained_disassembly_comments": [
+        "The byte offset reaching $80 ends decoding; every extracted scene stream reaches $9B earlier."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Stop if the byte offset reaches $80. All catalogued scene streams reach their $9B terminator first."
+      ]
+    },
+    {
+      "address": 111424,
+      "address_hex": "$01B340",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "GERMAN SCENE SCRIPTS: PRESERVE THE LITERAL GLYPH GATE",
+        "WHAT THE PLAYER SEES:",
+        "Nonzero UseGermanText selects the German streams, widths and names.",
+        "HOW THE DATA IS REPRESENTED:",
+        "These use the SAME scene interpreter. Twenty stored $5F bytes denote",
+        "the font U-umlaut, but the $8B4C comparison excludes $5F and skips it",
+        "without advancing the text column. One stored $21 is also skipped.",
+        "The catalog marks these ignored bytes instead of repairing the words.",
+        "Auxiliary/belt rendering uses the small painter and can draw $5F.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "GERMAN SCENE SCRIPTS: PRESERVE THE LITERAL GLYPH GATE",
+        "WHAT THE PLAYER SEES:",
+        "Nonzero UseGermanText selects the German streams, widths and names.",
+        "HOW THE DATA IS REPRESENTED:",
+        "These use the SAME scene interpreter. Twenty stored $5F bytes denote",
+        "the font U-umlaut, but the $8B4C comparison excludes $5F and skips it",
+        "without advancing the text column. One stored $21 is also skipped.",
+        "The catalog marks these ignored bytes instead of repairing the words.",
+        "Auxiliary/belt rendering uses the small painter and can draw $5F.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "GERMAN SCENE-MESSAGE STREAMS",
+        "These streams use the same interpreter as English. The stored font has an",
+        "umlaut at encoded $5F, but the scene interpreter accepts only $30..$5E, so",
+        "$5F is skipped without advancing the column. A stored $21 is also skipped.",
+        "Do not silently repair the displayed text in the source comments."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 112708,
+      "address_hex": "$01B844",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "GERMAN SCENE WIDTHS",
+        "The first forty bytes correspond to accepted IDs 0..39. Two following zero",
+        "bytes are padding. The update routine adds two cells for the panel borders."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 112750,
+      "address_hex": "$01B86E",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "GERMAN SCENE POINTER TABLE",
+        "Forty-two pointers mirror the English allocation. IDs 0..39 are accepted by",
+        "the scene-update gate. Stored slots 40 and 41 are aliases rejected by that gate."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 113060,
+      "address_hex": "$01B9A4",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "GERMAN AUXILIARY TABLE: EXACTLY TWENTY-FOUR POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "Only Help IDs 0..3 have separate German auxiliary streams.",
+        "The keyboard-selected messages at IDs 4..23 share English text.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The pointer table ends at $1BA04. The five-bit selector itself allows",
+        "0..31, but there are no German pointer slots 24..31: those reads enter",
+        "the following name metadata and text. ID 24 would read $06040500.",
+        "Preserve this physical boundary; do not pad or invent translations.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "GERMAN AUXILIARY TABLE: EXACTLY TWENTY-FOUR POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "Only Help IDs 0..3 have separate German auxiliary streams.",
+        "The keyboard-selected messages at IDs 4..23 share English text.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The pointer table ends at $1BA04. The five-bit selector itself allows",
+        "0..31, but there are no German pointer slots 24..31: those reads enter",
+        "the following name metadata and text. ID 24 would read $06040500.",
+        "Preserve this physical boundary; do not pad or invent translations.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "GERMAN AUXILIARY POINTER TABLE",
+        "Only IDs 0..3 have German streams. IDs 4..23 point to the English messages.",
+        "The table ends after 24 pointers. The interpreter mask still permits IDs",
+        "24..31, which read the following name metadata and text; no padding is present."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 113156,
+      "address_hex": "$01BA04",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "COPIED NAME METADATA BESIDE THE GERMAN STRINGS",
+        "WHAT THE PLAYER SEES:",
+        "German name substitutions draw WEISS, ROT or BLAU with trailing blanks.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The following lengths 6/4/5, offsets 0/6/10 and colors 6/5/1 duplicate",
+        "the original arrays. The reviewed interpreter still uses the original",
+        "arrays at $8324/$8327/$8339; only the character base changes to $1BA0A.",
+        "The copied arrays have no established read in this name-substitution path.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "COPIED NAME METADATA BESIDE THE GERMAN STRINGS",
+        "WHAT THE PLAYER SEES:",
+        "German name substitutions draw WEISS, ROT or BLAU with trailing blanks.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The following lengths 6/4/5, offsets 0/6/10 and colors 6/5/1 duplicate",
+        "the original arrays. The reviewed interpreter still uses the original",
+        "arrays at $8324/$8327/$8339; only the character base changes to $1BA0A.",
+        "The copied arrays have no established read in this name-substitution path.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "GERMAN FIGHTER NAMES AND COPIED METADATA",
+        "German name substitution uses the character bytes WEISS, ROT and BLAU. The",
+        "nearby copied length, offset and color arrays are stored data, but the reviewed",
+        "scene-name path continues to use the original arrays at $8324/$8327/$8339."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 113214,
+      "address_hex": "$01BA3E",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "GERMAN BELT SUBSTITUTIONS: TWENTY-FOUR FIXED RECORDS",
+        "WHAT THE PLAYER SEES:",
+        "Auxiliary Help and high-score rows show the score-derived belt name.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each record has exactly eight encoded glyph bytes, without a terminator.",
+        "FindBeltRankForScore selects 0..23; $A916 selects this language base.",
+        "$3C paints a dot, not a less-than sign; $5F paints the U-umlaut through",
+        "the small painter. EnglishBeltNames uses the same 24-by-8 layout.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "GERMAN BELT SUBSTITUTIONS: TWENTY-FOUR FIXED RECORDS",
+        "WHAT THE PLAYER SEES:",
+        "Auxiliary Help and high-score rows show the score-derived belt name.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each record has exactly eight encoded glyph bytes, without a terminator.",
+        "FindBeltRankForScore selects 0..23; $A916 selects this language base.",
+        "$3C paints a dot, not a less-than sign; $5F paints the U-umlaut through",
+        "the small painter. EnglishBeltNames uses the same 24-by-8 layout.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "GERMAN BELT-NAME RECORDS",
+        "Twenty-four fixed records contain eight glyph bytes each, with no terminator.",
+        "The belt-rank routine selects one record. Here $3C is a dot and $5F draws the",
+        "umlaut through the small-font painter. English uses the same 24-by-8 layout."
+      ],
+      "new_comments": []
+    }
+  ]
+}

@@ -1,0 +1,3597 @@
+{
+  "addresses": [
+    46854,
+    46868,
+    46916,
+    46922,
+    47014,
+    47092,
+    47118,
+    47180,
+    47270,
+    47300,
+    47358,
+    47422,
+    47464,
+    47482,
+    47570,
+    47618,
+    47620,
+    47706,
+    47758,
+    47788,
+    47804,
+    47846,
+    47862,
+    47888,
+    47952,
+    47988,
+    48012,
+    48174,
+    48222,
+    48228,
+    48340,
+    48348,
+    48446,
+    48528,
+    48732,
+    48750,
+    48818,
+    48898,
+    48928,
+    48958,
+    49016,
+    49070,
+    49230,
+    49240,
+    49248,
+    49314,
+    49330,
+    49380,
+    49444,
+    49508,
+    49544,
+    49636,
+    49862,
+    49964,
+    50088,
+    50156,
+    50170,
+    50182,
+    50208,
+    50232,
+    50258,
+    50366,
+    50382,
+    50480
+  ],
+  "new_rendered_comment_lines": 300,
+  "new_revision": "R56",
+  "note": "Exact R55 comments replaced by the R56 ball-and-shield bonus editorial authority.",
+  "old_listing_comments": {
+    "$00B706": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BALL BONUS: RUN EACH ELIGIBLE HUMAN TURN",
+        "Prepare the bonus display and collision masks, then try player slots 1 and 0.",
+        "Each active human controls the shield while four ball slots are serviced in",
+        "VBlank. Completion awards 5,000 points; a body hit starts a reaction.",
+        "After both slots, restore the normal scene and fight speed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "$00B714": {
+      "comments": [
+        "This clear calls SelectShieldPose twice BEFORE slot 1/state 3 initialization; see $C3FA."
+      ],
+      "label_offsets": []
+    },
+    "$00B744": {
+      "comments": [
+        "Clear five framebuffer-pointer longs, including any earlier selector aliases."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00B74A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "START ONE BALL-BONUS PLAYER TURN",
+        "Skip a slot without human control. Reset the four ball objects, player hit",
+        "state, shield state and spawn parameters; show the start message, then enable",
+        "ball service and enter the outcome loop.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00B7A6": {
+      "comments": [
+        "Initialize $8DA to three. No field-specific consumer is established."
+      ],
+      "label_offsets": []
+    },
+    "$00B7F4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WAIT FOR BALL-BONUS SUCCESS OR FAILURE",
+        "Service and publish bonus frames. A player hit takes the failure path.",
+        "Otherwise success requires spawning complete and the active-object count zero.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00B80E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "AWARD BALL-BONUS COMPLETION",
+        "After the scheduled balls finish without a hit, award 5000 points",
+        "and show the success message. Deflections have earned 100 each.",
+        "The gate tests hit=0, completion!=0 and active-ball count=0.",
+        "It does not count deflections. The spawn count records births;",
+        "shield slot 4 is excluded from the active-ball count.",
+        "D0.B is zero here. Clear the award latch and load packed BCD $50",
+        "hundreds before awarding to the current human fighter.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$00B84C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BEGIN THE BALL-BONUS HIT REACTION",
+        "Install the selected reaction move for the current player, then keep presenting",
+        "frames until the reaction/recovery state and remaining objects have drained.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00B8A6": {
+      "comments": [
+        "Wait for the four counted balls, not the uncounted falling shield in slot 4."
+      ],
+      "label_offsets": []
+    },
+    "$00B8C4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "LEAVE THE BALL BONUS",
+        "Wait, clear the bonus presentation and collision masks, disable ball service,",
+        "restore the saved fight speed and scene, then return to ordinary fight mode.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00B8FE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE CURRENT BONUS PRESENTATION IN BOTH BUFFER CYCLES",
+        "WHAT THE PLAYER SEES:",
+        "The screen is refreshed during transitions between shield turns.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Set all three fighter poses to $57 and X anchors to $88, clear",
+        "the shield-display flag $6A6 and scene hold, hide the message,",
+        "and call ServiceBonusFrame twice to visit both screen buffers.",
+        "With no player hit, each service can select shield/fighter poses",
+        "again. The early call at $B714 precedes player-slot/state setup;",
+        "the initial empty-pose stores are not an unconditional final state.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00B93E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SERVICE ONE FOREGROUND BALL-BONUS FRAME",
+        "Restore the scene, read shield input, update the player, draw shield/fighter,",
+        "balls and shadows, publish the frame, then service pose sounds.",
+        "Ball physics and spawning run separately from VBlank.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00B968": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PUBLISH THE BALL-BONUS FRAME",
+        "Wait for the frame boundary, swap display/draw buffers and publish the selected",
+        "framebuffer for the VBlank object and collision services.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00B97A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE CURRENT SHIELD VIEW",
+        "Use the selected shield view, coarse X/Y and facing tables to paint the shield.",
+        "When BallShieldDrawEnabled is nonzero, the shared painter also records its",
+        "one-bit opacity in the shield collision bitmap.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00B9D2": {
+      "comments": [
+        "Views 0 and 2 bypass this option; the remaining normal view (1)",
+        "can substitute the alternate shield artwork."
+      ],
+      "label_offsets": []
+    },
+    "$00BA02": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE SHARED BONUS OBJECT ARRAYS",
+        "D1 is the highest slot index. Visit slots down to zero and clear active flags,",
+        "positions, velocities, gravity, sprite state, saved framebuffers and shadows.",
+        "This routine is shared by ball and bomb setup.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BA04": {
+      "comments": [
+        "Reset only ten selected byte fields per slot; Y fraction, other arrays and saved pointers are not cleared here."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00BA5A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "QUEUE A SOUND FOR TWO BONUS HIT-REACTION POSES",
+        "WHAT THE PLAYER SEES:",
+        "A bonus hit can trigger its sound shortly after the pose changes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "SequenceFighterSlot selects the pose byte. Pose $2E queues ID",
+        "$0D; pose $2A queues $0E, both with a delay of three service",
+        "ticks. Other poses leave the shared delayed-sound latch alone.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "$00BA8E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "VBLANK SERVICE FOR THE FOUR BALL SLOTS",
+        "Return unless ball service is enabled. Visit slots 0 through 3, handling",
+        "shield/body contacts before movement and sprite-phase changes. Count active",
+        "objects, then run the spawner. Slot order is part of the behavior.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BAAC": {
+      "comments": [
+        "Compute all four contact results before any slot moves or processes a contact."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00BABC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIVE PHYSICAL SLOTS, FOUR COUNTED BALLS",
+        "WHAT THE PLAYER SEES:",
+        "Balls keep moving after a hit while the defender reacts and",
+        "the shield begins its own falling motion.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Visit slots 4,3,2,1,0. Any nonzero flags byte is active. Slot",
+        "4 receives physics/phase updates but no contact handling and",
+        "no active-count increment. Balls are counted BEFORE physics",
+        "can retire them. Drawing and spawning follow the whole loop;",
+        "a newly spawned ball is counted and drawn on a later service.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00BAE6": {
+      "comments": [
+        "Bit 1 suppresses both contact branches for the remaining projectile lifetime; no normal ball path clears it."
+      ],
+      "label_offsets": []
+    },
+    "$00BAF6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HANDLE THE FIRST SHIELD CONTACT FOR A BALL",
+        "If the shield-contact byte is set and the handled bit is clear, reverse X",
+        "velocity, set the handled flag and request the deflection sound. Shield contact",
+        "is tested before fighter-body contact for the same slot.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BB10": {
+      "comments": [
+        "Shield contact requests $0B for graphic kind 7, otherwise $0F; no cooldown test here."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00BB50": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HANDLE BALL CONTACT WITH THE FIGHTER",
+        "Ignore a ball already marked handled. On the first body contact, set the player",
+        "hit state, choose a reaction from ball direction and fighter facing, alter the",
+        "ball velocity and queue the hit sound. The ball remains active.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BB74": {
+      "comments": [
+        "A later ball-body contact negates that ball's Y velocity before flags are replaced with $13."
+      ],
+      "label_offsets": []
+    },
+    "$00BB8C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIRST FIGHTER CONTACT RELEASES THE SHIELD",
+        "WHAT THE PLAYER SEES:",
+        "The defender enters a hit reaction, new balls stop spawning,",
+        "and the shield drops while the existing balls drain away.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Latch BonusPlayerHit; give slot 4 gravity 36, floor 127,",
+        "X velocity +$0040 or -$0040 by facing, and Y velocity $FFC0.",
+        "Slot 4 has already been updated this pass, so these values",
+        "first affect its next update. Zero the colliding ball's Y",
+        "velocity, choose reaction $11/$12, and replace its flags with",
+        "$13. Other unhandled balls can still contact the hit fighter.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00BC2E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "UPDATE ONE BALL AFTER CONTACT HANDLING",
+        "Run the shared 8.8 motion helper. If the slot remains active, advance its",
+        "sprite phase. Movement, collision results and drawing state are separate arrays.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00BC5E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BONUS LOOKUP BYTES THAT PREVIOUSLY RESEMBLED INSTRUCTIONS",
+        "WHAT THE PLAYER SEES:",
+        "Contact chooses fighter reaction $11 or $12. In ball mode,",
+        "a separate facing lookup gives object slot 4 its X velocity.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three two-byte arrays follow the RTS at $BC5C: reaction IDs",
+        "$11,$12; integer velocity bytes $00,$FF; fraction bytes",
+        "$40,$C0. The latter pair represents +0.25 or -0.25 in",
+        "signed 8.8 X units. Readers are $BC1E/$CF08, $BBCA and",
+        "$BBD6 respectively. In particular $40C0 is table data,",
+        "not an executed MOVE SR,D0. Code resumes at $BC64.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00BC64": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ADVANCE A BALL SPRITE PHASE",
+        "Use the slot flags and master tick to change the phase and sometimes the sprite",
+        "kind. Phase and kind select artwork only; they do not change the physics.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00BCD4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BALL SPRITE-KIND TOGGLE: EIGHT BYTE ENTRIES",
+        "WHAT THE PLAYER SEES:",
+        "An enabled ball appearance switches between kinds 0 and 1",
+        "on selected ticks; stored kinds 2..7 map to themselves.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Bytes are 1,0,2,3,4,5,6,7 after the RTS at $BCD2. At $BCCC,",
+        "the current kind selects one byte when object flag bit 5 is",
+        "set and (MasterVBlankTick AND 7)=0. No bound check is added",
+        "to that original indexed read. $0100 is not a BTST opcode",
+        "on the established path. Code resumes at $BCDC.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00BCDC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "INTEGRATE ONE BONUS OBJECT IN SPLIT 8.8 FORMAT",
+        "Add gravity to vertical velocity, then velocity to Y and X using separate",
+        "fraction and integer bytes. Apply floor reflection, optional damping and the",
+        "unreflected Y retirement test in the original branch order.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BD3E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FLOOR REFLECTION PRESERVES THE Y FRACTION",
+        "WHAT THE PLAYER SEES:",
+        "A floor crossing reverses vertical motion; flags can reduce",
+        "or alternate the strength of successive bounces.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Integration adds unsigned gravity to signed split Y velocity,",
+        "then adds velocity to position modulo 65536. The floor test",
+        "zero-extends both integer bytes. On crossing, Y.integer is",
+        "(2*floor-Y.integer) modulo 256; Y.fraction is unchanged, so",
+        "this is not a reflection of the entire fixed-point word.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00BD90": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FLOOR VELOCITY FLAGS: ORDER MATTERS",
+        "WHAT THE PLAYER SEES:",
+        "Ordinary balls bounce repeatedly; the alternating variant",
+        "changes bounce strength and switches between sprite kinds 0/1.",
+        "HOW THE DATA IS REPRESENTED:",
+        "After negation, bit 3 first halves Y velocity. Bit 5 then",
+        "alternates: bit 4 set halves Y and clears bit 4; bit 4 clear",
+        "doubles Y modulo 65536 and sets bits 4/5. Without bit 5,",
+        "bit 4 alone halves Y once and clears itself. Finally bit 2",
+        "halves X. Halving is a signed arithmetic shift, rounding",
+        "negative odd values downward. Bits 2/3 are shared-physics",
+        "options, not values established by normal ball spawning.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$00BE5C": {
+      "comments": [
+        "Only the below-floor path tests Y >= 104 here; reflected-floor paths bypass this test."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00BE6E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RETIRE AN OBJECT WITHOUT CLEARING ITS WHOLE RECORD",
+        "WHAT THE PLAYER SEES:",
+        "A ball leaving the admitted area disappears and its slot can",
+        "be reused by the spawner.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear only flags, X integer and bomb-state byte for D1.W.",
+        "X fraction, velocity halves, Y, phase and bounce count remain.",
+        "X integration admits zero-extended integer values 3..182;",
+        "Y retirement uses the separate branch described above.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00BEB2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "NEGATE A SPLIT SIGNED 8.8 VELOCITY",
+        "WHAT THE PLAYER SEES:",
+        "An impact can reverse vertical or horizontal movement.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D1 selects the object slot. $BEB2 negates Y velocity; $BEDA",
+        "negates X. Complement/add-one starts in the fractional byte,",
+        "and ADDX carries into the complemented signed integer byte.",
+        "The components live in separate arrays, not adjacent words.",
+        "D0/D3/A0 are scratch; D1 is unchanged.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00BF02": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HALVE A SPLIT SIGNED 8.8 VELOCITY",
+        "WHAT THE PLAYER SEES:",
+        "Bounces or impacts can reduce an object's speed.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$BF02 halves Y; $BF20 halves X. ASR on the signed integer byte",
+        "feeds its low bit through X into ROXR on the fractional byte.",
+        "This is one arithmetic right shift of the combined 16-bit",
+        "value, including downward rounding of negative odd values.",
+        "D1 selects the slot and is unchanged; D0/A0 are scratch.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00BF20": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "OPTIONAL HORIZONTAL DAMPING",
+        "Halve the split signed 8.8 X velocity using ASR on the integer byte",
+        "and ROXR on the fraction. Negative odd values round downward.",
+        "D1 selects the slot and is unchanged; D0/A0 are scratch.",
+        "The sole established caller requires floor reflection and flag $04.",
+        "Reviewed initialized ball/bomb flag writers do not produce that bit.",
+        "This is a gated shared-physics helper, not an isolated no-caller routine.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "$00BF3E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SPAWN A BALL WHEN DISTANCE AND SLOT STATE ALLOW IT",
+        "Accumulate travelled distance, find a free slot and choose side, height, kind,",
+        "phase and signed 8.8 velocity. Later spawns raise speed and gravity through",
+        "difficulty tables. The four selectors use different state and random samples.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BF78": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIND A VACANCY BEFORE TESTING THE SIXTY-FOUR-BALL LIMIT",
+        "WHAT THE PLAYER SEES:",
+        "Incoming balls are spaced by accumulated travel and available",
+        "slots. The final success condition arrives after they leave.",
+        "HOW THE DATA IS REPRESENTED:",
+        "At distance>=44, choose the highest empty slot among 3..0.",
+        "A full array returns without advancing the accumulator. Only",
+        "an eligible vacancy checks spawn count: signed byte <64 makes",
+        "a ball; otherwise latch completion. Thus the 64th spawn does",
+        "not itself set completion. Normal initialized count is 0..64.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00BFAE": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C04E": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C058": {
+      "comments": [
+        "Both distance halves reset only on an actual spawn, not at player-turn initialization."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C060": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RAMP THE NEXT BALL'S SPEED AND GRAVITY",
+        "WHAT THE PLAYER SEES:",
+        "Later balls in a turn move faster and receive stronger gravity;",
+        "the eight round settings cap speed and choose special slots.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Difficulty is byte $8E8 AND 7. Speed starts $0080, increases",
+        "by $0008 after each spawn, and normally caps at $01xx, where",
+        "xx is the fraction cap at $C134. The integer comparison is",
+        "signed byte; the fraction comparison is zero-extended word.",
+        "Gravity starts 12, rises by one after each spawn, and caps at",
+        "56 on the normal path. The ball already received old values.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00C0A2": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C0B2": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C0E4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SLOT-SELECTED ALTERNATING BOUNCE VARIANT",
+        "WHAT THE PLAYER SEES:",
+        "Selected slots use a changing appearance and alternating",
+        "bounce strength, starting at one of two heights.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Slot>=the difficulty threshold at $C12C replaces flags with",
+        "$31, kind with 1 and phase with 0. Y is 32 or 48, selected by",
+        "(tick+byte[$1886F]) AND 1. The RNG call has already occurred,",
+        "even though its kind/phase result is overwritten on this path.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00C124": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BALL SPAWN TABLES: EIGHT ORIGINAL BYTE ENTRIES EACH",
+        "WHAT THE PLAYER SEES:",
+        "Entry height, the slots with alternating bounces, and the",
+        "speed ceiling vary according to these stored choices.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$C124 holds Y integers 32,48,64,32,48,64,32,32. $C12C holds",
+        "slot thresholds 4,3,3,4,2,1,0,1: slot>=threshold is special.",
+        "$C134 holds speed fractions $40,$60,$80,$A0,$C0,$E0,$E0,$00,",
+        "each paired with integer 1 on the initialized ramp. Following",
+        "zeros and shadow words remain data; no new code is recovered.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00C164": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW SHADOWS FOR THE FOUR BALL SLOTS",
+        "Visit slots 3 down to 0 and call DrawBonusObjectShadow.",
+        "A6 is VBlankFramebufferPtr+30720-4. This loop draws floor shadows;",
+        "DrawAllBallSprites at $C2C6 draws the ball bitmaps separately.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C188": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE A PREVIOUS SHADOW BEFORE REDRAWING IT",
+        "WHAT THE PLAYER SEES:",
+        "An object's old floor mark is removed before its replacement.",
+        "HOW THE DATA IS REPRESENTED:",
+        "CurrentBonusObjectSlot indexes the saved shadow pointer at",
+        "$7A2. A nonzero pointer restores eight four-byte rows in one",
+        "plane from BackgroundBitmap, then enters the shared shadow",
+        "drawing path with a slightly different height origin.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$00C1E4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW AN EIGHT-ROW BONUS-OBJECT SHADOW",
+        "WHAT THE PLAYER SEES:",
+        "Objects near the floor cast a small position-dependent mark.",
+        "HOW THE DATA IS REPRESENTED:",
+        "CurrentBonusObjectSlot selects coarse X and integer Y. Height",
+        "chooses an overlapping word window near $C14C; the helper draws",
+        "only within its near-floor threshold. X determines a bit shift",
+        "and left/right clipping mask. A6 supplies the destination base.",
+        "Mode 7 records the pointer only for nonzero horizontal velocity.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00C2C6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE FOUR BALL SPRITES",
+        "For each active slot, combine coarse X with the top fraction bit, add the fixed",
+        "Y origin and paint eleven rows. Save the framebuffer base for later restoration",
+        "and contact tests. Shadows are handled by a separate loop.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C32C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BUILD BALL CONTACT RESULTS",
+        "Clear four fighter-contact and four shield-contact bytes. For each eligible",
+        "ball, test up to eleven rows against two independent 320 by 200 one-bit maps.",
+        "D0 reports fighter overlap and D1 reports shield overlap.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C3A8": {
+      "comments": [
+        "Before the first hit, require pixel X in [119,270); after the hit this extra window is bypassed."
+      ],
+      "label_offsets": []
+    },
+    "$00C3EC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SELECT ONE OF SEVEN SHIELD/FIGHTER POSES",
+        "Remap the joystick code, then use current state and input in a 7 by 9 transition",
+        "table. Parallel tables choose shield art, shield position, fighter position,",
+        "facing and fighter pose. A player hit freezes this selector.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C3FA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SHIELD SELECTOR: CALLER SLOT IS NOT CLAMPED",
+        "WHAT THE PLAYER SEES:",
+        "Normal turns select seven coordinated defender/shield poses.",
+        "The earlier clear-presentation calls have a separate RAM",
+        "aliasing path; no visible result is inferred from it here.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2.W is the zero-extended SequenceFighterSlot, with no mask.",
+        "AdvanceRoundCycle leaves that byte $FF; $B714 can call this",
+        "entry before $B730 sets it to 1. If BonusPlayerHit is zero,",
+        "slot $FF reads joystick at $94F and state at $8F2, and writes",
+        "state $8F2, facing $782, pose $77C and X $77F. The pointer",
+        "aliases are later cleared at $B744. Preserve the original",
+        "ordering; initialized turn-state closure does not erase it.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": []
+    },
+    "$00C406": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ORDINARY SHIELD INPUT: NEUTRAL HOLDS THE CURRENT POSITION",
+        "WHAT THE PLAYER SEES:",
+        "Releasing the joystick leaves the shield where it is.",
+        "To return to center, move toward the opposite side and",
+        "release when the centered pose is reached. Fire is ignored.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Mask to the active-low four direction bits. Neutral $F",
+        "maps to column 3, which preserves every state 0..6; this",
+        "input column must not be confused with center STATE 3.",
+        "Upper-left/left/lower-left settle at states 0/1/2;",
+        "upper-right/right/lower-right settle at 4/5/6. From a",
+        "valid state each takes at most two selector calls. A right",
+        "input from states 0..2, or left from 4..6, reaches state 3",
+        "in one call; a held direction then continues past center.",
+        "These are table-call bounds, not promises about VBlanks",
+        "or the moment a new collision mask becomes active.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": []
+    },
+    "$00C420": {
+      "comments": [
+        "Multiply old state by nine, then ADD.B the category and MOVE.B into cleared D1: index=(9*state+category) AND 255."
+      ],
+      "label_offsets": []
+    },
+    "$00C438": {
+      "comments": [
+        "Transition bytes $80/$82 resolve as 4*(oldFacing XOR 1)+(byte&3)."
+      ],
+      "label_offsets": []
+    },
+    "$00C452": {
+      "comments": [
+        "Normal state 0..6/facing 0..1 is closed under all sixteen masked joystick inputs; arbitrary states are not range-checked."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C4BE": {
+      "comments": [
+        "Joystick low nibble -> category: 0,0,0,0,0,6,4,5,0,2,0,1,0,8,7,3; fire is masked out."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C4CE": {
+      "comments": [
+        "Seven rows of nine bytes; only row 3 columns 7/8 use facing-relative markers $80/$82."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C530": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SHIELD STATES: DRAWING-POSE IDS, NOT NORMAL MOVE STREAMS",
+        "WHAT THE PLAYER SEES:",
+        "In the ball bonus, the defender changes body pose with the",
+        "shield's upper, middle, lower and center positions.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Exactly seven pose bytes: $18,$23,$22,$3A,$18,$23,$22.",
+        "Shield states 0/4 choose $18; states 1/5 choose $23.",
+        "Those two drawable poses are absent from normal move streams.",
+        "State 2/6 uses $22 and state 3 uses $3A, both shared poses.",
+        "The following byte at $C537 is padding, not an eighth state.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    }
+  },
+  "old_maintained_disassembly_comments": {
+    "$00B706": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BALL BONUS: RUN EACH ELIGIBLE HUMAN TURN",
+        "Prepare the bonus display and collision masks, then try player slots 1 and 0.",
+        "Each active human controls the shield while four ball slots are serviced in",
+        "VBlank. Completion awards 5,000 points; a body hit starts a reaction.",
+        "After both slots, restore the normal scene and fight speed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ]
+    },
+    "$00B714": {
+      "comments": [
+        "This clear calls SelectShieldPose twice BEFORE slot 1/state 3 initialization; see $C3FA."
+      ],
+      "label_offsets": []
+    },
+    "$00B744": {
+      "comments": [
+        "Clear five framebuffer-pointer longs, including any earlier selector aliases."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00B74A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "START ONE BALL-BONUS PLAYER TURN",
+        "Skip a slot without human control. Reset the four ball objects, player hit",
+        "state, shield state and spawn parameters; show the start message, then enable",
+        "ball service and enter the outcome loop.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00B7A6": {
+      "comments": [
+        "Initialize $8DA to three. No field-specific consumer is established."
+      ],
+      "label_offsets": []
+    },
+    "$00B7F4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WAIT FOR BALL-BONUS SUCCESS OR FAILURE",
+        "Service and publish bonus frames. A player hit takes the failure path.",
+        "Otherwise success requires spawning complete and the active-object count zero.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00B80E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "AWARD BALL-BONUS COMPLETION",
+        "After the scheduled balls finish without a hit, award 5000 points",
+        "and show the success message. Deflections have earned 100 each.",
+        "The gate tests hit=0, completion!=0 and active-ball count=0.",
+        "It does not count deflections. The spawn count records births;",
+        "shield slot 4 is excluded from the active-ball count.",
+        "D0.B is zero here. Clear the award latch and load packed BCD $50",
+        "hundreds before awarding to the current human fighter.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$00B84C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BEGIN THE BALL-BONUS HIT REACTION",
+        "Install the selected reaction move for the current player, then keep presenting",
+        "frames until the reaction/recovery state and remaining objects have drained.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00B8A6": {
+      "comments": [
+        "Wait for the four counted balls, not the uncounted falling shield in slot 4."
+      ],
+      "label_offsets": []
+    },
+    "$00B8C4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "LEAVE THE BALL BONUS",
+        "Wait, clear the bonus presentation and collision masks, disable ball service,",
+        "restore the saved fight speed and scene, then return to ordinary fight mode.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00B8FE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE CURRENT BONUS PRESENTATION IN BOTH BUFFER CYCLES",
+        "WHAT THE PLAYER SEES:",
+        "The screen is refreshed during transitions between shield turns.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Set all three fighter poses to $57 and X anchors to $88, clear",
+        "the shield-display flag $6A6 and scene hold, hide the message,",
+        "and call ServiceBonusFrame twice to visit both screen buffers.",
+        "With no player hit, each service can select shield/fighter poses",
+        "again. The early call at $B714 precedes player-slot/state setup;",
+        "the initial empty-pose stores are not an unconditional final state.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00B93E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SERVICE ONE FOREGROUND BALL-BONUS FRAME",
+        "Restore the scene, read shield input, update the player, draw shield/fighter,",
+        "balls and shadows, publish the frame, then service pose sounds.",
+        "Ball physics and spawning run separately from VBlank.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00B968": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PUBLISH THE BALL-BONUS FRAME",
+        "Wait for the frame boundary, swap display/draw buffers and publish the selected",
+        "framebuffer for the VBlank object and collision services.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00B97A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE CURRENT SHIELD VIEW",
+        "Use the selected shield view, coarse X/Y and facing tables to paint the shield.",
+        "When BallShieldDrawEnabled is nonzero, the shared painter also records its",
+        "one-bit opacity in the shield collision bitmap.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00B9D2": {
+      "comments": [
+        "Views 0 and 2 bypass this option; the remaining normal view (1)",
+        "can substitute the alternate shield artwork."
+      ],
+      "label_offsets": []
+    },
+    "$00BA02": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE SHARED BONUS OBJECT ARRAYS",
+        "D1 is the highest slot index. Visit slots down to zero and clear active flags,",
+        "positions, velocities, gravity, sprite state, saved framebuffers and shadows.",
+        "This routine is shared by ball and bomb setup.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BA04": {
+      "comments": [
+        "Reset only ten selected byte fields per slot; Y fraction, other arrays and saved pointers are not cleared here."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00BA5A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "QUEUE A SOUND FOR TWO BONUS HIT-REACTION POSES",
+        "WHAT THE PLAYER SEES:",
+        "A bonus hit can trigger its sound shortly after the pose changes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "SequenceFighterSlot selects the pose byte. Pose $2E queues ID",
+        "$0D; pose $2A queues $0E, both with a delay of three service",
+        "ticks. Other poses leave the shared delayed-sound latch alone.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "$00BA8E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "VBLANK SERVICE FOR THE FOUR BALL SLOTS",
+        "Return unless ball service is enabled. Visit slots 0 through 3, handling",
+        "shield/body contacts before movement and sprite-phase changes. Count active",
+        "objects, then run the spawner. Slot order is part of the behavior.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BAAC": {
+      "comments": [
+        "Compute all four contact results before any slot moves or processes a contact."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00BABC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIVE PHYSICAL SLOTS, FOUR COUNTED BALLS",
+        "WHAT THE PLAYER SEES:",
+        "Balls keep moving after a hit while the defender reacts and",
+        "the shield begins its own falling motion.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Visit slots 4,3,2,1,0. Any nonzero flags byte is active. Slot",
+        "4 receives physics/phase updates but no contact handling and",
+        "no active-count increment. Balls are counted BEFORE physics",
+        "can retire them. Drawing and spawning follow the whole loop;",
+        "a newly spawned ball is counted and drawn on a later service.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00BAE6": {
+      "comments": [
+        "Bit 1 suppresses both contact branches for the remaining projectile lifetime; no normal ball path clears it."
+      ],
+      "label_offsets": []
+    },
+    "$00BAF6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HANDLE THE FIRST SHIELD CONTACT FOR A BALL",
+        "If the shield-contact byte is set and the handled bit is clear, reverse X",
+        "velocity, set the handled flag and request the deflection sound. Shield contact",
+        "is tested before fighter-body contact for the same slot.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BB10": {
+      "comments": [
+        "Shield contact requests $0B for graphic kind 7, otherwise $0F; no cooldown test here."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00BB50": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HANDLE BALL CONTACT WITH THE FIGHTER",
+        "Ignore a ball already marked handled. On the first body contact, set the player",
+        "hit state, choose a reaction from ball direction and fighter facing, alter the",
+        "ball velocity and queue the hit sound. The ball remains active.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BB74": {
+      "comments": [
+        "A later ball-body contact negates that ball's Y velocity before flags are replaced with $13."
+      ],
+      "label_offsets": []
+    },
+    "$00BB8C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIRST FIGHTER CONTACT RELEASES THE SHIELD",
+        "WHAT THE PLAYER SEES:",
+        "The defender enters a hit reaction, new balls stop spawning,",
+        "and the shield drops while the existing balls drain away.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Latch BonusPlayerHit; give slot 4 gravity 36, floor 127,",
+        "X velocity +$0040 or -$0040 by facing, and Y velocity $FFC0.",
+        "Slot 4 has already been updated this pass, so these values",
+        "first affect its next update. Zero the colliding ball's Y",
+        "velocity, choose reaction $11/$12, and replace its flags with",
+        "$13. Other unhandled balls can still contact the hit fighter.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00BC2E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "UPDATE ONE BALL AFTER CONTACT HANDLING",
+        "Run the shared 8.8 motion helper. If the slot remains active, advance its",
+        "sprite phase. Movement, collision results and drawing state are separate arrays.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00BC5E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BONUS LOOKUP BYTES THAT PREVIOUSLY RESEMBLED INSTRUCTIONS",
+        "WHAT THE PLAYER SEES:",
+        "Contact chooses fighter reaction $11 or $12. In ball mode,",
+        "a separate facing lookup gives object slot 4 its X velocity.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three two-byte arrays follow the RTS at $BC5C: reaction IDs",
+        "$11,$12; integer velocity bytes $00,$FF; fraction bytes",
+        "$40,$C0. The latter pair represents +0.25 or -0.25 in",
+        "signed 8.8 X units. Readers are $BC1E/$CF08, $BBCA and",
+        "$BBD6 respectively. In particular $40C0 is table data,",
+        "not an executed MOVE SR,D0. Code resumes at $BC64.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00BC64": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ADVANCE A BALL SPRITE PHASE",
+        "Use the slot flags and master tick to change the phase and sometimes the sprite",
+        "kind. Phase and kind select artwork only; they do not change the physics.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ]
+    },
+    "$00BCD4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BALL SPRITE-KIND TOGGLE: EIGHT BYTE ENTRIES",
+        "WHAT THE PLAYER SEES:",
+        "An enabled ball appearance switches between kinds 0 and 1",
+        "on selected ticks; stored kinds 2..7 map to themselves.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Bytes are 1,0,2,3,4,5,6,7 after the RTS at $BCD2. At $BCCC,",
+        "the current kind selects one byte when object flag bit 5 is",
+        "set and (MasterVBlankTick AND 7)=0. No bound check is added",
+        "to that original indexed read. $0100 is not a BTST opcode",
+        "on the established path. Code resumes at $BCDC.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00BCDC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "INTEGRATE ONE BONUS OBJECT IN SPLIT 8.8 FORMAT",
+        "Add gravity to vertical velocity, then velocity to Y and X using separate",
+        "fraction and integer bytes. Apply floor reflection, optional damping and the",
+        "unreflected Y retirement test in the original branch order.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BD3E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FLOOR REFLECTION PRESERVES THE Y FRACTION",
+        "WHAT THE PLAYER SEES:",
+        "A floor crossing reverses vertical motion; flags can reduce",
+        "or alternate the strength of successive bounces.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Integration adds unsigned gravity to signed split Y velocity,",
+        "then adds velocity to position modulo 65536. The floor test",
+        "zero-extends both integer bytes. On crossing, Y.integer is",
+        "(2*floor-Y.integer) modulo 256; Y.fraction is unchanged, so",
+        "this is not a reflection of the entire fixed-point word.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00BD90": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FLOOR VELOCITY FLAGS: ORDER MATTERS",
+        "WHAT THE PLAYER SEES:",
+        "Ordinary balls bounce repeatedly; the alternating variant",
+        "changes bounce strength and switches between sprite kinds 0/1.",
+        "HOW THE DATA IS REPRESENTED:",
+        "After negation, bit 3 first halves Y velocity. Bit 5 then",
+        "alternates: bit 4 set halves Y and clears bit 4; bit 4 clear",
+        "doubles Y modulo 65536 and sets bits 4/5. Without bit 5,",
+        "bit 4 alone halves Y once and clears itself. Finally bit 2",
+        "halves X. Halving is a signed arithmetic shift, rounding",
+        "negative odd values downward. Bits 2/3 are shared-physics",
+        "options, not values established by normal ball spawning.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$00BE5C": {
+      "comments": [
+        "Only the below-floor path tests Y >= 104 here; reflected-floor paths bypass this test."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00BE6E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RETIRE AN OBJECT WITHOUT CLEARING ITS WHOLE RECORD",
+        "WHAT THE PLAYER SEES:",
+        "A ball leaving the admitted area disappears and its slot can",
+        "be reused by the spawner.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear only flags, X integer and bomb-state byte for D1.W.",
+        "X fraction, velocity halves, Y, phase and bounce count remain.",
+        "X integration admits zero-extended integer values 3..182;",
+        "Y retirement uses the separate branch described above.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00BEB2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "NEGATE A SPLIT SIGNED 8.8 VELOCITY",
+        "WHAT THE PLAYER SEES:",
+        "An impact can reverse vertical or horizontal movement.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D1 selects the object slot. $BEB2 negates Y velocity; $BEDA",
+        "negates X. Complement/add-one starts in the fractional byte,",
+        "and ADDX carries into the complemented signed integer byte.",
+        "The components live in separate arrays, not adjacent words.",
+        "D0/D3/A0 are scratch; D1 is unchanged.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00BF02": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HALVE A SPLIT SIGNED 8.8 VELOCITY",
+        "WHAT THE PLAYER SEES:",
+        "Bounces or impacts can reduce an object's speed.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$BF02 halves Y; $BF20 halves X. ASR on the signed integer byte",
+        "feeds its low bit through X into ROXR on the fractional byte.",
+        "This is one arithmetic right shift of the combined 16-bit",
+        "value, including downward rounding of negative odd values.",
+        "D1 selects the slot and is unchanged; D0/A0 are scratch.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00BF20": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "OPTIONAL HORIZONTAL DAMPING",
+        "Halve the split signed 8.8 X velocity using ASR on the integer byte",
+        "and ROXR on the fraction. Negative odd values round downward.",
+        "D1 selects the slot and is unchanged; D0/A0 are scratch.",
+        "The sole established caller requires floor reflection and flag $04.",
+        "Reviewed initialized ball/bomb flag writers do not produce that bit.",
+        "This is a gated shared-physics helper, not an isolated no-caller routine.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ]
+    },
+    "$00BF3E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SPAWN A BALL WHEN DISTANCE AND SLOT STATE ALLOW IT",
+        "Accumulate travelled distance, find a free slot and choose side, height, kind,",
+        "phase and signed 8.8 velocity. Later spawns raise speed and gravity through",
+        "difficulty tables. The four selectors use different state and random samples.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00BF78": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIND A VACANCY BEFORE TESTING THE SIXTY-FOUR-BALL LIMIT",
+        "WHAT THE PLAYER SEES:",
+        "Incoming balls are spaced by accumulated travel and available",
+        "slots. The final success condition arrives after they leave.",
+        "HOW THE DATA IS REPRESENTED:",
+        "At distance>=44, choose the highest empty slot among 3..0.",
+        "A full array returns without advancing the accumulator. Only",
+        "an eligible vacancy checks spawn count: signed byte <64 makes",
+        "a ball; otherwise latch completion. Thus the 64th spawn does",
+        "not itself set completion. Normal initialized count is 0..64.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00BFAE": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C04E": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C058": {
+      "comments": [
+        "Both distance halves reset only on an actual spawn, not at player-turn initialization."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C060": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RAMP THE NEXT BALL'S SPEED AND GRAVITY",
+        "WHAT THE PLAYER SEES:",
+        "Later balls in a turn move faster and receive stronger gravity;",
+        "the eight round settings cap speed and choose special slots.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Difficulty is byte $8E8 AND 7. Speed starts $0080, increases",
+        "by $0008 after each spawn, and normally caps at $01xx, where",
+        "xx is the fraction cap at $C134. The integer comparison is",
+        "signed byte; the fraction comparison is zero-extended word.",
+        "Gravity starts 12, rises by one after each spawn, and caps at",
+        "56 on the normal path. The ball already received old values.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00C0A2": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C0B2": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C0E4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SLOT-SELECTED ALTERNATING BOUNCE VARIANT",
+        "WHAT THE PLAYER SEES:",
+        "Selected slots use a changing appearance and alternating",
+        "bounce strength, starting at one of two heights.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Slot>=the difficulty threshold at $C12C replaces flags with",
+        "$31, kind with 1 and phase with 0. Y is 32 or 48, selected by",
+        "(tick+byte[$1886F]) AND 1. The RNG call has already occurred,",
+        "even though its kind/phase result is overwritten on this path.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00C124": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BALL SPAWN TABLES: EIGHT ORIGINAL BYTE ENTRIES EACH",
+        "WHAT THE PLAYER SEES:",
+        "Entry height, the slots with alternating bounces, and the",
+        "speed ceiling vary according to these stored choices.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$C124 holds Y integers 32,48,64,32,48,64,32,32. $C12C holds",
+        "slot thresholds 4,3,3,4,2,1,0,1: slot>=threshold is special.",
+        "$C134 holds speed fractions $40,$60,$80,$A0,$C0,$E0,$E0,$00,",
+        "each paired with integer 1 on the initialized ramp. Following",
+        "zeros and shadow words remain data; no new code is recovered.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$00C164": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW SHADOWS FOR THE FOUR BALL SLOTS",
+        "Visit slots 3 down to 0 and call DrawBonusObjectShadow.",
+        "A6 is VBlankFramebufferPtr+30720-4. This loop draws floor shadows;",
+        "DrawAllBallSprites at $C2C6 draws the ball bitmaps separately.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C188": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE A PREVIOUS SHADOW BEFORE REDRAWING IT",
+        "WHAT THE PLAYER SEES:",
+        "An object's old floor mark is removed before its replacement.",
+        "HOW THE DATA IS REPRESENTED:",
+        "CurrentBonusObjectSlot indexes the saved shadow pointer at",
+        "$7A2. A nonzero pointer restores eight four-byte rows in one",
+        "plane from BackgroundBitmap, then enters the shared shadow",
+        "drawing path with a slightly different height origin.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$00C1E4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW AN EIGHT-ROW BONUS-OBJECT SHADOW",
+        "WHAT THE PLAYER SEES:",
+        "Objects near the floor cast a small position-dependent mark.",
+        "HOW THE DATA IS REPRESENTED:",
+        "CurrentBonusObjectSlot selects coarse X and integer Y. Height",
+        "chooses an overlapping word window near $C14C; the helper draws",
+        "only within its near-floor threshold. X determines a bit shift",
+        "and left/right clipping mask. A6 supplies the destination base.",
+        "Mode 7 records the pointer only for nonzero horizontal velocity.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00C2C6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW THE FOUR BALL SPRITES",
+        "For each active slot, combine coarse X with the top fraction bit, add the fixed",
+        "Y origin and paint eleven rows. Save the framebuffer base for later restoration",
+        "and contact tests. Shadows are handled by a separate loop.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C32C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BUILD BALL CONTACT RESULTS",
+        "Clear four fighter-contact and four shield-contact bytes. For each eligible",
+        "ball, test up to eleven rows against two independent 320 by 200 one-bit maps.",
+        "D0 reports fighter overlap and D1 reports shield overlap.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C3A8": {
+      "comments": [
+        "Before the first hit, require pixel X in [119,270); after the hit this extra window is bypassed."
+      ],
+      "label_offsets": []
+    },
+    "$00C3EC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SELECT ONE OF SEVEN SHIELD/FIGHTER POSES",
+        "Remap the joystick code, then use current state and input in a 7 by 9 transition",
+        "table. Parallel tables choose shield art, shield position, fighter position,",
+        "facing and fighter pose. A player hit freezes this selector.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ]
+    },
+    "$00C3FA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SHIELD SELECTOR: CALLER SLOT IS NOT CLAMPED",
+        "WHAT THE PLAYER SEES:",
+        "Normal turns select seven coordinated defender/shield poses.",
+        "The earlier clear-presentation calls have a separate RAM",
+        "aliasing path; no visible result is inferred from it here.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2.W is the zero-extended SequenceFighterSlot, with no mask.",
+        "AdvanceRoundCycle leaves that byte $FF; $B714 can call this",
+        "entry before $B730 sets it to 1. If BonusPlayerHit is zero,",
+        "slot $FF reads joystick at $94F and state at $8F2, and writes",
+        "state $8F2, facing $782, pose $77C and X $77F. The pointer",
+        "aliases are later cleared at $B744. Preserve the original",
+        "ordering; initialized turn-state closure does not erase it.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": []
+    },
+    "$00C406": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ORDINARY SHIELD INPUT: NEUTRAL HOLDS THE CURRENT POSITION",
+        "WHAT THE PLAYER SEES:",
+        "Releasing the joystick leaves the shield where it is.",
+        "To return to center, move toward the opposite side and",
+        "release when the centered pose is reached. Fire is ignored.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Mask to the active-low four direction bits. Neutral $F",
+        "maps to column 3, which preserves every state 0..6; this",
+        "input column must not be confused with center STATE 3.",
+        "Upper-left/left/lower-left settle at states 0/1/2;",
+        "upper-right/right/lower-right settle at 4/5/6. From a",
+        "valid state each takes at most two selector calls. A right",
+        "input from states 0..2, or left from 4..6, reaches state 3",
+        "in one call; a held direction then continues past center.",
+        "These are table-call bounds, not promises about VBlanks",
+        "or the moment a new collision mask becomes active.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": []
+    },
+    "$00C420": {
+      "comments": [
+        "Multiply old state by nine, then ADD.B the category and MOVE.B into cleared D1: index=(9*state+category) AND 255."
+      ],
+      "label_offsets": []
+    },
+    "$00C438": {
+      "comments": [
+        "Transition bytes $80/$82 resolve as 4*(oldFacing XOR 1)+(byte&3)."
+      ],
+      "label_offsets": []
+    },
+    "$00C452": {
+      "comments": [
+        "Normal state 0..6/facing 0..1 is closed under all sixteen masked joystick inputs; arbitrary states are not range-checked."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C4BE": {
+      "comments": [
+        "Joystick low nibble -> category: 0,0,0,0,0,6,4,5,0,2,0,1,0,8,7,3; fire is masked out."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C4CE": {
+      "comments": [
+        "Seven rows of nine bytes; only row 3 columns 7/8 use facing-relative markers $80/$82."
+      ],
+      "label_offsets": [
+        0
+      ]
+    },
+    "$00C530": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SHIELD STATES: DRAWING-POSE IDS, NOT NORMAL MOVE STREAMS",
+        "WHAT THE PLAYER SEES:",
+        "In the ball bonus, the defender changes body pose with the",
+        "shield's upper, middle, lower and center positions.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Exactly seven pose bytes: $18,$23,$22,$3A,$18,$23,$22.",
+        "Shield states 0/4 choose $18; states 1/5 choose $23.",
+        "Those two drawable poses are absent from normal move streams.",
+        "State 2/6 uses $22 and state 3 uses $3A, both shared poses.",
+        "The following byte at $C537 is padding, not an eighth state.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    }
+  },
+  "old_rendered_comment_lines": 397,
+  "removed_annotation_directives": [
+    {
+      "address": 46868,
+      "directive": "COMMENT $00B714 This clear calls SelectShieldPose twice BEFORE slot 1/state 3 initialization; see $C3FA.",
+      "line": 46,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 46916,
+      "directive": "COMMENT $00B744 Clear five framebuffer-pointer longs, including any earlier selector aliases.",
+      "line": 47,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47270,
+      "directive": "COMMENT $00B8A6 Wait for the four counted balls, not the uncounted falling shield in slot 4.",
+      "line": 53,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47804,
+      "directive": "BANNER $00BABC FIVE PHYSICAL SLOTS, FOUR COUNTED BALLS",
+      "line": 56,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47804,
+      "directive": "BANNER $00BABC WHAT THE PLAYER SEES:",
+      "line": 57,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47804,
+      "directive": "BANNER $00BABC   Balls keep moving after a hit while the defender reacts and",
+      "line": 58,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47804,
+      "directive": "BANNER $00BABC   the shield begins its own falling motion.",
+      "line": 59,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47804,
+      "directive": "BANNER $00BABC HOW THE DATA IS REPRESENTED:",
+      "line": 60,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47804,
+      "directive": "BANNER $00BABC   Visit slots 4,3,2,1,0. Any nonzero flags byte is active. Slot",
+      "line": 61,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47804,
+      "directive": "BANNER $00BABC   4 receives physics/phase updates but no contact handling and",
+      "line": 62,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47804,
+      "directive": "BANNER $00BABC   no active-count increment. Balls are counted BEFORE physics",
+      "line": 63,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47804,
+      "directive": "BANNER $00BABC   can retire them. Drawing and spawning follow the whole loop;",
+      "line": 64,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47804,
+      "directive": "BANNER $00BABC   a newly spawned ball is counted and drawn on a later service.",
+      "line": 65,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47788,
+      "directive": "COMMENT $00BAAC Compute all four contact results before any slot moves or processes a contact.",
+      "line": 67,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47846,
+      "directive": "COMMENT $00BAE6 Bit 1 suppresses both contact branches for the remaining projectile lifetime; no normal ball path clears it.",
+      "line": 68,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C FIRST FIGHTER CONTACT RELEASES THE SHIELD",
+      "line": 71,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C WHAT THE PLAYER SEES:",
+      "line": 72,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C   The defender enters a hit reaction, new balls stop spawning,",
+      "line": 73,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C   and the shield drops while the existing balls drain away.",
+      "line": 74,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C HOW THE DATA IS REPRESENTED:",
+      "line": 75,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C   Latch BonusPlayerHit; give slot 4 gravity 36, floor 127,",
+      "line": 76,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C   X velocity +$0040 or -$0040 by facing, and Y velocity $FFC0.",
+      "line": 77,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C   Slot 4 has already been updated this pass, so these values",
+      "line": 78,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C   first affect its next update. Zero the colliding ball's Y",
+      "line": 79,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C   velocity, choose reaction $11/$12, and replace its flags with",
+      "line": 80,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48012,
+      "directive": "BANNER $00BB8C   $13. Other unhandled balls can still contact the hit fighter.",
+      "line": 81,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 47988,
+      "directive": "COMMENT $00BB74 A later ball-body contact negates that ball's Y velocity before flags are replaced with $13.",
+      "line": 83,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48446,
+      "directive": "BANNER $00BD3E FLOOR REFLECTION PRESERVES THE Y FRACTION",
+      "line": 88,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48446,
+      "directive": "BANNER $00BD3E WHAT THE PLAYER SEES:",
+      "line": 89,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48446,
+      "directive": "BANNER $00BD3E   A floor crossing reverses vertical motion; flags can reduce",
+      "line": 90,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48446,
+      "directive": "BANNER $00BD3E   or alternate the strength of successive bounces.",
+      "line": 91,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48446,
+      "directive": "BANNER $00BD3E HOW THE DATA IS REPRESENTED:",
+      "line": 92,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48446,
+      "directive": "BANNER $00BD3E   Integration adds unsigned gravity to signed split Y velocity,",
+      "line": 93,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48446,
+      "directive": "BANNER $00BD3E   then adds velocity to position modulo 65536. The floor test",
+      "line": 94,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48446,
+      "directive": "BANNER $00BD3E   zero-extends both integer bytes. On crossing, Y.integer is",
+      "line": 95,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48446,
+      "directive": "BANNER $00BD3E   (2*floor-Y.integer) modulo 256; Y.fraction is unchanged, so",
+      "line": 96,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48446,
+      "directive": "BANNER $00BD3E   this is not a reflection of the entire fixed-point word.",
+      "line": 97,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90 FLOOR VELOCITY FLAGS: ORDER MATTERS",
+      "line": 99,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90 WHAT THE PLAYER SEES:",
+      "line": 100,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90   Ordinary balls bounce repeatedly; the alternating variant",
+      "line": 101,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90   changes bounce strength and switches between sprite kinds 0/1.",
+      "line": 102,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90 HOW THE DATA IS REPRESENTED:",
+      "line": 103,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90   After negation, bit 3 first halves Y velocity. Bit 5 then",
+      "line": 104,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90   alternates: bit 4 set halves Y and clears bit 4; bit 4 clear",
+      "line": 105,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90   doubles Y modulo 65536 and sets bits 4/5. Without bit 5,",
+      "line": 106,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90   bit 4 alone halves Y once and clears itself. Finally bit 2",
+      "line": 107,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90   halves X. Halving is a signed arithmetic shift, rounding",
+      "line": 108,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90   negative odd values downward. Bits 2/3 are shared-physics",
+      "line": 109,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48528,
+      "directive": "BANNER $00BD90   options, not values established by normal ball spawning.",
+      "line": 110,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48750,
+      "directive": "BANNER $00BE6E RETIRE AN OBJECT WITHOUT CLEARING ITS WHOLE RECORD",
+      "line": 115,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48750,
+      "directive": "BANNER $00BE6E WHAT THE PLAYER SEES:",
+      "line": 116,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48750,
+      "directive": "BANNER $00BE6E   A ball leaving the admitted area disappears and its slot can",
+      "line": 117,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48750,
+      "directive": "BANNER $00BE6E   be reused by the spawner.",
+      "line": 118,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48750,
+      "directive": "BANNER $00BE6E HOW THE DATA IS REPRESENTED:",
+      "line": 119,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48750,
+      "directive": "BANNER $00BE6E   Clear only flags, X integer and bomb-state byte for D1.W.",
+      "line": 120,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48750,
+      "directive": "BANNER $00BE6E   X fraction, velocity halves, Y, phase and bounce count remain.",
+      "line": 121,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48750,
+      "directive": "BANNER $00BE6E   X integration admits zero-extended integer values 3..182;",
+      "line": 122,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 48750,
+      "directive": "BANNER $00BE6E   Y retirement uses the separate branch described above.",
+      "line": 123,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49016,
+      "directive": "BANNER $00BF78 FIND A VACANCY BEFORE TESTING THE SIXTY-FOUR-BALL LIMIT",
+      "line": 128,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49016,
+      "directive": "BANNER $00BF78 WHAT THE PLAYER SEES:",
+      "line": 129,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49016,
+      "directive": "BANNER $00BF78   Incoming balls are spaced by accumulated travel and available",
+      "line": 130,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49016,
+      "directive": "BANNER $00BF78   slots. The final success condition arrives after they leave.",
+      "line": 131,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49016,
+      "directive": "BANNER $00BF78 HOW THE DATA IS REPRESENTED:",
+      "line": 132,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49016,
+      "directive": "BANNER $00BF78   At distance>=44, choose the highest empty slot among 3..0.",
+      "line": 133,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49016,
+      "directive": "BANNER $00BF78   A full array returns without advancing the accumulator. Only",
+      "line": 134,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49016,
+      "directive": "BANNER $00BF78   an eligible vacancy checks spawn count: signed byte <64 makes",
+      "line": 135,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49016,
+      "directive": "BANNER $00BF78   a ball; otherwise latch completion. Thus the 64th spawn does",
+      "line": 136,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49016,
+      "directive": "BANNER $00BF78   not itself set completion. Normal initialized count is 0..64.",
+      "line": 137,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49240,
+      "directive": "COMMENT $00C058 Both distance halves reset only on an actual spawn, not at player-turn initialization.",
+      "line": 144,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060 RAMP THE NEXT BALL'S SPEED AND GRAVITY",
+      "line": 146,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060 WHAT THE PLAYER SEES:",
+      "line": 147,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060   Later balls in a turn move faster and receive stronger gravity;",
+      "line": 148,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060   the eight round settings cap speed and choose special slots.",
+      "line": 149,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060 HOW THE DATA IS REPRESENTED:",
+      "line": 150,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060   Difficulty is byte $8E8 AND 7. Speed starts $0080, increases",
+      "line": 151,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060   by $0008 after each spawn, and normally caps at $01xx, where",
+      "line": 152,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060   xx is the fraction cap at $C134. The integer comparison is",
+      "line": 153,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060   signed byte; the fraction comparison is zero-extended word.",
+      "line": 154,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060   Gravity starts 12, rises by one after each spawn, and caps at",
+      "line": 155,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49248,
+      "directive": "BANNER $00C060   56 on the normal path. The ball already received old values.",
+      "line": 156,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49380,
+      "directive": "BANNER $00C0E4 SLOT-SELECTED ALTERNATING BOUNCE VARIANT",
+      "line": 161,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49380,
+      "directive": "BANNER $00C0E4 WHAT THE PLAYER SEES:",
+      "line": 162,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49380,
+      "directive": "BANNER $00C0E4   Selected slots use a changing appearance and alternating",
+      "line": 163,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49380,
+      "directive": "BANNER $00C0E4   bounce strength, starting at one of two heights.",
+      "line": 164,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49380,
+      "directive": "BANNER $00C0E4 HOW THE DATA IS REPRESENTED:",
+      "line": 165,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49380,
+      "directive": "BANNER $00C0E4   Slot>=the difficulty threshold at $C12C replaces flags with",
+      "line": 166,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49380,
+      "directive": "BANNER $00C0E4   $31, kind with 1 and phase with 0. Y is 32 or 48, selected by",
+      "line": 167,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49380,
+      "directive": "BANNER $00C0E4   (tick+byte[$1886F]) AND 1. The RNG call has already occurred,",
+      "line": 168,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49380,
+      "directive": "BANNER $00C0E4   even though its kind/phase result is overwritten on this path.",
+      "line": 169,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49444,
+      "directive": "BANNER $00C124 BALL SPAWN TABLES: EIGHT ORIGINAL BYTE ENTRIES EACH",
+      "line": 171,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49444,
+      "directive": "BANNER $00C124 WHAT THE PLAYER SEES:",
+      "line": 172,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49444,
+      "directive": "BANNER $00C124   Entry height, the slots with alternating bounces, and the",
+      "line": 173,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49444,
+      "directive": "BANNER $00C124   speed ceiling vary according to these stored choices.",
+      "line": 174,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49444,
+      "directive": "BANNER $00C124 HOW THE DATA IS REPRESENTED:",
+      "line": 175,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49444,
+      "directive": "BANNER $00C124   $C124 holds Y integers 32,48,64,32,48,64,32,32. $C12C holds",
+      "line": 176,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49444,
+      "directive": "BANNER $00C124   slot thresholds 4,3,3,4,2,1,0,1: slot>=threshold is special.",
+      "line": 177,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49444,
+      "directive": "BANNER $00C124   $C134 holds speed fractions $40,$60,$80,$A0,$C0,$E0,$E0,$00,",
+      "line": 178,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49444,
+      "directive": "BANNER $00C124   each paired with integer 1 on the initialized ramp. Following",
+      "line": 179,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 49444,
+      "directive": "BANNER $00C124   zeros and shadow words remain data; no new code is recovered.",
+      "line": 180,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50088,
+      "directive": "COMMENT $00C3A8 Before the first hit, require pixel X in [119,270); after the hit this extra window is bypassed.",
+      "line": 182,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA SHIELD SELECTOR: CALLER SLOT IS NOT CLAMPED",
+      "line": 185,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA WHAT THE PLAYER SEES:",
+      "line": 186,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA   Normal turns select seven coordinated defender/shield poses.",
+      "line": 187,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA   The earlier clear-presentation calls have a separate RAM",
+      "line": 188,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA   aliasing path; no visible result is inferred from it here.",
+      "line": 189,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA HOW THE DATA IS REPRESENTED:",
+      "line": 190,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA   D2.W is the zero-extended SequenceFighterSlot, with no mask.",
+      "line": 191,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA   AdvanceRoundCycle leaves that byte $FF; $B714 can call this",
+      "line": 192,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA   entry before $B730 sets it to 1. If BonusPlayerHit is zero,",
+      "line": 193,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA   slot $FF reads joystick at $94F and state at $8F2, and writes",
+      "line": 194,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA   state $8F2, facing $782, pose $77C and X $77F. The pointer",
+      "line": 195,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA   aliases are later cleared at $B744. Preserve the original",
+      "line": 196,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50170,
+      "directive": "BANNER $00C3FA   ordering; initialized turn-state closure does not erase it.",
+      "line": 197,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50208,
+      "directive": "COMMENT $00C420 Multiply old state by nine, then ADD.B the category and MOVE.B into cleared D1: index=(9*state+category) AND 255.",
+      "line": 199,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50258,
+      "directive": "COMMENT $00C452 Normal state 0..6/facing 0..1 is closed under all sixteen masked joystick inputs; arbitrary states are not range-checked.",
+      "line": 200,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50366,
+      "directive": "COMMENT $00C4BE Joystick low nibble -> category: 0,0,0,0,0,6,4,5,0,2,0,1,0,8,7,3; fire is masked out.",
+      "line": 201,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50382,
+      "directive": "COMMENT $00C4CE Seven rows of nine bytes; only row 3 columns 7/8 use facing-relative markers $80/$82.",
+      "line": 202,
+      "path": "disassembly/annotations/ball-bonus-contracts.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406 ORDINARY SHIELD INPUT: NEUTRAL HOLDS THE CURRENT POSITION",
+      "line": 7,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406 WHAT THE PLAYER SEES:",
+      "line": 8,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   Releasing the joystick leaves the shield where it is.",
+      "line": 9,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   To return to center, move toward the opposite side and",
+      "line": 10,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   release when the centered pose is reached. Fire is ignored.",
+      "line": 11,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406 HOW THE DATA IS REPRESENTED:",
+      "line": 12,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   Mask to the active-low four direction bits. Neutral $F",
+      "line": 13,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   maps to column 3, which preserves every state 0..6; this",
+      "line": 14,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   input column must not be confused with center STATE 3.",
+      "line": 15,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   Upper-left/left/lower-left settle at states 0/1/2;",
+      "line": 16,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   upper-right/right/lower-right settle at 4/5/6. From a",
+      "line": 17,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   valid state each takes at most two selector calls. A right",
+      "line": 18,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   input from states 0..2, or left from 4..6, reaches state 3",
+      "line": 19,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   in one call; a held direction then continues past center.",
+      "line": 20,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   These are table-call bounds, not promises about VBlanks",
+      "line": 21,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 50182,
+      "directive": "BANNER $00C406   or the moment a new collision mask becomes active.",
+      "line": 22,
+      "path": "disassembly/annotations/ball-completion.cnf"
+    },
+    {
+      "address": 47014,
+      "directive": "COMMENT $00B7A6 Initialize $8DA to three. No field-specific consumer is established.",
+      "line": 229,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 47118,
+      "directive": "BANNER $00B80E AWARD BALL-BONUS COMPLETION",
+      "line": 231,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 47118,
+      "directive": "BANNER $00B80E After the scheduled balls finish without a hit, award 5000 points",
+      "line": 232,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 47118,
+      "directive": "BANNER $00B80E and show the success message. Deflections have earned 100 each.",
+      "line": 233,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 47118,
+      "directive": "BANNER $00B80E The gate tests hit=0, completion!=0 and active-ball count=0.",
+      "line": 234,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 47118,
+      "directive": "BANNER $00B80E It does not count deflections. The spawn count records births;",
+      "line": 235,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 47118,
+      "directive": "BANNER $00B80E shield slot 4 is excluded from the active-ball count.",
+      "line": 236,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 47118,
+      "directive": "BANNER $00B80E D0.B is zero here. Clear the award latch and load packed BCD $50",
+      "line": 237,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 47118,
+      "directive": "BANNER $00B80E hundreds before awarding to the current human fighter.",
+      "line": 238,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 47570,
+      "directive": "COMMENT $00B9D2 Views 0 and 2 bypass this option; the remaining normal view (1)",
+      "line": 240,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 47570,
+      "directive": "COMMENT $00B9D2 can substitute the alternate shield artwork.",
+      "line": 241,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 49508,
+      "directive": "BANNER $00C164 DRAW SHADOWS FOR THE FOUR BALL SLOTS",
+      "line": 271,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 49508,
+      "directive": "BANNER $00C164 Visit slots 3 down to 0 and call DrawBonusObjectShadow.",
+      "line": 272,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 49508,
+      "directive": "BANNER $00C164 A6 is VBlankFramebufferPtr+30720-4. This loop draws floor shadows;",
+      "line": 273,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 49508,
+      "directive": "BANNER $00C164 DrawAllBallSprites at $C2C6 draws the ball bitmaps separately.",
+      "line": 274,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 46854,
+      "directive": "BANNER $00B706 BALL BONUS: RUN EACH ELIGIBLE HUMAN TURN",
+      "line": 139,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 46854,
+      "directive": "BANNER $00B706 Prepare the bonus display and collision masks, then try player slots 1 and 0.",
+      "line": 140,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 46854,
+      "directive": "BANNER $00B706 Each active human controls the shield while four ball slots are serviced in",
+      "line": 141,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 46854,
+      "directive": "BANNER $00B706 VBlank. Completion awards 5,000 points; a body hit starts a reaction.",
+      "line": 142,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 46854,
+      "directive": "BANNER $00B706 After both slots, restore the normal scene and fight speed.",
+      "line": 143,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 46922,
+      "directive": "BANNER $00B74A START ONE BALL-BONUS PLAYER TURN",
+      "line": 145,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 46922,
+      "directive": "BANNER $00B74A Skip a slot without human control. Reset the four ball objects, player hit",
+      "line": 146,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 46922,
+      "directive": "BANNER $00B74A state, shield state and spawn parameters; show the start message, then enable",
+      "line": 147,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 46922,
+      "directive": "BANNER $00B74A ball service and enter the outcome loop.",
+      "line": 148,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47092,
+      "directive": "BANNER $00B7F4 WAIT FOR BALL-BONUS SUCCESS OR FAILURE",
+      "line": 150,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47092,
+      "directive": "BANNER $00B7F4 Service and publish bonus frames. A player hit takes the failure path.",
+      "line": 151,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47092,
+      "directive": "BANNER $00B7F4 Otherwise success requires spawning complete and the active-object count zero.",
+      "line": 152,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47180,
+      "directive": "BANNER $00B84C BEGIN THE BALL-BONUS HIT REACTION",
+      "line": 154,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47180,
+      "directive": "BANNER $00B84C Install the selected reaction move for the current player, then keep presenting",
+      "line": 155,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47180,
+      "directive": "BANNER $00B84C frames until the reaction/recovery state and remaining objects have drained.",
+      "line": 156,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47300,
+      "directive": "BANNER $00B8C4 LEAVE THE BALL BONUS",
+      "line": 158,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47300,
+      "directive": "BANNER $00B8C4 Wait, clear the bonus presentation and collision masks, disable ball service,",
+      "line": 159,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47300,
+      "directive": "BANNER $00B8C4 restore the saved fight speed and scene, then return to ordinary fight mode.",
+      "line": 160,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47422,
+      "directive": "BANNER $00B93E SERVICE ONE FOREGROUND BALL-BONUS FRAME",
+      "line": 162,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47422,
+      "directive": "BANNER $00B93E Restore the scene, read shield input, update the player, draw shield/fighter,",
+      "line": 163,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47422,
+      "directive": "BANNER $00B93E balls and shadows, publish the frame, then service pose sounds.",
+      "line": 164,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47422,
+      "directive": "BANNER $00B93E Ball physics and spawning run separately from VBlank.",
+      "line": 165,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47464,
+      "directive": "BANNER $00B968 PUBLISH THE BALL-BONUS FRAME",
+      "line": 167,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47464,
+      "directive": "BANNER $00B968 Wait for the frame boundary, swap display/draw buffers and publish the selected",
+      "line": 168,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47464,
+      "directive": "BANNER $00B968 framebuffer for the VBlank object and collision services.",
+      "line": 169,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47482,
+      "directive": "BANNER $00B97A DRAW THE CURRENT SHIELD VIEW",
+      "line": 171,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47482,
+      "directive": "BANNER $00B97A Use the selected shield view, coarse X/Y and facing tables to paint the shield.",
+      "line": 172,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47482,
+      "directive": "BANNER $00B97A When BallShieldDrawEnabled is nonzero, the shared painter also records its",
+      "line": 173,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47482,
+      "directive": "BANNER $00B97A one-bit opacity in the shield collision bitmap.",
+      "line": 174,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47618,
+      "directive": "BANNER $00BA02 CLEAR THE SHARED BONUS OBJECT ARRAYS",
+      "line": 176,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47618,
+      "directive": "BANNER $00BA02 D1 is the highest slot index. Visit slots down to zero and clear active flags,",
+      "line": 177,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47618,
+      "directive": "BANNER $00BA02 positions, velocities, gravity, sprite state, saved framebuffers and shadows.",
+      "line": 178,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47618,
+      "directive": "BANNER $00BA02 This routine is shared by ball and bomb setup.",
+      "line": 179,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47758,
+      "directive": "BANNER $00BA8E VBLANK SERVICE FOR THE FOUR BALL SLOTS",
+      "line": 181,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47758,
+      "directive": "BANNER $00BA8E Return unless ball service is enabled. Visit slots 0 through 3, handling",
+      "line": 182,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47758,
+      "directive": "BANNER $00BA8E shield/body contacts before movement and sprite-phase changes. Count active",
+      "line": 183,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47758,
+      "directive": "BANNER $00BA8E objects, then run the spawner. Slot order is part of the behavior.",
+      "line": 184,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47862,
+      "directive": "BANNER $00BAF6 HANDLE THE FIRST SHIELD CONTACT FOR A BALL",
+      "line": 186,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47862,
+      "directive": "BANNER $00BAF6 If the shield-contact byte is set and the handled bit is clear, reverse X",
+      "line": 187,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47862,
+      "directive": "BANNER $00BAF6 velocity, set the handled flag and request the deflection sound. Shield contact",
+      "line": 188,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47862,
+      "directive": "BANNER $00BAF6 is tested before fighter-body contact for the same slot.",
+      "line": 189,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47952,
+      "directive": "BANNER $00BB50 HANDLE BALL CONTACT WITH THE FIGHTER",
+      "line": 191,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47952,
+      "directive": "BANNER $00BB50 Ignore a ball already marked handled. On the first body contact, set the player",
+      "line": 192,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47952,
+      "directive": "BANNER $00BB50 hit state, choose a reaction from ball direction and fighter facing, alter the",
+      "line": 193,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47952,
+      "directive": "BANNER $00BB50 ball velocity and queue the hit sound. The ball remains active.",
+      "line": 194,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48174,
+      "directive": "BANNER $00BC2E UPDATE ONE BALL AFTER CONTACT HANDLING",
+      "line": 196,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48174,
+      "directive": "BANNER $00BC2E Run the shared 8.8 motion helper. If the slot remains active, advance its",
+      "line": 197,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48174,
+      "directive": "BANNER $00BC2E sprite phase. Movement, collision results and drawing state are separate arrays.",
+      "line": 198,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48228,
+      "directive": "BANNER $00BC64 ADVANCE A BALL SPRITE PHASE",
+      "line": 200,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48228,
+      "directive": "BANNER $00BC64 Use the slot flags and master tick to change the phase and sometimes the sprite",
+      "line": 201,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48228,
+      "directive": "BANNER $00BC64 kind. Phase and kind select artwork only; they do not change the physics.",
+      "line": 202,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48348,
+      "directive": "BANNER $00BCDC INTEGRATE ONE BONUS OBJECT IN SPLIT 8.8 FORMAT",
+      "line": 204,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48348,
+      "directive": "BANNER $00BCDC Add gravity to vertical velocity, then velocity to Y and X using separate",
+      "line": 205,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48348,
+      "directive": "BANNER $00BCDC fraction and integer bytes. Apply floor reflection, optional damping and the",
+      "line": 206,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48348,
+      "directive": "BANNER $00BCDC unreflected Y retirement test in the original branch order.",
+      "line": 207,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48958,
+      "directive": "BANNER $00BF3E SPAWN A BALL WHEN DISTANCE AND SLOT STATE ALLOW IT",
+      "line": 209,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48958,
+      "directive": "BANNER $00BF3E Accumulate travelled distance, find a free slot and choose side, height, kind,",
+      "line": 210,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48958,
+      "directive": "BANNER $00BF3E phase and signed 8.8 velocity. Later spawns raise speed and gravity through",
+      "line": 211,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 48958,
+      "directive": "BANNER $00BF3E difficulty tables. The four selectors use different state and random samples.",
+      "line": 212,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 49862,
+      "directive": "BANNER $00C2C6 DRAW THE FOUR BALL SPRITES",
+      "line": 214,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 49862,
+      "directive": "BANNER $00C2C6 For each active slot, combine coarse X with the top fraction bit, add the fixed",
+      "line": 215,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 49862,
+      "directive": "BANNER $00C2C6 Y origin and paint eleven rows. Save the framebuffer base for later restoration",
+      "line": 216,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 49862,
+      "directive": "BANNER $00C2C6 and contact tests. Shadows are handled by a separate loop.",
+      "line": 217,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 49964,
+      "directive": "BANNER $00C32C BUILD BALL CONTACT RESULTS",
+      "line": 219,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 49964,
+      "directive": "BANNER $00C32C Clear four fighter-contact and four shield-contact bytes. For each eligible",
+      "line": 220,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 49964,
+      "directive": "BANNER $00C32C ball, test up to eleven rows against two independent 320 by 200 one-bit maps.",
+      "line": 221,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 49964,
+      "directive": "BANNER $00C32C D0 reports fighter overlap and D1 reports shield overlap.",
+      "line": 222,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50156,
+      "directive": "BANNER $00C3EC SELECT ONE OF SEVEN SHIELD/FIGHTER POSES",
+      "line": 224,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50156,
+      "directive": "BANNER $00C3EC Remap the joystick code, then use current state and input in a 7 by 9 transition",
+      "line": 225,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50156,
+      "directive": "BANNER $00C3EC table. Parallel tables choose shield art, shield position, fighter position,",
+      "line": 226,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 50156,
+      "directive": "BANNER $00C3EC facing and fighter pose. A player hit freezes this selector.",
+      "line": 227,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 47888,
+      "directive": "COMMENT $00BB10 Shield contact requests $0B for graphic kind 7, otherwise $0F; no cooldown test here.",
+      "line": 56,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 47620,
+      "directive": "COMMENT $00BA04 Reset only ten selected byte fields per slot; Y fraction, other arrays and saved pointers are not cleared here.",
+      "line": 108,
+      "path": "disassembly/annotations/label-audit-bonus.cnf"
+    },
+    {
+      "address": 48732,
+      "directive": "COMMENT $00BE5C Only the below-floor path tests Y >= 104 here; reflected-floor paths bypass this test.",
+      "line": 112,
+      "path": "disassembly/annotations/label-audit-bonus.cnf"
+    },
+    {
+      "address": 47358,
+      "directive": "BANNER $00B8FE CLEAR THE CURRENT BONUS PRESENTATION IN BOTH BUFFER CYCLES",
+      "line": 77,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47358,
+      "directive": "BANNER $00B8FE WHAT THE PLAYER SEES:",
+      "line": 78,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47358,
+      "directive": "BANNER $00B8FE   The screen is refreshed during transitions between shield turns.",
+      "line": 79,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47358,
+      "directive": "BANNER $00B8FE HOW THE DATA IS REPRESENTED:",
+      "line": 80,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47358,
+      "directive": "BANNER $00B8FE   Set all three fighter poses to $57 and X anchors to $88, clear",
+      "line": 81,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47358,
+      "directive": "BANNER $00B8FE   the shield-display flag $6A6 and scene hold, hide the message,",
+      "line": 82,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47358,
+      "directive": "BANNER $00B8FE   and call ServiceBonusFrame twice to visit both screen buffers.",
+      "line": 83,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47358,
+      "directive": "BANNER $00B8FE   With no player hit, each service can select shield/fighter poses",
+      "line": 84,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47358,
+      "directive": "BANNER $00B8FE   again. The early call at $B714 precedes player-slot/state setup;",
+      "line": 85,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47358,
+      "directive": "BANNER $00B8FE   the initial empty-pose stores are not an unconditional final state.",
+      "line": 86,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47706,
+      "directive": "BANNER $00BA5A QUEUE A SOUND FOR TWO BONUS HIT-REACTION POSES",
+      "line": 90,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47706,
+      "directive": "BANNER $00BA5A WHAT THE PLAYER SEES:",
+      "line": 91,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47706,
+      "directive": "BANNER $00BA5A   A bonus hit can trigger its sound shortly after the pose changes.",
+      "line": 92,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47706,
+      "directive": "BANNER $00BA5A HOW THE DATA IS REPRESENTED:",
+      "line": 93,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47706,
+      "directive": "BANNER $00BA5A   SequenceFighterSlot selects the pose byte. Pose $2E queues ID",
+      "line": 94,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47706,
+      "directive": "BANNER $00BA5A   $0D; pose $2A queues $0E, both with a delay of three service",
+      "line": 95,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 47706,
+      "directive": "BANNER $00BA5A   ticks. Other poses leave the shared delayed-sound latch alone.",
+      "line": 96,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2 NEGATE A SPLIT SIGNED 8.8 VELOCITY",
+      "line": 98,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2 WHAT THE PLAYER SEES:",
+      "line": 99,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2   An impact can reverse vertical or horizontal movement.",
+      "line": 100,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2 HOW THE DATA IS REPRESENTED:",
+      "line": 101,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2   D1 selects the object slot. $BEB2 negates Y velocity; $BEDA",
+      "line": 102,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2   negates X. Complement/add-one starts in the fractional byte,",
+      "line": 103,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2   and ADDX carries into the complemented signed integer byte.",
+      "line": 104,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2   The components live in separate arrays, not adjacent words.",
+      "line": 105,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2   D0/D3/A0 are scratch; D1 is unchanged.",
+      "line": 106,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49544,
+      "directive": "BANNER $00C188 RESTORE A PREVIOUS SHADOW BEFORE REDRAWING IT",
+      "line": 119,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49544,
+      "directive": "BANNER $00C188 WHAT THE PLAYER SEES:",
+      "line": 120,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49544,
+      "directive": "BANNER $00C188   An object's old floor mark is removed before its replacement.",
+      "line": 121,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49544,
+      "directive": "BANNER $00C188 HOW THE DATA IS REPRESENTED:",
+      "line": 122,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49544,
+      "directive": "BANNER $00C188   CurrentBonusObjectSlot indexes the saved shadow pointer at",
+      "line": 123,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49544,
+      "directive": "BANNER $00C188   $7A2. A nonzero pointer restores eight four-byte rows in one",
+      "line": 124,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49544,
+      "directive": "BANNER $00C188   plane from BackgroundBitmap, then enters the shared shadow",
+      "line": 125,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49544,
+      "directive": "BANNER $00C188   drawing path with a slightly different height origin.",
+      "line": 126,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49636,
+      "directive": "BANNER $00C1E4 DRAW AN EIGHT-ROW BONUS-OBJECT SHADOW",
+      "line": 128,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49636,
+      "directive": "BANNER $00C1E4 WHAT THE PLAYER SEES:",
+      "line": 129,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49636,
+      "directive": "BANNER $00C1E4   Objects near the floor cast a small position-dependent mark.",
+      "line": 130,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49636,
+      "directive": "BANNER $00C1E4 HOW THE DATA IS REPRESENTED:",
+      "line": 131,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49636,
+      "directive": "BANNER $00C1E4   CurrentBonusObjectSlot selects coarse X and integer Y. Height",
+      "line": 132,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49636,
+      "directive": "BANNER $00C1E4   chooses an overlapping word window near $C14C; the helper draws",
+      "line": 133,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49636,
+      "directive": "BANNER $00C1E4   only within its near-floor threshold. X determines a bit shift",
+      "line": 134,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49636,
+      "directive": "BANNER $00C1E4   and left/right clipping mask. A6 supplies the destination base.",
+      "line": 135,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 49636,
+      "directive": "BANNER $00C1E4   Mode 7 records the pointer only for nonzero horizontal velocity.",
+      "line": 136,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 50480,
+      "directive": "BANNER $00C530 SHIELD STATES: DRAWING-POSE IDS, NOT NORMAL MOVE STREAMS",
+      "line": 34,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 50480,
+      "directive": "BANNER $00C530 WHAT THE PLAYER SEES:",
+      "line": 35,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 50480,
+      "directive": "BANNER $00C530   In the ball bonus, the defender changes body pose with the",
+      "line": 36,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 50480,
+      "directive": "BANNER $00C530   shield's upper, middle, lower and center positions.",
+      "line": 37,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 50480,
+      "directive": "BANNER $00C530 HOW THE DATA IS REPRESENTED:",
+      "line": 38,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 50480,
+      "directive": "BANNER $00C530   Exactly seven pose bytes: $18,$23,$22,$3A,$18,$23,$22.",
+      "line": 39,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 50480,
+      "directive": "BANNER $00C530   Shield states 0/4 choose $18; states 1/5 choose $23.",
+      "line": 40,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 50480,
+      "directive": "BANNER $00C530   Those two drawable poses are absent from normal move streams.",
+      "line": 41,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 50480,
+      "directive": "BANNER $00C530   State 2/6 uses $22 and state 3 uses $3A, both shared poses.",
+      "line": 42,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 50480,
+      "directive": "BANNER $00C530   The following byte at $C537 is padding, not an eighth state.",
+      "line": 43,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 50232,
+      "directive": "COMMENT $00C438 Transition bytes $80/$82 resolve as 4*(oldFacing XOR 1)+(byte&3).",
+      "line": 44,
+      "path": "disassembly/annotations/special-poses.cnf"
+    },
+    {
+      "address": 48928,
+      "directive": "BANNER $00BF20 OPTIONAL HORIZONTAL DAMPING",
+      "line": 242,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 48928,
+      "directive": "BANNER $00BF20 Halve the split signed 8.8 X velocity using ASR on the integer byte",
+      "line": 243,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 48928,
+      "directive": "BANNER $00BF20 and ROXR on the fraction. Negative odd values round downward.",
+      "line": 244,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 48928,
+      "directive": "BANNER $00BF20 D1 selects the slot and is unchanged; D0/A0 are scratch.",
+      "line": 245,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 48928,
+      "directive": "BANNER $00BF20 The sole established caller requires floor reflection and flag $04.",
+      "line": 246,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 48928,
+      "directive": "BANNER $00BF20 Reviewed initialized ball/bomb flag writers do not produce that bit.",
+      "line": 247,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 48928,
+      "directive": "BANNER $00BF20 This is a gated shared-physics helper, not an isolated no-caller routine.",
+      "line": 248,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E BONUS LOOKUP BYTES THAT PREVIOUSLY RESEMBLED INSTRUCTIONS",
+      "line": 37,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E WHAT THE PLAYER SEES:",
+      "line": 38,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E   Contact chooses fighter reaction $11 or $12. In ball mode,",
+      "line": 39,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E   a separate facing lookup gives object slot 4 its X velocity.",
+      "line": 40,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E HOW THE DATA IS REPRESENTED:",
+      "line": 41,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E   Three two-byte arrays follow the RTS at $BC5C: reaction IDs",
+      "line": 42,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E   $11,$12; integer velocity bytes $00,$FF; fraction bytes",
+      "line": 43,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E   $40,$C0. The latter pair represents +0.25 or -0.25 in",
+      "line": 44,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E   signed 8.8 X units. Readers are $BC1E/$CF08, $BBCA and",
+      "line": 45,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E   $BBD6 respectively. In particular $40C0 is table data,",
+      "line": 46,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48222,
+      "directive": "BANNER $00BC5E   not an executed MOVE SR,D0. Code resumes at $BC64.",
+      "line": 47,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48340,
+      "directive": "BANNER $00BCD4 BALL SPRITE-KIND TOGGLE: EIGHT BYTE ENTRIES",
+      "line": 51,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48340,
+      "directive": "BANNER $00BCD4 WHAT THE PLAYER SEES:",
+      "line": 52,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48340,
+      "directive": "BANNER $00BCD4   An enabled ball appearance switches between kinds 0 and 1",
+      "line": 53,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48340,
+      "directive": "BANNER $00BCD4   on selected ticks; stored kinds 2..7 map to themselves.",
+      "line": 54,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48340,
+      "directive": "BANNER $00BCD4 HOW THE DATA IS REPRESENTED:",
+      "line": 55,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48340,
+      "directive": "BANNER $00BCD4   Bytes are 1,0,2,3,4,5,6,7 after the RTS at $BCD2. At $BCCC,",
+      "line": 56,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48340,
+      "directive": "BANNER $00BCD4   the current kind selects one byte when object flag bit 5 is",
+      "line": 57,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48340,
+      "directive": "BANNER $00BCD4   set and (MasterVBlankTick AND 7)=0. No bound check is added",
+      "line": 58,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48340,
+      "directive": "BANNER $00BCD4   to that original indexed read. $0100 is not a BTST opcode",
+      "line": 59,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48340,
+      "directive": "BANNER $00BCD4   on the established path. Code resumes at $BCDC.",
+      "line": 60,
+      "path": "disassembly/annotations/exception-transfers.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02 HALVE A SPLIT SIGNED 8.8 VELOCITY",
+      "line": 82,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02 WHAT THE PLAYER SEES:",
+      "line": 83,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02   Bounces or impacts can reduce an object's speed.",
+      "line": 84,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02 HOW THE DATA IS REPRESENTED:",
+      "line": 85,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02   $BF02 halves Y; $BF20 halves X. ASR on the signed integer byte",
+      "line": 86,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02   feeds its low bit through X into ROXR on the fractional byte.",
+      "line": 87,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02   This is one arithmetic right shift of the combined 16-bit",
+      "line": 88,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02   value, including downward rounding of negative odd values.",
+      "line": 89,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02   D1 selects the slot and is unchanged; D0/A0 are scratch.",
+      "line": 90,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    }
+  ],
+  "schema": "ikplus-r56-ball-shield-bonus-history-v1",
+  "source_revision": "R55",
+  "topic": "Ball-and-shield bonus"
+}

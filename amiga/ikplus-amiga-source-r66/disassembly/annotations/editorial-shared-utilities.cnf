@@ -1,0 +1,208 @@
+; Current contracts for shared low-level utility routines.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/shared-utilities-r59.json.
+
+
+BANNER $001DF4 MIRROR ONE PREPARED FIGHTER PACKET OFFSET
+BANNER $001DF4 Input D0.L must contain a zero-extended prepared offset row*160+c. DIVU
+BANNER $001DF4 reads the full longword; ANDI.W #$FFFF does not establish that precondition.
+BANNER $001DF4 Return D0.W=row*160+(8-c). D1.W is preserved, but its upper word becomes the
+BANNER $001DF4 division quotient because the routine saves and restores only D1.W. CCR is
+BANNER $001DF4 scratch.
+
+BANNER $001E10 REVERSE ONE 16-BIT WORD
+BANNER $001E10 Input/output: D0.W. Sixteen ROXR/ROXL steps reverse the bit order; D0 upper
+BANNER $001E10 is unchanged and the result does not depend on incoming X. D1.W and D2.W are
+BANNER $001E10 preserved, but MOVEM.W restores their full registers with sign extension.
+BANNER $001E10 The condition codes, including X, are not preserved.
+
+BANNER $001E2A CONVERT A STORED FIGHTER OFFSET TO A PREPARED BYTE COLUMN
+BANNER $001E2A Input D0.W is zero-extended, divided by 160, and returned as
+BANNER $001E2A row*160+floor(remainder/4) in D0.L. Stored columns 0,8,16,24,32 therefore
+BANNER $001E2A become prepared byte columns 0,2,4,6,8. D1-D4 are preserved as longwords;
+BANNER $001E2A condition codes are scratch.
+
+BANNER $0028C8 CAPTURE THE 160 BY 40 TITLE MASK AND ITS REFLECTION
+BANNER $0028C8 Input A1 points at the normal output. The source is the fixed 320 by 80
+BANNER $0028C8 fighter mask. Read alternate source rows and select every other X pixel,
+BANNER $0028C8 producing 800 bytes; write a second copy in reflected word/bit order. This
+BANNER $0028C8 is point sampling, not averaging. D0-D7/A0-A6 are fully preserved.
+
+BANNER $00290C CAPTURE THE 80 BY 20 TITLE MASK AND ITS REFLECTION
+BANNER $00290C Input A0 points at the normal half-size mask and A1 at the normal output.
+BANNER $00290C Again read alternate rows and every other X pixel, producing 200 bytes plus
+BANNER $00290C a reflected copy. This is point sampling. D0-D7/A0-A6 are fully preserved.
+
+BANNER $00294A DECIMATE TWO MASK WORDS TO ONE OUTPUT WORD
+BANNER $00294A Inputs D0.W and D1.W are adjacent 16-pixel words. Select source bits
+BANNER $00294A 14,12,...,0 from D0 into the result high byte and the same bits from D1 into
+BANNER $00294A the low byte. Return only D0.W as the contract result; D0/D1 upper halves
+BANNER $00294A and the condition codes are scratch.
+
+BANNER $00299C REVERSE ONE 16-BIT TITLE-MASK WORD
+BANNER $00299C Input D0.W; return the bit-reversed word in both D0.W and D1.W. Sixteen
+BANNER $00299C shifts remove the old D1.W contents, so they do not affect the result. The
+BANNER $00299C high words of D0 and D1 are retained; condition codes are scratch. The
+BANNER $00299C caller also reverses word order to reflect the complete row.
+
+BANNER $0052A0 LOCATE ONE 16 BY 13 TITLE-PUZZLE TILE
+BANNER $0052A0 Inputs: A0 sheet base and D0.W tile index. For the legal range 0..59, return
+BANNER $0052A0 A0+2*(index mod 10)+2080*floor(index/10). D0-D2 and CCR are scratch. There
+BANNER $0052A0 is no range check. Word-sized products and signed indexed LEA offsets can
+BANNER $0052A0 wrap or address before the base for out-of-domain values.
+
+BANNER $00773C WAIT FOR VBLANK LOW-BYTE CHANGES
+BANNER $00773C Input D1.W is the requested change count. GameMode zero returns immediately;
+BANNER $00773C otherwise the routine waits for max(1,D1.W) observed changes of
+BANNER $00773C MasterVBlankTick. D1.W is consumed to zero for a nonzero request. D0.B and
+BANNER $00773C CCR are scratch. There is no timeout; the inner poll does not recheck
+BANNER $00773C GameMode, and a complete low-byte wrap between reads can look unchanged.
+
+BANNER $007746 INNER VBLANK-BYTE POLL
+BANNER $007746 Sample MasterVBlankTick, spin until its low byte differs, then
+BANNER $007746 test/decrement D1.W. Further iterations branch through WaitVBlankTicks and
+BANNER $007746 recheck GameMode. This internal entry does not perform the initial mode-zero
+BANNER $007746 test itself.
+
+BANNER $00775C WAIT FOR AN INCLUSIVE RASTER-LINE RANGE
+BANNER $00775C Inputs D0.W/D1.W are the low/high vertical lines. Poll the nine-bit VPOSR
+BANNER $00775C position until D0.W <= line <= D1.W. D0 and D1 are unchanged; D3 and CCR are
+BANNER $00775C scratch. There is no timeout, and low>high is not interpreted as a range
+BANNER $00775C that wraps through line zero.
+
+BANNER $008D5E LOCATE ONE BYTE COLUMN IN THE MESSAGE BAND
+BANNER $008D5E Read SharedScratchByte1 as an unsigned column and DrawFramebufferPtr as the
+BANNER $008D5E current base. Return D0.L=column and A0=base+$4920+column. No clamp or wrap
+BANNER $008D5E is applied. All other general registers are unchanged.
+
+BANNER $008D72 PAINT A BYTE MASK THROUGH FOUR PLANES
+BANNER $008D72 Inputs: A0 plane-0 byte, D0.B pixel mask, D4-D7 color-bit masks and D3.W a
+BANNER $008D72 raw DBF counter. Each plane receives (old & ~mask) | (mask & colorMask). The
+BANNER $008D72 body-first loop paints unsigned16(D3.W)+1 rows; $FFFF means 65,536. A0
+BANNER $008D72 advances 160 bytes per row. D4-D7 are unchanged. D0-D3 low words are
+BANNER $008D72 restored, but MOVEM.W sign-extends their full register results.
+
+BANNER $009722 CLEAR FORTY-BYTE ROWS
+BANNER $009722 Inputs A0 destination and D7.W raw DBF counter. Write ten zero longwords per
+BANNER $009722 row and advance A0 by 40. The body-first loop clears D7.W+1 rows; $FFFF
+BANNER $009722 means 65,536 rows. Return D1.L=0 and D7.W=$FFFF; no registers are saved and
+BANNER $009722 there is no bounds check.
+
+BANNER $00978A COPY A ONE-BIT MASK TO ALL FOUR DISPLAY PLANES
+BANNER $00978A Inputs A0 packed 40-byte source rows, A1 interleaved four-plane destination
+BANNER $00978A and D7.W raw DBF row counter. Copy each of twenty words to plane offsets
+BANNER $00978A 0,40,80,120. A0 advances 40 and A1 advances 160 bytes per row. D0.W and D6.W
+BANNER $00978A are scratch; D7 is consumed. Only the two residual display wrappers are
+BANNER $00978A established callers.
+
+BANNER $00AF00 CLEAR THE FIXED FIGHTER RESTORATION LIST
+BANNER $00AF00 Read RestoreListBasePtr and clear exactly 360 bytes with ten predecrement
+BANNER $00AF00 MOVEM stores. This covers sixty six-byte records and their terminators.
+BANNER $00AF00 Return A3 at the list base with D0-D7 and A0 all zero. RestoreListCursor is
+BANNER $00AF00 not changed; A1,A2,A4-A6 are untouched.
+
+BANNER $00AF44 CLEAR FLOOR-SHADOW ROWS IN THE STORED BACKGROUND
+BANNER $00AF44 Select BackgroundBitmap as the bitmap base, call the shared plane-zero
+BANNER $00AF44 clear, and return. The shared body clears screen rows 192..199 only.
+
+BANNER $00AF52 CLEAR FLOOR-SHADOW ROWS IN THE DRAWING BUFFER
+BANNER $00AF52 Load DrawFramebufferPtr as the bitmap base and fall through to the shared
+BANNER $00AF52 plane-zero clear. There is no separate save/restore wrapper.
+
+BANNER $00AF56 CLEAR PLANE ZERO IN BITMAP ROWS 192 THROUGH 199
+BANNER $00AF56 Input A0 bitmap base. Clear 40 bytes in plane 0, skip the other 120 bytes,
+BANNER $00AF56 and repeat for eight rows. Planes 1..3 are unchanged. Return A0=base+32000,
+BANNER $00AF56 D0.L=0 and D1.W=$FFFF; D1 upper is retained. No registers are preserved.
+
+BANNER $00BCDC ADVANCE ONE BONUS OBJECT IN SPLIT SIGNED 8.8 FORMAT
+BANNER $00BCDC CurrentBonusObjectSlot selects parallel integer/fraction arrays. Add gravity
+BANNER $00BCDC to Y velocity, velocity to Y position, handle floor reflection/damping, then
+BANNER $00BCDC integrate X. Fractional byte additions carry into signed integer bytes via
+BANNER $00BCDC X. Floor reflection changes only the integer Y byte; its fraction is
+BANNER $00BCDC retained. The floor test precedes the unreflected Y>=104 retirement test.
+BANNER $00BCDC Integrated X outside 3..182 retires the object. D0-D3/A0-A4 and CCR are
+BANNER $00BCDC scratch.
+
+BANNER $00BEB2 NEGATE THE SELECTED Y VELOCITY AS ONE SPLIT 8.8 VALUE
+BANNER $00BEB2 Input D1.W slot index. Complement fraction and integer bytes, add one to the
+BANNER $00BEB2 fraction, and propagate carry to the integer: ordinary 16-bit two-complement
+BANNER $00BEB2 negation across separate arrays. D1 is unchanged; D0,D3,A0 and CCR are
+BANNER $00BEB2 scratch.
+
+BANNER $00BEDA NEGATE THE SELECTED X VELOCITY AS ONE SPLIT 8.8 VALUE
+BANNER $00BEDA Input D1.W slot index. Apply the same two-complement operation to the
+BANNER $00BEDA separate X fraction and integer arrays. D1 is unchanged; D0,D3,A0 and CCR
+BANNER $00BEDA are scratch.
+
+BANNER $00BF02 HALVE THE SELECTED Y VELOCITY
+BANNER $00BF02 Input D1.W slot index. ASR the signed integer byte, then ROXR the fraction
+BANNER $00BF02 through X. Together this is an arithmetic right shift of the signed 8.8
+BANNER $00BF02 value; negative odd values round downward. D1 is unchanged; D0,A0 and CCR
+BANNER $00BF02 are scratch.
+
+BANNER $00BF20 HALVE THE SELECTED X VELOCITY
+BANNER $00BF20 Input D1.W slot index. Apply the same combined arithmetic right shift to the
+BANNER $00BF20 separate X integer/fraction arrays. D1 is unchanged; D0,A0 and CCR are
+BANNER $00BF20 scratch.
+
+BANNER $019B92 RESTORE A FOUR-BYTE-WIDE SCENERY STRIP
+BANNER $019B92 Inputs: D1.L full destination address and D6.W raw DBF row counter. Source
+BANNER $019B92 is BackgroundBitmap+(D1.L & $7FFE). Copy one longword in each of four planes
+BANNER $019B92 per row, then advance source/destination 160 bytes. $FFFF means 65,536 rows.
+BANNER $019B92 D0-D3,D6,A0,A1 are fully preserved; CCR is not. There is no clipping.
+
+BANNER $01BCA8 RESTORE MASKED BACKGROUND: PIXEL-X ENTRY
+BANNER $01BCA8 Inputs: A0 four-plane artwork, A1 destination bitmap base, D1 pixel X, D2 Y
+BANNER $01BCA8 and positive D6 row count. X is reduced modulo 512; shift=X&15. The common
+BANNER $01BCA8 path clips to rows 0..199 and fixed left/interior/right X buckets, then
+BANNER $01BCA8 copies clean BackgroundBitmap pixels only where the artwork is opaque.
+BANNER $01BCA8 D0-D7/A0-A6 are fully preserved. A zero row count is outside the contract.
+
+BANNER $01BCBC RESTORE MASKED BACKGROUND: COARSE-X ENTRY
+BANNER $01BCBC Inputs match the pixel-X entry except D1 is an unsigned eight-bit coordinate
+BANNER $01BCBC in two-pixel units; shift=2*(D1&7). It joins the same clipping and
+BANNER $01BCBC background copy path. D0-D7/A0-A6 are fully preserved. A zero row count is
+BANNER $01BCBC outside the contract.
+
+BANNER $01BD5C RESTORE PREPARED MASKED BACKGROUND ROWS
+BANNER $01BD5C Internal inputs: A0 artwork, A1 destination, A2 clean background, D5 clip
+BANNER $01BD5C mask, D7 shift and D6 raw DBF count. OR four artwork planes to opacity M and
+BANNER $01BD5C write (old & ~M) | (background & M) in all four destination planes. A0/A1/A2
+BANNER $01BD5C advance 160 bytes per row; D0,D1,D4,D6 and CCR are scratch. The public
+BANNER $01BD5C wrappers provide full register preservation.
+
+BANNER $01BDBA INTERSECT SPRITE OPACITY WITH TWO ONE-BIT CONTACT IMAGES
+BANNER $01BDBA Inputs: A0 four-plane artwork, A1 display address, D1 nine-bit pixel X, D2
+BANNER $01BDBA eight-bit Y and positive D6 row count. A5=0 uses fixed edge masks; nonzero
+BANNER $01BDBA A5 selects the scenery stencil and is also its per-row increment. Return
+BANNER $01BDBA accumulated overlap bitsets in D0 (fighter image) and D1 (secondary image),
+BANNER $01BDBA or both zero. D2-D7/A0-A6 are preserved; CCR is scratch. The results are bit
+BANNER $01BDBA masks, not pixel counts.
+
+BANNER $01BDCE ALTERNATE CONTACT TEST ENTRY FOR COARSE X
+BANNER $01BDCE Inputs and outputs match IntersectCollisionBitplanes, but D1 is an unsigned
+BANNER $01BDCE eight-bit coordinate in two-pixel units and shift=2*(D1&7). The same
+BANNER $01BDCE clipping and overlap loop follows. No caller to this alternate entry is
+BANNER $01BDCE established.
+
+BANNER $01BEF0 CLEAR PIXELS UNDER A ONE-WORD-WIDE SPRITE MASK
+BANNER $01BEF0 Inputs: A0 one mask word per 160-byte artwork row, A1 destination base, D1
+BANNER $01BEF0 pixel X, D2 12-bit Y and positive D6 row count. After edge/bottom clipping,
+BANNER $01BEF0 AND the inverse aligned mask into all four display planes. This clears to
+BANNER $01BEF0 palette index zero; it does not restore background or update contact images.
+BANNER $01BEF0 D0-D7/A0-A2 and CCR are scratch; A3-A6 are unchanged.
+
+BANNER $01BFA8 OR BACKGROUND PIXELS THROUGH A ONE-WORD SPRITE MASK
+BANNER $01BFA8 Inputs follow the silhouette-clear layout, but Y is reduced to eight bits.
+BANNER $01BFA8 For each plane perform old | (BackgroundBitmap & alignedMask); this is not a
+BANNER $01BFA8 masked replacement and assumes any unwanted destination bits were cleared.
+BANNER $01BFA8 D0-D7/A0-A2 and CCR are scratch; A3-A6 are unchanged. No direct caller to
+BANNER $01BFA8 this standalone entry is established.
+
+BANNER $01C076 OR BACKGROUND AND TEST TWO SPRITE-CONTACT IMAGES
+BANNER $01C076 Inputs: A0 one-word mask rows, A1 destination base, D1 pixel X, D2 eight-bit
+BANNER $01C076 Y and positive D6 row count. OR selected background bits into four planes
+BANNER $01C076 while accumulating fighter-mask overlap in D3 and secondary-mask overlap in
+BANNER $01C076 D4. D3/D4 return bit masks, not counts; full rejection clears both. D2 is
+BANNER $01C076 only a combined result after the completed loop. D0-D7/A0-A4 and CCR are
+BANNER $01C076 scratch; A5/A6 are unchanged.

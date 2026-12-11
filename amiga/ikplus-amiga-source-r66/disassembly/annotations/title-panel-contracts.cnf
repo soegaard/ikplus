@@ -1,0 +1,58 @@
+; R14: fixed title-panel rectangles, mask composition and boundary rows.
+; Existing CODE/PTRS declarations and all established names are retained.
+; Addresses outside the image remain original external equates; their exact
+; screen coordinates are documented at the consuming instructions instead.
+
+LABEL ClearTitleScreenBlock $004EBC
+LABEL RequestAdvanceAfterTitleScreenClear $004ED0
+LABEL FillTitleCenterPanelRow $0050D2
+LABEL FillTitleUpperPaletteFromBlackSource $0050F0
+LABEL RequestAdvanceAfterTitleCenterFill $0050FC
+LABEL CopyTitleLogoRow $005984
+LABEL MaskTitleCreditLongword $0059E6
+LABEL AdvanceMaskedTitleCreditRow $005A30
+LABEL CopyTitleCreditRow $005A4E
+LABEL CopyTitleCreditLongword $005A52
+LABEL AdvanceCopiedTitleCreditRow $005A6E
+LABEL PrepareTitleCreditBandClears $005A7A
+LABEL ClearTitleCreditBandRow $005A90
+LABEL ClearTitleCreditBandLongword $005A94
+LABEL AdvanceTitleCreditBandRow $005AB8
+LABEL PromoteTitleCreditRow $005AD0
+LABEL PromoteTitleCreditLongword $005AD4
+LABEL CopyTitleHelpRow $005B02
+LABEL CopyTitleHelpLongword $005B06
+LABEL AdvanceTitleHelpRow $005B22
+
+
+
+
+
+
+
+
+
+COMMENT $004EBC Four forty-byte predecrement MOVEM groups clear one 160-byte scanline.
+COMMENT $0050CC Load the 20-byte runtime fill pattern; stored TitleBlackPalette bytes are
+COMMENT $0050CC zero.
+COMMENT $0050F6 Copy eight palette words to entries 8..15, after the 120-row framebuffer
+COMMENT $0050F6 fill.
+COMMENT $00597A Fixed screenX80,Y40; this helper does not read DisplayFramebufferPtr.
+COMMENT $005980 DBF=120 means 121 source rows, including title row 120.
+COMMENT $0059BE Prepared title source starts at row 120, left 160 pixels.
+COMMENT $0059C4 $726CA means fixed screenX80,Y62; 41 rows end at Y102.
+COMMENT $0059D2 Prepared title source starts at row 160; row 200 is in the following
+COMMENT $0059D2 background bank.
+COMMENT $0059D8 $73FCA means fixed screenX80,Y102; shared boundary matches upper-credit
+COMMENT $0059D8 final row.
+COMMENT $0059F4 Complement the union of four source planes: source color zero retains
+COMMENT $0059F4 destination.
+COMMENT $005A28 Five groups advance 20 bytes; the later 140-byte adjustment completes a
+COMMENT $005A28 160-byte row.
+COMMENT $005A4A Copy 81 rows before clearing; source row 200 begins at BackgroundBitmap.
+COMMENT $005A80 $7582A means fixed screenX80,Y141; this band overlaps copied rows 141 and
+COMMENT $005A80 142.
+COMMENT $005A8C Clear 22 rows per band, retaining 79 of the 81 copied credit rows.
+COMMENT $005ADE Keep existing plane 3 and OR in any nonzero bit from planes 0..2.
+COMMENT $005AF8 $248DE is title-sheetX160,Y0 after startup conversion.
+COMMENT $005AFE DBF=119 means 120rows; the logo's121st destination row is outside this copy.

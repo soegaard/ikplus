@@ -1,0 +1,226 @@
+; Current explanation of startup, interrupt ownership, display setup and frame publication.
+; Comments only: no labels, boundaries, instructions or stored data.
+; Detailed proofs and older wording remain in the subject reports and research history.
+
+COMMENT $000AC0 Clear the one-time startup signature, then enter supervisor startup. This
+COMMENT $000AC0 entry does not return.
+
+BANNER $000ACA RUN THE TITLE, THEN ENTER THE MODE DISPATCHER
+BANNER $000ACA Call the title presentation once. When it returns, branch to the shared
+BANNER $000ACA game-mode dispatcher. RestartGame joins that dispatcher by another path.
+
+BANNER $000AD4 RESTART WITH FRESH FIGHT STATE
+BANNER $000AD4 This non-returning entry clears round timing and mode state, selects speed
+BANNER $000AD4 2, starts a new fight, requests sound $0F and enters the mode dispatcher. If
+BANNER $000AD4 restart begins in title mode, it first suppresses updates and restores the
+BANNER $000AD4 normal scene. CPU exception vectors and VBlank restart both target here.
+
+BANNER $000B16 INSTALL RESTART HANDLERS FOR EARLY CPU EXCEPTIONS
+BANNER $000B16 Write RestartGame to the fourteen vector slots from $0008 through $003C.
+BANNER $000B16 These are CPU exception vectors. The hardware interrupt autovectors are
+BANNER $000B16 installed later by InstallGameInterruptVectors.
+
+
+
+
+
+
+
+
+
+
+COMMENT $000F3A Read COPJMP1 to restart the Copper at the newly selected list.
+
+BANNER $000F8A PARK FOREGROUND EXECUTION WHILE INTERRUPTS CONTINUE
+BANNER $000F8A VBlank can replace the interrupted return PC with this two-instruction loop.
+BANNER $000F8A When the freeze flag clears, VBlank restores the saved PC. This mechanism is
+BANNER $000F8A separate from the normal pause mode, which draws its own presentation.
+
+BANNER $000F8E VERTICAL-BLANK INTERRUPT
+BANNER $000F8E Save D0-D7/A0-A6, acknowledge VBlank, mark VBlank service active and advance
+BANNER $000F8E the master tick. Then service audio, display pointers, colors and input
+BANNER $000F8E before the later title or active-game timers. Restore registers and finish
+BANNER $000F8E with RTE.
+
+COMMENT $000FAA Increment the master low-byte tick before any suppression or freeze gate.
+
+BANNER $000FC2 EARLY VBLANK SERVICE ORDER
+BANNER $000FC2 Promote one pending sampled effect, step music, write the display bitplane
+BANNER $000FC2 pointers, remember the selected display buffer, patch Copper colors and poll
+BANNER $000FC2 keyboard/joysticks. A sound requested later in this interrupt waits for a
+BANNER $000FC2 later promotion pass.
+
+COMMENT $000FD2 Save the selected display-buffer pointer after programming the hardware.
+
+
+BANNER $00100E SERVICE KEYBOARD COMMANDS AND THE FOREGROUND FREEZE
+BANNER $00100E Keyboard commands run inside VBlank. A transition into freeze saves the PC
+BANNER $00100E from the interrupted exception frame and replaces it with ParkMainExecution.
+BANNER $00100E A transition out of freeze restores the saved PC before RTE.
+
+COMMENT $001026 Restore the saved interrupted PC at stack offset 62. The saved register
+COMMENT $001026 block and status word remain unchanged.
+
+COMMENT $00103E Save the interrupted PC before redirecting the exception-frame return.
+
+COMMENT $001044 Replace only the saved PC with ParkMainExecution; keep the saved SR.
+
+BANNER $00104C CHECK FOR A VBLANK RESTART REQUEST
+BANNER $00104C Restart is tested after keyboard and freeze handling. In title mode, first
+BANNER $00104C install the plain Copper list, load the black palette and suppress updates.
+BANNER $00104C All accepted restart paths then build a new exception frame.
+
+
+BANNER $001092 RESTART BY BUILDING A NEW EXCEPTION FRAME
+BANNER $001092 Replace A7 with $500, push PC=$0AD4 and SR=$2000, then execute RTE. This
+BANNER $001092 abandons the interrupted call/IRQ stack and enters RestartGame with a clean
+BANNER $001092 supervisor stack. It is not a normal subroutine return.
+
+BANNER $0010A4 SELECT TITLE OR ACTIVE VBLANK WORK
+BANNER $0010A4 Mode 8 runs the title VBlank service before the later suppression/freeze
+BANNER $0010A4 gates. Other modes run active counters only when screen updates and
+BANNER $0010A4 foreground freeze are both clear. This ordering explains why the clocks do
+BANNER $0010A4 not all stop together.
+
+BANNER $0010E6 ADVANCE ACTIVE-GAME VBLANK TIMERS
+BANNER $0010E6 On an eligible pass, decrement the pause cooldown and increment the frame
+BANNER $0010E6 pacing byte, one unresolved active counter and the initials-repeat byte.
+BANNER $0010E6 Earlier title, suppression or freeze exits skip all of these updates.
+
+COMMENT $0010F6 Increment the unresolved active-service byte; no decoded reader is known.
+
+BANNER $001106 COUNT DOWN FIGHTER FEEDBACK AND RECOVERY
+BANNER $001106 Visit the three fighter slots. Award-display ticks decrement independently.
+BANNER $001106 A nonzero hit-recovery tick decrements and postpones the secondary wait
+BANNER $001106 until a later VBlank, even when that tick becomes zero on this visit.
+
+COMMENT $001116 A hit-recovery value of one becomes zero here, but still skips secondary
+COMMENT $001116 wait.
+
+COMMENT $00111C When hit recovery is already zero, decrement the matching secondary wait.
+
+BANNER $0011B8 ADVANCE THE DISPLAYED FIGHT CLOCK
+BANNER $0011B8 Only fight mode is eligible, and slot 0 active move $1C pauses this clock.
+BANNER $0011B8 The divider decrements as a byte; when it reaches zero and the BCD time is
+BANNER $0011B8 nonzero, subtract one displayed unit and reload the divider with 50.
+
+COMMENT $0011DC A zero divider wraps to 255. Reload occurs only after time is decremented.
+
+COMMENT $0011F0 SBCD uses X=0 left by the divider transition from one to zero.
+
+BANNER $0011FE RETURN FROM VBLANK
+BANNER $0011FE Restore D0-D7/A0-A6, clear InVBlankService and return through the saved
+BANNER $0011FE exception frame with RTE.
+
+BANNER $00120C TITLE VBLANK SERVICE
+BANNER $00120C Load the black palette, advance one title-stage service and return to the
+BANNER $00120C common VBlank epilogue. Foreground title-preview work runs elsewhere.
+
+BANNER $0017A0 ENTER SUPERVISOR STARTUP THROUGH TRAP #0
+BANNER $0017A0 Install InitializeGameMachine at vector $80 and execute TRAP #0. The trap
+BANNER $0017A0 target replaces A7 and never returns through the original trap frame.
+
+COMMENT $0017A2 These manual pushes are abandoned when startup replaces the supervisor
+COMMENT $0017A2 stack.
+
+COMMENT $0017A8 This immediate writes A0, not A7; the following LEA replaces A0.
+
+COMMENT $0017B2 Vector $80 is TRAP #0 even though the include symbol is named TRAP_01.
+
+
+COMMENT $0017BA Replace A7 with $500, abandoning the TRAP frame.
+
+COMMENT $0017C0 Set interrupt mask 7 for the startup sequence.
+
+COMMENT $0017EA The black palettes, DMA/IRQ shutdown and timing clear occur before this
+COMMENT $0017EA test.
+
+COMMENT $0017F6 Store the signature before the one-time setup; it is not a completion
+COMMENT $0017F6 marker.
+
+COMMENT $00180A Keep the original retail disk-signature call. Its authentic boot execution
+COMMENT $00180A remains deferred; gameplay evidence used a documented runtime-only bypass.
+
+
+BANNER $0018C2 RESET SESSION STATE AND ENTER THE TITLE
+BANNER $0018C2 Clear player/session choices, reset display colors and restore-list heads,
+BANNER $0018C2 initialize game RAM, enable music, select title mode and enable the display
+BANNER $0018C2 and interrupts. Then jump to the title/dispatcher wrapper.
+
+BANNER $001936 INSTALL THE GAME INTERRUPT VECTORS
+BANNER $001936 Clear custom interrupt enables and requests, then install level 3 dispatch,
+BANNER $001936 the level 4 audio handler and one shared acknowledge-and-RTE handler for the
+BANNER $001936 other autovectors. This replaces the temporary startup disk vector.
+
+COMMENT $001956 Replace the temporary level-1 disk vector before lowering the CPU mask.
+
+BANNER $001984 LEVEL 3 INTERRUPT DISPATCH
+BANNER $001984 Snapshot INTREQR and INTENAR, then test the live Copper request before
+BANNER $001984 VBlank. The selected handler saves its own registers. If neither source is
+BANNER $001984 selected, acknowledge the pending request bits and return with RTE.
+
+COMMENT $001994 Test the live Copper request first; it has priority over VBlank here.
+
+COMMENT $0019AC No selected source: copy the pending request bits to INTREQ and return.
+
+COMMENT $0019B8 Shared handler: acknowledge current request bits and return with RTE.
+
+BANNER $0019C4 ENABLE THE DISPLAY AND GAME INTERRUPTS
+BANNER $0019C4 Mask CPU interrupts, reset audio-channel-3 hardware and timing bytes, choose
+BANNER $0019C4 framebuffer $78000 and wait for raster lines 2..10. Configure the playfield,
+BANNER $0019C4 enable master/bitplane/Copper DMA and enable Copper/VBlank interrupts. The
+BANNER $0019C4 final SR=$2000 can admit an interrupt before the following RTS.
+
+COMMENT $0019E4 Clear both bytes at $62C/$62D; they are outside the later session clear.
+
+COMMENT $001A0E Write the four $78000-based plane pointers once here.
+
+COMMENT $001A12 InitializePlayfieldDisplay writes the same four pointers again, then the
+COMMENT $001A12 fixed display-window and modulo registers.
+
+COMMENT $001A16 Set master, bitplane and Copper DMA. The set/clear bit is included.
+
+COMMENT $001A1E Enable master, Copper and VBlank interrupts. No INTREQ clear occurs here.
+
+COMMENT $001A26 Lower the CPU interrupt mask; an eligible interrupt may run before RTS.
+
+BANNER $001A2C DISABLE GAME DMA AND CUSTOM INTERRUPTS
+BANNER $001A2C Write $7FFF to INTENA, INTREQ and DMACON in that order, then return. This
+BANNER $001A2C helper does not change SR, wait for completion or restore old hardware
+BANNER $001A2C state.
+
+BANNER $0065A6 PACE AND PUBLISH A FIGHT FRAME
+BANNER $0065A6 Select one of six VBlank-count thresholds from fight speed plus the timing
+BANNER $0065A6 adjustment byte. Wait until FrameVBlankCounter is strictly greater, then
+BANNER $0065A6 enter the common publication path. PublishFightFrame skips only this pacing
+BANNER $0065A6 wait.
+
+COMMENT $0065AC The byte addition wraps; no local six-entry bounds check is performed.
+
+COMMENT $0065C0 Continue waiting while the threshold is greater than or equal to the
+COMMENT $0065C0 counter.
+
+BANNER $0065C4 PUBLISH ONE FIGHT FRAME
+BANNER $0065C4 Increment the render-entry counter, wait for raster lines 210..250 and reset
+BANNER $0065C4 the pacing counter. Toggle the buffer selector, then publish the next draw
+BANNER $0065C4 buffer, restore list, display buffer and collision-mask read/write buffers.
+BANNER $0065C4 These RAM stores are ordered but are not protected as one interrupt
+BANNER $0065C4 transaction.
+
+COMMENT $0065D6 Reset FrameVBlankCounter only after the raster-window wait succeeds.
+
+COMMENT $0065E4 Toggle and mask BufferSetOffset so the selector is always 0 or 4.
+
+COMMENT $006608 Store the completed display buffer in RAM. VBlank later writes it to
+COMMENT $006608 hardware.
+
+BANNER $00663C POINTER PAIRS FOR DOUBLE-BUFFERED FRAME PUBLICATION
+BANNER $00663C Seven pairs select draw screen, restore-list base, display screen, two mask
+BANNER $00663C read buffers and two mask write buffers. BufferSetOffset is 0 or 4. All
+BANNER $00663C values are absolute runtime addresses.
+
+
+COMMENT $007750 Test the requested count only after observing a different tick byte.
+
+
+COMMENT $007764 Mask only D3.W to nine bits; the upper word from the hardware read remains.

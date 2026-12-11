@@ -1,0 +1,932 @@
+{
+  "directories_without_physical_evidence": [],
+  "limitations": [
+    "Physical transfers are not instruction-pause counts. A word transfer can touch several watched bytes; per-byte touch totals may exceed transfer totals.",
+    "CPU registers are captured in flight. cpu_pc_context can advance during prefetch before a write; only explicit logged_dispatch instruction attribution is used for classifications.",
+    "A logged dispatch can persist during exception handling. Known initializer classifications additionally require decoded destination address/width and applicable source-value contracts; a failed contract is retained as unclassified.",
+    "The 0x0192CC memory-to-memory MOVE source byte is outside the capture targets. Its zero-value check is explicitly conditional on the reference four-entry default table and the captured A0/D0 index, not a separate runtime read observation.",
+    "Initializer bus reads include 68000 CLR read-before-write behavior; these reads establish no gameplay purpose for the previous stored value.",
+    "AGNUS denotes the memory accessor, not a reliably identified individual DMA engine. CPU PC context does not attribute an AGNUS transfer to a CPU instruction.",
+    "Debugger/spypeek, patch, bulk copy, initialization, snapshot paths and non-Chip allocations are excluded; virtual hard drives must be disconnected.",
+    "A clean recorded run does not prove whole-game coverage, dead storage, or a new semantic name for an unresolved field.",
+    "Synthetic fixtures deliberately change machine state and are reported separately from gameplay evidence."
+  ],
+  "runs": [
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 51397166,
+        "agnus_writes": 0,
+        "cpu_reads": 73243328,
+        "cpu_writes": 13609986
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {
+        "known_initializer_write": 1
+      },
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 9709,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 351,
+          "sha256": "54c261d07c3ada5d0a21801b15c20bb5adb4d7d96e97699137a0ef2ddaedd6e1"
+        },
+        "physical.jsonl": {
+          "bytes": 1946,
+          "sha256": "f0bbed52df9dfd9afef52e0cf9e974f04a7bbc50ea487a2a2439597209f0fc9a"
+        },
+        "summary.json": {
+          "bytes": 1136,
+          "sha256": "98659fe66df444c47ded425e07648c8a08f8f62b5199692b57b45ba2d615d502"
+        },
+        "trace.jsonl": {
+          "bytes": 302952,
+          "sha256": "4ccd68b87b58e3989bdb882879d01d1756143f59ab884a8773e331afe0d3d3e3"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 3065,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [
+        {
+          "computed_addresses_match": true,
+          "computed_bus_address": "0x0008DA",
+          "computed_effective_address": "0x000008DA",
+          "computed_physical_address": "0x0008DA",
+          "contract_mismatches": [],
+          "contract_passed": true,
+          "cpu_clock": 1379773782,
+          "cpu_pc_context": "0x00B7A6",
+          "decoded_mnemonic": "MOVE",
+          "decoded_width": 1,
+          "destination_operand": {
+            "effective_address": 2266,
+            "kind": "absolute_short"
+          },
+          "elapsed_frames": 0,
+          "expected_write_value": 3,
+          "frame": 9709,
+          "hpos": 68,
+          "instruction_attribution": "logged_dispatch",
+          "instruction_pc": "0x00B7A6",
+          "observed_value": 3,
+          "physical_trace_line": 2,
+          "read_value_constrained": null,
+          "recorded_disassembly_matches": true,
+          "reference_disassembly": "move.b D0,$8da.w",
+          "reference_instruction_bytes": "11c008da",
+          "sequence": 1,
+          "source_operand": {
+            "kind": "data_register",
+            "register": "D0",
+            "value": 3
+          },
+          "source_runtime_value_observed": null,
+          "transfer_width_matches": true,
+          "vpos": 232,
+          "write_value_basis": "low byte of captured source data register",
+          "write_value_matches": true
+        }
+      ],
+      "observed_game_modes": [
+        5
+      ],
+      "per_watched_byte_touches": [
+        {
+          "accessor": "CPU",
+          "operation": "write",
+          "target": "0x0008DA",
+          "touches": 1
+        }
+      ],
+      "physical_transfers": 1,
+      "random_memory_read_records": [],
+      "run": "award-after",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 1
+      },
+      "transfer_groups": [
+        {
+          "accessor": "CPU",
+          "classification": "known_initializer_write",
+          "instruction_pc": "0x00B7A6",
+          "operation": "write",
+          "physical_address": "0x0008DA",
+          "physical_transfers": 1,
+          "width": 1
+        }
+      ],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 51397144,
+        "agnus_writes": 0,
+        "cpu_reads": 73241201,
+        "cpu_writes": 13609422
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {
+        "known_initializer_write": 1
+      },
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 9709,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 351,
+          "sha256": "8afc316fa1b02389da5942ffc735b4912410d2661cb6fee77f1f32d32d51fbe8"
+        },
+        "physical.jsonl": {
+          "bytes": 1946,
+          "sha256": "17d1597ac34aa4c4a3e2cab9e15c889882d5e45529c6028afec6785c0a91d7b0"
+        },
+        "summary.json": {
+          "bytes": 1136,
+          "sha256": "6b17e297d7981b475daf125d0db8f894da05a7b30ece889d3c6a97029d93fd9a"
+        },
+        "trace.jsonl": {
+          "bytes": 302947,
+          "sha256": "158d9a09136f93d85960bf19f5c675d385452b54aa8eb75197c4cfb3049defb7"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 3065,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [
+        {
+          "computed_addresses_match": true,
+          "computed_bus_address": "0x0008DA",
+          "computed_effective_address": "0x000008DA",
+          "computed_physical_address": "0x0008DA",
+          "contract_mismatches": [],
+          "contract_passed": true,
+          "cpu_clock": 1379773782,
+          "cpu_pc_context": "0x00B7A6",
+          "decoded_mnemonic": "MOVE",
+          "decoded_width": 1,
+          "destination_operand": {
+            "effective_address": 2266,
+            "kind": "absolute_short"
+          },
+          "elapsed_frames": 0,
+          "expected_write_value": 3,
+          "frame": 9709,
+          "hpos": 68,
+          "instruction_attribution": "logged_dispatch",
+          "instruction_pc": "0x00B7A6",
+          "observed_value": 3,
+          "physical_trace_line": 2,
+          "read_value_constrained": null,
+          "recorded_disassembly_matches": true,
+          "reference_disassembly": "move.b D0,$8da.w",
+          "reference_instruction_bytes": "11c008da",
+          "sequence": 1,
+          "source_operand": {
+            "kind": "data_register",
+            "register": "D0",
+            "value": 3
+          },
+          "source_runtime_value_observed": null,
+          "transfer_width_matches": true,
+          "vpos": 232,
+          "write_value_basis": "low byte of captured source data register",
+          "write_value_matches": true
+        }
+      ],
+      "observed_game_modes": [
+        5
+      ],
+      "per_watched_byte_touches": [
+        {
+          "accessor": "CPU",
+          "operation": "write",
+          "target": "0x0008DA",
+          "touches": 1
+        }
+      ],
+      "physical_transfers": 1,
+      "random_memory_read_records": [],
+      "run": "award-before",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 1
+      },
+      "transfer_groups": [
+        {
+          "accessor": "CPU",
+          "classification": "known_initializer_write",
+          "instruction_pc": "0x00B7A6",
+          "operation": "write",
+          "physical_address": "0x0008DA",
+          "physical_transfers": 1,
+          "width": 1
+        }
+      ],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 49879436,
+        "agnus_writes": 0,
+        "cpu_reads": 71116726,
+        "cpu_writes": 13239089
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {
+        "known_initializer_write": 1
+      },
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 9709,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 351,
+          "sha256": "9294803dc21bd7280880473a38af7cf302f8a039e0c51d5a56c798c1fac88121"
+        },
+        "physical.jsonl": {
+          "bytes": 1946,
+          "sha256": "1911968ba182b46a1ddca57ec53067956d7114ebc8712c49c7da118b2b940ab7"
+        },
+        "summary.json": {
+          "bytes": 1133,
+          "sha256": "7cbcf0416024a3a9836aecdfe400e26f057c104316ecdbaeb6f0e8e049976bef"
+        },
+        "trace.jsonl": {
+          "bytes": 296758,
+          "sha256": "ad661a907970de70e6422b8c482554aed48a2ef0baf236932927f2b15e4f65b7"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 2974,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [
+        {
+          "computed_addresses_match": true,
+          "computed_bus_address": "0x0008DA",
+          "computed_effective_address": "0x000008DA",
+          "computed_physical_address": "0x0008DA",
+          "contract_mismatches": [],
+          "contract_passed": true,
+          "cpu_clock": 1379773782,
+          "cpu_pc_context": "0x00B7A6",
+          "decoded_mnemonic": "MOVE",
+          "decoded_width": 1,
+          "destination_operand": {
+            "effective_address": 2266,
+            "kind": "absolute_short"
+          },
+          "elapsed_frames": 0,
+          "expected_write_value": 3,
+          "frame": 9709,
+          "hpos": 68,
+          "instruction_attribution": "logged_dispatch",
+          "instruction_pc": "0x00B7A6",
+          "observed_value": 3,
+          "physical_trace_line": 2,
+          "read_value_constrained": null,
+          "recorded_disassembly_matches": true,
+          "reference_disassembly": "move.b D0,$8da.w",
+          "reference_instruction_bytes": "11c008da",
+          "sequence": 1,
+          "source_operand": {
+            "kind": "data_register",
+            "register": "D0",
+            "value": 3
+          },
+          "source_runtime_value_observed": null,
+          "transfer_width_matches": true,
+          "vpos": 232,
+          "write_value_basis": "low byte of captured source data register",
+          "write_value_matches": true
+        }
+      ],
+      "observed_game_modes": [
+        5
+      ],
+      "per_watched_byte_touches": [
+        {
+          "accessor": "CPU",
+          "operation": "write",
+          "target": "0x0008DA",
+          "touches": 1
+        }
+      ],
+      "physical_transfers": 1,
+      "random_memory_read_records": [],
+      "run": "completion-after",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 1
+      },
+      "transfer_groups": [
+        {
+          "accessor": "CPU",
+          "classification": "known_initializer_write",
+          "instruction_pc": "0x00B7A6",
+          "operation": "write",
+          "physical_address": "0x0008DA",
+          "physical_transfers": 1,
+          "width": 1
+        }
+      ],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 49879432,
+        "agnus_writes": 0,
+        "cpu_reads": 71116723,
+        "cpu_writes": 13239088
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {
+        "known_initializer_write": 1
+      },
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 9709,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 351,
+          "sha256": "e1b990457d7588c8b03f1cdc20a1e0df84313c9e93530b9f97b398cd43796ea1"
+        },
+        "physical.jsonl": {
+          "bytes": 1946,
+          "sha256": "3c113cc6225620b851a01cfdcfc538e06eb5227b585d033be78d2ab6902acb60"
+        },
+        "summary.json": {
+          "bytes": 1135,
+          "sha256": "cd4942c799721d7bf5e02e9e23fe4792b29d893a464cd918dd0072c1dd70f5e6"
+        },
+        "trace.jsonl": {
+          "bytes": 296764,
+          "sha256": "50ddd161306d5582ed7d5e27f4f882c93368e026fffa96510a02d2a08a7af832"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 2974,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [
+        {
+          "computed_addresses_match": true,
+          "computed_bus_address": "0x0008DA",
+          "computed_effective_address": "0x000008DA",
+          "computed_physical_address": "0x0008DA",
+          "contract_mismatches": [],
+          "contract_passed": true,
+          "cpu_clock": 1379773782,
+          "cpu_pc_context": "0x00B7A6",
+          "decoded_mnemonic": "MOVE",
+          "decoded_width": 1,
+          "destination_operand": {
+            "effective_address": 2266,
+            "kind": "absolute_short"
+          },
+          "elapsed_frames": 0,
+          "expected_write_value": 3,
+          "frame": 9709,
+          "hpos": 68,
+          "instruction_attribution": "logged_dispatch",
+          "instruction_pc": "0x00B7A6",
+          "observed_value": 3,
+          "physical_trace_line": 2,
+          "read_value_constrained": null,
+          "recorded_disassembly_matches": true,
+          "reference_disassembly": "move.b D0,$8da.w",
+          "reference_instruction_bytes": "11c008da",
+          "sequence": 1,
+          "source_operand": {
+            "kind": "data_register",
+            "register": "D0",
+            "value": 3
+          },
+          "source_runtime_value_observed": null,
+          "transfer_width_matches": true,
+          "vpos": 232,
+          "write_value_basis": "low byte of captured source data register",
+          "write_value_matches": true
+        }
+      ],
+      "observed_game_modes": [
+        5
+      ],
+      "per_watched_byte_touches": [
+        {
+          "accessor": "CPU",
+          "operation": "write",
+          "target": "0x0008DA",
+          "touches": 1
+        }
+      ],
+      "physical_transfers": 1,
+      "random_memory_read_records": [],
+      "run": "completion-before",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 1
+      },
+      "transfer_groups": [
+        {
+          "accessor": "CPU",
+          "classification": "known_initializer_write",
+          "instruction_pc": "0x00B7A6",
+          "operation": "write",
+          "physical_address": "0x0008DA",
+          "physical_transfers": 1,
+          "width": 1
+        }
+      ],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 51397144,
+        "agnus_writes": 0,
+        "cpu_reads": 73241193,
+        "cpu_writes": 13609419
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {
+        "known_initializer_write": 1
+      },
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 9709,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 351,
+          "sha256": "2789fe577db011f008637128e5004ed34def473232dac1892cb96f56cf59ce7a"
+        },
+        "physical.jsonl": {
+          "bytes": 1946,
+          "sha256": "81ae26c03bc2e057a693c7060cd538b1415111447448db87148cf888eb30c06b"
+        },
+        "summary.json": {
+          "bytes": 1136,
+          "sha256": "b342d44277f38d6376e8b4021c6f7aba7d63a7fb8050d9d5eb7eb1adb97d614f"
+        },
+        "trace.jsonl": {
+          "bytes": 302950,
+          "sha256": "7d79bf064f2eb3b5a27ad42c5ba28eab1c787bf623eedbf85bc16d92b93c773e"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 3065,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [
+        {
+          "computed_addresses_match": true,
+          "computed_bus_address": "0x0008DA",
+          "computed_effective_address": "0x000008DA",
+          "computed_physical_address": "0x0008DA",
+          "contract_mismatches": [],
+          "contract_passed": true,
+          "cpu_clock": 1379773782,
+          "cpu_pc_context": "0x00B7A6",
+          "decoded_mnemonic": "MOVE",
+          "decoded_width": 1,
+          "destination_operand": {
+            "effective_address": 2266,
+            "kind": "absolute_short"
+          },
+          "elapsed_frames": 0,
+          "expected_write_value": 3,
+          "frame": 9709,
+          "hpos": 68,
+          "instruction_attribution": "logged_dispatch",
+          "instruction_pc": "0x00B7A6",
+          "observed_value": 3,
+          "physical_trace_line": 2,
+          "read_value_constrained": null,
+          "recorded_disassembly_matches": true,
+          "reference_disassembly": "move.b D0,$8da.w",
+          "reference_instruction_bytes": "11c008da",
+          "sequence": 1,
+          "source_operand": {
+            "kind": "data_register",
+            "register": "D0",
+            "value": 3
+          },
+          "source_runtime_value_observed": null,
+          "transfer_width_matches": true,
+          "vpos": 232,
+          "write_value_basis": "low byte of captured source data register",
+          "write_value_matches": true
+        }
+      ],
+      "observed_game_modes": [
+        5
+      ],
+      "per_watched_byte_touches": [
+        {
+          "accessor": "CPU",
+          "operation": "write",
+          "target": "0x0008DA",
+          "touches": 1
+        }
+      ],
+      "physical_transfers": 1,
+      "random_memory_read_records": [],
+      "run": "success-ready",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 1
+      },
+      "transfer_groups": [
+        {
+          "accessor": "CPU",
+          "classification": "known_initializer_write",
+          "instruction_pc": "0x00B7A6",
+          "operation": "write",
+          "physical_address": "0x0008DA",
+          "physical_transfers": 1,
+          "width": 1
+        }
+      ],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    },
+    {
+      "agnus_hook_activity_observed": true,
+      "all_chip_transfers_by_accessor_operation": {
+        "agnus_reads": 63311616,
+        "agnus_writes": 0,
+        "cpu_reads": 90576556,
+        "cpu_writes": 16642552
+      },
+      "chip_mask_mirror_transfers": 0,
+      "classification_counts": {
+        "known_initializer_write": 2
+      },
+      "configuration": {
+        "agnus_pointer_mask": "0x1FFFFF",
+        "chip_mask": "0x1FFFFF",
+        "chip_size": 2097152,
+        "event": "physical_start",
+        "fixture": false,
+        "hard_drives_connected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "initial_frame": 9709,
+        "slow_size": 0,
+        "targets": [
+          "0x00062C",
+          "0x00062D",
+          "0x0008DA",
+          "0x000903",
+          "0x01885A",
+          "0x01885B",
+          "0x01885C",
+          "0x01885D"
+        ]
+      },
+      "cpu_transfers_without_logged_instruction_attribution": 0,
+      "files": {
+        "physical-summary.json": {
+          "bytes": 351,
+          "sha256": "6b6fe07458dbd8ddd157c7ff2bf1c56e881309d75e412ee60fb0c4acba29a8e1"
+        },
+        "physical.jsonl": {
+          "bytes": 3247,
+          "sha256": "67ce1ac63b19ad06b6d6ea8423e63e922bd085d86669ccf13ebf315e87cc2a95"
+        },
+        "summary.json": {
+          "bytes": 1136,
+          "sha256": "c7c8278e8ac22e1066926570f1cb8b708a985c2216b6f83466fdc57d72e2c34a"
+        },
+        "trace.jsonl": {
+          "bytes": 326588,
+          "sha256": "460e053937bc338a4dafcf947acd29f237e1addb755386d59034415b7c24ab20"
+        }
+      },
+      "fixture": false,
+      "fixture_validation": null,
+      "frames_executed": 3783,
+      "gameplay_evidence": true,
+      "initializer_instruction_records": [
+        {
+          "computed_addresses_match": true,
+          "computed_bus_address": "0x0008DA",
+          "computed_effective_address": "0x000008DA",
+          "computed_physical_address": "0x0008DA",
+          "contract_mismatches": [],
+          "contract_passed": true,
+          "cpu_clock": 1379773782,
+          "cpu_pc_context": "0x00B7A6",
+          "decoded_mnemonic": "MOVE",
+          "decoded_width": 1,
+          "destination_operand": {
+            "effective_address": 2266,
+            "kind": "absolute_short"
+          },
+          "elapsed_frames": 0,
+          "expected_write_value": 3,
+          "frame": 9709,
+          "hpos": 68,
+          "instruction_attribution": "logged_dispatch",
+          "instruction_pc": "0x00B7A6",
+          "observed_value": 3,
+          "physical_trace_line": 2,
+          "read_value_constrained": null,
+          "recorded_disassembly_matches": true,
+          "reference_disassembly": "move.b D0,$8da.w",
+          "reference_instruction_bytes": "11c008da",
+          "sequence": 1,
+          "source_operand": {
+            "kind": "data_register",
+            "register": "D0",
+            "value": 3
+          },
+          "source_runtime_value_observed": null,
+          "transfer_width_matches": true,
+          "vpos": 232,
+          "write_value_basis": "low byte of captured source data register",
+          "write_value_matches": true
+        },
+        {
+          "computed_addresses_match": true,
+          "computed_bus_address": "0x0008DA",
+          "computed_effective_address": "0x000008DA",
+          "computed_physical_address": "0x0008DA",
+          "contract_mismatches": [],
+          "contract_passed": true,
+          "cpu_clock": 1836659860,
+          "cpu_pc_context": "0x00B7A6",
+          "decoded_mnemonic": "MOVE",
+          "decoded_width": 1,
+          "destination_operand": {
+            "effective_address": 2266,
+            "kind": "absolute_short"
+          },
+          "elapsed_frames": 3215,
+          "expected_write_value": 3,
+          "frame": 12924,
+          "hpos": 68,
+          "instruction_attribution": "logged_dispatch",
+          "instruction_pc": "0x00B7A6",
+          "observed_value": 3,
+          "physical_trace_line": 3,
+          "read_value_constrained": null,
+          "recorded_disassembly_matches": true,
+          "reference_disassembly": "move.b D0,$8da.w",
+          "reference_instruction_bytes": "11c008da",
+          "sequence": 2,
+          "source_operand": {
+            "kind": "data_register",
+            "register": "D0",
+            "value": 3
+          },
+          "source_runtime_value_observed": null,
+          "transfer_width_matches": true,
+          "vpos": 294,
+          "write_value_basis": "low byte of captured source data register",
+          "write_value_matches": true
+        }
+      ],
+      "observed_game_modes": [
+        1,
+        5
+      ],
+      "per_watched_byte_touches": [
+        {
+          "accessor": "CPU",
+          "operation": "write",
+          "target": "0x0008DA",
+          "touches": 2
+        }
+      ],
+      "physical_transfers": 2,
+      "random_memory_read_records": [],
+      "run": "turn-finish",
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 2
+      },
+      "transfer_groups": [
+        {
+          "accessor": "CPU",
+          "classification": "known_initializer_write",
+          "instruction_pc": "0x00B7A6",
+          "operation": "write",
+          "physical_address": "0x0008DA",
+          "physical_transfers": 2,
+          "width": 1
+        }
+      ],
+      "unclassified_cpu_records": [],
+      "validation": {
+        "issues": [],
+        "passed": true
+      },
+      "watched_agnus_records": []
+    }
+  ],
+  "schema": "ikplus-physical-runtime-v1",
+  "scope": "Actual accesses to the bound Chip RAM allocation through CPU/AGNUS execution paths after address mapping.",
+  "targets_in_mask_bit_order": [
+    "0x00062C",
+    "0x00062D",
+    "0x0008DA",
+    "0x000903",
+    "0x01885A",
+    "0x01885B",
+    "0x01885C",
+    "0x01885D"
+  ],
+  "totals": {
+    "gameplay": {
+      "physical_transfers": 7,
+      "runs": 6,
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 7
+      },
+      "unclassified_cpu_transfers": 0,
+      "watched_agnus_transfers": 0
+    },
+    "isolated_fixtures": {
+      "physical_transfers": 0,
+      "runs": 0,
+      "target_transfers_by_accessor_operation": {
+        "agnus_reads": 0,
+        "agnus_writes": 0,
+        "cpu_reads": 0,
+        "cpu_writes": 0
+      },
+      "unclassified_cpu_transfers": 0,
+      "watched_agnus_transfers": 0
+    }
+  },
+  "validation": {
+    "issue_count": 0,
+    "passed": true
+  }
+}

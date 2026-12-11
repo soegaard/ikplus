@@ -1,0 +1,44 @@
+; R7 Copper display programs and their mutable palette words.
+; These ranges remain DATA for the 68000. No CODE range is added.
+
+LABEL Fighter0BeltColor $00061E
+LABEL Fighter1BeltColor $000620
+LABEL LowerSceneColor09 $000622
+LABEL LowerSceneColor01 $000624
+LABEL SceneCopperList $000BF0
+LABEL SceneCopperTopPalette $000C20
+LABEL SceneCopperUpperPalette $000C60
+LABEL SceneCopperAudioRequest0 $000C9C
+LABEL SceneCopperAudioRequest1 $000D00
+LABEL SceneCopperAudioRequest2 $000D38
+LABEL SceneCopperAccentColorWord $000DAA
+LABEL SceneCopperLowerPalette $000E20
+LABEL SceneCopperLowerColor01Word $000E22
+LABEL SceneCopperLowerColor09Word $000E42
+LABEL SceneCopperFighter0BeltColorWord $000E4E
+LABEL SceneCopperFighter1BeltColorWord $000E52
+LABEL SceneCopperBottomWait $000E5C
+LABEL SceneCopperLateColor15Word $000E62
+LABEL SceneCopperEndWait $000E70
+LABEL PlainDisplayCopperList $000E74
+LABEL PlainCopperAudioRequest0 $000EA4
+LABEL PlainCopperAudioRequest1 $000EAC
+LABEL PlainCopperAudioRequest2 $000EB4
+LABEL PlainDisplayCopperEndWait $000EB8
+LABEL TitleWipeCopperEndWait $002E8C
+LABEL ChooseFighter0BeltColor $00A958
+LABEL ChooseRankedFighter0BeltColor $00A96A
+LABEL ChooseFighter1BeltColor $00A98A
+LABEL ChooseRankedFighter1BeltColor $00A99C
+LABEL ReturnFromBeltColorSelection $00A9BA
+
+
+
+
+
+
+
+COMMENT $000FD8 Refresh colors before keyboard processing; later state writes wait for
+COMMENT $000FD8 another refresh.
+COMMENT $002CBE The title wipe list has no INTREQ writes; replacing a list changes its
+COMMENT $002CBE remaining schedule.

@@ -1,0 +1,99 @@
+; R11: title particle construction, redirection and ordered point painting.
+; All instruction boundaries are already decoded; no CODE or PTRS additions.
+
+LABEL SelectTitleParticleStartPattern $002F24
+LABEL InitializeTitleParticleRecord $002F3E
+LABEL ChooseTitleParticleVelocity $002F4C
+LABEL MakeNegativeTitleParticleX $002F66
+LABEL ChooseTitleParticleYVelocity $002F74
+LABEL MakeNegativeTitleParticleY $002F8C
+LABEL CheckTitleParticleVelocityPair $002F9A
+LABEL StoreTitleParticleVelocity $002FA8
+LABEL RedirectTitleParticlesFromDirectionSet $003004
+LABEL RedirectTitleParticlesKeepingSigns $003024
+LABEL ChooseTitleParticleSignedSpeeds $00302E
+LABEL StoreTitleParticleRedirectedX $003046
+LABEL StoreTitleParticleRedirectedY $00305E
+LABEL PaintOneTitleParticle $0030A2
+LABEL StepTitleParticleX $0030CE
+LABEL TestTitleParticleXLowerBound $0030D0
+LABEL ReverseTitleParticleX $0030D8
+LABEL TestTitleParticleXUpperBound $0030DC
+LABEL StepTitleParticleY $0030E2
+LABEL ReverseTitleParticleY $0030EC
+LABEL TestTitleParticleYUpperBound $0030F0
+LABEL StoreAndPlotTitleParticle $0030F6
+LABEL NextTitleParticleRecord $003122
+LABEL TitleParticleRecordsEnd $003F3C
+
+
+BANNER $002EDC TITLE PARTICLE STARTS: FOUR X WORDS FOLLOWED BY FOUR Y WORDS
+BANNER $002EDC Successive initializations select a center, four corners, a horizontal
+BANNER $002EDC group, then the same center arrangement. Three stored 16-byte patterns are
+BANNER $002EDC selected by four pointers at $2F0C: $2EEC,$2EFC,$2EDC,$2EEC. Each pattern
+BANNER $002EDC has X[4] then Y[4], all Q6 words. The old $2F1C low two bits select the
+BANNER $002EDC pointer before that word is incremented modulo 65536. Descending D7=299..0
+BANNER $002EDC supplies byte offsets D7 AND 6, giving pattern slots 1,1,0,0,3,3,2,2,...;
+BANNER $002EDC counts are 76,76,74,74.
+
+COMMENT $002F3A Body-first DBF initializes exactly 300 records, ending A0 at $3F3C.
+COMMENT $002F44 X and Y are in separate four-word halves of the selected pattern, not
+COMMENT $002F44 interleaved pairs.
+
+
+COMMENT $002FA0 MULU writes D2.L; the following comparison reads only D2.W.
+COMMENT $002FA2 Signed low word(product) must be <=$2000; the full unsigned product need not
+COMMENT $002FA2 be <=$2000.
+COMMENT $002FA8 ASR.W divides by two with floor rounding: candidate -1 becomes increment -1.
+COMMENT $002FB8 D7.W=$FFFF and A0=$3F3C. D4-D7 upper words are retained, not sign-extended
+COMMENT $002FB8 results.
+
+BANNER $002FBA TITLE REDIRECTION TABLES: FOUR SIGNED WORD PAIRS EACH
+BANNER $002FBA The leading group can change to diagonal or axial motion. Set A contains
+BANNER $002FBA (64,64),(-64,-64),(-64,64),(64,-64). Set B contains
+BANNER $002FBA (64,0),(-64,0),(0,64),(64,0): its final rightward entry is repeated; there
+BANNER $002FBA is no negative-Y pair. $2FDA holds the two absolute pointers. These values
+BANNER $002FBA remain data; 64 internal units equal one pixel per painter visit.
+
+
+COMMENT $002BC6 Paint before the later tick-300 redirection test in this same handler.
+COMMENT $002C08 This raster-increment arm returns before the equality test at $2C0C;
+COMMENT $002C08 redirection is conditional.
+COMMENT $002C1A Reached only when the signed stage tick equals 300 after the earlier raster
+COMMENT $002C1A branch.
+COMMENT $003038 OR $20 does not produce every magnitude from 32 through 127; bit 5 is always
+COMMENT $003038 set.
+COMMENT $003066 DBF visits offsets 0,12,...,288: first 25 records, with no coordinate or
+COMMENT $003066 previous-pixel store.
+
+BANNER $00306E TITLE POINT MASKS: SIXTEEN BIG-ENDIAN WORDS, LEFT TO RIGHT
+BANNER $00306E Each active record changes one pixel in the highest plane. Masks descend
+BANNER $00306E from $8000 to $0001. Plane 3 starts at $70078; each full four-plane scanline
+BANNER $00306E occupies 160 bytes. The stored offset addresses a WORD, although it counts
+BANNER $00306E bytes. Existing lower-plane bits are preserved: drawing sets palette-index
+BANNER $00306E bit 3 and erasing clears only that bit.
+
+
+COMMENT $0030A8 A zero initial mask still performs a word read/write at $70078; previous
+COMMENT $0030A8 offset is signed16.
+COMMENT $0030B6 D7>=275 means records 0..24 because D7 begins at 299 and descends.
+COMMENT $0030CA Trail mode restores the same old word immediately; later records can still
+COMMENT $0030CA erase that bit.
+
+
+COMMENT $0030D8 NEG.W retains D2 bits 16..31, even when its low-word sign changes.
+COMMENT $0030EC NEG.W has the same retained-high-word behavior for D3.
+
+
+COMMENT $003104 MOVE.W replaces only D4.W; its upper word still reflects the previous mask's
+COMMENT $003104 MOVEM sign extension.
+COMMENT $003122 Skipped records reach the same advance without any record stores; repeated
+COMMENT $003122 calls erase their stale metadata again.
+COMMENT $00312A A0=$3F3C,A1=$70078,A2=$306E,D7.W=$FFFF; D6/A3-A6 untouched. D0-D5 are
+COMMENT $00312A scratch, not a success result.
+
+
+COMMENT $004E64 Fade helper has already returned; paint even when that helper requested
+COMMENT $004E64 stage advance.
+COMMENT $004E98 The black-target wrapper also fades first and then paints; dispatcher
+COMMENT $004E98 advance later resets the tick word.

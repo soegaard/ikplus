@@ -1,0 +1,33 @@
+{
+  "schema": "ikplus-r34-pre-continuation-amendment-v1",
+  "date": "2026-10-29",
+  "written_before_any_dependent_control": true,
+  "initial_protocol_sha256": "295e2ab40854183729bda5c0c149f945f072232eec50698f619d7d4a496276e6",
+  "completed_initial_cases": 6,
+  "neutral_input_sha256": "4d44e34ddd26411ea51016868eaae030dbfe511d7536efe79cb5b97e43360eba",
+  "observations": {
+    "fight-first-commit": "Actual pre-dispatch $7B30 at elapsed frame117, target slot1 and attacker slot0, D0.W low=1. Round points [0,0,0].",
+    "fight-five-point": "An exact 1025-frame prefix replay genuinely has [5,0,2] points in game mode1.",
+    "post_five_class_two_trials": "All four frozen 350-frame schedules complete without reaching the pre-dispatch class-two branch $7AF4. Two change naturally to mode3 and six white points; two retain mode1 and five white points. No five-plus-two conclusion."
+  },
+  "selected_controls_in_order": [
+    {
+      "name": "fight-first-award",
+      "snapshot": "runtime/fighting-evidence/fight-first-commit/final.vasnap",
+      "input": "runtime/contact/inputs/contact-neutral.keys",
+      "max_frames": 25,
+      "break_at": [32002],
+      "meaning": "Continue original hit commit and BCD award through round-pip wrapped add; halt pre-$7D02 so the point count can be compared before pip drawing."
+    },
+    {
+      "name": "fight-first-visible",
+      "snapshot": "runtime/fighting-evidence/fight-first-award/final.vasnap",
+      "input": "runtime/contact/inputs/contact-neutral.keys",
+      "frames": 25,
+      "break_at": [],
+      "meaning": "Allow original pip painting and ordinary frames to expose the updated HUD. Not an isolated pixel comparison."
+    }
+  ],
+  "selection_rule": "Only the first genuine original input hit is eligible; no post-hoc search for a more convenient hit. The five-plus-two dependent controls are not eligible and are not run.",
+  "no_ram_cpu_code_or_rng_intervention": true
+}

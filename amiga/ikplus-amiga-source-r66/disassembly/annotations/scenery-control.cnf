@@ -1,0 +1,136 @@
+; R4: scenery initialization, scheduling, birds and the Pac-Man-style visitor.
+; New CODE intervals are half-open; initialized art and pointer tables stay data.
+; The base config separately corrects $19366..$1936E and $18D56..$18DC2 to data.
+
+CODE $018952 $018958
+CODE $018C42 $018C7E
+CODE $0193E6 $01944A
+CODE $0194EA $019696
+CODE $019818 $01981A
+CODE $019904 $01992C
+CODE $0199CA $0199CC
+CODE $019C1A $019C74
+CODE $019ED8 $01A00C
+CODE $01A2FE $01A328
+
+LABEL InitializeScenery $01894C
+LABEL ServiceSceneryInterrupt $018952
+LABEL ResetSceneryState $018958
+LABEL InitializeWaterTables $018A1E
+LABEL StepWaterAndScenery $018C42
+LABEL AnimateFlyingBirds $0193E6
+LABEL RestoreBirdBackgrounds $0194EA
+LABEL DrawBirdFlock $01954E
+LABEL RestorePreviousCrawlerMark $019904
+LABEL ChooseExtendedSceneryEvent $019C1A
+LABEL AnimatePacmanVisitor $019ED8
+LABEL RestorePreviousPeriscopeMark $01A300
+
+LABEL WaterPhaseHandlerPtr $018848
+LABEL WaterDriftWindow $01884D
+LABEL WaterPhaseTick $01884E
+LABEL WaterDriftTick $01884F
+LABEL SceneryEventId $018850
+LABEL SceneryY $018851
+LABEL SceneryCoarseX $018852
+LABEL SceneryFrameIndex $018853
+LABEL SceneryTick $018854
+LABEL SceneryMotionFlags $018858
+LABEL SceneryMonochromeColor $018859
+LABEL CrawlerSiteCursor $018860
+LABEL ScenerySiteIndex $018861
+LABEL SceneryChoiceByte $018862
+LABEL SceneryRepeatCount $018863
+LABEL BasicSceneryEventCounter $018864
+LABEL BirdFrameBankOffset $018865
+LABEL FishFrameTick $018866
+LABEL FishFramePeriod $018867
+LABEL FishInitializationPending $018868
+LABEL WaterRowPhases $018869
+LABEL WaterPhaseSteps $01887E
+LABEL WaterPrimaryMasks $018893
+LABEL WaterSecondaryMasks $0188A8
+LABEL FoamDestinationOffsets $0188BE
+LABEL WaterReflectionOffsets $0188E8
+LABEL VisitorEventRequested $018912
+LABEL FishEventRequested $018914
+LABEL BirdEventRequested $018916
+LABEL PeriscopeEventRequested $018918
+LABEL PacmanPathIndex $01891A
+LABEL PeriscopeScriptIndex $01891C
+LABEL PeriscopeScriptCursor $01891E
+LABEL PeriscopeHoldTicks $018920
+LABEL PeriscopeFrameId $018922
+LABEL PeriscopeWakeFrame $018924
+LABEL PeriscopeWakeTicks $018926
+LABEL PreviousBirdDrawAddress $018928
+LABEL PreviousFishDrawAddress $01892C
+LABEL PreviousCrawlerDrawAddress $018930
+LABEL LastSpriteDrawAddress $018934
+
+LABEL WaterInitialPhases $018A04
+LABEL WaterOscillationTable $018A60
+LABEL WaterLookupRowOffsets $018A92
+LABEL ReflectionMaskPatterns $018BB2
+LABEL ShorelineDestinationOffsets $018D56
+LABEL ShorelinePhaseByteOffsets $018D9E
+LABEL BasicSceneryEventIds $019366
+LABEL BasicSceneryGroupDefaults $01936A
+LABEL SpiderPhaseLimits $01936E
+LABEL SceneryCandidateX $019376
+LABEL SceneryCandidateY $019396
+LABEL SceneryCandidateColor $0193B6
+LABEL BirdTravelDirections $0193D6
+LABEL BirdEndXPositions $0193DE
+LABEL BirdFrameBanks $01944A
+LABEL FishStartXPositions $0199D4
+LABEL FishStartYPositions $0199E4
+LABEL FishRepeatCounts $0199F4
+
+LABEL ExtendedPreviousDrawAddress $019BCC
+LABEL ExtendedSceneryX $019BD0
+LABEL ExtendedSceneryY $019BD2
+LABEL ExtendedSceneryNeedsInit $019BD4
+LABEL PacmanFrameIndex $019BD6
+LABEL LandedLeafDrawAddresses $019BD8
+LABEL LandedLeafCursor $019C18
+LABEL ExtendedSceneryChoiceTable $019C74
+LABEL LeafDriftDeltas $019C84
+LABEL LeafInitialXPositions $019CA4
+LABEL LeafInitialYPositions $019CC4
+LABEL PacmanPathSteps $019E68
+LABEL PacmanStartXPositions $019E70
+LABEL PacmanEndXPositions $019E78
+LABEL PacmanYPositions $019E80
+LABEL PacmanLeftFramePointers $019E88
+LABEL PacmanRightFramePointers $019EB0
+LABEL PeriscopeFramePointers $01A00C
+LABEL PeriscopeWakePointers $01A064
+LABEL PeriscopeScriptPointers $01A142
+LABEL PeriscopeXPositions $01A162
+LABEL PeriscopeYPositions $01A172
+
+
+COMMENT $018968 The repeated clear of $1884D is present in the original bytes.
+
+
+COMMENT $018C54 Only phase advancement is gated here; the three water painters follow.
+COMMENT $019246 The high-score border, as well as bonus modes 5/7, blocks new event
+COMMENT $019246 selection.
+COMMENT $0192D4 Read the four-byte event-ID DATA table at $19366, not instructions.
+COMMENT $0192E8 Crawler sites cycle through eight entries rather than using the random site.
+COMMENT $019342 Default bird bank is zero; one random bit permits banks 0,40,80,120.
+
+
+
+
+
+
+
+
+COMMENT $019F82 End a path only when the stored X equals its table endpoint.
+COMMENT $019FF2 Interior X in [34,340) enables 40-byte-per-row scene-stencil stepping.
+
+COMMENT $01A1BE A second random sample chooses the location; script/site independence is not
+COMMENT $01A1BE assumed.
+

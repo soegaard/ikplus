@@ -1,0 +1,91 @@
+; R15: complete audit of the seventy R14 LAB instruction labels in $7900..$B700.
+; These names identify internal stages, joins, loops and returns; no new CODE/PTRS ranges.
+; Original caller and residual-reachability limits remain unchanged.
+
+LABEL UseContactShapeZeroForPairGeometry $007942
+LABEL RestoreSuppressedSceneMessageArea $007E4E
+LABEL ClearSceneMessageVisibleFlag $007E54
+LABEL CheckSceneMessageIdChange $007E5E
+LABEL LoadSelectedSceneMessageWidth $007E8C
+LABEL PlaceNewSceneMessageSpeaker $007EAA
+LABEL RestoreSceneAreaForChangedMessage $007EB6
+LABEL DrawCurrentSceneMessageAndSpeaker $007EC4
+LABEL ReturnFromSceneMessageUpdate $007EE2
+LABEL BeginSceneMessageOccupancyMap $007F62
+LABEL ClearSceneMessageOccupancyCell $007F6C
+LABEL SeedMessageDecorationPhaseSlot $007F7A
+LABEL MeasureNextMessageFighterSpan $007F92
+LABEL StoreInitialMessageFighterStart $007FA6
+LABEL SetNormalMessageFighterSpanEnd $008002
+LABEL AdvanceMessageFighterSpanSlot $00801A
+LABEL CheckMessageSlotTwoLeftEdge $00803A
+LABEL BeginMessageOccupancyMarking $00804A
+LABEL LoadMessageOccupiedRunStart $00804E
+LABEL MarkMessageOccupiedColumn $008056
+LABEL AdvanceMessageOccupiedColumn $00806A
+LABEL ScanMessageOccupancyColumn $00808E
+LABEL CompareMessageFreeRunLength $00809A
+LABEL ResetMessageFreeRunCounter $0080B6
+LABEL CountMessageFreeColumn $0080BE
+LABEL AdvanceMessageFreeRunScan $0080C0
+LABEL CheckNarrowMessageGapLeftNeighbor $0080D6
+LABEL CheckNarrowMessageGapRightNeighbor $0080FA
+LABEL CheckNarrowMessageGapRightLimit $008118
+LABEL ClearNarrowMessageGapLength $00812E
+LABEL CenterSpeakerWithinMessageGap $008132
+LABEL StoreMessageSpeakerFromGapStart $00813E
+LABEL ContinueWithSceneTextPlacement $008146
+LABEL CheckSceneMessageRightEdgePlacement $00815E
+LABEL CenterSceneTextAroundSpeaker $008176
+LABEL ReturnFromSceneTextPlacement $00818E
+LABEL DrawMessageSpeakerWithNormalFacing $0081E8
+LABEL VisitMessageDecorationSlot $00827A
+LABEL DecrementMessageDecorationPhase $0082B6
+LABEL DrawMessageDecorationPhase $0082BA
+LABEL AdvanceMessageDecorationSlot $0082F2
+LABEL FinishSceneMessageLineToken $008BB8
+LABEL LoadHitReactionEffectPhase $0091FC
+LABEL SelectHitReactionEffectFacingRow $009226
+LABEL LoadHitReactionEffectPosition $009234
+LABEL ReturnFromHitReactionEffect $00928E
+LABEL ReturnFromFloatingHitAward $0092FC
+LABEL ReturnFromAdditionalHitEffect $009364
+LABEL ClearNextFortyByteRow $009724
+LABEL ReturnFromResidualFighterMaskDisplay $009762
+LABEL ReturnFromResidualSecondMaskDisplay $009788
+LABEL ResidualCopyMaskWordToFourPlanes $00978E
+LABEL FinishFighterRecoveryVisit $0099AC
+LABEL FinishFighterPoseHoldVisit $009B78
+LABEL SelectNextMoveAtFighterTransition $009BBE
+LABEL ApplyBackwardWalkExitDisplacement $009BD8
+LABEL StoreMirroredFighterLeftClamp $009D9A
+LABEL ReturnFromFighterPlayfieldClamp $009E08
+LABEL DrawHighScoreRowsBeforeFighterTwo $00A4B2
+LABEL WrapHighScoreBorderPattern $00A516
+LABEL ReturnFromHighScoreBorderAnimation $00A52E
+LABEL VisitHighScoreBorderTopPiece $00A540
+LABEL VisitHighScoreBorderRightPiece $00A560
+LABEL VisitHighScoreBorderBottomPiece $00A57E
+LABEL VisitHighScoreBorderLeftPiece $00A5A0
+LABEL PrepareSharedSmallGlyphPainter $00A5F4
+LABEL DrawNextSmallGlyphRow $00A654
+LABEL RestoreNextLowerSceneScanline $00AE0E
+LABEL CheckRecordedSecondaryMaskClear $00AEDC
+LABEL AdvanceRecordedBackgroundRow $00AEE8
+
+
+
+
+
+COMMENT $009724 Ten longword zero stores per row; D7.W is used directly by the body-first
+COMMENT $009724 DBF loop.
+COMMENT $009B78 Counters already at least 120 are retained, not clamped down to 120.
+COMMENT $009BD8 Add +3 for nonzero facing or byte $FD (-3) for facing zero, then select the
+COMMENT $009BD8 next move.
+COMMENT $00A516 The pattern is masked on every enabled visit; it decrements only when phase
+COMMENT $00A516 wraps to zero.
+COMMENT $00AE0E D7=$52 gives 83 complete four-plane rows, Y=117..199, at 160 bytes per row.
+COMMENT $00AEDC D5 was sampled once before record scanning; primary-mask enable does not
+COMMENT $00AEDC gate this test.
+COMMENT $00AEE8 Screen and background advance by 160; each enabled collision-mask pointer
+COMMENT $00AEE8 advances by 40 above.

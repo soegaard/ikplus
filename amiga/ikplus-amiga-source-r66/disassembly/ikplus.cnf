@@ -1,0 +1,108 @@
+; IK+ original executable — curated IRA configuration, revision R18.
+; Original game is loaded at $0600. All addresses below are runtime values.
+;
+; Keep hypotheses out of SYMBOL/LABEL names. A neutral label is preferable
+; until we've identified the routine using executable evidence.
+;
+; The -PREPROC pass supplies other code regions; these additions rescue
+; known routines that IRA's automatic pass initially treated as data.
+
+CODE $000F8E $00120C
+; R7: exclude six reaction/velocity bytes and eight sprite-kind map bytes.
+CODE $00BA8E $00BC5E
+CODE $00BC64 $00BCD4
+CODE $00BCDC $00C124
+CODE $00C164 $00C3EC
+CODE $01BDBA $01BEF0
+; Ambient code, independently identified while reconstructing the Stage 28
+; scenery animations. The ranges end before associated data tables.
+CODE $018C7E $018D56
+CODE $018DC2 $018E04
+CODE $018F44 $01918E
+CODE $01922C $019366
+CODE $0196A2 $019818
+CODE $01992C $0199CA
+CODE $019A04 $019B68
+; The leaf/Pac-Man region changes from instructions to pose tables at $19E68.
+CODE $019CE4 $019E68
+CODE $01A182 $01A2FE
+
+LABEL GameVBlankInterrupt $000F8E
+LABEL RetailRandomByte $00785C
+LABEL EnterBonusRound $00B706
+LABEL ServiceBonusFrame $00B93E
+LABEL InitializeBonusState $00BA02
+LABEL DispatchBonusBall $00BA8E
+LABEL AdvanceBallSpritePhase $00BC64
+LABEL AdvanceBallFixedPoint $00BCDC
+LABEL SpawnBonusBall $00BF3E
+LABEL DrawAllBallShadows $00C164
+LABEL CheckBonusCollisions $00C32C
+LABEL SelectShieldPose $00C3EC
+LABEL ShieldInputCodes $00C4BE
+LABEL ShieldTransitionTable $00C4CE
+LABEL ShieldViewTable $00C50D
+LABEL ShieldCoarseXTable $00C514
+LABEL FighterCoarseXTable $00C51B
+LABEL ShieldCoarseYTable $00C522
+LABEL ShieldFacingFlags $00C529
+LABEL FighterPoseTable $00C530
+LABEL DrawBonusSpriteAndShield $01BAFE
+LABEL IntersectCollisionBitplanes $01BDBA
+LABEL MasterVBlankTick $000608
+LABEL FighterCollisionBufferPtr $0096CC
+LABEL ShieldCollisionBufferPtr $0096D0
+LABEL AnimateWaterPhases $018C7E
+LABEL AnimateSunReflection $018CE2
+LABEL AnimateShoreline $018DC2
+LABEL AnimateWaterFoam $018F44
+LABEL DispatchSceneryEvents $01922C
+LABEL AnimateHangingSpider $0196A2
+LABEL SpiderBitplaneFrames $01981A
+LABEL AnimateTinyCrawler $01992C
+LABEL CrawlerAnimationEndX $0199CC
+LABEL AnimateJumpingFish $019A04
+LABEL AnimateFallingLeaves $019CE4
+LABEL AnimatePeriscope $01A182
+LABEL SceneryScreenStencil $01A324
+LABEL BlitMaskedObject $01BB12
+LABEL ApplyBlitterXCorrection $01BB5C
+LABEL ComposeMaskedPixels $01BC26
+LABEL FishLeftSpriteStrip $01CA5C
+LABEL FishRightSpriteStrip $01D31C
+LABEL CrawlerBitmapFrames $01DDBC
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BANNER $01CA5C BITMAP DATA: FISH ANIMATION STRIP A
+BANNER $01CA5C One of the two directional fish cycles, stored as original indexed bitplane
+BANNER $01CA5C cells.
+
+BANNER $01D31C BITMAP DATA: FISH ANIMATION STRIP B
+BANNER $01D31C The complementary fish direction, stored as original indexed bitplane
+BANNER $01D31C cells.
+
+BANNER $01DDBC BITMAP DATA: TINY CRAWLER FRAMES
+BANNER $01DDBC Twelve small-crawler poses stored as packed 16 by 5 original cells.
+
+END

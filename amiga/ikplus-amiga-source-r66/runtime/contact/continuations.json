@@ -1,0 +1,50 @@
+{
+  "schema": "ikplus-contact-continuations-r31-v1",
+  "date": "2026-10-28",
+  "phase": "Written after completion of the fifteen fixed sweep runs and before any continuation capture.",
+  "initial_protocol": {
+    "path": "runtime/contact/protocol-initial.json",
+    "sha256": "376cac29826fc0426290ce847770d683ac6bf473d2ffc7cb0da6b6d95f108b05"
+  },
+  "sweep_result": {
+    "completed_trials": 15,
+    "shape23_target_runs": ["contact-score-red"],
+    "shape23_target_dispatches_in_chosen_run": 17,
+    "shape13_target_runs": [],
+    "point_saturation_target_runs": [],
+    "all_trials_preserved": true
+  },
+  "selected_control": {
+    "reason": "First, and only, complete predeclared script that actually dispatched $790A. Reuse its already frozen physical input schedule to stop before its first actual occurrence; no new movement search or altered game state.",
+    "parent_campaign_run": "contact-score-red",
+    "input": "runtime/contact/inputs/contact-score-red.keys",
+    "input_sha256": "54a9a886d4ee5878daf68adb1bf7db3763254a48e261198c85a60c809e471f33",
+    "stages": [
+      {
+        "name": "contact-shape23-arrival",
+        "checkpoint": "runtime/placement-evidence/placement-two-human-root/final.vasnap",
+        "input": "runtime/contact/inputs/contact-score-red.keys",
+        "max_frames": 1500,
+        "break_at": ["0x00790A"],
+        "interpreted_boundary": "Before MOVE.W #$0023,D0, with the game's original attack type, target pose and CPU state intact."
+      },
+      {
+        "name": "contact-shape23-store",
+        "checkpoint": "runtime/contact-evidence/contact-shape23-arrival/final.vasnap",
+        "input": "runtime/contact/inputs/contact-neutral.keys",
+        "max_frames": 25,
+        "break_at": ["0x007912"],
+        "interpreted_boundary": "After the original $790A value substitution and $790E byte store at $835; breakpoint instruction $7912 itself has not dispatched."
+      },
+      {
+        "name": "contact-shape23-visible",
+        "checkpoint": "runtime/contact-evidence/contact-shape23-store/final.vasnap",
+        "input": "runtime/contact/inputs/contact-neutral.keys",
+        "frames": 25,
+        "break_at": [],
+        "interpreted_boundary": "A later ordinary-input visible frame; may contain additional contacts and is not a single-instruction frame comparison."
+      }
+    ]
+  },
+  "limits": "A source-derived branch target is not itself proof of a hit or a visible score award. This control captures stored shape and later display separately. The narrow-contact geometry-seven comparison and five-plus-two saturation have no new eligible R31 pre-dispatch witness, so receive no adaptive movement extension."
+}

@@ -1,0 +1,49 @@
+; R3: startup, restart, video publication and keyboard-command services.
+; CODE intervals are half-open; inline tables are deliberately excluded.
+
+CODE $000AD4 $000B0E
+CODE $000EC4 $000EF4
+CODE $000F8A $000F8E
+CODE $00667A $006A68
+
+LABEL RetailImageEntry $000600
+LABEL InitializeColdStart $000AC0
+LABEL EnterTitleThenGameLoop $000ACA
+LABEL RestartGame $000AD4
+LABEL InstallRestartExceptionVectors $000B16
+LABEL RefreshSceneCopperColors $000EC4
+LABEL WriteDisplayBitplanePointers $000EF4
+LABEL InitializePlayfieldDisplay $000F24
+LABEL ParkMainExecution $000F8A
+LABEL EnterSupervisorStartup $0017A0
+LABEL InitializeGameMachine $0017B8
+LABEL ResetSessionState $0018C2
+LABEL ServiceKeyboardCommands $00667A
+LABEL PackRecentKeyHistory $006A4C
+LABEL GameSpeedKeyCodes $006674
+
+LABEL ScreenUpdatesSuppressed $000618
+LABEL SavedMainProgramCounter $000648
+LABEL StartupInitializedSignature $00064C
+LABEL MainExecutionFrozen $00094C
+LABEL PackedRecentKeyHistory $000976
+LABEL RecentKeyHistory $000986
+
+BANNER $000600 ENTRY INTO THE UNPACKED RETAIL IMAGE
+BANNER $000600 The first NOP and absolute JMP are at load address $600. They enter $AC0,
+BANNER $000600 which clears the initialization signature at $64C before transferring to the
+BANNER $000600 supervisor-mode startup at $17A0. Startup prepares graphics and sound, then
+BANNER $000600 enters the title.
+
+
+
+
+
+
+
+
+
+COMMENT $006742 Cycle the even color-table selector; translated codes $66/$09.
+COMMENT $00699C Music toggle path: silence when enabled, re-enable otherwise.
+COMMENT $0069C2 Sound-effects toggle is separate from the music enable byte.
+

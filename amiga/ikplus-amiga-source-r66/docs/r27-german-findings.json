@@ -1,0 +1,1665 @@
+{
+  "schema": "ikplus-r27-german-findings-v1",
+  "scope": "R27 Phase 1 group 2: ordinary-input German scene, ranked-name, ignored-token and high-score consumers",
+  "status": "completed_and_validated",
+  "budget": {
+    "maximum_valid_attempts": 8,
+    "completed_captures": 7,
+    "total_emulated_frames": 2230,
+    "unobserved_or_missed_capture_names": [],
+    "failed_or_excluded_capture_names": [],
+    "note": "One consecutive ordinary-input session divided into seven captures, not seven alternate attempts. Three 25-frame continuations preserve completed displayed output. One 0-frame capture executes two instructions within the same raster frame."
+  },
+  "restrictions": {
+    "new_emulator_changes": false,
+    "ram_edits": false,
+    "register_edits": false,
+    "pc_edits": false,
+    "injected_tokens": false,
+    "synthetic_fixture": false,
+    "joystick_input": false,
+    "ordinary_keyboard_input_only": true
+  },
+  "runner": {
+    "path": "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+    "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9",
+    "core_version": "4.3.6",
+    "core_commit": "42bdfa2f70c0f1a34d6bad74a378c021cf04e42a"
+  },
+  "baseline": {
+    "path": "runtime/checkpoints/human-fight.vasnap",
+    "provenance": "runtime/provenance.json#/checkpoints/human-fight.vasnap",
+    "bytes": 2789078,
+    "sha256": "c070864e7f2a8fb669ae51603689e5c5d9a7f0beb3f998c839fc2f81711a5932",
+    "initial_frame": 5911,
+    "initial_state": {
+      "game_mode": 1,
+      "scene_id": 255,
+      "previous_scene_id": 255,
+      "width": 0,
+      "visible": 0,
+      "left_column": 0,
+      "byte_offset": 0,
+      "fighter_name_offset": 0,
+      "double_height": 0,
+      "line": 0,
+      "column": 0,
+      "saved_line": 0,
+      "text_color": 0,
+      "highscore_first_row": 0,
+      "use_german_text_word": 0,
+      "standings": [
+        0,
+        0,
+        0
+      ],
+      "name_lengths": [
+        6,
+        4,
+        5
+      ],
+      "name_offsets": [
+        0,
+        6,
+        10
+      ],
+      "german_names_hex": "574549535340524f5440424c415540",
+      "german_headings_hex": "504f5340404e414d45404040475f5254454c40404053434f52454040"
+    },
+    "variant_note": "Preserved supplied checkpoint variant has three pre-existing NOPs at $180A..$180F instead of the retail disk-signature JSR. No R27 modification. Original provenance records both loaded-image and retail reference hashes."
+  },
+  "input": {
+    "project_path": "runtime/phase1/inputs/german-scene.keys",
+    "format": "[elapsed nominal frame, raw Amiga key, hold nominal frames, phase milliseconds]",
+    "rows": [
+      [
+        100,
+        36,
+        10,
+        5
+      ],
+      [
+        140,
+        18,
+        10,
+        5
+      ],
+      [
+        180,
+        19,
+        10,
+        5
+      ],
+      [
+        220,
+        55,
+        10,
+        5
+      ]
+    ],
+    "meaning": "G E R M",
+    "script_sha256": "653c41cb360b6b840ac1c3741dcb0304aadb028f53dee4192094afc194b9cf11",
+    "joystick_note": "No joystick actions occur in this session. Both ports are neutral at each restore and all captured terminal stops; there is no held controller action to reapply."
+  },
+  "observations": {
+    "language_acceptance": {
+      "before_snapshot": "runtime/checkpoints/human-fight.vasnap",
+      "before_word_at_0x632": 0,
+      "after_snapshot": "runtime/phase1-evidence/german-result-name/final.vasnap",
+      "after_word_at_0x632": 1,
+      "store_pc": "0x006888",
+      "store_dispatches": 1,
+      "raw_trace": "runtime/phase1-evidence/german-result-name/trace.jsonl",
+      "raw_input_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "scheduled_jsonl_lines": [
+        9,
+        38,
+        68,
+        101
+      ],
+      "key_down_jsonl_lines": [
+        10,
+        39,
+        69,
+        102
+      ],
+      "key_up_jsonl_lines": [
+        21,
+        51,
+        84,
+        114
+      ],
+      "accepted_signature_observation": {
+        "jsonl_line": 104,
+        "event": "input_state",
+        "elapsed_frames": 222,
+        "packed_key_history": "0xA2929332",
+        "key": 55,
+        "key_history_first_byte_after_consumption": 0
+      },
+      "interpretation": "The unchanged source compares packed signature A2929332, executes the word store at $6888 once, and consumes the command. Snapshot flag and subsequent consumers confirm selection; Help is not used."
+    },
+    "result_width_pointer_and_ranked_name": {
+      "raw_trace": "runtime/phase1-evidence/german-result-name/trace.jsonl",
+      "jsonl_line": 185,
+      "absolute_frame": 7499,
+      "elapsed_frames": 1588,
+      "stop_pc": "0x008B26",
+      "instruction_executed": false,
+      "scene_id": 0,
+      "standings": [
+        1,
+        2,
+        0
+      ],
+      "round_points": [
+        0,
+        5,
+        2
+      ],
+      "selected_stream_A4": "0x0001B340",
+      "selected_name_base_A0": "0x0001BA0A",
+      "name_offset_D2": 6,
+      "name_remaining_length_D1": 4,
+      "name_bytes_hex": "524f5440",
+      "name_transcription": "ROT ",
+      "german_width_table": "0x01B844",
+      "german_width_byte": 18,
+      "stored_panel_width": 20,
+      "border_cells_added": 2,
+      "source_note": "The stop is before reading the first name byte. Coverage of $8B20 plus A0 proves table selection, not yet a rendered name. The following visible capture supplies rendered-output evidence.",
+      "following_capture": "german-result-visible"
+    },
+    "rendered_result": {
+      "capture": "german-result-visible",
+      "framebuffer": "runtime/phase1-evidence/german-result-visible/framebuffer.ppm",
+      "absolute_frame": 7524,
+      "viewed": true,
+      "observed_lines": [
+        "ROT GEWINNT",
+        "BLAU BLEIBT DRIN",
+        "WEISS IST RAUS"
+      ],
+      "observation_kind": "Visual inspection of the retained emulator framebuffer, supported by source stream and standings; not inferred from coverage alone."
+    },
+    "ignored_token": {
+      "before_capture": "german-ignored-token",
+      "after_branch_capture": "german-ignored-branch",
+      "before_trace": "runtime/phase1-evidence/german-ignored-token/trace.jsonl",
+      "before_jsonl_line": 22,
+      "after_trace": "runtime/phase1-evidence/german-ignored-branch/trace.jsonl",
+      "after_jsonl_line": 3,
+      "absolute_frame": 7960,
+      "before_pc": "0x008BFC",
+      "after_pc": "0x008C1A",
+      "before_cpu_clock": 1131195486,
+      "after_cpu_clock": 1131195504,
+      "scene_id": 20,
+      "stream_pointer": "0x01B5F1",
+      "byte_offset": 25,
+      "source_byte_address": "0x01B60A",
+      "literal_byte": "0x5F",
+      "D0": "0x0000005F",
+      "D2": "0x00000019",
+      "line_before": 1,
+      "line_after": 1,
+      "column_before": 12,
+      "column_after": 12,
+      "offset_before": 25,
+      "offset_after": 25,
+      "height_before": 0,
+      "height_after": 0,
+      "exact_intervening_dispatches": [
+        {
+          "pc": "0x008BFC",
+          "count": 1
+        },
+        {
+          "pc": "0x008C00",
+          "count": 1
+        }
+      ],
+      "total_intervening_dispatches": 2,
+      "glyph_routine_dispatched": false,
+      "normal_height_body_dispatched": false,
+      "interpretation": "A genuine catalogued $5F byte reaches the normal-height comparison, fails equality with $9E, and branches straight to the byte-offset increment. The terminal stop is before that increment. Column and line remain unchanged; no glyph or height operation occurs. This is an ignored-token witness, not a normal-height-token witness."
+    },
+    "rendered_ignored_token": {
+      "capture": "german-ignored-visible",
+      "framebuffer": "runtime/phase1-evidence/german-ignored-visible/framebuffer.ppm",
+      "absolute_frame": 7985,
+      "viewed": true,
+      "observed_lines": [
+        "SPIELER MUSS",
+        "UNBEDINGT BEN"
+      ],
+      "expected_literal_legacy_behavior": "The stored second line is UNBEDINGT followed by blank, $5F (the font's Ü), then BEN. The scene interpreter skips $5F with no painted glyph and no column advance, so the observed legacy result is UNBEDINGT BEN. This spelling is not a translation or font correction.",
+      "original_stream_hex": "01535049454c4552404d5553539c01554e424544494e4754405f42454e9c9b"
+    },
+    "highscore_heading_selection": {
+      "capture": "german-highscore-heading",
+      "raw_trace": "runtime/phase1-evidence/german-highscore-heading/trace.jsonl",
+      "jsonl_line": 8,
+      "absolute_frame": 8116,
+      "elapsed_frames": 131,
+      "stop_pc": "0x00AB74",
+      "instruction_executed": false,
+      "selected_heading_base_A0": "0x0001BA22",
+      "heading_index_D2": 0,
+      "heading_bytes_hex": "504f5340404e414d45404040475f5254454c40404053434f52454040",
+      "heading_transcription": "POS  NAME   GÜRTEL   SCORE  ",
+      "use_german_word": 1,
+      "first_visible_row_at_stop": 49,
+      "interpretation": "The natural post-game high-score presentation selects the German heading base. This pre-read stop alone is not proof that the heading was drawn; the following continuation records the completed display."
+    },
+    "rendered_highscore": {
+      "capture": "german-highscore-visible",
+      "framebuffer": "runtime/phase1-evidence/german-highscore-visible/framebuffer.ppm",
+      "absolute_frame": 8141,
+      "viewed": true,
+      "observed_heading_labels": [
+        "POS",
+        "NAME",
+        "GÜRTEL",
+        "SCORE"
+      ],
+      "observed_german_belt_label": "WEISS",
+      "first_visible_row": 45,
+      "observed_visible_ranks": [
+        46,
+        47,
+        48,
+        49,
+        50
+      ],
+      "interpretation": "The automatic high-score list is visibly presented, with its German GÜRTEL heading and WEISS belt labels. Its small-font heading path accepts $5F, unlike the separate scene-script literal gate."
+    }
+  },
+  "aggregate_target_dispatches": {
+    "0x006888": 1,
+    "0x007E86": 3,
+    "0x008A92": 123,
+    "0x008B20": 750,
+    "0x008BFC": 31,
+    "0x008C00": 31,
+    "0x008C04": 0,
+    "0x008C08": 0,
+    "0x008C0C": 0,
+    "0x008C10": 0,
+    "0x008C14": 0,
+    "0x00AB6E": 162
+  },
+  "newly_witnessed_R26_instruction_starts": [
+    "0x007E86",
+    "0x008A92",
+    "0x008B20",
+    "0x008BFC",
+    "0x008C00",
+    "0x00AB6E"
+  ],
+  "source_anchors": [
+    {
+      "pc": "0x00687E",
+      "role": "compare ordinary GERM signature",
+      "bytes": "0c80a2929332"
+    },
+    {
+      "pc": "0x006888",
+      "role": "store German selection word",
+      "bytes": "31fc00010632"
+    },
+    {
+      "pc": "0x007E86",
+      "role": "select German width table",
+      "bytes": "41f90001b844"
+    },
+    {
+      "pc": "0x007E8C",
+      "role": "read selected width",
+      "bytes": "10302000"
+    },
+    {
+      "pc": "0x007E90",
+      "role": "add two border cells",
+      "bytes": "5400"
+    },
+    {
+      "pc": "0x007E92",
+      "role": "store panel width",
+      "bytes": "11c00872"
+    },
+    {
+      "pc": "0x008A92",
+      "role": "select German scene pointer table",
+      "bytes": "41f90001b86e"
+    },
+    {
+      "pc": "0x008A98",
+      "role": "fetch scene stream into A4",
+      "bytes": "28702000"
+    },
+    {
+      "pc": "0x008AE0",
+      "role": "resolve result rank through FighterStandings",
+      "bytes": "14301000"
+    },
+    {
+      "pc": "0x008B20",
+      "role": "select German fighter-name bytes",
+      "bytes": "41f90001ba0a"
+    },
+    {
+      "pc": "0x008B26",
+      "role": "read selected name byte",
+      "bytes": "10302000"
+    },
+    {
+      "pc": "0x008B4C",
+      "role": "literal glyph exclusive upper bound $5F",
+      "bytes": "0c40005f"
+    },
+    {
+      "pc": "0x008B50",
+      "role": "reject $5F from scene glyph path",
+      "bytes": "6c00000e"
+    },
+    {
+      "pc": "0x008BFC",
+      "role": "compare remaining token to $9E",
+      "bytes": "0c40009e"
+    },
+    {
+      "pc": "0x008C00",
+      "role": "unequal token branches to byte-offset increment",
+      "bytes": "66000018"
+    },
+    {
+      "pc": "0x008C04",
+      "role": "unvisited normal-height body",
+      "bytes": "42380884"
+    },
+    {
+      "pc": "0x008C1A",
+      "role": "increment byte offset",
+      "bytes": "52380881"
+    },
+    {
+      "pc": "0x00AB6E",
+      "role": "select German high-score heading",
+      "bytes": "41f90001ba22"
+    },
+    {
+      "pc": "0x00AB74",
+      "role": "read selected heading byte",
+      "bytes": "10302000"
+    }
+  ],
+  "source_references": [
+    "source/ikplus.asm",
+    "docs/text-scripts.md",
+    "docs/text-scripts.json",
+    "docs/highscore-contracts.md",
+    "docs/unvisited-reviews/middle.json",
+    "runtime/provenance.json"
+  ],
+  "limits": [
+    "Only one German-language game-result/high-score cycle was required; all captures and short continuations are retained.",
+    "The player supplies GERM but no fighting input. The low-scoring human loses naturally; this is not an aggressive player or a proof of every score-qualification branch.",
+    "The ignored token observed here is authentic $5F in scene ID20. This campaign does not separately witness scene ID12's ignored $21.",
+    "No $9E token was inserted. The normal-height body at $8C04/$8C08/$8C0C/$8C10/$8C14 has zero dispatches in every capture. No claim of global impossibility is made.",
+    "Instruction counters identify started instructions, not completion or displayed text. Terminal breakpoint entries have instruction_executed=false; state pairs and later framebuffers provide the additional evidence described.",
+    "The high-score display is the automatic post-game presentation; no manual scrolling or new initials insertion was attempted.",
+    "The 0-frame ignored-branch capture is valid: it executes two instructions inside absolute frame7960 and terminates at a declared pre-dispatch breakpoint.",
+    "Checksums and commands identify the recorded artifacts. Shared R27 replay/combined-coverage validators are integrated separately by the root agent."
+  ],
+  "runs": [
+    {
+      "name": "german-result-name",
+      "ordinal": 1,
+      "predecessor_run": null,
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "german-result-name",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2789078,
+          "sha256": "c070864e7f2a8fb669ae51603689e5c5d9a7f0beb3f998c839fc2f81711a5932",
+          "project_path": "runtime/checkpoints/human-fight.vasnap"
+        },
+        "input": {
+          "bytes": 222,
+          "sha256": "653c41cb360b6b840ac1c3741dcb0304aadb028f53dee4192094afc194b9cf11",
+          "project_path": "runtime/phase1/inputs/german-scene.keys"
+        },
+        "config": {
+          "frames": 4000,
+          "sample_every": 25,
+          "max_stops": 20000,
+          "breakpoints": [
+            35622
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/checkpoints/human-fight.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-result-name",
+        "--frames",
+        "4000",
+        "--sample-every",
+        "25",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--input-script",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1/inputs/german-scene.keys",
+        "--break-at",
+        "0x8B26"
+      ],
+      "initial_frame": 5911,
+      "final_frame": 7499,
+      "frames_executed": 1588,
+      "finish_reason": "breakpoint",
+      "final_pc": "0x008B26",
+      "total_dispatches": 21399406,
+      "target_counts": {
+        "0x006888": 1,
+        "0x007E86": 1,
+        "0x008A92": 1,
+        "0x008B20": 1,
+        "0x008BFC": 0,
+        "0x008C00": 0,
+        "0x008C04": 0,
+        "0x008C08": 0,
+        "0x008C0C": 0,
+        "0x008C10": 0,
+        "0x008C14": 0,
+        "0x00AB6E": 0
+      },
+      "terminal_state": {
+        "game_mode": 3,
+        "scene_id": 0,
+        "previous_scene_id": 0,
+        "width": 20,
+        "visible": 1,
+        "left_column": 0,
+        "byte_offset": 0,
+        "fighter_name_offset": 6,
+        "double_height": 0,
+        "line": 0,
+        "column": 1,
+        "saved_line": 0,
+        "text_color": 5,
+        "highscore_first_row": 0,
+        "use_german_text_word": 1,
+        "standings": [
+          1,
+          2,
+          0
+        ],
+        "name_lengths": [
+          6,
+          4,
+          5
+        ],
+        "name_offsets": [
+          0,
+          6,
+          10
+        ],
+        "german_names_hex": "574549535340524f5440424c415540",
+        "german_headings_hex": "504f5340404e414d45404040475f5254454c40404053434f52454040",
+        "german_scene_pointer": "0x01B340",
+        "german_width_byte": 18,
+        "german_scene_bytes_hex": "0a474557494e4e549c0b424c45494254404452494e9c0c49535440524155539b"
+      },
+      "breakpoint_observations": [
+        {
+          "jsonl_line": 185,
+          "frame": 7499,
+          "elapsed_frames": 1588,
+          "vpos": 258,
+          "hpos": 13,
+          "cpu_clock": 1065740056,
+          "instruction_pc": "0x008B26",
+          "instruction_executed": false,
+          "d": [
+            "0x00000000",
+            "0x00000004",
+            "0x00000006",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0xFFFF0007",
+            "0x00000000"
+          ],
+          "a": [
+            "0x0001BA0A",
+            "0x00078000",
+            "0x000000A0",
+            "0x0001C236",
+            "0x0001B340",
+            "0x00000000",
+            "0x00000609",
+            "0x000004EE"
+          ],
+          "sr": "0x2000"
+        }
+      ],
+      "artifacts": {
+        "invocation.json": {
+          "project_path": "runtime/phase1-evidence/german-result-name/invocation.json",
+          "bytes": 834,
+          "sha256": "089e8a9e59c19f9f93b733cb71c952473adeda8e55b9a381ae41e776e4a79693"
+        },
+        "command.json": {
+          "project_path": "runtime/phase1-evidence/german-result-name/command.json",
+          "bytes": 610,
+          "sha256": "0e8bd5481ab7d7bebc4bb12c63a48cb314fe98cfe7bbb54f0d1c797de1633854"
+        },
+        "console.log": {
+          "project_path": "runtime/phase1-evidence/german-result-name/console.log",
+          "bytes": 146110,
+          "sha256": "f42c6244beb59d686e202f739f52e036cfaca1f12d9e2948795bb44835b8515b"
+        },
+        "trace.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-result-name/trace.jsonl",
+          "bytes": 146110,
+          "sha256": "f42c6244beb59d686e202f739f52e036cfaca1f12d9e2948795bb44835b8515b"
+        },
+        "summary.json": {
+          "project_path": "runtime/phase1-evidence/german-result-name/summary.json",
+          "bytes": 1136,
+          "sha256": "755e795d5efe043072249a8ca1f94d55f329ea12f51beabb10f9ae38f1e9e94a"
+        },
+        "coverage.json": {
+          "project_path": "runtime/phase1-evidence/german-result-name/coverage.json",
+          "bytes": 518309,
+          "sha256": "9c4c608ddb3ef8c2765f99ae689f488c6552e76330912467750e5616ed776990"
+        },
+        "physical.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-result-name/physical.jsonl",
+          "bytes": 8467,
+          "sha256": "1b592b4a9a4c3be84c3ec824a721beb1097b50d363498a1a7c2deb480e4d655c"
+        },
+        "physical-summary.json": {
+          "project_path": "runtime/phase1-evidence/german-result-name/physical-summary.json",
+          "bytes": 350,
+          "sha256": "5d09ad4cc9a56e46057e2437948f525286808ab2e0f457c3a5fbaa5ae859dbbd"
+        },
+        "final.vasnap": {
+          "project_path": "runtime/phase1-evidence/german-result-name/final.vasnap",
+          "bytes": 2790605,
+          "sha256": "adc33f81a3c477d5fab00658661439d6c104454ed545b42bd77434cd5a870575"
+        },
+        "framebuffer.ppm": {
+          "project_path": "runtime/phase1-evidence/german-result-name/framebuffer.ppm",
+          "bytes": 856383,
+          "sha256": "1ce6b717adc11fa5438e043b8ce7291eb3bc2760fa5b0ad993ae637c5854639d"
+        }
+      },
+      "capture_validation": "passed"
+    },
+    {
+      "name": "german-result-visible",
+      "ordinal": 2,
+      "predecessor_run": "german-result-name",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "german-result-visible",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2790605,
+          "sha256": "adc33f81a3c477d5fab00658661439d6c104454ed545b42bd77434cd5a870575",
+          "project_path": "runtime/phase1-evidence/german-result-name/final.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 25,
+          "sample_every": 5,
+          "max_stops": 20000,
+          "breakpoints": [],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-result-name/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-result-visible",
+        "--frames",
+        "25",
+        "--sample-every",
+        "5",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace"
+      ],
+      "initial_frame": 7499,
+      "final_frame": 7524,
+      "frames_executed": 25,
+      "finish_reason": "frame_limit",
+      "final_pc": "0x001984",
+      "total_dispatches": 319705,
+      "target_counts": {
+        "0x006888": 0,
+        "0x007E86": 0,
+        "0x008A92": 4,
+        "0x008B20": 74,
+        "0x008BFC": 0,
+        "0x008C00": 0,
+        "0x008C04": 0,
+        "0x008C08": 0,
+        "0x008C0C": 0,
+        "0x008C10": 0,
+        "0x008C14": 0,
+        "0x00AB6E": 0
+      },
+      "terminal_state": {
+        "game_mode": 3,
+        "scene_id": 0,
+        "previous_scene_id": 0,
+        "width": 20,
+        "visible": 1,
+        "left_column": 0,
+        "byte_offset": 31,
+        "fighter_name_offset": 6,
+        "double_height": 0,
+        "line": 2,
+        "column": 15,
+        "saved_line": 0,
+        "text_color": 4,
+        "highscore_first_row": 0,
+        "use_german_text_word": 1,
+        "standings": [
+          1,
+          2,
+          0
+        ],
+        "name_lengths": [
+          6,
+          4,
+          5
+        ],
+        "name_offsets": [
+          0,
+          6,
+          10
+        ],
+        "german_names_hex": "574549535340524f5440424c415540",
+        "german_headings_hex": "504f5340404e414d45404040475f5254454c40404053434f52454040",
+        "german_scene_pointer": "0x01B340",
+        "german_width_byte": 18,
+        "german_scene_bytes_hex": "0a474557494e4e549c0b424c45494254404452494e9c0c49535440524155539b"
+      },
+      "breakpoint_observations": [],
+      "artifacts": {
+        "invocation.json": {
+          "project_path": "runtime/phase1-evidence/german-result-visible/invocation.json",
+          "bytes": 671,
+          "sha256": "2b3f5339a907622ce57efe6a7f2c1764f8eaeeba27541e9a67771aca3bd1b9ac"
+        },
+        "command.json": {
+          "project_path": "runtime/phase1-evidence/german-result-visible/command.json",
+          "bytes": 473,
+          "sha256": "85c5ef4894232b242d0cb282168839bbf5eea9681b309987c00f5d57a55d243c"
+        },
+        "console.log": {
+          "project_path": "runtime/phase1-evidence/german-result-visible/console.log",
+          "bytes": 6844,
+          "sha256": "9b6a5b9db6282fdae8c31b3b4205f752d9e0f8ba1c43e071359cd87a3c310673"
+        },
+        "trace.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-result-visible/trace.jsonl",
+          "bytes": 6844,
+          "sha256": "9b6a5b9db6282fdae8c31b3b4205f752d9e0f8ba1c43e071359cd87a3c310673"
+        },
+        "summary.json": {
+          "project_path": "runtime/phase1-evidence/german-result-visible/summary.json",
+          "bytes": 1134,
+          "sha256": "1f9ecf1a94d42e808dcbcaabdfe334787686fb59f53c9ccc2a38049fd43caa48"
+        },
+        "coverage.json": {
+          "project_path": "runtime/phase1-evidence/german-result-visible/coverage.json",
+          "bytes": 289116,
+          "sha256": "7ffad5e15b445c4fc832e6ca355e9e1a83204f4dd032411c167507e04ceec261"
+        },
+        "physical.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-result-visible/physical.jsonl",
+          "bytes": 647,
+          "sha256": "569feba29c85446b77e3ee4c5230e635cbfab2834c1be1675ee8c2d964a2831a"
+        },
+        "physical-summary.json": {
+          "project_path": "runtime/phase1-evidence/german-result-visible/physical-summary.json",
+          "bytes": 344,
+          "sha256": "b4a2f9446471d5227c5f2c212833b2dd354d62a8e68302f618182e8584389a7f"
+        },
+        "final.vasnap": {
+          "project_path": "runtime/phase1-evidence/german-result-visible/final.vasnap",
+          "bytes": 2791219,
+          "sha256": "6710f52dc0876676182ea68fa8cbc09c93461f79773b5854cd51b31c4fa0d7c4"
+        },
+        "framebuffer.ppm": {
+          "project_path": "runtime/phase1-evidence/german-result-visible/framebuffer.ppm",
+          "bytes": 856383,
+          "sha256": "0900407d9db65d00574a7e30b0b71e210a050f24c947ce1c87f6f04aeb1dd8f5"
+        }
+      },
+      "capture_validation": "passed"
+    },
+    {
+      "name": "german-ignored-token",
+      "ordinal": 3,
+      "predecessor_run": "german-result-visible",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "german-ignored-token",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2791219,
+          "sha256": "6710f52dc0876676182ea68fa8cbc09c93461f79773b5854cd51b31c4fa0d7c4",
+          "project_path": "runtime/phase1-evidence/german-result-visible/final.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 4000,
+          "sample_every": 25,
+          "max_stops": 20000,
+          "breakpoints": [
+            35836
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-result-visible/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-ignored-token",
+        "--frames",
+        "4000",
+        "--sample-every",
+        "25",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--break-at",
+        "0x8BFC"
+      ],
+      "initial_frame": 7524,
+      "final_frame": 7960,
+      "frames_executed": 436,
+      "finish_reason": "breakpoint",
+      "final_pc": "0x008BFC",
+      "total_dispatches": 5870203,
+      "target_counts": {
+        "0x006888": 0,
+        "0x007E86": 2,
+        "0x008A92": 88,
+        "0x008B20": 675,
+        "0x008BFC": 0,
+        "0x008C00": 0,
+        "0x008C04": 0,
+        "0x008C08": 0,
+        "0x008C0C": 0,
+        "0x008C10": 0,
+        "0x008C14": 0,
+        "0x00AB6E": 0
+      },
+      "terminal_state": {
+        "game_mode": 4,
+        "scene_id": 20,
+        "previous_scene_id": 20,
+        "width": 18,
+        "visible": 1,
+        "left_column": 0,
+        "byte_offset": 25,
+        "fighter_name_offset": 6,
+        "double_height": 0,
+        "line": 1,
+        "column": 12,
+        "saved_line": 0,
+        "text_color": 1,
+        "highscore_first_row": 0,
+        "use_german_text_word": 1,
+        "standings": [
+          1,
+          2,
+          0
+        ],
+        "name_lengths": [
+          6,
+          4,
+          5
+        ],
+        "name_offsets": [
+          0,
+          6,
+          10
+        ],
+        "german_names_hex": "574549535340524f5440424c415540",
+        "german_headings_hex": "504f5340404e414d45404040475f5254454c40404053434f52454040",
+        "german_scene_pointer": "0x01B5F1",
+        "german_width_byte": 16,
+        "german_scene_bytes_hex": "01535049454c4552404d5553539c01554e424544494e4754405f42454e9c9b"
+      },
+      "breakpoint_observations": [
+        {
+          "jsonl_line": 22,
+          "frame": 7960,
+          "elapsed_frames": 436,
+          "vpos": 140,
+          "hpos": 3,
+          "cpu_clock": 1131195486,
+          "instruction_pc": "0x008BFC",
+          "instruction_executed": false,
+          "d": [
+            "0x0000005F",
+            "0x00000000",
+            "0x00000019",
+            "0x00000000",
+            "0xFFFFFFFF",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000"
+          ],
+          "a": [
+            "0x0007D14B",
+            "0x000090EE",
+            "0x00008E1E",
+            "0x0001C236",
+            "0x0001B5F1",
+            "0x00000000",
+            "0x00000609",
+            "0x000004EC"
+          ],
+          "sr": "0x2009"
+        }
+      ],
+      "artifacts": {
+        "invocation.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-token/invocation.json",
+          "bytes": 693,
+          "sha256": "cc831e51abd12efbd7dcb26cbe3ee392f9a41b23663b2f0adc80d3a8caffcca6"
+        },
+        "command.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-token/command.json",
+          "bytes": 506,
+          "sha256": "5a7d74c6e61c7e23b1474cee65d974330d817c80755dd0f69d37816977ab02e1"
+        },
+        "console.log": {
+          "project_path": "runtime/phase1-evidence/german-ignored-token/console.log",
+          "bytes": 18564,
+          "sha256": "67ed48cac3dff03c27032e66f472ad886aee5c86ca54fc9b6b33f55f896d588c"
+        },
+        "trace.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-ignored-token/trace.jsonl",
+          "bytes": 18564,
+          "sha256": "67ed48cac3dff03c27032e66f472ad886aee5c86ca54fc9b6b33f55f896d588c"
+        },
+        "summary.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-token/summary.json",
+          "bytes": 1136,
+          "sha256": "2b5d392788e34b63e0466107bcf3f1990bff7dd9631f4a6ab7ff4ff9edb2ce99"
+        },
+        "coverage.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-token/coverage.json",
+          "bytes": 349758,
+          "sha256": "b72a494981c66f40c8900ef8b67c24f2a8cb31b3af85e229915c8f285c2f7ae0"
+        },
+        "physical.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-ignored-token/physical.jsonl",
+          "bytes": 652,
+          "sha256": "a0b8de8943f4baa859c1b4ebcaac0896faea7cbfb12fe8c0e25993c7f32c3b24"
+        },
+        "physical-summary.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-token/physical-summary.json",
+          "bytes": 349,
+          "sha256": "0e9ca223c41fa6578869ee327a5b08a68623456484b3f2d0f2111d07b37157d0"
+        },
+        "final.vasnap": {
+          "project_path": "runtime/phase1-evidence/german-ignored-token/final.vasnap",
+          "bytes": 2792813,
+          "sha256": "b20f2e5864bda8c9718fe719923da8aa2eab6a764056feea1969796ac7c58fe3"
+        },
+        "framebuffer.ppm": {
+          "project_path": "runtime/phase1-evidence/german-ignored-token/framebuffer.ppm",
+          "bytes": 856383,
+          "sha256": "f7b6ec08c55ddddfb11ba881ab55b1f723750a6a6c92e2d5759195ce986a0d72"
+        }
+      },
+      "capture_validation": "passed"
+    },
+    {
+      "name": "german-ignored-branch",
+      "ordinal": 4,
+      "predecessor_run": "german-ignored-token",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "german-ignored-branch",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2792813,
+          "sha256": "b20f2e5864bda8c9718fe719923da8aa2eab6a764056feea1969796ac7c58fe3",
+          "project_path": "runtime/phase1-evidence/german-ignored-token/final.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 25,
+          "sample_every": 5,
+          "max_stops": 20000,
+          "breakpoints": [
+            35866
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-ignored-token/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-ignored-branch",
+        "--frames",
+        "25",
+        "--sample-every",
+        "5",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--break-at",
+        "0x8C1A"
+      ],
+      "initial_frame": 7960,
+      "final_frame": 7960,
+      "frames_executed": 0,
+      "finish_reason": "breakpoint",
+      "final_pc": "0x008C1A",
+      "total_dispatches": 2,
+      "target_counts": {
+        "0x006888": 0,
+        "0x007E86": 0,
+        "0x008A92": 0,
+        "0x008B20": 0,
+        "0x008BFC": 1,
+        "0x008C00": 1,
+        "0x008C04": 0,
+        "0x008C08": 0,
+        "0x008C0C": 0,
+        "0x008C10": 0,
+        "0x008C14": 0,
+        "0x00AB6E": 0
+      },
+      "terminal_state": {
+        "game_mode": 4,
+        "scene_id": 20,
+        "previous_scene_id": 20,
+        "width": 18,
+        "visible": 1,
+        "left_column": 0,
+        "byte_offset": 25,
+        "fighter_name_offset": 6,
+        "double_height": 0,
+        "line": 1,
+        "column": 12,
+        "saved_line": 0,
+        "text_color": 1,
+        "highscore_first_row": 0,
+        "use_german_text_word": 1,
+        "standings": [
+          1,
+          2,
+          0
+        ],
+        "name_lengths": [
+          6,
+          4,
+          5
+        ],
+        "name_offsets": [
+          0,
+          6,
+          10
+        ],
+        "german_names_hex": "574549535340524f5440424c415540",
+        "german_headings_hex": "504f5340404e414d45404040475f5254454c40404053434f52454040",
+        "german_scene_pointer": "0x01B5F1",
+        "german_width_byte": 16,
+        "german_scene_bytes_hex": "01535049454c4552404d5553539c01554e424544494e4754405f42454e9c9b"
+      },
+      "breakpoint_observations": [
+        {
+          "jsonl_line": 3,
+          "frame": 7960,
+          "elapsed_frames": 0,
+          "vpos": 140,
+          "hpos": 12,
+          "cpu_clock": 1131195504,
+          "instruction_pc": "0x008C1A",
+          "instruction_executed": false,
+          "d": [
+            "0x0000005F",
+            "0x00000000",
+            "0x00000019",
+            "0x00000000",
+            "0xFFFFFFFF",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000"
+          ],
+          "a": [
+            "0x0007D14B",
+            "0x000090EE",
+            "0x00008E1E",
+            "0x0001C236",
+            "0x0001B5F1",
+            "0x00000000",
+            "0x00000609",
+            "0x000004EC"
+          ],
+          "sr": "0x2009"
+        }
+      ],
+      "artifacts": {
+        "invocation.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/invocation.json",
+          "bytes": 690,
+          "sha256": "a81fa2c6767e91c153ffdd57ab1ed0f85114de4a9aa046232546f12d3bcade0d"
+        },
+        "command.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/command.json",
+          "bytes": 503,
+          "sha256": "9285343a2d110f911d587b162027db4b9a33af09c4baaa4d8c4ca7dedd2c3d4d"
+        },
+        "console.log": {
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/console.log",
+          "bytes": 4287,
+          "sha256": "3044e9e598ea6bfce6ca51f0aa4913d8f8a952a1614748afd8d249e54c1cc892"
+        },
+        "trace.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/trace.jsonl",
+          "bytes": 4287,
+          "sha256": "3044e9e598ea6bfce6ca51f0aa4913d8f8a952a1614748afd8d249e54c1cc892"
+        },
+        "summary.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/summary.json",
+          "bytes": 1121,
+          "sha256": "5fcf84bab3a2854de8bc6ddbabcebe07920e2f2e370a5ca329d69d82f2fbc5a5"
+        },
+        "coverage.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/coverage.json",
+          "bytes": 683,
+          "sha256": "62b8666fd7f0946adfaa59c904eef4c08ea1ccd645cf16cc75900bcfac28e69b"
+        },
+        "physical.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/physical.jsonl",
+          "bytes": 633,
+          "sha256": "ebba66260fc6562ddf2f0694f6dfb29c3a7bc34c23e287e82df84a792b007c86"
+        },
+        "physical-summary.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/physical-summary.json",
+          "bytes": 330,
+          "sha256": "446f841a7eb729b18bbb745886a034c62d02d7dd2f53e98d39b64f67adb34de7"
+        },
+        "final.vasnap": {
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/final.vasnap",
+          "bytes": 2792843,
+          "sha256": "c4aa0eb43c589141bbd92fbadebaffb97127aafd7abfb8505074730c1d2b4438"
+        },
+        "framebuffer.ppm": {
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/framebuffer.ppm",
+          "bytes": 856383,
+          "sha256": "fcd1cce5a3c5ed66ae6d46b0c4717a53e98a4a67df068a5f46a160b3573639a0"
+        }
+      },
+      "capture_validation": "passed"
+    },
+    {
+      "name": "german-ignored-visible",
+      "ordinal": 5,
+      "predecessor_run": "german-ignored-branch",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "german-ignored-visible",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2792843,
+          "sha256": "c4aa0eb43c589141bbd92fbadebaffb97127aafd7abfb8505074730c1d2b4438",
+          "project_path": "runtime/phase1-evidence/german-ignored-branch/final.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 25,
+          "sample_every": 5,
+          "max_stops": 20000,
+          "breakpoints": [],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-ignored-branch/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-ignored-visible",
+        "--frames",
+        "25",
+        "--sample-every",
+        "5",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace"
+      ],
+      "initial_frame": 7960,
+      "final_frame": 7985,
+      "frames_executed": 25,
+      "finish_reason": "frame_limit",
+      "final_pc": "0x001984",
+      "total_dispatches": 318054,
+      "target_counts": {
+        "0x006888": 0,
+        "0x007E86": 0,
+        "0x008A92": 5,
+        "0x008B20": 0,
+        "0x008BFC": 5,
+        "0x008C00": 5,
+        "0x008C04": 0,
+        "0x008C08": 0,
+        "0x008C0C": 0,
+        "0x008C10": 0,
+        "0x008C14": 0,
+        "0x00AB6E": 0
+      },
+      "terminal_state": {
+        "game_mode": 4,
+        "scene_id": 20,
+        "previous_scene_id": 20,
+        "width": 18,
+        "visible": 1,
+        "left_column": 0,
+        "byte_offset": 30,
+        "fighter_name_offset": 6,
+        "double_height": 0,
+        "line": 2,
+        "column": 1,
+        "saved_line": 0,
+        "text_color": 1,
+        "highscore_first_row": 0,
+        "use_german_text_word": 1,
+        "standings": [
+          1,
+          2,
+          0
+        ],
+        "name_lengths": [
+          6,
+          4,
+          5
+        ],
+        "name_offsets": [
+          0,
+          6,
+          10
+        ],
+        "german_names_hex": "574549535340524f5440424c415540",
+        "german_headings_hex": "504f5340404e414d45404040475f5254454c40404053434f52454040",
+        "german_scene_pointer": "0x01B5F1",
+        "german_width_byte": 16,
+        "german_scene_bytes_hex": "01535049454c4552404d5553539c01554e424544494e4754405f42454e9c9b"
+      },
+      "breakpoint_observations": [],
+      "artifacts": {
+        "invocation.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/invocation.json",
+          "bytes": 675,
+          "sha256": "17ea397397a0ce2535b2b334a6fdb0b37da0c49370f67a5c8bbd8b966d272a91"
+        },
+        "command.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/command.json",
+          "bytes": 477,
+          "sha256": "a6d23dbd0ba4a361d521678b129be31f5214033206639ad485ed8eb8d6f43e6c"
+        },
+        "console.log": {
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/console.log",
+          "bytes": 6839,
+          "sha256": "d400d8b8cc80ed900a294dc024cac29ad046f8c2827b8ba0bd87855ce8716362"
+        },
+        "trace.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/trace.jsonl",
+          "bytes": 6839,
+          "sha256": "d400d8b8cc80ed900a294dc024cac29ad046f8c2827b8ba0bd87855ce8716362"
+        },
+        "summary.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/summary.json",
+          "bytes": 1133,
+          "sha256": "7dbf09a3f7094e5e30ff765835d2b6127884bbf97094509ecd56515f8d9c1cf3"
+        },
+        "coverage.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/coverage.json",
+          "bytes": 269055,
+          "sha256": "4dd067c1470ce4d7443d43b080bb980b81ce072d7aa5df1ad1466108cb4d0c1c"
+        },
+        "physical.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/physical.jsonl",
+          "bytes": 648,
+          "sha256": "5cae8f4aab7132e733894888988e2e9041c9a64a8fc0b06a4f5db12c267c97f7"
+        },
+        "physical-summary.json": {
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/physical-summary.json",
+          "bytes": 345,
+          "sha256": "8b6cbced08fda72439e57abb607edae22db11e38a102a0ebbf3b9de05ae36127"
+        },
+        "final.vasnap": {
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/final.vasnap",
+          "bytes": 2790209,
+          "sha256": "8baf0dc225f117d1e8b291871fb7a760a66565b899855a5929a2d010821a28b9"
+        },
+        "framebuffer.ppm": {
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/framebuffer.ppm",
+          "bytes": 856383,
+          "sha256": "a8d95744c80fe32d44a716ade7d42caa194aeb5da90e98df7d0716fcb09c79ad"
+        }
+      },
+      "capture_validation": "passed"
+    },
+    {
+      "name": "german-highscore-heading",
+      "ordinal": 6,
+      "predecessor_run": "german-ignored-visible",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "german-highscore-heading",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2790209,
+          "sha256": "8baf0dc225f117d1e8b291871fb7a760a66565b899855a5929a2d010821a28b9",
+          "project_path": "runtime/phase1-evidence/german-ignored-visible/final.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 6000,
+          "sample_every": 25,
+          "max_stops": 20000,
+          "breakpoints": [
+            43892
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-ignored-visible/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-highscore-heading",
+        "--frames",
+        "6000",
+        "--sample-every",
+        "25",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--break-at",
+        "0xAB74"
+      ],
+      "initial_frame": 7985,
+      "final_frame": 8116,
+      "frames_executed": 131,
+      "finish_reason": "breakpoint",
+      "final_pc": "0x00AB74",
+      "total_dispatches": 1703452,
+      "target_counts": {
+        "0x006888": 0,
+        "0x007E86": 0,
+        "0x008A92": 25,
+        "0x008B20": 0,
+        "0x008BFC": 25,
+        "0x008C00": 25,
+        "0x008C04": 0,
+        "0x008C08": 0,
+        "0x008C0C": 0,
+        "0x008C10": 0,
+        "0x008C14": 0,
+        "0x00AB6E": 1
+      },
+      "terminal_state": {
+        "game_mode": 4,
+        "scene_id": 255,
+        "previous_scene_id": 255,
+        "width": 18,
+        "visible": 0,
+        "left_column": 0,
+        "byte_offset": 30,
+        "fighter_name_offset": 6,
+        "double_height": 0,
+        "line": 2,
+        "column": 1,
+        "saved_line": 0,
+        "text_color": 1,
+        "highscore_first_row": 49,
+        "use_german_text_word": 1,
+        "standings": [
+          1,
+          2,
+          0
+        ],
+        "name_lengths": [
+          6,
+          4,
+          5
+        ],
+        "name_offsets": [
+          0,
+          6,
+          10
+        ],
+        "german_names_hex": "574549535340524f5440424c415540",
+        "german_headings_hex": "504f5340404e414d45404040475f5254454c40404053434f52454040"
+      },
+      "breakpoint_observations": [
+        {
+          "jsonl_line": 8,
+          "frame": 8116,
+          "elapsed_frames": 131,
+          "vpos": 302,
+          "hpos": 17,
+          "cpu_clock": 1153436974,
+          "instruction_pc": "0x00AB74",
+          "instruction_executed": false,
+          "d": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x0000000E"
+          ],
+          "a": [
+            "0x0001BA22",
+            "0x00077D1A",
+            "0x000000A0",
+            "0x0001C600",
+            "0x000680BE",
+            "0x00073C1A",
+            "0x00000609",
+            "0x000004E8"
+          ],
+          "sr": "0x2000"
+        }
+      ],
+      "artifacts": {
+        "invocation.json": {
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/invocation.json",
+          "bytes": 698,
+          "sha256": "831fdf19ed3f101b9963f54d6ea80a082c1dbd2e9f99a41a42d8f74c4e6363a8"
+        },
+        "command.json": {
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/command.json",
+          "bytes": 511,
+          "sha256": "57a6b5d0cfc2a33172d557261a5e8eba71d86c5f867e7bc0e95680b052e43054"
+        },
+        "console.log": {
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/console.log",
+          "bytes": 8068,
+          "sha256": "1ca99c4861e66e0052ed7e2c93c7182381ff7e04e879cffa4119424c7c083066"
+        },
+        "trace.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/trace.jsonl",
+          "bytes": 8068,
+          "sha256": "1ca99c4861e66e0052ed7e2c93c7182381ff7e04e879cffa4119424c7c083066"
+        },
+        "summary.json": {
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/summary.json",
+          "bytes": 1137,
+          "sha256": "ba5dcd66d626220f786bd9664e72ee0bd97dc8617ab0329a5dc2e58767f0404d"
+        },
+        "coverage.json": {
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/coverage.json",
+          "bytes": 309908,
+          "sha256": "65676f861ef5aa35e7c6b4f5da86c5e116501b72ac898da6693464da53756ccd"
+        },
+        "physical.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/physical.jsonl",
+          "bytes": 650,
+          "sha256": "01c486f060ecb7c54ac84399950a270e38b1f23f1c6c14b54ef5239adf0e672f"
+        },
+        "physical-summary.json": {
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/physical-summary.json",
+          "bytes": 347,
+          "sha256": "457b55f2ca89d4579dee30d8041ef67d5d9559298fef7027342b3b539eb60602"
+        },
+        "final.vasnap": {
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/final.vasnap",
+          "bytes": 2791537,
+          "sha256": "1bd7322fc7969597125350e62799152b5f97e6d6a646765e9775cc115cb56703"
+        },
+        "framebuffer.ppm": {
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/framebuffer.ppm",
+          "bytes": 856383,
+          "sha256": "f3e57a5f942d0faccc5f8e7aabd8791fc8a69bb4c09bae1f2b091ed90d666bbb"
+        }
+      },
+      "capture_validation": "passed"
+    },
+    {
+      "name": "german-highscore-visible",
+      "ordinal": 7,
+      "predecessor_run": "german-highscore-heading",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "german-highscore-visible",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2791537,
+          "sha256": "1bd7322fc7969597125350e62799152b5f97e6d6a646765e9775cc115cb56703",
+          "project_path": "runtime/phase1-evidence/german-highscore-heading/final.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 25,
+          "sample_every": 5,
+          "max_stops": 20000,
+          "breakpoints": [],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-highscore-heading/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/german-highscore-visible",
+        "--frames",
+        "25",
+        "--sample-every",
+        "5",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace"
+      ],
+      "initial_frame": 8116,
+      "final_frame": 8141,
+      "frames_executed": 25,
+      "finish_reason": "frame_limit",
+      "final_pc": "0x00A6DC",
+      "total_dispatches": 302650,
+      "target_counts": {
+        "0x006888": 0,
+        "0x007E86": 0,
+        "0x008A92": 0,
+        "0x008B20": 0,
+        "0x008BFC": 0,
+        "0x008C00": 0,
+        "0x008C04": 0,
+        "0x008C08": 0,
+        "0x008C0C": 0,
+        "0x008C10": 0,
+        "0x008C14": 0,
+        "0x00AB6E": 161
+      },
+      "terminal_state": {
+        "game_mode": 4,
+        "scene_id": 255,
+        "previous_scene_id": 255,
+        "width": 18,
+        "visible": 0,
+        "left_column": 0,
+        "byte_offset": 30,
+        "fighter_name_offset": 6,
+        "double_height": 0,
+        "line": 2,
+        "column": 1,
+        "saved_line": 0,
+        "text_color": 1,
+        "highscore_first_row": 45,
+        "use_german_text_word": 1,
+        "standings": [
+          1,
+          2,
+          0
+        ],
+        "name_lengths": [
+          6,
+          4,
+          5
+        ],
+        "name_offsets": [
+          0,
+          6,
+          10
+        ],
+        "german_names_hex": "574549535340524f5440424c415540",
+        "german_headings_hex": "504f5340404e414d45404040475f5254454c40404053434f52454040"
+      },
+      "breakpoint_observations": [],
+      "artifacts": {
+        "invocation.json": {
+          "project_path": "runtime/phase1-evidence/german-highscore-visible/invocation.json",
+          "bytes": 680,
+          "sha256": "8f00625a57f91f6c51c5c8b2778d36f4bd2de9baf20ce18f6d6c22fa11d81116"
+        },
+        "command.json": {
+          "project_path": "runtime/phase1-evidence/german-highscore-visible/command.json",
+          "bytes": 482,
+          "sha256": "b1cc705888d11cd8892c3b77a26c75dada5e08fc242aa790a7b075008f4bdec9"
+        },
+        "console.log": {
+          "project_path": "runtime/phase1-evidence/german-highscore-visible/console.log",
+          "bytes": 6849,
+          "sha256": "c92f872dbc25c4413dde4a3ff32879358efd3de3bd7304904051fb4ddf514117"
+        },
+        "trace.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-highscore-visible/trace.jsonl",
+          "bytes": 6849,
+          "sha256": "c92f872dbc25c4413dde4a3ff32879358efd3de3bd7304904051fb4ddf514117"
+        },
+        "summary.json": {
+          "project_path": "runtime/phase1-evidence/german-highscore-visible/summary.json",
+          "bytes": 1134,
+          "sha256": "4225744013d87db8fa1c36c46240acfd3f71c45f0dbb806699960fc3583a477a"
+        },
+        "coverage.json": {
+          "project_path": "runtime/phase1-evidence/german-highscore-visible/coverage.json",
+          "bytes": 294633,
+          "sha256": "943ba8f4a42182996cde9e8982bf0c06aafbf9b5a73c36fbf19d4a7df74c6cbf"
+        },
+        "physical.jsonl": {
+          "project_path": "runtime/phase1-evidence/german-highscore-visible/physical.jsonl",
+          "bytes": 648,
+          "sha256": "faef2bec7c77ffa1ac0e15a52ba5e04f1ae31fe0c6931bbf0f2ece14a7c8d0cd"
+        },
+        "physical-summary.json": {
+          "project_path": "runtime/phase1-evidence/german-highscore-visible/physical-summary.json",
+          "bytes": 345,
+          "sha256": "7ee69903463ec0c3f9798147c5743f936fa410f246fe5ef058c44a2053b9dfd7"
+        },
+        "final.vasnap": {
+          "project_path": "runtime/phase1-evidence/german-highscore-visible/final.vasnap",
+          "bytes": 2792827,
+          "sha256": "c8d21ef9667c854c6f172612a1fa17e919d7438d1cc50c5b0ce9324d2dde9d97"
+        },
+        "framebuffer.ppm": {
+          "project_path": "runtime/phase1-evidence/german-highscore-visible/framebuffer.ppm",
+          "bytes": 856383,
+          "sha256": "9980721f7bae87803fcb819c99623b56f585f39f589fa95a1abc9f4bbf52886d"
+        }
+      },
+      "capture_validation": "passed"
+    }
+  ]
+}

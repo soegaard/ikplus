@@ -1,0 +1,341 @@
+; R40 current explanation of round results and high-score processing.
+; Comments only: no labels, boundaries, instructions or stored data.
+; Detailed derivations remain in the round/high-score research reports.
+
+BANNER $005CCA ROUND RESULT TABLES
+BANNER $005CCA Standings hold fighter slot numbers in first, second and third order. Three
+BANNER $005CCA comparisons sort by round points, then two round-score BCD bytes. Equal keys
+BANNER $005CCA keep the earlier slot order. RankedHumanMask packs the human flags in the
+BANNER $005CCA same rank order.
+
+BANNER $005CD0 ROUND OUTCOME TABLE
+BANNER $005CD0 Four seven-byte groups cover strict order, lower tie, upper tie and all tie.
+BANNER $005CD0 Index = tie-class offset + ranked human mask. The high nibble selects the
+BANNER $005CD0 result message. The low three bits say which ranked human players continue.
+BANNER $005CD0 A zero human mask uses a random demonstration message instead. There is no
+BANNER $005CD0 entry for mask 7; normal play has at most two humans.
+
+BANNER $005D12 RESOLVE ONE FIGHT ROUND
+BANNER $005D12 Start standings as slots 0, 1 and 2, then sort them. Classify ties and
+BANNER $005D12 choose the result message and continuation mask. Let current reactions
+BANNER $005D12 settle, apply inactivity rules, award remaining time, then continue the
+BANNER $005D12 match or enter match-over processing.
+
+COMMENT $005D64 Keep the current order when the left key is equal or better. Swap only when
+COMMENT $005D64 CompareFighterStandings returns carry set.
+
+BANNER $005D68 SWAP TWO RANK POSITIONS
+BANNER $005D68 Reload the two rank positions and exchange only their fighter-slot bytes.
+BANNER $005D68 The comparison order is (0,1), (1,2), (0,1). Equal keys never reach this
+BANNER $005D68 stage, so the sort is stable.
+
+BANNER $005D8C PACK HUMAN FLAGS IN RANK ORDER
+BANNER $005D8C Read the human flag for first, second and third place. Pack them as bits 2,
+BANNER $005D8C 1 and 0 of RankedHumanMask. Normal callers supply flag bytes 0 or 1; the
+BANNER $005D8C code does not normalize them. This saved mask is not rebuilt after a later
+BANNER $005D8C inactivity removal.
+
+BANNER $005DB2 CLASSIFY THE FOUR TIE CASES
+BANNER $005DB2 Start with strict order at offset 0. Compare first with second, then the
+BANNER $005DB2 remaining pair as needed. Use offsets 7, 14 and 21 for lower tie, upper tie
+BANNER $005DB2 and all tie.
+
+COMMENT $005DC8 The first two complete keys are equal. Compare first with third to separate
+COMMENT $005DC8 an upper tie from an all-three tie.
+
+COMMENT $005DD6 All three complete keys are equal; select tie-class offset 21. No
+COMMENT $005DD6 ordinary-play witness for this case is currently retained.
+
+COMMENT $005DE0 Only first and second are tied; select tie-class offset 14.
+
+COMMENT $005DEA First and second differ; compare second with third.
+
+COMMENT $005DFC Second and third are tied; select tie-class offset 7.
+
+BANNER $005E04 LOOK UP THE ROUND OUTCOME
+BANNER $005E04 Add RankedHumanMask to the tie-class offset and save the resulting index.
+BANNER $005E04 The selected byte supplies both the message nibble and retention bits. With
+BANNER $005E04 no humans, replace the message with random AND 31 from the demo table.
+
+COMMENT $005E38 Save the message ID now; recovery and drawing happen below.
+
+BANNER $005E3C LET REACTIONS SETTLE, THEN SHOW THE RESULT
+BANNER $005E3C Clear held requests and idle counters for all three fighters. Mask nonzero
+BANNER $005E3C hit and award timers with $3F. Replace each nonzero secondary recovery wait
+BANNER $005E3C with 120. Update and draw fighters for 100 service ticks before the message.
+BANNER $005E3C The later message hold depends on difficulty.
+
+BANNER $005E58 NORMALIZE ONE FIGHTER FOR THE RESULT HOLD
+BANNER $005E58 Visit slots 2, 1 and 0. Clear held/requested moves and the idle counter.
+BANNER $005E58 Only nonzero timers are changed; zero remains zero. This preparation does
+BANNER $005E58 not guarantee that every reaction finishes.
+
+COMMENT $005E9E Sound ID 6 suppresses pose sounds during this hold. The code tests the
+COMMENT $005E9E retained ID, not the delayed-sound countdown.
+
+BANNER $005EDE DISPLAY THE ROUND RESULT
+BANNER $005EDE Difficulty 0..5 selects a hold of 200, 150, 125, 100, 100 or 100 ticks. Copy
+BANNER $005EDE the saved result message to SceneMessageId. Draw until the selected hold
+BANNER $005EDE ends.
+
+BANNER $005EF8 APPLY RESULT-TIME HUMAN-PARTICIPANT RULES
+BANNER $005EF8 Skip this section when there are no humans or the outcome index is 1.
+BANNER $005EF8 Messages 6 and 9 can enter the inactivity checks. Other eligible outcomes
+BANNER $005EF8 continue to the remaining-time award.
+
+BANNER $005F22 INACTIVITY GATE
+BANNER $005F22 Require a signed round byte of at least 2. For valid BCD this admits rounds
+BANNER $005F22 02..79, not 80..99. Inactivity uses the last nonzero translated move. It
+BANNER $005F22 does not read the current joystick state. Slot 0 is checked first; removing
+BANNER $005F22 it skips the slot-1 individual test.
+
+BANNER $005F2C TEST WHETHER BOTH HUMAN PLAYERS ARE IDLE
+BANNER $005F2C The exact expression is ((human0 AND human1) XOR 1) OR request0 OR request1.
+BANNER $005F2C With normal 0/1 flags, zero means both players are human and both requests
+BANNER $005F2C are zero. The code tests this bit pattern, not general Boolean truth.
+
+COMMENT $005F54 Join the first two total-score bytes for player 0 and ignore the last byte.
+COMMENT $005F54 The signed comparison with $0050 is kept exactly as written.
+
+BANNER $005F66 REMOVE INACTIVE HUMAN PLAYER 0
+BANNER $005F66 Clear only player 0 human control and draw its inactive marker. Show message
+BANNER $005F66 $24. HumanPlayerCount and RankedHumanMask are not rebuilt here. This branch
+BANNER $005F66 skips the individual test for player 1.
+
+COMMENT $005F9A Apply the same two-byte signed score-prefix test to player 1.
+
+BANNER $005FAC REMOVE INACTIVE HUMAN PLAYER 1
+BANNER $005FAC Clear only player 1 human control and draw its inactive marker. Show message
+BANNER $005FAC $25. HumanPlayerCount and RankedHumanMask are not rebuilt here.
+
+BANNER $005FD0 RETURN TWO IDLE HUMAN PLAYERS TO THE TITLE
+BANNER $005FD0 Clear both human flags and HumanPlayerCount. Draw both inactive markers and
+BANNER $005FD0 show message $23. The saved ranked human mask remains unchanged.
+
+COMMENT $006002 Select title mode 8, disable outside-fight computer control and return. The
+COMMENT $006002 mode dispatcher performs the later title call.
+
+BANNER $006012 PREPARE THE REMAINING-TIME AWARD
+BANNER $006012 Zero displayed time skips directly to the final hold. Otherwise draw the
+BANNER $006012 time-bonus message before starting the countdown loop.
+
+COMMENT $006044 Draw auxiliary text here only when its hold word is nonzero. This is
+COMMENT $006044 separate from the normal fight renderer's signed hold gate.
+
+BANNER $00605A AWARD 100 POINTS FOR EACH DISPLAYED TIME UNIT
+BANNER $00605A Set a one-hundred-point BCD award and clear the duplicate-award latch.
+BANNER $00605A Always award the score to FighterStandings[0]. Subtract one BCD time unit,
+BANNER $00605A update score, time and belt colors. Then redraw. Re-enter this setup and
+BANNER $00605A stop on the next visit after time reaches zero.
+
+COMMENT $006064 The final zero-time visit still selects the winner and prepares the award.
+COMMENT $006064 It branches before SBCD and before the score call.
+
+BANNER $0060A8 APPLY THE ROUND CONTINUATION MASK
+BANNER $0060A8 Read the low three bits of the selected outcome byte. A nonzero mask
+BANNER $0060A8 continues fight mode 1. Mask zero with no saved humans selects demonstration
+BANNER $0060A8 mode 4. Mask zero with saved humans enters match-over processing.
+
+BANNER $0060D0 STORE THE NEXT MODE AND UPDATE HUMAN FLAGS
+BANNER $0060D0 Save mode 1 or 4 before changing the per-slot human flags. Walk ranks from
+BANNER $0060D0 third to first and AND each existing 0/1 flag with its bit. This can remove
+BANNER $0060D0 a human player; it never enables one.
+
+BANNER $0060F6 APPLY ONE RANKED RETENTION BIT
+BANNER $0060F6 Resolve this rank to a fighter slot, then mask that slot human flag. Shift
+BANNER $0060F6 the saved retention mask right before visiting the next rank.
+
+COMMENT $006102 A flag already cleared by inactivity remains clear. HumanPlayerCount and
+COMMENT $006102 RankedHumanMask are not recomputed by this store.
+
+BANNER $00619E ENTER MATCH-OVER AND HIGH-SCORE PROCESSING
+BANNER $00619E Copy the third-place fighter slot to InitialsPlayerSlot. Select mode 4, show
+BANNER $00619E the match-over message, then return to the dispatcher. The high-score
+BANNER $00619E routine later uses the saved slot as the initials controller.
+
+BANNER $0061D4 COMPARE TWO FIGHTERS FOR ROUND STANDING
+BANNER $0061D4 Inputs D1.W and D2.W are fighter slots. Compare round points, high
+BANNER $0061D4 round-score byte, then low round-score byte. Each byte is zero-extended
+BANNER $0061D4 before the word comparison. Return C=1 when the left key is lower; Z=1 when
+BANNER $0061D4 all three fields match. The helper returns condition codes, not a Boolean
+BANNER $0061D4 value.
+
+BANNER $00A110 HIGH-SCORE ENTRY OR BROWSER
+BANNER $00A110 A negative InitialsPlayerSlot sorts and opens the browser directly. A
+BANNER $00A110 nonnegative value prepares a candidate for the eliminated player. Six
+BANNER $00A110 parallel arrays contain 51 rows. Rows 0..49 are visible; row 50 is the
+BANNER $00A110 insertion workspace. A candidate must be strictly greater than visible row
+BANNER $00A110 49. A marker travels with the candidate through the stable sort. Accepted
+BANNER $00A110 candidates enter initials; other paths open the sorted browser.
+
+COMMENT $00A120 Sort all 51 rows, show the browser, then run the common mode cleanup.
+
+BANNER $00A132 PREPARE WORKSPACE ROW 50
+BANNER $00A132 Clear candidate markers in visible rows 0..49. Copy the selected eliminated
+BANNER $00A132 fighter score into workspace row 50. Set its marker to 1 so it can be found
+BANNER $00A132 after sorting.
+
+COMMENT $00A152 Score selection and controller selection are separate. ThirdPlaceFighterSlot
+COMMENT $00A152 zero selects score bytes 0/1. Any nonzero slot selects bytes 3/4.
+
+BANNER $00A174 TEST WHETHER TO TRY QUALIFICATION
+BANNER $00A174 Add the two copied score bytes as wrapping bytes. A zero sum skips dot
+BANNER $00A174 initialization, comparison and the rejection message. This is not an OR
+BANNER $00A174 test; some nonzero BCD scores also wrap to zero. The bypass still reaches
+BANNER $00A174 the common 51-row sort and browser.
+
+COMMENT $00A198 Compare visible row 49 with workspace row 50. Qualify only when the
+COMMENT $00A198 candidate is strictly larger; equality is rejected.
+
+BANNER $00A1A2 SHOW THE NOT-QUALIFIED MESSAGE
+BANNER $00A1A2 Display message $13 for 200 ticks, then use the common cleanup and browser.
+
+BANNER $00A1B2 COMMON REJECTION OR BYPASS CLEANUP
+BANNER $00A1B2 Clear human-control flags for players 0 and 1 and draw inactive markers.
+BANNER $00A1B2 HumanPlayerCount is not rebuilt here. Show the practice message, then sort
+BANNER $00A1B2 and browse all 51 rows.
+
+COMMENT $00A1C8 Show practice message $14 for 150 ticks.
+
+COMMENT $00A1D8 Both rejection and zero-sum bypass join the sort-and-browse path.
+
+BANNER $00A1DE SORT AN ACCEPTED CANDIDATE
+BANNER $00A1DE Run the stable 51-row sort before finding the candidate marker.
+
+BANNER $00A1E6 FIND THE SORTED CANDIDATE
+BANNER $00A1E6 Search marker rows 0..49. If the marker is absent, treat the candidate as
+BANNER $00A1E6 not qualified.
+
+BANNER $00A202 CHOOSE THE INITIALS VIEWPORT
+BANNER $00A202 Save the candidate absolute row in InitialsNewEntryRow. Rows 0..5 start at
+BANNER $00A202 row 0 and select their own visible line. Rows 6..44 start at the candidate
+BANNER $00A202 and select visible line 0. Rows 45..49 start at row 45 and select line
+BANNER $00A202 row-45.
+
+COMMENT $00A220 Bottom rows 45..49 share start row 45; workspace row 50 is never displayed.
+
+COMMENT $00A22C Store the selected visible line and the first absolute row for drawing.
+
+BANNER $00A244 PLACE THE QUALIFYING FIGHTER BESIDE THE INITIALS
+BANNER $00A244 Use the third-place slot, facing 0, X=20 and direct pose $30. Hide the other
+BANNER $00A244 two fighters with empty pose $57. After entry, show pose $31 briefly, then
+BANNER $00A244 return to pose $30. These are direct pose writes; no animation move is
+BANNER $00A244 selected.
+
+COMMENT $00A27A Enable the animated border and reset its phase. Then draw the initials UI.
+
+BANNER $00A2F0 CLOSE THE INITIALS DISPLAY
+BANNER $00A2F0 Completed entry and timeout use the same cleanup. Disable outside-fight
+BANNER $00A2F0 control and the border. Restore the lower scene and message band, then enter
+BANNER $00A2F0 the common mode tail.
+
+BANNER $00A304 FINISH HIGH-SCORE MODE
+BANNER $00A304 Select title mode 8 and clear all human flags. Also clear outside-fight
+BANNER $00A304 computer control, then draw both player markers as inactive.
+
+BANNER $00A32C BROWSE THE TOP 50 SCORES
+BANNER $00A32C Use fixed pose $3F for the slot-0 TOP 50 sign holder. Only fighters 1 and 2
+BANNER $00A32C continue their demonstration updates. Start at row 49 and scroll toward row
+BANNER $00A32C 0 unless a browse key interrupts. Workspace row 50 is never shown.
+
+COMMENT $00A36A Random bit 0 chooses fighter 2's layer relative to the score rows.
+
+COMMENT $00A3BA Update only fighters 1 and 2; slot 0 keeps the fixed sign pose.
+
+BANNER $00A3EC CLOSE THE HIGH-SCORE BROWSER
+BANNER $00A3EC Disable outside-fight computer control. Restore the lower scene and message
+BANNER $00A3EC band.
+
+BANNER $00A3FE MANUAL HIGH-SCORE BROWSING
+BANNER $00A3FE Redraw the scene, then use Up/Down history bytes to move the first row.
+BANNER $00A3FE Clamp normal scrolling to absolute rows 0..49. Leave when the low-byte
+BANNER $00A3FE VBlank wrap counter reaches five.
+
+COMMENT $00A41A Move one row toward zero; the earlier zero test prevents underflow.
+
+COMMENT $00A432 Move one row toward 49; workspace row 50 remains hidden.
+
+BANNER $00A440 START OR RESTART THE HIGH-SCORE DISPLAY
+BANNER $00A440 Hide the normal scene message and restore the lower background. Enable
+BANNER $00A440 outside-fight computer updates and reset the wrap counter. Then draw one
+BANNER $00A440 frame.
+
+BANNER $00A468 DRAW ONE HIGH-SCORE SCENE FRAME
+BANNER $00A468 Restore the lower scene, draw fighters 1 and 0, then combine fighter 2 with
+BANNER $00A468 the score rows in the selected layer order. Filter floor-shadow edges before
+BANNER $00A468 publishing the frame.
+
+COMMENT $00A49A This branch draws fighter 2 and its shadow before drawing the score rows.
+
+BANNER $00A4B2 DRAW FIGHTER 2 OVER THE SCORE ROWS
+BANNER $00A4B2 Draw the rows first, then fighter 2 and its shadow, then publish.
+
+BANNER $00A4D0 ANIMATE THE INITIALS BORDER
+BANNER $00A4D0 Return when the border-enable word is zero. Restore twelve old pieces,
+BANNER $00A4D0 advance phase by two modulo 64, update the pattern modulo eight, then draw
+BANNER $00A4D0 twelve new pieces. The callback in A6 selects restore or draw for the shared
+BANNER $00A4D0 walker.
+
+BANNER $00A6EA ENTER THREE HIGH-SCORE INITIALS
+BANNER $00A6EA Each position starts at A; left/right cycles blank and A..Z. A fresh fire
+BANNER $00A6EA press accepts one glyph. Holding fire does not repeat. Three buffer bytes
+BANNER $00A6EA start as dot placeholders. Timeout stores accepted glyphs and leaves
+BANNER $00A6EA untouched positions as dots.
+
+BANNER $00A734 POLL ONE INITIALS POSITION
+BANNER $00A734 Check timeout before reading fire and direction. A released-to-pressed fire
+BANNER $00A734 edge accepts the current glyph. Released fire arms the next edge. Held fire
+BANNER $00A734 skips direction changes. The timeout counts low-byte VBlank wraps, not
+BANNER $00A734 seconds.
+
+BANNER $00A75C APPLY DIRECTION REPEAT
+BANNER $00A75C Wait until the repeat byte reaches five, then clear it. If both tested
+BANNER $00A75C direction bits are clear, decrement has priority.
+
+COMMENT $00A77E Move backward through blank and A..Z; blank wraps to Z.
+
+COMMENT $00A7B0 Move forward through blank and A..Z; Z wraps to blank.
+
+COMMENT $00A7E8 Store the wrapped selection in InitialsSelectedGlyph.
+
+BANNER $00A7EC BLINK THE CURRENT INITIAL
+BANNER $00A7EC Choose blink color from the low five bits of the master tick. Paint the
+BANNER $00A7EC current selection in the current initials cell, then poll again.
+
+BANNER $00A826 ACCEPT ONE INITIAL
+BANNER $00A826 Paint the accepted glyph, copy it into the current buffer position, then
+BANNER $00A826 reset the next selection to A. The first two accepts advance to the next
+BANNER $00A826 position. The third accept enters the common finish path.
+
+BANNER $00A880 STORE THE THREE INITIALS
+BANNER $00A880 Paint the current selection once more, then copy the three buffer bytes to
+BANNER $00A880 the sorted candidate row. On timeout, positions that were not accepted
+BANNER $00A880 remain dot $0C.
+
+BANNER $00A8BC READ THE INITIALS CONTROLLER
+BANNER $00A8BC InitialsPlayerSlot indexes PlayerJoystickCodes without a local clamp. Store
+BANNER $00A8BC low direction bits and normalize fire to 1=released, 0=pressed.
+
+BANNER $00AB94 DRAW A WINDOW OF THE SORTED HIGH-SCORE TABLE
+BANNER $00AB94 Show up to six rows, stopping after visible rank 50.
+BANNER $00AB94 HighScoreFirstVisibleRow is the absolute array index. Each row reads
+BANNER $00AB94 initials, score and marker from the same array index. Scores store hundreds;
+BANNER $00AB94 drawing appends two zero digits.
+
+BANNER $00AD16 STABLE SORT OF 51 HIGH-SCORE ROWS
+BANNER $00AD16 Use 50 shrinking adjacent-swap passes, including workspace row 50. Compare
+BANNER $00AD16 high score byte, then low score byte. Swap only when the earlier row is
+BANNER $00AD16 smaller; equal scores keep their order. All six parallel fields move
+BANNER $00AD16 together.
+COMMENT $00AD16 The fixed pass count performs 1275 comparisons even when already sorted.
+
+COMMENT $00AD34 Do not swap when the earlier score is equal or larger.
+
+BANNER $00AD54 COMPARE TWO HIGH-SCORE ROWS
+BANNER $00AD54 Zero-extend each score byte and compare high byte first, then low byte.
+BANNER $00AD54 Return the condition codes from the last comparison, not a Boolean value.
+
+BANNER $00AD7E SWAP TWO HIGH-SCORE ROWS
+BANNER $00AD7E Swap high score, low score, marker and three initials. Each parallel array
+BANNER $00AD7E is 51 bytes, so add 51 after each field. Preserve the caller registers and
+BANNER $00AD7E row indices.

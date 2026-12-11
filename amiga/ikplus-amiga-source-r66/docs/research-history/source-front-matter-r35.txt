@@ -1,0 +1,433 @@
+; ============================================================================
+; IK+ (International Karate Plus), Commodore Amiga — annotated 68000 source
+; ============================================================================
+;
+; RECONSTRUCTION STATUS
+;   This is a lossless reconstruction of the UNPACKED retail executable,
+;   loaded at runtime address $00000600. It is NOT recovered author source.
+;   Code boundaries, routine names and explanatory commentary combine IRA's
+;   automatic disassembly with bonus/scenery and fighting-engine research.
+;   R35 separates orientation-dependent contact shapes from point classes.
+;   A human white-on-blue hit at geometry 1 reaches class 2: points 3 -> 5,
+;   numerical score 600 -> 1000, and a later visible 400-point label.
+;   A separate genuine red-AI hit at geometry 6 gives points 5 -> 7.
+;   The pre-$7CF0 state contains 5 and D0.B=2; exactly one Chip RAM byte
+;   changes during ADD/CMPI/BLT. The following $7CFC store executes once
+;   but changes no RAM because the value is already 7. Six pips are
+;   painted, then the ordinary next-iteration test enters mode 3.
+;   Shape $13 (pose $1A) has a live geometry-0 clear and geometry-6 retain
+;   pair: one changed byte versus none. Geometry 7 is still unobserved.
+;   Four fixed phase trials miss after the turn setup leaves both humans
+;   facing 0; all failed-setup probes are retained without an impossibility
+;   claim. The point witness is AI, not a human-at-five demonstration.
+;   All 20 new captures independently replay with complete machine-state,
+;   physical-log, execution-counter and framebuffer comparisons.
+;   The 219-run union covers 9653/10020 starts (96.34%), unchanged.
+;   No game bytes, labels or historical runtime files are changed.
+;   See docs/special-contact-investigation.md and runtime/special-contact.
+;   The original retail disk-check remains explicitly deferred.
+;
+;   R34 revisits ordinary fighter contact, NOT the retail disk check.
+;   The first authentic white-on-red hit arrives pre-$7B30 at frame+117:
+;   white pose $15/attack4, red pose $20/shape$17, lane2, width5,
+;   X anchors81/84 and delta2 produce class-one contact. A zero-frame
+;   CPU continuation stops pre-$7D02 after the target hit-class byte,
+;   white pending/round points and both packed-BCD score fields change.
+;   Score +200 and round points 0 -> 1 are supported by a complete
+;   85-byte Chip RAM diff (50 stack, 11 game-state, 24 HUD bytes).
+;   The following 25 frames draw six pips and display the 200 label.
+;   Four physical continuations from a genuine five-point state do not
+;   reach $7AF4 or $7CFC, so five-plus-two saturation stays unobserved.
+;   All eight new captures are independently replayed and verified.
+;   R34 extends canonical gameplay to 199 runs, 280177 frames and
+;   3687015289 instruction dispatches. The 9653/10020 decoded starts
+;   (96.34%), 367 unvisited starts in41 gaps and 222/229 calls stay put.
+;   The observer is a freshly rebuilt, separately hashed binary of the
+;   same pinned vAmigaWeb sources; original source bytes are unchanged.
+;   See docs/fighting-investigation.md, fighting-runtime.json and
+;   runtime/fighting. Retail disk-check work is explicitly deferred.
+;
+;   R33 closes the ninth R26 follow-up group with a STATIC producer audit.
+;   All 256 active-move bytes admit frame cursors only 0..242; no fetched
+;   flag combines human hold $08 and AI threat $40, and no nominal move
+;   holds before a later threat. R6's upper-approximate AI request set
+;   includes alias IDs $48/$54 with hypothetical forward hold/threat pairs;
+;   no actual in-place human/AI ownership handoff preserves the required
+;   counter on an established path. AI response $7088 remains conditional.
+;   The shared floor reflector maps EVERY possible integrated Y byte at
+;   floor 85 to 0..85 or171..255 (balls), and at floor86 to 0..86 or
+;   173..255 (bomb parents). All initialized callers of restore $1BCE8
+;   and collision $1BDFA avoid bottom clipping; even the four-ball D2
+;   high-byte carry and stale inactive slots are accounted for. Foreign
+;   RAM writes, changed floors and unestablished callers are excluded.
+;   R33 adds ZERO emulation captures or instruction dispatches: the union
+;   remains 191 runs, 9653/10020 starts, 367 unvisited, 222/229 direct
+;   entries. See docs/producer-investigation.md and producer-domains.json.
+;   No game bytes, code/data boundaries, operands or labels change.
+;
+;   R32 executes the eighth R26 follow-up group using four predeclared
+;   ordinary title, demonstration and two-human bonus progression trials.
+;   Genuine mode-8 $BE0 title presentation returns after 2877 frames:
+;   a dependent zero-frame control executes $BE6 BRA.W without RAM changes,
+;   and 25 further frames continue in mode1. This is not cold-start $ACA.
+;   Authentic R19 round-$61 difficulty5 with both humans still active reaches
+;   the next bonus cap after1493 frames; $637E increments difficulty to6.
+;   The exact $638C store and $6392 branch change ONLY $83D from6 to5;
+;   mode5, both humans and the visible 25-frame successor are retained.
+;   Two different natural no-human roots each run24000 frames and execute
+;   eight round advances, but repeatedly restart from the title after one
+;   demo fight and never reach the $6302 difficulty-wrap store. No broader
+;   exclusion is claimed. All eight R32 captures replay independently.
+;   Three new instruction starts bring the 191-run union to 9653/10020
+;   (96.34%), leaving 367 starts in41 gaps and direct calls222/229.
+;   See docs/progression-investigation.md and runtime/progression.
+;   No labels, operands, code/data boundaries or game bytes change.
+;
+;   R31 executes the seventh R26 follow-up group: two special contact shapes
+;   and a possible five-plus-two point saturation. Fifteen predeclared input
+;   trials and three dependent controls use unchanged two-human checkpoints.
+;   The red attacker's pose $12/type2 meets white pose $20, mapped shape $17.
+;   An actual two-instruction continuation selects shape $23 and changes
+;   exactly one Chip RAM byte ($835: zero -> 35), then 25 ordinary frames
+;   earn no points. Shape choice does not by itself establish a successful hit.
+;   The six shape13 phase trials never reach $793A; the point trial naturally
+;   observes white advance five -> six rather than a five-plus-two store.
+;   All 18 captures and complete misses independently replay. These target
+;   starts were already visited incidentally before R31: this round adds
+;   ZERO instruction starts, giving 183 runs, 9,650 / 10,020 (96.31%),
+;   370 still unvisited in 42 gaps and 222/229 direct entries unchanged.
+;   See docs/contact-investigation.md and runtime/contact. No labels,
+;   operands, source bytes or code/data boundaries change.
+;
+;   R30 completes the sixth R26 group with six bounded placement trials.
+;   The actual longest free intervals are 17,32,11,13,11,7 cells:
+;   none selects the below-six adjustment. Its 23 starts remain unvisited.
+;   Two selected controls match the occupancy/column model and continue
+;   through actual drawing, publication and a 25-frame visible successor.
+;   Five incidental top-pair-tie starts become observed in three trials;
+;   this does not execute the all-three selector or a new tie campaign.
+;   The 19 new captures extend the union to 165 cases and 9,650/10,020 starts
+;   (96.31%), leaving 370 starts in 42 gaps; direct entries stay 222/229.
+;   Correct the historical R26 planning typo: first gap start 12, length 5,
+;   not start 17. That table-derived example remains a synthetic fixture.
+;   The unchanged observer sources were rebuilt and separately pinned;
+;   startup state/framebuffer controls and independent replay are recorded.
+;   See docs/placement-investigation.md and runtime/placement. No labels,
+;   operands, code/data boundaries or game bytes change.
+;
+;   R29 tests the fifth R26 group: high-score source and presentation paths.
+;   An actual third-slot-1 copy selects red's zero score rather than
+;   white's 2800. This takes the byte-sum bypass, not comparison rejection.
+;   A separate earned-white-2000 case fails against row49's 5100 and
+;   completes both scene19 and practice20 before the common browser.
+;   Practice clears both human flags without immediately recounting them.
+;   The two natural browser entries select both draw-order bits. Separate
+;   successors establish rows/fighter2/filter order and buffer publication.
+;   Three bounded red Down trials all retain 5000: bottom-row qualification
+;   and its viewport clamp remain unobserved. No scores or tables are edited.
+;   All 31 complete captures and misses are retained. The 146-run union
+;   visits 9,645 / 10,020 starts (96.26%), leaving 375 starts in 42 gaps.
+;   Seven targeted starts and two incidental contact tests are added;
+;   this is instruction dispatch evidence, not complete branch coverage.
+;   See docs/highscore-investigation.md and runtime/highscore. No game bytes,
+;   labels or code/data boundaries change; seven fields remain unresolved.
+;
+;   R28 tests the fourth R26 group: exact round ties and inactive humans.
+;   Three ordinary F2 sessions reach round 2 with remembered requests
+;   0/1, 1/0 and 0/0. The first two remove white/red respectively;
+;   the both-idle path clears both flags and count and returns to title.
+;   Individual removal leaves count 2 and saved ranked mask 3 at this
+;   point. Later rank-retention stores do not re-enable a removed human.
+;   Six bounded tie trials yield five lower-pair ties and one strict
+;   ordering. They do not reach an upper-pair or all-three exact-key tie.
+;   All 31 complete captures and misses are retained and replayable.
+;   The 115-run union visits 9,636 / 10,020 starts (96.17%); 384 starts
+;   remain unvisited. This adds 25 targeted starts and one incidental
+;   contact-shape witness, not complete branch or behavioral coverage.
+;   See docs/rounds-investigation.md and runtime/rounds. No game bytes,
+;   labels or code/data boundaries change, and seven fields stay unresolved.
+;
+;   R27 executes the first three R26 follow-up groups with ordinary inputs:
+;   requested scenery, German scene/high-score consumers, and auxiliary text
+;   before shadows and during round results. The 26 complete new captures
+;   add 40 starts: all 23 targeted starts and 17 incidental route witnesses.
+;   The 84-run R21-R27 union visits 9,610 / 10,020 starts (95.91%), with
+;   410 starts in 47 contiguous gaps remaining; direct entries stay 222/229.
+;   Complete missed setups remain counted. One incomplete technical capture
+;   is preserved separately and excluded. Breakpoint arrival is not dispatch.
+;   German scene text skips the literal $5F in UNBEDINGT [U-umlaut]BEN;
+;   the high-score heading's separate small-font path displays that glyph.
+;   ID19's pre-shadow glyph bytes and the following filter match exact
+;   source-derived bitmap models. Its published line is not clearly legible.
+;   Mode-3 Help retains hold 250 through recovery and time-award drawing.
+;   See docs/phase1-investigation.md and runtime/phase1 for full evidence.
+;   The R26 zero-counter markers below remain explicitly historical.
+;   R27 adds comments and evidence, not labels, code ranges or game bytes.
+;   R26 classifies all 450 unvisited decoded instructions in the 63 remaining
+;   R25 coverage gaps. The 79 reviewed subparts distinguish ordinary-input
+;   candidates, producer/data contracts, residual islands, retail variants,
+;   timing controls and unresolved geometry. Exact incoming direct transfers,
+;   possible continuations, stored computed candidates and vector references
+;   are kept separate from observed execution and from semantic judgments.
+;   The 58-run union is unchanged: 9,570 / 10,020 starts, 222 / 229 entries.
+;   There are no new emulator runs, labels or executable changes in R26.
+;   Earlier R19 scenery observations were not full instruction captures;
+;   their absence from this union does not make their mechanisms unknown.
+;   See docs/unvisited-regions.md for every gap and ten ranked follow-ups.
+;   R25 verifies a complete 64-ball shield turn with ordinary joystick input.
+;   Six independent continuous replays begin at the original shield checkpoint;
+;   a separate planner found the input sequence without editing game state.
+;   At frame 2974 the completion store changes only Chip RAM byte $069D:
+;   64 balls have been born, but only 63 have yet been deflected. At frame
+;   3065 all 64 are deflected, hit is zero and the four ball slots are empty.
+;   The score-call pair proves 6400 -> 11400 for human slot 1, with the other
+;   players unchanged. The second human turn later fails after two births.
+;   The 58 R21-R25 gameplay captures visit 9,570 of 10,020 listing starts
+;   (95.51%), adding 24 beyond R24; direct-call entries remain 222 of 229.
+;   Planner/replay success snapshots match in all 2,097,152 Chip RAM bytes;
+;   this is not a claim that their complete machine snapshots are identical.
+;   Neutral shield input holds its current position rather than recentering.
+;   The seven unresolved fields remain unnamed: the R25 physical captures
+;   add only seven already-understood initializer writes to byte $08DA.
+;   See docs/ball-completion-investigation.md and runtime/ball-completion.
+;   No labels, code boundaries or executable bytes are changed in R25.
+;   R24 verifies a complete 32-bomb turn with ordinary joystick inputs in the
+;   unchanged native observation runner. The 52 R21-R24 gameplay captures
+;   visit 9,546 of 10,020 listing starts (95.27%), adding 17 beyond R23.
+;   Direct-call entries remain 222 of 229. Birth 27 copies initial wait 2,
+;   then clears the shared base; birth 28 copies initial wait 0. Six late
+;   explosions use the early branch. The success award adds exactly 5,000
+;   points to the selected player's score, with the other scores unchanged.
+;   The retained first-hit snapshot also distinguishes current pose $3B from
+;   the published pose-$0C collision mask by comparing all 8,000 buffer bytes.
+;   See docs/late-bomb-investigation.md, late-bomb-runtime.md and
+;   published-bomb-mask.md. Planner branches are excluded from coverage;
+;   two short evidence segments are authenticated checkpoint continuations.
+;   R23 adds ordinary-input bomb experiments and a residual-mask audit.
+;   The 43 R21-R23 gameplay captures visit 9,529 of 10,020 listing starts
+;   (95.10%), adding 17 beyond R22. Direct-call entries remain 222 of 229.
+;   A stopped post-direction snapshot records the facing-zero kick's +1.0
+;   horizontal speed before its score award; the full replay reaches the award.
+;   Movement extends the first turn to 17 births in the best tested schedule.
+;   Random columns and right-edge drawing/contact clipping now have live
+;   evidence. The count-27 fuse change and 32-bomb success were still
+;   unobserved in R23; R24 supplies the first retained observations above.
+;   Two residual mask regions have no external incoming edge in the established
+;   unchanged-code graph. The live contact helper has a separate OR row body.
+;   See docs/bonus-investigation.md, opposite-kick.md, bomb-survival.md,
+;   bomb-contact.md and mask-reachability.md for evidence and precise limits.
+;   R22 adds nine authentic-input native replays and bounded music/disk audits.
+;   The 26 R21/R22 gameplay captures visit 9,512 of 10,020 listing starts:
+;   160 more than R21. Direct-call entries remain 222 of 229. Held poses,
+;   backward-walk exit, three bomb-kick commits, manual score browsing and
+;   unaccepted-initials timeout now have recorded consumer evidence.
+;   Four music handlers have no command event in the loaded closed voice
+;   sequences. The skipped retail disk check needs inherited drive state;
+;   its live finish returns before a separate residual delay-caller island.
+;   See docs/targeted-runtime.md, fighter-bomb-probes.md,
+;   music-reachability.md and retail-disk-path.md for the evidence and limits.
+;   All seven data-field meanings remain unresolved. No guessed labels,
+;   new CPU ranges, input-state patches or executable changes are added.
+;   R21 records native instruction dispatches and targets previously unvisited
+;   paths with real keyboard/joystick input. Seventeen replays visit 9,352 of
+;   10,020 listing start addresses and 222 of 229 direct-call target entries.
+;   One visited listing address executes an uploaded NOP in place of the
+;   retail disk-check JSR; the other 9,351 retain the reference first opcode.
+;   Normal play reaches 8,900 points, stable high-score insertion and AEX
+;   initials entry. See docs/instruction-coverage.md for evidence and limits.
+;   Dispatch coverage is not branch coverage or a reconstruction percentage.
+;   The seven unresolved data fields still have no established new meaning.
+;   R20 observes physical Chip RAM reads/writes after CPU memory mapping
+;   and chipset DMA, with isolated controls and a matched machine-state
+;   comparison. Memory CLR produces a read and write: the read alone does
+;   not establish a consumer of the old field value. See physical-runtime.md.
+;   All seven field meanings remain unresolved; original bytes are retained.
+;   R19 adds native vAmiga execution evidence for the unresolved fields,
+;   using real keyboard/controller inputs and repeatable checkpoints.
+;   Requested scenery, ordinary ambient events and both bonus modes are
+;   covered in docs/native-runtime.md. CPU watchpoint scope is explicit:
+;   logical effective addresses, instruction-level stops, no DMA coverage.
+;   The seven field meanings remain unresolved; no guessed names are added.
+;   R18 makes 108 existing instruction operands explicit: title-particle
+;   fields/counts, shared planar-painter geometry, and audio control bits.
+;   Fourteen new local constants join the 25 music offsets/stride; ten
+;   existing Amiga include names express the selected audio commands.
+;   Separate names distinguish equal 40-byte plane, mask and stencil strides.
+;   All addressing modes, widths, instruction bytes and data are preserved.
+;   R17 names 76 music-field displacements in 70 existing instructions,
+;   using 24 field offsets and the original 62-byte stride. It formats
+;   952 bytes of water tables and 640 bytes of HUD font/color-mask records.
+;   A diagnostic atlas shows all 112 stored HUD and scene glyphs. Display
+;   enable ordering and selected cold/warm reset decisions are now audited.
+;   No new CPU code, runtime-address label or audible/visible event is claimed.
+;   R16 audits the decoded code boundaries and possible wider/indexed uses
+;   of the seven unresolved fields. It keeps all seven unknown, with more
+;   precise access evidence. No additional CPU routine is established.
+;   It formats 5,118 bytes of music state/events/descriptors/envelopes and
+;   names 18 unlisted data records/streams plus a descriptor-region end.
+;   Those physical structures do not establish additional played music.
+;   R15 audits all 325 remaining R14 automatic labels: 261 internal
+;   instruction locations and 54 data locations gain supported names;
+;   three artificial address anchors become explicit numeric expressions.
+;   Seven data fields remain unresolved. This is naming coverage, not a
+;   count of new subroutines or a claim of complete behavioral recovery.
+;   R14 follows title miniature captures, delayed replicas, palette/help
+;   state, exact panel boundaries and the complete floor-shadow filter.
+;   New labels distinguish internal stages from data and callable entries.
+;   R13 follows birds, spiders, crawlers, fish, leaves and the mouth-opening
+;   visitor, with exact scenery-reset retention and readable ambient tables.
+;   R12's effect, title-puzzle, water and periscope contracts are retained.
+;   All original executable bytes are preserved. Earlier work
+;   includes R11's AI, bombs, particles and round outcomes, plus R10's input
+;   sampling, contact, text/HUD/panel and artwork audits. Counted names stay
+;   data without assigning their values to unproved game addresses.
+;   R9 covers fighter control, body painters, music runtime
+;   and frame timing; R8's bonus, high-score, shared sprite and random-service
+;   contracts; R7's text/Copper/effect catalogs and exception/return audit;
+;   R6's keyboard, special-pose, AI and music-data analysis;
+;   R5's result/pause rules and atlas, and earlier subsystem work.
+;   Unclassified regions remain DC.B/DC.W/DC.L/DS.* data. LAB_* names are
+;   intentionally unclaimed until their semantics have been established.
+;
+; WHAT THE PLAYER SEES
+;   Three martial artists fight in front of a shore and setting sun. The
+;   scene includes reflected sunlight, waves, jumping fish, spiders,
+;   crawling creatures, leaves and periscopes. An interlude replaces the
+;   fight with a shield-and-bouncing-ball or bomb-kicking bonus round.
+;   The title sequence combines logo/card reveals, particles and miniature
+;   fighters. Ambient events have mode and scheduling restrictions.
+;
+; HOW THE DATA IS REPRESENTED
+;   * Motorola 68000 big-endian opcodes, words and longwords.
+;   * Flat unpacked image: 362,496 bytes, origin $0600. A source address is
+;     the unpacked-file byte offset plus $0600.
+;   * Video: Amiga bitplanes and Copper palette/scanline instructions.
+;     CPU masked painters draw fighters; shared CPU painters draw other
+;     objects. Fighter pose packets use relative offsets and three planes.
+;   * Timing: VBlank services increment the byte at $0608. Later clocks
+;     have separate mode/suppression/freeze gates; some scenery uses its
+;     parity. Fighting iterations have a separate foreground pacing loop.
+;   * Fighters: three-element parallel state arrays; 41 variable-length
+;     move sequences use pose, signed X-step and flag streams in parallel.
+;   * Fighting contact: pose-dependent target anchors and attack ranges;
+;     reactions and packed-BCD score changes follow a successful contact.
+;   * Bonus objects: shared ten-entry parallel arrays of split 8.8
+;     coordinates/velocities. Balls use four normal slots; bombs use two
+;     bomb slots plus eight fragment slots and separate fuse/state arrays.
+;   * Bonus contact: two active one-bit 320x200 masks, 8000 bytes each,
+;     with four physical buffers. Contacts use the fighter-body mask and
+;     a second mask representing the shield or the bomb kick region.
+;   * Title particles: 300 twelve-byte records, with Q6 coordinates and
+;     velocities. Executable title stages are selected by a pointer table.
+;   * Other scenery: compact animation tables, indexed planar sprites,
+;     separate state variables and on-screen positions.
+;   * Music: four 62-byte voice records, period/duration events, variable
+;     descriptor records and word envelopes ending in a hold marker.
+;     MusicVoice* equates are byte offsets/stride, not runtime addresses.
+;   * Title particles use six word fields in a twelve-byte record, with
+;     Q6 positions and separate previous-pixel mask/displacement words.
+;     TitleParticle* constants expose fields, counts and six fraction bits.
+;   * Shared sprite geometry distinguishes 160-byte four-plane scanlines
+;     from forty-byte screen planes, collision rows and stencil rows.
+;   * Fonts: 64 eight-row HUD records and 48 five-row scene records. Each
+;     row is one byte, with bit seven at the left. Four word masks select
+;     a palette index's planes; RGB colors are stored elsewhere.
+;
+; READ THE FIGHTING ENGINE IN THIS ORDER
+;   DispatchGameMode -> StepFightRound -> UpdateAllFighters;
+;   input/AI -> UpdateFighterAnimation -> DrawAllFightersInOrder;
+;   WaitAndSwapFightFrame -> contact evaluation -> round/score handling.
+;   Each subsystem has gameplay/data comments at its main entry, and the
+;   three animation streams are formatted one move per DC.B row.
+;   docs/subroutine-index.md lists direct call targets and caller addresses;
+;   docs/symbol-index.tsv distinguishes instructions from named data.
+;   docs/control-flow-index.md links computed transfers to their selectors;
+;   docs/fighter-pose-atlas.svg displays the original numbered pose art.
+;   docs/keyboard-commands.md follows raw key events to game actions;
+;   docs/special-poses.md traces artwork outside normal move streams.
+;   docs/music-data.md and ai-table-contracts.md describe exact table views.
+;   docs/text-scripts.md and display-copper.md decode non-CPU programs;
+;   docs/effect-samples.md maps numeric sound IDs to established triggers.
+;   docs/exception-transfers.md covers vectors and rewritten return paths;
+;   docs/collision-contracts.md corrects the ball caller's eleven-row test.
+;   docs/ball-bonus-contracts.md follows spawning, physics and shield state;
+;   docs/highscore-contracts.md records score and initials edge cases;
+;   docs/sprite-contracts.md explains CPU painters and restoration records;
+;   docs/random-service.md follows signed live-memory lookup arithmetic.
+;   docs/fighter-control-contracts.md follows input and animation latches;
+;   docs/fighter-painter-contracts.md compares the three large painters;
+;   docs/music-runtime-contracts.md follows music voices between events;
+;   docs/frame-timing.md separates clock gates, polling and publication.
+;   docs/input-sampling.md explains keyboard gates and joystick bit values;
+;   docs/fighter-contact-contracts.md follows contact order and reactions;
+;   docs/text-painter-contracts.md compares HUD, scene text and panel writes;
+;   docs/artwork-preparation.md traces conversion, mirroring and word restores;
+;   docs/counted-name-records.md explains preserved loaded name records.
+;   docs/ai-runtime-contracts.md traces selection gates and random draws;
+;   docs/bomb-runtime-contracts.md follows scans, spawns and fragment state;
+;   docs/title-particle-contracts.md checks signed gates and painter order;
+;   docs/round-outcome-contracts.md follows ranking, awards and pause flags.
+;   docs/effect-runtime-contracts.md follows requests and interrupt stages;
+;   docs/title-puzzle-contracts.md checks tile schedules and card shifts;
+;   docs/water-runtime-contracts.md traces masks, drift and framebuffer writes;
+;   docs/scenery-event-contracts.md explains selection and periscope tokens.
+;   docs/bird-runtime-contracts.md follows movement and two-buffer painting;
+;   docs/creature-runtime-contracts.md traces spiders, crawlers and fish;
+;   docs/leaf-visitor-contracts.md follows leaf history and visitor paths;
+;   docs/scenery-reset-contracts.md records exact reset writes and retention.
+;   docs/title-replica-contracts.md proves sampled bits and history timing;
+;   docs/title-palette-contracts.md follows fades and full-word help tokens;
+;   docs/title-panel-contracts.md checks fixed destinations and boundary rows;
+;   docs/floor-shadow-contracts.md follows painters, clears and both filters.
+;   docs/label-audit.md accounts for every R14 automatic label and the seven
+;   unresolved fields; its four topic guides record each decision and limit.
+;   docs/unresolved-low-state.md distinguishes generic random-memory reads
+;   from field-specific consumers; unresolved-scenery-state.md bounds the
+;   four high-state bytes, nearby array views and raw selector arithmetic.
+;   docs/code-boundaries.md accounts for direct targets, spans and data gaps;
+;   docs/music-layout.md separates physical records from initial-list views.
+;   docs/music-fields.md connects named offsets to exact instruction widths;
+;   docs/particle-fields.md explains named particle fields and loop counts;
+;   docs/planar-operands.md separates screen, mask and stencil geometry;
+;   docs/effect-operands.md decodes audio command bits and data operands;
+;   docs/assembly-constants.md indexes constants separately from addresses;
+;   docs/water-layout.md separates stored tables from their bounded views;
+;   docs/font-layout.md and font-atlas.svg connect glyph rows to source bits;
+;   docs/machine-ownership.md follows display writes and startup retention.
+;   docs/physical-runtime.md records CPU/DMA transfers and observer controls;
+;   its physical transfer counts are distinct from R19 watchpoint pauses.
+;   docs/instruction-coverage.md maps unvisited code to targeted input probes;
+;   highscore-runtime.json independently decodes the resulting snapshots.
+;   docs/targeted-runtime.md extends those observations with nine R22 probes;
+;   targeted-coverage.json joins both campaigns without duplicating captures.
+;   docs/fighter-bomb-probes.md distinguishes strip drawing from kick commits;
+;   docs/music-reachability.md closes the unchanged loaded voice graphs;
+;   docs/retail-disk-path.md audits the skipped check and inherited drive state.
+;   docs/bonus-investigation.md joins the R23 bonus experiments and mask audit;
+;   bonus-coverage.json extends the retained union without duplicating captures.
+;   docs/late-bomb-investigation.md joins the R24 complete-turn captures,
+;   late-fuse contracts and published collision-mask audit. The native
+;   exploration harness and exact ordinary input scripts are also included.
+;   docs/ball-completion-investigation.md explains R25's 64-ball shield turn,
+;   completion latch, speed/gravity caps and independently measured score award.
+;   ball-completion-runtime.json decodes raw snapshots and validates the gates;
+;   ball-completion-coverage.json extends the union with six authentic replays.
+;   docs/opposite-kick.md records the positive-X kick before its score award;
+;   docs/bomb-survival.md and bomb-contact.md retain unsuccessful input trials;
+;   docs/mask-reachability.md distinguishes residual entries from live copies.
+;
+; AMIGA HARDWARE NAMES
+;   Names and register offsets come from meithecatte/amiga-includes.
+;   Pass -I/path/to/amiga-includes/Include to vasm when assembling.
+;   Case matters: lower-case header names are OFFSETS from the appropriate
+;   custom-chip or CIA base. Upper-case aliases are ABSOLUTE addresses.
+; ============================================================================
+
+	INCLUDE	"hardware/custom.i"
+	INCLUDE	"hardware/cia.i"
+	INCLUDE	"hardware/intbits.i"
+	INCLUDE	"hardware/dmabits.i"
+
+CIAA_BASE	EQU	$BFE001
+CIAB_BASE	EQU	$BFD000
+

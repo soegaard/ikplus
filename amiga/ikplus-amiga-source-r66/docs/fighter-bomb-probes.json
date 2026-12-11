@@ -1,0 +1,2477 @@
+{
+  "schema": "ikplus-fighter-bomb-probes-r22-v1",
+  "status": "verified",
+  "method": "Offline validation of ordinary joystick schedules, complete normal/physical/dispatch captures, pinned consumer bodies and decoded terminal snapshots.",
+  "source": {
+    "file": "source/ikplus.asm",
+    "decoded_instruction_layout_sha256": "f43ffc13fc9fe5bd78bcf85c274d5741519a617df9df56ac9be886fb3f6012d2",
+    "hash_scope": "Decoded instruction bytes/addresses/mnemonics, excluding all comments; scoped bodies pinned separately.",
+    "blocks": [
+      {
+        "name": "human_input_translation",
+        "begin": "0x006D24",
+        "end_exclusive": "0x006E5E",
+        "instruction_count": 79,
+        "bytes": 314,
+        "sha256": "d45ed2c5f33431872e8c36d1fbe16b855e54d07bccd739220e958e3d169bf796"
+      },
+      {
+        "name": "hold_request_and_release",
+        "begin": "0x009AFA",
+        "end_exclusive": "0x009B7E",
+        "instruction_count": 34,
+        "bytes": 132,
+        "sha256": "e0e59fac56ec5c881c522ce94e56db0822c7ffb9a6c2255e6d1c78c08504049f"
+      },
+      {
+        "name": "transition_and_backward_exit",
+        "begin": "0x009B7E",
+        "end_exclusive": "0x009BE6",
+        "instruction_count": 25,
+        "bytes": 104,
+        "sha256": "49573fa38ffb5dfd1ec04fe8c5baa7aae944fde1b525fae2377ffaa51e7bb16b"
+      },
+      {
+        "name": "bomb_foreground_service",
+        "begin": "0x00C82E",
+        "end_exclusive": "0x00C88A",
+        "instruction_count": 21,
+        "bytes": 92,
+        "sha256": "1f6bb43e568657de553c256fd6840e0f9fb488bbdcbc912378faca6c936e686a"
+      },
+      {
+        "name": "kick_strip",
+        "begin": "0x00C88A",
+        "end_exclusive": "0x00C90E",
+        "instruction_count": 35,
+        "bytes": 132,
+        "sha256": "cd48e458de6a434b3fd7204a04279aeb721d11f3c19c065ed57bb723d3dc85cc"
+      },
+      {
+        "name": "kick_contact_and_commit",
+        "begin": "0x00D15A",
+        "end_exclusive": "0x00D23C",
+        "instruction_count": 56,
+        "bytes": 226,
+        "sha256": "a9431a994d3dce5a33d3f36c416d68e5292e08dbde1e59034521f2507ad17ff8"
+      }
+    ],
+    "tables": [
+      {
+        "name": "normal_move_map",
+        "address": "0x006E6C",
+        "bytes_hex": "0000000000040203000608070005010000000000000c0a0b000e100f000d0900"
+      },
+      {
+        "name": "mirrored_move_map",
+        "address": "0x006E8C",
+        "bytes_hex": "0000000000060807000402030005010000000000000e100f000c0a0b000d0900"
+      },
+      {
+        "name": "context_normal_move_map",
+        "address": "0x006EAC",
+        "bytes_hex": "0000000000040203000614140005010000000000000c0a0b00061414000d0900"
+      },
+      {
+        "name": "context_mirrored_move_map",
+        "address": "0x006ECC",
+        "bytes_hex": "000000000006141400040203000501000000000000061414000c0a0b000d0900"
+      },
+      {
+        "name": "move_start_offsets",
+        "address": "0x009E0A",
+        "bytes_hex": "0002080c12161a1e242930343a40454d585f666d75797b7f87888b9095a3a4a6aebdc2cad2dce5e9edf3"
+      },
+      {
+        "name": "low_kick_pose_streams",
+        "address": "0x009E46",
+        "bytes_hex": "0d150d0021202100"
+      },
+      {
+        "name": "low_kick_flag_streams",
+        "address": "0x00A02E",
+        "bytes_hex": "4508101045081010"
+      },
+      {
+        "name": "pose_15_edge_span",
+        "address": "0x0098B7",
+        "bytes_hex": "1c"
+      },
+      {
+        "name": "pose_20_edge_span",
+        "address": "0x0098C2",
+        "bytes_hex": "24"
+      }
+    ],
+    "decoded_contracts": {
+      "down_without_fire_move_in_all_four_maps": 5,
+      "move_05_stream_offsets": [
+        22,
+        26
+      ],
+      "move_05_poses": [
+        "0x21",
+        "0x20",
+        "0x21",
+        "0x00"
+      ],
+      "move_05_flags": [
+        "0x45",
+        "0x08",
+        "0x10",
+        "0x10"
+      ],
+      "hold_increment_threshold": 120,
+      "backward_exit_nonzero_facing_byte": 3,
+      "backward_exit_zero_facing_byte": 253,
+      "kick_pose_ids": [
+        "0x20",
+        "0x15"
+      ],
+      "kick_hold_limit_exclusive": 3,
+      "kick_strip_y": 184,
+      "kick_strip_rows": 1,
+      "kick_flags": "0x13",
+      "kick_gravity": "0x30",
+      "kick_initial_vx_integer_store": 4,
+      "kick_final_vx_integer_magnitude": 1,
+      "kick_vx_fraction": 0,
+      "kick_vy_integer_byte": "0xFD",
+      "kick_vy_fraction": 0,
+      "kick_award_hundreds_bcd": "0x01"
+    }
+  },
+  "baseline": {
+    "run_order": [
+      "startup-control",
+      "attract",
+      "two-player-baseline",
+      "options",
+      "pause",
+      "freeze",
+      "warm-title",
+      "shield-graphic",
+      "shield-graphic-centered",
+      "german-help",
+      "english-help",
+      "filter",
+      "fast-music",
+      "score-attack-a",
+      "score-attack-b",
+      "score-qualify",
+      "score-initials"
+    ],
+    "visited_listing_starts": 9352,
+    "files": [
+      {
+        "file": "startup-control/coverage.json",
+        "bytes": 424485,
+        "sha256": "e61f310d7f9bb5024d37f59327e87aa11897b4a18660832b3e1a036ff0619540"
+      },
+      {
+        "file": "attract/coverage.json",
+        "bytes": 786400,
+        "sha256": "746874c7789fb457318626704173f4360dbc56a27eac1bfd0d3af3a6fd68e56a"
+      },
+      {
+        "file": "two-player-baseline/coverage.json",
+        "bytes": 932449,
+        "sha256": "8e371e8bbae7e16a3d027f3de1b06fc4c1a96b8edc8b93b9c4a25d69e5df52e1"
+      },
+      {
+        "file": "options/coverage.json",
+        "bytes": 457435,
+        "sha256": "6cc24783b48e6e927aea8d00c5d8e920a3d8eb97dce63619be5105dc5ef40976"
+      },
+      {
+        "file": "pause/coverage.json",
+        "bytes": 473869,
+        "sha256": "50c00a35af3f2bbec51e4a1019125129a9dec5060e485cd77fd59b3121f58263"
+      },
+      {
+        "file": "freeze/coverage.json",
+        "bytes": 431926,
+        "sha256": "ff808dcd369dde1900fb6fecdc376c715ea5c7378411cc2954e77ad338189b78"
+      },
+      {
+        "file": "warm-title/coverage.json",
+        "bytes": 655119,
+        "sha256": "5f8d50c2fb710c7b5f4df9a7e77113041e1276532a70bd1bd9c967860f0b7827"
+      },
+      {
+        "file": "shield-graphic/coverage.json",
+        "bytes": 447348,
+        "sha256": "2a218951971ab8aa314353d17a57279b95b70e13212ad3edf2251f007f26293d"
+      },
+      {
+        "file": "shield-graphic-centered/coverage.json",
+        "bytes": 456517,
+        "sha256": "59be21067fa841fa4ae2961ab0186c4bbe218ae43cc3e00d348344f3013b6222"
+      },
+      {
+        "file": "german-help/coverage.json",
+        "bytes": 471772,
+        "sha256": "ea1c2671d1c21bad28136fd49425c4cd66adb395a34af2625ee04df46e06aac1"
+      },
+      {
+        "file": "english-help/coverage.json",
+        "bytes": 472367,
+        "sha256": "41816f0d0ebae8bb8e1455fd5c8d1fa575e66dd3a5ddd6c389477f3f72754520"
+      },
+      {
+        "file": "filter/coverage.json",
+        "bytes": 442364,
+        "sha256": "727e4854b201f19bd8c5fa96ec34381de3ad7a11fef319431439f3bbe26a9e85"
+      },
+      {
+        "file": "fast-music/coverage.json",
+        "bytes": 436724,
+        "sha256": "6f5b9eedadb8baf20b51155ff43e65d2b93d2eb0a3dc0bc65751eec0b06573fc"
+      },
+      {
+        "file": "score-attack-a/coverage.json",
+        "bytes": 617261,
+        "sha256": "87dc186ee2f5d384a74ea1deba0925ec7d1ff8a7f77d9e111744afdfd1cb256e"
+      },
+      {
+        "file": "score-attack-b/coverage.json",
+        "bytes": 772940,
+        "sha256": "cdf1bf5a96ea792c8540fccb24f206f028cd6023eaae545fd17ab73b530533c9"
+      },
+      {
+        "file": "score-qualify/coverage.json",
+        "bytes": 455321,
+        "sha256": "e257977075e8c1cc9dcc97bc51c80166ab244be3864a2baeb2bc27163700f617"
+      },
+      {
+        "file": "score-initials/coverage.json",
+        "bytes": 299517,
+        "sha256": "ce6e8887a76b06eb3649552706a4183f6e79ed17ee5cc2c86f452d522373c0c3"
+      }
+    ]
+  },
+  "run_order": [
+    "fighter-hold-walk",
+    "bomb-kick-pulses"
+  ],
+  "runs": {
+    "fighter-hold-walk": {
+      "status": "verified",
+      "capture_complete": true,
+      "frames_executed": 1500,
+      "initial_frame": 5911,
+      "final_frame": 7411,
+      "finish_reason": "frame_limit",
+      "total_dispatches": 20072678,
+      "unexpected_stops": 0,
+      "physical_capture": {
+        "complete": true,
+        "target_transfers": 9,
+        "dropped": 0,
+        "io_failed": false,
+        "scope": "Existing narrow target-address watcher; not a fighter/bomb-object memory-write history."
+      },
+      "controller_events": 16,
+      "exact_schedule_and_delivery": true,
+      "sample_count": 60,
+      "files": [
+        {
+          "file": "fighter-hold-walk/coverage.json",
+          "bytes": 481313,
+          "sha256": "f727b70e7eedf02f987e876f883b5601a03a762bedc829f12ad3e1c9a5c23949"
+        },
+        {
+          "file": "fighter-hold-walk/trace.jsonl",
+          "bytes": 57028,
+          "sha256": "b27e9631a8c7a677558e10cd974cff3f3f0ac9fc84a702031e02ec563b70fd41"
+        },
+        {
+          "file": "fighter-hold-walk/summary.json",
+          "bytes": 1132,
+          "sha256": "3a39c1143647c34fcb9b56729e7fafef3c8797634017d3d8df4a56e133720331"
+        },
+        {
+          "file": "fighter-hold-walk/physical.jsonl",
+          "bytes": 12329,
+          "sha256": "665bc7e41c854cc1354590124549382f9e9f6482ecfddb2f2ab69730bb16def7"
+        },
+        {
+          "file": "fighter-hold-walk/physical-summary.json",
+          "bytes": 350,
+          "sha256": "056e524e610d03fba9cea67ba1e3edf35cb4c930c4ae375dacc753faa356421d"
+        },
+        {
+          "file": "fighter-hold-walk/final.vasnap",
+          "bytes": 2788913,
+          "sha256": "d3046e3cc5de050ccec3b3ac9b52019bda0635c990a56ff99ca38b2e5ed41c8d"
+        }
+      ],
+      "input_script": {
+        "file": "runtime/targeted/inputs/fighter-hold-walk.keys",
+        "bytes": 474,
+        "sha256": "5ee15e307d4a12f77e9b11282b8cb7609f21c019c11c3d94e5ce4adb715f44d0"
+      },
+      "delivered_input_schedule": [
+        [
+          0,
+          2,
+          "RELEASE_XY"
+        ],
+        [
+          0,
+          2,
+          "RELEASE_FIRE"
+        ],
+        [
+          25,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          450,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          520,
+          2,
+          "PULL_LEFT"
+        ],
+        [
+          620,
+          2,
+          "RELEASE_X"
+        ],
+        [
+          730,
+          2,
+          "PULL_RIGHT"
+        ],
+        [
+          830,
+          2,
+          "RELEASE_X"
+        ],
+        [
+          950,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          950,
+          2,
+          "PULL_LEFT"
+        ],
+        [
+          1030,
+          2,
+          "RELEASE_XY"
+        ],
+        [
+          1150,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1150,
+          2,
+          "PULL_RIGHT"
+        ],
+        [
+          1230,
+          2,
+          "RELEASE_XY"
+        ],
+        [
+          1320,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1430,
+          2,
+          "RELEASE_Y"
+        ]
+      ],
+      "dispatch_checks": [
+        {
+          "pc": "0x006D24",
+          "instruction": "CLR.W D0",
+          "source_bytes": "4240",
+          "first_opcode": "0x4240",
+          "dispatches": 300,
+          "expected_dispatches": 300,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x006E50",
+          "instruction": "MOVE.B (0,A0,D2.W),D0",
+          "source_bytes": "10302000",
+          "first_opcode": "0x1030",
+          "dispatches": 300,
+          "expected_dispatches": 300,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009AFA",
+          "instruction": "LEA FighterRequestedMoves.W,A0",
+          "source_bytes": "41f807f3",
+          "first_opcode": "0x41F8",
+          "dispatches": 106,
+          "expected_dispatches": 106,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B1E",
+          "instruction": "CLR.B (0,A0,D2.W)",
+          "source_bytes": "42302000",
+          "first_opcode": "0x4230",
+          "dispatches": 4,
+          "expected_dispatches": 4,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B26",
+          "instruction": "CLR.B (0,A0,D2.W)",
+          "source_bytes": "42302000",
+          "first_opcode": "0x4230",
+          "dispatches": 4,
+          "expected_dispatches": 4,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B2E",
+          "instruction": "CLR.B (0,A0,D2.W)",
+          "source_bytes": "42302000",
+          "first_opcode": "0x4230",
+          "dispatches": 4,
+          "expected_dispatches": 4,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B42",
+          "instruction": "MOVE.B D0,(0,A0,D2.W)",
+          "source_bytes": "11802000",
+          "first_opcode": "0x1180",
+          "dispatches": 4,
+          "expected_dispatches": 4,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B46",
+          "instruction": "JMP CheckFighterMoveRequest",
+          "source_bytes": "4ef9000099b2",
+          "first_opcode": "0x4EF9",
+          "dispatches": 4,
+          "expected_dispatches": 4,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B4C",
+          "instruction": "LEA FighterPoseHoldCounters.W,A0",
+          "source_bytes": "41f80802",
+          "first_opcode": "0x41F8",
+          "dispatches": 102,
+          "expected_dispatches": 102,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B58",
+          "instruction": "JSR ApplyFighterFrameDisplacement",
+          "source_bytes": "4eb900009cc6",
+          "first_opcode": "0x4EB9",
+          "dispatches": 5,
+          "expected_dispatches": 5,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B6C",
+          "instruction": "CMPI.W #$0078,D7",
+          "source_bytes": "0c470078",
+          "first_opcode": "0x0C47",
+          "dispatches": 102,
+          "expected_dispatches": 102,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B70",
+          "instruction": "BGE.W FinishFighterPoseHoldVisit",
+          "source_bytes": "6c000006",
+          "first_opcode": "0x6C00",
+          "dispatches": 102,
+          "expected_dispatches": 102,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B74",
+          "instruction": "ADDQ.B #1,(0,A0,D1.W)",
+          "source_bytes": "52301000",
+          "first_opcode": "0x5230",
+          "dispatches": 102,
+          "expected_dispatches": 102,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B78",
+          "instruction": "JMP FighterAnimationReturn",
+          "source_bytes": "4ef900009c60",
+          "first_opcode": "0x4EF9",
+          "dispatches": 102,
+          "expected_dispatches": 102,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009BC4",
+          "instruction": "MOVE.W #$0003,D0",
+          "source_bytes": "303c0003",
+          "first_opcode": "0x303C",
+          "dispatches": 1,
+          "expected_dispatches": 1,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009BD4",
+          "instruction": "MOVE.W #$00fd,D0",
+          "source_bytes": "303c00fd",
+          "first_opcode": "0x303C",
+          "dispatches": 1,
+          "expected_dispatches": 1,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009BDC",
+          "instruction": "ADD.B D0,(0,A0,D2.W)",
+          "source_bytes": "d1302000",
+          "first_opcode": "0xD130",
+          "dispatches": 1,
+          "expected_dispatches": 1,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009BE0",
+          "instruction": "JMP StartNextFighterMove",
+          "source_bytes": "4ef900009a46",
+          "first_opcode": "0x4EF9",
+          "dispatches": 1,
+          "expected_dispatches": 1,
+          "opcode_matches": true
+        }
+      ],
+      "kick_commit_body_instruction_counts": {
+        "0x00D1C6": 0,
+        "0x00D1CA": 0,
+        "0x00D1CE": 0,
+        "0x00D1D4": 0,
+        "0x00D1D6": 0,
+        "0x00D1DA": 0,
+        "0x00D1DC": 0,
+        "0x00D1E0": 0,
+        "0x00D1E4": 0,
+        "0x00D1EA": 0,
+        "0x00D1F0": 0,
+        "0x00D1F6": 0,
+        "0x00D1FC": 0,
+        "0x00D202": 0,
+        "0x00D208": 0,
+        "0x00D20C": 0,
+        "0x00D210": 0,
+        "0x00D214": 0,
+        "0x00D21A": 0,
+        "0x00D220": 0,
+        "0x00D224": 0,
+        "0x00D22A": 0,
+        "0x00D22E": 0,
+        "0x00D234": 0,
+        "0x00D238": 0
+      },
+      "terminal_snapshot": {
+        "scope": "Terminal snapshot only; these are not values recorded at each consumer instruction.",
+        "version": [
+          4,
+          3,
+          6,
+          0
+        ],
+        "cpu_pc": "0x001984",
+        "cpu_pc0": "0x001984",
+        "game_mode": 3,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "fighter_poses": [
+          0,
+          0,
+          0
+        ],
+        "fighter_x": [
+          30,
+          26,
+          40
+        ],
+        "fighter_facings": [
+          0,
+          0,
+          1
+        ],
+        "sequence_fighter_slot": 255,
+        "bonus_spawn_count": 0,
+        "bonus_spawning_complete": 0,
+        "bonus_active_count": 0,
+        "bonus_player_hit": 0,
+        "normalized_decoded_sha256": "1f0b7a803443deb33e493217d99a79699e2b3697d2776e99135f89b987ae903e",
+        "pinned_tables_match": true,
+        "pinned_instruction_bodies_match": true
+      },
+      "new_listing_starts_vs_r21": 42,
+      "new_listing_start_addresses_vs_r21": [
+        "0x009AFA",
+        "0x009AFE",
+        "0x009B02",
+        "0x009B06",
+        "0x009B08",
+        "0x009B0C",
+        "0x009B0E",
+        "0x009B12",
+        "0x009B16",
+        "0x009B1A",
+        "0x009B1E",
+        "0x009B22",
+        "0x009B26",
+        "0x009B2A",
+        "0x009B2E",
+        "0x009B32",
+        "0x009B36",
+        "0x009B3A",
+        "0x009B3C",
+        "0x009B3E",
+        "0x009B42",
+        "0x009B46",
+        "0x009B4C",
+        "0x009B50",
+        "0x009B54",
+        "0x009B58",
+        "0x009B5E",
+        "0x009B62",
+        "0x009B66",
+        "0x009B68",
+        "0x009B6C",
+        "0x009B70",
+        "0x009B74",
+        "0x009B78",
+        "0x009BC4",
+        "0x009BC8",
+        "0x009BCC",
+        "0x009BD0",
+        "0x009BD4",
+        "0x009BD8",
+        "0x009BDC",
+        "0x009BE0"
+      ],
+      "incremental_new_starts_in_declared_order": 42
+    },
+    "bomb-kick-pulses": {
+      "status": "verified",
+      "capture_complete": true,
+      "frames_executed": 2000,
+      "initial_frame": 13918,
+      "final_frame": 15918,
+      "finish_reason": "frame_limit",
+      "total_dispatches": 27069492,
+      "unexpected_stops": 0,
+      "physical_capture": {
+        "complete": true,
+        "target_transfers": 0,
+        "dropped": 0,
+        "io_failed": false,
+        "scope": "Existing narrow target-address watcher; not a fighter/bomb-object memory-write history."
+      },
+      "controller_events": 240,
+      "exact_schedule_and_delivery": true,
+      "sample_count": 80,
+      "files": [
+        {
+          "file": "bomb-kick-pulses/coverage.json",
+          "bytes": 537729,
+          "sha256": "719b850b958d0e239f709f29b815acec9cd312384f7e12afba913da9bd8af9af"
+        },
+        {
+          "file": "bomb-kick-pulses/trace.jsonl",
+          "bytes": 95439,
+          "sha256": "e06314968e10800fea6e2a8d2d7f81f35b9420097da820756d516aecc85742ea"
+        },
+        {
+          "file": "bomb-kick-pulses/summary.json",
+          "bytes": 1131,
+          "sha256": "405e37d8bf6498b1f01090d1e4d4020ec426bfd02aa284fe21c2845665d16c8e"
+        },
+        {
+          "file": "bomb-kick-pulses/physical.jsonl",
+          "bytes": 654,
+          "sha256": "140d4a54ab9b2a26f68f07f1389728fa0186fdf4046d376113bc21cfc5955bc2"
+        },
+        {
+          "file": "bomb-kick-pulses/physical-summary.json",
+          "bytes": 350,
+          "sha256": "32b3d56bdd1913b271096e75340cadc3df82f81df797fb0fb98119fc5dc1758d"
+        },
+        {
+          "file": "bomb-kick-pulses/final.vasnap",
+          "bytes": 2792373,
+          "sha256": "1fa3c3036fa92d0b60c12cb7394a38bf2589f372cdb1fc14a4402c9e7b51a3a3"
+        }
+      ],
+      "input_script": {
+        "file": "runtime/targeted/inputs/bomb-kick-pulses.keys",
+        "bytes": 5060,
+        "sha256": "0d7c164fe815d78020750fb1798923d4e1c589bf703a9068384f47f99d0a4f86"
+      },
+      "delivered_input_schedule": [
+        [
+          0,
+          1,
+          "RELEASE_XY"
+        ],
+        [
+          0,
+          1,
+          "RELEASE_FIRE"
+        ],
+        [
+          0,
+          2,
+          "RELEASE_XY"
+        ],
+        [
+          0,
+          2,
+          "RELEASE_FIRE"
+        ],
+        [
+          20,
+          1,
+          "PULL_LEFT"
+        ],
+        [
+          20,
+          2,
+          "PULL_LEFT"
+        ],
+        [
+          60,
+          1,
+          "RELEASE_X"
+        ],
+        [
+          60,
+          2,
+          "RELEASE_X"
+        ],
+        [
+          100,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          100,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          116,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          116,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          132,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          132,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          148,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          148,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          164,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          164,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          180,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          180,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          196,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          196,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          212,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          212,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          228,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          228,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          244,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          244,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          260,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          260,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          276,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          276,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          292,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          292,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          308,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          308,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          324,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          324,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          340,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          340,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          356,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          356,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          372,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          372,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          388,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          388,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          404,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          404,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          420,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          420,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          436,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          436,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          452,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          452,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          468,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          468,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          484,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          484,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          500,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          500,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          516,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          516,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          532,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          532,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          548,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          548,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          564,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          564,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          580,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          580,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          596,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          596,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          612,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          612,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          628,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          628,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          644,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          644,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          660,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          660,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          676,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          676,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          692,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          692,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          708,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          708,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          724,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          724,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          740,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          740,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          756,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          756,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          772,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          772,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          788,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          788,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          804,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          804,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          820,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          820,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          836,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          836,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          852,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          852,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          868,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          868,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          884,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          884,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          900,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          900,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          916,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          916,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          932,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          932,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          948,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          948,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          964,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          964,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          980,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          980,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          996,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          996,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1012,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1012,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1028,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1028,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1044,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1044,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1060,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1060,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1076,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1076,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1092,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1092,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1108,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1108,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1124,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1124,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1140,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1140,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1156,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1156,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1172,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1172,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1188,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1188,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1204,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1204,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1220,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1220,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1236,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1236,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1252,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1252,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1268,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1268,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1284,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1284,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1300,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1300,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1316,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1316,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1332,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1332,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1348,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1348,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1364,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1364,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1380,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1380,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1396,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1396,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1412,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1412,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1428,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1428,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1444,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1444,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1460,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1460,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1476,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1476,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1492,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1492,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1508,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1508,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1524,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1524,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1540,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1540,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1556,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1556,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1572,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1572,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1588,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1588,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1604,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1604,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1620,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1620,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1636,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1636,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1652,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1652,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1668,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1668,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1684,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1684,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1700,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1700,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1716,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1716,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1732,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1732,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1748,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1748,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1764,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1764,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1780,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1780,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1796,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1796,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1812,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1812,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1828,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1828,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1844,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1844,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1860,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1860,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1876,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1876,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1892,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1892,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1908,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1908,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1924,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1924,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1940,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1940,
+          2,
+          "RELEASE_Y"
+        ]
+      ],
+      "dispatch_checks": [
+        {
+          "pc": "0x006D24",
+          "instruction": "CLR.W D0",
+          "source_bytes": "4240",
+          "first_opcode": "0x4240",
+          "dispatches": 439,
+          "expected_dispatches": 439,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x006E50",
+          "instruction": "MOVE.B (0,A0,D2.W),D0",
+          "source_bytes": "10302000",
+          "first_opcode": "0x1030",
+          "dispatches": 439,
+          "expected_dispatches": 439,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009AFA",
+          "instruction": "LEA FighterRequestedMoves.W,A0",
+          "source_bytes": "41f807f3",
+          "first_opcode": "0x41F8",
+          "dispatches": 202,
+          "expected_dispatches": 202,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B1E",
+          "instruction": "CLR.B (0,A0,D2.W)",
+          "source_bytes": "42302000",
+          "first_opcode": "0x4230",
+          "dispatches": 51,
+          "expected_dispatches": 51,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B4C",
+          "instruction": "LEA FighterPoseHoldCounters.W,A0",
+          "source_bytes": "41f80802",
+          "first_opcode": "0x41F8",
+          "dispatches": 151,
+          "expected_dispatches": 151,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B58",
+          "instruction": "JSR ApplyFighterFrameDisplacement",
+          "source_bytes": "4eb900009cc6",
+          "first_opcode": "0x4EB9",
+          "dispatches": 51,
+          "expected_dispatches": 51,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B70",
+          "instruction": "BGE.W FinishFighterPoseHoldVisit",
+          "source_bytes": "6c000006",
+          "first_opcode": "0x6C00",
+          "dispatches": 151,
+          "expected_dispatches": 151,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x009B74",
+          "instruction": "ADDQ.B #1,(0,A0,D1.W)",
+          "source_bytes": "52301000",
+          "first_opcode": "0x5230",
+          "dispatches": 151,
+          "expected_dispatches": 151,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00C6C2",
+          "instruction": "MOVE.B BonusActiveObjectCount.W,D0",
+          "source_bytes": "1038069e",
+          "first_opcode": "0x1038",
+          "dispatches": 0,
+          "expected_dispatches": 0,
+          "opcode_matches": null
+        },
+        {
+          "pc": "0x00C6D8",
+          "instruction": "JSR AwardScoreAndDrawDigits.W",
+          "source_bytes": "4eb87d44",
+          "first_opcode": "0x4EB8",
+          "dispatches": 0,
+          "expected_dispatches": 0,
+          "opcode_matches": null
+        },
+        {
+          "pc": "0x00C848",
+          "instruction": "JSR TranslatePlayerJoystickCommands.W",
+          "source_bytes": "4eb86d24",
+          "first_opcode": "0x4EB8",
+          "dispatches": 439,
+          "expected_dispatches": 439,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00C84C",
+          "instruction": "JSR UpdateFighterAnimation",
+          "source_bytes": "4eb9000098f8",
+          "first_opcode": "0x4EB9",
+          "dispatches": 439,
+          "expected_dispatches": 439,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00C868",
+          "instruction": "JSR DrawBombKickContactStrip",
+          "source_bytes": "4eb90000c88a",
+          "first_opcode": "0x4EB9",
+          "dispatches": 471,
+          "expected_dispatches": 471,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00C88A",
+          "instruction": "CLR.W D7",
+          "source_bytes": "4247",
+          "first_opcode": "0x4247",
+          "dispatches": 471,
+          "expected_dispatches": 471,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00C8AA",
+          "instruction": "MOVE.B (0,A0,D7.W),D3",
+          "source_bytes": "16307000",
+          "first_opcode": "0x1630",
+          "dispatches": 151,
+          "expected_dispatches": 151,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00C8B8",
+          "instruction": "BGE.W ReturnFromBombKickStrip",
+          "source_bytes": "6c000052",
+          "first_opcode": "0x6C00",
+          "dispatches": 151,
+          "expected_dispatches": 151,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00C8BC",
+          "instruction": "CLR.W D0",
+          "source_bytes": "4240",
+          "first_opcode": "0x4240",
+          "dispatches": 101,
+          "expected_dispatches": 101,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00C8DC",
+          "instruction": "ADD.B (0,A1,D3.W),D1",
+          "source_bytes": "d2313000",
+          "first_opcode": "0xD231",
+          "dispatches": 0,
+          "expected_dispatches": 0,
+          "opcode_matches": null
+        },
+        {
+          "pc": "0x00C8E4",
+          "instruction": "ADDI.B #$28,D1",
+          "source_bytes": "06010028",
+          "first_opcode": "0x0601",
+          "dispatches": 101,
+          "expected_dispatches": 101,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00C906",
+          "instruction": "JSR BlitMaskedObject",
+          "source_bytes": "4eb90001bb12",
+          "first_opcode": "0x4EB9",
+          "dispatches": 101,
+          "expected_dispatches": 101,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00C90C",
+          "instruction": "RTS ",
+          "source_bytes": "4e75",
+          "first_opcode": "0x4E75",
+          "dispatches": 471,
+          "expected_dispatches": 471,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00CAA4",
+          "instruction": "JSR RetailRandomByte.W",
+          "source_bytes": "4eb8785c",
+          "first_opcode": "0x4EB8",
+          "dispatches": 0,
+          "expected_dispatches": 0,
+          "opcode_matches": null
+        },
+        {
+          "pc": "0x00CB14",
+          "instruction": "CLR.B BombFuseWaitBase.W",
+          "source_bytes": "423808d7",
+          "first_opcode": "0x4238",
+          "dispatches": 0,
+          "expected_dispatches": 0,
+          "opcode_matches": null
+        },
+        {
+          "pc": "0x00D1A6",
+          "instruction": "JSR OrBackgroundAndTestSpriteContacts",
+          "source_bytes": "4eb90001c076",
+          "first_opcode": "0x4EB9",
+          "dispatches": 1637,
+          "expected_dispatches": 1637,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D1B6",
+          "instruction": "LEA BonusObjectFlags.W,A4",
+          "source_bytes": "49f8070b",
+          "first_opcode": "0x49F8",
+          "dispatches": 7,
+          "expected_dispatches": 7,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D1C2",
+          "instruction": "BNE.W RestorePreviousBombFuse",
+          "source_bytes": "66000078",
+          "first_opcode": "0x6600",
+          "dispatches": 7,
+          "expected_dispatches": 7,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D1C6",
+          "instruction": "MOVEM.L D0-D7/A0-A6,-(A7)",
+          "source_bytes": "48e7fffe",
+          "first_opcode": "0x48E7",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D1CE",
+          "instruction": "MOVE.B #$04,(0,A0,D7.W)",
+          "source_bytes": "11bc00047000",
+          "first_opcode": "0x11BC",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D1E4",
+          "instruction": "MOVE.B #$13,(0,A0,D1.W)",
+          "source_bytes": "11bc00131000",
+          "first_opcode": "0x11BC",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D1EA",
+          "instruction": "MOVE.B #$30,(10,A0,D1.W)",
+          "source_bytes": "11bc0030100a",
+          "first_opcode": "0x11BC",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D1F0",
+          "instruction": "MOVE.B #$fd,(-50,A0,D1.W)",
+          "source_bytes": "11bc00fd10ce",
+          "first_opcode": "0x11BC",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D1F6",
+          "instruction": "MOVE.B #$00,(-60,A0,D1.W)",
+          "source_bytes": "11bc000010c4",
+          "first_opcode": "0x11BC",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D1FC",
+          "instruction": "MOVE.B #$01,(-20,A0,D1.W)",
+          "source_bytes": "11bc000110ec",
+          "first_opcode": "0x11BC",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D202",
+          "instruction": "MOVE.B #$00,(-10,A0,D1.W)",
+          "source_bytes": "11bc000010f6",
+          "first_opcode": "0x11BC",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D214",
+          "instruction": "JSR NegateBonusVelocityX",
+          "source_bytes": "4eb90000beda",
+          "first_opcode": "0x4EB9",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D21A",
+          "instruction": "MOVE.B #$01,PendingScoreHundredsBcd.W",
+          "source_bytes": "11fc0001083c",
+          "first_opcode": "0x11FC",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D22A",
+          "instruction": "JSR AwardScorePreservingPendingState.W",
+          "source_bytes": "4eb87e18",
+          "first_opcode": "0x4EB8",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        },
+        {
+          "pc": "0x00D238",
+          "instruction": "MOVEM.L (A7)+,D0-D7/A0-A6",
+          "source_bytes": "4cdf7fff",
+          "first_opcode": "0x4CDF",
+          "dispatches": 3,
+          "expected_dispatches": 3,
+          "opcode_matches": true
+        }
+      ],
+      "kick_commit_body_instruction_counts": {
+        "0x00D1C6": 3,
+        "0x00D1CA": 3,
+        "0x00D1CE": 3,
+        "0x00D1D4": 3,
+        "0x00D1D6": 3,
+        "0x00D1DA": 3,
+        "0x00D1DC": 3,
+        "0x00D1E0": 3,
+        "0x00D1E4": 3,
+        "0x00D1EA": 3,
+        "0x00D1F0": 3,
+        "0x00D1F6": 3,
+        "0x00D1FC": 3,
+        "0x00D202": 3,
+        "0x00D208": 3,
+        "0x00D20C": 3,
+        "0x00D210": 3,
+        "0x00D214": 3,
+        "0x00D21A": 3,
+        "0x00D220": 3,
+        "0x00D224": 3,
+        "0x00D22A": 3,
+        "0x00D22E": 3,
+        "0x00D234": 3,
+        "0x00D238": 3
+      },
+      "terminal_snapshot": {
+        "scope": "Terminal snapshot only; these are not values recorded at each consumer instruction.",
+        "version": [
+          4,
+          3,
+          6,
+          0
+        ],
+        "cpu_pc": "0x0065BA",
+        "cpu_pc0": "0x0065BA",
+        "game_mode": 7,
+        "human_flags": [
+          1,
+          1,
+          0
+        ],
+        "fighter_poses": [
+          40,
+          47,
+          87
+        ],
+        "fighter_x": [
+          98,
+          40,
+          120
+        ],
+        "fighter_facings": [
+          1,
+          1,
+          1
+        ],
+        "sequence_fighter_slot": 0,
+        "bonus_spawn_count": 5,
+        "bonus_spawning_complete": 0,
+        "bonus_active_count": 5,
+        "bonus_player_hit": 1,
+        "normalized_decoded_sha256": "afffbe8bfe1ba8bcdc411ee6bf06020ac4f21add433fee8fc53aba545bf9a776",
+        "pinned_tables_match": true,
+        "pinned_instruction_bodies_match": true
+      },
+      "new_listing_starts_vs_r21": 109,
+      "new_listing_start_addresses_vs_r21": [
+        "0x009AFA",
+        "0x009AFE",
+        "0x009B02",
+        "0x009B06",
+        "0x009B08",
+        "0x009B0C",
+        "0x009B0E",
+        "0x009B12",
+        "0x009B16",
+        "0x009B1A",
+        "0x009B1E",
+        "0x009B22",
+        "0x009B26",
+        "0x009B2A",
+        "0x009B2E",
+        "0x009B32",
+        "0x009B36",
+        "0x009B3A",
+        "0x009B3C",
+        "0x009B3E",
+        "0x009B42",
+        "0x009B46",
+        "0x009B4C",
+        "0x009B50",
+        "0x009B54",
+        "0x009B58",
+        "0x009B5E",
+        "0x009B62",
+        "0x009B66",
+        "0x009B68",
+        "0x009B6C",
+        "0x009B70",
+        "0x009B74",
+        "0x009B78",
+        "0x00C19E",
+        "0x00C1A0",
+        "0x00C1A6",
+        "0x00C1AC",
+        "0x00C1AE",
+        "0x00C1B0",
+        "0x00C1B6",
+        "0x00C1BC",
+        "0x00C1C2",
+        "0x00C1C8",
+        "0x00C1CE",
+        "0x00C1D4",
+        "0x00C28A",
+        "0x00C28C",
+        "0x00C290",
+        "0x00C8AA",
+        "0x00C8AE",
+        "0x00C8B2",
+        "0x00C8B8",
+        "0x00C8BC",
+        "0x00C8BE",
+        "0x00C8C0",
+        "0x00C8C2",
+        "0x00C8C6",
+        "0x00C8CA",
+        "0x00C8CE",
+        "0x00C8D4",
+        "0x00C8D8",
+        "0x00C8E4",
+        "0x00C8E8",
+        "0x00C8EC",
+        "0x00C8EE",
+        "0x00C8F2",
+        "0x00C8F6",
+        "0x00C8FA",
+        "0x00C900",
+        "0x00C904",
+        "0x00C906",
+        "0x00D1B6",
+        "0x00D1BA",
+        "0x00D1BE",
+        "0x00D1C2",
+        "0x00D1C6",
+        "0x00D1CA",
+        "0x00D1CE",
+        "0x00D1D4",
+        "0x00D1D6",
+        "0x00D1DA",
+        "0x00D1DC",
+        "0x00D1E0",
+        "0x00D1E4",
+        "0x00D1EA",
+        "0x00D1F0",
+        "0x00D1F6",
+        "0x00D1FC",
+        "0x00D202",
+        "0x00D208",
+        "0x00D20C",
+        "0x00D210",
+        "0x00D214",
+        "0x00D21A",
+        "0x00D220",
+        "0x00D224",
+        "0x00D22A",
+        "0x00D22E",
+        "0x00D234",
+        "0x00D238",
+        "0x01BF58",
+        "0x01BF5E",
+        "0x01BF62",
+        "0x01BF66",
+        "0x01C0DE",
+        "0x01C0E4",
+        "0x01C0E8",
+        "0x01C0EC"
+      ],
+      "incremental_new_starts_in_declared_order": 75
+    }
+  },
+  "summary": {
+    "frames_executed": 3500,
+    "new_listing_starts_vs_r21": 117,
+    "combined_visited_with_r21": 9469,
+    "overlap_between_targeted_gains": 34,
+    "kick_commit_body_dispatches": 3,
+    "kick_award_call_dispatches": 3,
+    "successful_bonus_completion_observed": false
+  },
+  "limits": [
+    "The two checkpoint branches are separate experiments; their frame counts are summed workloads, not one continuous game.",
+    "Dispatch counts record instruction starts and first opcode words, not completion, every extension word, every RAM write, or complete call edges.",
+    "The physical watcher covers its existing narrow address set. It did not log the fighter pose/hold/X or bomb velocity/flag fields.",
+    "Three dispatches of the full kick-commit body and award call support three admitted kicks. No per-kick object slot, coordinates, or individual RAM values are inferred from aggregate counters.",
+    "Source bytes establish signed backward-exit movement and the kick velocity/flags contract. Terminal snapshots do not measure those fields at event time.",
+    "All sampled hold-threshold visits also incremented; these probes do not demonstrate saturation at 120.",
+    "The bomb probe uses the mirrored kick-strip path. The opposite-facing strip body at $C8DC remains unvisited here.",
+    "Neither the 32-bomb completion gate nor the 5,000-point success award executes; later random spawns and the spawn-27 wait removal also remain unvisited here."
+  ]
+}

@@ -1,0 +1,20 @@
+; R7 height and entry/return contracts for the already decoded mask tester.
+; No new code range: these labels name existing instructions.
+
+LABEL IntersectCollisionBitplanesCoarseX $01BDCE
+LABEL ClipCollisionTestRows $01BDE0
+LABEL PrepareCollisionTestRowCount $01BE00
+LABEL UseSceneStencilForCollisionTest $01BE5C
+LABEL LocateActiveCollisionMaskRows $01BE70
+LABEL AccumulateCollisionMaskRows $01BE9A
+LABEL ReturnNoCollisionMaskContact $01BEDC
+LABEL ReturnCollisionMaskContacts $01BEE6
+LABEL ReturnFromCollisionMaskTest $01BEEE
+
+
+
+COMMENT $00C34A Row count 11; IntersectCollisionBitplanes subtracts one before its DBF loop.
+COMMENT $01BE00 Convert the clipped positive row count to a DBF counter: 11 becomes 10.
+COMMENT $01BECE For the normal ball caller, DBF visits eleven rows unless bottom-clipped.
+COMMENT $01BEE6 Discard the saved D0 and D1 slots before restoring D2-D7/A0-A6; retain both
+COMMENT $01BEE6 contact results.

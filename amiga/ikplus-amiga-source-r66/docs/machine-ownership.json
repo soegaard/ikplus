@@ -1,0 +1,3191 @@
+{
+  "schema_version": 1,
+  "version": "R17",
+  "provenance": {
+    "origin": 1536,
+    "image_bytes": 362496,
+    "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "numeric_instruction_census_sha256": "99b76185b1a17339b0ced28fee1ec5f2a588e31b90c635fa3f568aaeb4970b2e"
+  },
+  "scope": "Stored startup decisions and an uninterrupted explicit-write enable trace; no hardware bus, chip, interrupt or stack-memory emulation.",
+  "summary": {
+    "pinned_blocks": 11,
+    "pinned_instruction_rows": 236,
+    "enable_unique_instructions": 57,
+    "enable_logical_writes": 41,
+    "enable_hardware_write_operations": 33,
+    "implicit_jsr_return_pc_pushes_excluded": 5,
+    "bitplane_pointer_writes": 8,
+    "accepted_raster_cases": 9,
+    "rejected_then_accepted_samples": 5,
+    "dma_initial_states_checked": 2048,
+    "interrupt_enable_initial_states_checked": 32768,
+    "selected_low_fields": 19,
+    "new_code_bytes": 0,
+    "new_labels": 0
+  },
+  "hardware_include_constants": {
+    "source_files": [
+      "hardware/custom.i",
+      "hardware/cia.i",
+      "hardware/dmabits.i",
+      "hardware/intbits.i"
+    ],
+    "values": {
+      "DMAF_SETCLR": 32768,
+      "DMAF_AUD3": 8,
+      "DMAF_DISK": 16,
+      "DMAF_COPPER": 128,
+      "DMAF_RASTER": 256,
+      "DMAF_MASTER": 512,
+      "INTF_SETCLR": 32768,
+      "INTF_INTEN": 16384,
+      "INTF_AUD3": 1024,
+      "INTF_VERTB": 32,
+      "INTF_COPER": 16,
+      "INTF_DSKBLK": 2
+    }
+  },
+  "blocks": [
+    {
+      "name": "cold_entry",
+      "start": 2752,
+      "end_exclusive": 2762,
+      "sha256": "408a753e77261517ede7dceb1bad54f27fc34d2f4d22b4cb0942d137f83c8962",
+      "instructions": [
+        2752,
+        2756
+      ]
+    },
+    {
+      "name": "display_pointers",
+      "start": 3828,
+      "end_exclusive": 3978,
+      "sha256": "d564cff1184849fcb321ab4c1c61c8cbb53a0e0a93f42d3520c0cfe07f174c68",
+      "instructions": [
+        3828,
+        3832,
+        3838,
+        3844,
+        3850,
+        3856,
+        3862,
+        3868,
+        3874,
+        3876,
+        3884,
+        3888,
+        3898,
+        3904,
+        3912,
+        3920,
+        3928,
+        3936,
+        3944,
+        3952,
+        3960,
+        3968,
+        3976
+      ]
+    },
+    {
+      "name": "music_and_audio_reset",
+      "start": 5054,
+      "end_exclusive": 5110,
+      "sha256": "5870fc10766be4e67229d1d662b97b4484b9dccefe710d1b1746b2759cb0eee6",
+      "instructions": [
+        5054,
+        5060,
+        5066,
+        5068,
+        5076,
+        5084,
+        5092,
+        5100,
+        5108
+      ]
+    },
+    {
+      "name": "startup",
+      "start": 6048,
+      "end_exclusive": 6454,
+      "sha256": "15f54848c76202216fca376c8454641403c1ead879146dd6488b53d69c68ba42",
+      "instructions": [
+        6048,
+        6050,
+        6052,
+        6056,
+        6062,
+        6066,
+        6070,
+        6072,
+        6074,
+        6080,
+        6084,
+        6088,
+        6096,
+        6104,
+        6112,
+        6118,
+        6122,
+        6130,
+        6134,
+        6142,
+        6146,
+        6154,
+        6160,
+        6166,
+        6172,
+        6178,
+        6184,
+        6190,
+        6196,
+        6200,
+        6202,
+        6206,
+        6212,
+        6214,
+        6216,
+        6218,
+        6222,
+        6226,
+        6230,
+        6234,
+        6238,
+        6242,
+        6246,
+        6250,
+        6254,
+        6258,
+        6262,
+        6266,
+        6270,
+        6274,
+        6278,
+        6282,
+        6286,
+        6292,
+        6296,
+        6300,
+        6302,
+        6306,
+        6308,
+        6310,
+        6314,
+        6316,
+        6320,
+        6326,
+        6332,
+        6338,
+        6342,
+        6346,
+        6350,
+        6356,
+        6360,
+        6366,
+        6370,
+        6374,
+        6378,
+        6382,
+        6388,
+        6394,
+        6400,
+        6406,
+        6412,
+        6420,
+        6428,
+        6434,
+        6438,
+        6444,
+        6450
+      ]
+    },
+    {
+      "name": "vector_install",
+      "start": 6454,
+      "end_exclusive": 6528,
+      "sha256": "d4cd106076d3a71e34e5d64b19ee0692c0ed4ad6ae7074b0d0b8e3b415808233",
+      "instructions": [
+        6454,
+        6462,
+        6470,
+        6478,
+        6486,
+        6494,
+        6502,
+        6510,
+        6518,
+        6526
+      ]
+    },
+    {
+      "name": "enable_disable",
+      "start": 6596,
+      "end_exclusive": 6728,
+      "sha256": "046a4c3c1cd95c4dffd8829090ded403a9fdd9cea517873ec5c622f2818e0e14",
+      "instructions": [
+        6596,
+        6600,
+        6604,
+        6612,
+        6616,
+        6620,
+        6624,
+        6628,
+        6632,
+        6640,
+        6648,
+        6656,
+        6660,
+        6664,
+        6670,
+        6674,
+        6678,
+        6686,
+        6694,
+        6698,
+        6700,
+        6702,
+        6710,
+        6718,
+        6726
+      ]
+    },
+    {
+      "name": "raster_wait",
+      "start": 30556,
+      "end_exclusive": 30578,
+      "sha256": "7341dfafeaffb1fd2f7b817dd1471dc5b7969abf00a57f61b55446c7eca4f55d",
+      "instructions": [
+        30556,
+        30562,
+        30564,
+        30568,
+        30570,
+        30572,
+        30574,
+        30576
+      ]
+    },
+    {
+      "name": "session_reset",
+      "start": 30662,
+      "end_exclusive": 30806,
+      "sha256": "d58eeb5a72c534df3253cba1ffb170394629ff6c37dd4f32e9eae3c017dedf30",
+      "instructions": [
+        30662,
+        30666,
+        30670,
+        30674,
+        30678,
+        30680,
+        30686,
+        30694,
+        30702,
+        30712,
+        30722,
+        30732,
+        30742,
+        30748,
+        30754,
+        30760,
+        30766,
+        30772,
+        30778,
+        30782,
+        30786,
+        30790,
+        30794,
+        30798,
+        30804
+      ]
+    },
+    {
+      "name": "disk_setup",
+      "start": 149340,
+      "end_exclusive": 149484,
+      "sha256": "8e2d930d59841b124c6692f8e31e162bf57cd75c4ba8f50f0566f538bf6e5751",
+      "instructions": [
+        149340,
+        149348,
+        149354,
+        149358,
+        149360,
+        149362,
+        149366,
+        149374,
+        149380,
+        149386,
+        149392,
+        149398,
+        149404,
+        149410,
+        149418,
+        149424,
+        149430,
+        149436,
+        149442,
+        149446,
+        149452,
+        149456,
+        149460,
+        149466,
+        149472,
+        149478
+      ]
+    },
+    {
+      "name": "disk_result",
+      "start": 149534,
+      "end_exclusive": 149584,
+      "sha256": "e31b821388957a4aa330ca4dc0c7d21b91d9b01b61b3736a2709a5a220e9e9be",
+      "instructions": [
+        149534,
+        149538,
+        149544,
+        149548,
+        149550,
+        149552,
+        149554,
+        149556,
+        149562,
+        149564,
+        149566,
+        149568,
+        149572,
+        149578,
+        149582
+      ]
+    },
+    {
+      "name": "drive_finish",
+      "start": 149624,
+      "end_exclusive": 149648,
+      "sha256": "84c5100ee03cb951eff12f2ee1b186b75e37c5612c2e3ef580b9b384db98c4a0",
+      "instructions": [
+        149624,
+        149630,
+        149634,
+        149638,
+        149642,
+        149646
+      ]
+    }
+  ],
+  "instruction_evidence": [
+    {
+      "address": 2752,
+      "mnemonic": "CLR.L",
+      "bytes": "42b8064c"
+    },
+    {
+      "address": 2756,
+      "mnemonic": "JMP",
+      "bytes": "4ef9000017a0"
+    },
+    {
+      "address": 3828,
+      "mnemonic": "MOVE.L",
+      "bytes": "20380634"
+    },
+    {
+      "address": 3832,
+      "mnemonic": "MOVE.L",
+      "bytes": "23c000dff0e0"
+    },
+    {
+      "address": 3838,
+      "mnemonic": "ADDI.L",
+      "bytes": "068000000028"
+    },
+    {
+      "address": 3844,
+      "mnemonic": "MOVE.L",
+      "bytes": "23c000dff0e4"
+    },
+    {
+      "address": 3850,
+      "mnemonic": "ADDI.L",
+      "bytes": "068000000028"
+    },
+    {
+      "address": 3856,
+      "mnemonic": "MOVE.L",
+      "bytes": "23c000dff0e8"
+    },
+    {
+      "address": 3862,
+      "mnemonic": "ADDI.L",
+      "bytes": "068000000028"
+    },
+    {
+      "address": 3868,
+      "mnemonic": "MOVE.L",
+      "bytes": "23c000dff0ec"
+    },
+    {
+      "address": 3874,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 3876,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000780000634"
+    },
+    {
+      "address": 3884,
+      "mnemonic": "JSR",
+      "bytes": "4eb80ef4"
+    },
+    {
+      "address": 3888,
+      "mnemonic": "MOVE.L",
+      "bytes": "23fc00000bf000dff080"
+    },
+    {
+      "address": 3898,
+      "mnemonic": "TST.W",
+      "bytes": "4a7900dff088"
+    },
+    {
+      "address": 3904,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc420000dff100"
+    },
+    {
+      "address": 3912,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000000dff102"
+    },
+    {
+      "address": 3920,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000000dff104"
+    },
+    {
+      "address": 3928,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc348100dff08e"
+    },
+    {
+      "address": 3936,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fcfcc100dff090"
+    },
+    {
+      "address": 3944,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc003800dff092"
+    },
+    {
+      "address": 3952,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc00d000dff094"
+    },
+    {
+      "address": 3960,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc007800dff108"
+    },
+    {
+      "address": 3968,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc007800dff10a"
+    },
+    {
+      "address": 3976,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 5054,
+      "mnemonic": "MOVE.B",
+      "bytes": "11fc00010610"
+    },
+    {
+      "address": 5060,
+      "mnemonic": "MOVE.W",
+      "bytes": "31fc000f0626"
+    },
+    {
+      "address": 5066,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 5068,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000000dff0d8"
+    },
+    {
+      "address": 5076,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000100dff0d6"
+    },
+    {
+      "address": 5084,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000800dff096"
+    },
+    {
+      "address": 5092,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09a"
+    },
+    {
+      "address": 5100,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000012cc0070"
+    },
+    {
+      "address": 5108,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 6048,
+      "mnemonic": "NOP",
+      "bytes": "4e71"
+    },
+    {
+      "address": 6050,
+      "mnemonic": "CLR.L",
+      "bytes": "42a7"
+    },
+    {
+      "address": 6052,
+      "mnemonic": "MOVE.W",
+      "bytes": "3f3c0020"
+    },
+    {
+      "address": 6056,
+      "mnemonic": "MOVEA.L",
+      "bytes": "207c00000500"
+    },
+    {
+      "address": 6062,
+      "mnemonic": "LEA",
+      "bytes": "41fa0008"
+    },
+    {
+      "address": 6066,
+      "mnemonic": "MOVE.L",
+      "bytes": "21c80080"
+    },
+    {
+      "address": 6070,
+      "mnemonic": "TRAP",
+      "bytes": "4e40"
+    },
+    {
+      "address": 6072,
+      "mnemonic": "NOP",
+      "bytes": "4e71"
+    },
+    {
+      "address": 6074,
+      "mnemonic": "MOVEA.L",
+      "bytes": "2e7c00000500"
+    },
+    {
+      "address": 6080,
+      "mnemonic": "MOVE",
+      "bytes": "46fc2700"
+    },
+    {
+      "address": 6084,
+      "mnemonic": "CLR.B",
+      "bytes": "42380616"
+    },
+    {
+      "address": 6088,
+      "mnemonic": "MOVEM.L",
+      "bytes": "4cf900ff00002a1a"
+    },
+    {
+      "address": 6096,
+      "mnemonic": "MOVEM.L",
+      "bytes": "48f900ff00dff180"
+    },
+    {
+      "address": 6104,
+      "mnemonic": "MOVEM.L",
+      "bytes": "48f900ff00002a5a"
+    },
+    {
+      "address": 6112,
+      "mnemonic": "JSR",
+      "bytes": "4eb900001a2c"
+    },
+    {
+      "address": 6118,
+      "mnemonic": "CLR.B",
+      "bytes": "42380612"
+    },
+    {
+      "address": 6122,
+      "mnemonic": "CMPI.L",
+      "bytes": "0cb801010202064c"
+    },
+    {
+      "address": 6130,
+      "mnemonic": "BEQ.W",
+      "bytes": "670000ce"
+    },
+    {
+      "address": 6134,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc01010202064c"
+    },
+    {
+      "address": 6142,
+      "mnemonic": "JSR",
+      "bytes": "4eb80b16"
+    },
+    {
+      "address": 6146,
+      "mnemonic": "BSET",
+      "bytes": "08f9000100bfe001"
+    },
+    {
+      "address": 6154,
+      "mnemonic": "JSR",
+      "bytes": "4eb90002475c"
+    },
+    {
+      "address": 6160,
+      "mnemonic": "JSR",
+      "bytes": "4eb900001cf6"
+    },
+    {
+      "address": 6166,
+      "mnemonic": "JSR",
+      "bytes": "4eb90001894c"
+    },
+    {
+      "address": 6172,
+      "mnemonic": "JSR",
+      "bytes": "4eb900001bca"
+    },
+    {
+      "address": 6178,
+      "mnemonic": "JSR",
+      "bytes": "4eb90000af44"
+    },
+    {
+      "address": 6184,
+      "mnemonic": "JSR",
+      "bytes": "4eb900001936"
+    },
+    {
+      "address": 6190,
+      "mnemonic": "LEA",
+      "bytes": "41f900dff180"
+    },
+    {
+      "address": 6196,
+      "mnemonic": "MOVE.W",
+      "bytes": "323c000f"
+    },
+    {
+      "address": 6200,
+      "mnemonic": "CLR.W",
+      "bytes": "4258"
+    },
+    {
+      "address": 6202,
+      "mnemonic": "DBF",
+      "bytes": "51c9fffc"
+    },
+    {
+      "address": 6206,
+      "mnemonic": "JSR",
+      "bytes": "4eb900001cd6"
+    },
+    {
+      "address": 6212,
+      "mnemonic": "CLR.W",
+      "bytes": "4242"
+    },
+    {
+      "address": 6214,
+      "mnemonic": "CLR.W",
+      "bytes": "4241"
+    },
+    {
+      "address": 6216,
+      "mnemonic": "CLR.W",
+      "bytes": "4240"
+    },
+    {
+      "address": 6218,
+      "mnemonic": "CLR.B",
+      "bytes": "42380652"
+    },
+    {
+      "address": 6222,
+      "mnemonic": "LEA",
+      "bytes": "41f816f2"
+    },
+    {
+      "address": 6226,
+      "mnemonic": "LEA",
+      "bytes": "43f80a27"
+    },
+    {
+      "address": 6230,
+      "mnemonic": "MOVE.B",
+      "bytes": "10301000"
+    },
+    {
+      "address": 6234,
+      "mnemonic": "SUBI.B",
+      "bytes": "04000030"
+    },
+    {
+      "address": 6238,
+      "mnemonic": "MOVE.B",
+      "bytes": "13802000"
+    },
+    {
+      "address": 6242,
+      "mnemonic": "MOVE.B",
+      "bytes": "10301001"
+    },
+    {
+      "address": 6246,
+      "mnemonic": "SUBI.B",
+      "bytes": "04000030"
+    },
+    {
+      "address": 6250,
+      "mnemonic": "MOVE.B",
+      "bytes": "13802033"
+    },
+    {
+      "address": 6254,
+      "mnemonic": "MOVE.B",
+      "bytes": "10301002"
+    },
+    {
+      "address": 6258,
+      "mnemonic": "SUBI.B",
+      "bytes": "04000030"
+    },
+    {
+      "address": 6262,
+      "mnemonic": "MOVE.B",
+      "bytes": "13802066"
+    },
+    {
+      "address": 6266,
+      "mnemonic": "LEA",
+      "bytes": "45f809f4"
+    },
+    {
+      "address": 6270,
+      "mnemonic": "CLR.B",
+      "bytes": "42322000"
+    },
+    {
+      "address": 6274,
+      "mnemonic": "LEA",
+      "bytes": "45f8098e"
+    },
+    {
+      "address": 6278,
+      "mnemonic": "CLR.B",
+      "bytes": "42322000"
+    },
+    {
+      "address": 6282,
+      "mnemonic": "LEA",
+      "bytes": "45f809c1"
+    },
+    {
+      "address": 6286,
+      "mnemonic": "MOVE.B",
+      "bytes": "15b806522000"
+    },
+    {
+      "address": 6292,
+      "mnemonic": "MOVE.B",
+      "bytes": "10380652"
+    },
+    {
+      "address": 6296,
+      "mnemonic": "MOVE.W",
+      "bytes": "363c0001"
+    },
+    {
+      "address": 6300,
+      "mnemonic": "SBCD",
+      "bytes": "8103"
+    },
+    {
+      "address": 6302,
+      "mnemonic": "MOVE.B",
+      "bytes": "11c00652"
+    },
+    {
+      "address": 6306,
+      "mnemonic": "ADDQ.B",
+      "bytes": "5601"
+    },
+    {
+      "address": 6308,
+      "mnemonic": "ADDQ.B",
+      "bytes": "5202"
+    },
+    {
+      "address": 6310,
+      "mnemonic": "CMPI.B",
+      "bytes": "0c020033"
+    },
+    {
+      "address": 6314,
+      "mnemonic": "BLT.S",
+      "bytes": "6daa"
+    },
+    {
+      "address": 6316,
+      "mnemonic": "CLR.B",
+      "bytes": "423809c1"
+    },
+    {
+      "address": 6320,
+      "mnemonic": "MOVE.B",
+      "bytes": "11fc0001098e"
+    },
+    {
+      "address": 6326,
+      "mnemonic": "MOVE.B",
+      "bytes": "11fc00010611"
+    },
+    {
+      "address": 6332,
+      "mnemonic": "MOVE.B",
+      "bytes": "11fc00010610"
+    },
+    {
+      "address": 6338,
+      "mnemonic": "CLR.B",
+      "bytes": "42380609"
+    },
+    {
+      "address": 6342,
+      "mnemonic": "CLR.B",
+      "bytes": "4238060a"
+    },
+    {
+      "address": 6346,
+      "mnemonic": "CLR.B",
+      "bytes": "4238060b"
+    },
+    {
+      "address": 6350,
+      "mnemonic": "MOVE.B",
+      "bytes": "11fc0002060f"
+    },
+    {
+      "address": 6356,
+      "mnemonic": "CLR.B",
+      "bytes": "42380613"
+    },
+    {
+      "address": 6360,
+      "mnemonic": "MOVE.W",
+      "bytes": "31fc0333061c"
+    },
+    {
+      "address": 6366,
+      "mnemonic": "CLR.W",
+      "bytes": "42780628"
+    },
+    {
+      "address": 6370,
+      "mnemonic": "CLR.W",
+      "bytes": "4278062a"
+    },
+    {
+      "address": 6374,
+      "mnemonic": "CLR.B",
+      "bytes": "42380617"
+    },
+    {
+      "address": 6378,
+      "mnemonic": "CLR.W",
+      "bytes": "42780632"
+    },
+    {
+      "address": 6382,
+      "mnemonic": "MOVE.W",
+      "bytes": "31fcffff062e"
+    },
+    {
+      "address": 6388,
+      "mnemonic": "CLR.L",
+      "bytes": "42b90001c1dc"
+    },
+    {
+      "address": 6394,
+      "mnemonic": "CLR.W",
+      "bytes": "42790001c1e0"
+    },
+    {
+      "address": 6400,
+      "mnemonic": "CLR.L",
+      "bytes": "42b90001c5dc"
+    },
+    {
+      "address": 6406,
+      "mnemonic": "CLR.W",
+      "bytes": "42790001c5e0"
+    },
+    {
+      "address": 6412,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000780000644"
+    },
+    {
+      "address": 6420,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc00000ad40648"
+    },
+    {
+      "address": 6428,
+      "mnemonic": "JSR",
+      "bytes": "4eb9000077c6"
+    },
+    {
+      "address": 6434,
+      "mnemonic": "JSR",
+      "bytes": "4eb813be"
+    },
+    {
+      "address": 6438,
+      "mnemonic": "MOVE.B",
+      "bytes": "11fc00080678"
+    },
+    {
+      "address": 6444,
+      "mnemonic": "JSR",
+      "bytes": "4eb9000019c4"
+    },
+    {
+      "address": 6450,
+      "mnemonic": "JMP",
+      "bytes": "4ef80aca"
+    },
+    {
+      "address": 6454,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc7fff00dff09a"
+    },
+    {
+      "address": 6462,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc7fff00dff09c"
+    },
+    {
+      "address": 6470,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc00001984006c"
+    },
+    {
+      "address": 6478,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000019b80078"
+    },
+    {
+      "address": 6486,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000019b80064"
+    },
+    {
+      "address": 6494,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000019b80068"
+    },
+    {
+      "address": 6502,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000019b80074"
+    },
+    {
+      "address": 6510,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000012cc0070"
+    },
+    {
+      "address": 6518,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000019b8007c"
+    },
+    {
+      "address": 6526,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 6596,
+      "mnemonic": "MOVE",
+      "bytes": "46fc2700"
+    },
+    {
+      "address": 6600,
+      "mnemonic": "JSR",
+      "bytes": "4eb813cc"
+    },
+    {
+      "address": 6604,
+      "mnemonic": "BSET",
+      "bytes": "08f9000100bfe001"
+    },
+    {
+      "address": 6612,
+      "mnemonic": "CLR.W",
+      "bytes": "42780630"
+    },
+    {
+      "address": 6616,
+      "mnemonic": "CLR.B",
+      "bytes": "42380608"
+    },
+    {
+      "address": 6620,
+      "mnemonic": "CLR.B",
+      "bytes": "4238082e"
+    },
+    {
+      "address": 6624,
+      "mnemonic": "CLR.W",
+      "bytes": "4278062a"
+    },
+    {
+      "address": 6628,
+      "mnemonic": "CLR.W",
+      "bytes": "4278062c"
+    },
+    {
+      "address": 6632,
+      "mnemonic": "MOVEM.L",
+      "bytes": "4cf900ff00002a1a"
+    },
+    {
+      "address": 6640,
+      "mnemonic": "MOVEM.L",
+      "bytes": "48f900ff00dff180"
+    },
+    {
+      "address": 6648,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000780000634"
+    },
+    {
+      "address": 6656,
+      "mnemonic": "MOVE.W",
+      "bytes": "303c0002"
+    },
+    {
+      "address": 6660,
+      "mnemonic": "MOVE.W",
+      "bytes": "323c000a"
+    },
+    {
+      "address": 6664,
+      "mnemonic": "JSR",
+      "bytes": "4eb90000775c"
+    },
+    {
+      "address": 6670,
+      "mnemonic": "JSR",
+      "bytes": "4eb80ef4"
+    },
+    {
+      "address": 6674,
+      "mnemonic": "JSR",
+      "bytes": "4eb80f24"
+    },
+    {
+      "address": 6678,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc838000dff096"
+    },
+    {
+      "address": 6686,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fcc03000dff09a"
+    },
+    {
+      "address": 6694,
+      "mnemonic": "MOVE",
+      "bytes": "46fc2000"
+    },
+    {
+      "address": 6698,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 6700,
+      "mnemonic": "NOP",
+      "bytes": "4e71"
+    },
+    {
+      "address": 6702,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc7fff00dff09a"
+    },
+    {
+      "address": 6710,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc7fff00dff09c"
+    },
+    {
+      "address": 6718,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc7fff00dff096"
+    },
+    {
+      "address": 6726,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 30556,
+      "mnemonic": "MOVE.L",
+      "bytes": "263900dff004"
+    },
+    {
+      "address": 30562,
+      "mnemonic": "LSR.L",
+      "bytes": "e08b"
+    },
+    {
+      "address": 30564,
+      "mnemonic": "ANDI.W",
+      "bytes": "024301ff"
+    },
+    {
+      "address": 30568,
+      "mnemonic": "CMP.W",
+      "bytes": "b640"
+    },
+    {
+      "address": 30570,
+      "mnemonic": "BLT.S",
+      "bytes": "6df0"
+    },
+    {
+      "address": 30572,
+      "mnemonic": "CMP.W",
+      "bytes": "b641"
+    },
+    {
+      "address": 30574,
+      "mnemonic": "BGT.S",
+      "bytes": "6eec"
+    },
+    {
+      "address": 30576,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 30662,
+      "mnemonic": "MOVE.W",
+      "bytes": "303c033b"
+    },
+    {
+      "address": 30666,
+      "mnemonic": "LEA",
+      "bytes": "41f80650"
+    },
+    {
+      "address": 30670,
+      "mnemonic": "CLR.B",
+      "bytes": "42300000"
+    },
+    {
+      "address": 30674,
+      "mnemonic": "DBF",
+      "bytes": "51c8fffa"
+    },
+    {
+      "address": 30678,
+      "mnemonic": "CLR.W",
+      "bytes": "4240"
+    },
+    {
+      "address": 30680,
+      "mnemonic": "MOVE.B",
+      "bytes": "11fc00040615"
+    },
+    {
+      "address": 30686,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000780000638"
+    },
+    {
+      "address": 30694,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000700000634"
+    },
+    {
+      "address": 30702,
+      "mnemonic": "MOVE.L",
+      "bytes": "23fc00066e20000096d4"
+    },
+    {
+      "address": 30712,
+      "mnemonic": "MOVE.L",
+      "bytes": "23fc0006ae20000096d8"
+    },
+    {
+      "address": 30722,
+      "mnemonic": "MOVE.L",
+      "bytes": "23fc00068e20000096cc"
+    },
+    {
+      "address": 30732,
+      "mnemonic": "MOVE.L",
+      "bytes": "23fc0006ce20000096d0"
+    },
+    {
+      "address": 30742,
+      "mnemonic": "CLR.W",
+      "bytes": "4279000096dc"
+    },
+    {
+      "address": 30748,
+      "mnemonic": "CLR.W",
+      "bytes": "4279000096de"
+    },
+    {
+      "address": 30754,
+      "mnemonic": "JSR",
+      "bytes": "4eb90000adae"
+    },
+    {
+      "address": 30760,
+      "mnemonic": "MOVE.B",
+      "bytes": "11fc00000903"
+    },
+    {
+      "address": 30766,
+      "mnemonic": "MOVE.W",
+      "bytes": "31fc000f0624"
+    },
+    {
+      "address": 30772,
+      "mnemonic": "MOVE.B",
+      "bytes": "11fc00ff0691"
+    },
+    {
+      "address": 30778,
+      "mnemonic": "CLR.B",
+      "bytes": "42380873"
+    },
+    {
+      "address": 30782,
+      "mnemonic": "JSR",
+      "bytes": "4eb8623c"
+    },
+    {
+      "address": 30786,
+      "mnemonic": "JSR",
+      "bytes": "4eb86c42"
+    },
+    {
+      "address": 30790,
+      "mnemonic": "JSR",
+      "bytes": "4eb86c22"
+    },
+    {
+      "address": 30794,
+      "mnemonic": "JSR",
+      "bytes": "4eb86ad8"
+    },
+    {
+      "address": 30798,
+      "mnemonic": "JSR",
+      "bytes": "4eb90000a938"
+    },
+    {
+      "address": 30804,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 149340,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000248500064"
+    },
+    {
+      "address": 149348,
+      "mnemonic": "LEA",
+      "bytes": "41f900078000"
+    },
+    {
+      "address": 149354,
+      "mnemonic": "MOVE.W",
+      "bytes": "323c0bff"
+    },
+    {
+      "address": 149358,
+      "mnemonic": "MOVEQ",
+      "bytes": "7000"
+    },
+    {
+      "address": 149360,
+      "mnemonic": "MOVE.L",
+      "bytes": "20c0"
+    },
+    {
+      "address": 149362,
+      "mnemonic": "DBF",
+      "bytes": "51c9fffc"
+    },
+    {
+      "address": 149366,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000000dff180"
+    },
+    {
+      "address": 149374,
+      "mnemonic": "LEA",
+      "bytes": "4bf900dff000"
+    },
+    {
+      "address": 149380,
+      "mnemonic": "CLR.W",
+      "bytes": "4279000248c8"
+    },
+    {
+      "address": 149386,
+      "mnemonic": "LEA",
+      "bytes": "4bf900dff000"
+    },
+    {
+      "address": 149392,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7cc002009a"
+    },
+    {
+      "address": 149398,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7c7fff009e"
+    },
+    {
+      "address": 149404,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7c9100009e"
+    },
+    {
+      "address": 149410,
+      "mnemonic": "MOVE.L",
+      "bytes": "2b7c000780000020"
+    },
+    {
+      "address": 149418,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7c82100096"
+    },
+    {
+      "address": 149424,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7c00000024"
+    },
+    {
+      "address": 149430,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7c9d000024"
+    },
+    {
+      "address": 149436,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7c9d000024"
+    },
+    {
+      "address": 149442,
+      "mnemonic": "MOVE.W",
+      "bytes": "343c0014"
+    },
+    {
+      "address": 149446,
+      "mnemonic": "TST.W",
+      "bytes": "4a79000248c8"
+    },
+    {
+      "address": 149452,
+      "mnemonic": "DBNE",
+      "bytes": "56c9fff8"
+    },
+    {
+      "address": 149456,
+      "mnemonic": "DBNE",
+      "bytes": "56cafff4"
+    },
+    {
+      "address": 149460,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7c40000024"
+    },
+    {
+      "address": 149466,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7c0002009c"
+    },
+    {
+      "address": 149472,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7c00100096"
+    },
+    {
+      "address": 149478,
+      "mnemonic": "MOVE.W",
+      "bytes": "3b7c0002009a"
+    },
+    {
+      "address": 149534,
+      "mnemonic": "LEA",
+      "bytes": "41f80962"
+    },
+    {
+      "address": 149538,
+      "mnemonic": "MOVE.W",
+      "bytes": "317cfffffcb8"
+    },
+    {
+      "address": 149544,
+      "mnemonic": "BSR.W",
+      "bytes": "6100004e"
+    },
+    {
+      "address": 149548,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 149550,
+      "mnemonic": "SUBQ.W",
+      "bytes": "5948"
+    },
+    {
+      "address": 149552,
+      "mnemonic": "MOVE.L",
+      "bytes": "2810"
+    },
+    {
+      "address": 149554,
+      "mnemonic": "AND.L",
+      "bytes": "c881"
+    },
+    {
+      "address": 149556,
+      "mnemonic": "MOVE.L",
+      "bytes": "203c24440000"
+    },
+    {
+      "address": 149562,
+      "mnemonic": "LSR.L",
+      "bytes": "e6a8"
+    },
+    {
+      "address": 149564,
+      "mnemonic": "CMP.L",
+      "bytes": "b880"
+    },
+    {
+      "address": 149566,
+      "mnemonic": "BNE.S",
+      "bytes": "66de"
+    },
+    {
+      "address": 149568,
+      "mnemonic": "LEA",
+      "bytes": "41f809c6"
+    },
+    {
+      "address": 149572,
+      "mnemonic": "MOVE.W",
+      "bytes": "317c0000fc54"
+    },
+    {
+      "address": 149578,
+      "mnemonic": "BSR.W",
+      "bytes": "6100002c"
+    },
+    {
+      "address": 149582,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 149624,
+      "mnemonic": "LEA",
+      "bytes": "4bf900bfd100"
+    },
+    {
+      "address": 149630,
+      "mnemonic": "BSET",
+      "bytes": "08d50003"
+    },
+    {
+      "address": 149634,
+      "mnemonic": "BSET",
+      "bytes": "08d50007"
+    },
+    {
+      "address": 149638,
+      "mnemonic": "BCLR",
+      "bytes": "08950003"
+    },
+    {
+      "address": 149642,
+      "mnemonic": "BSET",
+      "bytes": "08d50003"
+    },
+    {
+      "address": 149646,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    }
+  ],
+  "direct_callers": [
+    {
+      "entry": 6596,
+      "call_instructions": [
+        6444
+      ]
+    },
+    {
+      "entry": 6700,
+      "call_instructions": [
+        6112
+      ]
+    },
+    {
+      "entry": 3828,
+      "call_instructions": [
+        3884,
+        4046,
+        6670
+      ]
+    },
+    {
+      "entry": 3876,
+      "call_instructions": [
+        6674
+      ]
+    },
+    {
+      "entry": 5068,
+      "call_instructions": [
+        6600,
+        30640
+      ]
+    }
+  ],
+  "disable_write_sequence": [
+    {
+      "instruction": 6702,
+      "destination": 14676122,
+      "width": 2,
+      "value": 32767,
+      "bytes": "7fff",
+      "operation": "write",
+      "hardware_register": "INTENA"
+    },
+    {
+      "instruction": 6710,
+      "destination": 14676124,
+      "width": 2,
+      "value": 32767,
+      "bytes": "7fff",
+      "operation": "write",
+      "hardware_register": "INTREQ"
+    },
+    {
+      "instruction": 6718,
+      "destination": 14676118,
+      "width": 2,
+      "value": 32767,
+      "bytes": "7fff",
+      "operation": "write",
+      "hardware_register": "DMACON"
+    }
+  ],
+  "enable_model": {
+    "inputs": {
+      "ciaa_pra_byte": 161,
+      "raster_longwords": [
+        0,
+        256,
+        2816,
+        130816,
+        2868904448
+      ],
+      "initial_data_registers": [
+        2441245540,
+        2441245541,
+        2441245542,
+        2441245543,
+        2441245544,
+        2441245545,
+        2441245546,
+        2441245547
+      ],
+      "ordinary_memory": "Loaded reference bytes plus earlier writes in this local trace.",
+      "call_stack": "Valid ordinary stack, represented abstractly; no stack-memory alias is modeled."
+    },
+    "writes": [
+      {
+        "instruction": 5068,
+        "destination": 14676184,
+        "width": 2,
+        "value": 0,
+        "bytes": "0000",
+        "operation": "write",
+        "hardware_register": "AUD3VOL"
+      },
+      {
+        "instruction": 5076,
+        "destination": 14676182,
+        "width": 2,
+        "value": 1,
+        "bytes": "0001",
+        "operation": "write",
+        "hardware_register": "AUD3PER"
+      },
+      {
+        "instruction": 5084,
+        "destination": 14676118,
+        "width": 2,
+        "value": 8,
+        "bytes": "0008",
+        "operation": "write",
+        "hardware_register": "DMACON"
+      },
+      {
+        "instruction": 5092,
+        "destination": 14676122,
+        "width": 2,
+        "value": 1024,
+        "bytes": "0400",
+        "operation": "write",
+        "hardware_register": "INTENA"
+      },
+      {
+        "instruction": 5100,
+        "destination": 112,
+        "width": 4,
+        "value": 4812,
+        "bytes": "000012cc",
+        "operation": "write",
+        "hardware_register": null
+      },
+      {
+        "instruction": 6604,
+        "destination": 12574721,
+        "width": 1,
+        "value": 163,
+        "bytes": "a3",
+        "operation": "read_modify_write",
+        "hardware_register": "CIAA_PRA"
+      },
+      {
+        "instruction": 6612,
+        "destination": 1584,
+        "width": 2,
+        "value": 0,
+        "bytes": "0000",
+        "operation": "write",
+        "hardware_register": null
+      },
+      {
+        "instruction": 6616,
+        "destination": 1544,
+        "width": 1,
+        "value": 0,
+        "bytes": "00",
+        "operation": "write",
+        "hardware_register": null
+      },
+      {
+        "instruction": 6620,
+        "destination": 2094,
+        "width": 1,
+        "value": 0,
+        "bytes": "00",
+        "operation": "write",
+        "hardware_register": null
+      },
+      {
+        "instruction": 6624,
+        "destination": 1578,
+        "width": 2,
+        "value": 0,
+        "bytes": "0000",
+        "operation": "write",
+        "hardware_register": null
+      },
+      {
+        "instruction": 6628,
+        "destination": 1580,
+        "width": 2,
+        "value": 0,
+        "bytes": "0000",
+        "operation": "write",
+        "hardware_register": null
+      },
+      {
+        "instruction": 6640,
+        "destination": 14676352,
+        "width": 4,
+        "value": 0,
+        "bytes": "00000000",
+        "operation": "write",
+        "hardware_register": "COLOR00"
+      },
+      {
+        "instruction": 6640,
+        "destination": 14676356,
+        "width": 4,
+        "value": 0,
+        "bytes": "00000000",
+        "operation": "write",
+        "hardware_register": "COLOR02"
+      },
+      {
+        "instruction": 6640,
+        "destination": 14676360,
+        "width": 4,
+        "value": 0,
+        "bytes": "00000000",
+        "operation": "write",
+        "hardware_register": "COLOR04"
+      },
+      {
+        "instruction": 6640,
+        "destination": 14676364,
+        "width": 4,
+        "value": 0,
+        "bytes": "00000000",
+        "operation": "write",
+        "hardware_register": "COLOR06"
+      },
+      {
+        "instruction": 6640,
+        "destination": 14676368,
+        "width": 4,
+        "value": 0,
+        "bytes": "00000000",
+        "operation": "write",
+        "hardware_register": "COLOR08"
+      },
+      {
+        "instruction": 6640,
+        "destination": 14676372,
+        "width": 4,
+        "value": 0,
+        "bytes": "00000000",
+        "operation": "write",
+        "hardware_register": "COLOR10"
+      },
+      {
+        "instruction": 6640,
+        "destination": 14676376,
+        "width": 4,
+        "value": 0,
+        "bytes": "00000000",
+        "operation": "write",
+        "hardware_register": "COLOR12"
+      },
+      {
+        "instruction": 6640,
+        "destination": 14676380,
+        "width": 4,
+        "value": 0,
+        "bytes": "00000000",
+        "operation": "write",
+        "hardware_register": "COLOR14"
+      },
+      {
+        "instruction": 6648,
+        "destination": 1588,
+        "width": 4,
+        "value": 491520,
+        "bytes": "00078000",
+        "operation": "write",
+        "hardware_register": null
+      },
+      {
+        "instruction": 3832,
+        "destination": 14676192,
+        "width": 4,
+        "value": 491520,
+        "bytes": "00078000",
+        "operation": "write",
+        "hardware_register": "BPL1PTH"
+      },
+      {
+        "instruction": 3844,
+        "destination": 14676196,
+        "width": 4,
+        "value": 491560,
+        "bytes": "00078028",
+        "operation": "write",
+        "hardware_register": "BPL2PTH"
+      },
+      {
+        "instruction": 3856,
+        "destination": 14676200,
+        "width": 4,
+        "value": 491600,
+        "bytes": "00078050",
+        "operation": "write",
+        "hardware_register": "BPL3PTH"
+      },
+      {
+        "instruction": 3868,
+        "destination": 14676204,
+        "width": 4,
+        "value": 491640,
+        "bytes": "00078078",
+        "operation": "write",
+        "hardware_register": "BPL4PTH"
+      },
+      {
+        "instruction": 3876,
+        "destination": 1588,
+        "width": 4,
+        "value": 491520,
+        "bytes": "00078000",
+        "operation": "write",
+        "hardware_register": null
+      },
+      {
+        "instruction": 3832,
+        "destination": 14676192,
+        "width": 4,
+        "value": 491520,
+        "bytes": "00078000",
+        "operation": "write",
+        "hardware_register": "BPL1PTH"
+      },
+      {
+        "instruction": 3844,
+        "destination": 14676196,
+        "width": 4,
+        "value": 491560,
+        "bytes": "00078028",
+        "operation": "write",
+        "hardware_register": "BPL2PTH"
+      },
+      {
+        "instruction": 3856,
+        "destination": 14676200,
+        "width": 4,
+        "value": 491600,
+        "bytes": "00078050",
+        "operation": "write",
+        "hardware_register": "BPL3PTH"
+      },
+      {
+        "instruction": 3868,
+        "destination": 14676204,
+        "width": 4,
+        "value": 491640,
+        "bytes": "00078078",
+        "operation": "write",
+        "hardware_register": "BPL4PTH"
+      },
+      {
+        "instruction": 3888,
+        "destination": 14676096,
+        "width": 4,
+        "value": 3056,
+        "bytes": "00000bf0",
+        "operation": "write",
+        "hardware_register": "COP1LCH"
+      },
+      {
+        "instruction": 3904,
+        "destination": 14676224,
+        "width": 2,
+        "value": 16896,
+        "bytes": "4200",
+        "operation": "write",
+        "hardware_register": "BPLCON0"
+      },
+      {
+        "instruction": 3912,
+        "destination": 14676226,
+        "width": 2,
+        "value": 0,
+        "bytes": "0000",
+        "operation": "write",
+        "hardware_register": "BPLCON1"
+      },
+      {
+        "instruction": 3920,
+        "destination": 14676228,
+        "width": 2,
+        "value": 0,
+        "bytes": "0000",
+        "operation": "write",
+        "hardware_register": "BPLCON2"
+      },
+      {
+        "instruction": 3928,
+        "destination": 14676110,
+        "width": 2,
+        "value": 13441,
+        "bytes": "3481",
+        "operation": "write",
+        "hardware_register": "DIWSTRT"
+      },
+      {
+        "instruction": 3936,
+        "destination": 14676112,
+        "width": 2,
+        "value": 64705,
+        "bytes": "fcc1",
+        "operation": "write",
+        "hardware_register": "DIWSTOP"
+      },
+      {
+        "instruction": 3944,
+        "destination": 14676114,
+        "width": 2,
+        "value": 56,
+        "bytes": "0038",
+        "operation": "write",
+        "hardware_register": "DDFSTRT"
+      },
+      {
+        "instruction": 3952,
+        "destination": 14676116,
+        "width": 2,
+        "value": 208,
+        "bytes": "00d0",
+        "operation": "write",
+        "hardware_register": "DDFSTOP"
+      },
+      {
+        "instruction": 3960,
+        "destination": 14676232,
+        "width": 2,
+        "value": 120,
+        "bytes": "0078",
+        "operation": "write",
+        "hardware_register": "BPL1MOD"
+      },
+      {
+        "instruction": 3968,
+        "destination": 14676234,
+        "width": 2,
+        "value": 120,
+        "bytes": "0078",
+        "operation": "write",
+        "hardware_register": "BPL2MOD"
+      },
+      {
+        "instruction": 6678,
+        "destination": 14676118,
+        "width": 2,
+        "value": 33664,
+        "bytes": "8380",
+        "operation": "write",
+        "hardware_register": "DMACON"
+      },
+      {
+        "instruction": 6686,
+        "destination": 14676122,
+        "width": 2,
+        "value": 49200,
+        "bytes": "c030",
+        "operation": "write",
+        "hardware_register": "INTENA"
+      }
+    ],
+    "reads": [
+      {
+        "instruction": 30556,
+        "address": 14675972,
+        "width": 4,
+        "value": 0
+      },
+      {
+        "instruction": 30556,
+        "address": 14675972,
+        "width": 4,
+        "value": 256
+      },
+      {
+        "instruction": 30556,
+        "address": 14675972,
+        "width": 4,
+        "value": 2816
+      },
+      {
+        "instruction": 30556,
+        "address": 14675972,
+        "width": 4,
+        "value": 130816
+      },
+      {
+        "instruction": 30556,
+        "address": 14675972,
+        "width": 4,
+        "value": 2868904448
+      },
+      {
+        "instruction": 3898,
+        "address": 14676104,
+        "width": 2,
+        "value": null,
+        "role": "COPJMP1 access; chipset action not modeled"
+      }
+    ],
+    "executed": [
+      6596,
+      6600,
+      5068,
+      5076,
+      5084,
+      5092,
+      5100,
+      5108,
+      6604,
+      6612,
+      6616,
+      6620,
+      6624,
+      6628,
+      6632,
+      6640,
+      6648,
+      6656,
+      6660,
+      6664,
+      30556,
+      30562,
+      30564,
+      30568,
+      30570,
+      30556,
+      30562,
+      30564,
+      30568,
+      30570,
+      30556,
+      30562,
+      30564,
+      30568,
+      30570,
+      30572,
+      30574,
+      30556,
+      30562,
+      30564,
+      30568,
+      30570,
+      30572,
+      30574,
+      30556,
+      30562,
+      30564,
+      30568,
+      30570,
+      30572,
+      30574,
+      30576,
+      6670,
+      3828,
+      3832,
+      3838,
+      3844,
+      3850,
+      3856,
+      3862,
+      3868,
+      3874,
+      6674,
+      3876,
+      3884,
+      3828,
+      3832,
+      3838,
+      3844,
+      3850,
+      3856,
+      3862,
+      3868,
+      3874,
+      3888,
+      3898,
+      3904,
+      3912,
+      3920,
+      3928,
+      3936,
+      3944,
+      3952,
+      3960,
+      3968,
+      3976,
+      6678,
+      6686,
+      6694,
+      6698
+    ],
+    "write_inventory_scope": "Explicit data/vector/custom/CIA writes; implicit call-stack traffic is excluded.",
+    "implicit_jsr_return_pc_pushes_excluded": 5,
+    "data_registers_at_return": [
+      491640,
+      10,
+      0,
+      11206658,
+      0,
+      0,
+      0,
+      0
+    ],
+    "sr_at_return": 8192,
+    "abstract_return_stack_balanced": true
+  },
+  "accepted_raster_cases": [
+    {
+      "supplied_longword": 1509949952,
+      "accepted_line_word": 2,
+      "returned_d3": 5898242
+    },
+    {
+      "supplied_longword": 1509950208,
+      "accepted_line_word": 3,
+      "returned_d3": 5898243
+    },
+    {
+      "supplied_longword": 1509950464,
+      "accepted_line_word": 4,
+      "returned_d3": 5898244
+    },
+    {
+      "supplied_longword": 1509950720,
+      "accepted_line_word": 5,
+      "returned_d3": 5898245
+    },
+    {
+      "supplied_longword": 1509950976,
+      "accepted_line_word": 6,
+      "returned_d3": 5898246
+    },
+    {
+      "supplied_longword": 1509951232,
+      "accepted_line_word": 7,
+      "returned_d3": 5898247
+    },
+    {
+      "supplied_longword": 1509951488,
+      "accepted_line_word": 8,
+      "returned_d3": 5898248
+    },
+    {
+      "supplied_longword": 1509951744,
+      "accepted_line_word": 9,
+      "returned_d3": 5898249
+    },
+    {
+      "supplied_longword": 1509952000,
+      "accepted_line_word": 10,
+      "returned_d3": 5898250
+    }
+  ],
+  "control_relations": {
+    "dma_commands": [
+      8,
+      33664
+    ],
+    "intena_commands": [
+      1024,
+      49200
+    ],
+    "dma_defined_control_mask": 2047,
+    "intena_defined_control_mask": 32767,
+    "dma_after_enable": "(old & ~$0008) | $0380",
+    "intena_after_enable": "(old & ~$0400) | $4030",
+    "startup_command_only_dma_result": 896,
+    "startup_command_only_intena_result": 16432,
+    "cold_dma_commands": [
+      32767,
+      33296,
+      16,
+      8,
+      33664
+    ],
+    "cold_intena_commands": [
+      32767,
+      49154,
+      2,
+      32767,
+      1024,
+      49200
+    ]
+  },
+  "disk_setup_control_writes": [
+    {
+      "instruction": 149392,
+      "destination": 14676122,
+      "width": 2,
+      "value": 49154,
+      "bytes": "c002",
+      "operation": "write",
+      "hardware_register": "INTENA"
+    },
+    {
+      "instruction": 149398,
+      "destination": 14676126,
+      "width": 2,
+      "value": 32767,
+      "bytes": "7fff",
+      "operation": "write",
+      "hardware_register": "ADKCON"
+    },
+    {
+      "instruction": 149404,
+      "destination": 14676126,
+      "width": 2,
+      "value": 37120,
+      "bytes": "9100",
+      "operation": "write",
+      "hardware_register": "ADKCON"
+    },
+    {
+      "instruction": 149410,
+      "destination": 14676000,
+      "width": 4,
+      "value": 491520,
+      "bytes": "00078000",
+      "operation": "write",
+      "hardware_register": "DSKPTH"
+    },
+    {
+      "instruction": 149418,
+      "destination": 14676118,
+      "width": 2,
+      "value": 33296,
+      "bytes": "8210",
+      "operation": "write",
+      "hardware_register": "DMACON"
+    },
+    {
+      "instruction": 149424,
+      "destination": 14676004,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": "DSKLEN"
+    },
+    {
+      "instruction": 149430,
+      "destination": 14676004,
+      "width": 2,
+      "value": 40192,
+      "bytes": "9d00",
+      "operation": "write",
+      "hardware_register": "DSKLEN"
+    },
+    {
+      "instruction": 149436,
+      "destination": 14676004,
+      "width": 2,
+      "value": 40192,
+      "bytes": "9d00",
+      "operation": "write",
+      "hardware_register": "DSKLEN"
+    },
+    {
+      "instruction": 149460,
+      "destination": 14676004,
+      "width": 2,
+      "value": 16384,
+      "bytes": "4000",
+      "operation": "write",
+      "hardware_register": "DSKLEN"
+    },
+    {
+      "instruction": 149466,
+      "destination": 14676124,
+      "width": 2,
+      "value": 2,
+      "bytes": "0002",
+      "operation": "write",
+      "hardware_register": "INTREQ"
+    },
+    {
+      "instruction": 149472,
+      "destination": 14676118,
+      "width": 2,
+      "value": 16,
+      "bytes": "0010",
+      "operation": "write",
+      "hardware_register": "DMACON"
+    },
+    {
+      "instruction": 149478,
+      "destination": 14676122,
+      "width": 2,
+      "value": 2,
+      "bytes": "0002",
+      "operation": "write",
+      "hardware_register": "INTENA"
+    }
+  ],
+  "selected_startup_fields": [
+    {
+      "address": 1544,
+      "width": 1,
+      "name": "MasterVBlankTick",
+      "loaded_bytes": "00",
+      "cold_branch": "zero",
+      "signature_equal_branch": "zero",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6616,
+          "destination": 1544,
+          "width": 1,
+          "value": 0,
+          "bytes": "00",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1550,
+      "width": 1,
+      "name": "KeyboardCommandDelayCalls",
+      "loaded_bytes": "00",
+      "cold_branch": "no direct startup reset",
+      "signature_equal_branch": "no direct startup reset",
+      "direct_scalar_writes": [],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1552,
+      "width": 1,
+      "name": "MusicPlaybackEnabled",
+      "loaded_bytes": "00",
+      "cold_branch": "one",
+      "signature_equal_branch": "one",
+      "direct_scalar_writes": [
+        {
+          "instruction": 5054,
+          "destination": 1552,
+          "width": 1,
+          "value": 1,
+          "bytes": "01",
+          "operation": "write",
+          "hardware_register": null
+        },
+        {
+          "instruction": 6332,
+          "destination": 1552,
+          "width": 1,
+          "value": 1,
+          "bytes": "01",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1553,
+      "width": 1,
+      "name": "SoundEffectsEnabled",
+      "loaded_bytes": "00",
+      "cold_branch": "one",
+      "signature_equal_branch": "retained by common startup footprint",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6326,
+          "destination": 1553,
+          "width": 1,
+          "value": 1,
+          "bytes": "01",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1554,
+      "width": 1,
+      "name": "TimingAdjustment",
+      "loaded_bytes": "00",
+      "cold_branch": "zero",
+      "signature_equal_branch": "zero",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6118,
+          "destination": 1554,
+          "width": 1,
+          "value": 0,
+          "bytes": "00",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1557,
+      "width": 1,
+      "name": "BufferSetOffset",
+      "loaded_bytes": "00",
+      "cold_branch": "four",
+      "signature_equal_branch": "four",
+      "direct_scalar_writes": [
+        {
+          "instruction": 30680,
+          "destination": 1557,
+          "width": 1,
+          "value": 4,
+          "bytes": "04",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1558,
+      "width": 1,
+      "name": "InVBlankService",
+      "loaded_bytes": "00",
+      "cold_branch": "zero",
+      "signature_equal_branch": "zero",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6084,
+          "destination": 1558,
+          "width": 1,
+          "value": 0,
+          "bytes": "00",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1562,
+      "width": 2,
+      "name": "StartupDiskCheckFailed",
+      "loaded_bytes": "0000",
+      "cold_branch": "disk-check result",
+      "signature_equal_branch": "disk check skipped",
+      "direct_scalar_writes": [],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1574,
+      "width": 2,
+      "name": "MusicVolumeScale",
+      "loaded_bytes": "0000",
+      "cold_branch": "fifteen",
+      "signature_equal_branch": "fifteen",
+      "direct_scalar_writes": [
+        {
+          "instruction": 5060,
+          "destination": 1574,
+          "width": 2,
+          "value": 15,
+          "bytes": "000f",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1576,
+      "width": 2,
+      "name": "KeyboardResetWarningCount",
+      "loaded_bytes": "0000",
+      "cold_branch": "zero",
+      "signature_equal_branch": "zero",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6366,
+          "destination": 1576,
+          "width": 2,
+          "value": 0,
+          "bytes": "0000",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1578,
+      "width": 2,
+      "name": "AlternateTitlePuzzleLayout",
+      "loaded_bytes": "0000",
+      "cold_branch": "zero (two stores)",
+      "signature_equal_branch": "zero (two stores)",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6370,
+          "destination": 1578,
+          "width": 2,
+          "value": 0,
+          "bytes": "0000",
+          "operation": "write",
+          "hardware_register": null
+        },
+        {
+          "instruction": 6624,
+          "destination": 1578,
+          "width": 2,
+          "value": 0,
+          "bytes": "0000",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1580,
+      "width": 2,
+      "name": "unresolved word",
+      "loaded_bytes": "0000",
+      "cold_branch": "zero",
+      "signature_equal_branch": "zero",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6628,
+          "destination": 1580,
+          "width": 2,
+          "value": 0,
+          "bytes": "0000",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1582,
+      "width": 2,
+      "name": "SmallGlyphEdgeHighlightMask",
+      "loaded_bytes": "0000",
+      "cold_branch": "$FFFF",
+      "signature_equal_branch": "$FFFF",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6382,
+          "destination": 1582,
+          "width": 2,
+          "value": 65535,
+          "bytes": "ffff",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1584,
+      "width": 2,
+      "name": "KeyboardCiaBit1ToggleState",
+      "loaded_bytes": "0000",
+      "cold_branch": "zero",
+      "signature_equal_branch": "zero",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6612,
+          "destination": 1584,
+          "width": 2,
+          "value": 0,
+          "bytes": "0000",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1586,
+      "width": 2,
+      "name": "UseGermanText",
+      "loaded_bytes": "0000",
+      "cold_branch": "zero",
+      "signature_equal_branch": "zero",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6378,
+          "destination": 1586,
+          "width": 2,
+          "value": 0,
+          "bytes": "0000",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1588,
+      "width": 4,
+      "name": "DisplayFramebufferPtr",
+      "loaded_bytes": "00000000",
+      "cold_branch": "$70000 then $78000",
+      "signature_equal_branch": "$70000 then $78000",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6648,
+          "destination": 1588,
+          "width": 4,
+          "value": 491520,
+          "bytes": "00078000",
+          "operation": "write",
+          "hardware_register": null
+        },
+        {
+          "instruction": 30694,
+          "destination": 1588,
+          "width": 4,
+          "value": 458752,
+          "bytes": "00070000",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1592,
+      "width": 4,
+      "name": "DrawFramebufferPtr",
+      "loaded_bytes": "00000000",
+      "cold_branch": "$78000",
+      "signature_equal_branch": "$78000",
+      "direct_scalar_writes": [
+        {
+          "instruction": 30686,
+          "destination": 1592,
+          "width": 4,
+          "value": 491520,
+          "bytes": "00078000",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1604,
+      "width": 4,
+      "name": "VBlankFramebufferPtr",
+      "loaded_bytes": "00000000",
+      "cold_branch": "$78000",
+      "signature_equal_branch": "$78000",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6412,
+          "destination": 1604,
+          "width": 4,
+          "value": 491520,
+          "bytes": "00078000",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    },
+    {
+      "address": 1608,
+      "width": 4,
+      "name": "SavedMainProgramCounter",
+      "loaded_bytes": "00000000",
+      "cold_branch": "$AD4",
+      "signature_equal_branch": "$AD4",
+      "direct_scalar_writes": [
+        {
+          "instruction": 6420,
+          "destination": 1608,
+          "width": 4,
+          "value": 2772,
+          "bytes": "00000ad4",
+          "operation": "write",
+          "hardware_register": null
+        }
+      ],
+      "inside_session_clear": false
+    }
+  ],
+  "scalar_startup_write_inventory_scope": {
+    "regions": [
+      {
+        "start": 6072,
+        "end_exclusive": 6454
+      },
+      {
+        "start": 6596,
+        "end_exclusive": 6700
+      },
+      {
+        "start": 5054,
+        "end_exclusive": 5068
+      },
+      {
+        "start": 30678,
+        "end_exclusive": 30754
+      }
+    ],
+    "order": "Ascending instruction address, not execution order.",
+    "limit": "Direct literal/clear stores inside these selected blocks only; the $F24 display-pointer store is in the separate ordered enable trace."
+  },
+  "scalar_startup_write_inventory": [
+    {
+      "instruction": 5054,
+      "destination": 1552,
+      "width": 1,
+      "value": 1,
+      "bytes": "01",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 5060,
+      "destination": 1574,
+      "width": 2,
+      "value": 15,
+      "bytes": "000f",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6084,
+      "destination": 1558,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6118,
+      "destination": 1554,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6134,
+      "destination": 1612,
+      "width": 4,
+      "value": 16843266,
+      "bytes": "01010202",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6218,
+      "destination": 1618,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6316,
+      "destination": 2497,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6320,
+      "destination": 2446,
+      "width": 1,
+      "value": 1,
+      "bytes": "01",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6326,
+      "destination": 1553,
+      "width": 1,
+      "value": 1,
+      "bytes": "01",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6332,
+      "destination": 1552,
+      "width": 1,
+      "value": 1,
+      "bytes": "01",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6338,
+      "destination": 1545,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6342,
+      "destination": 1546,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6346,
+      "destination": 1547,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6350,
+      "destination": 1551,
+      "width": 1,
+      "value": 2,
+      "bytes": "02",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6356,
+      "destination": 1555,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6360,
+      "destination": 1564,
+      "width": 2,
+      "value": 819,
+      "bytes": "0333",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6366,
+      "destination": 1576,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6370,
+      "destination": 1578,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6374,
+      "destination": 1559,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6378,
+      "destination": 1586,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6382,
+      "destination": 1582,
+      "width": 2,
+      "value": 65535,
+      "bytes": "ffff",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6388,
+      "destination": 115164,
+      "width": 4,
+      "value": 0,
+      "bytes": "00000000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6394,
+      "destination": 115168,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6400,
+      "destination": 116188,
+      "width": 4,
+      "value": 0,
+      "bytes": "00000000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6406,
+      "destination": 116192,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6412,
+      "destination": 1604,
+      "width": 4,
+      "value": 491520,
+      "bytes": "00078000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6420,
+      "destination": 1608,
+      "width": 4,
+      "value": 2772,
+      "bytes": "00000ad4",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6438,
+      "destination": 1656,
+      "width": 1,
+      "value": 8,
+      "bytes": "08",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6612,
+      "destination": 1584,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6616,
+      "destination": 1544,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6620,
+      "destination": 2094,
+      "width": 1,
+      "value": 0,
+      "bytes": "00",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6624,
+      "destination": 1578,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6628,
+      "destination": 1580,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6648,
+      "destination": 1588,
+      "width": 4,
+      "value": 491520,
+      "bytes": "00078000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 6678,
+      "destination": 14676118,
+      "width": 2,
+      "value": 33664,
+      "bytes": "8380",
+      "operation": "write",
+      "hardware_register": "DMACON"
+    },
+    {
+      "instruction": 6686,
+      "destination": 14676122,
+      "width": 2,
+      "value": 49200,
+      "bytes": "c030",
+      "operation": "write",
+      "hardware_register": "INTENA"
+    },
+    {
+      "instruction": 30680,
+      "destination": 1557,
+      "width": 1,
+      "value": 4,
+      "bytes": "04",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 30686,
+      "destination": 1592,
+      "width": 4,
+      "value": 491520,
+      "bytes": "00078000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 30694,
+      "destination": 1588,
+      "width": 4,
+      "value": 458752,
+      "bytes": "00070000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 30702,
+      "destination": 38612,
+      "width": 4,
+      "value": 421408,
+      "bytes": "00066e20",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 30712,
+      "destination": 38616,
+      "width": 4,
+      "value": 437792,
+      "bytes": "0006ae20",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 30722,
+      "destination": 38604,
+      "width": 4,
+      "value": 429600,
+      "bytes": "00068e20",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 30732,
+      "destination": 38608,
+      "width": 4,
+      "value": 445984,
+      "bytes": "0006ce20",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 30742,
+      "destination": 38620,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": null
+    },
+    {
+      "instruction": 30748,
+      "destination": 38622,
+      "width": 2,
+      "value": 0,
+      "bytes": "0000",
+      "operation": "write",
+      "hardware_register": null
+    }
+  ],
+  "guard": {
+    "address": 1612,
+    "cold_entry_clear": 2752,
+    "comparison": 6122,
+    "equal_branch": 6130,
+    "equal_destination": 6338,
+    "signature": 16843266,
+    "early_signature_store": 6134,
+    "black_palette_source": 10778,
+    "black_palette_bytes": "0000000000000000000000000000000000000000000000000000000000000000",
+    "common_pre_guard_palette_destinations": [
+      14676352,
+      10842
+    ]
+  },
+  "limits": [
+    "The set/clear model covers defined software-controlled enable bits, not readback status bits or a custom-chip implementation.",
+    "The 41-write inventory covers explicit data/vector/custom/CIA operations, excluding five implicit JSR return-PC pushes and other abstract stack traffic.",
+    "The enable trace assumes a valid ordinary call stack, the loaded black palette, explicitly supplied CIAA/raster values, and no interrupt or other memory writer.",
+    "At $1A26 SR becomes $2000; an eligible interrupt can run before the following RTS. The trace does not prove atomic return or a measured visible frame.",
+    "COPJMP1 is recorded as an access; Copper/DMA execution and hardware side effects are not simulated.",
+    "Selected field retention describes the pinned direct startup writes and the known session-clear interval, not arbitrary computed writes or a whole-program invariant.",
+    "The display helpers program fixed framebuffer addresses and do not allocate memory or restore a saved operating-system context."
+  ]
+}

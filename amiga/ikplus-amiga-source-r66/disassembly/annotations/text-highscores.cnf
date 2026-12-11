@@ -1,0 +1,139 @@
+; R3: two text interpreters, small glyphs, high-score insertion and initials.
+; Runtime addresses are verified against the unpacked retail opcode stream.
+; CODE ranges are end-exclusive. Keep the word at $A5B0 as mutable data.
+
+CODE $006C8C - $006CC8
+CODE $006CE0 - $006CEE
+CODE $00A4D0 - $00A5B0
+CODE $00A5B2 - $00A5D6
+
+LABEL UseGermanText $000632
+LABEL SmallTextCellBase $000658
+LABEL SceneMessageId $000691
+LABEL PreviousSceneMessageId $000692
+LABEL FighterStandings $000695
+LABEL MessageNumberBcd $00084C
+LABEL InitialsPlayerSlot $00085A
+LABEL InitialsNewEntryRow $00085B
+LABEL InitialsRepeatTicks $00085C
+LABEL InitialsSelectedGlyph $00085D
+LABEL InitialsFireReleased $00085E
+LABEL InitialsPreviousFireReleased $00085F
+LABEL InitialsDirectionBits $000860
+LABEL InitialsCharacterIndex $000861
+LABEL UiVBlankWrapCount $000862
+LABEL SceneMessageWidth $000872
+LABEL SceneMessageVisible $000873
+LABEL MessageSpeakerColumn $000874
+LABEL SceneMessageLeftColumn $000875
+LABEL SceneMessageByteOffset $000881
+LABEL FighterNameByteOffset $000882
+LABEL SceneMessageDoubleHeight $000884
+LABEL SceneMessageLine $000885
+LABEL SceneMessageColumn $000886
+LABEL SceneMessageGlyph $000887
+LABEL SceneMessageSavedLine $000888
+LABEL PlayerMarkerBlinkTicks $0008F6
+LABEL HighScoreSelectedVisibleRow $0008F9
+LABEL HighScoreFirstVisibleRow $0008FA
+LABEL SceneMessageTextColor $00092C
+LABEL SmallTextColor $000935
+LABEL InitialsGlyphBuffer $000936
+LABEL HighScoreBorderPattern $000942
+LABEL HighScoreBorderPhase $000944
+LABEL HighScoreBorderEnabled $000946
+LABEL SmallTextVerticalByteOffset $000950
+LABEL AuxiliaryMessageTicks $000952
+LABEL AuxiliaryMessageId $000954
+
+LABEL HighScoreHighBcd $00098E
+LABEL CandidateScoreHighBcd $0009C0
+LABEL HighScoreLowBcd $0009C1
+LABEL CandidateScoreLowBcd $0009F3
+LABEL HighScoreCandidateFlags $0009F4
+LABEL CandidateScoreFlag $000A26
+LABEL HighScoreInitial1 $000A27
+LABEL CandidateInitial1 $000A59
+LABEL HighScoreInitial2 $000A5A
+LABEL CandidateInitial2 $000A8C
+LABEL HighScoreInitial3 $000A8D
+LABEL CandidateInitial3 $000ABF
+
+LABEL DrawAuxiliaryMessage $001F1C
+LABEL AuxiliaryMessagePointers $00200E
+LABEL AuxiliaryMessageColors $002484
+LABEL BlinkPlayerHudMarkers $006C8C
+LABEL PlayerHudMarkerParameters $006CC8
+LABEL DrawActivePlayerHudMarker $006CE0
+LABEL DrawInactivePlayerHudMarker $006CEE
+LABEL UpdateSceneMessage $007E32
+LABEL ChooseMessageSpeakerColumn $007F44
+LABEL ChooseSceneMessageLeftColumn $008148
+LABEL DrawMessageSpeaker $008194
+LABEL RestoreSceneMessageBothBuffers $0082FA
+LABEL FighterNameLengths $008324
+LABEL FighterNameOffsets $008327
+LABEL EnglishFighterNames $00832A
+LABEL FighterNameTextColors $008339
+LABEL SceneMessageLineOffsets $00833C
+LABEL SceneMessageWidths $0088FD
+LABEL SceneMessagePointers $008926
+LABEL SceneMessageColors $0089CE
+LABEL MessageSpeakerAnimationFlags $0089FE
+LABEL InterpretSceneMessage $008A2E
+LABEL DrawSceneMessageCharacter $008C2A
+LABEL DrawSceneMessagePanel $008CA8
+LABEL GetMessagePanelColumnAddress $008D5E
+LABEL PaintPlanarByteRows $008D72
+LABEL RestoreSceneMessageBackground $008DD0
+
+LABEL ProcessHighScoreEntry $00A110
+LABEL BrowseHighScoreTable $00A32C
+LABEL BeginHighScoreDisplay $00A440
+LABEL RestartHighScoreDisplayClock $00A450
+LABEL DrawHighScoreSceneFrame $00A468
+LABEL AnimateHighScoreBorder $00A4D0
+LABEL VisitHighScoreBorderPieces $00A530
+LABEL HighScoreBorderPieceIndex $00A5B0
+LABEL DrawHighScoreBorderPiece $00A5B2
+LABEL DrawSmallGlyphBothBuffers $00A5D6
+LABEL DrawSmallGlyphCurrentBuffer $00A5E8
+LABEL InitialsRowCellOffsets $00A6DE
+LABEL EnterHighScoreInitials $00A6EA
+LABEL ReadInitialsJoystick $00A8BC
+LABEL DrawBeltNameAtColumn $00A8E4
+LABEL DrawHighScoreBeltName $00A8EC
+LABEL UpdateFighterBeltColors $00A938
+LABEL FindBeltRankForScore $00A9BC
+LABEL BeltScoreThresholdsBcd $00A9E4
+LABEL EnglishBeltNames $00AA12
+LABEL Fighter0BeltColors $00AAD2
+LABEL Fighter1BeltColors $00AB02
+LABEL EnglishHighScoreHeadings $00AB32
+LABEL DrawHighScoreHeadings $00AB4E
+LABEL DrawVisibleHighScoreRows $00AB94
+LABEL DrawSmallBcdByte $00ACBA
+LABEL SortHighScoreRows $00AD16
+LABEL CompareHighScoreRows $00AD54
+LABEL SwapHighScoreRows $00AD7E
+LABEL RestoreLowerSceneBothBuffers $00ADCE
+LABEL RestoreLowerSceneBackground $00ADF4
+
+
+
+
+
+
+
+
+
+COMMENT $00A194 Compare the current last visible row (49) against insertion row 50.
+
+
+
+COMMENT $00A8DA Normalize the fire state to 1=released, opposite to PlayerJoystickCodes bit
+COMMENT $00A8DA 4.
+
+
+
+COMMENT $00AD7C Return the condition codes from the last CMP.W, not a Boolean value.

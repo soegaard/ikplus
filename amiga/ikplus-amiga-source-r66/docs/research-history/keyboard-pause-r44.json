@@ -1,0 +1,2802 @@
+{
+  "schema": "ikplus-r45-keyboard-pause-history-v1",
+  "baseline": "R44 source edition",
+  "topic": "physical input, keyboard command service and pause control",
+  "addresses": [
+    {
+      "address": 6728,
+      "address_hex": "$001A48",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "INPUT: KEYBOARD EVENTS AND BOTH JOYSTICK PORTS",
+        "WHAT THE PLAYER SEES:",
+        "Keyboard shortcuts and joystick controls remain responsive",
+        "while the video interrupt services the game.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Keyboard serial bytes are rotated, inverted and translated",
+        "through the byte table at $1ADE. Bit 7 records key release;",
+        "press events enter the recent-key history at $986.",
+        "Joystick state is sampled into two five-bit command codes.",
+        "IMPLEMENTATION:",
+        "Reads CIA serial data, acknowledges keyboard handshaking,",
+        "calls ReadJoystickPorts, then acknowledges INTREQ sources.",
+        "------------------------------------------------------------------------------",
+        "INTREQR bit 3 is the shared PORTS request, not a CIA serial-source status bit; no CIA ICR read occurs here."
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "INPUT: KEYBOARD EVENTS AND BOTH JOYSTICK PORTS",
+        "WHAT THE PLAYER SEES:",
+        "Keyboard shortcuts and joystick controls remain responsive",
+        "while the video interrupt services the game.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Keyboard serial bytes are rotated, inverted and translated",
+        "through the byte table at $1ADE. Bit 7 records key release;",
+        "press events enter the recent-key history at $986.",
+        "Joystick state is sampled into two five-bit command codes.",
+        "IMPLEMENTATION:",
+        "Reads CIA serial data, acknowledges keyboard handshaking,",
+        "calls ReadJoystickPorts, then acknowledges INTREQ sources.",
+        "------------------------------------------------------------------------------",
+        "INTREQR bit 3 is the shared PORTS request, not a CIA serial-source status bit; no CIA ICR read occurs here."
+      ],
+      "new_banner": [
+        "POLL THE KEYBOARD EVENT AND BOTH JOYSTICK PORTS",
+        "Check the shared PORTS interrupt request. If it is clear, skip keyboard",
+        "decoding, but still acknowledge the keyboard interface and read both joysticks.",
+        "This routine runs from VBlank; it updates physical input, not fighter moves."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 6742,
+      "address_hex": "$001A56",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "KEYBOARD INPUT: SERIAL EVENT TO GAME-SPECIFIC CODE",
+        "WHAT THE PLAYER SEES:",
+        "Physical key presses and releases feed game options and text.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Read CIAA_SDR, rotate its byte right once and complement it.",
+        "Compare the complete raw event with PreviousRawKeyboardEvent;",
+        "an identical event is ignored. Translate raw AND $7F through",
+        "the 128-byte table, then restore raw bit 7 as the release bit.",
+        "The translated values are game codes, not ASCII characters.",
+        "------------------------------------------------------------------------------",
+        "MOVEQ clears all of D0 before the byte transform; the following duplicate comparison is nevertheless word-sized."
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "KEYBOARD INPUT: SERIAL EVENT TO GAME-SPECIFIC CODE",
+        "WHAT THE PLAYER SEES:",
+        "Physical key presses and releases feed game options and text.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Read CIAA_SDR, rotate its byte right once and complement it.",
+        "Compare the complete raw event with PreviousRawKeyboardEvent;",
+        "an identical event is ignored. Translate raw AND $7F through",
+        "the 128-byte table, then restore raw bit 7 as the release bit.",
+        "The translated values are game codes, not ASCII characters.",
+        "------------------------------------------------------------------------------",
+        "MOVEQ clears all of D0 before the byte transform; the following duplicate comparison is nevertheless word-sized."
+      ],
+      "new_banner": [
+        "DECODE ONE RAW KEYBOARD EVENT",
+        "Read CIAA_SDR, rotate the byte right once and invert it. Bit 7 then marks",
+        "release; bits 0..6 identify a physical key position. Ignore an event only",
+        "when the complete raw byte matches PreviousRawKeyboardEvent."
+      ],
+      "new_comments": [
+        "MOVEQ clears D0 before the byte transform; the duplicate test is word-sized."
+      ]
+    },
+    {
+      "address": 6766,
+      "address_hex": "$001A6E",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "TRANSLATE THE PHYSICAL KEY POSITION TO A GAME CODE",
+        "Use raw bits 0..6 as an index into the 128-byte translation table. Restore",
+        "raw bit 7 in the result. The result is a game code with a release bit, not",
+        "an ASCII character and not an AmigaOS keymap result."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 6802,
+      "address_hex": "$001A92",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "FIVE HISTORY BYTES, FOUR BYTES USED BY COMMAND MATCHING",
+        "WHAT THE PLAYER SEES:",
+        "Short sequences can request effects or show auxiliary messages.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Only a translated event with bit 7 clear shifts old bytes",
+        "[0..3] to [1..4]. Every accepted event replaces byte 0.",
+        "Releases therefore overwrite byte 0 without shifting, even",
+        "when another key was the most recent press. A $FF table entry",
+        "also has bit 7 set and follows the no-shift path.",
+        "The command packer uses bytes 3,2,1,0; byte 4 is not packed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "FIVE HISTORY BYTES, FOUR BYTES USED BY COMMAND MATCHING",
+        "WHAT THE PLAYER SEES:",
+        "Short sequences can request effects or show auxiliary messages.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Only a translated event with bit 7 clear shifts old bytes",
+        "[0..3] to [1..4]. Every accepted event replaces byte 0.",
+        "Releases therefore overwrite byte 0 without shifting, even",
+        "when another key was the most recent press. A $FF table entry",
+        "also has bit 7 set and follows the no-shift path.",
+        "The command packer uses bytes 3,2,1,0; byte 4 is not packed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "UPDATE THE FIVE-BYTE KEY HISTORY",
+        "A press shifts history bytes 0..3 to 1..4, then stores the new code at 0.",
+        "A release, or translated $FF, replaces byte 0 without shifting. The command",
+        "service later packs bytes 3,2,1,0; byte 4 is retained but not packed."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 6818,
+      "address_hex": "$001AA2",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "EVERY KEYBOARD PATH REACHES BOTH JOYSTICK SAMPLES",
+        "WHAT THE PLAYER SEES:",
+        "The physical controller samples refresh even when no keyboard",
+        "request is pending or the decoded raw event repeats the last one.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Write the entire CIAA_CRA byte as $40, call ReadJoystickPorts,",
+        "execute the fixed twelve-MULU sequence, then clear CIAA_CRA.",
+        "The previous CRA byte is neither saved nor restored. Only the",
+        "earlier accepted-event path changes A0/A1 to $986/$1ADE.",
+        "This is instruction-order evidence, not measured pulse timing.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "EVERY KEYBOARD PATH REACHES BOTH JOYSTICK SAMPLES",
+        "WHAT THE PLAYER SEES:",
+        "The physical controller samples refresh even when no keyboard",
+        "request is pending or the decoded raw event repeats the last one.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Write the entire CIAA_CRA byte as $40, call ReadJoystickPorts,",
+        "execute the fixed twelve-MULU sequence, then clear CIAA_CRA.",
+        "The previous CRA byte is neither saved nor restored. Only the",
+        "earlier accepted-event path changes A0/A1 to $986/$1ADE.",
+        "This is instruction-order evidence, not measured pulse timing.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "ACKNOWLEDGE THE KEYBOARD INTERFACE AND READ BOTH JOYSTICKS",
+        "Write $40 to CIAA_CRA, sample both controller ports, run the fixed delay,",
+        "then clear CIAA_CRA and the selected custom-chip requests. The old CRA value",
+        "is not saved or restored. Every path through PollKeyboardAndJoysticks arrives here."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 6832,
+      "address_hex": "$001AB0",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "KEYBOARD ACKNOWLEDGEMENT HOLD: TWELVE WORD MULTIPLIES",
+        "WHAT THE PLAYER SEES:",
+        "The keyboard handshake contains work between its two CRA writes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.W and D1.W start at $7FFE. Each MULU consumes the current",
+        "D0 low word and fixed D1 low word, overwriting all of D0.",
+        "Twelve products leave D0.L=$07FFE000; they are not repeated",
+        "multiplication of the previous full 32-bit product. The call",
+        "to sample both controllers already ran while CRA was $40.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "KEYBOARD ACKNOWLEDGEMENT HOLD: TWELVE WORD MULTIPLIES",
+        "WHAT THE PLAYER SEES:",
+        "The keyboard handshake contains work between its two CRA writes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.W and D1.W start at $7FFE. Each MULU consumes the current",
+        "D0 low word and fixed D1 low word, overwriting all of D0.",
+        "Twelve products leave D0.L=$07FFE000; they are not repeated",
+        "multiplication of the previous full 32-bit product. The call",
+        "to sample both controllers already ran while CRA was $40.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "KEYBOARD ACKNOWLEDGEMENT DELAY",
+        "Run twelve unsigned word multiplies between the two CIAA_CRA writes. D0.W and",
+        "D1.W start at $7FFE. Each MULU uses the current low word of D0 and replaces",
+        "the complete D0.L result; this is a fixed delay body, not a random calculation."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 6862,
+      "address_hex": "$001ACE",
+      "old_source_comments": [
+        "Whole-byte clear leaves CIAA_CRA zero; the preceding $40 write did not save the former settings."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Whole-byte clear leaves CIAA_CRA zero; the preceding $40 write did not save the former settings."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Clear the complete CIAA_CRA byte; the earlier $40 write did not preserve its old value."
+      ]
+    },
+    {
+      "address": 6868,
+      "address_hex": "$001AD4",
+      "old_source_comments": [
+        "$0809 has SETCLR clear: request clear for RBF, PORTS and TBE. VERTB was acknowledged by the caller at $F92."
+      ],
+      "old_maintained_disassembly_comments": [
+        "$0809 has SETCLR clear: request clear for RBF, PORTS and TBE. VERTB was acknowledged by the caller at $F92."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Clear the RBF, PORTS and TBE custom-chip requests, then return from the input service."
+      ]
+    },
+    {
+      "address": 6878,
+      "address_hex": "$001ADE",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "RAW-POSITION TO GAME-CODE TRANSLATION TABLE",
+        "WHAT THE PLAYER SEES:",
+        "Function keys and letter positions select options consistently",
+        "with this built-in mapping, independent of an OS text keymap.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Exactly 128 bytes, indexed by raw key position. $FF is an",
+        "unmapped result. Raw $50..$59 (F1..F10) map to $3B..$44.",
+        "Raw $40 (Space) maps to $39; raw $5F (Help) maps to $62.",
+        "Letter names in the guide use QWERTY physical positions;",
+        "national keycap legends can differ. Preserve release bit 7.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "RAW-POSITION TO GAME-CODE TRANSLATION TABLE",
+        "WHAT THE PLAYER SEES:",
+        "Function keys and letter positions select options consistently",
+        "with this built-in mapping, independent of an OS text keymap.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Exactly 128 bytes, indexed by raw key position. $FF is an",
+        "unmapped result. Raw $50..$59 (F1..F10) map to $3B..$44.",
+        "Raw $40 (Space) maps to $39; raw $5F (Help) maps to $62.",
+        "Letter names in the guide use QWERTY physical positions;",
+        "national keycap legends can differ. Preserve release bit 7.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "RAW KEY POSITION TO GAME-CODE TABLE",
+        "Exactly 128 bytes are indexed by the physical key position. $FF means unmapped.",
+        "Raw $50..$59 are F1..F10, raw $40 is Space and raw $5F is Help. Letter names",
+        "in the documentation describe QWERTY positions; national keycap text may differ."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 7006,
+      "address_hex": "$001B5E",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "READ BOTH JOYSTICKS INTO PLAYER INPUT BYTES",
+        "WHAT THE PLAYER SEES:",
+        "Direction and Fire select a movement or attack.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Read JOY0DAT and JOY1DAT separately. CIAA supplies one Fire bit",
+        "for each port. Normalize each result to a five-bit table index.",
+        "Controller 0 is stored for player slot 1 at $851; controller 1",
+        "is stored for player slot 0 at $850. These are ordered reads.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "READ BOTH JOYSTICKS INTO PLAYER INPUT BYTES",
+        "WHAT THE PLAYER SEES:",
+        "Direction and Fire select a movement or attack.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Read JOY0DAT and JOY1DAT separately. CIAA supplies one Fire bit",
+        "for each port. Normalize each result to a five-bit table index.",
+        "Controller 0 is stored for player slot 1 at $851; controller 1",
+        "is stored for player slot 0 at $850. These are ordered reads.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "READ BOTH AMIGA JOYSTICK PORTS",
+        "Read JOY0DAT with CIAA port bit 6 and store the five-bit result for player slot 1.",
+        "Then read JOY1DAT with CIAA port bit 7 and store the result for player slot 0.",
+        "The two samples are ordered reads; they are not one atomic controller snapshot."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 7030,
+      "address_hex": "$001B76",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "READ CONTROLLER 1 FOR PLAYER SLOT 0",
+        "JOY1DAT and CIAA bit 7 are packed and stored at $850. This",
+        "routine only samples hardware; it does not check game mode or",
+        "whether the player slot is enabled.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "READ CONTROLLER 1 FOR PLAYER SLOT 0",
+        "JOY1DAT and CIAA bit 7 are packed and stored at $850. This",
+        "routine only samples hardware; it does not check game mode or",
+        "whether the player slot is enabled.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Physical controller port 1 supplies player slot 0 after port 0 supplied slot 1."
+      ]
+    },
+    {
+      "address": 7054,
+      "address_hex": "$001B8E",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "PACK DIRECTION AND FIRE INTO A FIVE-BIT MAP INDEX",
+        "INPUT:",
+        "D0.W is JOYxDAT. D7 bit 7 is the selected active-low Fire line.",
+        "OUTPUT:",
+        "D0.W is 0..31. Bits 0..3 encode direction terms and bit 4 is",
+        "set when Fire is pressed. The caller uses this value as a move",
+        "table index. D1-D3 and D7 are scratch.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "PACK DIRECTION AND FIRE INTO A FIVE-BIT MAP INDEX",
+        "INPUT:",
+        "D0.W is JOYxDAT. D7 bit 7 is the selected active-low Fire line.",
+        "OUTPUT:",
+        "D0.W is 0..31. Bits 0..3 encode direction terms and bit 4 is",
+        "set when Fire is pressed. The caller uses this value as a move",
+        "table index. D1-D3 and D7 are scratch.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "PACK DIRECTION AND FIRE INTO A FIVE-BIT JOYSTICK CODE",
+        "Combine the quadrature direction bits and the selected CIAA fire line. The",
+        "returned index is 0..31: bits 0..3 encode direction terms and bit 4 is fire.",
+        "The fight input tables use this value directly."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 7060,
+      "address_hex": "$001B94",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "NORMALIZE THE JOYSTICK SWITCH POLARITIES",
+        "The Amiga direction and Fire signals do not use the same",
+        "polarity. Build the four direction terms, add the selected",
+        "Fire line, then XOR $1F. Neutral maps to $0F without Fire and",
+        "$1F with Fire; both entries request move zero in the fight maps.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "NORMALIZE THE JOYSTICK SWITCH POLARITIES",
+        "The Amiga direction and Fire signals do not use the same",
+        "polarity. Build the four direction terms, add the selected",
+        "Fire line, then XOR $1F. Neutral maps to $0F without Fire and",
+        "$1F with Fire; both entries request move zero in the fight maps.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Extract Down, Up, Left and Right terms from JOYxDAT before the final polarity change."
+      ]
+    },
+    {
+      "address": 7106,
+      "address_hex": "$001BC2",
+      "old_source_comments": [
+        "XOR all five packed bits: invert active-high directions and the active-low fire line together."
+      ],
+      "old_maintained_disassembly_comments": [
+        "XOR all five packed bits: invert active-high directions and the active-low fire line together."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Invert all five packed bits together so the result matches the 32-entry move tables."
+      ]
+    },
+    {
+      "address": 23344,
+      "address_hex": "$005B30",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "PAUSE DISPLAY: FIXED ANCHORS AND A THIRTEEN-MOVE SCRIPT",
+        "WHAT THE PLAYER SEES:",
+        "Six fighter copies perform a repeating demonstration in pause.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three coarse-X anchors are 76,56,36. The thirteen move bytes",
+        "at $5B33 are selected only when frame flag $10 allows a new",
+        "sequence. Each fighter has its own cursor at $7CC+slot.",
+        "The copy offsets are 30,68,104 coarse units for slots 0,1,2.",
+        "These are requested move IDs, not drawing-pose IDs.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "PAUSE DISPLAY: FIXED ANCHORS AND A THIRTEEN-MOVE SCRIPT",
+        "WHAT THE PLAYER SEES:",
+        "Six fighter copies perform a repeating demonstration in pause.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three coarse-X anchors are 76,56,36. The thirteen move bytes",
+        "at $5B33 are selected only when frame flag $10 allows a new",
+        "sequence. Each fighter has its own cursor at $7CC+slot.",
+        "The copy offsets are 30,68,104 coarse units for slots 0,1,2.",
+        "These are requested move IDs, not drawing-pose IDs.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "PAUSE DISPLAY POSITIONS AND MOVE SCRIPT",
+        "The three fighters use coarse X positions 76, 56 and 36. A thirteen-byte list",
+        "supplies requested move IDs; each slot has its own cursor and wraps after entry 12.",
+        "These values select moves, not pose artwork directly."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 23362,
+      "address_hex": "$005B42",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "PAUSE-MODE ANIMATED FIGHTER DISPLAY",
+        "Normal round progress stops while scripted fighter poses are drawn.",
+        "Save the three positions and facings at $8EC before the display;",
+        "drawing repeats each fighter with an added X offset.",
+        "Leaving pause restores those fields, restarts idle and selects mode 1.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "PAUSE-MODE ANIMATED FIGHTER DISPLAY",
+        "Normal round progress stops while scripted fighter poses are drawn.",
+        "Save the three positions and facings at $8EC before the display;",
+        "drawing repeats each fighter with an added X offset.",
+        "Leaving pause restores those fields, restarts idle and selects mode 1.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "RUN THE ANIMATED PAUSE DISPLAY",
+        "Save fighter positions and facings, move the fighters to pause-display anchors,",
+        "and run the shared animation system with a fixed move script. Normal fight",
+        "progress is not updated while this foreground loop owns mode 6."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 23406,
+      "address_hex": "$005B6E",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "PAUSE FIGHTERS: BORROW POSITIONS AND FACINGS FOR THE SCRIPT",
+        "WHAT THE PLAYER SEES:",
+        "The three fighters move to the pause presentation and run its move script.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Visit slots 2,1,0. Save each X/facing byte, install its pause X, clear",
+        "its visible pose, load the first requested move and force active move 0.",
+        "Pause exit restores saved X/facing but forces move 0 again; it does not",
+        "restore the previous animation cursor or the complete fighter state.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "PAUSE FIGHTERS: BORROW POSITIONS AND FACINGS FOR THE SCRIPT",
+        "WHAT THE PLAYER SEES:",
+        "The three fighters move to the pause presentation and run its move script.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Visit slots 2,1,0. Save each X/facing byte, install its pause X, clear",
+        "its visible pose, load the first requested move and force active move 0.",
+        "Pause exit restores saved X/facing but forces move 0 again; it does not",
+        "restore the previous animation cursor or the complete fighter state.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "PREPARE THE THREE FIGHTERS FOR PAUSE",
+        "Visit slots 2,1,0. Save X and facing, install the pause X position, clear the",
+        "visible pose, request the first scripted move and force active move zero.",
+        "The old animation cursors are not saved."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 23524,
+      "address_hex": "$005BE4",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "SELECT A NEW SCRIPTED MOVE AT TRANSITION FRAMES",
+        "For each fighter, test frame flag $10. At a transition, read the slot cursor,",
+        "request that script entry, initialize the move, clear the request and advance",
+        "the cursor modulo thirteen."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 23630,
+      "address_hex": "$005C4E",
+      "old_source_comments": [
+        "Ordinary slot order is 2,1,0; SequenceFighterSlot is decremented after each update."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Ordinary slot order is 2,1,0; SequenceFighterSlot is decremented after each update."
+      ],
+      "new_banner": [
+        "ADVANCE AND DRAW ONE PAUSE FRAME",
+        "Advance fighter slots 2,1,0 through the normal animation routine, draw the six",
+        "pause copies, pace and publish the frame, and optionally service pose sounds.",
+        "Check the separate pause-toggle routine after the frame is shown."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 23682,
+      "address_hex": "$005C82",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE FIGHTERS AFTER PAUSE",
+        "Restore the three X bytes at $8EC and facing bytes at $8EF.",
+        "Force move zero, clear requested moves and select fight mode 1.",
+        "Fighters return to their saved places, but their old animation",
+        "cursors are not restored.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE FIGHTERS AFTER PAUSE",
+        "Restore the three X bytes at $8EC and facing bytes at $8EF.",
+        "Force move zero, clear requested moves and select fight mode 1.",
+        "Fighters return to their saved places, but their old animation",
+        "cursors are not restored.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "RESTORE THE FIGHTERS AFTER PAUSE",
+        "Restore the three saved X and facing bytes, clear requests and force move zero.",
+        "Select fight mode 1. The pre-pause animation cursors and complete fighter state",
+        "are not restored."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 24922,
+      "address_hex": "$00615A",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "PAUSE TOGGLE: ACCEPTANCE RETURNED IN THE Z FLAG",
+        "WHAT THE PLAYER SEES:",
+        "The pause key toggles the display; fire can also leave pause.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Accept translated key byte $39, or joystick fire while mode 6.",
+        "Clear key history and load a 25-service-tick cooldown. Z=1",
+        "signals acceptance to callers using BNE. A nonzero cooldown",
+        "returns Z=0 without defining a fresh D0 value. Do not treat",
+        "every return as a conventional boolean result in D0.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "PAUSE TOGGLE: ACCEPTANCE RETURNED IN THE Z FLAG",
+        "WHAT THE PLAYER SEES:",
+        "The pause key toggles the display; fire can also leave pause.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Accept translated key byte $39, or joystick fire while mode 6.",
+        "Clear key history and load a 25-service-tick cooldown. Z=1",
+        "signals acceptance to callers using BNE. A nonzero cooldown",
+        "returns Z=0 without defining a fresh D0 value. Do not treat",
+        "every return as a conventional boolean result in D0.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "CHECK FOR A PAUSE TOGGLE",
+        "Reject while the cooldown is nonzero. Otherwise accept translated Space ($39).",
+        "While already in mode 6, either joystick fire button also accepts. The return",
+        "contract is the Z flag: Z=1 accepted, Z=0 rejected."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 24970,
+      "address_hex": "$00618A",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "ACCEPT PAUSE: FLAGS ARE THE CALLER CONTRACT",
+        "WHAT THE PLAYER SEES:",
+        "A permitted key/fire request toggles pause with a short cooldown.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear only the newest history byte and set cooldown 25. D0.W=0,",
+        "Z=1 means accepted. Ordinary rejection sets D0.W=1, Z=0.",
+        "A pre-existing nonzero cooldown returns after TST.B: all of D0",
+        "is retained and N follows the cooldown's high bit. Every path",
+        "preserves X; word writes preserve D0's incoming upper word.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "ACCEPT PAUSE: FLAGS ARE THE CALLER CONTRACT",
+        "WHAT THE PLAYER SEES:",
+        "A permitted key/fire request toggles pause with a short cooldown.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear only the newest history byte and set cooldown 25. D0.W=0,",
+        "Z=1 means accepted. Ordinary rejection sets D0.W=1, Z=0.",
+        "A pre-existing nonzero cooldown returns after TST.B: all of D0",
+        "is retained and N follows the cooldown's high bit. Every path",
+        "preserves X; word writes preserve D0's incoming upper word.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "ACCEPT THE PAUSE TOGGLE",
+        "Clear only the newest key-history byte, load a 25-service-call cooldown and",
+        "return D0.W=0 with Z set. The cooldown prevents immediate repeat toggles."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 24984,
+      "address_hex": "$006198",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "Ordinary rejection returns D0.W=1 with Z clear."
+      ]
+    },
+    {
+      "address": 26228,
+      "address_hex": "$006674",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "FIVE SPEED KEYS AND ONE PADDING BYTE",
+        "WHAT THE PLAYER SEES:",
+        "F6 through F10 select speed indices 0 through 4 when enabled.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Five game-code bytes $40..$44 are scanned from index 4 down.",
+        "The trailing zero is padding, not a sixth speed key. Modes",
+        "5,7,8 skip this scan. Index 5 in the separate pacing table",
+        "is not selectable by this five-key loop.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "FIVE SPEED KEYS AND ONE PADDING BYTE",
+        "WHAT THE PLAYER SEES:",
+        "F6 through F10 select speed indices 0 through 4 when enabled.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Five game-code bytes $40..$44 are scanned from index 4 down.",
+        "The trailing zero is padding, not a sixth speed key. Modes",
+        "5,7,8 skip this scan. Index 5 in the separate pacing table",
+        "is not selectable by this five-key loop.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "FIGHT-SPEED KEY CODES",
+        "Five bytes map F6..F10 to speed indices 0..4. The following zero byte is",
+        "padding, not a sixth key. The separate pacing table has an additional entry",
+        "that this keyboard scan cannot select."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26234,
+      "address_hex": "$00667A",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "KEYBOARD COMMANDS, FREEZE AND GAME OPTIONS",
+        "WHAT THE PLAYER SEES:",
+        "Keyboard commands select speed, sound/music options, game start",
+        "and several display or novelty effects. Their availability",
+        "depends on the current game mode and recent key history.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The input sampler maintains translated press/release bytes at",
+        "$986. A1 points there; $6A4C packs four bytes into $976 with the",
+        "newest in the least-significant byte. Comparisons are against",
+        "these translated codes, not ASCII. This routine is called from",
+        "VBlank; it has several shared RTS exits and can transfer to",
+        "startup/restart paths, so it is not a pure input-to-move mapper.",
+        "In modes 5 and 7, the service is gated by the low VBlank bit.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "KEYBOARD COMMANDS, FREEZE AND GAME OPTIONS",
+        "WHAT THE PLAYER SEES:",
+        "Keyboard commands select speed, sound/music options, game start",
+        "and several display or novelty effects. Their availability",
+        "depends on the current game mode and recent key history.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The input sampler maintains translated press/release bytes at",
+        "$986. A1 points there; $6A4C packs four bytes into $976 with the",
+        "newest in the least-significant byte. Comparisons are against",
+        "these translated codes, not ASCII. This routine is called from",
+        "VBlank; it has several shared RTS exits and can transfer to",
+        "startup/restart paths, so it is not a pure input-to-move mapper.",
+        "In modes 5 and 7, the service is gated by the low VBlank bit.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "SERVICE GLOBAL KEYBOARD COMMANDS",
+        "This VBlank service reads translated key history, not ASCII. It handles freeze,",
+        "speed, presentation options, hidden messages, audio toggles and game-start",
+        "requests. Modes 5 and 7 service it only on odd master-tick values."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26254,
+      "address_hex": "$00668E",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "In bonus modes 5 and 7, return on an even master tick; other modes skip this gate."
+      ]
+    },
+    {
+      "address": 26264,
+      "address_hex": "$006698",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "PACK HISTORY AND HANDLE AN EXISTING FREEZE",
+        "A1 points to RecentKeyHistory. Pack bytes 3..0 into PackedRecentKeyHistory.",
+        "If foreground execution is already frozen, any nonzero newest history byte",
+        "clears the freeze and is consumed before the normal command scan."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26296,
+      "address_hex": "$0066B8",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "FREEZE SIGNATURE AND EARLY UNFREEZE HANDLING",
+        "WHAT THE PLAYER SEES:",
+        "Foreground execution can park while interrupt services continue.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Packed $A19392AC is F-up,R-up,E-up,Z-up on QWERTY positions.",
+        "It sets MainExecutionFrozen. If already frozen, a nonzero",
+        "newest history byte clears the flag before ordinary command",
+        "delay checks. Both paths consume byte 0. VBlank performs the",
+        "saved-PC substitution; mode-6 pause is a different mechanism.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "FREEZE SIGNATURE AND EARLY UNFREEZE HANDLING",
+        "WHAT THE PLAYER SEES:",
+        "Foreground execution can park while interrupt services continue.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Packed $A19392AC is F-up,R-up,E-up,Z-up on QWERTY positions.",
+        "It sets MainExecutionFrozen. If already frozen, a nonzero",
+        "newest history byte clears the flag before ordinary command",
+        "delay checks. Both paths consume byte 0. VBlank performs the",
+        "saved-PC substitution; mode-6 pause is a different mechanism.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "FREEZE FOREGROUND EXECUTION",
+        "Packed signature $A19392AC represents F-up, R-up, E-up, Z-up at QWERTY",
+        "positions. Set MainExecutionFrozen and consume the newest history byte.",
+        "VBlank later parks the foreground by replacing its saved return PC."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26318,
+      "address_hex": "$0066CE",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "COMMAND DELAY COUNTS ELIGIBLE SERVICE CALLS",
+        "WHAT THE PLAYER SEES:",
+        "Consumed commands do not immediately repeat each service call.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Below 3, increment the byte at $60E and return. Ordinary",
+        "decoding begins on the fourth eligible call after a clear.",
+        "Bonus modes 5/7 first reject even master-tick values. Freeze",
+        "handling precedes this delay. The $66E4 block follows an",
+        "unconditional JMP and has no established incoming reference.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "COMMAND DELAY COUNTS ELIGIBLE SERVICE CALLS",
+        "WHAT THE PLAYER SEES:",
+        "Consumed commands do not immediately repeat each service call.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Below 3, increment the byte at $60E and return. Ordinary",
+        "decoding begins on the fourth eligible call after a clear.",
+        "Bonus modes 5/7 first reject even master-tick values. Freeze",
+        "handling precedes this delay. The $66E4 block follows an",
+        "unconditional JMP and has no established incoming reference.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "DELAY REPEATED COMMAND DECODING",
+        "After a command is consumed, count three eligible service calls and return.",
+        "Decode commands on the fourth call. Freeze handling and the bonus parity gate",
+        "run before this delay."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26340,
+      "address_hex": "$0066E4",
+      "old_source_comments": [
+        "Residual signed tick check: the preceding unconditional JMP skips it.",
+        "No ordinary entry is established."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Residual signed tick check: the preceding unconditional JMP skips it.",
+        "No ordinary entry is established."
+      ],
+      "new_banner": [
+        "RESIDUAL KEYBOARD TICK GATE",
+        "The preceding unconditional jump skips this block, and no other incoming edge",
+        "is established. Preserve the instructions, but do not present them as part of",
+        "the ordinary command path."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26354,
+      "address_hex": "$0066F2",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "CHECK F6..F10 FIGHT-SPEED KEYS",
+        "Skip the five-key scan in modes 5, 7 and 8. Otherwise compare the newest",
+        "translated key with table entries 4 down to 0."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26412,
+      "address_hex": "$00672C",
+      "old_source_comments": [
+        "F6..F10 select speed-table indices 0..4. F10 selects threshold 6.",
+        "This changes global pacing; it does not freeze the computer fighters."
+      ],
+      "old_maintained_disassembly_comments": [
+        "F6..F10 select speed-table indices 0..4. F10 selects threshold 6.",
+        "This changes global pacing; it does not freeze the computer fighters."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Store the selected speed index, redraw its badge and consume the command."
+      ]
+    },
+    {
+      "address": 26426,
+      "address_hex": "$00673A",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "CHECK THE TWO SCENE-ACCENT KEYS",
+        "Translated codes $66 and $09 share one action. Add two to the even selector",
+        "and mask with six, cycling offsets 0,2,4,6 in SceneAccentColorChoices."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26454,
+      "address_hex": "$006756",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "EXTRA MUSIC SERVICES FROM A PACKED KEY SIGNATURE",
+        "WHAT THE PLAYER SEES:",
+        "A matching key history can advance the music service more often.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$A19E9F14 means F-up,A-up,S-up,T-down. It calls ServiceMusicTick",
+        "three times, then falls through to later command checks.",
+        "No persistent speed flag is set and this path does not consume",
+        "the newest byte. If the signature remains present on another",
+        "eligible call, it can run again; the music service's own gates",
+        "still apply. Do not equate three calls with three audible notes.",
+        "Active music can overwrite A1 with an envelope/event cursor.",
+        "This caller does not reload RecentKeyHistory before later",
+        "single-key tests using (A1). Those reads can therefore address",
+        "music data; packed-signature tests use cached longword $976.",
+        "------------------------------------------------------------------------------",
+        "Packed QWERTY positions F-up,A-up,S-up,T-down; not an ASCII word."
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "EXTRA MUSIC SERVICES FROM A PACKED KEY SIGNATURE",
+        "WHAT THE PLAYER SEES:",
+        "A matching key history can advance the music service more often.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$A19E9F14 means F-up,A-up,S-up,T-down. It calls ServiceMusicTick",
+        "three times, then falls through to later command checks.",
+        "No persistent speed flag is set and this path does not consume",
+        "the newest byte. If the signature remains present on another",
+        "eligible call, it can run again; the music service's own gates",
+        "still apply. Do not equate three calls with three audible notes.",
+        "Active music can overwrite A1 with an envelope/event cursor.",
+        "This caller does not reload RecentKeyHistory before later",
+        "single-key tests using (A1). Those reads can therefore address",
+        "music data; packed-signature tests use cached longword $976.",
+        "------------------------------------------------------------------------------",
+        "Packed QWERTY positions F-up,A-up,S-up,T-down; not an ASCII word."
+      ],
+      "new_banner": [
+        "RUN THREE EXTRA MUSIC SERVICE CALLS",
+        "Signature $A19E9F14 is F-up, A-up, S-up, T-down. Call ServiceMusicTick",
+        "three times, then continue scanning. This sets no persistent speed option and",
+        "does not consume the signature. An active music call can also change A1."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26478,
+      "address_hex": "$00676E",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "KEYBOARD CIA PORT BIT-1 TOGGLE",
+        "WHAT THE PLAYER SEES:",
+        "A keyboard option changes the shared hardware control bit.",
+        "HOW THE DATA IS REPRESENTED:",
+        "F-up,I-up,L-up,T-down toggles word $630. Zero becomes one",
+        "with CIAA_PRA bit 1 cleared; nonzero becomes zero with it set.",
+        "This word tracks this keyboard path, not all hardware writes.",
+        "Music command handlers can change the bit without updating it.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "KEYBOARD CIA PORT BIT-1 TOGGLE",
+        "WHAT THE PLAYER SEES:",
+        "A keyboard option changes the shared hardware control bit.",
+        "HOW THE DATA IS REPRESENTED:",
+        "F-up,I-up,L-up,T-down toggles word $630. Zero becomes one",
+        "with CIAA_PRA bit 1 cleared; nonzero becomes zero with it set.",
+        "This word tracks this keyboard path, not all hardware writes.",
+        "Music command handlers can change the bit without updating it.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "TOGGLE CIAA PORT BIT 1 FROM A KEY SIGNATURE",
+        "Signature $A197A614 is F-up, I-up, L-up, T-down. Toggle the stored state,",
+        "write it through BSET/BCLR to CIAA_PRA bit 1, then consume the command.",
+        "The stored word describes this option only; it is not a full port mirror."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26532,
+      "address_hex": "$0067A4",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "KEY SEQUENCES REQUEST SCENERY THROUGH THE EXISTING SCHEDULER",
+        "WHAT THE PLAYER SEES:",
+        "Key signatures request the visitor, fish, birds or periscope.",
+        "HOW THE DATA IS REPRESENTED:",
+        "PAC uses only the low three history bytes; FISH and BIRD use",
+        "four. Their last event is a press. PERI matches four releases.",
+        "The code stores $FFFF into the corresponding request word;",
+        "it does not directly draw or bypass the scenery mode gates.",
+        "TITL is a separate four-key signature entering warm startup.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "KEY SEQUENCES REQUEST SCENERY THROUGH THE EXISTING SCHEDULER",
+        "WHAT THE PLAYER SEES:",
+        "Key signatures request the visitor, fish, birds or periscope.",
+        "HOW THE DATA IS REPRESENTED:",
+        "PAC uses only the low three history bytes; FISH and BIRD use",
+        "four. Their last event is a press. PERI matches four releases.",
+        "The code stores $FFFF into the corresponding request word;",
+        "it does not directly draw or bypass the scenery mode gates.",
+        "TITL is a separate four-key signature entering warm startup.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "REQUEST AMBIENT SCENERY FROM KEY SIGNATURES",
+        "The following checks set request words for visitor, fish, birds or periscope.",
+        "They do not draw an event immediately; the scenery scheduler later accepts",
+        "requests according to its mode and active-event rules."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26564,
+      "address_hex": "$0067C4",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "FISH sets the fish request word to $FFFF and consumes the command."
+      ]
+    },
+    {
+      "address": 26588,
+      "address_hex": "$0067DC",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "BIRD sets the bird request word to $FFFF and consumes the command."
+      ]
+    },
+    {
+      "address": 26612,
+      "address_hex": "$0067F4",
+      "old_source_comments": [
+        "This PERI signature requires the final release, unlike FISH and BIRD."
+      ],
+      "old_maintained_disassembly_comments": [
+        "This PERI signature requires the final release, unlike FISH and BIRD."
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "PERI sets the periscope request word to $FFFF and consumes the command."
+      ]
+    },
+    {
+      "address": 26636,
+      "address_hex": "$00680C",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "TITLE SIGNATURE ENTERS WARM STARTUP",
+        "The packed title signature transfers directly to EnterSupervisorStartup.",
+        "It does not request the ordinary fight restart and does not clear the one-time",
+        "startup signature first."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26648,
+      "address_hex": "$006818",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "TOGGLE THE LATE-RASTER GRAY VALUE",
+        "Translated S selects $333 or $444 for LateRasterColor15. The Copper-list",
+        "refresh routine copies this word into the late COLOR15 slot."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26680,
+      "address_hex": "$006838",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "INCREASE THE MUSIC VOLUME SCALE",
+        "Translated = or keypad + increments MusicVolumeScale up to 15, then consumes",
+        "the command. This changes the music scale, not sampled-effect volume."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26714,
+      "address_hex": "$00685A",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "DECREASE THE MUSIC VOLUME SCALE",
+        "Translated - or keypad - decrements MusicVolumeScale down to zero, then",
+        "consumes the command."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26746,
+      "address_hex": "$00687A",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "LANGUAGE AND MODE-SPECIFIC PRESENTATION OPTIONS",
+        "WHAT THE PLAYER SEES:",
+        "Commands select text language, speaker style and bonus options.",
+        "HOW THE DATA IS REPRESENTED:",
+        "GERM selects German; the low-two-byte UK suffix selects English.",
+        "B toggles the alternate shield graphic only in mode 5; P toggles",
+        "pose sounds only in mode 6. J changes MessageSpeakerPoseBias",
+        "between 0 and 12. These game codes are $30,$19,$24 respectively.",
+        "Language flags select message tables, not a new keyboard map.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "LANGUAGE AND MODE-SPECIFIC PRESENTATION OPTIONS",
+        "WHAT THE PLAYER SEES:",
+        "Commands select text language, speaker style and bonus options.",
+        "HOW THE DATA IS REPRESENTED:",
+        "GERM selects German; the low-two-byte UK suffix selects English.",
+        "B toggles the alternate shield graphic only in mode 5; P toggles",
+        "pose sounds only in mode 6. J changes MessageSpeakerPoseBias",
+        "between 0 and 12. These game codes are $30,$19,$24 respectively.",
+        "Language flags select message tables, not a new keyboard map.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "LANGUAGE AND MODE-SPECIFIC PRESENTATION OPTIONS",
+        "GERM selects German text; the low two bytes for UK select English. Later",
+        "single-key checks can change shield artwork, pause sounds or the message",
+        "speaker pose. These options do not change the keyboard translation table."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26794,
+      "address_hex": "$0068AA",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "In shield mode 5, translated B toggles the alternate shield-art selector."
+      ]
+    },
+    {
+      "address": 26826,
+      "address_hex": "$0068CA",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "In pause mode 6, translated P toggles pose-sound service for the pause display."
+      ]
+    },
+    {
+      "address": 26860,
+      "address_hex": "$0068EC",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "Translated J toggles MessageSpeakerPoseBias between 0 and 12."
+      ]
+    },
+    {
+      "address": 26892,
+      "address_hex": "$00690C",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "AUXILIARY KEY MESSAGES: GATED MATCHING AND WEIGHTED RESET",
+        "WHAT THE PLAYER SEES:",
+        "Help or a recognized sequence displays an auxiliary message.",
+        "A second weighted warning request re-enters startup.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Require no active auxiliary hold and mode 1 or 3. Help uses",
+        "HumanPlayerCount+HumanControlledFighters[1], normally 0..3.",
+        "Otherwise compare exactly 20 longwords, assigning IDs 4..23.",
+        "Add the selected reset-weight byte to word $628; only IDs 5/6",
+        "have weight one. A signed result greater than 1 enters warm",
+        "startup before loading 250 into the message countdown. Other",
+        "accepted messages select speed 2 and consume the key. The",
+        "countdown decrements only on its eligible mode-1 service path.",
+        "Ordinary F1/F2 game restart leaves $628 intact; warm startup",
+        "clears it at $18DE even when one-time initialization is skipped.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "AUXILIARY KEY MESSAGES: GATED MATCHING AND WEIGHTED RESET",
+        "WHAT THE PLAYER SEES:",
+        "Help or a recognized sequence displays an auxiliary message.",
+        "A second weighted warning request re-enters startup.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Require no active auxiliary hold and mode 1 or 3. Help uses",
+        "HumanPlayerCount+HumanControlledFighters[1], normally 0..3.",
+        "Otherwise compare exactly 20 longwords, assigning IDs 4..23.",
+        "Add the selected reset-weight byte to word $628; only IDs 5/6",
+        "have weight one. A signed result greater than 1 enters warm",
+        "startup before loading 250 into the message countdown. Other",
+        "accepted messages select speed 2 and consume the key. The",
+        "countdown decrements only on its eligible mode-1 service path.",
+        "Ordinary F1/F2 game restart leaves $628 intact; warm startup",
+        "clears it at $18DE even when one-time initialization is skipped.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "SELECT AN AUXILIARY MESSAGE",
+        "Require no active auxiliary hold and game mode 1 or 3. Help chooses an ID",
+        "from the participant state; otherwise scan twenty packed key signatures for",
+        "message IDs 4..23."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 26920,
+      "address_hex": "$006928",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "Help uses HumanPlayerCount plus the player-1 human flag; other keys start the signature scan at ID 4."
+      ]
+    },
+    {
+      "address": 26956,
+      "address_hex": "$00694C",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "Compare exactly twenty longwords. The following $FFFFFFFF sentinel is not part of the scan."
+      ]
+    },
+    {
+      "address": 26976,
+      "address_hex": "$006960",
+      "old_source_comments": [
+        "Commit the accepted auxiliary-message ID before applying its reset weight.",
+        "Ordinary Help selects 0..3; the keyboard signature table selects 4..23.",
+        "Special ID24 has a separate disk-status producer."
+      ],
+      "old_maintained_disassembly_comments": [
+        "Commit the accepted auxiliary-message ID before applying its reset weight.",
+        "Ordinary Help selects 0..3; the keyboard signature table selects 4..23.",
+        "Special ID24 has a separate disk-status producer."
+      ],
+      "new_banner": [
+        "COMMIT THE AUXILIARY MESSAGE AND ITS RESET WEIGHT",
+        "Store the message ID, add its weight to KeyboardResetWarningCount and enter",
+        "warm startup if the signed count is greater than one. Otherwise load a 250",
+        "tick message hold, select speed 2, redraw the badge and consume the command."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 27028,
+      "address_hex": "$006994",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "TOGGLE MUSIC PLAYBACK",
+        "F3 stops all audio/music when music is enabled. When disabled, it sets the",
+        "music-enable byte and calls the normal music-enable routine."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 27066,
+      "address_hex": "$0069BA",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "TOGGLE SAMPLED SOUND EFFECTS",
+        "F4 flips SoundEffectsEnabled between zero and one. This is separate from the",
+        "music playback byte."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 27090,
+      "address_hex": "$0069D2",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "START COMMANDS: REQUEST NOW, REBUILD THE EXCEPTION FRAME LATER",
+        "WHAT THE PLAYER SEES:",
+        "F1/F2 select one/two humans; joystick fire can start a demo.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The ordinary keyboard path requires unsigned master low byte",
+        ">=25 before F1/F2 or its no-human joystick fallback. This is",
+        "a repeating low-byte gate, not a one-time startup stopwatch.",
+        "A consumed earlier command also reaches the joystick fallback",
+        "without that gate. Existing human flags suppress joystick start.",
+        "Write the new human flags and set GameRestartRequested=$01.",
+        "VBlank sees it at $104E, replaces A7 with $500 and constructs",
+        "an RTE frame with SR=$2000 and PC=RestartGame ($AD4).",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "START COMMANDS: REQUEST NOW, REBUILD THE EXCEPTION FRAME LATER",
+        "WHAT THE PLAYER SEES:",
+        "F1/F2 select one/two humans; joystick fire can start a demo.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The ordinary keyboard path requires unsigned master low byte",
+        ">=25 before F1/F2 or its no-human joystick fallback. This is",
+        "a repeating low-byte gate, not a one-time startup stopwatch.",
+        "A consumed earlier command also reaches the joystick fallback",
+        "without that gate. Existing human flags suppress joystick start.",
+        "Write the new human flags and set GameRestartRequested=$01.",
+        "VBlank sees it at $104E, replaces A7 with $500 and constructs",
+        "an RTE frame with SR=$2000 and PC=RestartGame ($AD4).",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "CHECK GAME-START COMMANDS",
+        "After the unsigned low master-tick byte reaches 25, F2 requests two humans",
+        "and F1 requests one human. With no current humans, joystick fire can select",
+        "the same starts. The request is completed later by VBlank restart handling."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 27142,
+      "address_hex": "$006A06",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "REQUEST A NEW GAME THROUGH THE VBLANK HANDOFF",
+        "Store the two human-control flags, set GameRestartRequested, clear the command",
+        "delay and clear the two newest history bytes. VBlank later builds an exception",
+        "frame that resumes at RestartGame."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 27174,
+      "address_hex": "$006A26",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "CONSUME ONE KEYBOARD COMMAND",
+        "Clear the command-delay byte and only the newest key-history byte, then continue",
+        "to the no-human joystick-start check."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 27182,
+      "address_hex": "$006A2E",
+      "old_source_comments": [
+        "This path tests human flags, not GameMode; earlier consumed commands can also enter it."
+      ],
+      "old_maintained_disassembly_comments": [
+        "This path tests human flags, not GameMode; earlier consumed commands can also enter it."
+      ],
+      "new_banner": [
+        "ALLOW JOYSTICK FIRE TO START WHEN NO HUMANS ARE ACTIVE",
+        "If either human flag is already nonzero, return. Otherwise player-slot-0 fire",
+        "requests one human; player-slot-1 fire requests two humans."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 27212,
+      "address_hex": "$006A4C",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "PACK FOUR RECENT TRANSLATED KEY BYTES",
+        "HOW THE DATA IS REPRESENTED:",
+        "A1 points to RecentKeyHistory. Four byte loads and three shifts",
+        "build [A1+3,A1+2,A1+1,A1] in D0, stored as a longword at $976.",
+        "D0 is clobbered; A1 is unchanged. No characters are translated",
+        "here: translation already happened in the keyboard sampler.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "PACK FOUR RECENT TRANSLATED KEY BYTES",
+        "HOW THE DATA IS REPRESENTED:",
+        "A1 points to RecentKeyHistory. Four byte loads and three shifts",
+        "build [A1+3,A1+2,A1+1,A1] in D0, stored as a longword at $976.",
+        "D0 is clobbered; A1 is unchanged. No characters are translated",
+        "here: translation already happened in the keyboard sampler.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "PACK FOUR TRANSLATED KEY-HISTORY BYTES",
+        "A1 points to RecentKeyHistory. Build the big-endian longword from offsets",
+        "3,2,1,0 and store it in PackedRecentKeyHistory. No key translation occurs here."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 27240,
+      "address_hex": "$006A68",
+      "old_source_comments": [
+        "------------------------------------------------------------------------------",
+        "TWENTY PACKED AUXILIARY-MESSAGE SIGNATURES",
+        "WHAT THE PLAYER SEES:",
+        "Particular key histories select the game's hidden messages.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Twenty big-endian longwords correspond to message IDs 4..23.",
+        "Each byte includes the press/release state; these are not",
+        "four ASCII characters. The following $FFFFFFFF at $6AB8 is",
+        "outside the counted scan. Preserve it as separate stored data.",
+        "The 28 reset weights begin at $6ABC; only entries 5/6 are one.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_maintained_disassembly_comments": [
+        "------------------------------------------------------------------------------",
+        "TWENTY PACKED AUXILIARY-MESSAGE SIGNATURES",
+        "WHAT THE PLAYER SEES:",
+        "Particular key histories select the game's hidden messages.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Twenty big-endian longwords correspond to message IDs 4..23.",
+        "Each byte includes the press/release state; these are not",
+        "four ASCII characters. The following $FFFFFFFF at $6AB8 is",
+        "outside the counted scan. Preserve it as separate stored data.",
+        "The 28 reset weights begin at $6ABC; only entries 5/6 are one.",
+        "------------------------------------------------------------------------------"
+      ],
+      "new_banner": [
+        "AUXILIARY-MESSAGE KEY SIGNATURES",
+        "Twenty big-endian longwords map to message IDs 4..23. Each byte includes its",
+        "press/release bit; the values are not four ASCII characters."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 27320,
+      "address_hex": "$006AB8",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [],
+      "new_comments": [
+        "Stored $FFFFFFFF sentinel after the twenty signatures; the counted scan never reads it."
+      ]
+    },
+    {
+      "address": 27324,
+      "address_hex": "$006ABC",
+      "old_source_comments": [],
+      "old_maintained_disassembly_comments": [],
+      "new_banner": [
+        "AUXILIARY-MESSAGE RESET WEIGHTS",
+        "Twenty-eight bytes are indexed by message ID. Only IDs 5 and 6 have weight one;",
+        "all other stored weights are zero."
+      ],
+      "new_comments": []
+    }
+  ],
+  "removed_directives": [
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 114,
+      "text": "BANNER $005B42 PAUSE-MODE ANIMATED FIGHTER DISPLAY"
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 115,
+      "text": "BANNER $005B42 Normal round progress stops while scripted fighter poses are drawn."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 116,
+      "text": "BANNER $005B42 Save the three positions and facings at $8EC before the display;"
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 117,
+      "text": "BANNER $005B42 drawing repeats each fighter with an added X offset."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 118,
+      "text": "BANNER $005B42 Leaving pause restores those fields, restarts idle and selects mode 1."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 122,
+      "text": "BANNER $005C82 RESTORE FIGHTERS AFTER PAUSE"
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 123,
+      "text": "BANNER $005C82 Restore the three X bytes at $8EC and facing bytes at $8EF."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 124,
+      "text": "BANNER $005C82 Force move zero, clear requested moves and select fight mode 1."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 125,
+      "text": "BANNER $005C82 Fighters return to their saved places, but their old animation"
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 126,
+      "text": "BANNER $005C82 cursors are not restored."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 173,
+      "text": "COMMENT $0066E4 Residual signed tick check: the preceding unconditional JMP skips it."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 174,
+      "text": "COMMENT $0066E4 No ordinary entry is established."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 176,
+      "text": "COMMENT $00672C F6..F10 select speed-table indices 0..4. F10 selects threshold 6."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 177,
+      "text": "COMMENT $00672C This changes global pacing; it does not freeze the computer fighters."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 199,
+      "text": "COMMENT $006960 Commit the accepted auxiliary-message ID before applying its reset weight."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 200,
+      "text": "COMMENT $006960 Ordinary Help selects 0..3; the keyboard signature table selects 4..23."
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 201,
+      "text": "COMMENT $006960 Special ID24 has a separate disk-status producer."
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 6,
+      "text": "BANNER $00001B5E READ BOTH JOYSTICKS INTO PLAYER INPUT BYTES"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 7,
+      "text": "BANNER $00001B5E WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 8,
+      "text": "BANNER $00001B5E   Direction and Fire select a movement or attack."
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 9,
+      "text": "BANNER $00001B5E HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 10,
+      "text": "BANNER $00001B5E   Read JOY0DAT and JOY1DAT separately. CIAA supplies one Fire bit"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 11,
+      "text": "BANNER $00001B5E   for each port. Normalize each result to a five-bit table index."
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 12,
+      "text": "BANNER $00001B5E   Controller 0 is stored for player slot 1 at $851; controller 1"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 13,
+      "text": "BANNER $00001B5E   is stored for player slot 0 at $850. These are ordered reads."
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 17,
+      "text": "BANNER $00001B76 READ CONTROLLER 1 FOR PLAYER SLOT 0"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 18,
+      "text": "BANNER $00001B76   JOY1DAT and CIAA bit 7 are packed and stored at $850. This"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 19,
+      "text": "BANNER $00001B76   routine only samples hardware; it does not check game mode or"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 20,
+      "text": "BANNER $00001B76   whether the player slot is enabled."
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 22,
+      "text": "BANNER $00001B8E PACK DIRECTION AND FIRE INTO A FIVE-BIT MAP INDEX"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 23,
+      "text": "BANNER $00001B8E INPUT:"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 24,
+      "text": "BANNER $00001B8E   D0.W is JOYxDAT. D7 bit 7 is the selected active-low Fire line."
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 25,
+      "text": "BANNER $00001B8E OUTPUT:"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 26,
+      "text": "BANNER $00001B8E   D0.W is 0..31. Bits 0..3 encode direction terms and bit 4 is"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 27,
+      "text": "BANNER $00001B8E   set when Fire is pressed. The caller uses this value as a move"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 28,
+      "text": "BANNER $00001B8E   table index. D1-D3 and D7 are scratch."
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 30,
+      "text": "BANNER $00001B94 NORMALIZE THE JOYSTICK SWITCH POLARITIES"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 31,
+      "text": "BANNER $00001B94   The Amiga direction and Fire signals do not use the same"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 32,
+      "text": "BANNER $00001B94   polarity. Build the four direction terms, add the selected"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 33,
+      "text": "BANNER $00001B94   Fire line, then XOR $1F. Neutral maps to $0F without Fire and"
+    },
+    {
+      "path": "disassembly/annotations/editorial-input-animation.cnf",
+      "line": 34,
+      "text": "BANNER $00001B94   $1F with Fire; both entries request move zero in the fight maps."
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 46,
+      "text": "BANNER $001A48 INPUT: KEYBOARD EVENTS AND BOTH JOYSTICK PORTS"
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 47,
+      "text": "BANNER $001A48 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 48,
+      "text": "BANNER $001A48   Keyboard shortcuts and joystick controls remain responsive"
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 49,
+      "text": "BANNER $001A48   while the video interrupt services the game."
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 50,
+      "text": "BANNER $001A48 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 51,
+      "text": "BANNER $001A48   Keyboard serial bytes are rotated, inverted and translated"
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 52,
+      "text": "BANNER $001A48   through the byte table at $1ADE. Bit 7 records key release;"
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 53,
+      "text": "BANNER $001A48   press events enter the recent-key history at $986."
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 54,
+      "text": "BANNER $001A48   Joystick state is sampled into two five-bit command codes."
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 55,
+      "text": "BANNER $001A48 IMPLEMENTATION:"
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 56,
+      "text": "BANNER $001A48   Reads CIA serial data, acknowledges keyboard handshaking,"
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 57,
+      "text": "BANNER $001A48   calls ReadJoystickPorts, then acknowledges INTREQ sources."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 17,
+      "text": "COMMENT $001A48 INTREQR bit 3 is the shared PORTS request, not a CIA serial-source status bit; no CIA ICR read occurs here."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 19,
+      "text": "COMMENT $001A56 MOVEQ clears all of D0 before the byte transform; the following duplicate comparison is nevertheless word-sized."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 24,
+      "text": "BANNER $001AA2 EVERY KEYBOARD PATH REACHES BOTH JOYSTICK SAMPLES"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 25,
+      "text": "BANNER $001AA2 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 26,
+      "text": "BANNER $001AA2   The physical controller samples refresh even when no keyboard"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 27,
+      "text": "BANNER $001AA2   request is pending or the decoded raw event repeats the last one."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 28,
+      "text": "BANNER $001AA2 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 29,
+      "text": "BANNER $001AA2   Write the entire CIAA_CRA byte as $40, call ReadJoystickPorts,"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 30,
+      "text": "BANNER $001AA2   execute the fixed twelve-MULU sequence, then clear CIAA_CRA."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 31,
+      "text": "BANNER $001AA2   The previous CRA byte is neither saved nor restored. Only the"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 32,
+      "text": "BANNER $001AA2   earlier accepted-event path changes A0/A1 to $986/$1ADE."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 33,
+      "text": "BANNER $001AA2   This is instruction-order evidence, not measured pulse timing."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 35,
+      "text": "BANNER $001AB0 KEYBOARD ACKNOWLEDGEMENT HOLD: TWELVE WORD MULTIPLIES"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 36,
+      "text": "BANNER $001AB0 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 37,
+      "text": "BANNER $001AB0   The keyboard handshake contains work between its two CRA writes."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 38,
+      "text": "BANNER $001AB0 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 39,
+      "text": "BANNER $001AB0   D0.W and D1.W start at $7FFE. Each MULU consumes the current"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 40,
+      "text": "BANNER $001AB0   D0 low word and fixed D1 low word, overwriting all of D0."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 41,
+      "text": "BANNER $001AB0   Twelve products leave D0.L=$07FFE000; they are not repeated"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 42,
+      "text": "BANNER $001AB0   multiplication of the previous full 32-bit product. The call"
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 43,
+      "text": "BANNER $001AB0   to sample both controllers already ran while CRA was $40."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 45,
+      "text": "COMMENT $001ACE Whole-byte clear leaves CIAA_CRA zero; the preceding $40 write did not save the former settings."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 46,
+      "text": "COMMENT $001AD4 $0809 has SETCLR clear: request clear for RBF, PORTS and TBE. VERTB was acknowledged by the caller at $F92."
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 56,
+      "text": "COMMENT $001BC2 XOR all five packed bits: invert active-high directions and the active-low fire line together."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 69,
+      "text": "BANNER $001A56 KEYBOARD INPUT: SERIAL EVENT TO GAME-SPECIFIC CODE"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 70,
+      "text": "BANNER $001A56 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 71,
+      "text": "BANNER $001A56   Physical key presses and releases feed game options and text."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 72,
+      "text": "BANNER $001A56 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 73,
+      "text": "BANNER $001A56   Read CIAA_SDR, rotate its byte right once and complement it."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 74,
+      "text": "BANNER $001A56   Compare the complete raw event with PreviousRawKeyboardEvent;"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 75,
+      "text": "BANNER $001A56   an identical event is ignored. Translate raw AND $7F through"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 76,
+      "text": "BANNER $001A56   the 128-byte table, then restore raw bit 7 as the release bit."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 77,
+      "text": "BANNER $001A56   The translated values are game codes, not ASCII characters."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 79,
+      "text": "BANNER $001A92 FIVE HISTORY BYTES, FOUR BYTES USED BY COMMAND MATCHING"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 80,
+      "text": "BANNER $001A92 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 81,
+      "text": "BANNER $001A92   Short sequences can request effects or show auxiliary messages."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 82,
+      "text": "BANNER $001A92 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 83,
+      "text": "BANNER $001A92   Only a translated event with bit 7 clear shifts old bytes"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 84,
+      "text": "BANNER $001A92   [0..3] to [1..4]. Every accepted event replaces byte 0."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 85,
+      "text": "BANNER $001A92   Releases therefore overwrite byte 0 without shifting, even"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 86,
+      "text": "BANNER $001A92   when another key was the most recent press. A $FF table entry"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 87,
+      "text": "BANNER $001A92   also has bit 7 set and follows the no-shift path."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 88,
+      "text": "BANNER $001A92   The command packer uses bytes 3,2,1,0; byte 4 is not packed."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 90,
+      "text": "BANNER $001ADE RAW-POSITION TO GAME-CODE TRANSLATION TABLE"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 91,
+      "text": "BANNER $001ADE WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 92,
+      "text": "BANNER $001ADE   Function keys and letter positions select options consistently"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 93,
+      "text": "BANNER $001ADE   with this built-in mapping, independent of an OS text keymap."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 94,
+      "text": "BANNER $001ADE HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 95,
+      "text": "BANNER $001ADE   Exactly 128 bytes, indexed by raw key position. $FF is an"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 96,
+      "text": "BANNER $001ADE   unmapped result. Raw $50..$59 (F1..F10) map to $3B..$44."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 97,
+      "text": "BANNER $001ADE   Raw $40 (Space) maps to $39; raw $5F (Help) maps to $62."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 98,
+      "text": "BANNER $001ADE   Letter names in the guide use QWERTY physical positions;"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 99,
+      "text": "BANNER $001ADE   national keycap legends can differ. Preserve release bit 7."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 101,
+      "text": "BANNER $006674 FIVE SPEED KEYS AND ONE PADDING BYTE"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 102,
+      "text": "BANNER $006674 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 103,
+      "text": "BANNER $006674   F6 through F10 select speed indices 0 through 4 when enabled."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 104,
+      "text": "BANNER $006674 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 105,
+      "text": "BANNER $006674   Five game-code bytes $40..$44 are scanned from index 4 down."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 106,
+      "text": "BANNER $006674   The trailing zero is padding, not a sixth speed key. Modes"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 107,
+      "text": "BANNER $006674   5,7,8 skip this scan. Index 5 in the separate pacing table"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 108,
+      "text": "BANNER $006674   is not selectable by this five-key loop."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 110,
+      "text": "BANNER $0066B8 FREEZE SIGNATURE AND EARLY UNFREEZE HANDLING"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 111,
+      "text": "BANNER $0066B8 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 112,
+      "text": "BANNER $0066B8   Foreground execution can park while interrupt services continue."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 113,
+      "text": "BANNER $0066B8 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 114,
+      "text": "BANNER $0066B8   Packed $A19392AC is F-up,R-up,E-up,Z-up on QWERTY positions."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 115,
+      "text": "BANNER $0066B8   It sets MainExecutionFrozen. If already frozen, a nonzero"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 116,
+      "text": "BANNER $0066B8   newest history byte clears the flag before ordinary command"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 117,
+      "text": "BANNER $0066B8   delay checks. Both paths consume byte 0. VBlank performs the"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 118,
+      "text": "BANNER $0066B8   saved-PC substitution; mode-6 pause is a different mechanism."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 120,
+      "text": "BANNER $0066CE COMMAND DELAY COUNTS ELIGIBLE SERVICE CALLS"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 121,
+      "text": "BANNER $0066CE WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 122,
+      "text": "BANNER $0066CE   Consumed commands do not immediately repeat each service call."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 123,
+      "text": "BANNER $0066CE HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 124,
+      "text": "BANNER $0066CE   Below 3, increment the byte at $60E and return. Ordinary"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 125,
+      "text": "BANNER $0066CE   decoding begins on the fourth eligible call after a clear."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 126,
+      "text": "BANNER $0066CE   Bonus modes 5/7 first reject even master-tick values. Freeze"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 127,
+      "text": "BANNER $0066CE   handling precedes this delay. The $66E4 block follows an"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 128,
+      "text": "BANNER $0066CE   unconditional JMP and has no established incoming reference."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 130,
+      "text": "BANNER $006756 EXTRA MUSIC SERVICES FROM A PACKED KEY SIGNATURE"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 131,
+      "text": "BANNER $006756 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 132,
+      "text": "BANNER $006756   A matching key history can advance the music service more often."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 133,
+      "text": "BANNER $006756 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 134,
+      "text": "BANNER $006756   $A19E9F14 means F-up,A-up,S-up,T-down. It calls ServiceMusicTick"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 135,
+      "text": "BANNER $006756   three times, then falls through to later command checks."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 136,
+      "text": "BANNER $006756   No persistent speed flag is set and this path does not consume"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 137,
+      "text": "BANNER $006756   the newest byte. If the signature remains present on another"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 138,
+      "text": "BANNER $006756   eligible call, it can run again; the music service's own gates"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 139,
+      "text": "BANNER $006756   still apply. Do not equate three calls with three audible notes."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 140,
+      "text": "BANNER $006756   Active music can overwrite A1 with an envelope/event cursor."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 141,
+      "text": "BANNER $006756   This caller does not reload RecentKeyHistory before later"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 142,
+      "text": "BANNER $006756   single-key tests using (A1). Those reads can therefore address"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 143,
+      "text": "BANNER $006756   music data; packed-signature tests use cached longword $976."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 145,
+      "text": "BANNER $00676E KEYBOARD CIA PORT BIT-1 TOGGLE"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 146,
+      "text": "BANNER $00676E WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 147,
+      "text": "BANNER $00676E   A keyboard option changes the shared hardware control bit."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 148,
+      "text": "BANNER $00676E HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 149,
+      "text": "BANNER $00676E   F-up,I-up,L-up,T-down toggles word $630. Zero becomes one"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 150,
+      "text": "BANNER $00676E   with CIAA_PRA bit 1 cleared; nonzero becomes zero with it set."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 151,
+      "text": "BANNER $00676E   This word tracks this keyboard path, not all hardware writes."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 152,
+      "text": "BANNER $00676E   Music command handlers can change the bit without updating it."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 154,
+      "text": "BANNER $0067A4 KEY SEQUENCES REQUEST SCENERY THROUGH THE EXISTING SCHEDULER"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 155,
+      "text": "BANNER $0067A4 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 156,
+      "text": "BANNER $0067A4   Key signatures request the visitor, fish, birds or periscope."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 157,
+      "text": "BANNER $0067A4 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 158,
+      "text": "BANNER $0067A4   PAC uses only the low three history bytes; FISH and BIRD use"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 159,
+      "text": "BANNER $0067A4   four. Their last event is a press. PERI matches four releases."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 160,
+      "text": "BANNER $0067A4   The code stores $FFFF into the corresponding request word;"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 161,
+      "text": "BANNER $0067A4   it does not directly draw or bypass the scenery mode gates."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 162,
+      "text": "BANNER $0067A4   TITL is a separate four-key signature entering warm startup."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 174,
+      "text": "BANNER $00687A LANGUAGE AND MODE-SPECIFIC PRESENTATION OPTIONS"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 175,
+      "text": "BANNER $00687A WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 176,
+      "text": "BANNER $00687A   Commands select text language, speaker style and bonus options."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 177,
+      "text": "BANNER $00687A HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 178,
+      "text": "BANNER $00687A   GERM selects German; the low-two-byte UK suffix selects English."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 179,
+      "text": "BANNER $00687A   B toggles the alternate shield graphic only in mode 5; P toggles"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 180,
+      "text": "BANNER $00687A   pose sounds only in mode 6. J changes MessageSpeakerPoseBias"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 181,
+      "text": "BANNER $00687A   between 0 and 12. These game codes are $30,$19,$24 respectively."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 182,
+      "text": "BANNER $00687A   Language flags select message tables, not a new keyboard map."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 184,
+      "text": "BANNER $00690C AUXILIARY KEY MESSAGES: GATED MATCHING AND WEIGHTED RESET"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 185,
+      "text": "BANNER $00690C WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 186,
+      "text": "BANNER $00690C   Help or a recognized sequence displays an auxiliary message."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 187,
+      "text": "BANNER $00690C   A second weighted warning request re-enters startup."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 188,
+      "text": "BANNER $00690C HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 189,
+      "text": "BANNER $00690C   Require no active auxiliary hold and mode 1 or 3. Help uses"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 190,
+      "text": "BANNER $00690C   HumanPlayerCount+HumanControlledFighters[1], normally 0..3."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 191,
+      "text": "BANNER $00690C   Otherwise compare exactly 20 longwords, assigning IDs 4..23."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 192,
+      "text": "BANNER $00690C   Add the selected reset-weight byte to word $628; only IDs 5/6"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 193,
+      "text": "BANNER $00690C   have weight one. A signed result greater than 1 enters warm"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 194,
+      "text": "BANNER $00690C   startup before loading 250 into the message countdown. Other"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 195,
+      "text": "BANNER $00690C   accepted messages select speed 2 and consume the key. The"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 196,
+      "text": "BANNER $00690C   countdown decrements only on its eligible mode-1 service path."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 197,
+      "text": "BANNER $00690C   Ordinary F1/F2 game restart leaves $628 intact; warm startup"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 198,
+      "text": "BANNER $00690C   clears it at $18DE even when one-time initialization is skipped."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 200,
+      "text": "BANNER $0069D2 START COMMANDS: REQUEST NOW, REBUILD THE EXCEPTION FRAME LATER"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 201,
+      "text": "BANNER $0069D2 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 202,
+      "text": "BANNER $0069D2   F1/F2 select one/two humans; joystick fire can start a demo."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 203,
+      "text": "BANNER $0069D2 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 204,
+      "text": "BANNER $0069D2   The ordinary keyboard path requires unsigned master low byte"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 205,
+      "text": "BANNER $0069D2   >=25 before F1/F2 or its no-human joystick fallback. This is"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 206,
+      "text": "BANNER $0069D2   a repeating low-byte gate, not a one-time startup stopwatch."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 207,
+      "text": "BANNER $0069D2   A consumed earlier command also reaches the joystick fallback"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 208,
+      "text": "BANNER $0069D2   without that gate. Existing human flags suppress joystick start."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 209,
+      "text": "BANNER $0069D2   Write the new human flags and set GameRestartRequested=$01."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 210,
+      "text": "BANNER $0069D2   VBlank sees it at $104E, replaces A7 with $500 and constructs"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 211,
+      "text": "BANNER $0069D2   an RTE frame with SR=$2000 and PC=RestartGame ($AD4)."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 213,
+      "text": "BANNER $006A68 TWENTY PACKED AUXILIARY-MESSAGE SIGNATURES"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 214,
+      "text": "BANNER $006A68 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 215,
+      "text": "BANNER $006A68   Particular key histories select the game's hidden messages."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 216,
+      "text": "BANNER $006A68 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 217,
+      "text": "BANNER $006A68   Twenty big-endian longwords correspond to message IDs 4..23."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 218,
+      "text": "BANNER $006A68   Each byte includes the press/release state; these are not"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 219,
+      "text": "BANNER $006A68   four ASCII characters. The following $FFFFFFFF at $6AB8 is"
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 220,
+      "text": "BANNER $006A68   outside the counted scan. Preserve it as separate stored data."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 221,
+      "text": "BANNER $006A68   The 28 reset weights begin at $6ABC; only entries 5/6 are one."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 236,
+      "text": "COMMENT $006756 Packed QWERTY positions F-up,A-up,S-up,T-down; not an ASCII word."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 238,
+      "text": "COMMENT $0067F4 This PERI signature requires the final release, unlike FISH and BIRD."
+    },
+    {
+      "path": "disassembly/annotations/keyboard-controls.cnf",
+      "line": 242,
+      "text": "COMMENT $006A2E This path tests human flags, not GameMode; earlier consumed commands can also enter it."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 105,
+      "text": "BANNER $005B6E ------------------------------------------------------------------------------"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 106,
+      "text": "BANNER $005B6E PAUSE FIGHTERS: BORROW POSITIONS AND FACINGS FOR THE SCRIPT"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 107,
+      "text": "BANNER $005B6E WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 108,
+      "text": "BANNER $005B6E   The three fighters move to the pause presentation and run its move script."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 109,
+      "text": "BANNER $005B6E HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 110,
+      "text": "BANNER $005B6E   Visit slots 2,1,0. Save each X/facing byte, install its pause X, clear"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 111,
+      "text": "BANNER $005B6E   its visible pose, load the first requested move and force active move 0."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 112,
+      "text": "BANNER $005B6E   Pause exit restores saved X/facing but forces move 0 again; it does not"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 113,
+      "text": "BANNER $005B6E   restore the previous animation cursor or the complete fighter state."
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 114,
+      "text": "BANNER $005B6E ------------------------------------------------------------------------------"
+    },
+    {
+      "path": "disassembly/annotations/label-audit-control.cnf",
+      "line": 149,
+      "text": "COMMENT $005C4E Ordinary slot order is 2,1,0; SequenceFighterSlot is decremented after each update."
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 48,
+      "text": "BANNER $00667A KEYBOARD COMMANDS, FREEZE AND GAME OPTIONS"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 49,
+      "text": "BANNER $00667A WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 50,
+      "text": "BANNER $00667A   Keyboard commands select speed, sound/music options, game start"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 51,
+      "text": "BANNER $00667A   and several display or novelty effects. Their availability"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 52,
+      "text": "BANNER $00667A   depends on the current game mode and recent key history."
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 53,
+      "text": "BANNER $00667A HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 54,
+      "text": "BANNER $00667A   The input sampler maintains translated press/release bytes at"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 55,
+      "text": "BANNER $00667A   $986. A1 points there; $6A4C packs four bytes into $976 with the"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 56,
+      "text": "BANNER $00667A   newest in the least-significant byte. Comparisons are against"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 57,
+      "text": "BANNER $00667A   these translated codes, not ASCII. This routine is called from"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 58,
+      "text": "BANNER $00667A   VBlank; it has several shared RTS exits and can transfer to"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 59,
+      "text": "BANNER $00667A   startup/restart paths, so it is not a pure input-to-move mapper."
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 60,
+      "text": "BANNER $00667A   In modes 5 and 7, the service is gated by the low VBlank bit."
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 65,
+      "text": "BANNER $006A4C PACK FOUR RECENT TRANSLATED KEY BYTES"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 66,
+      "text": "BANNER $006A4C HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 67,
+      "text": "BANNER $006A4C   A1 points to RecentKeyHistory. Four byte loads and three shifts"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 68,
+      "text": "BANNER $006A4C   build [A1+3,A1+2,A1+1,A1] in D0, stored as a longword at $976."
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 69,
+      "text": "BANNER $006A4C   D0 is clobbered; A1 is unchanged. No characters are translated"
+    },
+    {
+      "path": "disassembly/annotations/program-services.cnf",
+      "line": 70,
+      "text": "BANNER $006A4C   here: translation already happened in the keyboard sampler."
+    },
+    {
+      "path": "disassembly/annotations/round-outcome-contracts.cnf",
+      "line": 45,
+      "text": "BANNER $00618A ACCEPT PAUSE: FLAGS ARE THE CALLER CONTRACT"
+    },
+    {
+      "path": "disassembly/annotations/round-outcome-contracts.cnf",
+      "line": 46,
+      "text": "BANNER $00618A WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/round-outcome-contracts.cnf",
+      "line": 47,
+      "text": "BANNER $00618A   A permitted key/fire request toggles pause with a short cooldown."
+    },
+    {
+      "path": "disassembly/annotations/round-outcome-contracts.cnf",
+      "line": 48,
+      "text": "BANNER $00618A HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/round-outcome-contracts.cnf",
+      "line": 49,
+      "text": "BANNER $00618A   Clear only the newest history byte and set cooldown 25. D0.W=0,"
+    },
+    {
+      "path": "disassembly/annotations/round-outcome-contracts.cnf",
+      "line": 50,
+      "text": "BANNER $00618A   Z=1 means accepted. Ordinary rejection sets D0.W=1, Z=0."
+    },
+    {
+      "path": "disassembly/annotations/round-outcome-contracts.cnf",
+      "line": 51,
+      "text": "BANNER $00618A   A pre-existing nonzero cooldown returns after TST.B: all of D0"
+    },
+    {
+      "path": "disassembly/annotations/round-outcome-contracts.cnf",
+      "line": 52,
+      "text": "BANNER $00618A   is retained and N follows the cooldown's high bit. Every path"
+    },
+    {
+      "path": "disassembly/annotations/round-outcome-contracts.cnf",
+      "line": 53,
+      "text": "BANNER $00618A   preserves X; word writes preserve D0's incoming upper word."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 65,
+      "text": "BANNER $005B30 PAUSE DISPLAY: FIXED ANCHORS AND A THIRTEEN-MOVE SCRIPT"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 66,
+      "text": "BANNER $005B30 WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 67,
+      "text": "BANNER $005B30   Six fighter copies perform a repeating demonstration in pause."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 68,
+      "text": "BANNER $005B30 HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 69,
+      "text": "BANNER $005B30   Three coarse-X anchors are 76,56,36. The thirteen move bytes"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 70,
+      "text": "BANNER $005B30   at $5B33 are selected only when frame flag $10 allows a new"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 71,
+      "text": "BANNER $005B30   sequence. Each fighter has its own cursor at $7CC+slot."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 72,
+      "text": "BANNER $005B30   The copy offsets are 30,68,104 coarse units for slots 0,1,2."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 73,
+      "text": "BANNER $005B30   These are requested move IDs, not drawing-pose IDs."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 94,
+      "text": "BANNER $00615A PAUSE TOGGLE: ACCEPTANCE RETURNED IN THE Z FLAG"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 95,
+      "text": "BANNER $00615A WHAT THE PLAYER SEES:"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 96,
+      "text": "BANNER $00615A   The pause key toggles the display; fire can also leave pause."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 97,
+      "text": "BANNER $00615A HOW THE DATA IS REPRESENTED:"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 98,
+      "text": "BANNER $00615A   Accept translated key byte $39, or joystick fire while mode 6."
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 99,
+      "text": "BANNER $00615A   Clear key history and load a 25-service-tick cooldown. Z=1"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 100,
+      "text": "BANNER $00615A   signals acceptance to callers using BNE. A nonzero cooldown"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 101,
+      "text": "BANNER $00615A   returns Z=0 without defining a fresh D0 value. Do not treat"
+    },
+    {
+      "path": "disassembly/annotations/round-results.cnf",
+      "line": 102,
+      "text": "BANNER $00615A   every return as a conventional boolean result in D0."
+    }
+  ]
+}

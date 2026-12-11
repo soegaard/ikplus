@@ -1,0 +1,248 @@
+IK+ Amiga reconstruction R29 — verification record
+Date: 2026-10-28 (Europe/Copenhagen)
+
+RESULT: PASS, WITH BOUNDED SETUP MISSES AND ONE DISCLOSED VERIFICATION RETRY
+
+SCOPE
+R29 executes the fifth ordinary-input investigation group from R26:
+alternate high-score source, actual nonzero rejection, near-bottom candidate
+setup, and the two natural browser drawing orders. The native emulator ran
+locally with ordinary controller inputs. No new game-RAM, register, PC, code,
+score, table, marker or random-state changes were used. AI was not frozen.
+There was no new ADF acquisition and no new exact-round-tie campaign.
+
+The runtime checkpoints retain the previously documented three NOPs at
+$180A..$180F in place of the retail disk-check JSR. Reconstructed assembly
+retains the original retail call. The special ID24 path is not exercised.
+
+BASELINE AND PRESERVATION
+  filename: ikplus-amiga-source-r28.zip
+  bytes: 229332298
+  SHA-256: d8bc0459ba03814d8dbe26177279161ec945dfd5b8f8bdd56d40dd896e14fb8e
+  Historical regular files: 1774
+  Historical paths retained: 1774 / 1774
+  Byte-identical historical files: 1766
+  Intentionally changed historical files: 8
+  Missing or nonregular replacements: 0
+
+All 1315 historical top-level runtime files remain byte-identical. Including
+the four nested runtime fixture files, 1319 files and 523030724 bytes were
+compared against the delivered R28 archive. Historical excluded attempts,
+reports and comparison records are retained unchanged.
+
+Only these historical files change:
+  README.md
+  source/ikplus.asm
+  disassembly/ikplus-annotated
+  tools/finish-source.py
+  tools/regenerate.py
+  docs/source-index.json
+  docs/assembly-constants.md
+  docs/assembly-constants.tsv
+
+FINAL READABLE SOURCE
+  path: source/ikplus.asm
+  bytes: 2349709
+  lines: 49196
+  SHA-256: 3af94cf1e304ae7f5d845840ffc649bde61f6e0e39aed0f7d59832321f8cf429
+
+The three new annotation fragments contain COMMENT records at 15 existing
+addresses. No labels, instruction operands, code/data boundaries or executable
+bytes change. All 10020 ordered instruction rows (address, mnemonic, operands
+and encoded bytes) are identical to those in the delivered R28 source.
+R26 zero-counter comments remain explicitly historical. Seven unresolved
+data fields remain unresolved.
+
+FULL REGENERATION
+Executed from the R29 project root:
+
+  python3 tools/regenerate.py \
+    --original /workspace/scratch/b68f8ee7a366/local-r25/r24-reference.bin \
+    --ira /workspace/scratch/b68f8ee7a366/local-r25/ira-amigaports/ira \
+    --assembler /workspace/scratch/b68f8ee7a366/local-r25/vasm/vasmm68k_mot \
+    --include-dir /workspace/scratch/b68f8ee7a366/local-r25/amiga-includes/Include
+
+  Final command status: PASS, exit 0.
+  PASS: source regenerated and byte-identically reassembled; historical
+  R19-R28 evidence and the R29 protocol, source contracts, snapshots and
+  counters verified.
+
+The pipeline regenerates the source/indexes, assembles the exact retail image,
+checks the retained historical reports, validates all R29 captures and the
+frozen plan/protocol/schedule identities, and checks topic semantics,
+cumulative coverage and the historical partition mapping.
+
+INDEPENDENT REASSEMBLY
+tools/verify.py also assembled to the separate build/r29-independent.bin:
+  vasm 2.0f
+  M68k/CPU32/ColdFire backend 2.8c
+  Motorola syntax module 3.19f
+  binary output module 2.4
+  options: -no-opt -Fbin -L <listing> -Lall
+
+  Reconstructed image: 362496 bytes
+  Retail reference:   362496 bytes
+  SHA-256 of both: 009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+  Byte-for-byte comparison: identical
+  Maintained label addresses: 2643 / 2643 match
+  Source assembly constants: 39 / 39 match
+  Selected audio include constants: 10 / 10 match
+  Independent command status: PASS, exit 0.
+
+  Decoded instruction starts: 10020
+  Decoded instruction bytes: 40378
+  Contiguous CPU spans: 98
+  Record-layout equates: 32
+  Banner addresses: 615
+  Instruction-layout SHA-256:
+    f43ffc13fc9fe5bd78bcf85c274d5741519a617df9df56ac9be886fb3f6012d2
+
+OFFLINE REGRESSION TESTS
+All commands were executed against the regenerated source; all exit codes 0.
+
+  python3 tests/test-highscore-replay.py
+    121 tests passed
+  python3 tests/test-highscore-candidates.py
+    59 tests passed
+  python3 tests/test-highscore-presentation.py
+    74 tests passed
+  python3 tests/test-rounds-replay.py
+    82 tests passed
+  python3 tests/test-round-inactivity.py
+    52 tests passed
+  python3 tests/test-round-ties.py
+    28 tests passed
+  python3 tests/test-phase1-replay.py
+    77 tests passed
+  python3 tests/test-phase1-scenery.py
+    14 tests passed
+  python3 tests/test-phase1-german.py
+    22 tests passed
+  python3 tests/test-phase1-auxiliary.py
+    38 tests passed
+  python3 tests/test-unvisited-regions.py
+    46 tests passed
+  python3 tests/test-ball-completion-replay.py --fixture tests/fixtures/ball-replay
+    49 tests passed
+  python3 tests/test-ball-completion-runtime.py
+    60 tests passed
+
+  Total: 722 tests passed (254 R29 tests and 468 retained tests).
+
+The tests mutate in-memory or disposable copies only, never canonical evidence
+or verification output. They do not run the emulator. The R29 protocol suite
+uses a clearly identified retained R28 keyboard trace for generic keyboard
+unit checks; it does not require a keyboard gameplay case or add that fixture
+to R29's coverage. Topic tests reject false source attribution, altered
+threshold/hold behavior, claimed bottom success for a miss, incorrect call
+order, false publication and changed PNG derivatives.
+
+ACTUAL EMULATOR EXECUTION
+  Core: vAmiga 4.3.6
+  Core commit: 42bdfa2f70c0f1a34d6bad74a378c021cf04e42a
+  Observer bytes: 11902824
+  Observer SHA-256:
+    f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9
+  Observer source and patch: unchanged.
+
+  New complete canonical captures: 31
+    score-source/rejection: 12
+    bottom setup and three earning/routing trials: 7
+    draw-order/publication continuations: 12
+  New emulated frames: 16154
+  New instruction dispatches: 215581652
+  Incomplete/excluded R29 canonical attempts: 0
+  Natural browser entry cases: 2
+  Near-bottom earning trials: 3, all complete setup misses
+
+The second-human path actually selects red's zero score instead of white 2800
+or computer 9100. It executes A15A and the exact seven-instruction copy path.
+It is a zero-sum bypass, not a nonzero comparison-rejection witness.
+
+The independent white 2000 case compares against row 49's 5100, completes
+scene 19 with 200 hold decrements and 40 paced draws, then practice scene 20
+with 150 decrements and 31 draws. The practice segment spans 155 whole frames
+including setup. Both human flags clear while the cached human count remains
+1. The path enters the browser with the low candidate still in workspace row 50.
+
+All three bottom trials retain red 5000 and reach the sole-red source in round 8.
+They stop pre-A152. None copies a qualifying score, executes the bottom clamp
+or enters initials. The static 5200..5600-to-rows-49..45 mapping is not presented
+as runtime insertion. No extra earning trial or RAM edit was substituted.
+
+The existing browser entries naturally produce bits 0 and 1. Separate successors
+prove both row/fighter/filter orders and pointer publication. Later 25-frame
+successors provide visible browser images. Their PNGs are 912x313 lossless
+conversions with exact RGB equality to the PPMs. The states have different
+fighter positions; no pixel-matched A/B overlap experiment is claimed.
+
+INDEPENDENT REPLAY AND DISCLOSED RETRY
+All 31 canonical scenarios were independently executed. Dependent scenarios
+consume freshly replayed parents, not original parents substituted for missing
+verification outputs. The final comparison matches normalized complete logical
+traces, per-address dispatch profiles, full normalized decoded snapshots,
+every Chip RAM byte, framebuffer files and exact physical-observation files.
+
+Trace normalization removes only host input/checkpoint paths and summary
+wall-clock duration/rate. Snapshot normalization removes only its thumbnail
+timestamp. Provenance is checked separately before comparison. No physical-log
+fields are normalized away.
+
+The initial full replay passed immediate checks. A later comparison found its
+verification-only reject-up-source-before trace incomplete:
+  bytes: 26078
+  records: 34
+  last event: state_sample
+  final newline: present
+  SHA-256: 2e2153627617345c814a48fc520acf70efd855da329f855527eabf0eb5ff33d3
+
+All 31 canonical traces and the other 30 initial verification traces were
+complete. The cause of the discrepancy is not established. The incomplete
+file was preserved without repair; a separate dependency-closed 13-capture
+retry re-executed the rejection root and all compared descendants. The final
+comparison uses that group and the other 18 initial verification captures.
+
+  python3 tools/compare-highscore-replay.py \
+    --replay build/highscore-independent-replay \
+    --retry build/highscore-verification-retry
+
+  Status: PASS, 31 canonical scenarios, 16154 frames, 215581652 dispatches.
+  Record: runtime/highscore/replay-verification.json
+  Unchanged incomplete trace and separate summary:
+    runtime/highscore-verification-diagnostics/first-replay-reject-up-source-before/
+
+No missing records were reconstructed. Verification repeats are not added to
+gameplay coverage. Other temporary verification outputs are not bundled.
+
+CUMULATIVE COVERAGE
+  Complete R21-R29 gameplay captures: 146
+  Frames: 206061
+  Instruction dispatches: 2705588537
+  Visited decoded starts: 9645 / 10020 (96.257485%)
+  Remaining starts: 375, in 42 contiguous regions
+  Direct-call entries: 222 / 229
+  New starts: 9 (7 planned, 2 incidental)
+  Stable reference first-opcode addresses: 9644
+  Known runtime opcode variant: $180A
+  Unexpected in-image starts: 0
+  Odd-PC dispatches: 0
+  Upper-alias dispatches: 0
+
+New starts:
+  $793A, $793E — incidental contact tests; not full contact attribution
+  $A15A — second-human score offset
+  $A4B2, $A4B8, $A4BE, $A4C4, $A4CA, $A4CE — alternate draw-order branch
+
+The practice suffix already had historical zero-sum counters; R29 adds
+attribution of a complete nonzero rejection chain, not new starts there.
+$A220/$A224/$A228 remain unvisited. The R28 exact tie targets remain open.
+
+DELIVERY SCOPE
+The full archive retains the historical project and complete new canonical
+evidence. The separate source-and-tools ZIP contains the same source, tools,
+annotation inputs and smaller documentation, without bulky raw runtime data,
+offline test corpus or cumulative coverage JSONs. README-SOURCE-BUNDLE.txt
+explains its limits and standalone source-verification command.
+
+Archive CRC/member checks and smaller-bundle extraction checks are performed
+separately after packaging; ZIP self-hashes are not embedded in this record.

@@ -1,0 +1,4993 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "image_size_bytes": 362496,
+    "load_address": 1536,
+    "method": "Bounded Copper decoding and exact CPU patch/selection anchors; no timing emulation."
+  },
+  "summary": {
+    "list_count": 3,
+    "copper_instruction_pairs": 264,
+    "data_bytes": 1056,
+    "moves": 204,
+    "ordinary_waits": 57,
+    "end_waits": 3,
+    "skips": 0,
+    "palette_word_patches": 6,
+    "cpu_list_selection_sites": 6,
+    "title_wait_store_instructions": 10,
+    "distinct_title_wait_targets": 9
+  },
+  "lists": [
+    {
+      "label": "SceneCopperList",
+      "runtime_address": 3056,
+      "end_address_exclusive": 3700,
+      "following_label": "PlainDisplayCopperList",
+      "byte_count": 644,
+      "bytes_hex": "00e0000700e2800000e4000700e6802800e8000700ea805000ec000700ee807801004200008e34810090fcc12101ff0001820ccc01840c880186066601880e46018a044e018c048e018e00080190006001920e0001940a640196084001980a0e019a0868019c0ee0019e00004301ff0001820eee018403000186042001880c68018a00c0018c026e018e0cc001900a600192084001940c2301960aaa01980888019a04e8019c0666019e0ccc009c80104501ff00018404004601ff00018405004701ff00018406004801ff00018407004901ff00018408124a01ff00018408244c01ff00018409004d01ff0001840a004f01ff0001840b005201ff0001840c0001940d235701ff0001840d00018e0ee0009c80105c01ff0001840e2201940d356101ff0001840e236401ff0001840e4401940e246701ff0001940e356b01ff00018e0ff001940e47009c80107201ff0001940e577701ff0001940e577801ff0001940e677901ff0001940e667a01ff0001940e767b01ff0001940e867c01ff0001940e977d01ff0001940ea87e01ff0001940eb97f01ff0001940eca8001ff0001940fdb8101ff0001820ccc018e078c01840dd001880aaa01940c688201ff00018c014c8301ff00018c025e8401ff00018c026e8501ff00018c026f8601ff00018c026f8901ff00018e077d8b01ff00018e078e8d01ff00018e079f8f01ff00018e089f9101ff00018e099f9401ff00018e0aaf9901ff00019e0444019c0666019600809c01ff00018c0888a701ff000182000f01840c880186000601880ccc018a0c00018c0888018e06000190000001920cc001940a640196008001980c00019a0c0c019c0666019e0444f401ff00019e022201820000018a0000018e0000fffffffe",
+      "sha256": "740ae18ea347348fc8a4d97bc801848df5a081d6d0ef9d2d77e8c03db51f481d",
+      "instruction_counts": {
+        "move": 115,
+        "wait": 45,
+        "end_wait": 1
+      },
+      "labels": [
+        {
+          "runtime_address": 3056,
+          "name": "SceneCopperList"
+        },
+        {
+          "runtime_address": 3104,
+          "name": "SceneCopperTopPalette"
+        },
+        {
+          "runtime_address": 3168,
+          "name": "SceneCopperUpperPalette"
+        },
+        {
+          "runtime_address": 3228,
+          "name": "SceneCopperAudioRequest0"
+        },
+        {
+          "runtime_address": 3328,
+          "name": "SceneCopperAudioRequest1"
+        },
+        {
+          "runtime_address": 3384,
+          "name": "SceneCopperAudioRequest2"
+        },
+        {
+          "runtime_address": 3498,
+          "name": "SceneCopperAccentColorWord"
+        },
+        {
+          "runtime_address": 3616,
+          "name": "SceneCopperLowerPalette"
+        },
+        {
+          "runtime_address": 3618,
+          "name": "SceneCopperLowerColor01Word"
+        },
+        {
+          "runtime_address": 3650,
+          "name": "SceneCopperLowerColor09Word"
+        },
+        {
+          "runtime_address": 3662,
+          "name": "SceneCopperFighter0BeltColorWord"
+        },
+        {
+          "runtime_address": 3666,
+          "name": "SceneCopperFighter1BeltColorWord"
+        },
+        {
+          "runtime_address": 3676,
+          "name": "SceneCopperBottomWait"
+        },
+        {
+          "runtime_address": 3682,
+          "name": "SceneCopperLateColor15Word"
+        },
+        {
+          "runtime_address": 3696,
+          "name": "SceneCopperEndWait"
+        }
+      ],
+      "instructions": [
+        {
+          "runtime_address": 3056,
+          "words": [
+            224,
+            7
+          ],
+          "bytes_hex": "00e00007",
+          "kind": "move",
+          "register_offset": 224,
+          "register_expression": "bplpt+$00",
+          "register_name": "BPL1PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3060,
+          "words": [
+            226,
+            32768
+          ],
+          "bytes_hex": "00e28000",
+          "kind": "move",
+          "register_offset": 226,
+          "register_expression": "bplpt+$02",
+          "register_name": "BPL1PTL",
+          "value": 32768,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3064,
+          "words": [
+            228,
+            7
+          ],
+          "bytes_hex": "00e40007",
+          "kind": "move",
+          "register_offset": 228,
+          "register_expression": "bplpt+$04",
+          "register_name": "BPL2PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3068,
+          "words": [
+            230,
+            32808
+          ],
+          "bytes_hex": "00e68028",
+          "kind": "move",
+          "register_offset": 230,
+          "register_expression": "bplpt+$06",
+          "register_name": "BPL2PTL",
+          "value": 32808,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3072,
+          "words": [
+            232,
+            7
+          ],
+          "bytes_hex": "00e80007",
+          "kind": "move",
+          "register_offset": 232,
+          "register_expression": "bplpt+$08",
+          "register_name": "BPL3PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3076,
+          "words": [
+            234,
+            32848
+          ],
+          "bytes_hex": "00ea8050",
+          "kind": "move",
+          "register_offset": 234,
+          "register_expression": "bplpt+$0A",
+          "register_name": "BPL3PTL",
+          "value": 32848,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3080,
+          "words": [
+            236,
+            7
+          ],
+          "bytes_hex": "00ec0007",
+          "kind": "move",
+          "register_offset": 236,
+          "register_expression": "bplpt+$0C",
+          "register_name": "BPL4PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3084,
+          "words": [
+            238,
+            32888
+          ],
+          "bytes_hex": "00ee8078",
+          "kind": "move",
+          "register_offset": 238,
+          "register_expression": "bplpt+$0E",
+          "register_name": "BPL4PTL",
+          "value": 32888,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3088,
+          "words": [
+            256,
+            16896
+          ],
+          "bytes_hex": "01004200",
+          "kind": "move",
+          "register_offset": 256,
+          "register_expression": "bplcon0",
+          "register_name": "BPLCON0",
+          "value": 16896,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3092,
+          "words": [
+            142,
+            13441
+          ],
+          "bytes_hex": "008e3481",
+          "kind": "move",
+          "register_offset": 142,
+          "register_expression": "diwstrt",
+          "register_name": "DIWSTRT",
+          "value": 13441,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3096,
+          "words": [
+            144,
+            64705
+          ],
+          "bytes_hex": "0090fcc1",
+          "kind": "move",
+          "register_offset": 144,
+          "register_expression": "diwstop",
+          "register_name": "DIWSTOP",
+          "value": 64705,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3100,
+          "words": [
+            8449,
+            65280
+          ],
+          "bytes_hex": "2101ff00",
+          "kind": "wait",
+          "vertical_position": 33,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3104,
+          "words": [
+            386,
+            3276
+          ],
+          "bytes_hex": "01820ccc",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 3276,
+          "after_wait_line": 33,
+          "color_index": 1,
+          "rgb_nibbles": [
+            12,
+            12,
+            12
+          ]
+        },
+        {
+          "runtime_address": 3108,
+          "words": [
+            388,
+            3208
+          ],
+          "bytes_hex": "01840c88",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 3208,
+          "after_wait_line": 33,
+          "color_index": 2,
+          "rgb_nibbles": [
+            12,
+            8,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3112,
+          "words": [
+            390,
+            1638
+          ],
+          "bytes_hex": "01860666",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 1638,
+          "after_wait_line": 33,
+          "color_index": 3,
+          "rgb_nibbles": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "runtime_address": 3116,
+          "words": [
+            392,
+            3654
+          ],
+          "bytes_hex": "01880e46",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 3654,
+          "after_wait_line": 33,
+          "color_index": 4,
+          "rgb_nibbles": [
+            14,
+            4,
+            6
+          ]
+        },
+        {
+          "runtime_address": 3120,
+          "words": [
+            394,
+            1102
+          ],
+          "bytes_hex": "018a044e",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 1102,
+          "after_wait_line": 33,
+          "color_index": 5,
+          "rgb_nibbles": [
+            4,
+            4,
+            14
+          ]
+        },
+        {
+          "runtime_address": 3124,
+          "words": [
+            396,
+            1166
+          ],
+          "bytes_hex": "018c048e",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 1166,
+          "after_wait_line": 33,
+          "color_index": 6,
+          "rgb_nibbles": [
+            4,
+            8,
+            14
+          ]
+        },
+        {
+          "runtime_address": 3128,
+          "words": [
+            398,
+            8
+          ],
+          "bytes_hex": "018e0008",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 8,
+          "after_wait_line": 33,
+          "color_index": 7,
+          "rgb_nibbles": [
+            0,
+            0,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3132,
+          "words": [
+            400,
+            96
+          ],
+          "bytes_hex": "01900060",
+          "kind": "move",
+          "register_offset": 400,
+          "register_expression": "color+$10",
+          "register_name": "COLOR08",
+          "value": 96,
+          "after_wait_line": 33,
+          "color_index": 8,
+          "rgb_nibbles": [
+            0,
+            6,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3136,
+          "words": [
+            402,
+            3584
+          ],
+          "bytes_hex": "01920e00",
+          "kind": "move",
+          "register_offset": 402,
+          "register_expression": "color+$12",
+          "register_name": "COLOR09",
+          "value": 3584,
+          "after_wait_line": 33,
+          "color_index": 9,
+          "rgb_nibbles": [
+            14,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3140,
+          "words": [
+            404,
+            2660
+          ],
+          "bytes_hex": "01940a64",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 2660,
+          "after_wait_line": 33,
+          "color_index": 10,
+          "rgb_nibbles": [
+            10,
+            6,
+            4
+          ]
+        },
+        {
+          "runtime_address": 3144,
+          "words": [
+            406,
+            2112
+          ],
+          "bytes_hex": "01960840",
+          "kind": "move",
+          "register_offset": 406,
+          "register_expression": "color+$16",
+          "register_name": "COLOR11",
+          "value": 2112,
+          "after_wait_line": 33,
+          "color_index": 11,
+          "rgb_nibbles": [
+            8,
+            4,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3148,
+          "words": [
+            408,
+            2574
+          ],
+          "bytes_hex": "01980a0e",
+          "kind": "move",
+          "register_offset": 408,
+          "register_expression": "color+$18",
+          "register_name": "COLOR12",
+          "value": 2574,
+          "after_wait_line": 33,
+          "color_index": 12,
+          "rgb_nibbles": [
+            10,
+            0,
+            14
+          ]
+        },
+        {
+          "runtime_address": 3152,
+          "words": [
+            410,
+            2152
+          ],
+          "bytes_hex": "019a0868",
+          "kind": "move",
+          "register_offset": 410,
+          "register_expression": "color+$1A",
+          "register_name": "COLOR13",
+          "value": 2152,
+          "after_wait_line": 33,
+          "color_index": 13,
+          "rgb_nibbles": [
+            8,
+            6,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3156,
+          "words": [
+            412,
+            3808
+          ],
+          "bytes_hex": "019c0ee0",
+          "kind": "move",
+          "register_offset": 412,
+          "register_expression": "color+$1C",
+          "register_name": "COLOR14",
+          "value": 3808,
+          "after_wait_line": 33,
+          "color_index": 14,
+          "rgb_nibbles": [
+            14,
+            14,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3160,
+          "words": [
+            414,
+            0
+          ],
+          "bytes_hex": "019e0000",
+          "kind": "move",
+          "register_offset": 414,
+          "register_expression": "color+$1E",
+          "register_name": "COLOR15",
+          "value": 0,
+          "after_wait_line": 33,
+          "color_index": 15,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3164,
+          "words": [
+            17153,
+            65280
+          ],
+          "bytes_hex": "4301ff00",
+          "kind": "wait",
+          "vertical_position": 67,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3168,
+          "words": [
+            386,
+            3822
+          ],
+          "bytes_hex": "01820eee",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 3822,
+          "after_wait_line": 67,
+          "color_index": 1,
+          "rgb_nibbles": [
+            14,
+            14,
+            14
+          ]
+        },
+        {
+          "runtime_address": 3172,
+          "words": [
+            388,
+            768
+          ],
+          "bytes_hex": "01840300",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 768,
+          "after_wait_line": 67,
+          "color_index": 2,
+          "rgb_nibbles": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3176,
+          "words": [
+            390,
+            1056
+          ],
+          "bytes_hex": "01860420",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 1056,
+          "after_wait_line": 67,
+          "color_index": 3,
+          "rgb_nibbles": [
+            4,
+            2,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3180,
+          "words": [
+            392,
+            3176
+          ],
+          "bytes_hex": "01880c68",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 3176,
+          "after_wait_line": 67,
+          "color_index": 4,
+          "rgb_nibbles": [
+            12,
+            6,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3184,
+          "words": [
+            394,
+            192
+          ],
+          "bytes_hex": "018a00c0",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 192,
+          "after_wait_line": 67,
+          "color_index": 5,
+          "rgb_nibbles": [
+            0,
+            12,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3188,
+          "words": [
+            396,
+            622
+          ],
+          "bytes_hex": "018c026e",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 622,
+          "after_wait_line": 67,
+          "color_index": 6,
+          "rgb_nibbles": [
+            2,
+            6,
+            14
+          ]
+        },
+        {
+          "runtime_address": 3192,
+          "words": [
+            398,
+            3264
+          ],
+          "bytes_hex": "018e0cc0",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 3264,
+          "after_wait_line": 67,
+          "color_index": 7,
+          "rgb_nibbles": [
+            12,
+            12,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3196,
+          "words": [
+            400,
+            2656
+          ],
+          "bytes_hex": "01900a60",
+          "kind": "move",
+          "register_offset": 400,
+          "register_expression": "color+$10",
+          "register_name": "COLOR08",
+          "value": 2656,
+          "after_wait_line": 67,
+          "color_index": 8,
+          "rgb_nibbles": [
+            10,
+            6,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3200,
+          "words": [
+            402,
+            2112
+          ],
+          "bytes_hex": "01920840",
+          "kind": "move",
+          "register_offset": 402,
+          "register_expression": "color+$12",
+          "register_name": "COLOR09",
+          "value": 2112,
+          "after_wait_line": 67,
+          "color_index": 9,
+          "rgb_nibbles": [
+            8,
+            4,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3204,
+          "words": [
+            404,
+            3107
+          ],
+          "bytes_hex": "01940c23",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3107,
+          "after_wait_line": 67,
+          "color_index": 10,
+          "rgb_nibbles": [
+            12,
+            2,
+            3
+          ]
+        },
+        {
+          "runtime_address": 3208,
+          "words": [
+            406,
+            2730
+          ],
+          "bytes_hex": "01960aaa",
+          "kind": "move",
+          "register_offset": 406,
+          "register_expression": "color+$16",
+          "register_name": "COLOR11",
+          "value": 2730,
+          "after_wait_line": 67,
+          "color_index": 11,
+          "rgb_nibbles": [
+            10,
+            10,
+            10
+          ]
+        },
+        {
+          "runtime_address": 3212,
+          "words": [
+            408,
+            2184
+          ],
+          "bytes_hex": "01980888",
+          "kind": "move",
+          "register_offset": 408,
+          "register_expression": "color+$18",
+          "register_name": "COLOR12",
+          "value": 2184,
+          "after_wait_line": 67,
+          "color_index": 12,
+          "rgb_nibbles": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3216,
+          "words": [
+            410,
+            1256
+          ],
+          "bytes_hex": "019a04e8",
+          "kind": "move",
+          "register_offset": 410,
+          "register_expression": "color+$1A",
+          "register_name": "COLOR13",
+          "value": 1256,
+          "after_wait_line": 67,
+          "color_index": 13,
+          "rgb_nibbles": [
+            4,
+            14,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3220,
+          "words": [
+            412,
+            1638
+          ],
+          "bytes_hex": "019c0666",
+          "kind": "move",
+          "register_offset": 412,
+          "register_expression": "color+$1C",
+          "register_name": "COLOR14",
+          "value": 1638,
+          "after_wait_line": 67,
+          "color_index": 14,
+          "rgb_nibbles": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "runtime_address": 3224,
+          "words": [
+            414,
+            3276
+          ],
+          "bytes_hex": "019e0ccc",
+          "kind": "move",
+          "register_offset": 414,
+          "register_expression": "color+$1E",
+          "register_name": "COLOR15",
+          "value": 3276,
+          "after_wait_line": 67,
+          "color_index": 15,
+          "rgb_nibbles": [
+            12,
+            12,
+            12
+          ]
+        },
+        {
+          "runtime_address": 3228,
+          "words": [
+            156,
+            32784
+          ],
+          "bytes_hex": "009c8010",
+          "kind": "move",
+          "register_offset": 156,
+          "register_expression": "intreq",
+          "register_name": "INTREQ",
+          "value": 32784,
+          "after_wait_line": 67
+        },
+        {
+          "runtime_address": 3232,
+          "words": [
+            17665,
+            65280
+          ],
+          "bytes_hex": "4501ff00",
+          "kind": "wait",
+          "vertical_position": 69,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3236,
+          "words": [
+            388,
+            1024
+          ],
+          "bytes_hex": "01840400",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 1024,
+          "after_wait_line": 69,
+          "color_index": 2,
+          "rgb_nibbles": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3240,
+          "words": [
+            17921,
+            65280
+          ],
+          "bytes_hex": "4601ff00",
+          "kind": "wait",
+          "vertical_position": 70,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3244,
+          "words": [
+            388,
+            1280
+          ],
+          "bytes_hex": "01840500",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 1280,
+          "after_wait_line": 70,
+          "color_index": 2,
+          "rgb_nibbles": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3248,
+          "words": [
+            18177,
+            65280
+          ],
+          "bytes_hex": "4701ff00",
+          "kind": "wait",
+          "vertical_position": 71,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3252,
+          "words": [
+            388,
+            1536
+          ],
+          "bytes_hex": "01840600",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 1536,
+          "after_wait_line": 71,
+          "color_index": 2,
+          "rgb_nibbles": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3256,
+          "words": [
+            18433,
+            65280
+          ],
+          "bytes_hex": "4801ff00",
+          "kind": "wait",
+          "vertical_position": 72,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3260,
+          "words": [
+            388,
+            1792
+          ],
+          "bytes_hex": "01840700",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 1792,
+          "after_wait_line": 72,
+          "color_index": 2,
+          "rgb_nibbles": [
+            7,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3264,
+          "words": [
+            18689,
+            65280
+          ],
+          "bytes_hex": "4901ff00",
+          "kind": "wait",
+          "vertical_position": 73,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3268,
+          "words": [
+            388,
+            2066
+          ],
+          "bytes_hex": "01840812",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 2066,
+          "after_wait_line": 73,
+          "color_index": 2,
+          "rgb_nibbles": [
+            8,
+            1,
+            2
+          ]
+        },
+        {
+          "runtime_address": 3272,
+          "words": [
+            18945,
+            65280
+          ],
+          "bytes_hex": "4a01ff00",
+          "kind": "wait",
+          "vertical_position": 74,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3276,
+          "words": [
+            388,
+            2084
+          ],
+          "bytes_hex": "01840824",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 2084,
+          "after_wait_line": 74,
+          "color_index": 2,
+          "rgb_nibbles": [
+            8,
+            2,
+            4
+          ]
+        },
+        {
+          "runtime_address": 3280,
+          "words": [
+            19457,
+            65280
+          ],
+          "bytes_hex": "4c01ff00",
+          "kind": "wait",
+          "vertical_position": 76,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3284,
+          "words": [
+            388,
+            2304
+          ],
+          "bytes_hex": "01840900",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 2304,
+          "after_wait_line": 76,
+          "color_index": 2,
+          "rgb_nibbles": [
+            9,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3288,
+          "words": [
+            19713,
+            65280
+          ],
+          "bytes_hex": "4d01ff00",
+          "kind": "wait",
+          "vertical_position": 77,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3292,
+          "words": [
+            388,
+            2560
+          ],
+          "bytes_hex": "01840a00",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 2560,
+          "after_wait_line": 77,
+          "color_index": 2,
+          "rgb_nibbles": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3296,
+          "words": [
+            20225,
+            65280
+          ],
+          "bytes_hex": "4f01ff00",
+          "kind": "wait",
+          "vertical_position": 79,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3300,
+          "words": [
+            388,
+            2816
+          ],
+          "bytes_hex": "01840b00",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 2816,
+          "after_wait_line": 79,
+          "color_index": 2,
+          "rgb_nibbles": [
+            11,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3304,
+          "words": [
+            20993,
+            65280
+          ],
+          "bytes_hex": "5201ff00",
+          "kind": "wait",
+          "vertical_position": 82,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3308,
+          "words": [
+            388,
+            3072
+          ],
+          "bytes_hex": "01840c00",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 3072,
+          "after_wait_line": 82,
+          "color_index": 2,
+          "rgb_nibbles": [
+            12,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3312,
+          "words": [
+            404,
+            3363
+          ],
+          "bytes_hex": "01940d23",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3363,
+          "after_wait_line": 82,
+          "color_index": 10,
+          "rgb_nibbles": [
+            13,
+            2,
+            3
+          ]
+        },
+        {
+          "runtime_address": 3316,
+          "words": [
+            22273,
+            65280
+          ],
+          "bytes_hex": "5701ff00",
+          "kind": "wait",
+          "vertical_position": 87,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3320,
+          "words": [
+            388,
+            3328
+          ],
+          "bytes_hex": "01840d00",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 3328,
+          "after_wait_line": 87,
+          "color_index": 2,
+          "rgb_nibbles": [
+            13,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3324,
+          "words": [
+            398,
+            3808
+          ],
+          "bytes_hex": "018e0ee0",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 3808,
+          "after_wait_line": 87,
+          "color_index": 7,
+          "rgb_nibbles": [
+            14,
+            14,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3328,
+          "words": [
+            156,
+            32784
+          ],
+          "bytes_hex": "009c8010",
+          "kind": "move",
+          "register_offset": 156,
+          "register_expression": "intreq",
+          "register_name": "INTREQ",
+          "value": 32784,
+          "after_wait_line": 87
+        },
+        {
+          "runtime_address": 3332,
+          "words": [
+            23553,
+            65280
+          ],
+          "bytes_hex": "5c01ff00",
+          "kind": "wait",
+          "vertical_position": 92,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3336,
+          "words": [
+            388,
+            3618
+          ],
+          "bytes_hex": "01840e22",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 3618,
+          "after_wait_line": 92,
+          "color_index": 2,
+          "rgb_nibbles": [
+            14,
+            2,
+            2
+          ]
+        },
+        {
+          "runtime_address": 3340,
+          "words": [
+            404,
+            3381
+          ],
+          "bytes_hex": "01940d35",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3381,
+          "after_wait_line": 92,
+          "color_index": 10,
+          "rgb_nibbles": [
+            13,
+            3,
+            5
+          ]
+        },
+        {
+          "runtime_address": 3344,
+          "words": [
+            24833,
+            65280
+          ],
+          "bytes_hex": "6101ff00",
+          "kind": "wait",
+          "vertical_position": 97,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3348,
+          "words": [
+            388,
+            3619
+          ],
+          "bytes_hex": "01840e23",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 3619,
+          "after_wait_line": 97,
+          "color_index": 2,
+          "rgb_nibbles": [
+            14,
+            2,
+            3
+          ]
+        },
+        {
+          "runtime_address": 3352,
+          "words": [
+            25601,
+            65280
+          ],
+          "bytes_hex": "6401ff00",
+          "kind": "wait",
+          "vertical_position": 100,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3356,
+          "words": [
+            388,
+            3652
+          ],
+          "bytes_hex": "01840e44",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 3652,
+          "after_wait_line": 100,
+          "color_index": 2,
+          "rgb_nibbles": [
+            14,
+            4,
+            4
+          ]
+        },
+        {
+          "runtime_address": 3360,
+          "words": [
+            404,
+            3620
+          ],
+          "bytes_hex": "01940e24",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3620,
+          "after_wait_line": 100,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            2,
+            4
+          ]
+        },
+        {
+          "runtime_address": 3364,
+          "words": [
+            26369,
+            65280
+          ],
+          "bytes_hex": "6701ff00",
+          "kind": "wait",
+          "vertical_position": 103,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3368,
+          "words": [
+            404,
+            3637
+          ],
+          "bytes_hex": "01940e35",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3637,
+          "after_wait_line": 103,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            3,
+            5
+          ]
+        },
+        {
+          "runtime_address": 3372,
+          "words": [
+            27393,
+            65280
+          ],
+          "bytes_hex": "6b01ff00",
+          "kind": "wait",
+          "vertical_position": 107,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3376,
+          "words": [
+            398,
+            4080
+          ],
+          "bytes_hex": "018e0ff0",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 4080,
+          "after_wait_line": 107,
+          "color_index": 7,
+          "rgb_nibbles": [
+            15,
+            15,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3380,
+          "words": [
+            404,
+            3655
+          ],
+          "bytes_hex": "01940e47",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3655,
+          "after_wait_line": 107,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            4,
+            7
+          ]
+        },
+        {
+          "runtime_address": 3384,
+          "words": [
+            156,
+            32784
+          ],
+          "bytes_hex": "009c8010",
+          "kind": "move",
+          "register_offset": 156,
+          "register_expression": "intreq",
+          "register_name": "INTREQ",
+          "value": 32784,
+          "after_wait_line": 107
+        },
+        {
+          "runtime_address": 3388,
+          "words": [
+            29185,
+            65280
+          ],
+          "bytes_hex": "7201ff00",
+          "kind": "wait",
+          "vertical_position": 114,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3392,
+          "words": [
+            404,
+            3671
+          ],
+          "bytes_hex": "01940e57",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3671,
+          "after_wait_line": 114,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            5,
+            7
+          ]
+        },
+        {
+          "runtime_address": 3396,
+          "words": [
+            30465,
+            65280
+          ],
+          "bytes_hex": "7701ff00",
+          "kind": "wait",
+          "vertical_position": 119,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3400,
+          "words": [
+            404,
+            3671
+          ],
+          "bytes_hex": "01940e57",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3671,
+          "after_wait_line": 119,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            5,
+            7
+          ]
+        },
+        {
+          "runtime_address": 3404,
+          "words": [
+            30721,
+            65280
+          ],
+          "bytes_hex": "7801ff00",
+          "kind": "wait",
+          "vertical_position": 120,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3408,
+          "words": [
+            404,
+            3687
+          ],
+          "bytes_hex": "01940e67",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3687,
+          "after_wait_line": 120,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            6,
+            7
+          ]
+        },
+        {
+          "runtime_address": 3412,
+          "words": [
+            30977,
+            65280
+          ],
+          "bytes_hex": "7901ff00",
+          "kind": "wait",
+          "vertical_position": 121,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3416,
+          "words": [
+            404,
+            3686
+          ],
+          "bytes_hex": "01940e66",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3686,
+          "after_wait_line": 121,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            6,
+            6
+          ]
+        },
+        {
+          "runtime_address": 3420,
+          "words": [
+            31233,
+            65280
+          ],
+          "bytes_hex": "7a01ff00",
+          "kind": "wait",
+          "vertical_position": 122,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3424,
+          "words": [
+            404,
+            3702
+          ],
+          "bytes_hex": "01940e76",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3702,
+          "after_wait_line": 122,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            7,
+            6
+          ]
+        },
+        {
+          "runtime_address": 3428,
+          "words": [
+            31489,
+            65280
+          ],
+          "bytes_hex": "7b01ff00",
+          "kind": "wait",
+          "vertical_position": 123,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3432,
+          "words": [
+            404,
+            3718
+          ],
+          "bytes_hex": "01940e86",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3718,
+          "after_wait_line": 123,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            8,
+            6
+          ]
+        },
+        {
+          "runtime_address": 3436,
+          "words": [
+            31745,
+            65280
+          ],
+          "bytes_hex": "7c01ff00",
+          "kind": "wait",
+          "vertical_position": 124,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3440,
+          "words": [
+            404,
+            3735
+          ],
+          "bytes_hex": "01940e97",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3735,
+          "after_wait_line": 124,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            9,
+            7
+          ]
+        },
+        {
+          "runtime_address": 3444,
+          "words": [
+            32001,
+            65280
+          ],
+          "bytes_hex": "7d01ff00",
+          "kind": "wait",
+          "vertical_position": 125,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3448,
+          "words": [
+            404,
+            3752
+          ],
+          "bytes_hex": "01940ea8",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3752,
+          "after_wait_line": 125,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            10,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3452,
+          "words": [
+            32257,
+            65280
+          ],
+          "bytes_hex": "7e01ff00",
+          "kind": "wait",
+          "vertical_position": 126,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3456,
+          "words": [
+            404,
+            3769
+          ],
+          "bytes_hex": "01940eb9",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3769,
+          "after_wait_line": 126,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            11,
+            9
+          ]
+        },
+        {
+          "runtime_address": 3460,
+          "words": [
+            32513,
+            65280
+          ],
+          "bytes_hex": "7f01ff00",
+          "kind": "wait",
+          "vertical_position": 127,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3464,
+          "words": [
+            404,
+            3786
+          ],
+          "bytes_hex": "01940eca",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3786,
+          "after_wait_line": 127,
+          "color_index": 10,
+          "rgb_nibbles": [
+            14,
+            12,
+            10
+          ]
+        },
+        {
+          "runtime_address": 3468,
+          "words": [
+            32769,
+            65280
+          ],
+          "bytes_hex": "8001ff00",
+          "kind": "wait",
+          "vertical_position": 128,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3472,
+          "words": [
+            404,
+            4059
+          ],
+          "bytes_hex": "01940fdb",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 4059,
+          "after_wait_line": 128,
+          "color_index": 10,
+          "rgb_nibbles": [
+            15,
+            13,
+            11
+          ]
+        },
+        {
+          "runtime_address": 3476,
+          "words": [
+            33025,
+            65280
+          ],
+          "bytes_hex": "8101ff00",
+          "kind": "wait",
+          "vertical_position": 129,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3480,
+          "words": [
+            386,
+            3276
+          ],
+          "bytes_hex": "01820ccc",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 3276,
+          "after_wait_line": 129,
+          "color_index": 1,
+          "rgb_nibbles": [
+            12,
+            12,
+            12
+          ]
+        },
+        {
+          "runtime_address": 3484,
+          "words": [
+            398,
+            1932
+          ],
+          "bytes_hex": "018e078c",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 1932,
+          "after_wait_line": 129,
+          "color_index": 7,
+          "rgb_nibbles": [
+            7,
+            8,
+            12
+          ]
+        },
+        {
+          "runtime_address": 3488,
+          "words": [
+            388,
+            3536
+          ],
+          "bytes_hex": "01840dd0",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 3536,
+          "after_wait_line": 129,
+          "color_index": 2,
+          "rgb_nibbles": [
+            13,
+            13,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3492,
+          "words": [
+            392,
+            2730
+          ],
+          "bytes_hex": "01880aaa",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 2730,
+          "after_wait_line": 129,
+          "color_index": 4,
+          "rgb_nibbles": [
+            10,
+            10,
+            10
+          ]
+        },
+        {
+          "runtime_address": 3496,
+          "words": [
+            404,
+            3176
+          ],
+          "bytes_hex": "01940c68",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 3176,
+          "after_wait_line": 129,
+          "color_index": 10,
+          "rgb_nibbles": [
+            12,
+            6,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3500,
+          "words": [
+            33281,
+            65280
+          ],
+          "bytes_hex": "8201ff00",
+          "kind": "wait",
+          "vertical_position": 130,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3504,
+          "words": [
+            396,
+            332
+          ],
+          "bytes_hex": "018c014c",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 332,
+          "after_wait_line": 130,
+          "color_index": 6,
+          "rgb_nibbles": [
+            1,
+            4,
+            12
+          ]
+        },
+        {
+          "runtime_address": 3508,
+          "words": [
+            33537,
+            65280
+          ],
+          "bytes_hex": "8301ff00",
+          "kind": "wait",
+          "vertical_position": 131,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3512,
+          "words": [
+            396,
+            606
+          ],
+          "bytes_hex": "018c025e",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 606,
+          "after_wait_line": 131,
+          "color_index": 6,
+          "rgb_nibbles": [
+            2,
+            5,
+            14
+          ]
+        },
+        {
+          "runtime_address": 3516,
+          "words": [
+            33793,
+            65280
+          ],
+          "bytes_hex": "8401ff00",
+          "kind": "wait",
+          "vertical_position": 132,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3520,
+          "words": [
+            396,
+            622
+          ],
+          "bytes_hex": "018c026e",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 622,
+          "after_wait_line": 132,
+          "color_index": 6,
+          "rgb_nibbles": [
+            2,
+            6,
+            14
+          ]
+        },
+        {
+          "runtime_address": 3524,
+          "words": [
+            34049,
+            65280
+          ],
+          "bytes_hex": "8501ff00",
+          "kind": "wait",
+          "vertical_position": 133,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3528,
+          "words": [
+            396,
+            623
+          ],
+          "bytes_hex": "018c026f",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 623,
+          "after_wait_line": 133,
+          "color_index": 6,
+          "rgb_nibbles": [
+            2,
+            6,
+            15
+          ]
+        },
+        {
+          "runtime_address": 3532,
+          "words": [
+            34305,
+            65280
+          ],
+          "bytes_hex": "8601ff00",
+          "kind": "wait",
+          "vertical_position": 134,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3536,
+          "words": [
+            396,
+            623
+          ],
+          "bytes_hex": "018c026f",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 623,
+          "after_wait_line": 134,
+          "color_index": 6,
+          "rgb_nibbles": [
+            2,
+            6,
+            15
+          ]
+        },
+        {
+          "runtime_address": 3540,
+          "words": [
+            35073,
+            65280
+          ],
+          "bytes_hex": "8901ff00",
+          "kind": "wait",
+          "vertical_position": 137,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3544,
+          "words": [
+            398,
+            1917
+          ],
+          "bytes_hex": "018e077d",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 1917,
+          "after_wait_line": 137,
+          "color_index": 7,
+          "rgb_nibbles": [
+            7,
+            7,
+            13
+          ]
+        },
+        {
+          "runtime_address": 3548,
+          "words": [
+            35585,
+            65280
+          ],
+          "bytes_hex": "8b01ff00",
+          "kind": "wait",
+          "vertical_position": 139,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3552,
+          "words": [
+            398,
+            1934
+          ],
+          "bytes_hex": "018e078e",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 1934,
+          "after_wait_line": 139,
+          "color_index": 7,
+          "rgb_nibbles": [
+            7,
+            8,
+            14
+          ]
+        },
+        {
+          "runtime_address": 3556,
+          "words": [
+            36097,
+            65280
+          ],
+          "bytes_hex": "8d01ff00",
+          "kind": "wait",
+          "vertical_position": 141,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3560,
+          "words": [
+            398,
+            1951
+          ],
+          "bytes_hex": "018e079f",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 1951,
+          "after_wait_line": 141,
+          "color_index": 7,
+          "rgb_nibbles": [
+            7,
+            9,
+            15
+          ]
+        },
+        {
+          "runtime_address": 3564,
+          "words": [
+            36609,
+            65280
+          ],
+          "bytes_hex": "8f01ff00",
+          "kind": "wait",
+          "vertical_position": 143,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3568,
+          "words": [
+            398,
+            2207
+          ],
+          "bytes_hex": "018e089f",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 2207,
+          "after_wait_line": 143,
+          "color_index": 7,
+          "rgb_nibbles": [
+            8,
+            9,
+            15
+          ]
+        },
+        {
+          "runtime_address": 3572,
+          "words": [
+            37121,
+            65280
+          ],
+          "bytes_hex": "9101ff00",
+          "kind": "wait",
+          "vertical_position": 145,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3576,
+          "words": [
+            398,
+            2463
+          ],
+          "bytes_hex": "018e099f",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 2463,
+          "after_wait_line": 145,
+          "color_index": 7,
+          "rgb_nibbles": [
+            9,
+            9,
+            15
+          ]
+        },
+        {
+          "runtime_address": 3580,
+          "words": [
+            37889,
+            65280
+          ],
+          "bytes_hex": "9401ff00",
+          "kind": "wait",
+          "vertical_position": 148,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3584,
+          "words": [
+            398,
+            2735
+          ],
+          "bytes_hex": "018e0aaf",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 2735,
+          "after_wait_line": 148,
+          "color_index": 7,
+          "rgb_nibbles": [
+            10,
+            10,
+            15
+          ]
+        },
+        {
+          "runtime_address": 3588,
+          "words": [
+            39169,
+            65280
+          ],
+          "bytes_hex": "9901ff00",
+          "kind": "wait",
+          "vertical_position": 153,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3592,
+          "words": [
+            414,
+            1092
+          ],
+          "bytes_hex": "019e0444",
+          "kind": "move",
+          "register_offset": 414,
+          "register_expression": "color+$1E",
+          "register_name": "COLOR15",
+          "value": 1092,
+          "after_wait_line": 153,
+          "color_index": 15,
+          "rgb_nibbles": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "runtime_address": 3596,
+          "words": [
+            412,
+            1638
+          ],
+          "bytes_hex": "019c0666",
+          "kind": "move",
+          "register_offset": 412,
+          "register_expression": "color+$1C",
+          "register_name": "COLOR14",
+          "value": 1638,
+          "after_wait_line": 153,
+          "color_index": 14,
+          "rgb_nibbles": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "runtime_address": 3600,
+          "words": [
+            406,
+            128
+          ],
+          "bytes_hex": "01960080",
+          "kind": "move",
+          "register_offset": 406,
+          "register_expression": "color+$16",
+          "register_name": "COLOR11",
+          "value": 128,
+          "after_wait_line": 153,
+          "color_index": 11,
+          "rgb_nibbles": [
+            0,
+            8,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3604,
+          "words": [
+            39937,
+            65280
+          ],
+          "bytes_hex": "9c01ff00",
+          "kind": "wait",
+          "vertical_position": 156,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3608,
+          "words": [
+            396,
+            2184
+          ],
+          "bytes_hex": "018c0888",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 2184,
+          "after_wait_line": 156,
+          "color_index": 6,
+          "rgb_nibbles": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3612,
+          "words": [
+            42753,
+            65280
+          ],
+          "bytes_hex": "a701ff00",
+          "kind": "wait",
+          "vertical_position": 167,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3616,
+          "words": [
+            386,
+            15
+          ],
+          "bytes_hex": "0182000f",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 15,
+          "after_wait_line": 167,
+          "color_index": 1,
+          "rgb_nibbles": [
+            0,
+            0,
+            15
+          ]
+        },
+        {
+          "runtime_address": 3620,
+          "words": [
+            388,
+            3208
+          ],
+          "bytes_hex": "01840c88",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 3208,
+          "after_wait_line": 167,
+          "color_index": 2,
+          "rgb_nibbles": [
+            12,
+            8,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3624,
+          "words": [
+            390,
+            6
+          ],
+          "bytes_hex": "01860006",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 6,
+          "after_wait_line": 167,
+          "color_index": 3,
+          "rgb_nibbles": [
+            0,
+            0,
+            6
+          ]
+        },
+        {
+          "runtime_address": 3628,
+          "words": [
+            392,
+            3276
+          ],
+          "bytes_hex": "01880ccc",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 3276,
+          "after_wait_line": 167,
+          "color_index": 4,
+          "rgb_nibbles": [
+            12,
+            12,
+            12
+          ]
+        },
+        {
+          "runtime_address": 3632,
+          "words": [
+            394,
+            3072
+          ],
+          "bytes_hex": "018a0c00",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 3072,
+          "after_wait_line": 167,
+          "color_index": 5,
+          "rgb_nibbles": [
+            12,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3636,
+          "words": [
+            396,
+            2184
+          ],
+          "bytes_hex": "018c0888",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 2184,
+          "after_wait_line": 167,
+          "color_index": 6,
+          "rgb_nibbles": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "runtime_address": 3640,
+          "words": [
+            398,
+            1536
+          ],
+          "bytes_hex": "018e0600",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 1536,
+          "after_wait_line": 167,
+          "color_index": 7,
+          "rgb_nibbles": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3644,
+          "words": [
+            400,
+            0
+          ],
+          "bytes_hex": "01900000",
+          "kind": "move",
+          "register_offset": 400,
+          "register_expression": "color+$10",
+          "register_name": "COLOR08",
+          "value": 0,
+          "after_wait_line": 167,
+          "color_index": 8,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3648,
+          "words": [
+            402,
+            3264
+          ],
+          "bytes_hex": "01920cc0",
+          "kind": "move",
+          "register_offset": 402,
+          "register_expression": "color+$12",
+          "register_name": "COLOR09",
+          "value": 3264,
+          "after_wait_line": 167,
+          "color_index": 9,
+          "rgb_nibbles": [
+            12,
+            12,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3652,
+          "words": [
+            404,
+            2660
+          ],
+          "bytes_hex": "01940a64",
+          "kind": "move",
+          "register_offset": 404,
+          "register_expression": "color+$14",
+          "register_name": "COLOR10",
+          "value": 2660,
+          "after_wait_line": 167,
+          "color_index": 10,
+          "rgb_nibbles": [
+            10,
+            6,
+            4
+          ]
+        },
+        {
+          "runtime_address": 3656,
+          "words": [
+            406,
+            128
+          ],
+          "bytes_hex": "01960080",
+          "kind": "move",
+          "register_offset": 406,
+          "register_expression": "color+$16",
+          "register_name": "COLOR11",
+          "value": 128,
+          "after_wait_line": 167,
+          "color_index": 11,
+          "rgb_nibbles": [
+            0,
+            8,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3660,
+          "words": [
+            408,
+            3072
+          ],
+          "bytes_hex": "01980c00",
+          "kind": "move",
+          "register_offset": 408,
+          "register_expression": "color+$18",
+          "register_name": "COLOR12",
+          "value": 3072,
+          "after_wait_line": 167,
+          "color_index": 12,
+          "rgb_nibbles": [
+            12,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3664,
+          "words": [
+            410,
+            3084
+          ],
+          "bytes_hex": "019a0c0c",
+          "kind": "move",
+          "register_offset": 410,
+          "register_expression": "color+$1A",
+          "register_name": "COLOR13",
+          "value": 3084,
+          "after_wait_line": 167,
+          "color_index": 13,
+          "rgb_nibbles": [
+            12,
+            0,
+            12
+          ]
+        },
+        {
+          "runtime_address": 3668,
+          "words": [
+            412,
+            1638
+          ],
+          "bytes_hex": "019c0666",
+          "kind": "move",
+          "register_offset": 412,
+          "register_expression": "color+$1C",
+          "register_name": "COLOR14",
+          "value": 1638,
+          "after_wait_line": 167,
+          "color_index": 14,
+          "rgb_nibbles": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "runtime_address": 3672,
+          "words": [
+            414,
+            1092
+          ],
+          "bytes_hex": "019e0444",
+          "kind": "move",
+          "register_offset": 414,
+          "register_expression": "color+$1E",
+          "register_name": "COLOR15",
+          "value": 1092,
+          "after_wait_line": 167,
+          "color_index": 15,
+          "rgb_nibbles": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "runtime_address": 3676,
+          "words": [
+            62465,
+            65280
+          ],
+          "bytes_hex": "f401ff00",
+          "kind": "wait",
+          "vertical_position": 244,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3680,
+          "words": [
+            414,
+            546
+          ],
+          "bytes_hex": "019e0222",
+          "kind": "move",
+          "register_offset": 414,
+          "register_expression": "color+$1E",
+          "register_name": "COLOR15",
+          "value": 546,
+          "after_wait_line": 244,
+          "color_index": 15,
+          "rgb_nibbles": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "runtime_address": 3684,
+          "words": [
+            386,
+            0
+          ],
+          "bytes_hex": "01820000",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 0,
+          "after_wait_line": 244,
+          "color_index": 1,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3688,
+          "words": [
+            394,
+            0
+          ],
+          "bytes_hex": "018a0000",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 0,
+          "after_wait_line": 244,
+          "color_index": 5,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3692,
+          "words": [
+            398,
+            0
+          ],
+          "bytes_hex": "018e0000",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 0,
+          "after_wait_line": 244,
+          "color_index": 7,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 3696,
+          "words": [
+            65535,
+            65534
+          ],
+          "bytes_hex": "fffffffe",
+          "kind": "end_wait"
+        }
+      ]
+    },
+    {
+      "label": "PlainDisplayCopperList",
+      "runtime_address": 3700,
+      "end_address_exclusive": 3772,
+      "following_label": "SceneAccentColorChoices",
+      "byte_count": 72,
+      "bytes_hex": "00e0000700e2000000e4000700e6002800e8000700ea005000ec000700ee007801004200008e34810090fcc14301ff00009c80105701ff00009c80106b01ff00009c8010fffffffe",
+      "sha256": "9c71c869ba9a8e54ba3590d99985fbe5095555f420c36d9687723ccdab587aa8",
+      "instruction_counts": {
+        "move": 14,
+        "wait": 3,
+        "end_wait": 1
+      },
+      "labels": [
+        {
+          "runtime_address": 3700,
+          "name": "PlainDisplayCopperList"
+        },
+        {
+          "runtime_address": 3748,
+          "name": "PlainCopperAudioRequest0"
+        },
+        {
+          "runtime_address": 3756,
+          "name": "PlainCopperAudioRequest1"
+        },
+        {
+          "runtime_address": 3764,
+          "name": "PlainCopperAudioRequest2"
+        },
+        {
+          "runtime_address": 3768,
+          "name": "PlainDisplayCopperEndWait"
+        }
+      ],
+      "instructions": [
+        {
+          "runtime_address": 3700,
+          "words": [
+            224,
+            7
+          ],
+          "bytes_hex": "00e00007",
+          "kind": "move",
+          "register_offset": 224,
+          "register_expression": "bplpt+$00",
+          "register_name": "BPL1PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3704,
+          "words": [
+            226,
+            0
+          ],
+          "bytes_hex": "00e20000",
+          "kind": "move",
+          "register_offset": 226,
+          "register_expression": "bplpt+$02",
+          "register_name": "BPL1PTL",
+          "value": 0,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3708,
+          "words": [
+            228,
+            7
+          ],
+          "bytes_hex": "00e40007",
+          "kind": "move",
+          "register_offset": 228,
+          "register_expression": "bplpt+$04",
+          "register_name": "BPL2PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3712,
+          "words": [
+            230,
+            40
+          ],
+          "bytes_hex": "00e60028",
+          "kind": "move",
+          "register_offset": 230,
+          "register_expression": "bplpt+$06",
+          "register_name": "BPL2PTL",
+          "value": 40,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3716,
+          "words": [
+            232,
+            7
+          ],
+          "bytes_hex": "00e80007",
+          "kind": "move",
+          "register_offset": 232,
+          "register_expression": "bplpt+$08",
+          "register_name": "BPL3PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3720,
+          "words": [
+            234,
+            80
+          ],
+          "bytes_hex": "00ea0050",
+          "kind": "move",
+          "register_offset": 234,
+          "register_expression": "bplpt+$0A",
+          "register_name": "BPL3PTL",
+          "value": 80,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3724,
+          "words": [
+            236,
+            7
+          ],
+          "bytes_hex": "00ec0007",
+          "kind": "move",
+          "register_offset": 236,
+          "register_expression": "bplpt+$0C",
+          "register_name": "BPL4PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3728,
+          "words": [
+            238,
+            120
+          ],
+          "bytes_hex": "00ee0078",
+          "kind": "move",
+          "register_offset": 238,
+          "register_expression": "bplpt+$0E",
+          "register_name": "BPL4PTL",
+          "value": 120,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3732,
+          "words": [
+            256,
+            16896
+          ],
+          "bytes_hex": "01004200",
+          "kind": "move",
+          "register_offset": 256,
+          "register_expression": "bplcon0",
+          "register_name": "BPLCON0",
+          "value": 16896,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3736,
+          "words": [
+            142,
+            13441
+          ],
+          "bytes_hex": "008e3481",
+          "kind": "move",
+          "register_offset": 142,
+          "register_expression": "diwstrt",
+          "register_name": "DIWSTRT",
+          "value": 13441,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3740,
+          "words": [
+            144,
+            64705
+          ],
+          "bytes_hex": "0090fcc1",
+          "kind": "move",
+          "register_offset": 144,
+          "register_expression": "diwstop",
+          "register_name": "DIWSTOP",
+          "value": 64705,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 3744,
+          "words": [
+            17153,
+            65280
+          ],
+          "bytes_hex": "4301ff00",
+          "kind": "wait",
+          "vertical_position": 67,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3748,
+          "words": [
+            156,
+            32784
+          ],
+          "bytes_hex": "009c8010",
+          "kind": "move",
+          "register_offset": 156,
+          "register_expression": "intreq",
+          "register_name": "INTREQ",
+          "value": 32784,
+          "after_wait_line": 67
+        },
+        {
+          "runtime_address": 3752,
+          "words": [
+            22273,
+            65280
+          ],
+          "bytes_hex": "5701ff00",
+          "kind": "wait",
+          "vertical_position": 87,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3756,
+          "words": [
+            156,
+            32784
+          ],
+          "bytes_hex": "009c8010",
+          "kind": "move",
+          "register_offset": 156,
+          "register_expression": "intreq",
+          "register_name": "INTREQ",
+          "value": 32784,
+          "after_wait_line": 87
+        },
+        {
+          "runtime_address": 3760,
+          "words": [
+            27393,
+            65280
+          ],
+          "bytes_hex": "6b01ff00",
+          "kind": "wait",
+          "vertical_position": 107,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 3764,
+          "words": [
+            156,
+            32784
+          ],
+          "bytes_hex": "009c8010",
+          "kind": "move",
+          "register_offset": 156,
+          "register_expression": "intreq",
+          "register_name": "INTREQ",
+          "value": 32784,
+          "after_wait_line": 107
+        },
+        {
+          "runtime_address": 3768,
+          "words": [
+            65535,
+            65534
+          ],
+          "bytes_hex": "fffffffe",
+          "kind": "end_wait"
+        }
+      ]
+    },
+    {
+      "label": "TitleWipeCopperList",
+      "runtime_address": 11580,
+      "end_address_exclusive": 11920,
+      "following_label": "ResidualRandomCounter",
+      "byte_count": 340,
+      "bytes_hex": "00e0000700e2000000e4000700e6002800e8000700ea005000ec000700ee007801004200008e34810090fcc13501ff0001800000018206000184080001860a0001880c00018a0e00018c0000018e0ccc3601ff000180000001820500018407000186080001880a00018a0c00018c0000018e0ccc3701ff000180000001820400018406000186070001880800018a0a00018c0000018e0aaa3801ff000180000001820300018405000186060001880600018a0800018c0000018e08883901ff000180000001820200018404000186040001880400018a0600018c0000018e06663a01ff000180000001820100018403000186020001880200018a0400018c0000018e04443b01ff000180000001820000018402000186010001880000018a0200018c0000018e02223c01ff000180000001820000018400000186000001880000018a0000018c0000018e00003d01ff00fffffffe",
+      "sha256": "2142468f5f526f95443a84fa6244153d7e33c491fd9b6826293d52ddff5936dc",
+      "instruction_counts": {
+        "move": 75,
+        "wait": 9,
+        "end_wait": 1
+      },
+      "labels": [
+        {
+          "runtime_address": 11580,
+          "name": "TitleWipeCopperList"
+        },
+        {
+          "runtime_address": 11624,
+          "name": "TitleWipeWait0"
+        },
+        {
+          "runtime_address": 11660,
+          "name": "TitleWipeWait1"
+        },
+        {
+          "runtime_address": 11696,
+          "name": "TitleWipeWait2"
+        },
+        {
+          "runtime_address": 11732,
+          "name": "TitleWipeWait3"
+        },
+        {
+          "runtime_address": 11768,
+          "name": "TitleWipeWait4"
+        },
+        {
+          "runtime_address": 11804,
+          "name": "TitleWipeWait5"
+        },
+        {
+          "runtime_address": 11840,
+          "name": "TitleWipeWait6"
+        },
+        {
+          "runtime_address": 11876,
+          "name": "TitleWipeWait7"
+        },
+        {
+          "runtime_address": 11912,
+          "name": "TitleWipeWait8"
+        },
+        {
+          "runtime_address": 11916,
+          "name": "TitleWipeCopperEndWait"
+        }
+      ],
+      "instructions": [
+        {
+          "runtime_address": 11580,
+          "words": [
+            224,
+            7
+          ],
+          "bytes_hex": "00e00007",
+          "kind": "move",
+          "register_offset": 224,
+          "register_expression": "bplpt+$00",
+          "register_name": "BPL1PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11584,
+          "words": [
+            226,
+            0
+          ],
+          "bytes_hex": "00e20000",
+          "kind": "move",
+          "register_offset": 226,
+          "register_expression": "bplpt+$02",
+          "register_name": "BPL1PTL",
+          "value": 0,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11588,
+          "words": [
+            228,
+            7
+          ],
+          "bytes_hex": "00e40007",
+          "kind": "move",
+          "register_offset": 228,
+          "register_expression": "bplpt+$04",
+          "register_name": "BPL2PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11592,
+          "words": [
+            230,
+            40
+          ],
+          "bytes_hex": "00e60028",
+          "kind": "move",
+          "register_offset": 230,
+          "register_expression": "bplpt+$06",
+          "register_name": "BPL2PTL",
+          "value": 40,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11596,
+          "words": [
+            232,
+            7
+          ],
+          "bytes_hex": "00e80007",
+          "kind": "move",
+          "register_offset": 232,
+          "register_expression": "bplpt+$08",
+          "register_name": "BPL3PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11600,
+          "words": [
+            234,
+            80
+          ],
+          "bytes_hex": "00ea0050",
+          "kind": "move",
+          "register_offset": 234,
+          "register_expression": "bplpt+$0A",
+          "register_name": "BPL3PTL",
+          "value": 80,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11604,
+          "words": [
+            236,
+            7
+          ],
+          "bytes_hex": "00ec0007",
+          "kind": "move",
+          "register_offset": 236,
+          "register_expression": "bplpt+$0C",
+          "register_name": "BPL4PTH",
+          "value": 7,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11608,
+          "words": [
+            238,
+            120
+          ],
+          "bytes_hex": "00ee0078",
+          "kind": "move",
+          "register_offset": 238,
+          "register_expression": "bplpt+$0E",
+          "register_name": "BPL4PTL",
+          "value": 120,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11612,
+          "words": [
+            256,
+            16896
+          ],
+          "bytes_hex": "01004200",
+          "kind": "move",
+          "register_offset": 256,
+          "register_expression": "bplcon0",
+          "register_name": "BPLCON0",
+          "value": 16896,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11616,
+          "words": [
+            142,
+            13441
+          ],
+          "bytes_hex": "008e3481",
+          "kind": "move",
+          "register_offset": 142,
+          "register_expression": "diwstrt",
+          "register_name": "DIWSTRT",
+          "value": 13441,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11620,
+          "words": [
+            144,
+            64705
+          ],
+          "bytes_hex": "0090fcc1",
+          "kind": "move",
+          "register_offset": 144,
+          "register_expression": "diwstop",
+          "register_name": "DIWSTOP",
+          "value": 64705,
+          "after_wait_line": null
+        },
+        {
+          "runtime_address": 11624,
+          "words": [
+            13569,
+            65280
+          ],
+          "bytes_hex": "3501ff00",
+          "kind": "wait",
+          "vertical_position": 53,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 11628,
+          "words": [
+            384,
+            0
+          ],
+          "bytes_hex": "01800000",
+          "kind": "move",
+          "register_offset": 384,
+          "register_expression": "color+$00",
+          "register_name": "COLOR00",
+          "value": 0,
+          "after_wait_line": 53,
+          "color_index": 0,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11632,
+          "words": [
+            386,
+            1536
+          ],
+          "bytes_hex": "01820600",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 1536,
+          "after_wait_line": 53,
+          "color_index": 1,
+          "rgb_nibbles": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11636,
+          "words": [
+            388,
+            2048
+          ],
+          "bytes_hex": "01840800",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 2048,
+          "after_wait_line": 53,
+          "color_index": 2,
+          "rgb_nibbles": [
+            8,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11640,
+          "words": [
+            390,
+            2560
+          ],
+          "bytes_hex": "01860a00",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 2560,
+          "after_wait_line": 53,
+          "color_index": 3,
+          "rgb_nibbles": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11644,
+          "words": [
+            392,
+            3072
+          ],
+          "bytes_hex": "01880c00",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 3072,
+          "after_wait_line": 53,
+          "color_index": 4,
+          "rgb_nibbles": [
+            12,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11648,
+          "words": [
+            394,
+            3584
+          ],
+          "bytes_hex": "018a0e00",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 3584,
+          "after_wait_line": 53,
+          "color_index": 5,
+          "rgb_nibbles": [
+            14,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11652,
+          "words": [
+            396,
+            0
+          ],
+          "bytes_hex": "018c0000",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 0,
+          "after_wait_line": 53,
+          "color_index": 6,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11656,
+          "words": [
+            398,
+            3276
+          ],
+          "bytes_hex": "018e0ccc",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 3276,
+          "after_wait_line": 53,
+          "color_index": 7,
+          "rgb_nibbles": [
+            12,
+            12,
+            12
+          ]
+        },
+        {
+          "runtime_address": 11660,
+          "words": [
+            13825,
+            65280
+          ],
+          "bytes_hex": "3601ff00",
+          "kind": "wait",
+          "vertical_position": 54,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 11664,
+          "words": [
+            384,
+            0
+          ],
+          "bytes_hex": "01800000",
+          "kind": "move",
+          "register_offset": 384,
+          "register_expression": "color+$00",
+          "register_name": "COLOR00",
+          "value": 0,
+          "after_wait_line": 54,
+          "color_index": 0,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11668,
+          "words": [
+            386,
+            1280
+          ],
+          "bytes_hex": "01820500",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 1280,
+          "after_wait_line": 54,
+          "color_index": 1,
+          "rgb_nibbles": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11672,
+          "words": [
+            388,
+            1792
+          ],
+          "bytes_hex": "01840700",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 1792,
+          "after_wait_line": 54,
+          "color_index": 2,
+          "rgb_nibbles": [
+            7,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11676,
+          "words": [
+            390,
+            2048
+          ],
+          "bytes_hex": "01860800",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 2048,
+          "after_wait_line": 54,
+          "color_index": 3,
+          "rgb_nibbles": [
+            8,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11680,
+          "words": [
+            392,
+            2560
+          ],
+          "bytes_hex": "01880a00",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 2560,
+          "after_wait_line": 54,
+          "color_index": 4,
+          "rgb_nibbles": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11684,
+          "words": [
+            394,
+            3072
+          ],
+          "bytes_hex": "018a0c00",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 3072,
+          "after_wait_line": 54,
+          "color_index": 5,
+          "rgb_nibbles": [
+            12,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11688,
+          "words": [
+            396,
+            0
+          ],
+          "bytes_hex": "018c0000",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 0,
+          "after_wait_line": 54,
+          "color_index": 6,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11692,
+          "words": [
+            398,
+            3276
+          ],
+          "bytes_hex": "018e0ccc",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 3276,
+          "after_wait_line": 54,
+          "color_index": 7,
+          "rgb_nibbles": [
+            12,
+            12,
+            12
+          ]
+        },
+        {
+          "runtime_address": 11696,
+          "words": [
+            14081,
+            65280
+          ],
+          "bytes_hex": "3701ff00",
+          "kind": "wait",
+          "vertical_position": 55,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 11700,
+          "words": [
+            384,
+            0
+          ],
+          "bytes_hex": "01800000",
+          "kind": "move",
+          "register_offset": 384,
+          "register_expression": "color+$00",
+          "register_name": "COLOR00",
+          "value": 0,
+          "after_wait_line": 55,
+          "color_index": 0,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11704,
+          "words": [
+            386,
+            1024
+          ],
+          "bytes_hex": "01820400",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 1024,
+          "after_wait_line": 55,
+          "color_index": 1,
+          "rgb_nibbles": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11708,
+          "words": [
+            388,
+            1536
+          ],
+          "bytes_hex": "01840600",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 1536,
+          "after_wait_line": 55,
+          "color_index": 2,
+          "rgb_nibbles": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11712,
+          "words": [
+            390,
+            1792
+          ],
+          "bytes_hex": "01860700",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 1792,
+          "after_wait_line": 55,
+          "color_index": 3,
+          "rgb_nibbles": [
+            7,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11716,
+          "words": [
+            392,
+            2048
+          ],
+          "bytes_hex": "01880800",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 2048,
+          "after_wait_line": 55,
+          "color_index": 4,
+          "rgb_nibbles": [
+            8,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11720,
+          "words": [
+            394,
+            2560
+          ],
+          "bytes_hex": "018a0a00",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 2560,
+          "after_wait_line": 55,
+          "color_index": 5,
+          "rgb_nibbles": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11724,
+          "words": [
+            396,
+            0
+          ],
+          "bytes_hex": "018c0000",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 0,
+          "after_wait_line": 55,
+          "color_index": 6,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11728,
+          "words": [
+            398,
+            2730
+          ],
+          "bytes_hex": "018e0aaa",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 2730,
+          "after_wait_line": 55,
+          "color_index": 7,
+          "rgb_nibbles": [
+            10,
+            10,
+            10
+          ]
+        },
+        {
+          "runtime_address": 11732,
+          "words": [
+            14337,
+            65280
+          ],
+          "bytes_hex": "3801ff00",
+          "kind": "wait",
+          "vertical_position": 56,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 11736,
+          "words": [
+            384,
+            0
+          ],
+          "bytes_hex": "01800000",
+          "kind": "move",
+          "register_offset": 384,
+          "register_expression": "color+$00",
+          "register_name": "COLOR00",
+          "value": 0,
+          "after_wait_line": 56,
+          "color_index": 0,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11740,
+          "words": [
+            386,
+            768
+          ],
+          "bytes_hex": "01820300",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 768,
+          "after_wait_line": 56,
+          "color_index": 1,
+          "rgb_nibbles": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11744,
+          "words": [
+            388,
+            1280
+          ],
+          "bytes_hex": "01840500",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 1280,
+          "after_wait_line": 56,
+          "color_index": 2,
+          "rgb_nibbles": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11748,
+          "words": [
+            390,
+            1536
+          ],
+          "bytes_hex": "01860600",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 1536,
+          "after_wait_line": 56,
+          "color_index": 3,
+          "rgb_nibbles": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11752,
+          "words": [
+            392,
+            1536
+          ],
+          "bytes_hex": "01880600",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 1536,
+          "after_wait_line": 56,
+          "color_index": 4,
+          "rgb_nibbles": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11756,
+          "words": [
+            394,
+            2048
+          ],
+          "bytes_hex": "018a0800",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 2048,
+          "after_wait_line": 56,
+          "color_index": 5,
+          "rgb_nibbles": [
+            8,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11760,
+          "words": [
+            396,
+            0
+          ],
+          "bytes_hex": "018c0000",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 0,
+          "after_wait_line": 56,
+          "color_index": 6,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11764,
+          "words": [
+            398,
+            2184
+          ],
+          "bytes_hex": "018e0888",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 2184,
+          "after_wait_line": 56,
+          "color_index": 7,
+          "rgb_nibbles": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "runtime_address": 11768,
+          "words": [
+            14593,
+            65280
+          ],
+          "bytes_hex": "3901ff00",
+          "kind": "wait",
+          "vertical_position": 57,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 11772,
+          "words": [
+            384,
+            0
+          ],
+          "bytes_hex": "01800000",
+          "kind": "move",
+          "register_offset": 384,
+          "register_expression": "color+$00",
+          "register_name": "COLOR00",
+          "value": 0,
+          "after_wait_line": 57,
+          "color_index": 0,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11776,
+          "words": [
+            386,
+            512
+          ],
+          "bytes_hex": "01820200",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 512,
+          "after_wait_line": 57,
+          "color_index": 1,
+          "rgb_nibbles": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11780,
+          "words": [
+            388,
+            1024
+          ],
+          "bytes_hex": "01840400",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 1024,
+          "after_wait_line": 57,
+          "color_index": 2,
+          "rgb_nibbles": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11784,
+          "words": [
+            390,
+            1024
+          ],
+          "bytes_hex": "01860400",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 1024,
+          "after_wait_line": 57,
+          "color_index": 3,
+          "rgb_nibbles": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11788,
+          "words": [
+            392,
+            1024
+          ],
+          "bytes_hex": "01880400",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 1024,
+          "after_wait_line": 57,
+          "color_index": 4,
+          "rgb_nibbles": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11792,
+          "words": [
+            394,
+            1536
+          ],
+          "bytes_hex": "018a0600",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 1536,
+          "after_wait_line": 57,
+          "color_index": 5,
+          "rgb_nibbles": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11796,
+          "words": [
+            396,
+            0
+          ],
+          "bytes_hex": "018c0000",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 0,
+          "after_wait_line": 57,
+          "color_index": 6,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11800,
+          "words": [
+            398,
+            1638
+          ],
+          "bytes_hex": "018e0666",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 1638,
+          "after_wait_line": 57,
+          "color_index": 7,
+          "rgb_nibbles": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "runtime_address": 11804,
+          "words": [
+            14849,
+            65280
+          ],
+          "bytes_hex": "3a01ff00",
+          "kind": "wait",
+          "vertical_position": 58,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 11808,
+          "words": [
+            384,
+            0
+          ],
+          "bytes_hex": "01800000",
+          "kind": "move",
+          "register_offset": 384,
+          "register_expression": "color+$00",
+          "register_name": "COLOR00",
+          "value": 0,
+          "after_wait_line": 58,
+          "color_index": 0,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11812,
+          "words": [
+            386,
+            256
+          ],
+          "bytes_hex": "01820100",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 256,
+          "after_wait_line": 58,
+          "color_index": 1,
+          "rgb_nibbles": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11816,
+          "words": [
+            388,
+            768
+          ],
+          "bytes_hex": "01840300",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 768,
+          "after_wait_line": 58,
+          "color_index": 2,
+          "rgb_nibbles": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11820,
+          "words": [
+            390,
+            512
+          ],
+          "bytes_hex": "01860200",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 512,
+          "after_wait_line": 58,
+          "color_index": 3,
+          "rgb_nibbles": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11824,
+          "words": [
+            392,
+            512
+          ],
+          "bytes_hex": "01880200",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 512,
+          "after_wait_line": 58,
+          "color_index": 4,
+          "rgb_nibbles": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11828,
+          "words": [
+            394,
+            1024
+          ],
+          "bytes_hex": "018a0400",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 1024,
+          "after_wait_line": 58,
+          "color_index": 5,
+          "rgb_nibbles": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11832,
+          "words": [
+            396,
+            0
+          ],
+          "bytes_hex": "018c0000",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 0,
+          "after_wait_line": 58,
+          "color_index": 6,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11836,
+          "words": [
+            398,
+            1092
+          ],
+          "bytes_hex": "018e0444",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 1092,
+          "after_wait_line": 58,
+          "color_index": 7,
+          "rgb_nibbles": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "runtime_address": 11840,
+          "words": [
+            15105,
+            65280
+          ],
+          "bytes_hex": "3b01ff00",
+          "kind": "wait",
+          "vertical_position": 59,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 11844,
+          "words": [
+            384,
+            0
+          ],
+          "bytes_hex": "01800000",
+          "kind": "move",
+          "register_offset": 384,
+          "register_expression": "color+$00",
+          "register_name": "COLOR00",
+          "value": 0,
+          "after_wait_line": 59,
+          "color_index": 0,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11848,
+          "words": [
+            386,
+            0
+          ],
+          "bytes_hex": "01820000",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 0,
+          "after_wait_line": 59,
+          "color_index": 1,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11852,
+          "words": [
+            388,
+            512
+          ],
+          "bytes_hex": "01840200",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 512,
+          "after_wait_line": 59,
+          "color_index": 2,
+          "rgb_nibbles": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11856,
+          "words": [
+            390,
+            256
+          ],
+          "bytes_hex": "01860100",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 256,
+          "after_wait_line": 59,
+          "color_index": 3,
+          "rgb_nibbles": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11860,
+          "words": [
+            392,
+            0
+          ],
+          "bytes_hex": "01880000",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 0,
+          "after_wait_line": 59,
+          "color_index": 4,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11864,
+          "words": [
+            394,
+            512
+          ],
+          "bytes_hex": "018a0200",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 512,
+          "after_wait_line": 59,
+          "color_index": 5,
+          "rgb_nibbles": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11868,
+          "words": [
+            396,
+            0
+          ],
+          "bytes_hex": "018c0000",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 0,
+          "after_wait_line": 59,
+          "color_index": 6,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11872,
+          "words": [
+            398,
+            546
+          ],
+          "bytes_hex": "018e0222",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 546,
+          "after_wait_line": 59,
+          "color_index": 7,
+          "rgb_nibbles": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "runtime_address": 11876,
+          "words": [
+            15361,
+            65280
+          ],
+          "bytes_hex": "3c01ff00",
+          "kind": "wait",
+          "vertical_position": 60,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 11880,
+          "words": [
+            384,
+            0
+          ],
+          "bytes_hex": "01800000",
+          "kind": "move",
+          "register_offset": 384,
+          "register_expression": "color+$00",
+          "register_name": "COLOR00",
+          "value": 0,
+          "after_wait_line": 60,
+          "color_index": 0,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11884,
+          "words": [
+            386,
+            0
+          ],
+          "bytes_hex": "01820000",
+          "kind": "move",
+          "register_offset": 386,
+          "register_expression": "color+$02",
+          "register_name": "COLOR01",
+          "value": 0,
+          "after_wait_line": 60,
+          "color_index": 1,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11888,
+          "words": [
+            388,
+            0
+          ],
+          "bytes_hex": "01840000",
+          "kind": "move",
+          "register_offset": 388,
+          "register_expression": "color+$04",
+          "register_name": "COLOR02",
+          "value": 0,
+          "after_wait_line": 60,
+          "color_index": 2,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11892,
+          "words": [
+            390,
+            0
+          ],
+          "bytes_hex": "01860000",
+          "kind": "move",
+          "register_offset": 390,
+          "register_expression": "color+$06",
+          "register_name": "COLOR03",
+          "value": 0,
+          "after_wait_line": 60,
+          "color_index": 3,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11896,
+          "words": [
+            392,
+            0
+          ],
+          "bytes_hex": "01880000",
+          "kind": "move",
+          "register_offset": 392,
+          "register_expression": "color+$08",
+          "register_name": "COLOR04",
+          "value": 0,
+          "after_wait_line": 60,
+          "color_index": 4,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11900,
+          "words": [
+            394,
+            0
+          ],
+          "bytes_hex": "018a0000",
+          "kind": "move",
+          "register_offset": 394,
+          "register_expression": "color+$0A",
+          "register_name": "COLOR05",
+          "value": 0,
+          "after_wait_line": 60,
+          "color_index": 5,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11904,
+          "words": [
+            396,
+            0
+          ],
+          "bytes_hex": "018c0000",
+          "kind": "move",
+          "register_offset": 396,
+          "register_expression": "color+$0C",
+          "register_name": "COLOR06",
+          "value": 0,
+          "after_wait_line": 60,
+          "color_index": 6,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11908,
+          "words": [
+            398,
+            0
+          ],
+          "bytes_hex": "018e0000",
+          "kind": "move",
+          "register_offset": 398,
+          "register_expression": "color+$0E",
+          "register_name": "COLOR07",
+          "value": 0,
+          "after_wait_line": 60,
+          "color_index": 7,
+          "rgb_nibbles": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "runtime_address": 11912,
+          "words": [
+            15617,
+            65280
+          ],
+          "bytes_hex": "3d01ff00",
+          "kind": "wait",
+          "vertical_position": 61,
+          "horizontal_comparison_enabled": false,
+          "blitter_completion_required": false
+        },
+        {
+          "runtime_address": 11916,
+          "words": [
+            65535,
+            65534
+          ],
+          "bytes_hex": "fffffffe",
+          "kind": "end_wait"
+        }
+      ]
+    }
+  ],
+  "palette_word_patches": [
+    {
+      "instruction_address": 3790,
+      "instruction_bytes_hex": "31f000000daa",
+      "target_address": 3498,
+      "target_label": "SceneCopperAccentColorWord",
+      "source_address": null,
+      "source": "SceneAccentColorChoices[SceneAccentColorOffset/2]",
+      "color_index": 10,
+      "after_wait_line": 129,
+      "initial_word": 3176
+    },
+    {
+      "instruction_address": 3796,
+      "instruction_bytes_hex": "31f8061e0e4e",
+      "target_address": 3662,
+      "target_label": "SceneCopperFighter0BeltColorWord",
+      "source_address": 1566,
+      "source": "Fighter0BeltColor",
+      "color_index": 12,
+      "after_wait_line": 167,
+      "initial_word": 3072
+    },
+    {
+      "instruction_address": 3802,
+      "instruction_bytes_hex": "31f806200e52",
+      "target_address": 3666,
+      "target_label": "SceneCopperFighter1BeltColorWord",
+      "source_address": 1568,
+      "source": "Fighter1BeltColor",
+      "color_index": 13,
+      "after_wait_line": 167,
+      "initial_word": 3084
+    },
+    {
+      "instruction_address": 3808,
+      "instruction_bytes_hex": "31f806220e42",
+      "target_address": 3650,
+      "target_label": "SceneCopperLowerColor09Word",
+      "source_address": 1570,
+      "source": "LowerSceneColor09",
+      "color_index": 9,
+      "after_wait_line": 167,
+      "initial_word": 3264
+    },
+    {
+      "instruction_address": 3814,
+      "instruction_bytes_hex": "31f806240e22",
+      "target_address": 3618,
+      "target_label": "SceneCopperLowerColor01Word",
+      "source_address": 1572,
+      "source": "LowerSceneColor01",
+      "color_index": 1,
+      "after_wait_line": 167,
+      "initial_word": 15
+    },
+    {
+      "instruction_address": 3820,
+      "instruction_bytes_hex": "31f8061c0e62",
+      "target_address": 3682,
+      "target_label": "SceneCopperLateColor15Word",
+      "source_address": 1564,
+      "source": "LateRasterColor15",
+      "color_index": 15,
+      "after_wait_line": 244,
+      "initial_word": 546
+    }
+  ],
+  "list_selection_sites": [
+    {
+      "instruction_address": 3888,
+      "instruction_bytes_hex": "23fc00000bf000dff080",
+      "list_address": 3056,
+      "list_label": "SceneCopperList",
+      "strobe_address": 3898,
+      "path": "InitializePlayfieldDisplay"
+    },
+    {
+      "instruction_address": 4074,
+      "instruction_bytes_hex": "23fc00000e7400dff080",
+      "list_address": 3700,
+      "list_label": "PlainDisplayCopperList",
+      "strobe_address": 4084,
+      "path": "VBlank screen suppression"
+    },
+    {
+      "instruction_address": 4192,
+      "instruction_bytes_hex": "23fc00000e7400dff080",
+      "list_address": 3700,
+      "list_label": "PlainDisplayCopperList",
+      "strobe_address": 4202,
+      "path": "VBlank restart requested while in title mode"
+    },
+    {
+      "instruction_address": 4270,
+      "instruction_bytes_hex": "23fc00000e7400dff080",
+      "list_address": 3700,
+      "list_label": "PlainDisplayCopperList",
+      "strobe_address": 4280,
+      "path": "VBlank ordinary title service"
+    },
+    {
+      "instruction_address": 4306,
+      "instruction_bytes_hex": "23fc00000bf000dff080",
+      "list_address": 3056,
+      "list_label": "SceneCopperList",
+      "strobe_address": null,
+      "path": "VBlank non-title path; no immediate strobe"
+    },
+    {
+      "instruction_address": 11454,
+      "instruction_bytes_hex": "23fc00002d3c00dff080",
+      "list_address": 11580,
+      "list_label": "TitleWipeCopperList",
+      "strobe_address": 11464,
+      "path": "SelectTitleWipeCopper"
+    }
+  ],
+  "title_wait_patch_writes": [
+    {
+      "instruction_address": 11482,
+      "instruction_bytes_hex": "33c000002d68",
+      "target_address": 11624,
+      "line_addend": 52,
+      "overwritten_by_next_store": true
+    },
+    {
+      "instruction_address": 11492,
+      "instruction_bytes_hex": "33c000002d68",
+      "target_address": 11624,
+      "line_addend": 53,
+      "overwritten_by_next_store": false
+    },
+    {
+      "instruction_address": 11502,
+      "instruction_bytes_hex": "33c000002d8c",
+      "target_address": 11660,
+      "line_addend": 54,
+      "overwritten_by_next_store": false
+    },
+    {
+      "instruction_address": 11512,
+      "instruction_bytes_hex": "33c000002db0",
+      "target_address": 11696,
+      "line_addend": 55,
+      "overwritten_by_next_store": false
+    },
+    {
+      "instruction_address": 11522,
+      "instruction_bytes_hex": "33c000002dd4",
+      "target_address": 11732,
+      "line_addend": 56,
+      "overwritten_by_next_store": false
+    },
+    {
+      "instruction_address": 11532,
+      "instruction_bytes_hex": "33c000002df8",
+      "target_address": 11768,
+      "line_addend": 57,
+      "overwritten_by_next_store": false
+    },
+    {
+      "instruction_address": 11542,
+      "instruction_bytes_hex": "33c000002e1c",
+      "target_address": 11804,
+      "line_addend": 58,
+      "overwritten_by_next_store": false
+    },
+    {
+      "instruction_address": 11552,
+      "instruction_bytes_hex": "33c000002e40",
+      "target_address": 11840,
+      "line_addend": 59,
+      "overwritten_by_next_store": false
+    },
+    {
+      "instruction_address": 11562,
+      "instruction_bytes_hex": "33c000002e64",
+      "target_address": 11876,
+      "line_addend": 60,
+      "overwritten_by_next_store": false
+    },
+    {
+      "instruction_address": 11572,
+      "instruction_bytes_hex": "33c000002e88",
+      "target_address": 11912,
+      "line_addend": 61,
+      "overwritten_by_next_store": false
+    }
+  ],
+  "title_normal_offset_contract": {
+    "initial_offset": 35,
+    "final_offset": 161,
+    "final_wait_addends": [
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61
+    ],
+    "initial_raster_lines": [
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96
+    ],
+    "final_raster_lines": [
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222
+    ],
+    "scope": "Initialization at $2B8C and the bounded increment at $2C04; no reset-to-runtime trace."
+  },
+  "limits": [
+    "Stored list values can be overwritten before display.",
+    "Wait grouping is a vertical schedule, not cycle-exact horizontal execution.",
+    "CPU bitplane writes and COPJMP1 timing are not simulated.",
+    "The title wipe list does not request Copper interrupts."
+  ]
+}

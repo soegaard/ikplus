@@ -1,0 +1,102 @@
+; R6: keyboard event translation, option commands and session restart handoff.
+; Internal labels identify control stages, not independent callable routines.
+; Exact tables and key-position evidence: docs/keyboard-commands.json.
+
+LABEL KeyboardCommandDelayCalls $00060E
+LABEL SceneAccentColorOffset $000613
+LABEL LateRasterColor15 $00061C
+LABEL KeyboardResetWarningCount $000628
+LABEL KeyboardCiaBit1ToggleState $000630
+LABEL SessionStateBlock $000650
+LABEL GameRestartRequested $000939
+LABEL AlternateShieldGraphicEnabled $000948
+LABEL PreviousRawKeyboardEvent $00097A
+LABEL SceneAccentColorChoices $000EBC
+
+LABEL DecodeKeyboardSerialByte $001A56
+LABEL TranslateRawKeyboardEvent $001A6E
+LABEL ShiftKeyboardPressHistory $001A92
+LABEL StoreTranslatedKeyboardEvent $001AA0
+LABEL AcknowledgeKeyboardAndPollJoysticks $001AA2
+
+LABEL CheckBonusKeyboardParity $00668E
+LABEL PackAndCheckFrozenKeyboard $006698
+LABEL CheckFreezeKeySignature $0066B8
+LABEL CheckKeyboardCommandDelay $0066CE
+LABEL ResidualKeyboardTickGate $0066E4
+LABEL CheckFightSpeedKeys $0066F2
+LABEL SelectFightSpeedFromKey $00672C
+LABEL CheckSceneAccentKey $00673A
+LABEL CycleSceneAccentColor $006742
+LABEL CheckExtraMusicTickSignature $006756
+LABEL ServiceThreeExtraMusicTicks $006762
+LABEL CheckKeyboardCiaBit1Signature $00676E
+LABEL CheckVisitorKeySignature $0067A4
+LABEL CheckFishKeySignature $0067C4
+LABEL CheckBirdKeySignature $0067DC
+LABEL CheckPeriscopeKeySignature $0067F4
+LABEL CheckTitleRestartSignature $00680C
+LABEL CheckGrayColorKey $006818
+LABEL ToggleLateRasterGray $006820
+LABEL CheckMusicVolumeIncreaseKey $006838
+LABEL IncreaseMusicVolume $006848
+LABEL CheckMusicVolumeDecreaseKey $00685A
+LABEL DecreaseMusicVolume $00686A
+LABEL CheckLanguageKeySignatures $00687A
+LABEL CheckEnglishKeySuffix $006892
+LABEL CheckAlternateShieldKey $0068AA
+LABEL CheckPauseSoundKey $0068CA
+LABEL CheckMessageSpeakerStyleKey $0068EC
+LABEL CheckAuxiliaryMessageKeys $00690C
+LABEL SelectHelpMessageFromParticipants $006928
+LABEL MatchAuxiliaryMessageSignature $00694C
+LABEL AcceptKeyboardAuxiliaryMessage $006960
+LABEL CheckMusicToggleKey $006994
+LABEL EnableMusicFromKeyboard $0069AC
+LABEL CheckEffectsToggleKey $0069BA
+LABEL CheckKeyboardStartGate $0069D2
+LABEL PrepareTwoHumanStart $0069EA
+LABEL PrepareOneHumanStart $006A00
+LABEL RequestGameRestartFromKeyboard $006A06
+LABEL ConsumeKeyboardCommand $006A26
+LABEL CheckJoystickStartWhenNoHumans $006A2E
+LABEL KeyboardCommandReturn $006A4A
+LABEL AuxiliaryMessageKeySignatures $006A68
+LABEL AuxiliaryMessageSignatureSentinel $006AB8
+LABEL AuxiliaryMessageResetWeights $006ABC
+LABEL SessionStateClearLoop $0077CE
+
+
+
+
+
+
+
+
+
+
+BANNER $006820 GRAY PALETTE WORD AND BOUNDED MUSIC VOLUME
+BANNER $006820 S toggles a late-raster gray; volume keys change music level. The S-position
+BANNER $006820 game code is $1F. Word $61C toggles $333/$444 and is copied to the COLOR15
+BANNER $006820 value after Copper wait $F401. The '=' position or keypad '+' increments
+BANNER $006820 MusicVolumeScale up to 15; '-' or keypad '-' decrements it down to zero.
+BANNER $006820 These are separate from the $613 even accent-color selector.
+
+
+
+
+
+
+COMMENT $001A62 Compare the complete raw event, including its release bit, before
+COMMENT $001A62 translation.
+COMMENT $001A8A A translated $FF also takes the no-shift path because its high bit is set.
+COMMENT $001A96 Four copies create a fifth history byte; the command packer uses only four.
+COMMENT $00676A Music may clobber A1; later (A1) single-key tests do not restore the history
+COMMENT $00676A base.
+COMMENT $006814 Warm startup entry: does not clear the one-time initialization signature
+COMMENT $006814 here.
+COMMENT $006956 Twenty comparisons only; the following $FFFFFFFF is not examined.
+COMMENT $0069D6 Zero extension makes the following signed-word tick comparison unsigned-byte
+COMMENT $0069D6 equivalent.
+COMMENT $0077D2 Initial count $33B means $33C bytes, including both interval endpoints
+COMMENT $0077D2 $650..$98B.

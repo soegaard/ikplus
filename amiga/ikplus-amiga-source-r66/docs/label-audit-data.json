@@ -1,0 +1,2812 @@
+{
+  "schema_version": 1,
+  "topic": "data",
+  "baseline_version": "R14",
+  "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+  "summary": {
+    "named": 54,
+    "retained": 7,
+    "expression": 3
+  },
+  "entries": [
+    {
+      "address": 1546,
+      "baseline_label": "LAB_0003",
+      "decision": "named",
+      "name": "HumanControlledFighter1",
+      "category": "array_element",
+      "explanation": "Human-control flag for zero-based fighter slot 1; direct accesses coexist with indexed accesses to the three-byte array.",
+      "width": 1,
+      "array": {
+        "base_name": "HumanControlledFighters",
+        "index": 1,
+        "element_bytes": 1,
+        "base_address": 1545
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "HumanControlledFighters",
+      "evidence": [
+        {
+          "address": 6342,
+          "mnemonic": "CLR.B",
+          "bytes": "4238060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 9494,
+          "mnemonic": "CLR.B",
+          "bytes": "4238060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 24368,
+          "mnemonic": "AND.B",
+          "bytes": "c038060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 24458,
+          "mnemonic": "TST.B",
+          "bytes": "4a38060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 24492,
+          "mnemonic": "CLR.B",
+          "bytes": "4238060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 24532,
+          "mnemonic": "CLR.B",
+          "bytes": "4238060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 25282,
+          "mnemonic": "TST.B",
+          "bytes": "4a38060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 25300,
+          "mnemonic": "OR.B",
+          "bytes": "8038060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 26926,
+          "mnemonic": "ADD.B",
+          "bytes": "d038060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 27146,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c2060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 27186,
+          "mnemonic": "OR.B",
+          "bytes": "8038060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 27496,
+          "mnemonic": "OR.B",
+          "bytes": "8038060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 28580,
+          "mnemonic": "ADD.B",
+          "bytes": "d038060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 28584,
+          "mnemonic": "ADD.B",
+          "bytes": "d038060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 28588,
+          "mnemonic": "ADD.B",
+          "bytes": "d038060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 41398,
+          "mnemonic": "CLR.B",
+          "bytes": "4238060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 41744,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c0060a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 43402,
+          "mnemonic": "TST.B",
+          "bytes": "4a38060a",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1547,
+      "baseline_label": "LAB_0004",
+      "decision": "named",
+      "name": "HumanControlledFighter2",
+      "category": "array_element",
+      "explanation": "Human-control flag for zero-based fighter slot 2; the reset and title paths clear this array element.",
+      "width": 1,
+      "array": {
+        "base_name": "HumanControlledFighters",
+        "index": 2,
+        "element_bytes": 1,
+        "base_address": 1545
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "HumanControlledFighters",
+      "evidence": [
+        {
+          "address": 6346,
+          "mnemonic": "CLR.B",
+          "bytes": "4238060b",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 9498,
+          "mnemonic": "CLR.B",
+          "bytes": "4238060b",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 24854,
+          "mnemonic": "CLR.B",
+          "bytes": "4238060b",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 41748,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c0060b",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1580,
+      "baseline_label": "LAB_001A",
+      "decision": "retained",
+      "name": null,
+      "category": "unresolved_state",
+      "explanation": "Startup clears this word at $19E4; no specific gameplay consumer has been established.",
+      "width": 2,
+      "array": null,
+      "limits": "A zero initialization does not establish a flag, counter or intended feature; generic random reads can touch both bytes without establishing a field-specific role.",
+      "preceding_semantic_label": "AlternateTitlePuzzleLayout",
+      "evidence": [
+        {
+          "address": 6628,
+          "mnemonic": "CLR.W",
+          "bytes": "4278062c",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "0000"
+    },
+    {
+      "address": 1582,
+      "baseline_label": "LAB_001B",
+      "decision": "named",
+      "name": "SmallGlyphEdgeHighlightMask",
+      "category": "working_state",
+      "explanation": "Word mask applied to horizontal neighboring glyph bits outside the glyph; enabled low-byte bits are ORed into all four planes, producing color 15 at those edge pixels.",
+      "width": 2,
+      "array": null,
+      "limits": "The ordinary writers use $FFFF or zero. The word controls the extra edge bits, not the glyph body or a general text-enable flag.",
+      "preceding_semantic_label": "AlternateTitlePuzzleLayout",
+      "evidence": [
+        {
+          "address": 6382,
+          "mnemonic": "MOVE.W",
+          "bytes": "31fcffff062e",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 7886,
+          "mnemonic": "MOVE.W",
+          "bytes": "31fc0000062e",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 7922,
+          "mnemonic": "MOVE.W",
+          "bytes": "31fcffff062e",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 42598,
+          "mnemonic": "AND.W",
+          "bytes": "c678062e",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 43924,
+          "mnemonic": "MOVE.W",
+          "bytes": "31fcffff062e",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 42580,
+          "mnemonic": "MOVE.B",
+          "bytes": "1012",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 42584,
+          "mnemonic": "LSR.W",
+          "bytes": "e249",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 42590,
+          "mnemonic": "LSL.W",
+          "bytes": "e349",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 42592,
+          "mnemonic": "OR.W",
+          "bytes": "8641",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 42594,
+          "mnemonic": "OR.W",
+          "bytes": "8640",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 42596,
+          "mnemonic": "EOR.W",
+          "bytes": "b143",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 42614,
+          "mnemonic": "OR.W",
+          "bytes": "8243",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 42634,
+          "mnemonic": "OR.W",
+          "bytes": "8243",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 42658,
+          "mnemonic": "OR.W",
+          "bytes": "8243",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 42682,
+          "mnemonic": "OR.W",
+          "bytes": "8243",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "0000"
+    },
+    {
+      "address": 1619,
+      "baseline_label": "LAB_0027",
+      "decision": "named",
+      "name": "SharedScratchByte1",
+      "category": "shared_scratch",
+      "explanation": "Reused byte for AI/contact calculations, scene-text column progression, fighter displacement/clamping, and high-score digit conversion.",
+      "width": 1,
+      "array": null,
+      "limits": "No single subsystem owns this byte; its meaning changes between callers. The adjacent established SharedScratchByte is at $652.",
+      "preceding_semantic_label": "SharedScratchByte",
+      "evidence": [
+        {
+          "address": 28920,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c00653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 28952,
+          "mnemonic": "ADD.B",
+          "bytes": "d0380653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 29016,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c00653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 31184,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c00653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 36026,
+          "mnemonic": "MOVE.B",
+          "bytes": "11f808750653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 36102,
+          "mnemonic": "ADDQ.B",
+          "bytes": "52380653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 36132,
+          "mnemonic": "ADDQ.B",
+          "bytes": "52380653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 36202,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 40192,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c00653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 40260,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c00653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 40366,
+          "mnemonic": "MOVE.B",
+          "bytes": "16380653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44218,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c00653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44246,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44264,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380653",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44292,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380653",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1620,
+      "baseline_label": "LAB_0028",
+      "decision": "named",
+      "name": "SharedScratchByte2",
+      "category": "shared_scratch",
+      "explanation": "Reused byte holding the left playfield clamp boundary $11 during fighter clamping and the packed-BCD rank accumulator while drawing high-score rows.",
+      "width": 1,
+      "array": null,
+      "limits": "It is not a persistent fighter position or a dedicated rank field across all game modes.",
+      "preceding_semantic_label": "SharedScratchByte",
+      "evidence": [
+        {
+          "address": 40268,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c00654",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 40276,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380654",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 40302,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380654",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 40322,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380654",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 43994,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c00654",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 43998,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380654",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44182,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380654",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44192,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c00654",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1621,
+      "baseline_label": "LAB_0029",
+      "decision": "named",
+      "name": "HighScoreDrawSourceRow",
+      "category": "working_state",
+      "explanation": "Current source row for visible high-score initials and scores; seeded from HighScoreFirstVisibleRow and incremented after each drawn row.",
+      "width": 1,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "SharedScratchByte",
+      "evidence": [
+        {
+          "address": 43964,
+          "mnemonic": "MOVE.B",
+          "bytes": "11f808fa0655",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44030,
+          "mnemonic": "MOVE.B",
+          "bytes": "12380655",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44110,
+          "mnemonic": "MOVE.B",
+          "bytes": "12380655",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44178,
+          "mnemonic": "ADDQ.B",
+          "bytes": "52380655",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1622,
+      "baseline_label": "LAB_002A",
+      "decision": "named",
+      "name": "HighScoreSortPairLimit",
+      "category": "working_state",
+      "explanation": "Exclusive upper bound for the left index of adjacent score pairs; initialized to 50 and reduced by one after each complete sort pass.",
+      "width": 1,
+      "array": null,
+      "limits": "Only the byte at $656 has the established role; the following byte at $657 is not assigned a new meaning.",
+      "preceding_semantic_label": "SharedScratchByte",
+      "evidence": [
+        {
+          "address": 44310,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc00320656",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44358,
+          "mnemonic": "CMP.B",
+          "bytes": "b0380656",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 44364,
+          "mnemonic": "SUBQ.B",
+          "bytes": "53380656",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 44322,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c0067c",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 44332,
+          "mnemonic": "ADDQ.W",
+          "bytes": "5242",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 44362,
+          "mnemonic": "BLT.S",
+          "bytes": "6dda",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 44368,
+          "mnemonic": "BNE.S",
+          "bytes": "66ce",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1660,
+      "baseline_label": "LAB_0030",
+      "decision": "named",
+      "name": "SharedScanIndex",
+      "category": "shared_scratch",
+      "explanation": "Shared loop index used by six contact-shape slots, visible high-score row counting and adjacent high-score sorting.",
+      "width": 1,
+      "array": null,
+      "limits": "This is not a globally fixed fighter slot. Its range and interpretation depend on the caller.",
+      "preceding_semantic_label": "ActingFighterSlot",
+      "evidence": [
+        {
+          "address": 31126,
+          "mnemonic": "CLR.B",
+          "bytes": "4238067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 31130,
+          "mnemonic": "MOVE.B",
+          "bytes": "1438067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 31180,
+          "mnemonic": "ADD.B",
+          "bytes": "d038067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 31774,
+          "mnemonic": "ADDQ.B",
+          "bytes": "5238067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 31778,
+          "mnemonic": "CMPI.B",
+          "bytes": "0c380006067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 43960,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c1067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44174,
+          "mnemonic": "ADDQ.B",
+          "bytes": "5238067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44204,
+          "mnemonic": "MOVE.B",
+          "bytes": "1238067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44322,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c0067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44326,
+          "mnemonic": "MOVE.B",
+          "bytes": "1238067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44350,
+          "mnemonic": "ADDQ.B",
+          "bytes": "5238067c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 44354,
+          "mnemonic": "MOVE.B",
+          "bytes": "1038067c",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1679,
+      "baseline_label": "LAB_0040",
+      "decision": "named",
+      "name": "GeometryFirstFighterSlot",
+      "category": "working_state",
+      "explanation": "Saved incoming D2.B for ClassifyFighterPairGeometry; reloaded for the first facing bit and restored to D2.B before return.",
+      "width": 1,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "OtherFighterReferenceX",
+      "evidence": [
+        {
+          "address": 29698,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c2068f",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 29812,
+          "mnemonic": "MOVE.B",
+          "bytes": "1438068f",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 29862,
+          "mnemonic": "MOVE.B",
+          "bytes": "1438068f",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1680,
+      "baseline_label": "LAB_0041",
+      "decision": "named",
+      "name": "GeometrySecondFighterSlot",
+      "category": "working_state",
+      "explanation": "Saved incoming D1.B for ClassifyFighterPairGeometry; selects the second position/facing and is restored to D1.B before return.",
+      "width": 1,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "OtherFighterReferenceX",
+      "evidence": [
+        {
+          "address": 29702,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c10690",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 29748,
+          "mnemonic": "MOVE.B",
+          "bytes": "14380690",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 29822,
+          "mnemonic": "MOVE.B",
+          "bytes": "14380690",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 29858,
+          "mnemonic": "MOVE.B",
+          "bytes": "12380690",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1737,
+      "baseline_label": "LAB_0059",
+      "decision": "named",
+      "name": "BonusSlot4YInteger",
+      "category": "array_element",
+      "explanation": "Physical element 4 of BonusObjectYIntegers; the ball bonus uses this shared slot for shield state, while bomb mode reuses the same arrays.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectYIntegers",
+        "index": 4,
+        "element_bytes": 1,
+        "base_address": 1733
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectYIntegers",
+      "evidence": [
+        {
+          "address": 47522,
+          "mnemonic": "MOVE.B",
+          "bytes": "143806c9",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 50292,
+          "mnemonic": "MOVE.B",
+          "bytes": "11f0100006c9",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1747,
+      "baseline_label": "LAB_005B",
+      "decision": "named",
+      "name": "BonusSlot4VelocityYFraction",
+      "category": "array_element",
+      "explanation": "Physical element 4 of BonusObjectVelocityYFractions; the ball bonus uses this shared slot for shield state, while bomb mode reuses the same arrays.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectVelocityYFractions",
+        "index": 4,
+        "element_bytes": 1,
+        "base_address": 1743
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectVelocityYFractions",
+      "evidence": [
+        {
+          "address": 48098,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc00c006d3",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1757,
+      "baseline_label": "LAB_005D",
+      "decision": "named",
+      "name": "BonusSlot4VelocityYInteger",
+      "category": "array_element",
+      "explanation": "Physical element 4 of BonusObjectVelocityYIntegers; the ball bonus uses this shared slot for shield state, while bomb mode reuses the same arrays.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectVelocityYIntegers",
+        "index": 4,
+        "element_bytes": 1,
+        "base_address": 1753
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectVelocityYIntegers",
+      "evidence": [
+        {
+          "address": 48092,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc00ff06dd",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1767,
+      "baseline_label": "LAB_005F",
+      "decision": "named",
+      "name": "BonusSlot4XFraction",
+      "category": "array_element",
+      "explanation": "Physical element 4 of BonusObjectXFractions; the ball bonus uses this shared slot for shield state, while bomb mode reuses the same arrays.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectXFractions",
+        "index": 4,
+        "element_bytes": 1,
+        "base_address": 1763
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectXFractions",
+      "evidence": [
+        {
+          "address": 47514,
+          "mnemonic": "MOVE.B",
+          "bytes": "183806e7",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1777,
+      "baseline_label": "LAB_0061",
+      "decision": "named",
+      "name": "BonusSlot4XInteger",
+      "category": "array_element",
+      "explanation": "Physical element 4 of BonusObjectXIntegers; the ball bonus uses this shared slot for shield state, while bomb mode reuses the same arrays.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectXIntegers",
+        "index": 4,
+        "element_bytes": 1,
+        "base_address": 1773
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectXIntegers",
+      "evidence": [
+        {
+          "address": 47510,
+          "mnemonic": "MOVE.B",
+          "bytes": "123806f1",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 50274,
+          "mnemonic": "MOVE.B",
+          "bytes": "11f0100006f1",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 50280,
+          "mnemonic": "ANDI.B",
+          "bytes": "023800f806f1",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1787,
+      "baseline_label": "LAB_0063",
+      "decision": "named",
+      "name": "BonusSlot4VelocityXInteger",
+      "category": "array_element",
+      "explanation": "Physical element 4 of BonusObjectVelocityXIntegers; the ball bonus uses this shared slot for shield state, while bomb mode reuses the same arrays.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectVelocityXIntegers",
+        "index": 4,
+        "element_bytes": 1,
+        "base_address": 1783
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectVelocityXIntegers",
+      "evidence": [
+        {
+          "address": 48074,
+          "mnemonic": "MOVE.B",
+          "bytes": "11f0200006fb",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1797,
+      "baseline_label": "LAB_0065",
+      "decision": "named",
+      "name": "BonusSlot4VelocityXFraction",
+      "category": "array_element",
+      "explanation": "Physical element 4 of BonusObjectVelocityXFractions; the ball bonus uses this shared slot for shield state, while bomb mode reuses the same arrays.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectVelocityXFractions",
+        "index": 4,
+        "element_bytes": 1,
+        "base_address": 1793
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectVelocityXFractions",
+      "evidence": [
+        {
+          "address": 48086,
+          "mnemonic": "MOVE.B",
+          "bytes": "11f020000705",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1804,
+      "baseline_label": "LAB_0067",
+      "decision": "named",
+      "name": "BonusSlot1Flags",
+      "category": "array_element",
+      "explanation": "Physical flags-array element 1; direct bomb group tests refer to the same ten-slot storage used by ball/shield processing.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectFlags",
+        "index": 1,
+        "element_bytes": 1,
+        "base_address": 1803
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectFlags",
+      "evidence": [
+        {
+          "address": 51718,
+          "mnemonic": "MOVE.B",
+          "bytes": "1038070c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 52504,
+          "mnemonic": "TST.B",
+          "bytes": "4a38070c",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1805,
+      "baseline_label": "LAB_0068",
+      "decision": "named",
+      "name": "BonusSlot2Flags",
+      "category": "array_element",
+      "explanation": "Physical flags-array element 2; direct bomb group tests refer to the same ten-slot storage used by ball/shield processing.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectFlags",
+        "index": 2,
+        "element_bytes": 1,
+        "base_address": 1803
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectFlags",
+      "evidence": [
+        {
+          "address": 51684,
+          "mnemonic": "OR.B",
+          "bytes": "8038070d",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1806,
+      "baseline_label": "LAB_0069",
+      "decision": "named",
+      "name": "BonusSlot3Flags",
+      "category": "array_element",
+      "explanation": "Physical flags-array element 3; direct bomb group tests refer to the same ten-slot storage used by ball/shield processing.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectFlags",
+        "index": 3,
+        "element_bytes": 1,
+        "base_address": 1803
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectFlags",
+      "evidence": [
+        {
+          "address": 51688,
+          "mnemonic": "OR.B",
+          "bytes": "8038070e",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1807,
+      "baseline_label": "LAB_006A",
+      "decision": "named",
+      "name": "BonusSlot4Flags",
+      "category": "array_element",
+      "explanation": "Physical flags-array element 4; direct bomb group tests refer to the same ten-slot storage used by ball/shield processing.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectFlags",
+        "index": 4,
+        "element_bytes": 1,
+        "base_address": 1803
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectFlags",
+      "evidence": [
+        {
+          "address": 47032,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc0001070f",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 47490,
+          "mnemonic": "TST.B",
+          "bytes": "4a38070f",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 51692,
+          "mnemonic": "OR.B",
+          "bytes": "8038070f",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1808,
+      "baseline_label": "LAB_006B",
+      "decision": "named",
+      "name": "BonusSlot5Flags",
+      "category": "array_element",
+      "explanation": "Physical flags-array element 5; direct bomb group tests refer to the same ten-slot storage used by ball/shield processing.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectFlags",
+        "index": 5,
+        "element_bytes": 1,
+        "base_address": 1803
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectFlags",
+      "evidence": [
+        {
+          "address": 51696,
+          "mnemonic": "OR.B",
+          "bytes": "80380710",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1809,
+      "baseline_label": "LAB_006C",
+      "decision": "named",
+      "name": "BonusSlot6Flags",
+      "category": "array_element",
+      "explanation": "Physical flags-array element 6; direct bomb group tests refer to the same ten-slot storage used by ball/shield processing.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectFlags",
+        "index": 6,
+        "element_bytes": 1,
+        "base_address": 1803
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectFlags",
+      "evidence": [
+        {
+          "address": 51722,
+          "mnemonic": "OR.B",
+          "bytes": "80380711",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1810,
+      "baseline_label": "LAB_006D",
+      "decision": "named",
+      "name": "BonusSlot7Flags",
+      "category": "array_element",
+      "explanation": "Physical flags-array element 7; direct bomb group tests refer to the same ten-slot storage used by ball/shield processing.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectFlags",
+        "index": 7,
+        "element_bytes": 1,
+        "base_address": 1803
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectFlags",
+      "evidence": [
+        {
+          "address": 51726,
+          "mnemonic": "OR.B",
+          "bytes": "80380712",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1811,
+      "baseline_label": "LAB_006E",
+      "decision": "named",
+      "name": "BonusSlot8Flags",
+      "category": "array_element",
+      "explanation": "Physical flags-array element 8; direct bomb group tests refer to the same ten-slot storage used by ball/shield processing.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectFlags",
+        "index": 8,
+        "element_bytes": 1,
+        "base_address": 1803
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectFlags",
+      "evidence": [
+        {
+          "address": 51730,
+          "mnemonic": "OR.B",
+          "bytes": "80380713",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1812,
+      "baseline_label": "LAB_006F",
+      "decision": "named",
+      "name": "BonusSlot9Flags",
+      "category": "array_element",
+      "explanation": "Physical flags-array element 9; direct bomb group tests refer to the same ten-slot storage used by ball/shield processing.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectFlags",
+        "index": 9,
+        "element_bytes": 1,
+        "base_address": 1803
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectFlags",
+      "evidence": [
+        {
+          "address": 51734,
+          "mnemonic": "OR.B",
+          "bytes": "80380714",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1817,
+      "baseline_label": "LAB_0071",
+      "decision": "named",
+      "name": "BonusSlot4Gravity",
+      "category": "array_element",
+      "explanation": "Physical element 4 of BonusObjectGravity; the ball bonus uses this shared slot for shield state, while bomb mode reuses the same arrays.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectGravity",
+        "index": 4,
+        "element_bytes": 1,
+        "base_address": 1813
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectGravity",
+      "evidence": [
+        {
+          "address": 48018,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc00240719",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1827,
+      "baseline_label": "LAB_0073",
+      "decision": "named",
+      "name": "BonusSlot4FloorY",
+      "category": "array_element",
+      "explanation": "Physical element 4 of BonusObjectFloorY; the ball bonus uses this shared slot for shield state, while bomb mode reuses the same arrays.",
+      "width": 1,
+      "array": {
+        "base_name": "BonusObjectFloorY",
+        "index": 4,
+        "element_bytes": 1,
+        "base_address": 1823
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BonusObjectFloorY",
+      "evidence": [
+        {
+          "address": 47038,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc00730723",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 48024,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc007f0723",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1864,
+      "baseline_label": "LAB_0078",
+      "decision": "named",
+      "name": "BombSlot1State",
+      "category": "array_element",
+      "explanation": "State byte for physical bomb parent slot 1, directly tested for explosion state 5.",
+      "width": 1,
+      "array": {
+        "base_name": "BombObjectStates",
+        "index": 1,
+        "element_bytes": 1,
+        "base_address": 1863
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "BombObjectStates",
+      "evidence": [
+        {
+          "address": 52512,
+          "mnemonic": "CMPI.B",
+          "bytes": "0c3800050748",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1997,
+      "baseline_label": "LAB_0082",
+      "decision": "named",
+      "name": "PauseSequenceCursor1",
+      "category": "array_element",
+      "explanation": "Element 1 of the established three-fighter byte array PauseSequenceCursors; the name uses zero-based slot numbering.",
+      "width": 1,
+      "array": {
+        "base_name": "PauseSequenceCursors",
+        "index": 1,
+        "element_bytes": 1,
+        "base_address": 1996
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "PauseSequenceCursors",
+      "evidence": [
+        {
+          "address": 23460,
+          "mnemonic": "CLR.B",
+          "bytes": "423807cd",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 1998,
+      "baseline_label": "LAB_0083",
+      "decision": "named",
+      "name": "PauseSequenceCursor2",
+      "category": "array_element",
+      "explanation": "Element 2 of the established three-fighter byte array PauseSequenceCursors; the name uses zero-based slot numbering.",
+      "width": 1,
+      "array": {
+        "base_name": "PauseSequenceCursors",
+        "index": 2,
+        "element_bytes": 1,
+        "base_address": 1996
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "PauseSequenceCursors",
+      "evidence": [
+        {
+          "address": 23464,
+          "mnemonic": "CLR.B",
+          "bytes": "423807ce",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2003,
+      "baseline_label": "LAB_0088",
+      "decision": "named",
+      "name": "Fighter1RoundPoints",
+      "category": "array_element",
+      "explanation": "Element 1 of the established three-fighter byte array FighterRoundPoints; the name uses zero-based slot numbering.",
+      "width": 1,
+      "array": {
+        "base_name": "FighterRoundPoints",
+        "index": 1,
+        "element_bytes": 1,
+        "base_address": 2002
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "FighterRoundPoints",
+      "evidence": [
+        {
+          "address": 9506,
+          "mnemonic": "CLR.B",
+          "bytes": "423807d3",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 25118,
+          "mnemonic": "CMPI.B",
+          "bytes": "0c38000607d3",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 41872,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc000107d3",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2004,
+      "baseline_label": "LAB_0089",
+      "decision": "named",
+      "name": "Fighter2RoundPoints",
+      "category": "array_element",
+      "explanation": "Element 2 of the established three-fighter byte array FighterRoundPoints; the name uses zero-based slot numbering.",
+      "width": 1,
+      "array": {
+        "base_name": "FighterRoundPoints",
+        "index": 2,
+        "element_bytes": 1,
+        "base_address": 2002
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "FighterRoundPoints",
+      "evidence": [
+        {
+          "address": 9510,
+          "mnemonic": "CLR.B",
+          "bytes": "423807d4",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 25128,
+          "mnemonic": "CMPI.B",
+          "bytes": "0c38000607d4",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 41878,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc000107d4",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2060,
+      "baseline_label": "LAB_00A0",
+      "decision": "named",
+      "name": "Fighter1HitClass",
+      "category": "array_element",
+      "explanation": "Element 1 of the established three-fighter byte array FighterHitClasses; the name uses zero-based slot numbering.",
+      "width": 1,
+      "array": {
+        "base_name": "FighterHitClasses",
+        "index": 1,
+        "element_bytes": 1,
+        "base_address": 2059
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "FighterHitClasses",
+      "evidence": [
+        {
+          "address": 25246,
+          "mnemonic": "CLR.B",
+          "bytes": "4238080c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 25450,
+          "mnemonic": "CLR.B",
+          "bytes": "4238080c",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 50674,
+          "mnemonic": "CLR.B",
+          "bytes": "4238080c",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2061,
+      "baseline_label": "LAB_00A1",
+      "decision": "named",
+      "name": "Fighter2HitClass",
+      "category": "array_element",
+      "explanation": "Element 2 of the established three-fighter byte array FighterHitClasses; the name uses zero-based slot numbering.",
+      "width": 1,
+      "array": {
+        "base_name": "FighterHitClasses",
+        "index": 2,
+        "element_bytes": 1,
+        "base_address": 2059
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "FighterHitClasses",
+      "evidence": [
+        {
+          "address": 25250,
+          "mnemonic": "CLR.B",
+          "bytes": "4238080d",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 25454,
+          "mnemonic": "CLR.B",
+          "bytes": "4238080d",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 50678,
+          "mnemonic": "CLR.B",
+          "bytes": "4238080d",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2063,
+      "baseline_label": "LAB_00A3",
+      "decision": "named",
+      "name": "Fighter1HitThisPass",
+      "category": "array_element",
+      "explanation": "Element 1 of the established three-fighter byte array FighterHitThisPass; the name uses zero-based slot numbering.",
+      "width": 1,
+      "array": {
+        "base_name": "FighterHitThisPass",
+        "index": 1,
+        "element_bytes": 1,
+        "base_address": 2062
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "FighterHitThisPass",
+      "evidence": [
+        {
+          "address": 25438,
+          "mnemonic": "CLR.B",
+          "bytes": "4238080f",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2064,
+      "baseline_label": "LAB_00A4",
+      "decision": "named",
+      "name": "Fighter2HitThisPass",
+      "category": "array_element",
+      "explanation": "Element 2 of the established three-fighter byte array FighterHitThisPass; the name uses zero-based slot numbering.",
+      "width": 1,
+      "array": {
+        "base_name": "FighterHitThisPass",
+        "index": 2,
+        "element_bytes": 1,
+        "base_address": 2062
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "FighterHitThisPass",
+      "evidence": [
+        {
+          "address": 25442,
+          "mnemonic": "CLR.B",
+          "bytes": "42380810",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2081,
+      "baseline_label": "LAB_00AB",
+      "decision": "named",
+      "name": "Fighter1LastNonzeroRequest",
+      "category": "array_element",
+      "explanation": "Element 1 of the established three-fighter byte array FighterLastNonzeroRequests; the name uses zero-based slot numbering.",
+      "width": 1,
+      "array": {
+        "base_name": "FighterLastNonzeroRequests",
+        "index": 1,
+        "element_bytes": 1,
+        "base_address": 2080
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "FighterLastNonzeroRequests",
+      "evidence": [
+        {
+          "address": 24380,
+          "mnemonic": "OR.B",
+          "bytes": "80380821",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 24466,
+          "mnemonic": "TST.B",
+          "bytes": "4a380821",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2122,
+      "baseline_label": "LAB_00BB",
+      "decision": "named",
+      "name": "SharedInputCodeScratch",
+      "category": "shared_scratch",
+      "explanation": "Shared input-code byte used by human move translation and shield pose selection; the shield path also rewrites it with a derived table index.",
+      "width": 1,
+      "array": null,
+      "limits": "It is not part of RoundScoreLowBcd despite its nearby address, nor a stable published copy of the joystick state.",
+      "preceding_semantic_label": "RoundScoreLowBcd",
+      "evidence": [
+        {
+          "address": 27986,
+          "mnemonic": "MOVE.B",
+          "bytes": "11f02000084a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 28102,
+          "mnemonic": "MOVE.B",
+          "bytes": "1238084a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 28152,
+          "mnemonic": "MOVE.B",
+          "bytes": "1238084a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 50194,
+          "mnemonic": "MOVE.B",
+          "bytes": "11f01000084a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 50212,
+          "mnemonic": "ADD.B",
+          "bytes": "d038084a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 50236,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c0084a",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 50254,
+          "mnemonic": "ADD.B",
+          "bytes": "d038084a",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2166,
+      "baseline_label": "LAB_00D5",
+      "decision": "named",
+      "name": "SceneSpeakerOccupiedStarts",
+      "category": "working_state",
+      "explanation": "Three-byte array of occupied-run starting columns used to choose the message speaker position.",
+      "width": 3,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "SceneMessageLeftColumn",
+      "evidence": [
+        {
+          "address": 32678,
+          "mnemonic": "LEA",
+          "bytes": "41f80876",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32728,
+          "mnemonic": "LEA",
+          "bytes": "41f80876",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32756,
+          "mnemonic": "LEA",
+          "bytes": "41f80876",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 32778,
+          "mnemonic": "LEA",
+          "bytes": "41f80876",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32846,
+          "mnemonic": "LEA",
+          "bytes": "41f80876",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 32658,
+          "mnemonic": "LEA",
+          "bytes": "41f80680",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32740,
+          "mnemonic": "LEA",
+          "bytes": "41f80879",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32782,
+          "mnemonic": "LEA",
+          "bytes": "43f80879",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "000000"
+    },
+    {
+      "address": 2168,
+      "baseline_label": "LAB_00D6",
+      "decision": "named",
+      "name": "SceneSpeakerOccupiedStart2",
+      "category": "array_element",
+      "explanation": "Third occupied-run start, separately adjusted when its signed byte is below the lower boundary.",
+      "width": 1,
+      "array": {
+        "base_name": "SceneSpeakerOccupiedStarts",
+        "index": 2,
+        "element_bytes": 1,
+        "base_address": 2166
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "SceneMessageLeftColumn",
+      "evidence": [
+        {
+          "address": 32826,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380878",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 32838,
+          "mnemonic": "CLR.B",
+          "bytes": "42380878",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2169,
+      "baseline_label": "LAB_00D7",
+      "decision": "named",
+      "name": "SceneSpeakerOccupiedEnds",
+      "category": "working_state",
+      "explanation": "Three-byte array of exclusive occupied-run end columns, computed from starting columns and pose spans.",
+      "width": 3,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "SceneMessageLeftColumn",
+      "evidence": [
+        {
+          "address": 32740,
+          "mnemonic": "LEA",
+          "bytes": "41f80879",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32782,
+          "mnemonic": "LEA",
+          "bytes": "43f80879",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32878,
+          "mnemonic": "LEA",
+          "bytes": "41f80879",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 32728,
+          "mnemonic": "LEA",
+          "bytes": "41f80876",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32748,
+          "mnemonic": "LEA",
+          "bytes": "41f8087c",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32756,
+          "mnemonic": "LEA",
+          "bytes": "41f80876",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32778,
+          "mnemonic": "LEA",
+          "bytes": "41f80876",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "000000"
+    },
+    {
+      "address": 2171,
+      "baseline_label": "LAB_00D8",
+      "decision": "named",
+      "name": "SceneSpeakerOccupiedEnd2",
+      "category": "array_element",
+      "explanation": "Third exclusive occupied-run end; replaced with 39 when its signed value is at least 29.",
+      "width": 1,
+      "array": {
+        "base_name": "SceneSpeakerOccupiedEnds",
+        "index": 2,
+        "element_bytes": 1,
+        "base_address": 2169
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "SceneMessageLeftColumn",
+      "evidence": [
+        {
+          "address": 32806,
+          "mnemonic": "MOVE.B",
+          "bytes": "1038087b",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 32822,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c0087b",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2172,
+      "baseline_label": "LAB_00D9",
+      "decision": "named",
+      "name": "SceneSpeakerOccupiedSpans",
+      "category": "working_state",
+      "explanation": "Three-byte workspace for pose-derived occupied spans; ends are computed from these values before the third byte is overwritten with 10.",
+      "width": 3,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "SceneMessageLeftColumn",
+      "evidence": [
+        {
+          "address": 32708,
+          "mnemonic": "LEA",
+          "bytes": "41f8087c",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32748,
+          "mnemonic": "LEA",
+          "bytes": "41f8087c",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32770,
+          "mnemonic": "LEA",
+          "bytes": "41f8087c",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32800,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc000a087e",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "000000"
+    },
+    {
+      "address": 2174,
+      "baseline_label": "LAB_00DA",
+      "decision": "named",
+      "name": "SceneSpeakerOccupiedSpan2",
+      "category": "array_element",
+      "explanation": "Third span workspace byte; after end-column construction it is explicitly overwritten with 10.",
+      "width": 1,
+      "array": {
+        "base_name": "SceneSpeakerOccupiedSpans",
+        "index": 2,
+        "element_bytes": 1,
+        "base_address": 2172
+      },
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "SceneMessageLeftColumn",
+      "evidence": [
+        {
+          "address": 32800,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc000a087e",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2175,
+      "baseline_label": "LAB_00DB",
+      "decision": "named",
+      "name": "SceneSpeakerFreeRunStart",
+      "category": "working_state",
+      "explanation": "Start of the best free occupancy run, subsequently adjusted inward before selecting the speaker column.",
+      "width": 1,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "SceneMessageLeftColumn",
+      "evidence": [
+        {
+          "address": 32906,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c1087f",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 32946,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c0087f",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32982,
+          "mnemonic": "MOVE.B",
+          "bytes": "1438087f",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 33008,
+          "mnemonic": "ADDQ.B",
+          "bytes": "5238087f",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 33022,
+          "mnemonic": "ADD.B",
+          "bytes": "d038087f",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 33044,
+          "mnemonic": "SUBQ.B",
+          "bytes": "5338087f",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 33048,
+          "mnemonic": "MOVE.B",
+          "bytes": "1038087f",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 33060,
+          "mnemonic": "SUBQ.B",
+          "bytes": "5338087f",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 33086,
+          "mnemonic": "ADD.B",
+          "bytes": "d038087f",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32936,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c20880",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32970,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380880",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2176,
+      "baseline_label": "LAB_00DC",
+      "decision": "named",
+      "name": "SceneSpeakerFreeRunLength",
+      "category": "working_state",
+      "explanation": "Length of the best free occupancy run; strictly longer runs replace it, so an equal-length run retains the earlier selection.",
+      "width": 1,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "SceneMessageLeftColumn",
+      "evidence": [
+        {
+          "address": 32902,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c10880",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 32922,
+          "mnemonic": "MOVE.B",
+          "bytes": "16380880",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 32936,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c20880",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32942,
+          "mnemonic": "SUB.B",
+          "bytes": "90380880",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 32970,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380880",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 33018,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380880",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 33070,
+          "mnemonic": "CLR.B",
+          "bytes": "42380880",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 33074,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380880",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32932,
+          "mnemonic": "BEQ.W",
+          "bytes": "67000010",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2266,
+      "baseline_label": "LAB_00F6",
+      "decision": "retained",
+      "name": null,
+      "category": "unresolved_state",
+      "explanation": "Ball-bonus setup stores 3 at $B7A6, alongside a requested move of 3.",
+      "width": 1,
+      "array": null,
+      "limits": "No field-specific consumer has been established; generic random reads do not establish the field meaning.",
+      "preceding_semantic_label": "BonusHitReactionMove",
+      "evidence": [
+        {
+          "address": 47014,
+          "mnemonic": "MOVE.B",
+          "bytes": "11c008da",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2295,
+      "baseline_label": "LAB_0104",
+      "decision": "named",
+      "name": "PlayerMarkerBlinkTicks1",
+      "category": "array_element",
+      "explanation": "Second byte of the two-player HUD-marker countdown array; direct setup stores 30, bonus setup stores 20, and the enabled slot-1 countdown decrements before bit 2 selects its marker variant.",
+      "width": 1,
+      "array": {
+        "base_name": "PlayerMarkerBlinkTicks",
+        "index": 1,
+        "element_bytes": 1,
+        "base_address": 2294
+      },
+      "limits": "The zero-based slot-1 name describes an indexed consumer, not just the two direct initializers; decrement is gated by the human-control flag and nonzero count.",
+      "preceding_semantic_label": "PlayerMarkerBlinkTicks",
+      "evidence": [
+        {
+          "address": 25554,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc001e08f7",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 41272,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc001e08f7",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 27788,
+          "mnemonic": "MOVEQ",
+          "bytes": "7401",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27790,
+          "mnemonic": "LEA",
+          "bytes": "41f80609",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27794,
+          "mnemonic": "TST.B",
+          "bytes": "4a302000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27798,
+          "mnemonic": "BEQ.W",
+          "bytes": "6700002a",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27802,
+          "mnemonic": "LEA",
+          "bytes": "41f808f6",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27806,
+          "mnemonic": "TST.B",
+          "bytes": "4a302000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27810,
+          "mnemonic": "BEQ.W",
+          "bytes": "6700001e",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27814,
+          "mnemonic": "SUBQ.B",
+          "bytes": "53302000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27818,
+          "mnemonic": "BTST",
+          "bytes": "083000022000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27824,
+          "mnemonic": "BNE.W",
+          "bytes": "6600000a",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27842,
+          "mnemonic": "DBF",
+          "bytes": "51caffca",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 46938,
+          "mnemonic": "MOVE.B",
+          "bytes": "103c0014",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 46942,
+          "mnemonic": "LEA",
+          "bytes": "41f808f6",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 46946,
+          "mnemonic": "MOVE.B",
+          "bytes": "11802000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 50730,
+          "mnemonic": "LEA",
+          "bytes": "41f808f6",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 50734,
+          "mnemonic": "MOVE.B",
+          "bytes": "11bc00142000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2307,
+      "baseline_label": "LAB_010E",
+      "decision": "retained",
+      "name": null,
+      "category": "unresolved_state",
+      "explanation": "Session initialization explicitly writes zero at $7828.",
+      "width": 1,
+      "array": null,
+      "limits": "Adjacency to MusicSkipTickCounter and the occupancy map does not establish ownership or function; the bounded map accesses exclude this byte, while generic random reads can reach it.",
+      "preceding_semantic_label": "MusicSkipTickCounter",
+      "evidence": [
+        {
+          "address": 30760,
+          "mnemonic": "MOVE.B",
+          "bytes": "11fc00000903",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 2308,
+      "baseline_label": "LAB_010F",
+      "decision": "named",
+      "name": "SceneSpeakerOccupancyMap",
+      "category": "working_state",
+      "explanation": "Forty-byte screen-column occupancy workspace used by the message speaker placement scan.",
+      "width": 40,
+      "array": null,
+      "limits": "The marking loop has a signed byte comparison with 40 and does not establish general clipping for every supplied raw starting column.",
+      "preceding_semantic_label": "MusicSkipTickCounter",
+      "evidence": [
+        {
+          "address": 32616,
+          "mnemonic": "LEA",
+          "bytes": "41f80904",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32866,
+          "mnemonic": "LEA",
+          "bytes": "41f80904",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32910,
+          "mnemonic": "LEA",
+          "bytes": "41f80904",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32992,
+          "mnemonic": "LEA",
+          "bytes": "41f80904",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 33028,
+          "mnemonic": "LEA",
+          "bytes": "41f80904",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 32580,
+          "mnemonic": "CLR.W",
+          "bytes": "4240",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32610,
+          "mnemonic": "MOVE.B",
+          "bytes": "143c0027",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32620,
+          "mnemonic": "MOVE.B",
+          "bytes": "11802000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32624,
+          "mnemonic": "DBF",
+          "bytes": "51cafffa",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32870,
+          "mnemonic": "MOVE.B",
+          "bytes": "11801000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 32914,
+          "mnemonic": "MOVE.B",
+          "bytes": "10301000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "address": 15698,
+      "baseline_label": "LAB_02B7",
+      "decision": "expression",
+      "name": null,
+      "category": "address_expression",
+      "explanation": "The LEA at $18D38 loads the number $3D52, then adds DisplayFramebufferPtr. It does not read the particle-work bytes at loaded address $3D52.",
+      "width": 1,
+      "array": null,
+      "expression": "framebuffer offset $3D52",
+      "limits": "The source normalizer removes only the now-unreferenced automatic label; original instruction and data bytes remain unchanged.",
+      "preceding_semantic_label": "TitleParticleRecords",
+      "evidence": [
+        {
+          "address": 101688,
+          "mnemonic": "LEA",
+          "bytes": "45f83d52",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 101692,
+          "mnemonic": "ADDA.L",
+          "bytes": "d5f80634",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 101702,
+          "mnemonic": "AND.L",
+          "bytes": "c192",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 27440,
+      "baseline_label": "LAB_0417",
+      "decision": "named",
+      "name": "HudPauseBlinkColorPair",
+      "category": "table",
+      "explanation": "Two stored HUD color bytes $0F and $05, selected by master-tick bit 4 while the status text is PAUSE.",
+      "width": 2,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "DrawRoundNumber",
+      "evidence": [
+        {
+          "address": 27530,
+          "mnemonic": "LEA",
+          "bytes": "41f86b30",
+          "reason": "Direct baseline reference to this address or array element."
+        },
+        {
+          "address": 27520,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380608",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27524,
+          "mnemonic": "LSR.W",
+          "bytes": "e848",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27526,
+          "mnemonic": "ANDI.W",
+          "bytes": "02400001",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27534,
+          "mnemonic": "MOVE.B",
+          "bytes": "11f00000092d",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "0f05"
+    },
+    {
+      "address": 27442,
+      "baseline_label": "LAB_0418",
+      "decision": "named",
+      "name": "HudPauseText",
+      "category": "table",
+      "explanation": "Five stored character bytes PAUSE, drawn by the fixed five-character HUD loop.",
+      "width": 5,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "DrawRoundNumber",
+      "evidence": [
+        {
+          "address": 27544,
+          "mnemonic": "LEA",
+          "bytes": "41f86b32",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27550,
+          "mnemonic": "MOVE.B",
+          "bytes": "10302000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27568,
+          "mnemonic": "CMPI.W",
+          "bytes": "0c420005",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27574,
+          "mnemonic": "RTS",
+          "bytes": "4e75",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "5041555345"
+    },
+    {
+      "address": 27447,
+      "baseline_label": "LAB_0419",
+      "decision": "named",
+      "name": "HudDemoText",
+      "category": "table",
+      "explanation": "Five stored character bytes DEMO followed by a space, used when neither ordinary human-control flag is set.",
+      "width": 5,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "DrawRoundNumber",
+      "evidence": [
+        {
+          "address": 27504,
+          "mnemonic": "LEA",
+          "bytes": "41f86b37",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27492,
+          "mnemonic": "MOVE.B",
+          "bytes": "10380609",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27496,
+          "mnemonic": "OR.B",
+          "bytes": "8038060a",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27500,
+          "mnemonic": "BNE.W",
+          "bytes": "6600000c",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "44454d4f20"
+    },
+    {
+      "address": 27452,
+      "baseline_label": "LAB_041A",
+      "decision": "named",
+      "name": "HudTimeLabelText",
+      "category": "table",
+      "explanation": "Stored TIME= bytes followed by one zero byte; the fixed HUD loop consumes the five characters.",
+      "width": 6,
+      "array": null,
+      "limits": "Names describe verified storage or local use; no original-author name is claimed.",
+      "preceding_semantic_label": "DrawRoundNumber",
+      "evidence": [
+        {
+          "address": 27468,
+          "mnemonic": "LEA",
+          "bytes": "41f86b3c",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27568,
+          "mnemonic": "CMPI.W",
+          "bytes": "0c420005",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 27574,
+          "mnemonic": "RTS",
+          "bytes": "4e75",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "54494d453d00"
+    },
+    {
+      "address": 49484,
+      "baseline_label": "LAB_06BF",
+      "decision": "named",
+      "name": "BonusShadowHeightWindowAnchor",
+      "category": "table",
+      "explanation": "Anchor used to select the bonus shadow source window: the accepted height selector is doubled and subtracted before eight source words are read.",
+      "width": 2,
+      "array": null,
+      "limits": "This is a window anchor, not the beginning of the entire stored shape allocation. For ordinary selectors 0..7, starts are $C14C,$C14A,...,$C13E.",
+      "preceding_semantic_label": "BallSpawnSpeedFractionCaps",
+      "evidence": [
+        {
+          "address": 49680,
+          "mnemonic": "LEA",
+          "bytes": "41f90000c14c",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 49650,
+          "mnemonic": "SUB.B",
+          "bytes": "90337000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 49654,
+          "mnemonic": "SUBI.B",
+          "bytes": "04000060",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 49660,
+          "mnemonic": "ASL.W",
+          "bytes": "e545",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 49666,
+          "mnemonic": "CLR.L",
+          "bytes": "42b35000",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 49670,
+          "mnemonic": "CMPI.W",
+          "bytes": "0c400008",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 49674,
+          "mnemonic": "BGE.W",
+          "bytes": "6c0000b8",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 49678,
+          "mnemonic": "ADD.W",
+          "bytes": "d040",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 49686,
+          "mnemonic": "SUBA.W",
+          "bytes": "90c0",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 49768,
+          "mnemonic": "MOVE.W",
+          "bytes": "3c3c0007",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "0fc0"
+    },
+    {
+      "address": 100442,
+      "baseline_label": "LAB_0814",
+      "decision": "retained",
+      "name": null,
+      "category": "unresolved_state",
+      "explanation": "Basic scenery selection clears this byte at $19328.",
+      "width": 1,
+      "array": null,
+      "limits": "No specific event-state meaning or functional reader has been established.",
+      "preceding_semantic_label": "SceneryMonochromeColor",
+      "evidence": [
+        {
+          "address": 103208,
+          "mnemonic": "CLR.B",
+          "bytes": "42390001885a",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 100443,
+      "baseline_label": "LAB_0815",
+      "decision": "retained",
+      "name": null,
+      "category": "unresolved_state",
+      "explanation": "The selective scenery reset clears this byte at $18986.",
+      "width": 1,
+      "array": null,
+      "limits": "The earlier reset audit records the write without assigning an animation meaning.",
+      "preceding_semantic_label": "SceneryMonochromeColor",
+      "evidence": [
+        {
+          "address": 100742,
+          "mnemonic": "CLR.B",
+          "bytes": "42390001885b",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 100444,
+      "baseline_label": "LAB_0816",
+      "decision": "retained",
+      "name": null,
+      "category": "unresolved_state",
+      "explanation": "The selective scenery reset clears this byte at $1898C.",
+      "width": 1,
+      "array": null,
+      "limits": "The earlier reset audit records the write without assigning an animation meaning.",
+      "preceding_semantic_label": "SceneryMonochromeColor",
+      "evidence": [
+        {
+          "address": 100748,
+          "mnemonic": "CLR.B",
+          "bytes": "42390001885c",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 100445,
+      "baseline_label": "LAB_0817",
+      "decision": "retained",
+      "name": null,
+      "category": "unresolved_state",
+      "explanation": "Scenery selection stores a byte from BasicSceneryGroupDefaults at $192CC.",
+      "width": 1,
+      "array": null,
+      "limits": "The producer and selected table are known, but no subsequent consumer establishes the byte's gameplay purpose.",
+      "preceding_semantic_label": "SceneryMonochromeColor",
+      "evidence": [
+        {
+          "address": 103116,
+          "mnemonic": "MOVE.B",
+          "bytes": "13f000000001885d",
+          "reason": "Direct baseline reference to this address or array element."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 181704,
+      "baseline_label": "LAB_09D4",
+      "decision": "expression",
+      "name": null,
+      "category": "address_expression",
+      "explanation": "The spider painter forms a background address two bytes before BackgroundBitmap and adds the row/column displacement. This does not identify a separate title graphic at $2C5C8.",
+      "width": 1,
+      "array": null,
+      "expression": "BackgroundBitmap-2",
+      "limits": "The source normalizer removes only the now-unreferenced automatic label; original instruction and data bytes remain unchanged.",
+      "preceding_semantic_label": "TitleLowerCreditsBitmap",
+      "evidence": [
+        {
+          "address": 104312,
+          "mnemonic": "LEA",
+          "bytes": "47f90002c5c8",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 104322,
+          "mnemonic": "ADDA.L",
+          "bytes": "d7c5",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        },
+        {
+          "address": 104352,
+          "mnemonic": "MOVE.W",
+          "bytes": "3293",
+          "reason": "Supporting local instruction for the documented data role or limit."
+        }
+      ],
+      "data_evidence": [],
+      "loaded_bytes": "00"
+    },
+    {
+      "address": 364031,
+      "baseline_label": "LAB_0A49",
+      "decision": "expression",
+      "name": null,
+      "category": "address_expression",
+      "explanation": "Twelve publication-table values were printed as last-image-byte plus an offset. Their actual values are external runtime buffer addresses; there is no demonstrated gameplay use of the final byte as their base.",
+      "width": 1,
+      "array": null,
+      "expression": "literal external runtime pointers",
+      "limits": "The source normalizer removes only the now-unreferenced automatic label; original instruction and data bytes remain unchanged.",
+      "preceding_semantic_label": "LoadedCountedNameTail",
+      "evidence": [],
+      "data_evidence": [
+        {
+          "address": 26172,
+          "bytes": "00078000",
+          "directive": "DC.L",
+          "value": 491520,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26176,
+          "bytes": "00070000",
+          "directive": "DC.L",
+          "value": 458752,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26188,
+          "bytes": "00070000",
+          "directive": "DC.L",
+          "value": 458752,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26192,
+          "bytes": "00078000",
+          "directive": "DC.L",
+          "value": 491520,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26196,
+          "bytes": "00066e20",
+          "directive": "DC.L",
+          "value": 421408,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26200,
+          "bytes": "00068e20",
+          "directive": "DC.L",
+          "value": 429600,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26204,
+          "bytes": "0006ae20",
+          "directive": "DC.L",
+          "value": 437792,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26208,
+          "bytes": "0006ce20",
+          "directive": "DC.L",
+          "value": 445984,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26212,
+          "bytes": "00068e20",
+          "directive": "DC.L",
+          "value": 429600,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26216,
+          "bytes": "00066e20",
+          "directive": "DC.L",
+          "value": 421408,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26220,
+          "bytes": "0006ce20",
+          "directive": "DC.L",
+          "value": 445984,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        },
+        {
+          "address": 26224,
+          "bytes": "0006ae20",
+          "directive": "DC.L",
+          "value": 437792,
+          "reason": "Stored external buffer pointer expressed by IRA relative to the final image byte."
+        }
+      ],
+      "loaded_bytes": "33"
+    }
+  ]
+}

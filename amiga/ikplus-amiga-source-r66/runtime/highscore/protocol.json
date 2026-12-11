@@ -1,0 +1,54 @@
+{
+  "schema": "ikplus-highscore-protocol-r29-v1",
+  "baseline": {
+    "archive": "ikplus-amiga-source-r28.zip",
+    "bytes": 229332298,
+    "sha256": "d8bc0459ba03814d8dbe26177279161ec945dfd5b8f8bdd56d40dd896e14fb8e"
+  },
+  "purpose": "R26 follow-up group 5: alternate human score source, nonzero low-score rejection, bottom candidate viewport, and actual high-score browser draw order.",
+  "ordinary_input_only": true,
+  "observer_sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9",
+  "forbidden": ["game RAM edits", "register or PC injection", "code patches", "score/table/marker edits", "random reseeding or draw-order-bit writes", "AI freezing"],
+  "candidate_case": {
+    "root": "runtime/rounds-evidence/inactive-p0-retained/final.vasnap",
+    "trial_order": ["physical port 1 Up", "physical port 1 Left"],
+    "maximum_trials": 2,
+    "maximum_frames_per_trial": 8000,
+    "stop": "First attributable nonzero-third-slot source selection through A15A, or exhaustion of the two ordinary schedules. A source success does not imply score qualification or nonzero rejection."
+  },
+  "rejection_case": {
+    "reuse": "Use the candidate case if it independently supplies a nonzero score sum and row49 >= candidate; otherwise use the retained earned-2000 checkpoint.",
+    "fallback_root": "runtime/coverage-evidence/score-attack-a/final.vasnap",
+    "fallback_trial_order": ["physical port 2 Up", "physical port 2 Left"],
+    "maximum_fallback_trials": 2,
+    "maximum_frames_per_trial": 6000,
+    "stop": "First actual nonzero comparison rejection followed through the practice message and first complete browser frame, or bounded misses. A zero-sum bypass is recorded separately."
+  },
+  "bottom_case": {
+    "authentic_candidate_roots": ["runtime/coverage-evidence/score-attack-a/final.vasnap", "runtime/late-bomb-evidence/turn-finish/final.vasnap"],
+    "pre_run_schedule_record": "Write the exact finite input/stop schedules and hypothesis before executing the earning trials; choose them from existing source and retained traces, not altered scores.",
+    "maximum_earning_trials": 3,
+    "maximum_frames_per_earning_trial": 4000,
+    "maximum_frames_to_candidate_after_earning": 8000,
+    "target": "Actual sorted candidate row45..49 using the unchanged current table. Read-only inspection finds the current visible tail 5600,5500,5400,5300,5200,5100; equality with5100 does not qualify.",
+    "stop": "Stop earning at the declared boundary; a candidate outside the actual target rows is a miss, not a viewport success. Follow an eligible candidate through clamp, actual initials display and bounded acceptance/return. Do not continue an unsuccessful score search past the three trials."
+  },
+  "layer_case": {
+    "maximum_naturally_different_browser_entry_cases": 4,
+    "maximum_frames_per_entry_case": 8000,
+    "reuse": "Count and inspect browser initializations reached by the candidate/rejection cases first; use remaining entry cases only if the alternate bit is still missing.",
+    "pre_run_schedule_record": "Write remaining root/input/timing choices before each execution. Do not edit or reseed the random selector.",
+    "stop": "First attributable published frame for each natural bit, or the four-entry bound. Instruction order, bit value and visible publication are distinct measurements."
+  },
+  "continuation_limits": {
+    "short_copy_or_compare_frames": 25,
+    "timed_display_or_browser_frames": 600,
+    "visible_frame_frames": 25,
+    "initials_and_title_frames": 3500
+  },
+  "control_flow_correction": "Source review shows qualifying initials and subsequent timed displays return toward mode8/title; rejection goes through A120/A126 to the common browser. A bottom-viewport witness must not falsely claim an immediate browser continuation.",
+  "measurements": ["third-place fighter slot separately from initials controller", "all three earned totals and copied high/low candidate bytes", "actual row49 threshold and six fields of all51 sorted rows", "byte-sum gate versus comparison rejection and condition codes", "candidate marker conservation, stable insertion, viewport start and selected visible line", "practice-message IDs and actual hold continuation", "natural random bit, draw-call order and published framebuffer", "actual dispatch versus breakpoint arrival"],
+  "capture_policy": "Write invocation and exact inputs before every execution. Retain all complete misses. Never repair missing raw records; preserve incomplete technical attempts separately with explicit disposition.",
+  "replay_policy": "Freeze expectations after exploration, then independently replay every complete canonical capture with fresh dependent parents. Verification runs are not extra gameplay coverage.",
+  "scope_exclusions": ["unbounded score grinding", "extreme nonzero BCD byte-sum anomalies as gameplay claims", "corrupt-marker synthetic fixtures counted as gameplay", "retail special ID24 path", "new exact-round-tie search", "unrelated R26 follow-up groups"]
+}

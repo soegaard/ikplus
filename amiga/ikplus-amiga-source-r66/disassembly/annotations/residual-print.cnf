@@ -1,0 +1,15 @@
+; R6 residual hexadecimal HUD writers. Coherent code with internal calls,
+; but no external entry has been established in the loaded reference.
+; End-exclusive range excludes the $C537 padding and $C5A4 spawn table.
+
+CODE $00C538 - $00C5A4
+
+LABEL ResidualDrawHudHex32 $00C538
+LABEL ResidualDrawHudHex16 $00C552
+LABEL ResidualDrawHudHex8 $00C56C
+
+
+COMMENT $00C53E Draw the original high word; the nested helper preserves D0.
+COMMENT $00C546 Draw the original low word after swapping D0 back.
+COMMENT $00C558 Rotate the high byte into the low byte before the two-digit helper.
+COMMENT $00C560 The second rotation restores byte order for the original low byte.

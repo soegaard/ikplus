@@ -1,0 +1,33 @@
+; R16: physical music-data structure; unlisted records have no initial-list entry.
+; No new CPU code, active pattern-list pointer or audible identity is claimed.
+LABEL MusicUnlistedPatternE756 $00E756
+LABEL MusicUnlistedPatternF0EA $00F0EA
+LABEL MusicUnlistedPatternF832 $00F832
+LABEL MusicUnlistedPatternF844 $00F844
+LABEL MusicUnlistedPatternF856 $00F856
+LABEL MusicUnlistedPatternF874 $00F874
+LABEL MusicUnlistedPatternF880 $00F880
+LABEL MusicUnlistedDescriptorF894 $00F894
+LABEL MusicUnlistedDescriptorF93C $00F93C
+LABEL MusicUnlistedDescriptorF95C $00F95C
+LABEL MusicDescriptorRegionEnd $00F964
+LABEL MusicUnlistedEnvelopeFA0A $00FA0A
+LABEL MusicUnlistedEnvelopeFA0E $00FA0E
+LABEL MusicUnlistedEnvelopeFA12 $00FA12
+LABEL MusicUnlistedEnvelopeFA2A $00FA2A
+LABEL MusicUnlistedEnvelopeFA8E $00FA8E
+LABEL MusicUnlistedEnvelopeFADC $00FADC
+LABEL MusicUnlistedEnvelopeFAE0 $00FAE0
+LABEL MusicUnlistedEnvelopeFAEC $00FAEC
+BANNER $00F894 ADJACENT MUSIC DESCRIPTOR WITHOUT AN INITIAL-PATTERN REFERENCE
+BANNER $00F894 Mode 1 has an attack pointer/word count and loop pointer/word count.
+BANNER $00F894 This record matches that layout but has no descriptor command in the
+BANNER $00F894 established initial pattern views. Readable fields do not prove playback.
+COMMENT $00F880 Unlisted rest fragment: $5700 is 22272 encoded duration units; no playback
+COMMENT $00F880 path or wall-clock duration is established.
+COMMENT $00F93C Unlisted mode-zero descriptor-shaped record: zero-sample pointer and
+COMMENT $00F93C twelve-word request.
+COMMENT $00F95C Unlisted mode-zero record duplicates the bytes of the referenced descriptor
+COMMENT $00F95C at $F94C.
+COMMENT $00F964 End of the contiguous 18-record descriptor layout; following repeating bytes
+COMMENT $00F964 retain their original data representation.

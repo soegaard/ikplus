@@ -1,0 +1,389 @@
+; Current explanations; the displaced research history is preserved separately.
+; See docs/research-history/historical-comments-r36a.json.
+
+
+
+COMMENT $000B32 These six bytes decode as NOP/RTS/RTS if treated as instructions. No direct
+COMMENT $000B32 edge, established pointer or fall-through reaches them. Retain as data; a
+COMMENT $000B32 hidden or computed entry is not excluded.
+
+COMMENT $000BE0 Mode-8 title call, separate from the cold-start call at $ACA. Title
+COMMENT $000BE0 initialization clears round points and enables outside-fight computer
+COMMENT $000BE0 control; saved standings are not a new ranking of those points. The LEA at
+COMMENT $000BE0 $5EB4 references this JSR's extension word, not an entry point.
+
+COMMENT $000BE6 Resume mode dispatch after a mode-8 title returns. Cold-start title
+COMMENT $000BE6 completion instead returns to $AD0.
+
+
+
+
+
+
+
+
+COMMENT $0012A8 A later Copper phase can program the same active request again.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BANNER $002F1E INITIALIZE 300 TITLE PARTICLES
+BANNER $002F1E A selected starting pattern supplies the initial particle positions. Each
+BANNER $002F1E twelve-byte record contains six words: X,Y,dX,dY,previous pixel mask and
+BANNER $002F1E previous display-byte offset, in that store order. Positions use six
+BANNER $002F1E fractional bits, not the bonus objects' 8.8 format. One of four pointers
+BANNER $002F1E supplies starting X/Y words. Velocity candidates require magnitude OR >=32
+BANNER $002F1E and signed low-word product <=$2000. Products $8000..$10000 can therefore
+BANNER $002F1E pass; this is not Euclidean speed normalization. Signed components are
+BANNER $002F1E arithmetically halved. DBF starts at 299, and six (A0)+ stores advance one
+BANNER $002F1E record by 12 bytes.
+
+COMMENT $003024 Choose new velocity magnitudes using each previous component's sign.
+
+BANNER $00312C TITLE PARTICLE WORK AREA: 300 RECORDS, 3600 BYTES
+BANNER $00312C The array occupies $312C..$3F3C, with six big-endian words per record: +0
+BANNER $00312C XQ6, +2 YQ6, +4 dX, +6 dY, +8 previous mask, +10 previous offset. The record
+BANNER $00312C stride is 12 bytes; the leading group has 25 records. The loaded image
+BANNER $00312C contains zeros; runtime initialization fills them. Remaining zero workspace
+BANNER $00312C after $3F3C is outside this particle array.
+
+COMMENT $00522C Nonzero AlternateTitlePuzzleLayout selects map B instead of A. Its loaded
+COMMENT $00522C value and identified stores are zero; no ordinary nonzero producer is
+COMMENT $00522C established. The retained B data remains valid.
+
+COMMENT $0053F8 Select the fifteen-move B schedule when AlternateTitlePuzzleLayout is
+COMMENT $0053F8 nonzero; its producer remains unresolved.
+
+
+COMMENT $005C74 Service pose sounds only while PausePoseSoundsEnabled is nonzero.
+
+
+
+COMMENT $005DC4 If the top two complete keys differ, test the lower pair for a tie.
+
+
+
+
+
+COMMENT $005EC0 Replace the pending RTS destination with the parking loop. Do not transfer
+COMMENT $005EC0 immediately or save a resumable PC as the freeze path does.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+COMMENT $0063C4 Rebuild the human count during fighter initialization, not at an individual
+COMMENT $0063C4 inactivity drop. A bonus can run before this recount.
+
+BANNER $006530 DRAW A FIGHT FRAME WITHOUT EITHER MESSAGE PATH
+BANNER $006530 Restore the background, draw fighters, filter shadows and perform the normal
+BANNER $006530 frame wait/swap. Neither message renderer is called. No direct caller or
+BANNER $006530 ordinary runtime use of this entry is established.
+
+COMMENT $006560 Recovery draws auxiliary text for any nonzero hold, not only >20. Help
+COMMENT $006560 accepted in mode 3 can retain its hold throughout this recovery.
+
+
+
+COMMENT $0067B8 Queue the yellow visitor with request word $FFFF. The scheduler consumes the
+COMMENT $0067B8 request when selecting event 6; this store does not draw the visitor or
+COMMENT $0067B8 bypass scenery gates.
+
+COMMENT $0067D0 Queue a fish event. Its fixed basic choice is 24, selecting event 4. The
+COMMENT $0067D0 request clears during fish initialization, not at completion.
+
+COMMENT $0067E8 Queue a bird event. Basic choice 7 selects event 1. Unlike the fish request,
+COMMENT $0067E8 this flag remains set through the flight.
+
+COMMENT $006800 Queue periscope event 7; the scheduler clears the request on selection.
+
+COMMENT $006888 GERM selects German auxiliary, result and high-score text. The language
+COMMENT $006888 state persists until another path changes or resets it.
+
+COMMENT $0068A2 UK clears the language selector, choosing English text.
+
+COMMENT $0068BA B toggles alternate shield artwork in bonus mode 5. The selected view must
+COMMENT $0068BA reach the artwork consumer for it to appear.
+
+
+COMMENT $00697A A signed warning count greater than 1 enters warm startup before the new
+COMMENT $00697A message hold is loaded; ordinary warning weights are 0 or 1.
+
+
+COMMENT $006E3E Remember only nonzero requests. Result recovery clears current requests but
+COMMENT $006E3E retains this history for inactivity decisions. The new-round reset clears
+COMMENT $006E3E all three history bytes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+COMMENT $009A8E Replace signed-positive pose bytes $58..$7F with empty pose $57. The
+COMMENT $009A8E unchanged 256-byte lookup window contains no such values when the index's
+COMMENT $009A8E upper byte is zero; altered data or entry state is outside that bound. Bytes
+COMMENT $009A8E $80..$FF pass the preceding signed comparison.
+
+COMMENT $009AFA A human-held pose persists only while requested and active moves match.
+
+COMMENT $009B1E Release clears hold, reverse and reversible state. Set the next cursor to
+COMMENT $009B1E the current byte cursor plus one, then reconsider the request.
+
+COMMENT $009B58 Apply the frame displacement only on the first hold visit. Later visits
+COMMENT $009B58 retain the position while the pose remains held.
+
+COMMENT $009B70 Increment only below 120; a retained value above 120 is not clamped down.
+
+COMMENT $009BD4 Facing-zero exit from move $07 adds byte $FD: a three-unit left step.
+
+COMMENT $009BFA Toggle facing before applying displacement; the new facing determines the
+COMMENT $009BFA direction of this frame's step.
+
+BANNER $009C62 PLAY THE PREVIOUS FIGHTER POSE
+BANNER $009C62 Decrement the byte cursor. Before the move's start, select another move;
+BANNER $009C62 otherwise load the preceding pose and apply displacement using facing XOR
+BANNER $009C62 reverse. Do not reload frame flags, threat, reversible state or the next
+BANNER $009C62 cursor. In the nominal move data, $0D and $10 have a reversible second entry
+BANNER $009C62 that can step back one pose; reversing at a start entry reselects a move.
+
+
+COMMENT $00A126 Browse after the full 51-row sort. This path handles a negative controller
+COMMENT $00A126 selector, bypassed qualification or a rejected score; accepted initials use
+COMMENT $00A126 the separate cleanup path.
+
+COMMENT $00A15A Any nonzero last-place slot selects score offset 3, not three times that
+COMMENT $00A15A slot. Controller selection is independent.
+
+COMMENT $00A17C A zero wrapped byte sum skips dot initialization, the row comparison and the
+COMMENT $00A17C rejection message; it does not test the score bytes with OR.
+
+COMMENT $00A19E Qualify only if the candidate exceeds row 49; equality is rejected. The
+COMMENT $00A19E later strict sort also keeps existing equal-score rows first.
+
+
+
+
+
+
+
+
+
+
+
+
+COMMENT $00A5CC Call the A6 callback selected by the border service: background restoration
+COMMENT $00A5CC at $1BCA8 or masked drawing at $1BAFE.
+
+
+COMMENT $00A7E4 Wrap the forward selection from Z to blank; acceptance is separate.
+
+COMMENT $00A848 Commit the selected glyph to the current buffer position. Selection changes
+COMMENT $00A848 alone do not write this buffer.
+
+COMMENT $00A8A2 Copy the three buffered initials into the sorted row's parallel arrays. On
+COMMENT $00A8A2 timeout, unaccepted positions remain dot $0C, not the current selection.
+
+COMMENT $00AB6E Use the German headings. This small-font path draws $5F as U-umlaut; the
+COMMENT $00AB6E separate scene-message interpreter ignores that byte.
+
+
+
+
+
+
+COMMENT $00B9DA Substitute the alternate art only when its enable word is nonzero.
+
+COMMENT $00BDA6 Optional Y damping requires object flag $08; the reviewed initialized ball
+COMMENT $00BDA6 and bomb lifecycles do not set that bit.
+
+COMMENT $00BE48 Test optional horizontal damping after floor reflection. The reviewed
+COMMENT $00BE48 initialized flag writers do not introduce bit $04.
+
+COMMENT $00BE50 Halve X velocity only on this reflected-floor path with flag $04 set.
+
+
+COMMENT $00BFA2 Latch completion after the 64-birth limit, once spacing and vacancy checks
+COMMENT $00BFA2 admit this visit. The 64th birth itself does not set the latch. Remaining
+COMMENT $00BFA2 active balls must drain before the foreground success award.
+
+COMMENT $00C076 With the signed integer-speed byte at least one, compare the fraction
+COMMENT $00C076 against BallSpawnSpeedFractionCaps[difficulty AND 7] as zero-extended words.
+COMMENT $00C076 Stop increasing at or above that cap; otherwise add $0008. This test
+COMMENT $00C076 describes the initialized speed ramp, not an arbitrary-state clamp of the
+COMMENT $00C076 combined 8.8 value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BANNER $00FA0A UNLISTED VOLUME ENVELOPES
+BANNER $00FA0A Eight additional word streams have the same layout as the eighteen
+BANNER $00FA0A referenced envelopes. $00FF holds the previous value without advancing. No
+BANNER $00FA0A initial-pattern pointer selects these additional streams; their presence
+BANNER $00FA0A does not establish a sound identity or runtime use.
+
+
+
+
+
+
+
+
+
+
+
+COMMENT $019C46 Consume the periscope request and select event 7. The visitor test has
+COMMENT $019C46 already had priority; initialization is deferred.
+
+COMMENT $019D7C If drift put X below 242, add 3. This is a nudge, not a clamp to 242.
+
+COMMENT $01BBA4 The initial stencil row offset uses 40 bytes; later rows advance by A5.
+
+COMMENT $01BC30 Planes 1, 2 and 3 start 40, 80 and 120 bytes into this scanline.
+
+COMMENT $01BC6A Advance the one-plane contact image by 40 bytes, independently of the
+COMMENT $01BC6A 160-byte four-plane artwork and display rows.
+
+COMMENT $01BCE8 Cap a positive footprint at row 199 when signed-word Y+height >=201. Y is
+COMMENT $01BCE8 normalized first: restoration masks it to 12 bits, collision to 8.
+COMMENT $01BCE8 Established initialized scene, border, ball and fuse callers do not reach
+COMMENT $01BCE8 this cap. Their admitted bottom sums are at most 192, including wrapped
+COMMENT $01BCE8 physics, inactive slots and the ball loop's cross-slot D2 carry. Foreign
+COMMENT $01BCE8 writes and new callers are outside this bound. See
+COMMENT $01BCE8 docs/producer-investigation.md.
+
+
+COMMENT $01BDFA Cap a positive footprint at row 199 when signed-word Y+height >=201. Here Y
+COMMENT $01BDFA is normalized to eight bits before the addition. The established ball caller
+COMMENT $01BDFA uses Y=(ballY+96)&$FF and height 11. Clipping would need ballY=94..103,
+COMMENT $01BDFA excluded by initialized spawns and the floor-85 physics domain, including
+COMMENT $01BDFA retained Y in inactive slots. New callers or foreign writes are outside this
+COMMENT $01BDFA bound. See docs/producer-investigation.md.
+
+COMMENT $01BE5C Nonzero A5 selects the scene stencil with a Y-16 row bias. A5 remains the
+COMMENT $01BE5C per-row stencil increment. The established ball caller passes A5=0 and uses
+COMMENT $01BE5C the fixed edge masks instead.
+
+
+COMMENT $01BECA Advance artwork by 160 bytes after each contact buffer advances 40.
+
+COMMENT $01BF70 Use the right-edge mask for coarse X=168..175; X>=176 is rejected.
+
+COMMENT $01BF9E Only one source word is used per row, but artwork rows are 160 bytes apart.
+
+
+COMMENT $01C0F6 Use the right-edge mask for coarse X=168..175; X>=176 rejects contact.
+
+COMMENT $01C118 Convert the flat display quotient to a 40-byte collision row, then add the
+COMMENT $01C118 original within-row remainder.
+
+COMMENT $01C120 Read the published fighter mask, not the current pose or work mask. It can
+COMMENT $01C120 contain an earlier silhouette; no fixed one-frame delay is implied. The
+COMMENT $01C120 capture-enable flag controls writes, not this read.
+
+COMMENT $01C178 The single-word source mask still uses the 160-byte artwork row stride.
+
+
+BANNER $02475C STARTUP RAW-DISK SIGNATURE CHECK
+BANNER $02475C Before the title, request raw data at $78000 and search sixteen bit
+BANNER $02475C alignments for $8944 preceded by $2444. Store zero in StartupDiskCheckFailed
+BANNER $02475C on a match, or $FFFF on failure. The later results path uses failure to
+BANNER $02475C redirect its return to ParkMainExecution. Drive selection, motor, side and
+BANNER $02475C track state must already come from the loader; this routine does not
+BANNER $02475C establish them before the read. The cold-start caller retains SR=$2700,
+BANNER $02475C masking the installed level-1 completion interrupt. A zero completion word
+BANNER $02475C allows 21*65536 polling tests before timeout. DMA and CPU interrupt
+BANNER $02475C acceptance are distinct. The original call is retained here. Observed
+BANNER $02475C gameplay used a variant that bypasses it; faithful original-disk startup
+BANNER $02475C remains unverified. See docs/retail-disk-path.md for scan bounds and
+BANNER $02475C prerequisites.
+
+BANNER $024850 STARTUP DISK-DMA COMPLETION INTERRUPT
+BANNER $024850 If entered, save D0/A6, acknowledge disk-block interrupt bit 1, store $FFFF
+BANNER $024850 in StartupDiskDmaComplete, restore registers and RTE. This is an interrupt
+BANNER $024850 entry, not an RTS-callable routine. The known cold-start caller masks level
+BANNER $024850 1 with SR=$2700. Startup replaces this vector before lowering the CPU mask,
+BANNER $024850 so installing the handler does not establish that it runs on that path.
+
+COMMENT $024878 Both signature-scan exits call this drive-line finish helper. Its RTS
+COMMENT $024878 prevents fall-through into the separate routine below.
+
+BANNER $024890 RESIDUAL DRIVE-LINE PULSE
+BANNER $024890 No external entry is established; the preceding helper returns. With
+BANNER $024890 A5=CIAB_PRB, set bit 3, clear bits 7/3, set bit 2 and clear bit 1. Delay,
+BANNER $024890 clear step bit 0, delay, set bit 0, delay, then RTS. These byte
+BANNER $024890 read/modify/write operations preserve the other port bits. Clobbers A5 and
+BANNER $024890 D1. The three calls to the local delay are internal and do not establish a
+BANNER $024890 route into this routine.

@@ -1,0 +1,1319 @@
+{
+  "addresses": [
+    {
+      "address": 7114,
+      "address_hex": "$001BCA",
+      "new_banner": [
+        "PREPARE THE THREE STORED ART BANKS ONCE",
+        "If ArtConversionDone is nonzero, return without changing the banks.",
+        "Otherwise mark conversion started, then convert the background, sprite sheet",
+        "and title sheet in place. Each bank is 200 rows of 160 bytes.",
+        "This changes word order for the runtime plane layout; it is not decompression."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT THE THREE STORED ARTWORK BANKS ONCE",
+        "WHAT THE PLAYER SEES:",
+        "Background, sprite and title artwork acquire the layout used",
+        "by the runtime painters before any of those images are shown.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A word at $1BC8 prevents a second in-place conversion. Bases",
+        "$2C5CA, $1CA5C and $248CA each hold 200 rows of 160 bytes.",
+        "Stored words cycle through four planes for each horizontal",
+        "position. $1BF8 groups them into four 40-byte spans per row.",
+        "Thus raw image bytes cannot be read directly as runtime planes.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7160,
+      "address_hex": "$001BF8",
+      "new_banner": [
+        "CONVERT ONE 32,000-BYTE ART BANK TO RUNTIME PLANE ORDER",
+        "A0 points to the bank. Process 200 rows and use ArtScanlineScratch for each",
+        "row. The same pixel values are retained; only their word order changes.",
+        "A0 and A5 finish at the first byte after the bank."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "IN-PLACE WORD-INTERLEAVED TO SCANLINE-PLANAR CONVERSION",
+        "WHAT THE PLAYER SEES:",
+        "The prepared artwork can be drawn with its intended pixel layout.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A0 is the image base. For each of 200 rows, twenty groups of",
+        "four source words are distributed to offsets 0/40/80/120 in",
+        "the 160-byte scratch row at $1C36. Eighty words are then copied",
+        "back to the same source row. A0 and A5 finish at base+32000.",
+        "No pixels are discarded and no compression is decoded here.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7166,
+      "address_hex": "$001BFE",
+      "new_banner": [
+        "CONVERT ONE 160-BYTE ART ROW THROUGH SCRATCH",
+        "The stored row has twenty groups of four words: plane 0, 1, 2 and 3.",
+        "Scatter them into four 40-byte plane spans, then copy all 80 words back.",
+        "Buffering the whole row prevents an in-place write from destroying later input."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT ONE STORED ART ROW THROUGH SHARED SCRATCH",
+        "WHAT THE PLAYER SEES:",
+        "The same pixel values acquire the plane layout used by drawing.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Stored word index 4*group+plane becomes 20*plane+group.",
+        "There are 20 groups, four planes and 80 words in each row.",
+        "All source words reach $1C36 scratch before this row is copied",
+        "back in place. Repeat for 200 rows: 32000 bytes per bank.",
+        "A0/A5 finish at input+32000; D6.W/D7.W finish at $FFFF.",
+        "D0-D5 and A6 survive; word counters retain their upper halves.",
+        "The permutation is invertible but a second conversion changes",
+        "the already prepared loaded banks. The wrapper prevents that.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7188,
+      "address_hex": "$001C14",
+      "new_banner": [],
+      "new_comments": [
+        "Store this group's plane 0, 1, 2 and 3 words in separate scratch spans."
+      ],
+      "old_rendered_comments": [
+        "Each group supplies P0/P1/P2/P3 words to four scratch planes."
+      ]
+    },
+    {
+      "address": 7210,
+      "address_hex": "$001C2A",
+      "new_banner": [],
+      "new_comments": [
+        "Copy the complete converted row back only after all source words are buffered."
+      ],
+      "old_rendered_comments": [
+        "Source row is fully buffered before the first in-place write."
+      ]
+    },
+    {
+      "address": 7382,
+      "address_hex": "$001CD6",
+      "new_banner": [
+        "COPY THE PREPARED BACKGROUND TO BOTH FIXED FRAMEBUFFERS",
+        "Copy the 32,000-byte four-plane BackgroundBitmap to $78000 and $70000.",
+        "This initializes screen memory only; it does not select the displayed buffer",
+        "or clear the separate one-plane contact images."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "COPY THE PREPARED BACKGROUND TO BOTH FRAMEBUFFERS",
+        "WHAT THE PLAYER SEES:",
+        "Both alternating screens start with the same clean scene.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy 16000 words from BackgroundBitmap to $70000 and $78000.",
+        "This uses the already converted 32000-byte four-plane image;",
+        "it does not exchange pointers or initialize collision masks.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7404,
+      "address_hex": "$001CEC",
+      "new_banner": [],
+      "new_comments": [
+        "Write the same source word to both screens; advance A0 on the second read."
+      ],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "TWO SEPARATE STORES PER BACKGROUND WORD",
+        "WHAT THE PLAYER SEES:",
+        "Both fixed framebuffers receive the same prepared background.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A1 writes $78000 first; A2 writes $70000 second. A0 advances",
+        "only on the second source read. The loop copies 16000 words.",
+        "This helper does not select or exchange framebuffer pointers,",
+        "clear collision masks, or allocate the destination memory.",
+        "D0.W returns $FFFF; D1-D7/A3-A6 are unchanged.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7414,
+      "address_hex": "$001CF6",
+      "new_banner": [
+        "BUILD THE OPPOSITE-FACING FIGHTER ART",
+        "Create a second pose-pointer table, mirror all floor-shadow rows and build",
+        "mirrored packet lists. Normal packet offsets are converted in place.",
+        "Mirrored pixels are written to RAM beyond the original loaded image."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "GRAPHICS SETUP: PREPARE MIRRORED FIGHTER POSES",
+        "WHAT THE PLAYER SEES:",
+        "A fighter can turn and play the same poses facing either way.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$48220 contains 96 longword RELATIVE pose offsets. Startup",
+        "writes a second table at $57820, adding $F600 to nonzero",
+        "offsets. BOTH tables are resolved relative to base $48220.",
+        "The routine mirrors stored bitmap words and packet offsets,",
+        "while converting the normal packet offsets in place.",
+        "Mirrored graphics are generated into RAM; some of that RAM",
+        "lies beyond the end of the file's original loaded bytes.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7430,
+      "address_hex": "$001D06",
+      "new_banner": [
+        "BUILD THE 96 MIRRORED POSE POINTERS",
+        "Copy each relative pointer. Keep zero entries zero; add $F600 to nonzero",
+        "entries. Both the normal and mirrored tables are resolved from $48220."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "BUILD THE MIRROR POINTER TABLE BEFORE ITS CONTENTS",
+        "WHAT THE PLAYER SEES:",
+        "The same pose ID can select the opposite-facing artwork.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy 96 relative longwords to $57820. Preserve each zero;",
+        "otherwise add $F600. Both tables still resolve at $48220.",
+        "The loaded table is zero, while later mirror-shadow storage",
+        "contains nonzero tail data. Startup overwrites its full bank.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7468,
+      "address_hex": "$001D2C",
+      "new_banner": [
+        "MIRROR THE FIGHTER FLOOR-SHADOW ROWS",
+        "Each shadow row is five words, or 80 pixels. Reverse the word order and the",
+        "bits in each word. Process eight rows for each of the 96 pose slots."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "MIRROR 768 FLOOR-SHADOW ROWS",
+        "WHAT THE PLAYER SEES:",
+        "Each pose has an 80-pixel shadow in either facing.",
+        "HOW THE DATA IS REPRESENTED:",
+        "For each row reverse five source words, storing them at byte",
+        "offsets 8,6,4,2,0. Then advance the destination by ten bytes.",
+        "96 poses times eight rows produce 7680 bytes at $579A0.",
+        "The original shadow words remain unchanged. ReverseWordBits",
+        "preserves D1/D2 low words and sign-extends them on return.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7538,
+      "address_hex": "$001D72",
+      "new_banner": [
+        "VISIT THE 96 FIGHTER PACKET LISTS",
+        "Load each relative pose pointer from the normal table. A zero pointer means",
+        "no packet list. Nonzero pointers select the normal list and its mirror output."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 7570,
+      "address_hex": "$001D92",
+      "new_banner": [
+        "CONVERT ONE PACKET HEADER",
+        "Convert the normal row/column offset first. Then mask the row count with $7F.",
+        "A zero count ends the list and writes a zero mirrored terminator. A nonzero",
+        "count writes a mirrored header and is followed by that many pixel rows."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "PREPARE A NORMAL HEADER BEFORE TESTING TERMINATION",
+        "WHAT THE PLAYER SEES:",
+        "Fighter strips retain their vertical row while changing facing.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Convert and store the normal offset first, then read the count",
+        "and mask it with $7F. Zero ends this list and emits a zero/zero",
+        "mirrored terminator. The normal count word is never rewritten.",
+        "Actual data contain 316 live headers and 88 terminators; all",
+        "live counts are 1..74 with high bits clear. The painters test",
+        "the whole count before masking, a distinct arbitrary-input rule.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7594,
+      "address_hex": "$001DAA",
+      "new_banner": [],
+      "new_comments": [
+        "Write the zero offset and zero count that terminate the mirrored list."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 7608,
+      "address_hex": "$001DB8",
+      "new_banner": [],
+      "new_comments": [
+        "Mirror the prepared horizontal offset, then store the masked row count."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 7620,
+      "address_hex": "$001DC4",
+      "new_banner": [
+        "MIRROR ONE FIGHTER PACKET ROW",
+        "Bit-reverse the three source-plane words independently and keep their plane",
+        "order. Header placement supplies the horizontal reflection."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "MIRROR THREE SOURCE WORDS FOR EACH PACKET ROW",
+        "WHAT THE PLAYER SEES:",
+        "A strip's opaque shape is reflected without changing its colors.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Bit-reverse P0, P1 and P2 independently, preserving plane order.",
+        "The packet's horizontal placement was mirrored in its header.",
+        "Across 8880 stored rows this performs 26640 word reversals.",
+        "Only normal offsets change in place; normal pixel words survive.",
+        "The generated packet bank ends at $66E10, beyond the loaded",
+        "image end $58E00. This is a RAM write extent, not file content.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7668,
+      "address_hex": "$001DF4",
+      "new_banner": [
+        "MIRROR A PREPARED FIGHTER PACKET OFFSET",
+        "Divide the offset by 160 to keep the scanline, then map byte column c to 8-c.",
+        "Normal callers pass a zero-extended word. This routine saves only D1.W, so",
+        "D1's old upper word is not preserved."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "GRAPHICS SETUP: MIRROR A PACKET'S HORIZONTAL OFFSET",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0 is a prepared framebuffer-relative offset. Divide by 160",
+        "to retain its row and replace its byte column with 8-column.",
+        "Two-byte strips thus reverse across five 16-pixel columns.",
+        "Normal callers supply a zero-extended prepared word. The local",
+        "ANDI.W does not clear the upper word; DIVU consumes all D0.L.",
+        "Only D1.W is restored; D1's upper word retains the quotient.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7696,
+      "address_hex": "$001E10",
+      "new_banner": [
+        "REVERSE THE BITS IN ONE 16-BIT WORD",
+        "Move sixteen source bits through X into a cleared result. D0.W returns the",
+        "horizontally reversed pixels. D0's upper word is unchanged; MOVEM.W restores",
+        "D1 and D2 from their low words with sign extension."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "GRAPHICS SETUP: REVERSE THE BITS OF ONE 16-BIT WORD",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0 holds sixteen adjacent one-bit pixels. Sixteen ROXR/ROXL",
+        "iterations reverse their order for horizontal mirroring.",
+        "D0.W receives the result; its upper word is unchanged.",
+        "D1/D2 low words survive, but MOVEM.W sign-extends them to",
+        "full longwords instead of restoring their old upper halves.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 7722,
+      "address_hex": "$001E2A",
+      "new_banner": [
+        "CONVERT A STORED FIGHTER PACKET OFFSET",
+        "Keep offset/160 as the scanline and divide the remainder by four for the byte",
+        "column. Return scanline*160+column. Startup writes this prepared offset back",
+        "into the normal packet header."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "GRAPHICS SETUP: CONVERT PACKET OFFSETS TO SCREEN STRIDE",
+        "HOW THE DATA IS REPRESENTED:",
+        "Keep offset/160 as the row; divide offset%160 by four to",
+        "obtain a byte column. Return row*160+column in D0.",
+        "This modifies the original pose headers during startup.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 31794,
+      "address_hex": "$007C32",
+      "new_banner": [
+        "DRAW ONE 8-BY-8 HUD GLYPH IN BOTH SCREEN BUFFERS",
+        "D0 selects one of 64 glyphs, D1 selects a 40-column cell and HudTextColor",
+        "selects a palette index. The routine replaces all four plane bytes for each",
+        "of eight rows in both fixed framebuffers. It preserves D0-D7/A0-A3."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "HUD GLYPH: WRITE IDENTICALLY TO BOTH SCREEN BUFFERS",
+        "WHAT THE PLAYER SEES:",
+        "Scores and point pips remain visible as screen buffers swap.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0 is a six-bit glyph ID, D1 a 40-column character offset,",
+        "and $92D the color. Each glyph has eight one-byte rows.",
+        "Four bitplanes per scanline are 40 bytes apart. The routine",
+        "writes both $78000 and $70000 and preserves D0-D7/A0-A3.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 31798,
+      "address_hex": "$007C36",
+      "new_banner": [
+        "CALCULATE THE HUD CELL ADDRESS",
+        "Mask the cell to ten bits. The byte offset is 1280*(cell/40)+(cell mod 40).",
+        "Use fixed buffers $78000 and $70000. The mask selects an address; it is not",
+        "a vertical clipping check for the final 24 cell values."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "HUD CELL ADDRESS: MASKED CELL INDEX, TWO FIXED DESTINATIONS",
+        "WHAT THE PLAYER SEES:",
+        "Scores and pips replace complete eight-by-eight cells in both",
+        "buffers. A blank glyph erases its cell to palette index zero.",
+        "HOW THE DATA IS REPRESENTED:",
+        "cell=D1.W&$3FF; byte offset=1280*(cell/40)+(cell mod 40).",
+        "ADDA.W uses a signed word, but all masked start offsets are",
+        "0..32023. Add to fixed $78000 and $70000, without reading",
+        "DrawFramebufferPtr. The six-bit glyph index selects one of",
+        "exactly 64 eight-byte records at $8E9E..$909E.",
+        "The cell mask is not height clipping: cells 1000..1023 begin",
+        "at scanline 200 and still execute all eight source rows.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 31844,
+      "address_hex": "$007C64",
+      "new_banner": [
+        "SELECT THE HUD GLYPH AND FOUR PLANE COLOR MASKS",
+        "Mask the glyph to six bits and select its eight bytes in Font8x8Rows.",
+        "Mask the color to four bits and load one word mask for each display plane."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 31878,
+      "address_hex": "$007C86",
+      "new_banner": [
+        "REPLACE ONE HUD GLYPH ROW IN BOTH BUFFERS",
+        "For each plane, write sourceRow AND colorMask. Source zero bits therefore",
+        "become palette index zero; this painter replaces the whole eight-pixel cell.",
+        "Advance both destinations by one 160-byte scanline."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "HUD ROW: REPLACE FOUR BYTES IN EACH BUFFER",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each plane byte becomes source_row AND its color mask.",
+        "No old destination byte is read. Source zero bits clear all",
+        "four planes; source one bits become the chosen palette index.",
+        "The two buffers receive identical bytes even if they differed.",
+        "Eight rows use offsets +0/+40/+80/+120 and row stride 160.",
+        "D0-D7/A0-A3 are restored as longwords; A4-A6 are untouched.",
+        "No collision mask or restoration-list record is produced.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 31936,
+      "address_hex": "$007CC0",
+      "new_banner": [],
+      "new_comments": [
+        "Restore the saved longword registers after all eight glyph rows are written."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 35882,
+      "address_hex": "$008C2A",
+      "new_banner": [
+        "DRAW ONE FIVE-ROW SCENE-MESSAGE GLYPH",
+        "D0.B is the $30-based character code. Draw into the current framebuffer at",
+        "SceneMessageLine and SceneMessageColumn. Set font bits take the selected",
+        "palette index; zero font bits leave the existing picture unchanged."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE GLYPH: FIVE SOURCE ROWS",
+        "WHAT THE PLAYER SEES:",
+        "The small letter appears in the selected message color;",
+        "emphasis repeats each source row to double its height.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.B is the encoded character ($30-based). Five one-byte",
+        "font rows select pixels. D4-D7 hold four plane color masks.",
+        "Intended calls have D0/D1 bits 8..15 clear: byte operations",
+        "feed word indexes without clearing those bits. The interpreter",
+        "establishes this precondition before calling the painter.",
+        "A0 combines the selected line offset, current framebuffer",
+        "and horizontal byte column. D1-D2.L are preserved; D0 returns",
+        "with the initial $30 subtraction applied only to its low byte.",
+        "A3-A6 are untouched; D3-D7/A0-A2 hold painter outputs or",
+        "scratch values. The column advances once.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 35890,
+      "address_hex": "$008C32",
+      "new_banner": [
+        "SAVE THE GLYPH INPUTS AFTER DECODING THE CHARACTER BYTE",
+        "The subtraction from D0.B has already happened. The following word multiply",
+        "uses D0.W, so intended callers keep bits 8..15 clear. The painter itself does",
+        "not check the 48-record font range."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE GLYPH INPUT WIDTHS AND PRESERVATION",
+        "WHAT THE PLAYER SEES:",
+        "Five-row letters color their set bits over the message backing.",
+        "Zero glyph bits retain the earlier picture rather than erasing.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Save D0-D2.L AFTER subtracting $30 from D0.B and storing $887.",
+        "MULU uses D0.W; font displacement is signed D0.W after *5.",
+        "There is no local six-bit font mask or 48-glyph bounds check.",
+        "Intended calls have D0/D1 bits 8..15 clear. The interpreter",
+        "establishes this; the painter does not clear those bits.",
+        "Return D1/D2.L unchanged; D0.L retains its byte subtraction.",
+        "A3-A6 are untouched. D3 becomes zero; D4-D7 hold color masks.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 35898,
+      "address_hex": "$008C3A",
+      "new_banner": [
+        "LOCATE THE SCENE GLYPH SOURCE AND DESTINATION",
+        "Choose one of four message-line offsets, add DrawFramebufferPtr and the",
+        "six-bit column, then select five bytes from Font8x5Rows. Load four color",
+        "masks from PlanarTextColorMasks. Intended callers clear D0.W and D1.W first."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 35964,
+      "address_hex": "$008C7C",
+      "new_banner": [
+        "PAINT ONE SOURCE ROW, WITH OPTIONAL DOUBLE HEIGHT",
+        "Paint the font byte once. If SceneMessageDoubleHeight is nonzero, paint the",
+        "same byte again on the next scanline. The flag is reread for every source row."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FIVE SOURCE ROWS, WITH A SEPARATE REPEAT TEST PER ROW",
+        "HOW THE DATA IS REPRESENTED:",
+        "Fetch source byte A1+D1.W. D3=0 requests one planar row.",
+        "After that row, reread SceneMessageDoubleHeight; nonzero",
+        "paints the same byte again at the already advanced A0.",
+        "A stable flag produces five or ten output rows. Color was",
+        "sampled once, but this repeat flag is sampled five times.",
+        "After all five source bytes, increment the column modulo 256.",
+        "An all-zero glyph changes no pixel but still advances A0",
+        "and the column. A1 remains at the selected font record's start.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 35990,
+      "address_hex": "$008C96",
+      "new_banner": [],
+      "new_comments": [
+        "Advance to the next of five source rows and repeat until all are painted."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 35998,
+      "address_hex": "$008C9E",
+      "new_banner": [],
+      "new_comments": [
+        "Advance the message column once, restore D0-D2 and return."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 36008,
+      "address_hex": "$008CA8",
+      "new_banner": [
+        "DRAW THE 21-SCANLINE MESSAGE PANEL",
+        "Use SceneMessageWidth and SceneMessageLeftColumn to paint a tapered left edge,",
+        "filled interior columns and a tapered right edge. Accepted widths are 3..129;",
+        "ordinary tables use 15..21. Then draw the separate pointer sprite below."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FILL THE MESSAGE PANEL",
+        "Draw a 21-row backing from scanline 117, with stepped side edges.",
+        "The caller selects palette index 4 for the backing.",
+        "Subtract two from the width byte and reject zero or a set sign bit:",
+        "accepted input widths are 3..129; the stored tables yield 15..21.",
+        "Scratch $652 counts interior columns. Scratch $653 starts at",
+        "SceneMessageLeftColumn and advances with byte wrapping.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 36054,
+      "address_hex": "$008CD6",
+      "new_banner": [],
+      "new_comments": [
+        "Paint the left edge as 1 row of $01, 19 rows of $03 and 1 row of $01."
+      ],
+      "old_rendered_comments": [
+        "Left edge masks $01/$03/$01 cover 1/19/1 rows, preserving every other bit in those bytes."
+      ]
+    },
+    {
+      "address": 36102,
+      "address_hex": "$008D06",
+      "new_banner": [],
+      "new_comments": [
+        "Advance one byte column and fill all eight pixels for 21 scanlines."
+      ],
+      "old_rendered_comments": [
+        "Increment column before painting each interior; mask $FF fills all eight pixels for 21 rows."
+      ]
+    },
+    {
+      "address": 36132,
+      "address_hex": "$008D24",
+      "new_banner": [],
+      "new_comments": [
+        "Paint the matching right edge with masks $80, $C0 and $80."
+      ],
+      "old_rendered_comments": [
+        "Right edge masks $80/$C0/$80 cover 1/19/1 rows; total byte-column count is original accepted width."
+      ]
+    },
+    {
+      "address": 36210,
+      "address_hex": "$008D72",
+      "new_banner": [
+        "PAINT A BYTE MASK INTO ONE OR MORE FOUR-PLANE ROWS",
+        "A0 points at plane 0; the other planes are +40, +80 and +120. D0.B is the",
+        "pixel mask and D4-D7 select the new color bits. Outside the mask keep old",
+        "pixels; inside it write the chosen palette index. D3.W is a DBF row count."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "PLANAR BYTE PAINTER: ONE OR MORE ROWS",
+        "HOW THE DATA IS REPRESENTED:",
+        "A0 points at plane zero; other planes are +40/+80/+120.",
+        "D0.B is the opaque mask and D4-D7 are plane color masks.",
+        "Preserve pixels outside D0, paint inside it, advance A0",
+        "by 160 bytes per scanline, and repeat unsigned16(D3.W)+1 times.",
+        "D0-D3 low words survive, but MOVEM.W sign-extends them into",
+        "the full registers, replacing their original upper halves.",
+        "A0 advances past the rows. See docs/text-painter-contracts.md",
+        "for exact register widths, address masks and restoration.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 36214,
+      "address_hex": "$008D76",
+      "new_banner": [],
+      "new_comments": [
+        "For each plane compute (old AND NOT mask) OR (mask AND colorMask)."
+      ],
+      "old_rendered_comments": [
+        "Final byte per plane is (old & ~D0.B) | (D0.B & plane_mask.B), including a read/write for zero opacity."
+      ]
+    },
+    {
+      "address": 36290,
+      "address_hex": "$008DC2",
+      "new_banner": [
+        "RESTORE THE ROW-PAINTER INPUT WORDS",
+        "MOVEM.W restores D0-D3 with sign extension. Their low words survive, but their",
+        "old upper words do not. A0 remains advanced by 160 bytes for every row."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "WORD RESTORE: LOW WORDS SURVIVE, UPPER WORDS ARE REPLACED",
+        "HOW THE DATA IS REPRESENTED:",
+        "MOVEM.W restores D0-D3 as sign-extended 32-bit values of",
+        "their original low words. It does NOT preserve their original",
+        "upper halves: $12340001 returns $00000001; $56788000 returns",
+        "$FFFF8000. D4-D7/A1-A6 are untouched. A0 advances 160 bytes",
+        "for each processed row. No row or column clipping is performed.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 36296,
+      "address_hex": "$008DC8",
+      "new_banner": [
+        "RESTORE THE MESSAGE BAND IN THE CURRENT DRAWING BUFFER",
+        "This wrapper copies the prepared background over scanlines 117..137 and returns."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE THE CURRENT DRAWING BUFFER'S MESSAGE BAND",
+        "WHAT THE PLAYER SEES:",
+        "The scene background replaces the message-panel area.",
+        "HOW THE DATA IS REPRESENTED:",
+        "This entry only calls RestoreSceneMessageBackground and returns.",
+        "Copy 21 full four-plane rows at byte offset $4920, covering",
+        "scanlines 117..137, into DrawFramebufferPtr. The callee",
+        "preserves all fifteen general data/address registers.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 36304,
+      "address_hex": "$008DD0",
+      "new_banner": [
+        "COPY THE FULL-WIDTH MESSAGE BAND FROM THE BACKGROUND",
+        "Copy 21 complete 160-byte rows from BackgroundBitmap+$4920 to the current",
+        "drawing buffer at the same offset. Preserve D0-D7/A0-A6. No restore-list",
+        "entry or collision-mask update is made."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE A FIXED FULL-WIDTH BAND FROM PREPARED BACKGROUND",
+        "WHAT THE PLAYER SEES:",
+        "The background replaces the message area across the screen.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Source is BackgroundBitmap+$4920=$30EEA. Destination is",
+        "DrawFramebufferPtr+$4920. Copy 21*160=3360 bytes, covering",
+        "rows 117..137; exclusive source end is $31C0A. Each row uses",
+        "four MOVEM.L loads/stores of ten registers (40 bytes each).",
+        "Startup rearranges stored background words into these plane",
+        "spans before use; raw image order is not the runtime layout.",
+        "All D0-D7/A0-A6 are saved/restored as longwords. X is retained;",
+        "MOVE.W #20,D7 clears N/Z/V/C. No restore-list cursor changes.",
+        "$82FA repeats this for both fixed buffers, restores the draw",
+        "pointer, then separately erases the tapered pointer below.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 36330,
+      "address_hex": "$008DEA",
+      "new_banner": [],
+      "new_comments": [
+        "Copy four 40-byte plane spans, then advance both pointers by one scanline."
+      ],
+      "old_rendered_comments": [
+        "Four consecutive 40-byte source blocks fill plane spans +0/+40/+80/+120; A5 advances 160 per row."
+      ]
+    },
+    {
+      "address": 36382,
+      "address_hex": "$008E1E",
+      "new_banner": [
+        "TEXT COLOR MASKS FOR THE FOUR DISPLAY PLANES",
+        "Sixteen records represent palette indices 0..15. Each record has four words;",
+        "a word is $FFFF when that palette-index bit belongs in the plane, otherwise",
+        "$0000. These are pixel masks, not RGB color values."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "DATA: FOUR-PLANE TEXT COLOR MASKS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Sixteen entries of four words. Each word is $0000 or $FFFF,",
+        "selecting whether the glyph bits enter that screen plane.",
+        "------------------------------------------------------------------------------",
+        "FONT COLOR RECORDS: FOUR WORD MASKS PER PALETTE INDEX",
+        "WHAT THE PLAYER SEES:",
+        "Text takes its color from a selected four-bit palette index.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Sixteen records each hold masks for planes zero through three. Each",
+        "word is $FFFF when the corresponding index bit is set, and zero otherwise.",
+        "These masks select pixel bits; they are not stored RGB palette colors.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "Sixteen eight-byte records: word p is $FFFF iff palette-index bit p is one; MOVEM.W loads full 0/-1 masks."
+      ]
+    },
+    {
+      "address": 36510,
+      "address_hex": "$008E9E",
+      "new_banner": [
+        "EIGHT-BY-EIGHT HUD FONT",
+        "Sixty-four glyph records, eight row bytes each. Bit 7 is the leftmost pixel.",
+        "All-zero records are retained as stored; a zero pattern alone does not prove",
+        "a separate intended character name."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "DATA: EIGHT-BY-EIGHT HUD GLYPHS",
+        "WHAT THE PLAYER SEES: Numbers, letters and small HUD symbols.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eight row bytes per glyph, with one bit per horizontal pixel.",
+        "Text colors are applied when painting, not stored as RGB.",
+        "------------------------------------------------------------------------------",
+        "HUD FONT: EIGHT ROW BYTES PER GLYPH",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each DC.B record contains one glyph's eight rows, top to bottom; bit seven",
+        "is the left pixel. All 64 numeric IDs retain their original rows, including",
+        "thirteen all-zero records. Zero patterns do not establish intended names.",
+        "docs/font-atlas.svg shows these records beside all 48 five-row scene glyphs.",
+        "Atlas colors are diagnostic. The HUD clears zero pixels in each cell;",
+        "the scene painter leaves zero source pixels untouched and advances its column.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "Exactly 512 stored bytes / 64 glyphs. The manifest catalogs numeric IDs and rows without assigning new symbol names."
+      ]
+    },
+    {
+      "address": 37022,
+      "address_hex": "$00909E",
+      "new_banner": [
+        "FIVE-ROW SCENE AND SMALL-TEXT FONT",
+        "Each record is five row bytes. Ordinary encoded characters start at $30, so",
+        "font index = encoded byte-$30. The scene and small-font painters share this",
+        "artwork but apply different placement and background rules."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "DATA: COMPACT FIVE-SCANLINE GLYPHS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Five one-byte rows per character, as consumed by $8C2A.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 42454,
+      "address_hex": "$00A5D6",
+      "new_banner": [
+        "DRAW ONE SMALL GLYPH IN BOTH FIXED BUFFERS",
+        "Save D0-D7/A0-A3, select $78000 and $70000, then join the shared five-row",
+        "painter. This path keeps initials, ranks, belts and scores in both buffers."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "SMALL FONT: SHARED PAINTER WITH TWO BUFFER POLICIES",
+        "WHAT THE PLAYER SEES:",
+        "Initials, ranks, belts and scores use the same small font.",
+        "The initials cursor can change without waiting for a swap.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.W is a glyph index, D2.B the horizontal cell increment.",
+        "SmallTextCellBase supplies the row/cell origin. A 40-cell",
+        "row is eight scanlines (1280 bytes); the glyph is five rows.",
+        "SmallTextVerticalByteOffset adds a further byte displacement.",
+        "Entry $A5D6 paints both fixed buffers; $A5E8 paints only the",
+        "current drawing buffer. Both preserve D0-D7 and A0-A3.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 42472,
+      "address_hex": "$00A5E8",
+      "new_banner": [
+        "DRAW ONE SMALL GLYPH IN THE CURRENT BUFFER",
+        "Save D0-D7/A0-A3 and use DrawFramebufferPtr for both destination pointers.",
+        "The shared painter writes the same byte twice to that one buffer."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 42484,
+      "address_hex": "$00A5F4",
+      "new_banner": [
+        "PREPARE THE SHARED SMALL-GLYPH PAINTER",
+        "Add the unsigned cell increment to SmallTextCellBase, mask the result to ten",
+        "bits and locate the five-row glyph and four plane color masks. Apply the",
+        "additional signed SmallTextVerticalByteOffset to both destinations."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "Common tail of both font entries; the two destination pointers can denote the same buffer."
+      ]
+    },
+    {
+      "address": 42580,
+      "address_hex": "$00A654",
+      "new_banner": [
+        "COMPOSE ONE SMALL-GLYPH ROW",
+        "Inside glyph bits, replace each plane with the selected color. Outside them,",
+        "keep the old byte. An optional edge term from SmallGlyphEdgeHighlightMask is",
+        "ORed into every plane. Paint five rows, advancing one scanline each time."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "The optional edge term gated by $62E is ORed into each plane's composed byte."
+      ]
+    },
+    {
+      "address": 113406,
+      "address_hex": "$01BAFE",
+      "new_banner": [
+        "DRAW A MASKED OBJECT: PIXEL-X ENTRY",
+        "D1 is pixel X modulo 512. Save all general registers, derive the 0..15 bit",
+        "rotation, convert X to the shared word-column form and join the common painter.",
+        "This is CPU drawing; it does not program the Amiga hardware Blitter."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "SHARED CPU SPRITE PAINTER",
+        "WHAT THE PLAYER SEES:",
+        "The per-object bitmap appears at its scheduled position",
+        "while the game preserves the underlying multi-plane graphics.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Destination addresses count bitplane BYTES, not display pixels.",
+        "Four-byte horizontal adjustment equals 32 screen pixels.",
+        "Source bitmap planes and optional masks are visited in sequence.",
+        "------------------------------------------------------------------------------",
+        "NAMED GEOMETRY: PLANAR ARTWORK, CONTACT IMAGES AND SCENERY STENCIL",
+        "WHAT THE PLAYER SEES:",
+        "Small objects use shared CPU painting, background restoration and contact tests.",
+        "Existing clipping and transparency behavior remain unchanged.",
+        "HOW THE DATA IS REPRESENTED:",
+        "PlanarPlaneBytes is 40 between planes; PlanarRowBytes is 160 between scanlines.",
+        "CollisionMaskRowBytes is 40 between one-plane occupancy rows.",
+        "SceneryStencilRowBytes names only the initial stencil row multiplier.",
+        "The two per-row stencil advances still use the caller-supplied A5.",
+        "These constants describe byte distances, not addresses or new routines.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 113426,
+      "address_hex": "$01BB12",
+      "new_banner": [
+        "DRAW A MASKED OBJECT: COARSE-X ENTRY",
+        "D1 is an eight-bit X in two-pixel units. Save all general registers and use",
+        "rotation 2*(X AND 7). Small scenery, bonus objects and UI pieces use this path."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "SHARED CPU DRAWING: COARSE X AND OPTIONAL STENCIL",
+        "WHAT THE PLAYER SEES:",
+        "Animated scenery is composited behind foreground elements.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Packed sprite pixels and an optional one-bit stencil are",
+        "aligned to the destination bitplane word. The X correction",
+        "at $1BB5C subtracts four bytes (32 physical pixels).",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 113444,
+      "address_hex": "$01BB24",
+      "new_banner": [
+        "CLIP THE MASKED OBJECT AND CALCULATE ITS DESTINATION",
+        "Normalize Y to 12 bits and reject Y>=200. Clip a positive height at row 199,",
+        "convert it to a DBF count, and calculate the four-plane destination address.",
+        "The public entries preserve the caller's original registers."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "SHARED CPU SPRITE COORDINATES AND ROW COUNTS",
+        "WHAT THE PLAYER SEES:",
+        "Small sprites, bonus objects and HUD pieces align to individual",
+        "pixels, with clipping at the display edges and bottom.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$1BAFE accepts pixel X modulo 512; $1BB12 accepts coarse X",
+        "modulo 256, where one unit is two pixels. Rotation is pixelX",
+        "&15. Normalize Y to 12 bits; reject Y>=200. For heights 1..200,",
+        "paint min(height,200-Y) rows after subtracting one for DBF.",
+        "Destination is framebuffer+160*Y+2*floor(pixelX/16)-4.",
+        "With A5=0, accepted pixel X is 16..351: 16..31 uses $0000FFFF,",
+        "32..335 uses $FFFFFFFF, and 336..351 uses $FFFF0000.",
+        "These masks protect changed bits, not memory access boundaries.",
+        "Both public entries preserve D0-D7/A0-A6, including original",
+        "A1 and D6. The adjusted destination is published separately.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 113476,
+      "address_hex": "$01BB44",
+      "new_banner": [],
+      "new_comments": [
+        "Convert the clipped row count to DBF form. A zero input height is not guarded."
+      ],
+      "old_rendered_comments": [
+        "Zero height has no guard: after this decrement, an accepted loop has 65536 body executions."
+      ]
+    },
+    {
+      "address": 113500,
+      "address_hex": "$01BB5C",
+      "new_banner": [],
+      "new_comments": [
+        "Start four bytes left so a rotated 16-bit source can span two destination words."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113514,
+      "address_hex": "$01BB6A",
+      "new_banner": [
+        "SELECT A FIXED HORIZONTAL CLIP MASK",
+        "With no scenery stencil, use left, interior or right masks from the X bucket.",
+        "Reject objects wholly outside the accepted 16..351 pixel range."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113544,
+      "address_hex": "$01BB88",
+      "new_banner": [],
+      "new_comments": [
+        "Select the right-edge mask for pixel X 336..351; reject X>=352."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113568,
+      "address_hex": "$01BBA0",
+      "new_banner": [
+        "SELECT THE OPTIONAL SCENERY STENCIL",
+        "A nonzero A5 bypasses the fixed edge masks. Locate SceneryScreenStencil using",
+        "Y-16 and coarse X, then advance the stencil by the caller-supplied A5 each row.",
+        "The stencil base intentionally overlaps the preceding instruction bytes."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "OPTIONAL SCENERY STENCIL REPLACES THE FIXED EDGE PATH",
+        "WHAT THE PLAYER SEES:",
+        "A scenery visitor can be hidden by the screen's foreground mask.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Nonzero A5 bypasses the fixed horizontal reject/mask tests.",
+        "A4 = $1A324 + s16(40*(Y-16)+((coarseX&$F8)>>2)); A5 is the",
+        "per-row mask stride, with 40 used by demonstrated scenery calls.",
+        "No Y>=16 guard is present. The true stencil base $1A324 overlaps",
+        "the preceding CLR.L/RTS instruction bytes; retain that alias.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 113588,
+      "address_hex": "$01BBB4",
+      "new_banner": [
+        "SELECT OPTIONAL CONTACT CAPTURE AND RESTORE RECORDING",
+        "Publish the adjusted destination in LastSpriteDrawAddress. VBlank drawing",
+        "disables both restore-list recording and secondary-mask capture. Outside",
+        "VBlank, those two features are selected independently."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW RESULT, MASK CAPTURE AND RECORDING ARE SEPARATE",
+        "WHAT THE PLAYER SEES:",
+        "Foreground objects can leave both an erasure record and a",
+        "contact silhouette; interrupt-side scenery avoids those writes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Publish the adjusted destination in LastSpriteDrawAddress.",
+        "Rejection clears it; an accepted transparent source still sets it.",
+        "InVBlankService forces internal D0.W=0 and leaves A6=0, disabling",
+        "both record append and secondary-mask capture. Outside that gate,",
+        "SecondaryMaskCaptureEnabled and incoming D0.W independently",
+        "select capture and recording. A1 itself is restored on return.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 113612,
+      "address_hex": "$01BBCC",
+      "new_banner": [],
+      "new_comments": [
+        "If secondary-mask capture is enabled, calculate its one-plane destination."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113622,
+      "address_hex": "$01BBD6",
+      "new_banner": [
+        "MAP A FOUR-PLANE DISPLAY OFFSET TO A ONE-PLANE CONTACT IMAGE",
+        "Use 40*floor(offset/160)+(offset mod 160), then add SecondaryMaskWritePtr.",
+        "The retained remainder is a flat byte position; it is not reduced modulo 40."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113652,
+      "address_hex": "$01BBF4",
+      "new_banner": [],
+      "new_comments": [
+        "A nonzero D0.W appends a restore record; zero draws without one."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113666,
+      "address_hex": "$01BC02",
+      "new_banner": [],
+      "new_comments": [
+        "Draw without a restore record. Optional one-plane capture may still be active."
+      ],
+      "old_rendered_comments": [
+        "D0.W=0 omits the restore-list record; A6 collision-mask capture is an independent earlier decision."
+      ]
+    },
+    {
+      "address": 113674,
+      "address_hex": "$01BC0A",
+      "new_banner": [],
+      "new_comments": [
+        "A rejected draw clears LastSpriteDrawAddress before restoring the caller state."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113686,
+      "address_hex": "$01BC16",
+      "new_banner": [
+        "APPEND A SIX-BYTE RESTORE RECORD",
+        "Store the adjusted destination longword and clipped row count, advance",
+        "RestoreListCursor by six bytes, then fall through to the pixel compositor."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "APPEND A RESTORATION RECORD, THEN PAINT THE OBJECT",
+        "WHAT THE PLAYER SEES:",
+        "The next drawing pass can erase the object's old screen area.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Append destination A1.L and height D6.W+1 at RestoreListCursor,",
+        "advance that cursor by six bytes, then fall through directly",
+        "into ComposeMaskedPixels. Incoming D6 is already the drawing",
+        "loop's DBF count. The outer painter selects this path when",
+        "D0.W is nonzero and saves/restores the caller's registers.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 113702,
+      "address_hex": "$01BC26",
+      "new_banner": [
+        "COMPOSE MASKED FOUR-PLANE PIXELS WITH THE CPU",
+        "Read one word from each source plane, align and clip them, and OR the four",
+        "planes to form opacity M. For each destination plane write",
+        "(old AND NOT M) OR sourcePlane. Source color zero remains transparent."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "CPU FOUR-PLANE COMPOSITOR AND OPTIONAL ONE-BIT CAPTURE",
+        "WHAT THE PLAYER SEES:",
+        "Nonzero sprite colors replace the old pixels; color zero leaves",
+        "the destination unchanged. No hardware Blitter is programmed here.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Read source words at offsets 0,40,80,120, rotate each 32-bit",
+        "high-word value by D7, then AND with the current longword mask.",
+        "OR the four results into opacity M. Each destination plane",
+        "becomes (old & ~M) | sourcePlane. A nonzero A6 receives OR M",
+        "and advances 40 bytes; A0/A1 advance 160, and A4 advances A5.",
+        "This internal entry consumes raw DBF count D6 and clobbers",
+        "D0-D6/A0/A1/A4 plus optional A6. The public wrapper saves them.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 113774,
+      "address_hex": "$01BC6E",
+      "new_banner": [
+        "WRITE THE FOUR DESTINATION PLANE LONGWORDS",
+        "Use the shared inverse opacity mask for all planes. If A6 is nonzero, the",
+        "preceding stage also ORs opacity into a one-plane contact image. Artwork and",
+        "display rows advance by 160 bytes; contact rows advance by 40."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113832,
+      "address_hex": "$01BCA8",
+      "new_banner": [
+        "RESTORE MASKED BACKGROUND: PIXEL-X ENTRY",
+        "D1 is pixel X modulo 512. Save all general registers, derive the 0..15 shift",
+        "and join the common restoration path. Pixels outside the object opacity stay."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE BACKGROUND UNDER AN OBJECT'S OPAQUE PIXELS",
+        "WHAT THE PLAYER SEES:",
+        "An old sprite can disappear while its transparent surroundings",
+        "remain intact. This is a masked erase operation.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$1BCA8 saves registers, keeps D1 modulo 512 and records its",
+        "low four bits as the shift, then divides D1 by two. It branches",
+        "into the common restoration body at $1BCCE. The $1BCBC entry",
+        "instead accepts coarse X, keeps eight bits and doubles the",
+        "low-three-bit shift. Both entries preserve the original D1.",
+        "The row helper ORs four source planes into an opacity mask,",
+        "shifts and clips it, and copies matching background pixels",
+        "from image $2C5CA into all four destination planes. It does",
+        "not capture pixels into the separate collision bitmaps.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 113852,
+      "address_hex": "$01BCBC",
+      "new_banner": [
+        "RESTORE MASKED BACKGROUND: COARSE-X ENTRY",
+        "D1 is an eight-bit X in two-pixel units. Use shift 2*(X AND 7), then join the",
+        "same clipping and restoration path as the pixel-X entry."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113870,
+      "address_hex": "$01BCCE",
+      "new_banner": [
+        "CLIP THE RESTORE AREA AND LOCATE CLEAN BACKGROUND",
+        "Normalize Y to 12 bits, clip a positive height at row 199 and select a fixed",
+        "left, interior or right mask. Clean pixels come from BackgroundBitmap at the",
+        "same flat display offset. This path does not read contact images."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "MASKED BACKGROUND RESTORATION USES THE SAME GEOMETRY",
+        "WHAT THE PLAYER SEES:",
+        "A previous sprite footprint receives its original background",
+        "colors while pixels outside that footprint remain unchanged.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Pixel/coarse entries preserve D0-D7/A0-A6. Use 12-bit Y,",
+        "subtract one from clipped height, and apply fixed edge masks;",
+        "A5 does not select a stencil here. Background A2 is $2C5CA plus",
+        "adjusted destination & $7FFE. Four source planes OR into one",
+        "opacity mask; each destination becomes (old & ~M)|(background&M).",
+        "This helper neither captures nor reads collision-mask images.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 113902,
+      "address_hex": "$01BCEE",
+      "new_banner": [],
+      "new_comments": [
+        "Convert the clipped positive height to a DBF row count."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113976,
+      "address_hex": "$01BD38",
+      "new_banner": [],
+      "new_comments": [
+        "Use the right-edge mask for the final accepted X bucket; reject the next one."
+      ],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 113998,
+      "address_hex": "$01BD4E",
+      "new_banner": [],
+      "new_comments": [
+        "Swap the clip mask into the word half expected by the row compositor."
+      ],
+      "old_rendered_comments": [
+        "Swap the fixed clip mask to match the low-word ROR followed by SWAP in the row helper."
+      ]
+    },
+    {
+      "address": 114012,
+      "address_hex": "$01BD5C",
+      "new_banner": [
+        "RESTORE ONE MASKED BACKGROUND ROW",
+        "OR the four artwork planes to obtain opacity M, align and clip it, then write",
+        "(old AND NOT M) OR (background AND M) to each destination plane. Advance the",
+        "artwork, clean background and destination by one 160-byte scanline."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": []
+    },
+    {
+      "address": 114288,
+      "address_hex": "$01BE70",
+      "new_banner": [
+        "LOCATE THE TWO ONE-PLANE CONTACT BUFFERS",
+        "Convert the adjusted four-plane display offset to a 40-byte-row offset while",
+        "keeping the original flat remainder. Add that offset to the fighter and shield",
+        "contact-buffer pointers. The two buffers are independent images."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "DISPLAY-TO-CONTACT OFFSET CONVERSION RETAINS THE ORIGINAL FLAT REMAINDER",
+        "Mask the adjusted address with $7FFE, divide by PlanarRowBytes, then multiply",
+        "the quotient by CollisionMaskRowBytes and add the division remainder.",
+        "The remainder is not clamped to one plane; all original word widths remain.",
+        "A1/A2 then address separate one-plane contact images, while A0 keeps its",
+        "four-plane source layout and advances by PlanarRowBytes.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 114330,
+      "address_hex": "$01BE9A",
+      "new_banner": [
+        "TEST ALIGNED SPRITE OPACITY AGAINST TWO CONTACT IMAGES",
+        "OR the four source planes into one silhouette, align and clip it, then test the",
+        "same bits against both one-plane buffers. D0 and D1 return accumulated overlap",
+        "bits, not pixel counts. Artwork advances 160 bytes; contact rows advance 40."
+      ],
+      "new_comments": [],
+      "old_rendered_comments": [
+        "OR the four source-plane words into a rotated, clipped silhouette.",
+        "Accumulate independent overlap masks for fighter and shield.",
+        "Artwork advances 160 bytes per row; each contact buffer advances 40.",
+        "Preprocessing subtracts one from the clipped height before this loop.",
+        "The established ball caller supplies 11; accepted initialized ball",
+        "states retain all eleven rows. This entry requires positive height:",
+        "there is no general zero-height guard before the decrement/DBF pair."
+      ]
+    }
+  ],
+  "baseline": "R43 source edition",
+  "schema": "ikplus-r44-graphics-text-history-v1",
+  "topic": "packed artwork preparation, text painters and shared CPU sprite services"
+}

@@ -1,0 +1,44 @@
+; R10: physical input sampling, acknowledgement order and five-bit polarity.
+; Existing CODE/data boundaries are retained. These names mark internal stages
+; and exact history bytes, not newly discovered independently callable routines.
+
+LABEL RecentKeyHistorySecondByte $000987
+LABEL RecentKeyHistoryFifthByte $00098A
+LABEL CopyKeyboardHistoryByte $001A96
+LABEL HoldKeyboardSerialAcknowledge $001AB0
+LABEL ReleaseKeyboardSerialAcknowledge $001ACE
+LABEL ClearPolledInputInterrupts $001AD4
+LABEL SampleControllerOneForPlayerOne $001B76
+LABEL ExtractJoystickSwitchTerms $001B94
+LABEL InvertPackedJoystickSwitchBits $001BC2
+
+COMMENT $000987 History offset 1; the restart request clears this byte along with offset 0.
+COMMENT $00098A History offset 4 is written by the descending press shift; the four-byte
+COMMENT $00098A command packer omits it.
+COMMENT $001A52 PORTS clear skips only keyboard decoding. Both joystick reads and the entire
+COMMENT $001A52 acknowledgement tail still execute.
+COMMENT $001A6A Update the raw-event word before translation; different raw events can yield
+COMMENT $001A6A the same translated byte, including $FF.
+COMMENT $001A78 Word masks clear stale bits 8..15 left by the preceding byte moves; the
+COMMENT $001A78 upper halves of D1/D2 are preserved.
+COMMENT $001A9C DBF visits indices 3,2,1,0, then leaves D1.W=$FFFF; the acknowledgement tail
+COMMENT $001A9C later replaces D1.W.
+
+
+
+COMMENT $001ADC Ordinary sampler return: D0.L=$07FFE000, D1.W=$7FFE and X=N=Z=V=C=0; no
+COMMENT $001ADC success flag is returned.
+
+COMMENT $001B64 First CIA sample supplies bit 6 after LSL.W #1; stale high-byte bits cannot
+COMMENT $001B64 reach the selected bit 7.
+
+
+
+COMMENT $001BAC The two right shifts make D3.W=(JOY bit 8 XOR bit 9) for Up; D2.W=2*(bit 0
+COMMENT $001BAC XOR bit 1) for Down.
+COMMENT $001BB0 D1.W becomes four times JOY bit 9 (Left); the next shift makes D0.W eight
+COMMENT $001BB0 times bit 1 (Right).
+COMMENT $001BBE Masked D7.W is 0 or $80; shifting three places leaves 0/$10 and clears X
+COMMENT $001BBE because the last shifted-out bit is zero.
+COMMENT $001BC6 Return D0.W=index, D1.W=0/4, D2.W=0/2, D3.W=0/1, D7.W=0/$10; upper words
+COMMENT $001BC6 survive. X=N=V=C=0, Z=(index==0).

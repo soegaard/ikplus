@@ -1,0 +1,41 @@
+{
+  "schema": "ikplus-r34-fighting-protocol-v1",
+  "purpose": "Real fighting-hit award boundary, naturally earned fifth point, and bounded tests of a class-two award from five points; do not examine the retail disk check.",
+  "baseline": {
+    "release": "ikplus-amiga-source-r33.zip",
+    "sha256": "3b07e6b977c8993166c38adc04c54e53844f71ced3dfe6793672fdd940d0daa9",
+    "retail_image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d"
+  },
+  "checkpoint": {
+    "path": "runtime/placement-evidence/placement-two-human-root/final.vasnap",
+    "sha256": "97121461dbbc2883af352bb74e9817887fe8789bd458e3b09c320f6598b58a31",
+    "notes": "Natural two-human fight at frame6161. Runtime checkpoint inherits R30 disk-check NOPs, never the reconstructed retail image."
+  },
+  "fixed_original_input": "runtime/contact/inputs/contact-score-white.keys",
+  "derived_inputs_generator": "tools/generate-fighting-inputs.py",
+  "observer": "same pinned vAmigaWeb source and patch as R30-R33; record byte identity of this separately rebuilt native observer before first capture",
+  "ordinary_input_only": true,
+  "forbidden": [
+    "Any game RAM, registers, code, pose, score, geometry, RNG, collision or PC edit",
+    "Any AI freeze or synthetic state called gameplay",
+    "Any unplanned joystick search or reuse of replay controls as coverage",
+    "Attributing a breakpoint arrival to instruction execution"
+  ],
+  "initial_cases_in_order": [
+    {"name": "fight-first-commit", "snapshot": "checkpoint", "input": "fixed_original_input", "frames": 1500, "break_at": [31536]},
+    {"name": "fight-five-point", "snapshot": "checkpoint", "input": "fixed_original_input", "frames": 1025, "break_at": []},
+    {"name": "fight-five-baseline", "snapshot": "fight-five-point", "input": "runtime/fighting/inputs/fight-five-baseline.keys", "frames": 350, "break_at": [31476]},
+    {"name": "fight-five-opposite", "snapshot": "fight-five-point", "input": "runtime/fighting/inputs/fight-five-opposite.keys", "frames": 350, "break_at": [31476]},
+    {"name": "fight-five-pivot", "snapshot": "fight-five-point", "input": "runtime/fighting/inputs/fight-five-pivot.keys", "frames": 350, "break_at": [31476]},
+    {"name": "fight-five-fire", "snapshot": "fight-five-point", "input": "runtime/fighting/inputs/fight-five-fire.keys", "frames": 350, "break_at": [31476]}
+  ],
+  "dependent_controls_predeclared": [
+    "On fight-first-commit arrival at $7B30, continue with neutral input for zero complete frames to $7D02 (after hit state, BCD award and point-add, before pip-loop count read); then 25 ordinary frames.",
+    "On the first post-five class-two $7AF4 arrival with fighter0 at exactly five round points, continue without mutation to pre-$7CFC and post-$7D02, then 25 ordinary frames; do not claim saturation if those instructions do not dispatch.",
+    "If no five-point class-two witness exists, retain all four complete finite misses and do not run the conditional controls."
+  ],
+  "execution": {"sample_every": 25, "max_stops": 20000, "coverage": true, "physical_watch": true, "input_trace": true},
+  "stop_rule": "Run six initial finite cases exactly once, in order. For each case halt at its first predispatch breakpoint or bound. No adaptive physical-input sweeps beyond the four named fixed continuations.",
+  "evidence": "Retain raw coverage, trace, immutable source checkpoint, full native snapshot and framebuffer per run, and full independent replay of all canonical runs with strict machine-state comparison.",
+  "outcomes_are_not_preclaimed": true
+}

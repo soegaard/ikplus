@@ -1,0 +1,37 @@
+; R7: exception vectors, nonstandard returns, code writes and nearby boundaries.
+; The direct-call and computed-dispatch indexes do not describe these edges.
+; The new drive routine is executable structure, with no established live entry.
+CODE $024890 $0248C8
+
+; Integration also removes these DATA spans from the maintained CODE map:
+; [$BC5E,$BC64), [$BCD4,$BCDC). Three pseudo-instructions / six decoded
+; instruction bytes disappear; the complete data spans occupy fourteen bytes.
+LABEL RestartViaSyntheticExceptionFrame $001092
+LABEL CheckDiskStatusForAuxiliaryMessage $00117C
+LABEL BonusHitReactionMoveChoices $00BC5E
+LABEL BallHitObjectVelocityXIntegersByFacing $00BC60
+LABEL BallHitObjectVelocityXFractionsByFacing $00BC62
+LABEL BallSpriteKindToggleMap $00BCD4
+LABEL ResidualPulseStartupDriveLines $024890
+LABEL ResidualStartupDriveDelay $0248C0
+
+COMMENT $000B22 Fourteen vector longwords: $08,$0C,...,$3C -> $AD4; not a normal JSR edge.
+
+
+
+
+; AuxiliarySpecialWriteLoop at $1F46 is named by text-scripts.cnf.
+
+COMMENT $00BC60 $BBCA writes the selected integer byte to $6FB, X-velocity slot 4.
+COMMENT $00BC62 $BBD6 writes the selected fraction byte to $705, X-velocity slot 4.
+
+
+COMMENT $01BEE6 Discard saved D0/D1 with two longword pops, then restore the other thirteen
+COMMENT $01BEE6 registers; caller PC is untouched.
+
+COMMENT $024876 Hardware-exception return if this handler is entered; no ordinary JSR caller
+COMMENT $024876 is established.
+
+COMMENT $0248C0 MOVEQ -1 sets all of D1; DBF executes 65536 times and returns D1=$FFFFFFFF.
+COMMENT $0248C8 This completion word remains data; it is not part of the recovered 56-byte
+COMMENT $0248C8 routine.

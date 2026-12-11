@@ -1,0 +1,157 @@
+; Current explanation of Copper programs, display pointers and palette patches.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/copper-display-r53.json.
+
+BANNER $000BF0 MAIN SCENE COPPER PROGRAM
+BANNER $000BF0 This is data for the Amiga Copper, not 68000 code. It sets initial bitplane
+BANNER $000BF0 pointers and display bounds, changes palette registers at selected raster
+BANNER $000BF0 lines, requests three Copper interrupts, then ends with a wait. VBlank later
+BANNER $000BF0 writes the live bitplane pointers directly, so the pointers stored here
+BANNER $000BF0 describe the initial $78000 scene buffer only. A pair $yy01,$FF00 waits for
+BANNER $000BF0 raster line $yy with horizontal position masked out. MOVE pairs then write
+BANNER $000BF0 16-bit values to custom registers. $FFFF,$FFFE is the final wait and ends
+BANNER $000BF0 the program.
+
+BANNER $000C20 TOP-SCENE PALETTE AFTER LINE $21
+BANNER $000C20 Write COLOR01 through COLOR15. COLOR00 is not changed by this group. The
+BANNER $000C20 values are stored 12-bit Amiga RGB words, not host RGB colors.
+
+BANNER $000C60 UPPER-SCENE PALETTE AFTER LINE $43
+BANNER $000C60 Write COLOR01 through COLOR15 for the upper scene. The next Copper MOVE sets
+BANNER $000C60 the Copper interrupt request used by the sampled-sound handoff. The
+BANNER $000C60 following waits change selected colors from lines $45 through $6B. Copper
+BANNER $000C60 interrupt requests after lines $57 and $6B mark the next two sampled-sound
+BANNER $000C60 service phases.
+
+BANNER $000C9C FIRST COPPER AUDIO REQUEST
+BANNER $000C9C Set the Copper interrupt request after line $43. The CPU interrupt handler
+BANNER $000C9C uses this as one stage of sampled-sound ownership; this MOVE does not
+BANNER $000C9C program an audio channel by itself.
+
+COMMENT $000D00 Set the second Copper interrupt request after line $57.
+
+COMMENT $000D38 Set the third Copper interrupt request after line $6B.
+
+COMMENT $000DAA Value half of the COLOR10 MOVE after line $81; VBlank copies one of four
+COMMENT $000DAA accent words here. Short COLOR06 and COLOR07 gradients follow before the
+COMMENT $000DAA lower-scene palette.
+
+BANNER $000E20 LOWER-SCENE PALETTE AFTER LINE $A7
+BANNER $000E20 Write COLOR01 through COLOR15 for the fighter area. Four values are patched
+BANNER $000E20 from live state: COLOR01, COLOR09 and the two fighter belt colors. These are
+BANNER $000E20 words inside the Copper list; the CPU does not write the hardware color
+BANNER $000E20 registers at this point.
+
+COMMENT $000E22 Mutable value half for lower-scene COLOR01; source state is
+COMMENT $000E22 LowerSceneColor01.
+
+COMMENT $000E42 Mutable value half for lower-scene COLOR09; source state is
+COMMENT $000E42 LowerSceneColor09.
+
+COMMENT $000E4E Mutable lower-scene COLOR12 value used for fighter 0 belt color.
+
+COMMENT $000E52 Mutable lower-scene COLOR13 value used for fighter 1 belt color.
+
+BANNER $000E5C BOTTOM-OF-DISPLAY PALETTE CHANGE
+BANNER $000E5C Wait for line $F4, write the mutable COLOR15 value, then clear COLOR01,
+BANNER $000E5C COLOR05 and COLOR07 before the final Copper end wait.
+
+COMMENT $000E62 Mutable COLOR15 value for the line-$F4 group; the earlier COLOR15 write at
+COMMENT $000E62 $E58 is separate.
+
+COMMENT $000E70 $FFFF,$FFFE is the Copper end wait. It is data, not a 68000 instruction.
+
+BANNER $000E74 PLAIN DISPLAY COPPER PROGRAM
+BANNER $000E74 Select four planes at $70000, keep the same display window and request the
+BANNER $000E74 same three Copper audio interrupts. This list has no palette writes. It
+BANNER $000E74 therefore does not make the screen black by itself; callers that need black
+BANNER $000E74 also write TitleBlackPalette through the CPU.
+
+COMMENT $000EA4 First plain-list Copper audio request, after line $43.
+
+COMMENT $000EAC Second plain-list Copper audio request, after line $57.
+
+COMMENT $000EB4 Third plain-list Copper audio request, after line $6B.
+
+COMMENT $000EB8 End wait for the plain display Copper program.
+
+BANNER $000EBC SCENE ACCENT COLOR CHOICES
+BANNER $000EBC Four RGB words are addressed by byte offsets 0, 2, 4 or 6. The patch routine
+BANNER $000EBC does not mask or check SceneAccentColorOffset locally.
+
+BANNER $000EC4 PATCH SIX VALUE WORDS IN THE SCENE COPPER LIST
+BANNER $000EC4 Copy one accent color, two belt colors and three other scene colors into the
+BANNER $000EC4 value halves of existing Copper MOVE records. This changes list data in RAM;
+BANNER $000EC4 it does not write any hardware color register directly. The new values take
+BANNER $000EC4 effect when the Copper next executes those records.
+
+COMMENT $000ECE Use SceneAccentColorOffset as a byte index and copy the selected word to
+COMMENT $000ECE COLOR10 at $DAA.
+
+COMMENT $000ED4 Copy Fighter0BeltColor to the lower-scene COLOR12 value word.
+
+COMMENT $000EDA Copy Fighter1BeltColor to the lower-scene COLOR13 value word.
+
+COMMENT $000EE0 Copy LowerSceneColor09 to the lower-scene COLOR09 value word.
+
+COMMENT $000EE6 Copy LowerSceneColor01 to the lower-scene COLOR01 value word.
+
+COMMENT $000EEC Copy LateRasterColor15 to the COLOR15 value used after line $F4.
+
+BANNER $000EF4 WRITE THE LIVE DISPLAY BITPLANE POINTERS
+BANNER $000EF4 Start with DisplayFramebufferPtr and write plane bases at +0, +40, +80 and
+BANNER $000EF4 +120 bytes. These CPU writes replace the live hardware pointers even when
+BANNER $000EF4 the selected Copper list contains different literal pointer values.
+
+BANNER $000F24 CONFIGURE THE FOUR-PLANE PLAYFIELD
+BANNER $000F24 Select framebuffer $78000, write its four live plane pointers, install the
+BANNER $000F24 main scene Copper list and restart the Copper. Then write the fixed display
+BANNER $000F24 window, fetch window and 120-byte plane modulos. The routine uses existing
+BANNER $000F24 screen memory; it does not allocate a buffer.
+
+COMMENT $000F30 Store SceneCopperList in COP1LC; the following COPJMP1 read restarts the
+COMMENT $000F30 Copper immediately.
+
+BANNER $000FEA SUPPRESSED-DISPLAY LIST AND BLACK PALETTE
+BANNER $000FEA Install PlainDisplayCopperList and restart the Copper, then write the black
+BANNER $000FEA title palette through the CPU. The list itself contains no color writes.
+BANNER $000FEA This path returns before keyboard commands, freeze handling and active
+BANNER $000FEA timers.
+
+COMMENT $001060 A title restart selects the plain list, restarts the Copper and loads the
+COMMENT $001060 black CPU palette.
+
+COMMENT $0010AE Title VBlank selects and restarts the plain list before the title service
+COMMENT $0010AE publishes its CPU palette.
+
+COMMENT $0010D2 Active VBlank stores SceneCopperList in COP1LC without an immediate COPJMP1
+COMMENT $0010D2 access on this path.
+
+BANNER $002CB8 INSTALL THE TITLE-WIPE COPPER PROGRAM
+BANNER $002CB8 Patch its nine wait words, store the list address in COP1LC and read COPJMP1
+BANNER $002CB8 to restart the Copper. This title list has palette bands but no INTREQ
+BANNER $002CB8 moves.
+
+BANNER $002CD0 PATCH THE NINE TITLE-WIPE WAIT WORDS
+BANNER $002CD0 Form a wait word from TitleWipeRasterOffset. The first target is written
+BANNER $002CD0 twice, so its first value is replaced. The final wait lines are offset+$35
+BANNER $002CD0 through offset+$3D, using 16-bit arithmetic.
+
+COMMENT $002CDA Temporary write of offset+$34 to TitleWipeWait0; the later store replaces
+COMMENT $002CDA it.
+
+COMMENT $002CE4 Replace TitleWipeWait0 with offset+$35, then fill the remaining waits one
+COMMENT $002CE4 line apart.
+
+BANNER $002D3C TITLE-WIPE COPPER PROGRAM
+BANNER $002D3C Select four planes at $70000 and the fixed display window. Nine mutable
+BANNER $002D3C waits introduce eight COLOR00..COLOR07 bands, followed by one final ordinary
+BANNER $002D3C wait and the Copper end wait. This list contains no audio interrupt
+BANNER $002D3C requests.
+
+COMMENT $002D68 First mutable title wait. Its normal final value is
+COMMENT $002D68 TitleWipeRasterOffset+$35.
+
+COMMENT $002E88 Ninth mutable title wait. No palette MOVE follows it before the end wait.
+
+COMMENT $002E8C End wait for the title-wipe Copper program.

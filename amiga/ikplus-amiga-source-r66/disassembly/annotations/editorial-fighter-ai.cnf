@@ -1,0 +1,227 @@
+; R39 current explanation of computer target and move selection.
+; Comments only: no labels, boundaries, instructions or stored data.
+; Detailed derivations remain in docs/ai-*-contracts.* and history.
+
+BANNER $002890 TICK-BASED AI SETTINGS FOR THE TITLE PRESENTATION
+BANNER $002890 This helper prepares AI parameters; it does not choose or draw a move. Set
+BANNER $002890 global difficulty to 5. Tick bit 3 selects target bias 6 or 0. A second tick
+BANNER $002890 read uses bit 6 to select response level 1 or 5. Initiative level is always
+BANNER $002890 5. The two tick reads are not latched.
+
+COMMENT $00289A Test live tick bit 3: clear keeps target bias 6; set selects 0.
+
+COMMENT $0028AE Read the live tick again; bit 6 selects response level 1 or 5.
+
+BANNER $006EEC AI ROUND OVERRIDE TABLES
+BANNER $006EEC Index with RoundNumberBcd AND 7; this is packed BCD, not decimal MOD 8.
+BANNER $006EEC Response and initiative start from FightDifficultyIndex. A zero table byte
+BANNER $006EEC keeps that value; a nonzero byte replaces it. Negative selector bytes have
+BANNER $006EEC special meanings at the later gates. Target bias is always copied and is 0
+BANNER $006EEC or 6.
+
+BANNER $006F04 SET AI PARAMETERS FOR THIS ROUND
+BANNER $006F04 Copy global difficulty to the response and initiative selectors. Use the low
+BANNER $006F04 three bits of the packed-BCD round byte for the tables. Store target bias
+BANNER $006F04 first, then apply nonzero selector overrides. Presentation code can also
+BANNER $006F04 write these three fields directly.
+
+COMMENT $006F1A Use the low three bits of the packed-BCD round byte.
+
+COMMENT $006F22 Store target bias before the two optional selector overrides.
+
+BANNER $006F42 CHOOSE A TARGET FOR ONE COMPUTER FIGHTER
+BANNER $006F42 Input: ActingFighterSlot. Output: OtherFighterSlot and D1.W. With 0 or 2
+BANNER $006F42 humans, compare the other fighters' round points. The larger signed byte
+BANNER $006F42 wins; a tie keeps the first candidate. Other human counts use one-human
+BANNER $006F42 target tables and a 0/6 bias. If the first target is reacting, use one
+BANNER $006F42 fallback entry. This is table selection, not a nearest-fighter search.
+
+COMMENT $006F4C Only count 0 falls through; count 2 rejoins at $6F9E.
+
+COMMENT $006F70 CMP.B and BLT compare signed round-point bytes.
+
+COMMENT $006F74 Higher points win; equal points keep the first candidate.
+
+BANNER $006F7C ONE FALLBACK CHECK FOR A TARGET ALREADY REACTING
+BANNER $006F7C Read the chosen target's hit class once. If it is nonzero, replace the
+BANNER $006F7C target through FighterFirstOpponentSlots. Do not test again. The table can
+BANNER $006F7C return the acting slot; the code does not exclude it.
+
+COMMENT $006F8C Direct table remap only; there is no second target search.
+
+COMMENT $006F9E All human counts except 0 and 2 use the table path.
+
+COMMENT $006FB0 The byte additions wrap; D2.W then receives a zero-extended index.
+
+COMMENT $006FCE Use the same index for fallback; do not test the new target again.
+
+BANNER $006FF0 COMPUTER-FIGHTER DECISION ENTRY
+BANNER $006FF0 Return for a human-controlled slot. Outside fight mode 1,
+BANNER $006FF0 ComputerControlOutsideFight must be nonzero. Choose a target and pair
+BANNER $006FF0 geometry before testing move timing. A running move can change only at a
+BANNER $006FF0 frame with transition bit $10. Then try a threat response or choose a
+BANNER $006FF0 proactive move. Every selected table value is a move ID, not a pose ID.
+
+COMMENT $00700E Save the acting slot before the human-control early return.
+
+COMMENT $007030 Refresh pair geometry before the later move-timing test.
+
+COMMENT $00704E A running move can change only at transition bit $10.
+
+BANNER $00705C TRY TO RESPOND TO THE TARGET'S THREAT PHASE
+BANNER $00705C Threat bit $40 is an animation hint, not a hit result. Require a nonzero
+BANNER $00705C threat byte, target hold below 4 and q below 9. The target's active move
+BANNER $00705C selects a response class. A negative class skips to the initiative gate.
+BANNER $00705C Moves $02, $05 and $06 first try a four-choice response. Other cases, or a
+BANNER $00705C failed first test, use eight choices.
+
+BANNER $007072 TWO ROUTES TO PROACTIVE ACTION
+BANNER $007072 No threat, or target hold at least 4, enters the idle route. Idle count 48
+BANNER $007072 or more bypasses the initiative random test. Distance, class or response
+BANNER $007072 failures enter initiative directly. The hold and idle bytes are
+BANNER $007072 zero-extended for word comparisons.
+
+COMMENT $007080 The hold byte is zero-extended before comparison with 4.
+
+COMMENT $007088 Known normal frames do not combine threat with a hold count of 4. Retained
+COMMENT $007088 or aliased state may still reach this path; keep it.
+
+BANNER $0070A0 LOOK UP A RESPONSE CLASS FROM THE TARGET'S ACTIVE MOVE
+BANNER $0070A0 The active move byte indexes AiOpponentMoveResponseClasses directly. There
+BANNER $0070A0 is no check against the 41 moves or the class-table length. Normal threat
+BANNER $0070A0 moves read class 0 or 1, except move $28. Move $28 reads overlapping byte
+BANNER $0070A0 $1A from the following move list. A forced move can retain an older threat
+BANNER $0070A0 byte until a frame loads.
+
+COMMENT $0070AE Normal entry keeps D2.W high byte zero; MOVE.B changes only low byte.
+
+COMMENT $0070B2 No move-count or response-table bound check precedes this read.
+
+COMMENT $0070B6 A negative response class skips threat response and tests initiative.
+
+COMMENT $0070BC Restricted cases are tested in order $05, $06, then $02.
+
+BANNER $0070D4 RESTRICTED THREAT RESPONSE
+BANNER $0070D4 Only target moves $02, $05 and $06 enter this first test. Draw a random byte
+BANNER $0070D4 before checking the response selector. A negative selector skips the
+BANNER $0070D4 threshold but still consumes the draw. Otherwise accept when random is at
+BANNER $0070D4 least the threshold. Use the accepted draw's low two bits. Failure draws
+BANNER $0070D4 again later.
+
+COMMENT $0070DC The earlier CLR.W D1 makes this selector load zero-extended.
+
+COMMENT $0070E0 A negative selector skips the threshold after the random draw.
+
+BANNER $0070FC BUILD THE THREAT-RESPONSE TABLE INDEX
+BANNER $0070FC Fold eight geometry codes to four, then combine geometry and class. Multiply
+BANNER $0070FC the row by eight, add the choice and keep the low byte. Classes 0 and 1 stay
+BANNER $0070FC inside the 64-byte response table. Class $1A can wrap or read bytes beyond
+BANNER $0070FC that table.
+
+COMMENT $007110 Build row 2*foldedGeometry + class, then multiply by eight.
+
+COMMENT $007116 Byte shift wraps before zero extension; class $1A can wrap to row 0.
+
+COMMENT $007128 Read the selected byte as a move ID, even outside the normal table.
+
+BANNER $007132 GENERAL THREAT RESPONSE
+BANNER $007132 Draw a fresh random byte before checking the selector. A negative selector
+BANNER $007132 skips the threshold after consuming that draw. Otherwise accept when random
+BANNER $007132 is at least the threshold. Use the accepted draw's low three bits. Failure
+BANNER $007132 goes to initiative; it does not test idle count again.
+
+COMMENT $00713E A negative selector skips the threshold after this new random draw.
+
+BANNER $007160 IDLE SHORTCUT BEFORE THE INITIATIVE GATE
+BANNER $007160 This entry is used for no threat or a stale or held threat. If the acting
+BANNER $007160 fighter's idle count is at least 48, act now. Otherwise continue to the
+BANNER $007160 initiative gate.
+
+COMMENT $007172 Only the idle route can bypass initiative at count 48.
+
+BANNER $007176 INITIATIVE GATE
+BANNER $007176 A negative initiative selector returns without a random draw. For selectors
+BANNER $007176 0..5, draw once and proceed when random is at least the selected threshold.
+BANNER $007176 This order differs from the response gates.
+
+COMMENT $00717C A negative initiative selector returns before the random draw.
+
+COMMENT $007194 Proceed when the random byte is at least the selected threshold.
+
+BANNER $00719E CHOOSE A PROACTIVE MOVE
+BANNER $00719E First check whether the target is already reacting. A reacting target uses a
+BANNER $00719E 12-entry list and ignores range. Otherwise use pair geometry and
+BANNER $00719E quarter-distance q. Facing away: q<8 close list, 8..11 move $0E, q>=12 far
+BANNER $00719E list. Facing toward: q>=10 far list; q<10 uses a distance row. Close-row
+BANNER $00719E counts are 12,10,8,8,6,6 by global difficulty. All selected table bytes are
+BANNER $00719E move IDs.
+
+COMMENT $0071AE A reacting target uses the 12-entry list before geometry tests.
+
+COMMENT $0071DA Draw the 12-entry index before testing away-facing distance.
+
+COMMENT $0071E4 The index is already drawn even when q=8..11 chooses fixed $0E.
+
+COMMENT $0071F8 Away-facing q=8..11 always selects move $0E.
+
+COMMENT $007248 This branch admits q=0..9; pair geometry can produce q up to 32.
+
+COMMENT $007258 Close-row choice count uses global difficulty, not initiative level.
+
+COMMENT $007262 Use only the first 12,10,8,8,6,6 entries of the selected row.
+
+COMMENT $007272 The standard row plus choice stays inside the 108-byte table.
+
+BANNER $00727E START THE SELECTED COMPUTER MOVE
+BANNER $00727E D0.B is the move ID. Store it as a one-shot request.
+BANNER $00727E SelectRequestedFighterMove initializes the active move and cursors. Clear
+BANNER $00727E the request afterward; the active move remains. No pose is loaded or drawn
+BANNER $00727E until the later animation update.
+
+COMMENT $00728A Move setup changes state; it does not load or draw a pose yet.
+
+BANNER $007290 CLEAR THE ONE-SHOT COMPUTER REQUEST
+BANNER $007290 Reload and mask the acting slot before clearing its request byte. Do not
+BANNER $007290 clear the active move or animation cursors. A zero request can select idle
+BANNER $007290 variation $20 during setup.
+
+COMMENT $007294 Mask the reloaded slot before indexing the request array.
+
+COMMENT $00729C Clear only the request; active move and cursors remain.
+
+BANNER $0072A2 AI THRESHOLDS, GEOMETRY FLAGS AND MOVE LISTS
+BANNER $0072A2 Six-entry tables hold two response thresholds, initiative thresholds and
+BANNER $0072A2 close-range choice counts. Counts are 12,10,8,8,6,6. Move-list bytes are
+BANNER $0072A2 animation move IDs, not pose IDs. The response-class table has no bounds
+BANNER $0072A2 guard; nearby data matters. See the overlap at AiMove26ResponseClassAlias.
+
+COMMENT $0072CA Eight stored tail bytes are outside the normal geometry 0..7 lookup.
+
+BANNER $0072F8 OVERLAPPING RESPONSE-CLASS AND MOVE-LIST BYTES
+BANNER $0072F8 These bytes are proactive moves $19,$1B,$1A and also class bytes for active
+BANNER $0072F8 moves $26,$27,$28. Move $28 can carry threat bit $40. Class $1A makes the
+BANNER $0072F8 byte-sized index leave the normal response grid. Some resulting instruction
+BANNER $0072F8 bytes are read as move requests. Preserve the overlap exactly; its visible
+BANNER $0072F8 frequency is unknown.
+
+COMMENT $0072FA Move $28 class byte and hit-target entry 4 share value $1A.
+
+COMMENT $007302 Thirteenth stored hit-target byte; the bound-12 call cannot choose it.
+
+BANNER $007327 THREAT-RESPONSE MOVE TABLE
+BANNER $007327 Eight rows contain eight move IDs each. Row = 2*foldedGeometry +
+BANNER $007327 responseClass. The restricted path uses the first four entries. The general
+BANNER $007327 path uses all eight entries.
+
+BANNER $007367 FACING-TARGET CLOSE-RANGE MOVE ROWS
+BANNER $007367 Nine rows contain twelve move IDs each and serve q=0..9. q=0 and q=1 share
+BANNER $007367 row 0; q=2..9 use rows 1..8. Difficulty limits a row to its first
+BANNER $007367 12,10,8,8,6,6 entries. The stored q=10 offset is not used by this branch.
+
+COMMENT $0073DD Stored q=10 row offset 96; the close-range branch requires q<10.
+
+
+COMMENT $0073EA Mask D1.W to the caller's unsigned byte bound.
+
+
+

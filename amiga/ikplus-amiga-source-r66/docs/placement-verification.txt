@@ -1,0 +1,203 @@
+IK+ Amiga reconstruction R30 — verification record
+Date: 2026-10-28 (Europe/Copenhagen)
+
+RESULT: PASS, WITH THE BOUNDED NARROW-PLACEMENT TARGET STILL UNOBSERVED
+
+SCOPE AND ACTUAL RESULT
+R30 completes the sixth R26 investigation group as a bounded six-trial
+ordinary-input campaign. The free-gap lengths at the actual message gate
+are 17, 32, 11, 13, 11 and 7 cells. None selects the below-six-cell adjustment.
+All six misses are retained. The first closest and widest distinct controls
+continue through column stores, drawing, publication and 25 visible frames.
+
+Three trials incidentally execute five previously unvisited top-pair-tie
+starts: $5DC8, $5DCC, $5DD2, $5DE0 and $5DE4. This is not placement-target
+coverage and does not execute the all-three selector at $5DD6/$5DDA.
+The report separates these prefix counters from consistent later ranking
+keys; it does not claim before-comparison CPU-register snapshots.
+
+No new game-RAM, coordinate, pose, facing, register, PC, code, random-state
+or occupancy edits were used. AI was not frozen. The inherited runtime
+variant contains three NOPs at $180A..$180F; reconstructed assembly retains
+the original retail JSR. No checkpoint was patched and no new disk was acquired.
+
+BASELINE AND PRESERVATION
+  filename: ikplus-amiga-source-r29.zip
+  bytes: 283752633
+  SHA-256: 79f3383de76478b4edf735d7ece6c643e450f018171bef1d36f687f509890c2e
+  Historical regular files: 2124
+  Historical paths retained: 2124 / 2124
+  Byte-identical historical files: 2115
+  Intentionally changed historical files: 9
+  Missing or nonregular replacements: 0
+
+All 1645 historical top-level runtime files, totaling 643413416 bytes, are
+byte-identical. Including the four nested runtime fixture files, the comparison
+covers 1649 files and 646242436 bytes. Historical misses, excluded attempts,
+reports, protocols and comparison records are preserved unchanged.
+
+Only these historical files change:
+  README.md
+  README-SOURCE-BUNDLE.txt
+  source/ikplus.asm
+  disassembly/ikplus-annotated
+  tools/finish-source.py
+  tools/regenerate.py
+  docs/source-index.json
+  docs/assembly-constants.md
+  docs/assembly-constants.tsv
+
+Detailed before/after identities: docs/placement-preservation.json.
+
+FINAL READABLE SOURCE
+  path: source/ikplus.asm
+  bytes: 2352474
+  lines: 49239
+  SHA-256: 1690dc180b970e561873f71e6fcbbea2372c6b3267f9a9ff9030f7a98ec1a51c
+
+The new annotation fragment contains COMMENT records at four existing
+addresses. All 39240 noncomment source lines remain identical to R29:
+labels, directives, operands and data are unchanged. All 10020 ordered
+instruction records (address, mnemonic, operands, encoded bytes) are identical;
+their encoded extent remains 40378 bytes. No game bytes, code/data boundaries
+or maintained addresses change. Seven unresolved data fields remain unresolved.
+
+FULL REGENERATION
+Executed from the R30 project root:
+
+  python3 tools/regenerate.py \
+    --original build/baseline-r29/retail-reference.bin \
+    --ira build/deps/ira/ira \
+    --assembler build/deps/vasm/vasmm68k_mot \
+    --include-dir build/deps/amiga-includes/Include
+
+  Exit status: 0.
+  PASS: source regenerated and byte-identically reassembled; historical
+  R19-R29 evidence and the R30 protocol, placement contracts, snapshots
+  and counters verified.
+
+The pipeline regenerates source/indexes, assembles the exact retail image,
+checks retained historical reports, validates all 19 R30 captures and frozen
+protocol/schedule/plan identities, and checks geometry, runtime semantics,
+coverage, historical partition mapping and the new offline regression suites.
+
+REFERENCE PROVENANCE
+No independently supplied new retail dump was available in this continuation.
+The verification-only reference was derived from the authenticated retained
+startup checkpoint. Its loaded image first matched the recorded uploaded-image
+hash. Only the documented six-byte NOP block in a separate extracted copy was
+restored to 4EB90002475C, after which the complete 362496-byte copy matched the
+previously recorded retail SHA-256. Runtime checkpoints and game states were
+never changed. This reference and compiled tools remain excluded from delivery.
+See placement-verification/reference-provenance.json for exact identities.
+
+REASSEMBLY AND TOOLCHAIN
+An additional independent command assembled to build/r30-independent.bin:
+
+  python3 tools/verify.py \
+    --assembler build/deps/vasm/vasmm68k_mot \
+    --include-dir build/deps/amiga-includes/Include \
+    --original build/baseline-r29/retail-reference.bin \
+    --output build/r30-independent.bin
+
+  Reconstructed image: 362496 bytes
+  Retail reference:    362496 bytes
+  SHA-256 of both: 009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+  Byte-for-byte comparison: identical
+  Maintained label addresses: 2643 / 2643 match
+  Source assembly constants: 39 / 39 match
+  Selected audio include constants: 10 / 10 match
+  Exit status: 0.
+
+  vasm 2.0f; M68k backend 2.8c; Motorola syntax 3.19f; binary module 2.4.
+  vasm revision: a13e7e728a3dd5a9ba468bf479119e0bc23e70fd
+  vasm executable SHA-256: acd6d973d8dc9f460e563dfe89744065d011f3fe4fb8ce3d07db798f4f746d52
+  IRA revision: bb7c11384a32c409341fdb0d16d715b7959a0290
+  IRA executable SHA-256: 8e0594396e555438b22e99b6e684b15d11cbd43028d7d96e89df504e85c0ba7e
+  Amiga includes revision: 899280c5bf164b439f0c025fb9fd5886bc83ccb5
+
+The small-bundle file selection was separately copied to an isolated build
+directory and assembled using tools/verify.py without --original or any raw
+runtime evidence. The complete retail hash, labels and constants also pass.
+
+OFFLINE TESTS
+All 16 suites exited 0 with explicit OK summaries:
+   49  test-ball-completion-replay.py (retained --fixture tests/fixtures/ball-replay)
+   60  test-ball-completion-runtime.py
+   59  test-highscore-candidates.py
+   74  test-highscore-presentation.py
+  121  test-highscore-replay.py
+   38  test-phase1-auxiliary.py
+   22  test-phase1-german.py
+   77  test-phase1-replay.py
+   14  test-phase1-scenery.py
+   41  test-placement-geometry.py
+  132  test-placement-replay.py
+   59  test-placement-runtime.py
+   52  test-round-inactivity.py
+   28  test-round-ties.py
+   82  test-rounds-replay.py
+   46  test-unvisited-regions.py
+  ---
+  954 total = 722 historical + 232 new R30 tests.
+
+The earlier baseline verification repeated four commands after incomplete
+tee-captured logs. No expected results or runtime evidence were altered.
+The final 954-test run above used direct log capture and required no retries.
+Complete final logs, commands, source/log identities and assembly records are
+retained in docs/placement-verification/. Paths inside those original records
+identify their execution-time build/r30-final-tests locations.
+
+NATIVE OBSERVER AND INDEPENDENT REPLAY
+The unchanged observer sources and exact retained core patch were rebuilt
+against vAmigaWeb core 42bdfa2f70c0f1a34d6bad74a378c021cf04e42a.
+The new binary is explicitly pinned, not misidentified as the R29 binary:
+  bytes: 11902824
+  SHA-256: ba2564e1635dd38e2b15e24a4ab4dd7c1f21e2ba1fd715f40491ce1f3d2ec22e
+
+A 3000-frame startup control and isolated six-dispatch fixture match the
+retained normalized full machine state and framebuffer. These verification
+controls are excluded from the gameplay union.
+
+All 19 R30 canonical captures then independently replayed successfully using
+fresh parent snapshots, not the retained canonical parents. Exact non-host
+trace fields, per-address profiles, physical logs, normalized full machine
+state, Chip RAM and framebuffer comparisons pass. There were no initial R30
+replay failures or retries. The comparison record is retained at
+runtime/placement/replay-verification.json. Replays add no coverage cases.
+
+The initial protocol and pre-continuation amendment remain retained. The
+amendment replaces provisional $65E8 (not an instruction start) with the actual
+post-publication RTS at $663A. No capture used $65E8; input schedules did not
+change. The $8132 stop is before centering, whereas $818E establishes stored
+speaker/text columns. Publication is checked separately from later scanout;
+the auditor records, rather than ignores, buffer bytes changed at publication.
+
+FINAL COVERAGE AND LIMITS
+  New complete captures: 19
+  New frames: 9550
+  New instruction dispatches: 133583982
+  Cumulative complete captures: 165
+  Cumulative frames: 215611
+  Cumulative dispatches: 2839172519
+  Visited instruction starts: 9650 / 10020 (96.31%)
+  Unvisited instruction starts: 370 in 42 contiguous regions
+  Direct-call entry coverage: 222 / 229
+  Newly visited starts: 5 incidental top-pair-tie starts
+  Newly visited narrow-placement targets: 0 / 23
+  Odd-PC, upper-alias and unexpected in-image dispatches: none
+
+The corrected R26 synthetic example has gap start 12, length 5, not start 17.
+Its local-model path is excluded from gameplay coverage. The bounded model
+does not prove termination or behavior for arbitrary malformed game states.
+Instruction-start coverage is not branch coverage or recovered-source meaning.
+The narrow path, all-three tie, R29 bottom-row qualification and seven unknown
+field meanings remain open. R30 does not begin the next investigation group.
+
+DELIVERABLES
+The full archive is authoritative for evidence and runtime reproduction. The
+smaller source/tools archive contains the exact same complete source listing,
+annotations, tools, documentation, semantic reports and PNG previews, but
+omits raw runtime/test corpora and nine cumulative coverage JSON reports.
+Neither archive includes local compiled binaries or the extracted byte reference.
+See README-SOURCE-BUNDLE.txt and docs/placement-investigation.md.

@@ -1,0 +1,366 @@
+; Current explanation of the water and ambient-scenery subsystem.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/water-scenery-r57.json.
+
+BANNER $01894C SCENERY ENTRY POINTS
+BANNER $01894C InitializeScenery tail-jumps to the selective reset below.
+BANNER $01894C ServiceSceneryInterrupt tail-jumps to the water and scenery service. The
+BANNER $01894C final RTS returns to the original caller; these are not interrupt entries.
+
+BANNER $018958 RESET WATER AND AMBIENT-SCENERY STATE
+BANNER $018958 Install the water-phase entry, seed 21 water rows, and clear selected event
+BANNER $018958 fields, requests and saved draw addresses. This is not a full structure
+BANNER $018958 clear. Forgetting an old draw address does not erase pixels already on a
+BANNER $018958 screen.
+
+BANNER $018980 CLEAR SELECTED SHARED SCENERY BYTES
+BANNER $018980 Clear the event ID, shared Y, monochrome color, crawler cursor and event
+BANNER $018980 count. Shared X, frame, service tick, motion, site, choice and repeat bytes
+BANNER $018980 are retained. The two unnamed bytes at $1885B/$1885C are also cleared.
+
+BANNER $0189AA CLEAR REQUESTS AND SCRIPT CURSORS
+BANNER $0189AA Clear the visitor path, four explicit request words, and the periscope
+BANNER $0189AA script index, cursor and hold. Periscope body/wake fields are retained.
+
+BANNER $0189DA FORGET PREVIOUS MOVING-SCENERY MARKS
+BANNER $0189DA Clear the saved addresses for birds, fish, crawler and the extended object.
+BANNER $0189DA No background restore is performed here; LastSpriteDrawAddress is retained.
+
+BANNER $0189FC CLEAR THE LANDED-LEAF ADDRESS RING
+BANNER $0189FC Clear sixteen longword addresses at $19BD8..$19C17. The following
+BANNER $0189FC LandedLeafCursor word at $19C18 is not cleared.
+
+BANNER $018A04 WATER PHASE SEEDS
+BANNER $018A04 The initializer consumes the first 21 bytes, indices 0..20. The five stored
+BANNER $018A04 bytes at $18A19..$18A1D are outside that bounded copy.
+
+BANNER $018A1E INITIALIZE TWENTY-ONE WATER ROWS
+BANNER $018A1E Copy 21 phase seeds, set each phase step to 31, and clear 21 reflection
+BANNER $018A1E offset words and 21 foam-offset words. Seed foam words 6 and 7 with 32. The
+BANNER $018A1E primary and secondary mask arrays are not cleared by this helper.
+
+BANNER $018A60 WATER LOOKUP TABLES
+BANNER $018A60 A 32-byte oscillation table produces values 0..11. Two nine-byte tables hold
+BANNER $018A60 low-bit and high-bit runs with 0..8 set bits. Twenty-one row offsets select
+BANNER $018A60 twelve-byte shape rows used to build the live water masks.
+
+BANNER $018AAA WATER SHAPE GRID
+BANNER $018AAA Twenty-two rows of twelve bytes are stored. The phase builder uses rows
+BANNER $018AAA 0..20. The final row at $18BA6 is stored data outside that 21-row consumer.
+
+BANNER $018BB2 SUN-REFLECTION MASK RECORDS
+BANNER $018BB2 Nine records contain four longwords each: plane-2 left/right, then plane-3
+BANNER $018BB2 left/right. They are bit patterns, not pointers.
+
+BANNER $018C42 SERVICE WATER AND ONE AMBIENT EVENT
+BANNER $018C42 Restore old fish, crawler and periscope marks first. On even master ticks,
+BANNER $018C42 rebuild water phases and masks. Every call then draws shoreline, foam and
+BANNER $018C42 sun reflection, and finally tail-dispatches the current scenery event.
+
+BANNER $018C7E REBUILD WATER PHASES AND LIVE MASKS
+BANNER $018C7E For 21 rows, add the signed phase step modulo 32. Use the oscillation and
+BANNER $018C7E shape tables to write primary mask, secondary mask and reflection offset.
+BANNER $018C7E Slow drift runs after this rebuild, so it affects the next rebuild.
+
+BANNER $018CE2 DRAW THE SUN REFLECTION
+BANNER $018CE2 Replace 21 fixed rows in DisplayFramebufferPtr. Planes 0 and 1 receive fixed
+BANNER $018CE2 values; planes 2 and 3 receive the selected four-longword reflection record.
+BANNER $018CE2 A final stencil trims the bottom row. This is direct planar drawing.
+
+BANNER $018D56 SHORELINE DESTINATIONS AND MASK INDICES
+BANNER $018D56 Eighteen longword screen offsets are paired with eighteen word indices.
+BANNER $018D56 Indices 0..20 address primary masks; 21..41 address the adjacent secondary
+BANNER $018D56 mask array. The two physical arrays remain separate.
+
+BANNER $018DC2 DRAW EIGHTEEN SHORELINE POINTS
+BANNER $018DC2 Each site reads one current mask byte. Planes 1 and 2 are replaced by the
+BANNER $018DC2 mask; planes 0 and 3 are ANDed with its inverse. This is not a transparent
+BANNER $018DC2 four-plane sprite composition.
+
+BANNER $018E04 FOAM POSITION TABLES
+BANNER $018E04 Three word tables hold candidate byte offsets for four paired marks, two
+BANNER $018E04 right-bank marks and two left-bank marks. All stored offsets are
+BANNER $018E04 nonnegative. The paired marks use both +offset and -offset from fixed
+BANNER $018E04 anchors.
+
+
+BANNER $019190 SLOW WATER-DRIFT STEPS
+BANNER $019190 Sixteen bytes are added to row phases modulo 32. Encoded $1F therefore acts
+BANNER $019190 as minus one. These are byte additions, not signed words.
+
+BANNER $0191A0 APPLY SLOW WATER-PHASE DRIFT
+BANNER $0191A0 Run only when WaterPhaseTick wraps to zero. Advance the drift counter,
+BANNER $0191A0 select one of sixteen byte steps for each row, and update all 21 stored
+BANNER $0191A0 phases. The current call already built its masks before this change.
+
+BANNER $0191F4 AMBIENT-SCENERY HANDLER TABLE
+BANNER $0191F4 SceneryEventId is masked to 0..7. Slot 0 selects a new event; slots 1..7
+BANNER $0191F4 service birds, spider, crawler, fish, leaves, visitor and periscope.
+
+BANNER $019214 DISPATCH THE CURRENT AMBIENT EVENT
+BANNER $019214 Increment SceneryTick, mask the event ID to three bits, read one absolute
+BANNER $019214 handler pointer and tail-jump to it. The selected handler's RTS returns to
+BANNER $019214 StepWaterAndScenery.
+
+BANNER $01922C SELECT A NEW AMBIENT EVENT
+BANNER $01922C Event 0 enters this selector. Bonus modes and the high-score border can
+BANNER $01922C block selection. A blocked call leaves pending request words unchanged.
+
+BANNER $01924E EXPLICIT EVENT REQUEST PRIORITY
+BANNER $01924E Requests are checked in this order: visitor, periscope, fish, birds. If none
+BANNER $01924E is accepted, normal random scheduling continues.
+
+BANNER $019282 NORMAL EVENT SCHEDULING
+BANNER $019282 One random byte has already been consumed before this tick gate. Normal
+BANNER $019282 selection continues only when (SceneryTick AND $FD) is zero: tick 0 or 2. A
+BANNER $019282 fresh random byte then chooses a basic or extended event.
+
+BANNER $0192A0 INITIALIZE A BASIC EVENT
+BANNER $0192A0 Store the random choice, increment the basic-event counter and select one of
+BANNER $0192A0 eight sites. Event IDs 1..4 mean birds, spider, crawler and fish. This setup
+BANNER $0192A0 does not draw the first frame.
+
+BANNER $01930C LOAD BASIC-EVENT PLACEMENT
+BANNER $01930C Use the selected site to load shared X, Y and monochrome color. Clear common
+BANNER $01930C frame/motion state, then choose the bird artwork bank even when the selected
+BANNER $01930C event is not a bird event.
+
+BANNER $019348 SELECT THE BIRD ARTWORK BANK
+BANNER $019348 One random bit and the choice byte select bank offsets 0, 40, 80 or 120.
+BANNER $019348 Each bank contains four five-word bird frames.
+
+BANNER $019366 BASIC EVENT AND PLACEMENT TABLES
+BANNER $019366 Four group defaults, four event IDs and 32-entry placement arrays share this
+BANNER $019366 region. Crawler sites cycle through eight entries; other basic events use
+BANNER $019366 the selected random site.
+
+BANNER $0193E6 ANIMATE A SMALL BIRD FLOCK
+BANNER $0193E6 Only service ticks with low bits 00 move the flock by one coarse X unit.
+BANNER $0193E6 Reaching the stored endpoint clears the event and restores the old mark
+BANNER $0193E6 without drawing at the endpoint. Other eligible calls draw one flap frame.
+
+BANNER $0193F4 STEP THE BIRD HORIZONTALLY
+BANNER $0193F4 The selected site supplies direction. Zero moves right; nonzero moves left.
+BANNER $0193F4 The byte X coordinate wraps. Normal site values are 0..7.
+
+BANNER $01941C BIRD ENDPOINT TEST
+BANNER $01941C Compare after movement. Equality clears the event and bird request, restores
+BANNER $01941C the saved rectangle in both framebuffers, and returns without a final draw.
+
+BANNER $01944A BIRD ARTWORK
+BANNER $01944A Four banks contain four frames each. Every frame is five one-bit words, one
+BANNER $01944A word per row. X low bits select the flap frame; there is no separate flap
+BANNER $01944A timer.
+
+BANNER $0194EA RESTORE THE PREVIOUS BIRD RECTANGLE
+BANNER $0194EA If the saved address is nonzero, copy five four-plane background rows into
+BANNER $0194EA both fixed framebuffers. The saved address is retained after restoration.
+
+BANNER $01954E DRAW THE BIRD FLOCK
+BANNER $01954E Restore the old mark, compute and save the new destination, clip the
+BANNER $01954E horizontal edges, choose a five-row mask and paint both buffers through the
+BANNER $01954E scene stencil.
+
+BANNER $019590 BUILD THE BIRD STENCIL ADDRESS
+BANNER $019590 Use Y-16 and the coarse X byte to index the 40-byte-per-row scenery stencil.
+BANNER $019590 No local Y check bounds this read; normal placement tables supply the
+BANNER $019590 intended range. A rejected X still leaves the newly saved destination
+BANNER $019590 address.
+
+BANNER $0195C6 CLIP BIRDS AT THE HORIZONTAL EDGES
+BANNER $0195C6 X<8 or X>=176 rejects the draw. X=8..15 disables the first destination word;
+BANNER $0195C6 X=168..175 disables the second. Interior X keeps both words enabled.
+
+BANNER $0195F8 SELECT A BIRD FLAP FRAME
+BANNER $0195F8 X AND 3 selects frame offsets 0, 10, 20 or 30. Add the bank byte with ADD.B.
+BANNER $0195F8 Normal bank offsets 0,40,80,120 select the sixteen stored frames.
+
+BANNER $01961A PAINT FIVE BIRD ROWS
+BANNER $01961A Rotate one source word by the X phase, apply edge and scene masks, then
+BANNER $01961A update all four planes in both fixed buffers. Plane 0 can draw color 0 or 1;
+BANNER $01961A planes 1..3 are cleared under the silhouette.
+
+BANNER $0196A2 ANIMATE THE HANGING SPIDER
+BANNER $0196A2 Selected scenery ticks and a second master-tick test move the spider up or
+BANNER $0196A2 down. The painter rebuilds seven rows in both buffers from BackgroundBitmap
+BANNER $0196A2 plus a one-bit spider mask; it does not use a saved draw address.
+
+BANNER $0196BC CHOOSE THE SPIDER'S VERTICAL DIRECTION
+BANNER $0196BC A signed test of the water phase selects ascent or descent. The frame index
+BANNER $0196BC controls both vertical displacement and how much of the mask is revealed.
+
+BANNER $019720 SELECT SPIDER SOURCE WINDOW AND DESTINATION
+BANNER $019720 Frame parity selects one of two padded masks. Parallel word tables provide
+BANNER $019720 the screen-row displacement and the first source word to reveal.
+
+BANNER $019796 PAINT SEVEN SPIDER ROWS
+BANNER $019796 A zero mask word restores all four planes from BackgroundBitmap. A nonzero
+BANNER $019796 word clears planes 1..3 under the mask and optionally sets plane 0. Both
+BANNER $019796 fixed buffers receive the same rebuilt result.
+
+BANNER $01981A SPIDER MASK AND POSITION TABLES
+BANNER $01981A Two 32-byte mask slots are followed by 41 destination offsets and 41 reveal
+BANNER $01981A offsets. Only the leading words of each mask contain pixels; the rest are
+BANNER $01981A zero.
+
+BANNER $019904 RESTORE THE PREVIOUS CRAWLER MARK
+BANNER $019904 Only event 3 uses this path. A nonzero saved address restores five rows
+BANNER $019904 through RestoreSceneryStrip, then the saved address is cleared.
+
+BANNER $01992C ANIMATE THE TINY CRAWLER
+BANNER $01992C Every fourth scenery tick advances a twelve-pose cycle. A completed cycle
+BANNER $01992C moves X by three. Other calls still paint the current pose. Drawing uses
+BANNER $01992C four rows; restoration uses five.
+
+BANNER $019958 TEST THE CRAWLER ENDPOINT
+BANNER $019958 Zero-extend X and the site endpoint, then compare them as words. X at or
+BANNER $019958 beyond the endpoint clears the event and skips drawing.
+
+BANNER $019986 DRAW ONE CRAWLER POSE
+BANNER $019986 Select one cell from the prepared strip, draw four rows with the scene
+BANNER $019986 stencil, and store LastSpriteDrawAddress for the next restoration.
+
+BANNER $019A04 ANIMATE THE JUMPING FISH
+BANNER $019A04 Event 4 uses two random bytes to choose period, site, direction and repeat
+BANNER $019A04 count. Signed byte timers advance a twenty-pose jump. A cycle boundary can
+BANNER $019A04 restart or finish without drawing on that service call.
+
+BANNER $019A1A INITIALIZE ONE FISH JUMP
+BANNER $019A1A Clear the init byte and request word. One random bit selects period 3 or 4.
+BANNER $019A1A A second byte selects site, direction and optional repeat count. Existing
+BANNER $019A1A phase, frame tick and saved draw address are retained.
+
+BANNER $019A7A ADVANCE THE FISH TIMER
+BANNER $019A7A Increment FishFrameTick first, compare signed bytes with FishFramePeriod,
+BANNER $019A7A and advance the phase when the timer expires. High-bit raw values keep
+BANNER $019A7A signed behavior.
+
+BANNER $019AAA END OR RESTART A FISH CYCLE
+BANNER $019AAA Decrement the repeat byte. A negative result ends the event. Otherwise clear
+BANNER $019AAA phase/tick, move X by eight in the current direction, and return without
+BANNER $019AAA drawing.
+
+BANNER $019AE8 APPLY THE POSE-SIX FISH SHIFT
+BANNER $019AE8 On the first visit to pose 6, apply one direction-dependent X correction.
+BANNER $019AE8 Holding pose 6 on later timer visits does not repeat the correction.
+
+BANNER $019B14 DRAW ONE FISH POSE
+BANNER $019B14 Select one of twenty prepared columns and one of two directional sheets.
+BANNER $019B14 Paint fourteen rows in the display buffer and save the destination for later
+BANNER $019B14 cleanup. The restoration wrapper copies fifteen rows.
+
+
+BANNER $019C1A SELECT AN EXTENDED EVENT
+BANNER $019C1A Choose leaves, the visitor or the periscope. Explicit visitor and periscope
+BANNER $019C1A requests have priority; otherwise a sixteen-byte random table is used.
+
+BANNER $019C2A EXTENDED REQUEST PRIORITY
+BANNER $019C2A Consume a visitor request before a periscope request. With no request, one
+BANNER $019C2A fresh random byte selects from the extended-event table.
+
+BANNER $019C84 LEAF PLACEMENT TABLES
+BANNER $019C84 Sixteen sites supply signed word X drift and initial X/Y positions. The leaf
+BANNER $019C84 uses the shared extended-event position and saved-address fields.
+
+BANNER $019CE4 ANIMATE A FALLING LEAF
+BANNER $019CE4 Initialize once, restore the previous moving mark in both fixed buffers,
+BANNER $019CE4 apply horizontal drift every call, and move Y on selected master ticks.
+BANNER $019CE4 Landing changes the event to zero and records a persistent mark.
+
+BANNER $019CEE INITIALIZE A LEAF
+BANNER $019CEE Choose one of sixteen sites, load its drift and starting position, clear the
+BANNER $019CEE init word and forget the old extended draw address. Continue in the same
+BANNER $019CEE service call.
+
+BANNER $019D20 RESTORE A MOVING LEAF
+BANNER $019D20 Restore the previous two-row leaf mark in both fixed framebuffers, then
+BANNER $019D20 clear the saved moving address. Landed leaves use a separate sixteen-address
+BANNER $019D20 history ring.
+
+BANNER $019D52 APPLY HORIZONTAL LEAF DRIFT
+BANNER $019D52 Add the signed word drift on every call. If the wrapped signed X is below
+BANNER $019D52 242, add three. This is a nudge, not a clamp.
+
+BANNER $019D82 ADVANCE LEAF HEIGHT AND TEST LANDING
+BANNER $019D82 On selected master ticks, increment Y and sample a new landing threshold.
+BANNER $019D82 When Y reaches it, clear the event, draw in both buffers and store the
+BANNER $019D82 landed address.
+
+BANNER $019DF8 MAINTAIN THE LANDED-LEAF HISTORY
+BANNER $019DF8 Use a sixteen-slot ring. Draw the new leaf first, restore the mark currently
+BANNER $019DF8 in the reused slot, then replace that slot with the new address.
+
+BANNER $019E68 VISITOR PATH AND FRAME TABLES
+BANNER $019E68 Four paths provide signed X steps, start/end X and Y. Separate ten-entry
+BANNER $019E68 pointer lists select left-facing and right-facing mouth frames.
+
+BANNER $019ED8 ANIMATE THE MOUTH-OPENING VISITOR
+BANNER $019ED8 Initialize one path, restore the old mark, update frame and movement through
+BANNER $019ED8 two separate master-tick tests, then draw one prepared frame. Reaching the
+BANNER $019ED8 endpoint advances the path and returns without drawing that endpoint.
+
+BANNER $019F16 RESTORE THE PREVIOUS VISITOR MARK
+BANNER $019F16 Use the saved address's actual framebuffer to choose the matching fixed
+BANNER $019F16 buffer and BackgroundBitmap offset. Restore the stored rectangle, then clear
+BANNER $019F16 the address.
+
+BANNER $019F30 VISITOR FRAME AND MOVEMENT CLOCKS
+BANNER $019F30 Two separate reads of MasterVBlankTick gate mouth animation and X movement.
+BANNER $019F30 The frame index wraps across ten entries; movement uses the selected path
+BANNER $019F30 step.
+
+BANNER $019F76 ADVANCE THE VISITOR PATH
+BANNER $019F76 Add the signed path step to X. Equality with the path endpoint completes the
+BANNER $019F76 path, advances its index and returns without selecting artwork or drawing.
+
+BANNER $019FD4 SELECT VISITOR STENCIL MODE
+BANNER $019FD4 Stored signed X in [34,340) enables 40-byte-per-row scene-stencil stepping.
+BANNER $019FD4 Outside that range, the painter runs without the row-stepped stencil.
+
+BANNER $01A080 PERISCOPE SCRIPTS
+BANNER $01A080 Eight byte scripts are selected through a pointer table. Tokens can end the
+BANNER $01A080 sequence, hold the current body frame, or select a new frame. Body and wake
+BANNER $01A080 use separate artwork-pointer tables.
+
+BANNER $01A182 ANIMATE A PERISCOPE AND WAKE
+BANNER $01A182 Initialize one script and one position with separate random draws. Each call
+BANNER $01A182 handles body hold/script state, advances the separate wake timer, draws body
+BANNER $01A182 and wake, and remembers the body address for the next restore.
+
+BANNER $01A1B0 CHOOSE PERISCOPE SCRIPT AND POSITION
+BANNER $01A1B0 The first random sample selects one of eight scripts. A second sample
+BANNER $01A1B0 selects one of eight positions. The two choices are independent.
+
+BANNER $01A1F0 SERVICE A PERISCOPE HOLD
+BANNER $01A1F0 A nonzero hold word is decremented and script decoding is skipped for this
+BANNER $01A1F0 call. Wake timing and drawing still continue.
+
+BANNER $01A204 DECODE ONE PERISCOPE TOKEN
+BANNER $01A204 $FF ends the event. A high-bit token can load a hold count. Otherwise the
+BANNER $01A204 low five bits select a body frame, and a cursor-phase test controls script
+BANNER $01A204 advancement.
+
+BANNER $01A268 ADVANCE THE PERISCOPE WAKE
+BANNER $01A268 Decrement the wake delay with wrapped word arithmetic. When admitted,
+BANNER $01A268 advance the wake frame modulo seven and reload its delay.
+
+BANNER $01A292 DRAW THE PERISCOPE BODY
+BANNER $01A292 Compute the body destination from the selected position, choose one of 22
+BANNER $01A292 prepared body pictures, paint it, and save the body address before drawing
+BANNER $01A292 the wake.
+
+BANNER $01A2E0 DRAW THE PERISCOPE WAKE
+BANNER $01A2E0 Reuse the body base at Y+7 and select one of seven wake pictures. The wake
+BANNER $01A2E0 draw changes LastSpriteDrawAddress, so the body address was saved first.
+
+BANNER $01A300 RESTORE THE PREVIOUS PERISCOPE MARK
+BANNER $01A300 If a body address was saved, restore twelve rows through RestoreSceneryStrip
+BANNER $01A300 and clear the saved address. The body and wake share that restored
+BANNER $01A300 rectangle.
+
+COMMENT $01A320 The stencil base is intentionally address $1A324, inside this CLR.L/RTS byte
+COMMENT $01A320 sequence. Do not move the alias to the instruction start at $1A320.
+
+BANNER $01A328 SCENERY OCCLUSION STENCIL
+BANNER $01A328 This one-bit image supplies 40 bytes per row. Birds, crawler and selected
+BANNER $01A328 visitor positions use it to hide pixels behind foreground scenery.

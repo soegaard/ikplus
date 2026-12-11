@@ -1,0 +1,7358 @@
+{
+  "schema": "ikplus-phase1-auxiliary-r27-v1",
+  "scope": "Ten completed ordinary-input captures with the unchanged R25 observer; two setup misses retained, no synthetic/state-edited captures.",
+  "ordered_runs": [
+    "aux-shadow-arrival",
+    "aux-shadow-render",
+    "aux-round-finish",
+    "aux-round-nonzero",
+    "aux-round-six-points",
+    "aux-recovery-arrival",
+    "aux-time-award-arrival",
+    "aux-time-award-render",
+    "aux-shadow-before-filter",
+    "aux-shadow-after-filter"
+  ],
+  "dependencies": {
+    "aux-shadow-render": "aux-shadow-arrival",
+    "aux-recovery-arrival": "aux-round-six-points",
+    "aux-time-award-arrival": "aux-recovery-arrival",
+    "aux-time-award-render": "aux-time-award-arrival",
+    "aux-shadow-before-filter": "aux-shadow-arrival",
+    "aux-shadow-after-filter": "aux-shadow-before-filter"
+  },
+  "attempt_budget": {
+    "maximum_valid_attempts": 10,
+    "valid_attempts": 10,
+    "retained_setup_misses": [
+      "aux-round-finish",
+      "aux-round-nonzero"
+    ],
+    "technical_invalid_exclusions": []
+  },
+  "source_contract": {
+    "blocks": [
+      {
+        "begin": "0x0011B8",
+        "end_exclusive": "0x0011DC",
+        "sha256": "cfc6b087546c198f1c5084e98ca1d22848c29dddef84f503fe003c5d4284e742"
+      },
+      {
+        "begin": "0x001ECE",
+        "end_exclusive": "0x00200E",
+        "sha256": "fe6d586e3e803807db1faea1202a5ce012a557c72ee80f5cc9744dc711361589"
+      },
+      {
+        "begin": "0x006012",
+        "end_exclusive": "0x00604E",
+        "sha256": "5ea8b037cc4c303375fa964640594889ad57ed12cda5c585ac88b2ddaf374c9f"
+      },
+      {
+        "begin": "0x006548",
+        "end_exclusive": "0x00656C",
+        "sha256": "8447a3f2560423aa5984ea6d104858dbf20005225674261a418f620fd977dc7e"
+      },
+      {
+        "begin": "0x00690C",
+        "end_exclusive": "0x006994",
+        "sha256": "2cb4190456cc635710da0b59556311b038dc95be962c0e12c69178d92cae5610"
+      },
+      {
+        "begin": "0x00A5E8",
+        "end_exclusive": "0x00A6CC",
+        "sha256": "30248e310bcfd0059f5f57d1f24ded775461601350be5c00c676ca716c6255bb"
+      },
+      {
+        "begin": "0x00B00A",
+        "end_exclusive": "0x00B706",
+        "sha256": "a1f0b1a22c5652ec92224fabcca3eb5453398d63be85d85b207c604b798514de"
+      },
+      {
+        "begin": "0x002395",
+        "end_exclusive": "0x0023C6",
+        "sha256": "15a7436ccddf2db8910044f2a31358a9eb9e22293d3c55f8fa7deb0b370d2645"
+      },
+      {
+        "begin": "0x002484",
+        "end_exclusive": "0x0024A4",
+        "sha256": "cbacf398f9b0847beca46e2e6f7b5bcf4a4735c19cc91e6302d5fbd89d50bdcb"
+      },
+      {
+        "begin": "0x006AA4",
+        "end_exclusive": "0x006AA8",
+        "sha256": "b40bb720a303e3b97f50bf9994ff76af7e7b8a76bd7445599a3441dd683d7140"
+      },
+      {
+        "begin": "0x008E96",
+        "end_exclusive": "0x008E9E",
+        "sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca"
+      },
+      {
+        "begin": "0x00909E",
+        "end_exclusive": "0x00918E",
+        "sha256": "bdfbe52a5a6d7fa150f4c8ad2189a9885e41af8c93ff9a9287cf9556dd2e08cc"
+      }
+    ],
+    "selected_instruction_bytes": {
+      "0x0011B8": "10380678",
+      "0x0011BC": "0c000001",
+      "0x0011C0": "6600003a",
+      "0x0011D8": "53780952",
+      "0x001ED4": "0c7800140952",
+      "0x001EDA": "6f000032",
+      "0x001EE8": "0c30000f0000",
+      "0x001EEE": "67000018",
+      "0x001F08": "4eb900001f1c",
+      "0x001F0E": "4eb90000b00a",
+      "0x001F14": "4eb9000065a6",
+      "0x006012": "103807df",
+      "0x006016": "67000084",
+      "0x00602A": "11fc00100691",
+      "0x00603C": "4a780952",
+      "0x006040": "67000006",
+      "0x006044": "4eb81f1c",
+      "0x006558": "4a780952",
+      "0x00655C": "67000006",
+      "0x006560": "4eb81f1c",
+      "0x00690C": "4a780952",
+      "0x00691E": "0c3800030678",
+      "0x006924": "6600006e",
+      "0x006932": "0c110062",
+      "0x006960": "31c00954",
+      "0x00697E": "31fc00fa0952"
+    },
+    "signature": "0x9FA69E31",
+    "color_15_ids": [
+      19
+    ]
+  },
+  "runs": {
+    "aux-shadow-arrival": {
+      "status": "complete_valid_ordinary_capture",
+      "dependency": null,
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "aux-shadow-arrival",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2789078,
+          "sha256": "c070864e7f2a8fb669ae51603689e5c5d9a7f0beb3f998c839fc2f81711a5932",
+          "project_path": "runtime/checkpoints/human-fight.vasnap"
+        },
+        "input": {
+          "bytes": 252,
+          "sha256": "a81e9d513a6740f27b3bad8ab9df56fe87b1c1f2ae089d976d40ccb21225ebac",
+          "project_path": "runtime/phase1/inputs/aux-shadow-slant.keys"
+        },
+        "config": {
+          "frames": 650,
+          "sample_every": 5,
+          "max_stops": 20000,
+          "breakpoints": [
+            7944
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "exact_command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/checkpoints/human-fight.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-shadow-arrival",
+        "--frames",
+        "650",
+        "--sample-every",
+        "5",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--input-script",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1/inputs/aux-shadow-slant.keys",
+        "--break-at",
+        "0x1F08"
+      ],
+      "input_contents": "# Ordinary physical QWERTY key events; releases precede each following press.\n# Final sampled signature is S-up, L-up, A-up, N-down = $9FA69E31.\n# frame raw_Amiga_key hold_nominal_frames phase_ms\n100 0x21 10 5\n140 0x28 10 5\n180 0x20 10 5\n220 0x36 10 5\n",
+      "initial_snapshot": {
+        "file": {
+          "bytes": 2789078,
+          "sha256": "c070864e7f2a8fb669ae51603689e5c5d9a7f0beb3f998c839fc2f81711a5932"
+        },
+        "state": {
+          "cpu_pc": "0x001984",
+          "cpu_pc0": "0x001984",
+          "cpu_clock": 839964994,
+          "d": [
+            "0x001F0004",
+            "0x00000004",
+            "0x00FF0002",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x0000FFFF",
+            "0x00000008"
+          ],
+          "a": [
+            "0x000065A0",
+            "0x0007FD04",
+            "0x000000A0",
+            "0x0001C236",
+            "0x0006A612",
+            "0x0007BC04",
+            "0x000221EE",
+            "0x000004F2"
+          ],
+          "frame": 5911,
+          "vpos": 0,
+          "hpos": 36,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            0,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x30",
+          "auxiliary_hold": 0,
+          "auxiliary_id": 0,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 0,
+          "standings": [
+            0,
+            0,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x000000BB",
+          "key_history": [
+            187,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 208,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 65535,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "b71a83910b9ad17494a6e3f7e751476e0151ac0c68bf4f0263d0e77b2e9ca7fd"
+        }
+      },
+      "final_snapshot": {
+        "file": {
+          "bytes": 2789762,
+          "sha256": "fdd8375ea533d203ed01ce3885bcb0359160b15d0b5c40359a128a49f71b8056"
+        },
+        "state": {
+          "cpu_pc": "0x001F08",
+          "cpu_pc0": "0x001F08",
+          "cpu_clock": 872317766,
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "frame": 6138,
+          "vpos": 210,
+          "hpos": 175,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x25",
+          "auxiliary_hold": 243,
+          "auxiliary_id": 19,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 0,
+          "standings": [
+            0,
+            0,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0444",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "e54e2eaae6ba21855c80b8b06afa28d164b8a38fafb54852a828052454ea3d43"
+        }
+      },
+      "coverage_counts": {
+        "0x001188": 0,
+        "0x00118E": 0,
+        "0x0011B8": 228,
+        "0x0011BC": 228,
+        "0x0011C0": 228,
+        "0x0011D8": 7,
+        "0x001ED4": 1,
+        "0x001EDA": 1,
+        "0x001EE8": 1,
+        "0x001EEE": 1,
+        "0x001F08": 0,
+        "0x001F0E": 0,
+        "0x001F14": 0,
+        "0x001F1C": 0,
+        "0x001F3A": 0,
+        "0x001F46": 0,
+        "0x001F4A": 0,
+        "0x001FE0": 0,
+        "0x001FEA": 0,
+        "0x005E3C": 0,
+        "0x005ED2": 0,
+        "0x005ED8": 0,
+        "0x006012": 0,
+        "0x006016": 0,
+        "0x00602A": 0,
+        "0x00603C": 0,
+        "0x006040": 0,
+        "0x006044": 0,
+        "0x006048": 0,
+        "0x006548": 0,
+        "0x006558": 0,
+        "0x00655C": 0,
+        "0x006560": 0,
+        "0x006564": 0,
+        "0x00690C": 221,
+        "0x00691E": 0,
+        "0x006924": 0,
+        "0x006932": 218,
+        "0x006960": 1,
+        "0x00697E": 1,
+        "0x00B00A": 45
+      },
+      "target_dispatches": {
+        "0x001F08": 0,
+        "0x006044": 0,
+        "0x006560": 0
+      },
+      "summary": {
+        "event": "summary",
+        "core_version": "4.3.6",
+        "finish_reason": "breakpoint",
+        "frames_requested": 650,
+        "frames_executed": 227,
+        "compute_calls": 230,
+        "elapsed_seconds": 0.535657358,
+        "frames_per_second": 423.778366,
+        "total_stops": 3,
+        "watch_stops": 2,
+        "breakpoint_stops": 1,
+        "known_writes": 2,
+        "random_samples": 0,
+        "unexpected_stops": 0,
+        "final_pc": "0x001F08",
+        "inputs_scheduled": 4,
+        "inputs_pressed": 4,
+        "inputs_released": 3,
+        "joystick_events_applied": 0,
+        "key_down_sent": true,
+        "key_up_sent": true,
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "round_points": [
+          0,
+          2,
+          0
+        ],
+        "last_nonzero_moves": [
+          0,
+          0,
+          0
+        ],
+        "round_number_bcd": 1,
+        "fight_seconds_bcd": 37,
+        "rounds_since_bonus": 1,
+        "next_bonus_is_bomb": 0,
+        "scenery_requests": {
+          "visitor": 0,
+          "fish": 0,
+          "birds": 0,
+          "periscope": 0
+        },
+        "scenery_id": 1,
+        "scenery_tick": 43,
+        "scenery_selection": 3,
+        "packed_key_history": "0x9FA69E00",
+        "previous_raw_key": 54,
+        "key_history": [
+          0,
+          158,
+          166,
+          159,
+          187
+        ],
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          }
+        ],
+        "random_cursor": "0x0135",
+        "watched_values": {
+          "0x0008DA": 0,
+          "0x01885D": 0,
+          "0x00062C": 0,
+          "0x00062D": 0,
+          "0x000903": 0,
+          "0x01885A": 0,
+          "0x01885B": 0,
+          "0x01885C": 0
+        }
+      },
+      "raw_observations": [
+        {
+          "observation_id": "trace.jsonl:1",
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            0,
+            0
+          ],
+          "fight_seconds_bcd": 48,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x000000BB",
+          "key_history": [
+            187,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 208,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:26",
+          "event": "key_down",
+          "elapsed_frames": 101,
+          "input_id": 0,
+          "key": 33
+        },
+        {
+          "observation_id": "trace.jsonl:39",
+          "event": "key_up",
+          "elapsed_frames": 111,
+          "input_id": 0,
+          "key": 33
+        },
+        {
+          "observation_id": "trace.jsonl:62",
+          "event": "key_down",
+          "elapsed_frames": 141,
+          "input_id": 1,
+          "key": 40
+        },
+        {
+          "observation_id": "trace.jsonl:75",
+          "event": "key_up",
+          "elapsed_frames": 151,
+          "input_id": 1,
+          "key": 40
+        },
+        {
+          "observation_id": "trace.jsonl:98",
+          "event": "key_down",
+          "elapsed_frames": 181,
+          "input_id": 2,
+          "key": 32
+        },
+        {
+          "observation_id": "trace.jsonl:115",
+          "event": "key_up",
+          "elapsed_frames": 191,
+          "input_id": 2,
+          "key": 32
+        },
+        {
+          "observation_id": "trace.jsonl:138",
+          "event": "key_down",
+          "elapsed_frames": 221,
+          "input_id": 3,
+          "key": 54
+        },
+        {
+          "observation_id": "trace.jsonl:140",
+          "event": "input_state",
+          "elapsed_frames": 222,
+          "key": 54,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E31",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:148",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6138,
+          "elapsed_frames": 227,
+          "vpos": 210,
+          "hpos": 175,
+          "cpu_clock": 872317766,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:149",
+          "event": "summary",
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ],
+          "final_pc": "0x001F08",
+          "finish_reason": "breakpoint",
+          "frames_executed": 227
+        }
+      ],
+      "raw_files": {
+        "trace.jsonl": {
+          "bytes": 116174,
+          "sha256": "b7b4e1f97340f0d75453bdeedebb408d34b00593e8c3852a2549922bf92c525f"
+        },
+        "coverage.json": {
+          "bytes": 431971,
+          "sha256": "ca0830a5b522edd125eb18ea067dd07c50e2c34131a48d903a50f4af623a4f2a"
+        },
+        "physical.jsonl": {
+          "bytes": 4552,
+          "sha256": "d6f374cc7fb314f99cebf310a2854e2e0e5dcb9801e41273cd83f6804190ec7d"
+        },
+        "physical-summary.json": {
+          "bytes": 347,
+          "sha256": "cea02249a89e59e492d53c76a70706de1ebcc50287eff4f04b473e2b23f205c5"
+        },
+        "command.json": {
+          "bytes": 612,
+          "sha256": "f3247ee839b63c49708d6f98f2166eacfc8dfde5489989e7910175cbcd7bcc9a"
+        },
+        "invocation.json": {
+          "bytes": 835,
+          "sha256": "820073980b10b5f4c4e548c086740cb1268dce212b407eb62dc37962e9153924"
+        }
+      },
+      "framebuffer": {
+        "bytes": 856383,
+        "sha256": "9dcc9641089acdfe729a7d52757df52a3ee6e8535e43447536b54b3370f42230",
+        "width": 912,
+        "height": 313,
+        "maximum": 255,
+        "raster_bytes": 856368,
+        "raster_sha256": "f67b77ea02df8653b79f4ed10f937ed626f08893471fc1fea44b5be17b562ce1"
+      },
+      "physical_validation": {
+        "passed": true,
+        "issues": []
+      }
+    },
+    "aux-shadow-render": {
+      "status": "complete_valid_ordinary_capture",
+      "dependency": "aux-shadow-arrival",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "aux-shadow-render",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2789762,
+          "sha256": "fdd8375ea533d203ed01ce3885bcb0359160b15d0b5c40359a128a49f71b8056",
+          "project_path": "runtime/phase1-evidence/aux-shadow-arrival/final.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 80,
+          "sample_every": 5,
+          "max_stops": 20000,
+          "breakpoints": [
+            7944
+          ],
+          "resume_breakpoints": true,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "exact_command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-shadow-arrival/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-shadow-render",
+        "--frames",
+        "80",
+        "--sample-every",
+        "5",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--break-at",
+        "0x1F08",
+        "--resume-breakpoints"
+      ],
+      "input_contents": null,
+      "initial_snapshot": {
+        "file": {
+          "bytes": 2789762,
+          "sha256": "fdd8375ea533d203ed01ce3885bcb0359160b15d0b5c40359a128a49f71b8056"
+        },
+        "state": {
+          "cpu_pc": "0x001F08",
+          "cpu_pc0": "0x001F08",
+          "cpu_clock": 872317766,
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "frame": 6138,
+          "vpos": 210,
+          "hpos": 175,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x25",
+          "auxiliary_hold": 243,
+          "auxiliary_id": 19,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 0,
+          "standings": [
+            0,
+            0,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0444",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "e54e2eaae6ba21855c80b8b06afa28d164b8a38fafb54852a828052454ea3d43"
+        }
+      },
+      "final_snapshot": {
+        "file": {
+          "bytes": 2791712,
+          "sha256": "ef09b5058756dfdd9c5215a3c0f27411528b33ebce6b9efcd601bab75963da5e"
+        },
+        "state": {
+          "cpu_pc": "0x001984",
+          "cpu_pc0": "0x001984",
+          "cpu_clock": 883590308,
+          "d": [
+            "0x3B040000",
+            "0x008A0000",
+            "0x3FFF0000",
+            "0x00000000",
+            "0xC000FFFF",
+            "0xC000FFFF",
+            "0xFFFF0006",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00023C40",
+            "0x0007CCE8",
+            "0x000000A0",
+            "0x0001C21E",
+            "0x00019696",
+            "0x00000000",
+            "0x00000000",
+            "0x000004A2"
+          ],
+          "frame": 6218,
+          "vpos": 0,
+          "hpos": 36,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x23",
+          "auxiliary_hold": 164,
+          "auxiliary_id": 19,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 0,
+          "standings": [
+            0,
+            0,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "fight_speed_selection": 2,
+          "small_text_color": 15,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0444",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "9e2b11d9469c25e6ec1ec8447eccabfaa068fbbffeadf1dc91fccc3e35e8acdb"
+        }
+      },
+      "coverage_counts": {
+        "0x001188": 0,
+        "0x00118E": 0,
+        "0x0011B8": 79,
+        "0x0011BC": 79,
+        "0x0011C0": 79,
+        "0x0011D8": 79,
+        "0x001ED4": 15,
+        "0x001EDA": 15,
+        "0x001EE8": 15,
+        "0x001EEE": 15,
+        "0x001F08": 16,
+        "0x001F0E": 16,
+        "0x001F14": 16,
+        "0x001F1C": 16,
+        "0x001F3A": 0,
+        "0x001F46": 0,
+        "0x001F4A": 0,
+        "0x001FE0": 0,
+        "0x001FEA": 0,
+        "0x005E3C": 0,
+        "0x005ED2": 0,
+        "0x005ED8": 0,
+        "0x006012": 0,
+        "0x006016": 0,
+        "0x00602A": 0,
+        "0x00603C": 0,
+        "0x006040": 0,
+        "0x006044": 0,
+        "0x006048": 0,
+        "0x006548": 0,
+        "0x006558": 0,
+        "0x00655C": 0,
+        "0x006560": 0,
+        "0x006564": 0,
+        "0x00690C": 79,
+        "0x00691E": 0,
+        "0x006924": 0,
+        "0x006932": 0,
+        "0x006960": 0,
+        "0x00697E": 0,
+        "0x00B00A": 16
+      },
+      "target_dispatches": {
+        "0x001F08": 16,
+        "0x006044": 0,
+        "0x006560": 0
+      },
+      "summary": {
+        "event": "summary",
+        "core_version": "4.3.6",
+        "finish_reason": "frame_limit",
+        "frames_requested": 80,
+        "frames_executed": 80,
+        "compute_calls": 95,
+        "elapsed_seconds": 0.182095094,
+        "frames_per_second": 439.330892,
+        "total_stops": 15,
+        "watch_stops": 0,
+        "breakpoint_stops": 15,
+        "known_writes": 0,
+        "random_samples": 0,
+        "unexpected_stops": 0,
+        "final_pc": "0x001984",
+        "inputs_scheduled": 0,
+        "inputs_pressed": 0,
+        "inputs_released": 0,
+        "joystick_events_applied": 0,
+        "key_down_sent": false,
+        "key_up_sent": false,
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "round_points": [
+          0,
+          2,
+          0
+        ],
+        "last_nonzero_moves": [
+          0,
+          0,
+          0
+        ],
+        "round_number_bcd": 1,
+        "fight_seconds_bcd": 35,
+        "rounds_since_bonus": 1,
+        "next_bonus_is_bomb": 0,
+        "scenery_requests": {
+          "visitor": 0,
+          "fish": 0,
+          "birds": 0,
+          "periscope": 0
+        },
+        "scenery_id": 1,
+        "scenery_tick": 122,
+        "scenery_selection": 3,
+        "packed_key_history": "0x9FA69E00",
+        "previous_raw_key": 54,
+        "key_history": [
+          0,
+          158,
+          166,
+          159,
+          187
+        ],
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          }
+        ],
+        "random_cursor": "0x0158",
+        "watched_values": {
+          "0x0008DA": 0,
+          "0x01885D": 0,
+          "0x00062C": 0,
+          "0x00062D": 0,
+          "0x000903": 0,
+          "0x01885A": 0,
+          "0x01885B": 0,
+          "0x01885C": 0
+        }
+      },
+      "raw_observations": [
+        {
+          "observation_id": "trace.jsonl:1",
+          "event": "start",
+          "frame": 6138,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:4",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6143,
+          "elapsed_frames": 5,
+          "vpos": 222,
+          "hpos": 141,
+          "cpu_clock": 873033656,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x00077D12",
+            "0x000000A0",
+            "0x0001C64E",
+            "0x0006861C",
+            "0x00073C12",
+            "0x00021A68",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:6",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6148,
+          "elapsed_frames": 10,
+          "vpos": 218,
+          "hpos": 97,
+          "cpu_clock": 873742262,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A6C",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:8",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6153,
+          "elapsed_frames": 15,
+          "vpos": 190,
+          "hpos": 103,
+          "cpu_clock": 874440072,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x00077D12",
+            "0x000000A0",
+            "0x0001C642",
+            "0x0006861C",
+            "0x00073C12",
+            "0x00021A5C",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:10",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6158,
+          "elapsed_frames": 20,
+          "vpos": 200,
+          "hpos": 199,
+          "cpu_clock": 875155314,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C242",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A60",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:12",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6163,
+          "elapsed_frames": 25,
+          "vpos": 217,
+          "hpos": 133,
+          "cpu_clock": 875873410,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x00077D12",
+            "0x000000A0",
+            "0x0001C642",
+            "0x0006861C",
+            "0x00073C12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 36,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:14",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6168,
+          "elapsed_frames": 30,
+          "vpos": 203,
+          "hpos": 119,
+          "cpu_clock": 876577536,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C242",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A68",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 36,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:16",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6173,
+          "elapsed_frames": 35,
+          "vpos": 203,
+          "hpos": 7,
+          "cpu_clock": 877287822,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x000F0019",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x00077D12",
+            "0x000000A0",
+            "0x0001C642",
+            "0x00068916",
+            "0x00073C12",
+            "0x00021A6C",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 36,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:18",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6178,
+          "elapsed_frames": 40,
+          "vpos": 204,
+          "hpos": 119,
+          "cpu_clock": 877999010,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x0000001B",
+            "0x003FE000",
+            "0x0001FF00",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x0000000A"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD10",
+            "0x000000A0",
+            "0x0001C248",
+            "0x0006ABE4",
+            "0x0007BC10",
+            "0x00021A5C",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 36,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:20",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6183,
+          "elapsed_frames": 45,
+          "vpos": 213,
+          "hpos": 55,
+          "cpu_clock": 878713478,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x003F001A",
+            "0xF0000000",
+            "0x3FFC0000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00002484",
+            "0x00077D12",
+            "0x000000A0",
+            "0x0001C648",
+            "0x0006861E",
+            "0x00073C12",
+            "0x00021A60",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 36,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:22",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6188,
+          "elapsed_frames": 50,
+          "vpos": 216,
+          "hpos": 93,
+          "cpu_clock": 879425426,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 36,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:24",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6193,
+          "elapsed_frames": 55,
+          "vpos": 209,
+          "hpos": 129,
+          "cpu_clock": 880132830,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x00077D12",
+            "0x000000A0",
+            "0x0001C64E",
+            "0x0006861C",
+            "0x00073C12",
+            "0x00021A68",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 36,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:26",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6198,
+          "elapsed_frames": 60,
+          "vpos": 207,
+          "hpos": 55,
+          "cpu_clock": 880842284,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A6C",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 36,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:28",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6203,
+          "elapsed_frames": 65,
+          "vpos": 217,
+          "hpos": 47,
+          "cpu_clock": 881557318,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x00077D12",
+            "0x000000A0",
+            "0x0001C64E",
+            "0x0006861C",
+            "0x00073C12",
+            "0x00021A5C",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 36,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:30",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6208,
+          "elapsed_frames": 70,
+          "vpos": 215,
+          "hpos": 97,
+          "cpu_clock": 882267020,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A60",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 36,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:32",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F08",
+          "instruction_executed": false,
+          "frame": 6213,
+          "elapsed_frames": 75,
+          "vpos": 205,
+          "hpos": 147,
+          "cpu_clock": 882973090,
+          "sr": "0x2004",
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x00077D12",
+            "0x000000A0",
+            "0x0001C64E",
+            "0x0006861C",
+            "0x00073C12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 35,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:34",
+          "event": "summary",
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 35,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ],
+          "final_pc": "0x001984",
+          "finish_reason": "frame_limit",
+          "frames_executed": 80
+        }
+      ],
+      "raw_files": {
+        "trace.jsonl": {
+          "bytes": 33038,
+          "sha256": "757bfc833b91a2910ec99cd89bac2f5c4e312f967a0d82a1fb8597ccaeca6f7f"
+        },
+        "coverage.json": {
+          "bytes": 377189,
+          "sha256": "13c8e775fc5363b2a87bc8833290fcd35d7d8d2acf089d5763b55d036916a75b"
+        },
+        "physical.jsonl": {
+          "bytes": 650,
+          "sha256": "f1351322514ff68716a23becc9734a17dd0ca1912284e4016e911d976fed1760"
+        },
+        "physical-summary.json": {
+          "bytes": 347,
+          "sha256": "c50bd50ba094138cd8d68f21648bb41a10b28c60a643094406a6700c30140451"
+        },
+        "command.json": {
+          "bytes": 523,
+          "sha256": "f9891d16e68dad4140c876ffb26e668befa1210361a55569906ec765bac8757d"
+        },
+        "invocation.json": {
+          "bytes": 682,
+          "sha256": "78346f0f3471993fe351311c7745ec32a7de8d3e750a1b1f340d412921d8f721"
+        }
+      },
+      "framebuffer": {
+        "bytes": 856383,
+        "sha256": "a1d418881a0fa15ef050c22d67eea828cfbf7826a72d7fbf31d43e4a01472ef3",
+        "width": 912,
+        "height": 313,
+        "maximum": 255,
+        "raster_bytes": 856368,
+        "raster_sha256": "d464712206cf6eb9e538eb0531632143af7e2f272f8e2624b59866be0beee3c7"
+      },
+      "physical_validation": {
+        "passed": true,
+        "issues": []
+      },
+      "framebuffer_png": {
+        "bytes": 26277,
+        "sha256": "04d243b12380bfb24e5d6cd692396c914e9da805d903bf6636beeaa37a703f60"
+      }
+    },
+    "aux-round-finish": {
+      "status": "complete_valid_setup_miss",
+      "dependency": null,
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "aux-round-finish",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2789078,
+          "sha256": "c070864e7f2a8fb669ae51603689e5c5d9a7f0beb3f998c839fc2f81711a5932",
+          "project_path": "runtime/checkpoints/human-fight.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 3000,
+          "sample_every": 25,
+          "max_stops": 20000,
+          "breakpoints": [
+            24124
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "exact_command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/checkpoints/human-fight.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-round-finish",
+        "--frames",
+        "3000",
+        "--sample-every",
+        "25",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--break-at",
+        "0x5E3C"
+      ],
+      "input_contents": null,
+      "initial_snapshot": {
+        "file": {
+          "bytes": 2789078,
+          "sha256": "c070864e7f2a8fb669ae51603689e5c5d9a7f0beb3f998c839fc2f81711a5932"
+        },
+        "state": {
+          "cpu_pc": "0x001984",
+          "cpu_pc0": "0x001984",
+          "cpu_clock": 839964994,
+          "d": [
+            "0x001F0004",
+            "0x00000004",
+            "0x00FF0002",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x0000FFFF",
+            "0x00000008"
+          ],
+          "a": [
+            "0x000065A0",
+            "0x0007FD04",
+            "0x000000A0",
+            "0x0001C236",
+            "0x0006A612",
+            "0x0007BC04",
+            "0x000221EE",
+            "0x000004F2"
+          ],
+          "frame": 5911,
+          "vpos": 0,
+          "hpos": 36,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            0,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x30",
+          "auxiliary_hold": 0,
+          "auxiliary_id": 0,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 0,
+          "standings": [
+            0,
+            0,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x000000BB",
+          "key_history": [
+            187,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 208,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 65535,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "b71a83910b9ad17494a6e3f7e751476e0151ac0c68bf4f0263d0e77b2e9ca7fd"
+        }
+      },
+      "final_snapshot": {
+        "file": {
+          "bytes": 2791335,
+          "sha256": "b7aba377c7016dc1eab5520ff15becef16de92d8dbcaa8bf5c0315f08dce7f04"
+        },
+        "state": {
+          "cpu_pc": "0x005E3C",
+          "cpu_pc0": "0x005E3C",
+          "cpu_clock": 1051111940,
+          "d": [
+            "0x00000000",
+            "0x00000001",
+            "0x01FF0000",
+            "0x00A00002",
+            "0x0FFE0000",
+            "0x00000000",
+            "0x0000FFFF",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00005CD0",
+            "0x00005CCD",
+            "0x00000695",
+            "0x000007D2",
+            "0x00000843",
+            "0x00000846",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "frame": 7396,
+          "vpos": 276,
+          "hpos": 122,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            5,
+            2
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x00",
+          "auxiliary_hold": 0,
+          "auxiliary_id": 0,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 1,
+          "standings": [
+            1,
+            2,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x000000BB",
+          "key_history": [
+            187,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 208,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 65535,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "30420df8f8e77af2954aec0c99af187e73ed3d302d3032ef5b30dff39761901b"
+        }
+      },
+      "coverage_counts": {
+        "0x001188": 0,
+        "0x00118E": 0,
+        "0x0011B8": 1486,
+        "0x0011BC": 1486,
+        "0x0011C0": 1486,
+        "0x0011D8": 0,
+        "0x001ED4": 0,
+        "0x001EDA": 0,
+        "0x001EE8": 0,
+        "0x001EEE": 0,
+        "0x001F08": 0,
+        "0x001F0E": 0,
+        "0x001F14": 0,
+        "0x001F1C": 0,
+        "0x001F3A": 0,
+        "0x001F46": 0,
+        "0x001F4A": 0,
+        "0x001FE0": 0,
+        "0x001FEA": 0,
+        "0x005E3C": 0,
+        "0x005ED2": 0,
+        "0x005ED8": 0,
+        "0x006012": 0,
+        "0x006016": 0,
+        "0x00602A": 0,
+        "0x00603C": 0,
+        "0x006040": 0,
+        "0x006044": 0,
+        "0x006048": 0,
+        "0x006548": 0,
+        "0x006558": 0,
+        "0x00655C": 0,
+        "0x006560": 0,
+        "0x006564": 0,
+        "0x00690C": 1486,
+        "0x00691E": 0,
+        "0x006924": 0,
+        "0x006932": 1486,
+        "0x006960": 0,
+        "0x00697E": 0,
+        "0x00B00A": 297
+      },
+      "target_dispatches": {
+        "0x001F08": 0,
+        "0x006044": 0,
+        "0x006560": 0
+      },
+      "summary": {
+        "event": "summary",
+        "core_version": "4.3.6",
+        "finish_reason": "breakpoint",
+        "frames_requested": 3000,
+        "frames_executed": 1485,
+        "compute_calls": 1490,
+        "elapsed_seconds": 3.4262206,
+        "frames_per_second": 433.422179,
+        "total_stops": 5,
+        "watch_stops": 4,
+        "breakpoint_stops": 1,
+        "known_writes": 4,
+        "random_samples": 0,
+        "unexpected_stops": 0,
+        "final_pc": "0x005E3C",
+        "inputs_scheduled": 0,
+        "inputs_pressed": 0,
+        "inputs_released": 0,
+        "joystick_events_applied": 0,
+        "key_down_sent": false,
+        "key_up_sent": false,
+        "game_mode": 3,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "round_points": [
+          0,
+          5,
+          2
+        ],
+        "last_nonzero_moves": [
+          0,
+          0,
+          0
+        ],
+        "round_number_bcd": 1,
+        "fight_seconds_bcd": 0,
+        "rounds_since_bonus": 1,
+        "next_bonus_is_bomb": 0,
+        "scenery_requests": {
+          "visitor": 0,
+          "fish": 0,
+          "birds": 0,
+          "periscope": 0
+        },
+        "scenery_id": 1,
+        "scenery_tick": 21,
+        "scenery_selection": 0,
+        "packed_key_history": "0x000000BB",
+        "previous_raw_key": 208,
+        "key_history": [
+          187,
+          0,
+          0,
+          0,
+          0
+        ],
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          }
+        ],
+        "random_cursor": "0x030A",
+        "watched_values": {
+          "0x0008DA": 0,
+          "0x01885D": 0,
+          "0x00062C": 0,
+          "0x00062D": 0,
+          "0x000903": 0,
+          "0x01885A": 0,
+          "0x01885B": 0,
+          "0x01885C": 0
+        }
+      },
+      "raw_observations": [
+        {
+          "observation_id": "trace.jsonl:1",
+          "event": "start",
+          "frame": 5911,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            0,
+            0
+          ],
+          "fight_seconds_bcd": 48,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x000000BB",
+          "key_history": [
+            187,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 208,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:66",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x005E3C",
+          "instruction_executed": false,
+          "frame": 7396,
+          "elapsed_frames": 1485,
+          "vpos": 276,
+          "hpos": 122,
+          "cpu_clock": 1051111940,
+          "sr": "0x2004",
+          "d": [
+            "0x00000000",
+            "0x00000001",
+            "0x01FF0000",
+            "0x00A00002",
+            "0x0FFE0000",
+            "0x00000000",
+            "0x0000FFFF",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00005CD0",
+            "0x00005CCD",
+            "0x00000695",
+            "0x000007D2",
+            "0x00000843",
+            "0x00000846",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            5,
+            2
+          ],
+          "fight_seconds_bcd": 0,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x000000BB",
+          "key_history": [
+            187,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 208,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:67",
+          "event": "state_change",
+          "frame": 7396,
+          "elapsed_frames": 1485,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            5,
+            2
+          ],
+          "fight_seconds_bcd": 0,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x000000BB",
+          "key_history": [
+            187,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 208,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:68",
+          "event": "summary",
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            5,
+            2
+          ],
+          "fight_seconds_bcd": 0,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x000000BB",
+          "key_history": [
+            187,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 208,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ],
+          "final_pc": "0x005E3C",
+          "finish_reason": "breakpoint",
+          "frames_executed": 1485
+        }
+      ],
+      "raw_files": {
+        "trace.jsonl": {
+          "bytes": 53642,
+          "sha256": "e60fe9b97505c216b826a2030a2172fac72b85c4929df0e079e63c98e377ed78"
+        },
+        "coverage.json": {
+          "bytes": 456324,
+          "sha256": "38031a3f5fb76828888b55a705b548788a091f580b223c134a88cd4e65f914b6"
+        },
+        "physical.jsonl": {
+          "bytes": 8431,
+          "sha256": "f089e5b749aa295d11c30cb25ec2a13d65f29024e33bdfdd4a2d809b83384757"
+        },
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "b395c4bbae90ceda872782af4e0fe8a10e8ed906b3902feac3d3781210794189"
+        },
+        "command.json": {
+          "bytes": 482,
+          "sha256": "64f336619972f68c090e8d5173e4572f8b56cac471b2bf3723f9587d1d5ae12b"
+        },
+        "invocation.json": {
+          "bytes": 669,
+          "sha256": "2db813f14b732592a2b80b020828e0cd4eda0cc2f557677dba1419ed07aa755c"
+        }
+      },
+      "framebuffer": {
+        "bytes": 856383,
+        "sha256": "0e698c8fd837739ebc4aa619960edb5157f67be141a3701c840fbbe0d89b4b65",
+        "width": 912,
+        "height": 313,
+        "maximum": 255,
+        "raster_bytes": 856368,
+        "raster_sha256": "a2b18ee09f6a95ff7c4bc6033983df5d7a91a5d1863427cf03debe175deaa281"
+      },
+      "physical_validation": {
+        "passed": true,
+        "issues": []
+      }
+    },
+    "aux-round-nonzero": {
+      "status": "complete_valid_setup_miss",
+      "dependency": null,
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "aux-round-nonzero",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2790772,
+          "sha256": "86d0b74000514bdd63f2578e9b6f73a6b56551ebbb03543cea3d55b9f789819d",
+          "project_path": "runtime/targeted-evidence/auxiliary-arch/final.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 3000,
+          "sample_every": 10,
+          "max_stops": 20000,
+          "breakpoints": [
+            24124
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "exact_command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/targeted-evidence/auxiliary-arch/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-round-nonzero",
+        "--frames",
+        "3000",
+        "--sample-every",
+        "10",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--break-at",
+        "0x5E3C"
+      ],
+      "input_contents": null,
+      "initial_snapshot": {
+        "file": {
+          "bytes": 2790772,
+          "sha256": "86d0b74000514bdd63f2578e9b6f73a6b56551ebbb03543cea3d55b9f789819d"
+        },
+        "state": {
+          "cpu_pc": "0x001984",
+          "cpu_pc0": "0x001984",
+          "cpu_clock": 932331302,
+          "d": [
+            "0x000F0004",
+            "0x00000004",
+            "0x00300002",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x0000FFFF",
+            "0x0000000A"
+          ],
+          "a": [
+            "0x000065A0",
+            "0x0007FD1C",
+            "0x000000A0",
+            "0x0001C21E",
+            "0x0006A9E8",
+            "0x0007BC1C",
+            "0x000221DE",
+            "0x000004F2"
+          ],
+          "frame": 6561,
+          "vpos": 0,
+          "hpos": 40,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            4,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x17",
+          "auxiliary_hold": 0,
+          "auxiliary_id": 4,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 0,
+          "standings": [
+            0,
+            0,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x9E93AEA3",
+          "key_history": [
+            163,
+            174,
+            147,
+            158,
+            187
+          ],
+          "previous_raw_key": 165,
+          "fight_speed_selection": 2,
+          "small_text_color": 9,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "4e8cb8955ba586bb85a9c32fba907fd54f533af3bc7b6dd21c781728da3b30da"
+        }
+      },
+      "final_snapshot": {
+        "file": {
+          "bytes": 2791365,
+          "sha256": "d8c0d2dd7bf93992fd441b6d98bf531855f36276e152f97b13a526aa6e0f0477"
+        },
+        "state": {
+          "cpu_pc": "0x005E3C",
+          "cpu_pc0": "0x005E3C",
+          "cpu_clock": 1051111940,
+          "d": [
+            "0x00000000",
+            "0x00000001",
+            "0x01FF0000",
+            "0x00A00002",
+            "0x0FFE0000",
+            "0x00000000",
+            "0x0000FFFF",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00005CD0",
+            "0x00005CCD",
+            "0x00000695",
+            "0x000007D2",
+            "0x00000843",
+            "0x00000846",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "frame": 7396,
+          "vpos": 276,
+          "hpos": 122,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            5,
+            2
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x00",
+          "auxiliary_hold": 0,
+          "auxiliary_id": 4,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 1,
+          "standings": [
+            1,
+            2,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x9E93AEA3",
+          "key_history": [
+            163,
+            174,
+            147,
+            158,
+            187
+          ],
+          "previous_raw_key": 165,
+          "fight_speed_selection": 2,
+          "small_text_color": 9,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "fcf500bcb12a0c2efbe38107b60636460b1097600c799e0c5d107933a88d3ff3"
+        }
+      },
+      "coverage_counts": {
+        "0x001188": 0,
+        "0x00118E": 0,
+        "0x0011B8": 836,
+        "0x0011BC": 836,
+        "0x0011C0": 836,
+        "0x0011D8": 0,
+        "0x001ED4": 0,
+        "0x001EDA": 0,
+        "0x001EE8": 0,
+        "0x001EEE": 0,
+        "0x001F08": 0,
+        "0x001F0E": 0,
+        "0x001F14": 0,
+        "0x001F1C": 0,
+        "0x001F3A": 0,
+        "0x001F46": 0,
+        "0x001F4A": 0,
+        "0x001FE0": 0,
+        "0x001FEA": 0,
+        "0x005E3C": 0,
+        "0x005ED2": 0,
+        "0x005ED8": 0,
+        "0x006012": 0,
+        "0x006016": 0,
+        "0x00602A": 0,
+        "0x00603C": 0,
+        "0x006040": 0,
+        "0x006044": 0,
+        "0x006048": 0,
+        "0x006548": 0,
+        "0x006558": 0,
+        "0x00655C": 0,
+        "0x006560": 0,
+        "0x006564": 0,
+        "0x00690C": 836,
+        "0x00691E": 0,
+        "0x006924": 0,
+        "0x006932": 836,
+        "0x006960": 0,
+        "0x00697E": 0,
+        "0x00B00A": 167
+      },
+      "target_dispatches": {
+        "0x001F08": 0,
+        "0x006044": 0,
+        "0x006560": 0
+      },
+      "summary": {
+        "event": "summary",
+        "core_version": "4.3.6",
+        "finish_reason": "breakpoint",
+        "frames_requested": 3000,
+        "frames_executed": 835,
+        "compute_calls": 838,
+        "elapsed_seconds": 2.51557388,
+        "frames_per_second": 331.932211,
+        "total_stops": 3,
+        "watch_stops": 2,
+        "breakpoint_stops": 1,
+        "known_writes": 2,
+        "random_samples": 0,
+        "unexpected_stops": 0,
+        "final_pc": "0x005E3C",
+        "inputs_scheduled": 0,
+        "inputs_pressed": 0,
+        "inputs_released": 0,
+        "joystick_events_applied": 0,
+        "key_down_sent": false,
+        "key_up_sent": false,
+        "game_mode": 3,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "round_points": [
+          0,
+          5,
+          2
+        ],
+        "last_nonzero_moves": [
+          0,
+          0,
+          0
+        ],
+        "round_number_bcd": 1,
+        "fight_seconds_bcd": 0,
+        "rounds_since_bonus": 1,
+        "next_bonus_is_bomb": 0,
+        "scenery_requests": {
+          "visitor": 0,
+          "fish": 0,
+          "birds": 0,
+          "periscope": 0
+        },
+        "scenery_id": 1,
+        "scenery_tick": 21,
+        "scenery_selection": 0,
+        "packed_key_history": "0x9E93AEA3",
+        "previous_raw_key": 165,
+        "key_history": [
+          163,
+          174,
+          147,
+          158,
+          187
+        ],
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          }
+        ],
+        "random_cursor": "0x030A",
+        "watched_values": {
+          "0x0008DA": 0,
+          "0x01885D": 0,
+          "0x00062C": 0,
+          "0x00062D": 0,
+          "0x000903": 0,
+          "0x01885A": 0,
+          "0x01885B": 0,
+          "0x01885C": 0
+        }
+      },
+      "raw_observations": [
+        {
+          "observation_id": "trace.jsonl:1",
+          "event": "start",
+          "frame": 6561,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            4,
+            0
+          ],
+          "fight_seconds_bcd": 23,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9E93AEA3",
+          "key_history": [
+            163,
+            174,
+            147,
+            158,
+            187
+          ],
+          "previous_raw_key": 165,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:88",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x005E3C",
+          "instruction_executed": false,
+          "frame": 7396,
+          "elapsed_frames": 835,
+          "vpos": 276,
+          "hpos": 122,
+          "cpu_clock": 1051111940,
+          "sr": "0x2004",
+          "d": [
+            "0x00000000",
+            "0x00000001",
+            "0x01FF0000",
+            "0x00A00002",
+            "0x0FFE0000",
+            "0x00000000",
+            "0x0000FFFF",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00005CD0",
+            "0x00005CCD",
+            "0x00000695",
+            "0x000007D2",
+            "0x00000843",
+            "0x00000846",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            5,
+            2
+          ],
+          "fight_seconds_bcd": 0,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9E93AEA3",
+          "key_history": [
+            163,
+            174,
+            147,
+            158,
+            187
+          ],
+          "previous_raw_key": 165,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:89",
+          "event": "state_change",
+          "frame": 7396,
+          "elapsed_frames": 835,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            5,
+            2
+          ],
+          "fight_seconds_bcd": 0,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9E93AEA3",
+          "key_history": [
+            163,
+            174,
+            147,
+            158,
+            187
+          ],
+          "previous_raw_key": 165,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:90",
+          "event": "summary",
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            5,
+            2
+          ],
+          "fight_seconds_bcd": 0,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9E93AEA3",
+          "key_history": [
+            163,
+            174,
+            147,
+            158,
+            187
+          ],
+          "previous_raw_key": 165,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ],
+          "final_pc": "0x005E3C",
+          "finish_reason": "breakpoint",
+          "frames_executed": 835
+        }
+      ],
+      "raw_files": {
+        "trace.jsonl": {
+          "bytes": 69775,
+          "sha256": "10a9ec272dd46a9008652a6f478d99ed981c6d269203c23e5749d16333c12203"
+        },
+        "coverage.json": {
+          "bytes": 440009,
+          "sha256": "7266cfa512b0a2d88ebfbdadb8cd19c2a9806c918ede83672078775f587e6cc7"
+        },
+        "physical.jsonl": {
+          "bytes": 4565,
+          "sha256": "18eae80890e21ee105b4e2a066fce1001edc3f9378b3d18beaa8378ac983549f"
+        },
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "a65580cc12c5bdea0ff299d9ac6bf429035499b2e999fd30954cd71fde1d332e"
+        },
+        "command.json": {
+          "bytes": 498,
+          "sha256": "aa81935aa6c85761bcf2c41b56aea657cc491905d7ad274f8ab307674b480dda"
+        },
+        "invocation.json": {
+          "bytes": 685,
+          "sha256": "823b7ee775d8b18bb5cc8ea685377babe432c342d6592e4c48f96fefe320ab95"
+        }
+      },
+      "framebuffer": {
+        "bytes": 856383,
+        "sha256": "0e698c8fd837739ebc4aa619960edb5157f67be141a3701c840fbbe0d89b4b65",
+        "width": 912,
+        "height": 313,
+        "maximum": 255,
+        "raster_bytes": 856368,
+        "raster_sha256": "a2b18ee09f6a95ff7c4bc6033983df5d7a91a5d1863427cf03debe175deaa281"
+      },
+      "physical_validation": {
+        "passed": true,
+        "issues": []
+      }
+    },
+    "aux-round-six-points": {
+      "status": "complete_valid_ordinary_capture",
+      "dependency": null,
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "aux-round-six-points",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2788466,
+          "sha256": "e8513d2f2bcfc8f9927c2991b0c8e10776233bafbebba0396cd02bc9f726c624",
+          "project_path": "runtime/checkpoints/bomb-entry.vasnap"
+        },
+        "input": {
+          "bytes": 186,
+          "sha256": "6e4198d329d0a08634e0fe8d5c3dfbfdf9294934f0a120f68e9118b078e34230",
+          "project_path": "runtime/phase1/inputs/aux-keep-jumping.keys"
+        },
+        "config": {
+          "frames": 4000,
+          "sample_every": 10,
+          "max_stops": 20000,
+          "breakpoints": [
+            24124
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "exact_command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/checkpoints/bomb-entry.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-round-six-points",
+        "--frames",
+        "4000",
+        "--sample-every",
+        "10",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--input-script",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1/inputs/aux-keep-jumping.keys",
+        "--break-at",
+        "0x5E3C"
+      ],
+      "input_contents": "# Reapply the ordinary two-player Up inputs used in the R23 long-session run.\n# Restoring a checkpoint resets the emulator's external joystick positions.\n0 joy 1 PULL_UP\n0 joy 2 PULL_UP\n",
+      "initial_snapshot": {
+        "file": {
+          "bytes": 2788466,
+          "sha256": "e8513d2f2bcfc8f9927c2991b0c8e10776233bafbebba0396cd02bc9f726c624"
+        },
+        "state": {
+          "cpu_pc": "0x00C5AC",
+          "cpu_pc0": "0x00C5AC",
+          "cpu_clock": 1977890066,
+          "d": [
+            "0x000F0007",
+            "0x03FF0000",
+            "0x03FF0006",
+            "0x00A00001",
+            "0x00000000",
+            "0x00000000",
+            "0x00000007",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00006EEC",
+            "0x00070000",
+            "0x000007D2",
+            "0x00000820",
+            "0x0006AB2E",
+            "0x00000000",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "frame": 13918,
+          "vpos": 252,
+          "hpos": 11,
+          "game_mode": 7,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x06",
+          "fight_time_bcd": "0x30",
+          "auxiliary_hold": 0,
+          "auxiliary_id": 0,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 6,
+          "outcome_index": 10,
+          "standings": [
+            2,
+            0,
+            1
+          ],
+          "message_number_bcd": "0x05",
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 209,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x070000",
+          "display_framebuffer": "0x078000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "e660e02359b549fc0390b79074a6975a77779a319e02cb6f0beab96c0088337b"
+        }
+      },
+      "final_snapshot": {
+        "file": {
+          "bytes": 2795324,
+          "sha256": "c63617096bf954c143a70f43f0ae4d65b436ac684f5892cf0dafc56fd00b1ab2"
+        },
+        "state": {
+          "cpu_pc": "0x005E3C",
+          "cpu_pc0": "0x005E3C",
+          "cpu_clock": 2363477166,
+          "d": [
+            "0x00000006",
+            "0x00000003",
+            "0x00000001",
+            "0x00A00000",
+            "0x00000000",
+            "0x00000000",
+            "0x0000FFFF",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00005CD0",
+            "0x00005CCD",
+            "0x00000695",
+            "0x000007D2",
+            "0x00000843",
+            "0x00000846",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "frame": 16632,
+          "vpos": 80,
+          "hpos": 191,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "round_number_bcd": "0x07",
+          "fight_time_bcd": "0x11",
+          "auxiliary_hold": 0,
+          "auxiliary_id": 0,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 6,
+          "outcome_index": 10,
+          "standings": [
+            2,
+            0,
+            1
+          ],
+          "message_number_bcd": "0x05",
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 209,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x070000",
+          "display_framebuffer": "0x078000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "61a791b0f9af9db5ca619f0d5bd75aae01a9c4a7d1194a0ee9717e873c422ca1"
+        }
+      },
+      "coverage_counts": {
+        "0x001188": 0,
+        "0x00118E": 0,
+        "0x0011B8": 2714,
+        "0x0011BC": 2714,
+        "0x0011C0": 2714,
+        "0x0011D8": 0,
+        "0x001ED4": 0,
+        "0x001EDA": 0,
+        "0x001EE8": 0,
+        "0x001EEE": 0,
+        "0x001F08": 0,
+        "0x001F0E": 0,
+        "0x001F14": 0,
+        "0x001F1C": 0,
+        "0x001F3A": 0,
+        "0x001F46": 0,
+        "0x001F4A": 0,
+        "0x001FE0": 0,
+        "0x001FEA": 0,
+        "0x005E3C": 0,
+        "0x005ED2": 0,
+        "0x005ED8": 0,
+        "0x006012": 0,
+        "0x006016": 0,
+        "0x00602A": 0,
+        "0x00603C": 0,
+        "0x006040": 0,
+        "0x006044": 0,
+        "0x006048": 0,
+        "0x006548": 0,
+        "0x006558": 0,
+        "0x00655C": 0,
+        "0x006560": 0,
+        "0x006564": 0,
+        "0x00690C": 1862,
+        "0x00691E": 853,
+        "0x006924": 853,
+        "0x006932": 1009,
+        "0x006960": 0,
+        "0x00697E": 0,
+        "0x00B00A": 554
+      },
+      "target_dispatches": {
+        "0x001F08": 0,
+        "0x006044": 0,
+        "0x006560": 0
+      },
+      "summary": {
+        "event": "summary",
+        "core_version": "4.3.6",
+        "finish_reason": "breakpoint",
+        "frames_requested": 4000,
+        "frames_executed": 2714,
+        "compute_calls": 2715,
+        "elapsed_seconds": 7.69306911,
+        "frames_per_second": 352.78508,
+        "total_stops": 1,
+        "watch_stops": 0,
+        "breakpoint_stops": 1,
+        "known_writes": 0,
+        "random_samples": 0,
+        "unexpected_stops": 0,
+        "final_pc": "0x005E3C",
+        "inputs_scheduled": 0,
+        "inputs_pressed": 0,
+        "inputs_released": 0,
+        "joystick_events_applied": 2,
+        "key_down_sent": false,
+        "key_up_sent": false,
+        "game_mode": 3,
+        "human_flags": [
+          1,
+          1,
+          0
+        ],
+        "human_player_count": 2,
+        "human_player_mask": 3,
+        "round_points": [
+          0,
+          0,
+          6
+        ],
+        "last_nonzero_moves": [
+          1,
+          1,
+          0
+        ],
+        "round_number_bcd": 7,
+        "fight_seconds_bcd": 17,
+        "rounds_since_bonus": 1,
+        "next_bonus_is_bomb": 0,
+        "scenery_requests": {
+          "visitor": 0,
+          "fish": 0,
+          "birds": 0,
+          "periscope": 0
+        },
+        "scenery_id": 5,
+        "scenery_tick": 41,
+        "scenery_selection": 18,
+        "packed_key_history": "0x00000000",
+        "previous_raw_key": 209,
+        "key_history": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": -1,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": -1,
+            "fire": false
+          }
+        ],
+        "random_cursor": "0x1B78",
+        "watched_values": {
+          "0x0008DA": 3,
+          "0x01885D": 0,
+          "0x00062C": 0,
+          "0x00062D": 0,
+          "0x000903": 0,
+          "0x01885A": 0,
+          "0x01885B": 0,
+          "0x01885C": 0
+        }
+      },
+      "raw_observations": [
+        {
+          "observation_id": "trace.jsonl:1",
+          "event": "start",
+          "frame": 13918,
+          "game_mode": 7,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            0
+          ],
+          "fight_seconds_bcd": 48,
+          "round_number_bcd": 6,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 209,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:3",
+          "event": "joystick_event",
+          "elapsed_frames": 0,
+          "input_id": 0,
+          "port": 1,
+          "action": "PULL_UP",
+          "requested_frame": 0
+        },
+        {
+          "observation_id": "trace.jsonl:4",
+          "event": "joystick_event",
+          "elapsed_frames": 0,
+          "input_id": 1,
+          "port": 2,
+          "action": "PULL_UP",
+          "requested_frame": 0
+        },
+        {
+          "observation_id": "trace.jsonl:175",
+          "event": "state_change",
+          "frame": 15624,
+          "elapsed_frames": 1706,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            0
+          ],
+          "fight_seconds_bcd": 48,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 209,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:277",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x005E3C",
+          "instruction_executed": false,
+          "frame": 16632,
+          "elapsed_frames": 2714,
+          "vpos": 80,
+          "hpos": 191,
+          "cpu_clock": 2363477166,
+          "sr": "0x2000",
+          "d": [
+            "0x00000006",
+            "0x00000003",
+            "0x00000001",
+            "0x00A00000",
+            "0x00000000",
+            "0x00000000",
+            "0x0000FFFF",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00005CD0",
+            "0x00005CCD",
+            "0x00000695",
+            "0x000007D2",
+            "0x00000843",
+            "0x00000846",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 209,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:278",
+          "event": "state_change",
+          "frame": 16632,
+          "elapsed_frames": 2714,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 209,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:279",
+          "event": "summary",
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 209,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            }
+          ],
+          "final_pc": "0x005E3C",
+          "finish_reason": "breakpoint",
+          "frames_executed": 2714
+        }
+      ],
+      "raw_files": {
+        "trace.jsonl": {
+          "bytes": 208334,
+          "sha256": "3f806cd733989342064b9edd9e75ebb0a817e6a8c55184dc63edf39436397493"
+        },
+        "coverage.json": {
+          "bytes": 670997,
+          "sha256": "7c3d6ac53d637f2140bcd36872f05bebd088c391da840acb95967918f12cbf73"
+        },
+        "physical.jsonl": {
+          "bytes": 654,
+          "sha256": "95e3839ed4d247ab590ac2734e4347ded45b9bdcae09640961350a173b51870f"
+        },
+        "physical-summary.json": {
+          "bytes": 350,
+          "sha256": "84361bdf9e962e668871a2c59165cd570550a4f758bb9149959f521243a34fb5"
+        },
+        "command.json": {
+          "bytes": 615,
+          "sha256": "e52d77f3cdf841ed782827f0d39680530596f93f08e8f7b76c8f3a58ed6c8172"
+        },
+        "invocation.json": {
+          "bytes": 839,
+          "sha256": "af8be7f8a410139f6ce87cab28cdd9c15a4f2d56cc8e3c087570b8e4804d0ff3"
+        }
+      },
+      "framebuffer": {
+        "bytes": 856383,
+        "sha256": "0ce17d4afde12da8073ca471cad076dcc691beef6c3cf5776c60ee249575a7e0",
+        "width": 912,
+        "height": 313,
+        "maximum": 255,
+        "raster_bytes": 856368,
+        "raster_sha256": "9fd71c4c643ee862f8d14e95375612b14c35fd251915c5c37725a55e85d0c363"
+      },
+      "physical_validation": {
+        "passed": true,
+        "issues": []
+      }
+    },
+    "aux-recovery-arrival": {
+      "status": "complete_valid_ordinary_capture",
+      "dependency": "aux-round-six-points",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "aux-recovery-arrival",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2795324,
+          "sha256": "c63617096bf954c143a70f43f0ae4d65b436ac684f5892cf0dafc56fd00b1ab2",
+          "project_path": "runtime/phase1-evidence/aux-round-six-points/final.vasnap"
+        },
+        "input": {
+          "bytes": 240,
+          "sha256": "262a70d4fc82afb8c56beca14ff6045b4536e77af31ee604c86e295f922b9fd9",
+          "project_path": "runtime/phase1/inputs/aux-recovery-help.keys"
+        },
+        "config": {
+          "frames": 350,
+          "sample_every": 1,
+          "max_stops": 20000,
+          "breakpoints": [
+            25952
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "exact_command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-round-six-points/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-recovery-arrival",
+        "--frames",
+        "350",
+        "--sample-every",
+        "1",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--input-script",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1/inputs/aux-recovery-help.keys",
+        "--break-at",
+        "0x6560"
+      ],
+      "input_contents": "# Ordinary Help, requested immediately after a stopped round-recovery entry.\n# Phase 5 ms uses the existing keyboard serial-delivery convention.\n0 joy 1 PULL_UP\n0 joy 2 PULL_UP\n# frame raw_Amiga_key hold_nominal_frames phase_ms\n1 0x5F 10 5\n",
+      "initial_snapshot": {
+        "file": {
+          "bytes": 2795324,
+          "sha256": "c63617096bf954c143a70f43f0ae4d65b436ac684f5892cf0dafc56fd00b1ab2"
+        },
+        "state": {
+          "cpu_pc": "0x005E3C",
+          "cpu_pc0": "0x005E3C",
+          "cpu_clock": 2363477166,
+          "d": [
+            "0x00000006",
+            "0x00000003",
+            "0x00000001",
+            "0x00A00000",
+            "0x00000000",
+            "0x00000000",
+            "0x0000FFFF",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00005CD0",
+            "0x00005CCD",
+            "0x00000695",
+            "0x000007D2",
+            "0x00000843",
+            "0x00000846",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "frame": 16632,
+          "vpos": 80,
+          "hpos": 191,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "round_number_bcd": "0x07",
+          "fight_time_bcd": "0x11",
+          "auxiliary_hold": 0,
+          "auxiliary_id": 0,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 6,
+          "outcome_index": 10,
+          "standings": [
+            2,
+            0,
+            1
+          ],
+          "message_number_bcd": "0x05",
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 209,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x070000",
+          "display_framebuffer": "0x078000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "61a791b0f9af9db5ca619f0d5bd75aae01a9c4a7d1194a0ee9717e873c422ca1"
+        }
+      },
+      "final_snapshot": {
+        "file": {
+          "bytes": 2794447,
+          "sha256": "2e248a42d0e55aa21e335fe75f33705675c2746cc85b029b9cce2486a7d785b6"
+        },
+        "state": {
+          "cpu_pc": "0x006560",
+          "cpu_pc0": "0x006560",
+          "cpu_clock": 2363774200,
+          "d": [
+            "0x00030000",
+            "0x0000007E",
+            "0x000F0079",
+            "0x00020004",
+            "0x00000002",
+            "0x00000000",
+            "0x00000009",
+            "0x0000000C"
+          ],
+          "a": [
+            "0x00077C74",
+            "0x00070000",
+            "0x000000A0",
+            "0x0001C62A",
+            "0x00068672",
+            "0x00000000",
+            "0x00000609",
+            "0x000004F8"
+          ],
+          "frame": 16634,
+          "vpos": 109,
+          "hpos": 23,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "round_number_bcd": "0x07",
+          "fight_time_bcd": "0x11",
+          "auxiliary_hold": 250,
+          "auxiliary_id": 3,
+          "warning_count": 0,
+          "scene_hold": 98,
+          "scene_message_id": 255,
+          "round_result_message_id": 6,
+          "outcome_index": 10,
+          "standings": [
+            2,
+            0,
+            1
+          ],
+          "message_number_bcd": "0x05",
+          "packed_key_history": "0x00000062",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x070000",
+          "display_framebuffer": "0x078000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "958530d73f40d5213a5c3bb527cc5530142549d95c4fabb22e1a30c795dcda43"
+        }
+      },
+      "coverage_counts": {
+        "0x001188": 0,
+        "0x00118E": 0,
+        "0x0011B8": 2,
+        "0x0011BC": 2,
+        "0x0011C0": 2,
+        "0x0011D8": 0,
+        "0x001ED4": 0,
+        "0x001EDA": 0,
+        "0x001EE8": 0,
+        "0x001EEE": 0,
+        "0x001F08": 0,
+        "0x001F0E": 0,
+        "0x001F14": 0,
+        "0x001F1C": 0,
+        "0x001F3A": 0,
+        "0x001F46": 0,
+        "0x001F4A": 0,
+        "0x001FE0": 0,
+        "0x001FEA": 0,
+        "0x005E3C": 1,
+        "0x005ED2": 1,
+        "0x005ED8": 0,
+        "0x006012": 0,
+        "0x006016": 0,
+        "0x00602A": 0,
+        "0x00603C": 0,
+        "0x006040": 0,
+        "0x006044": 0,
+        "0x006048": 0,
+        "0x006548": 1,
+        "0x006558": 1,
+        "0x00655C": 1,
+        "0x006560": 0,
+        "0x006564": 0,
+        "0x00690C": 2,
+        "0x00691E": 2,
+        "0x006924": 2,
+        "0x006932": 2,
+        "0x006960": 1,
+        "0x00697E": 1,
+        "0x00B00A": 1
+      },
+      "target_dispatches": {
+        "0x001F08": 0,
+        "0x006044": 0,
+        "0x006560": 0
+      },
+      "summary": {
+        "event": "summary",
+        "core_version": "4.3.6",
+        "finish_reason": "breakpoint",
+        "frames_requested": 350,
+        "frames_executed": 2,
+        "compute_calls": 3,
+        "elapsed_seconds": 0.007062591,
+        "frames_per_second": 283.182192,
+        "total_stops": 1,
+        "watch_stops": 0,
+        "breakpoint_stops": 1,
+        "known_writes": 0,
+        "random_samples": 0,
+        "unexpected_stops": 0,
+        "final_pc": "0x006560",
+        "inputs_scheduled": 1,
+        "inputs_pressed": 1,
+        "inputs_released": 0,
+        "joystick_events_applied": 2,
+        "key_down_sent": true,
+        "key_up_sent": false,
+        "game_mode": 3,
+        "human_flags": [
+          1,
+          1,
+          0
+        ],
+        "human_player_count": 2,
+        "human_player_mask": 3,
+        "round_points": [
+          0,
+          0,
+          6
+        ],
+        "last_nonzero_moves": [
+          1,
+          1,
+          0
+        ],
+        "round_number_bcd": 7,
+        "fight_seconds_bcd": 17,
+        "rounds_since_bonus": 1,
+        "next_bonus_is_bomb": 0,
+        "scenery_requests": {
+          "visitor": 0,
+          "fish": 0,
+          "birds": 0,
+          "periscope": 0
+        },
+        "scenery_id": 5,
+        "scenery_tick": 43,
+        "scenery_selection": 18,
+        "packed_key_history": "0x00000062",
+        "previous_raw_key": 95,
+        "key_history": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": -1,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": -1,
+            "fire": false
+          }
+        ],
+        "random_cursor": "0x1B7D",
+        "watched_values": {
+          "0x0008DA": 3,
+          "0x01885D": 0,
+          "0x00062C": 0,
+          "0x00062D": 0,
+          "0x000903": 0,
+          "0x01885A": 0,
+          "0x01885B": 0,
+          "0x01885C": 0
+        }
+      },
+      "raw_observations": [
+        {
+          "observation_id": "trace.jsonl:1",
+          "event": "start",
+          "frame": 16632,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 209,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:3",
+          "event": "joystick_event",
+          "elapsed_frames": 0,
+          "input_id": 0,
+          "port": 1,
+          "action": "PULL_UP",
+          "requested_frame": 0
+        },
+        {
+          "observation_id": "trace.jsonl:4",
+          "event": "joystick_event",
+          "elapsed_frames": 0,
+          "input_id": 1,
+          "port": 2,
+          "action": "PULL_UP",
+          "requested_frame": 0
+        },
+        {
+          "observation_id": "trace.jsonl:8",
+          "event": "key_down",
+          "elapsed_frames": 2,
+          "input_id": 0,
+          "key": 95
+        },
+        {
+          "observation_id": "trace.jsonl:12",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x006560",
+          "instruction_executed": false,
+          "frame": 16634,
+          "elapsed_frames": 2,
+          "vpos": 109,
+          "hpos": 23,
+          "cpu_clock": 2363774200,
+          "sr": "0x2000",
+          "d": [
+            "0x00030000",
+            "0x0000007E",
+            "0x000F0079",
+            "0x00020004",
+            "0x00000002",
+            "0x00000000",
+            "0x00000009",
+            "0x0000000C"
+          ],
+          "a": [
+            "0x00077C74",
+            "0x00070000",
+            "0x000000A0",
+            "0x0001C62A",
+            "0x00068672",
+            "0x00000000",
+            "0x00000609",
+            "0x000004F8"
+          ],
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000062",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:13",
+          "event": "summary",
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000062",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            }
+          ],
+          "final_pc": "0x006560",
+          "finish_reason": "breakpoint",
+          "frames_executed": 2
+        }
+      ],
+      "raw_files": {
+        "trace.jsonl": {
+          "bytes": 8857,
+          "sha256": "7938327a0641db2e1ace9a474caff711db23a62a6ff7b6cd08d8c884244c8bfc"
+        },
+        "coverage.json": {
+          "bytes": 271083,
+          "sha256": "9f40cb363a0b9d6871a773514afc99898339140723c4dcb3f7f8f6065ffe779f"
+        },
+        "physical.jsonl": {
+          "bytes": 645,
+          "sha256": "18cd7842a84781006d6fedfdb434c7cb50878e203b631f26e5af1e457beb91af"
+        },
+        "physical-summary.json": {
+          "bytes": 341,
+          "sha256": "97b61d04346bbd25375149a9c2c7970e0fad0cf7a2b13fc0074ebd9f6cb7f9f9"
+        },
+        "command.json": {
+          "bytes": 634,
+          "sha256": "076f90f133af5bc34713cf4ab18ef516d7ebf722e779fe71bb50de0ab8e733df"
+        },
+        "invocation.json": {
+          "bytes": 858,
+          "sha256": "4c60265b0ee761a15d04a0e229ace14c0023f948e29332d244b94dcd5817ab24"
+        }
+      },
+      "framebuffer": {
+        "bytes": 856383,
+        "sha256": "6361091681b09a916b36ce4346b496d9eba822dd0ba46309e1302f6640c70481",
+        "width": 912,
+        "height": 313,
+        "maximum": 255,
+        "raster_bytes": 856368,
+        "raster_sha256": "c388d587f6e3d58aec883175a63a4eaf74f8241799755486d713150536d232a4"
+      },
+      "physical_validation": {
+        "passed": true,
+        "issues": []
+      }
+    },
+    "aux-time-award-arrival": {
+      "status": "complete_valid_ordinary_capture",
+      "dependency": "aux-recovery-arrival",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "aux-time-award-arrival",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2794447,
+          "sha256": "2e248a42d0e55aa21e335fe75f33705675c2746cc85b029b9cce2486a7d785b6",
+          "project_path": "runtime/phase1-evidence/aux-recovery-arrival/final.vasnap"
+        },
+        "input": {
+          "bytes": 186,
+          "sha256": "6e4198d329d0a08634e0fe8d5c3dfbfdf9294934f0a120f68e9118b078e34230",
+          "project_path": "runtime/phase1/inputs/aux-keep-jumping.keys"
+        },
+        "config": {
+          "frames": 900,
+          "sample_every": 5,
+          "max_stops": 20000,
+          "breakpoints": [
+            24644
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "exact_command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-recovery-arrival/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-time-award-arrival",
+        "--frames",
+        "900",
+        "--sample-every",
+        "5",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--input-script",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1/inputs/aux-keep-jumping.keys",
+        "--break-at",
+        "0x6044"
+      ],
+      "input_contents": "# Reapply the ordinary two-player Up inputs used in the R23 long-session run.\n# Restoring a checkpoint resets the emulator's external joystick positions.\n0 joy 1 PULL_UP\n0 joy 2 PULL_UP\n",
+      "initial_snapshot": {
+        "file": {
+          "bytes": 2794447,
+          "sha256": "2e248a42d0e55aa21e335fe75f33705675c2746cc85b029b9cce2486a7d785b6"
+        },
+        "state": {
+          "cpu_pc": "0x006560",
+          "cpu_pc0": "0x006560",
+          "cpu_clock": 2363774200,
+          "d": [
+            "0x00030000",
+            "0x0000007E",
+            "0x000F0079",
+            "0x00020004",
+            "0x00000002",
+            "0x00000000",
+            "0x00000009",
+            "0x0000000C"
+          ],
+          "a": [
+            "0x00077C74",
+            "0x00070000",
+            "0x000000A0",
+            "0x0001C62A",
+            "0x00068672",
+            "0x00000000",
+            "0x00000609",
+            "0x000004F8"
+          ],
+          "frame": 16634,
+          "vpos": 109,
+          "hpos": 23,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "round_number_bcd": "0x07",
+          "fight_time_bcd": "0x11",
+          "auxiliary_hold": 250,
+          "auxiliary_id": 3,
+          "warning_count": 0,
+          "scene_hold": 98,
+          "scene_message_id": 255,
+          "round_result_message_id": 6,
+          "outcome_index": 10,
+          "standings": [
+            2,
+            0,
+            1
+          ],
+          "message_number_bcd": "0x05",
+          "packed_key_history": "0x00000062",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x070000",
+          "display_framebuffer": "0x078000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "958530d73f40d5213a5c3bb527cc5530142549d95c4fabb22e1a30c795dcda43"
+        }
+      },
+      "final_snapshot": {
+        "file": {
+          "bytes": 2792408,
+          "sha256": "866c247fd2b407e51d0cae38f325ab4fa7f53d40a2508ad67871abe173e78884"
+        },
+        "state": {
+          "cpu_pc": "0x006044",
+          "cpu_pc0": "0x006044",
+          "cpu_clock": 2396686906,
+          "d": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000078",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000005",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00077C74",
+            "0x00070000",
+            "0x000008A1",
+            "0x00008218",
+            "0x000008A9",
+            "0x00000000",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "frame": 16865,
+          "vpos": 301,
+          "hpos": 11,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "round_number_bcd": "0x07",
+          "fight_time_bcd": "0x11",
+          "auxiliary_hold": 250,
+          "auxiliary_id": 3,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 16,
+          "round_result_message_id": 6,
+          "outcome_index": 10,
+          "standings": [
+            2,
+            0,
+            1
+          ],
+          "message_number_bcd": "0x11",
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "fight_speed_selection": 2,
+          "small_text_color": 4,
+          "edge_highlight_mask": 65535,
+          "draw_framebuffer": "0x070000",
+          "display_framebuffer": "0x078000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "cdc1316f521eba1dbbedd46c54792334b03e90a4d5488bc98b009cb60ea25518"
+        }
+      },
+      "coverage_counts": {
+        "0x001188": 0,
+        "0x00118E": 0,
+        "0x0011B8": 231,
+        "0x0011BC": 231,
+        "0x0011C0": 231,
+        "0x0011D8": 0,
+        "0x001ED4": 25,
+        "0x001EDA": 25,
+        "0x001EE8": 25,
+        "0x001EEE": 25,
+        "0x001F08": 0,
+        "0x001F0E": 0,
+        "0x001F14": 25,
+        "0x001F1C": 46,
+        "0x001F3A": 0,
+        "0x001F46": 0,
+        "0x001F4A": 0,
+        "0x001FE0": 46,
+        "0x001FEA": 46,
+        "0x005E3C": 0,
+        "0x005ED2": 20,
+        "0x005ED8": 21,
+        "0x006012": 1,
+        "0x006016": 1,
+        "0x00602A": 1,
+        "0x00603C": 1,
+        "0x006040": 1,
+        "0x006044": 0,
+        "0x006048": 0,
+        "0x006548": 20,
+        "0x006558": 20,
+        "0x00655C": 20,
+        "0x006560": 21,
+        "0x006564": 21,
+        "0x00690C": 228,
+        "0x00691E": 0,
+        "0x006924": 0,
+        "0x006932": 0,
+        "0x006960": 0,
+        "0x00697E": 0,
+        "0x00B00A": 46
+      },
+      "target_dispatches": {
+        "0x001F08": 0,
+        "0x006044": 0,
+        "0x006560": 21
+      },
+      "summary": {
+        "event": "summary",
+        "core_version": "4.3.6",
+        "finish_reason": "breakpoint",
+        "frames_requested": 900,
+        "frames_executed": 231,
+        "compute_calls": 234,
+        "elapsed_seconds": 0.589680174,
+        "frames_per_second": 391.737776,
+        "total_stops": 3,
+        "watch_stops": 2,
+        "breakpoint_stops": 1,
+        "known_writes": 2,
+        "random_samples": 0,
+        "unexpected_stops": 0,
+        "final_pc": "0x006044",
+        "inputs_scheduled": 0,
+        "inputs_pressed": 0,
+        "inputs_released": 0,
+        "joystick_events_applied": 2,
+        "key_down_sent": false,
+        "key_up_sent": false,
+        "game_mode": 3,
+        "human_flags": [
+          1,
+          1,
+          0
+        ],
+        "human_player_count": 2,
+        "human_player_mask": 3,
+        "round_points": [
+          0,
+          0,
+          6
+        ],
+        "last_nonzero_moves": [
+          1,
+          1,
+          0
+        ],
+        "round_number_bcd": 7,
+        "fight_seconds_bcd": 17,
+        "rounds_since_bonus": 1,
+        "next_bonus_is_bomb": 0,
+        "scenery_requests": {
+          "visitor": 0,
+          "fish": 0,
+          "birds": 0,
+          "periscope": 0
+        },
+        "scenery_id": 4,
+        "scenery_tick": 18,
+        "scenery_selection": 28,
+        "packed_key_history": "0x00000000",
+        "previous_raw_key": 95,
+        "key_history": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": -1,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": -1,
+            "fire": false
+          }
+        ],
+        "random_cursor": "0x1CD9",
+        "watched_values": {
+          "0x0008DA": 3,
+          "0x01885D": 0,
+          "0x00062C": 0,
+          "0x00062D": 0,
+          "0x000903": 0,
+          "0x01885A": 0,
+          "0x01885B": 0,
+          "0x01885C": 0
+        }
+      },
+      "raw_observations": [
+        {
+          "observation_id": "trace.jsonl:1",
+          "event": "start",
+          "frame": 16634,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000062",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:3",
+          "event": "joystick_event",
+          "elapsed_frames": 0,
+          "input_id": 0,
+          "port": 1,
+          "action": "PULL_UP",
+          "requested_frame": 0
+        },
+        {
+          "observation_id": "trace.jsonl:4",
+          "event": "joystick_event",
+          "elapsed_frames": 0,
+          "input_id": 1,
+          "port": 2,
+          "action": "PULL_UP",
+          "requested_frame": 0
+        },
+        {
+          "observation_id": "trace.jsonl:53",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x006044",
+          "instruction_executed": false,
+          "frame": 16865,
+          "elapsed_frames": 231,
+          "vpos": 301,
+          "hpos": 11,
+          "cpu_clock": 2396686906,
+          "sr": "0x2000",
+          "d": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000078",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000005",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00077C74",
+            "0x00070000",
+            "0x000008A1",
+            "0x00008218",
+            "0x000008A9",
+            "0x00000000",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:54",
+          "event": "summary",
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            }
+          ],
+          "final_pc": "0x006044",
+          "finish_reason": "breakpoint",
+          "frames_executed": 231
+        }
+      ],
+      "raw_files": {
+        "trace.jsonl": {
+          "bytes": 41257,
+          "sha256": "05e9e76f17fd04710b171f3b54e8da3480f3f1a27c5de6a6d41cc8a6d6e533c3"
+        },
+        "coverage.json": {
+          "bytes": 423364,
+          "sha256": "1b7fdf466ffe76c73a5121283f68d3a8c9d983f9ad48bb10f81ffda169407051"
+        },
+        "physical.jsonl": {
+          "bytes": 4545,
+          "sha256": "fb8d3b238ff5ef5a3e0f888e2fb44db4df7a5d884ab36213ada8705f4fa99538"
+        },
+        "physical-summary.json": {
+          "bytes": 347,
+          "sha256": "06203aca06dfed2c4032594a71f57fc0bf12ecdd1a6c561ebf12f686233d3cab"
+        },
+        "command.json": {
+          "bytes": 635,
+          "sha256": "72bcac3cef3c1b90e99db1cc64f4d78074389f30d447c2aece9364f30137c425"
+        },
+        "invocation.json": {
+          "bytes": 859,
+          "sha256": "6977a1ee47d49965c8878474c5377cf9f4fe41a9be68038048e26105260862d0"
+        }
+      },
+      "framebuffer": {
+        "bytes": 856383,
+        "sha256": "1238f84922c64b499d9d1ff6928ae6e24f16a6e9bcb9e9012fb8aedadd3dee1b",
+        "width": 912,
+        "height": 313,
+        "maximum": 255,
+        "raster_bytes": 856368,
+        "raster_sha256": "1014dd92cd3496c518487ad3308659e3666387c773ae26042bfba95e491d09a1"
+      },
+      "physical_validation": {
+        "passed": true,
+        "issues": []
+      },
+      "framebuffer_png": {
+        "bytes": 26774,
+        "sha256": "02369d3febff1edf3002089d7fc20c91dfe850037d97acd2d57fb4df8ce4834f"
+      }
+    },
+    "aux-time-award-render": {
+      "status": "complete_valid_ordinary_capture",
+      "dependency": "aux-time-award-arrival",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "aux-time-award-render",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2792408,
+          "sha256": "866c247fd2b407e51d0cae38f325ab4fa7f53d40a2508ad67871abe173e78884",
+          "project_path": "runtime/phase1-evidence/aux-time-award-arrival/final.vasnap"
+        },
+        "input": {
+          "bytes": 186,
+          "sha256": "6e4198d329d0a08634e0fe8d5c3dfbfdf9294934f0a120f68e9118b078e34230",
+          "project_path": "runtime/phase1/inputs/aux-keep-jumping.keys"
+        },
+        "config": {
+          "frames": 30,
+          "sample_every": 1,
+          "max_stops": 20000,
+          "breakpoints": [
+            24644
+          ],
+          "resume_breakpoints": true,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "exact_command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-time-award-arrival/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-time-award-render",
+        "--frames",
+        "30",
+        "--sample-every",
+        "1",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--input-script",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1/inputs/aux-keep-jumping.keys",
+        "--break-at",
+        "0x6044",
+        "--resume-breakpoints"
+      ],
+      "input_contents": "# Reapply the ordinary two-player Up inputs used in the R23 long-session run.\n# Restoring a checkpoint resets the emulator's external joystick positions.\n0 joy 1 PULL_UP\n0 joy 2 PULL_UP\n",
+      "initial_snapshot": {
+        "file": {
+          "bytes": 2792408,
+          "sha256": "866c247fd2b407e51d0cae38f325ab4fa7f53d40a2508ad67871abe173e78884"
+        },
+        "state": {
+          "cpu_pc": "0x006044",
+          "cpu_pc0": "0x006044",
+          "cpu_clock": 2396686906,
+          "d": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000078",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000005",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00077C74",
+            "0x00070000",
+            "0x000008A1",
+            "0x00008218",
+            "0x000008A9",
+            "0x00000000",
+            "0x00000609",
+            "0x000004FC"
+          ],
+          "frame": 16865,
+          "vpos": 301,
+          "hpos": 11,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "round_number_bcd": "0x07",
+          "fight_time_bcd": "0x11",
+          "auxiliary_hold": 250,
+          "auxiliary_id": 3,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 16,
+          "round_result_message_id": 6,
+          "outcome_index": 10,
+          "standings": [
+            2,
+            0,
+            1
+          ],
+          "message_number_bcd": "0x11",
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "fight_speed_selection": 2,
+          "small_text_color": 4,
+          "edge_highlight_mask": 65535,
+          "draw_framebuffer": "0x070000",
+          "display_framebuffer": "0x078000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "cdc1316f521eba1dbbedd46c54792334b03e90a4d5488bc98b009cb60ea25518"
+        }
+      },
+      "final_snapshot": {
+        "file": {
+          "bytes": 2793719,
+          "sha256": "4d8aeceafb30ee3964ae242df66e88175a2cbb60861ab0d8d019ca9c12157d06"
+        },
+        "state": {
+          "cpu_pc": "0x001984",
+          "cpu_pc0": "0x001984",
+          "cpu_clock": 2400813366,
+          "d": [
+            "0x000000FF",
+            "0x0000FF00",
+            "0x000000FF",
+            "0x00000009",
+            "0x00000000",
+            "0x00000000",
+            "0xFFFFFFFF",
+            "0x00000000"
+          ],
+          "a": [
+            "0x00075015",
+            "0x00077D1A",
+            "0x000000A0",
+            "0x0001C636",
+            "0x00068B2A",
+            "0x00073C1A",
+            "0x00000609",
+            "0x000004DA"
+          ],
+          "frame": 16895,
+          "vpos": 0,
+          "hpos": 38,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "round_number_bcd": "0x07",
+          "fight_time_bcd": "0x11",
+          "auxiliary_hold": 250,
+          "auxiliary_id": 3,
+          "warning_count": 0,
+          "scene_hold": 23,
+          "scene_message_id": 16,
+          "round_result_message_id": 6,
+          "outcome_index": 10,
+          "standings": [
+            2,
+            0,
+            1
+          ],
+          "message_number_bcd": "0x11",
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "fight_speed_selection": 2,
+          "small_text_color": 4,
+          "edge_highlight_mask": 65535,
+          "draw_framebuffer": "0x070000",
+          "display_framebuffer": "0x078000",
+          "late_raster_color_15": "0x0333",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "2c4b15bce4de47e45b86b96cfed99485320afeb5adbe4e57ef8f84d175e537a9"
+        }
+      },
+      "coverage_counts": {
+        "0x001188": 0,
+        "0x00118E": 0,
+        "0x0011B8": 29,
+        "0x0011BC": 29,
+        "0x0011C0": 29,
+        "0x0011D8": 0,
+        "0x001ED4": 5,
+        "0x001EDA": 5,
+        "0x001EE8": 5,
+        "0x001EEE": 5,
+        "0x001F08": 0,
+        "0x001F0E": 0,
+        "0x001F14": 5,
+        "0x001F1C": 6,
+        "0x001F3A": 0,
+        "0x001F46": 0,
+        "0x001F4A": 0,
+        "0x001FE0": 6,
+        "0x001FEA": 6,
+        "0x005E3C": 0,
+        "0x005ED2": 0,
+        "0x005ED8": 0,
+        "0x006012": 0,
+        "0x006016": 0,
+        "0x00602A": 0,
+        "0x00603C": 0,
+        "0x006040": 0,
+        "0x006044": 1,
+        "0x006048": 1,
+        "0x006548": 0,
+        "0x006558": 0,
+        "0x00655C": 0,
+        "0x006560": 0,
+        "0x006564": 0,
+        "0x00690C": 29,
+        "0x00691E": 0,
+        "0x006924": 0,
+        "0x006932": 0,
+        "0x006960": 0,
+        "0x00697E": 0,
+        "0x00B00A": 5
+      },
+      "target_dispatches": {
+        "0x001F08": 0,
+        "0x006044": 1,
+        "0x006560": 0
+      },
+      "summary": {
+        "event": "summary",
+        "core_version": "4.3.6",
+        "finish_reason": "frame_limit",
+        "frames_requested": 30,
+        "frames_executed": 30,
+        "compute_calls": 30,
+        "elapsed_seconds": 0.059466177,
+        "frames_per_second": 504.488459,
+        "total_stops": 0,
+        "watch_stops": 0,
+        "breakpoint_stops": 0,
+        "known_writes": 0,
+        "random_samples": 0,
+        "unexpected_stops": 0,
+        "final_pc": "0x001984",
+        "inputs_scheduled": 0,
+        "inputs_pressed": 0,
+        "inputs_released": 0,
+        "joystick_events_applied": 2,
+        "key_down_sent": false,
+        "key_up_sent": false,
+        "game_mode": 3,
+        "human_flags": [
+          1,
+          1,
+          0
+        ],
+        "human_player_count": 2,
+        "human_player_mask": 3,
+        "round_points": [
+          0,
+          0,
+          6
+        ],
+        "last_nonzero_moves": [
+          1,
+          1,
+          0
+        ],
+        "round_number_bcd": 7,
+        "fight_seconds_bcd": 17,
+        "rounds_since_bonus": 1,
+        "next_bonus_is_bomb": 0,
+        "scenery_requests": {
+          "visitor": 0,
+          "fish": 0,
+          "birds": 0,
+          "periscope": 0
+        },
+        "scenery_id": 4,
+        "scenery_tick": 47,
+        "scenery_selection": 28,
+        "packed_key_history": "0x00000000",
+        "previous_raw_key": 95,
+        "key_history": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": -1,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": -1,
+            "fire": false
+          }
+        ],
+        "random_cursor": "0x1CD9",
+        "watched_values": {
+          "0x0008DA": 3,
+          "0x01885D": 0,
+          "0x00062C": 0,
+          "0x00062D": 0,
+          "0x000903": 0,
+          "0x01885A": 0,
+          "0x01885B": 0,
+          "0x01885C": 0
+        }
+      },
+      "raw_observations": [
+        {
+          "observation_id": "trace.jsonl:1",
+          "event": "start",
+          "frame": 16865,
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:3",
+          "event": "joystick_event",
+          "elapsed_frames": 0,
+          "input_id": 0,
+          "port": 1,
+          "action": "PULL_UP",
+          "requested_frame": 0
+        },
+        {
+          "observation_id": "trace.jsonl:4",
+          "event": "joystick_event",
+          "elapsed_frames": 0,
+          "input_id": 1,
+          "port": 2,
+          "action": "PULL_UP",
+          "requested_frame": 0
+        },
+        {
+          "observation_id": "trace.jsonl:35",
+          "event": "summary",
+          "game_mode": 3,
+          "human_flags": [
+            1,
+            1,
+            0
+          ],
+          "human_player_count": 2,
+          "round_points": [
+            0,
+            0,
+            6
+          ],
+          "fight_seconds_bcd": 17,
+          "round_number_bcd": 7,
+          "last_nonzero_moves": [
+            1,
+            1,
+            0
+          ],
+          "packed_key_history": "0x00000000",
+          "key_history": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "previous_raw_key": 95,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -1,
+              "fire": false
+            }
+          ],
+          "final_pc": "0x001984",
+          "finish_reason": "frame_limit",
+          "frames_executed": 30
+        }
+      ],
+      "raw_files": {
+        "trace.jsonl": {
+          "bytes": 25719,
+          "sha256": "3d27d9faa17a831df4e6485e2f2bde546179cdcab149d0194fb01c9123ecfb20"
+        },
+        "coverage.json": {
+          "bytes": 295111,
+          "sha256": "56f3dc3dce20fedf9ac64a0f49c5f5c88cefb8104627d3aeaa6d3646132a4765"
+        },
+        "physical.jsonl": {
+          "bytes": 649,
+          "sha256": "2b0eb71701c574d31ff4ff3d56ae69415173aa986cbfbca1dc1e3394d84d2585"
+        },
+        "physical-summary.json": {
+          "bytes": 345,
+          "sha256": "137044cdee5e1e0b5a645d5b27dd7651e2d34e73479a548983c6667a0bab52af"
+        },
+        "command.json": {
+          "bytes": 661,
+          "sha256": "3f08955d8fdae11dee3c138337a1e5994b7a0f1d4dedd28a593450cae7a7aadc"
+        },
+        "invocation.json": {
+          "bytes": 858,
+          "sha256": "be03918e1caa612685e42eafca35ce2dfe629b33a4f927de4dd065b2b20a8ff6"
+        }
+      },
+      "framebuffer": {
+        "bytes": 856383,
+        "sha256": "fb16fc5b554170bd2c79fb5f1e6a44999f9b1df77a8e7132b9261e88f65febfe",
+        "width": 912,
+        "height": 313,
+        "maximum": 255,
+        "raster_bytes": 856368,
+        "raster_sha256": "61407cfe38cac0e39a435bf22a39330fcf9fe4cf5abb8ce8c7a62ebd39b3e4b9"
+      },
+      "physical_validation": {
+        "passed": true,
+        "issues": []
+      },
+      "framebuffer_png": {
+        "bytes": 26401,
+        "sha256": "ccd912da6592e64e80a35f4a2bf75a5e040c24064c33277bef8995b32a27c294"
+      }
+    },
+    "aux-shadow-before-filter": {
+      "status": "complete_valid_ordinary_capture",
+      "dependency": "aux-shadow-arrival",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "aux-shadow-before-filter",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2789762,
+          "sha256": "fdd8375ea533d203ed01ce3885bcb0359160b15d0b5c40359a128a49f71b8056",
+          "project_path": "runtime/phase1-evidence/aux-shadow-arrival/final.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 40,
+          "sample_every": 1,
+          "max_stops": 20000,
+          "breakpoints": [
+            7950
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "exact_command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-shadow-arrival/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-shadow-before-filter",
+        "--frames",
+        "40",
+        "--sample-every",
+        "1",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--break-at",
+        "0x1F0E"
+      ],
+      "input_contents": null,
+      "initial_snapshot": {
+        "file": {
+          "bytes": 2789762,
+          "sha256": "fdd8375ea533d203ed01ce3885bcb0359160b15d0b5c40359a128a49f71b8056"
+        },
+        "state": {
+          "cpu_pc": "0x001F08",
+          "cpu_pc0": "0x001F08",
+          "cpu_clock": 872317766,
+          "d": [
+            "0x00000013",
+            "0x00000000",
+            "0x001F0000",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x00002484",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "frame": 6138,
+          "vpos": 210,
+          "hpos": 175,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x25",
+          "auxiliary_hold": 243,
+          "auxiliary_id": 19,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 0,
+          "standings": [
+            0,
+            0,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "fight_speed_selection": 2,
+          "small_text_color": 0,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0444",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "e54e2eaae6ba21855c80b8b06afa28d164b8a38fafb54852a828052454ea3d43"
+        }
+      },
+      "final_snapshot": {
+        "file": {
+          "bytes": 2789877,
+          "sha256": "a4800ab4980585da0f858682a871c997e82b10bfd0318e25bf484155be057dab"
+        },
+        "state": {
+          "cpu_pc": "0x001F0E",
+          "cpu_pc0": "0x001F0E",
+          "cpu_clock": 872425730,
+          "d": [
+            "0x0000009B",
+            "0x000003C0",
+            "0x001F0027",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x000023C6",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "frame": 6139,
+          "vpos": 135,
+          "hpos": 131,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x25",
+          "auxiliary_hold": 242,
+          "auxiliary_id": 19,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 0,
+          "standings": [
+            0,
+            0,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "fight_speed_selection": 2,
+          "small_text_color": 15,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0444",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "42eddb50bd9b7e6a728d313eebcde7dec22e93d4a7dde270cba7025646ceb775"
+        }
+      },
+      "coverage_counts": {
+        "0x001188": 0,
+        "0x00118E": 0,
+        "0x0011B8": 1,
+        "0x0011BC": 1,
+        "0x0011C0": 1,
+        "0x0011D8": 1,
+        "0x001ED4": 0,
+        "0x001EDA": 0,
+        "0x001EE8": 0,
+        "0x001EEE": 0,
+        "0x001F08": 1,
+        "0x001F0E": 0,
+        "0x001F14": 0,
+        "0x001F1C": 1,
+        "0x001F3A": 0,
+        "0x001F46": 0,
+        "0x001F4A": 0,
+        "0x001FE0": 0,
+        "0x001FEA": 0,
+        "0x005E3C": 0,
+        "0x005ED2": 0,
+        "0x005ED8": 0,
+        "0x006012": 0,
+        "0x006016": 0,
+        "0x00602A": 0,
+        "0x00603C": 0,
+        "0x006040": 0,
+        "0x006044": 0,
+        "0x006048": 0,
+        "0x006548": 0,
+        "0x006558": 0,
+        "0x00655C": 0,
+        "0x006560": 0,
+        "0x006564": 0,
+        "0x00690C": 1,
+        "0x00691E": 0,
+        "0x006924": 0,
+        "0x006932": 0,
+        "0x006960": 0,
+        "0x00697E": 0,
+        "0x00B00A": 0
+      },
+      "target_dispatches": {
+        "0x001F08": 1,
+        "0x006044": 0,
+        "0x006560": 0
+      },
+      "summary": {
+        "event": "summary",
+        "core_version": "4.3.6",
+        "finish_reason": "breakpoint",
+        "frames_requested": 40,
+        "frames_executed": 1,
+        "compute_calls": 2,
+        "elapsed_seconds": 0.002213224,
+        "frames_per_second": 451.829548,
+        "total_stops": 1,
+        "watch_stops": 0,
+        "breakpoint_stops": 1,
+        "known_writes": 0,
+        "random_samples": 0,
+        "unexpected_stops": 0,
+        "final_pc": "0x001F0E",
+        "inputs_scheduled": 0,
+        "inputs_pressed": 0,
+        "inputs_released": 0,
+        "joystick_events_applied": 0,
+        "key_down_sent": false,
+        "key_up_sent": false,
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "round_points": [
+          0,
+          2,
+          0
+        ],
+        "last_nonzero_moves": [
+          0,
+          0,
+          0
+        ],
+        "round_number_bcd": 1,
+        "fight_seconds_bcd": 37,
+        "rounds_since_bonus": 1,
+        "next_bonus_is_bomb": 0,
+        "scenery_requests": {
+          "visitor": 0,
+          "fish": 0,
+          "birds": 0,
+          "periscope": 0
+        },
+        "scenery_id": 1,
+        "scenery_tick": 44,
+        "scenery_selection": 3,
+        "packed_key_history": "0x9FA69E00",
+        "previous_raw_key": 54,
+        "key_history": [
+          0,
+          158,
+          166,
+          159,
+          187
+        ],
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          }
+        ],
+        "random_cursor": "0x0135",
+        "watched_values": {
+          "0x0008DA": 0,
+          "0x01885D": 0,
+          "0x00062C": 0,
+          "0x00062D": 0,
+          "0x000903": 0,
+          "0x01885A": 0,
+          "0x01885B": 0,
+          "0x01885C": 0
+        }
+      },
+      "raw_observations": [
+        {
+          "observation_id": "trace.jsonl:1",
+          "event": "start",
+          "frame": 6138,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:4",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F0E",
+          "instruction_executed": false,
+          "frame": 6139,
+          "elapsed_frames": 1,
+          "vpos": 135,
+          "hpos": 131,
+          "cpu_clock": 872425730,
+          "sr": "0x2004",
+          "d": [
+            "0x0000009B",
+            "0x000003C0",
+            "0x001F0027",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x000023C6",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:5",
+          "event": "summary",
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ],
+          "final_pc": "0x001F0E",
+          "finish_reason": "breakpoint",
+          "frames_executed": 1
+        }
+      ],
+      "raw_files": {
+        "trace.jsonl": {
+          "bytes": 5027,
+          "sha256": "e3dccd7f772233734e3c6483e250ac4fbcb4da0d7732e5970af7d4f5a4dceeca"
+        },
+        "coverage.json": {
+          "bytes": 101365,
+          "sha256": "db4758a9a3ba3a0f52a86d6402a5de14dabb45ac26035f2fdf9b50fad89cbb24"
+        },
+        "physical.jsonl": {
+          "bytes": 644,
+          "sha256": "922bbfda6ab072ee9486e8a638240d26f11a77861342601a4680fd94c56dbd98"
+        },
+        "physical-summary.json": {
+          "bytes": 341,
+          "sha256": "a648f8ffbc7dea92c4c1200fb1224694e694dc61e48d805fee2a0b80275aeaa3"
+        },
+        "command.json": {
+          "bytes": 504,
+          "sha256": "6b50357baf5a8816374ceb561f77dc236ca5fe5a2cfdbb020483da13efad3788"
+        },
+        "invocation.json": {
+          "bytes": 690,
+          "sha256": "fe7b159ce4e902b4a6fdb467e1935c1532bbea21a7664396aeea0932d8923d3e"
+        }
+      },
+      "framebuffer": {
+        "bytes": 856383,
+        "sha256": "a5bd5b77c6a120256e27580aa8537bc3c431c87420f39964d83dd771d1b947a7",
+        "width": 912,
+        "height": 313,
+        "maximum": 255,
+        "raster_bytes": 856368,
+        "raster_sha256": "51c7ff5aa83f8b9dad0f5a35c7fa133f1497a440f6efed32d2dd63cdd3ddb7ef"
+      },
+      "physical_validation": {
+        "passed": true,
+        "issues": []
+      }
+    },
+    "aux-shadow-after-filter": {
+      "status": "complete_valid_ordinary_capture",
+      "dependency": "aux-shadow-before-filter",
+      "invocation": {
+        "schema": "ikplus-phase1-invocation-r27-v1",
+        "name": "aux-shadow-after-filter",
+        "runner": {
+          "bytes": 11902824,
+          "sha256": "f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9"
+        },
+        "checkpoint": {
+          "bytes": 2789877,
+          "sha256": "a4800ab4980585da0f858682a871c997e82b10bfd0318e25bf484155be057dab",
+          "project_path": "runtime/phase1-evidence/aux-shadow-before-filter/final.vasnap"
+        },
+        "input": null,
+        "config": {
+          "frames": 40,
+          "sample_every": 1,
+          "max_stops": 20000,
+          "breakpoints": [
+            7956
+          ],
+          "resume_breakpoints": false,
+          "input_trace": true,
+          "physical_watch": true,
+          "coverage": true,
+          "logical_watch": true
+        }
+      },
+      "exact_command": [
+        "/workspace/scratch/b68f8ee7a366/local-r25/build-observer/ikplus-trace",
+        "--snapshot",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-shadow-before-filter/final.vasnap",
+        "--out",
+        "/workspace/scratch/b68f8ee7a366/work/ikplus-amiga-source-r27/runtime/phase1-evidence/aux-shadow-after-filter",
+        "--frames",
+        "40",
+        "--sample-every",
+        "1",
+        "--max-stops",
+        "20000",
+        "--physical-watch",
+        "--coverage",
+        "--input-trace",
+        "--break-at",
+        "0x1F14"
+      ],
+      "input_contents": null,
+      "initial_snapshot": {
+        "file": {
+          "bytes": 2789877,
+          "sha256": "a4800ab4980585da0f858682a871c997e82b10bfd0318e25bf484155be057dab"
+        },
+        "state": {
+          "cpu_pc": "0x001F0E",
+          "cpu_pc0": "0x001F0E",
+          "cpu_clock": 872425730,
+          "d": [
+            "0x0000009B",
+            "0x000003C0",
+            "0x001F0027",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x000023C6",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "frame": 6139,
+          "vpos": 135,
+          "hpos": 131,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x25",
+          "auxiliary_hold": 242,
+          "auxiliary_id": 19,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 0,
+          "standings": [
+            0,
+            0,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "fight_speed_selection": 2,
+          "small_text_color": 15,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0444",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "42eddb50bd9b7e6a728d313eebcde7dec22e93d4a7dde270cba7025646ceb775"
+        }
+      },
+      "final_snapshot": {
+        "file": {
+          "bytes": 2789664,
+          "sha256": "d29c48b42a43858a0429f6caec2a9e86b21bc3ef8354e91033b6ec724ea4c5b8"
+        },
+        "state": {
+          "cpu_pc": "0x001F14",
+          "cpu_pc0": "0x001F14",
+          "cpu_clock": 872432746,
+          "d": [
+            "0x00000000",
+            "0x000003C0",
+            "0x001F0027",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x0007FC74",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "frame": 6139,
+          "vpos": 151,
+          "hpos": 7,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "round_number_bcd": "0x01",
+          "fight_time_bcd": "0x25",
+          "auxiliary_hold": 242,
+          "auxiliary_id": 19,
+          "warning_count": 0,
+          "scene_hold": 0,
+          "scene_message_id": 255,
+          "round_result_message_id": 0,
+          "outcome_index": 0,
+          "standings": [
+            0,
+            0,
+            0
+          ],
+          "message_number_bcd": "0x00",
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "fight_speed_selection": 2,
+          "small_text_color": 15,
+          "edge_highlight_mask": 0,
+          "draw_framebuffer": "0x078000",
+          "display_framebuffer": "0x070000",
+          "late_raster_color_15": "0x0444",
+          "startup_disk_check_failed": 0,
+          "uploaded_call_site_bytes": "4e714e714e71",
+          "chip_ram_sha256": "117b1301197f9c0ab66074ac41d0f77b4886cd414b230ad0cadc600c2491506a"
+        }
+      },
+      "coverage_counts": {
+        "0x001188": 0,
+        "0x00118E": 0,
+        "0x0011B8": 0,
+        "0x0011BC": 0,
+        "0x0011C0": 0,
+        "0x0011D8": 0,
+        "0x001ED4": 0,
+        "0x001EDA": 0,
+        "0x001EE8": 0,
+        "0x001EEE": 0,
+        "0x001F08": 0,
+        "0x001F0E": 1,
+        "0x001F14": 0,
+        "0x001F1C": 0,
+        "0x001F3A": 0,
+        "0x001F46": 0,
+        "0x001F4A": 0,
+        "0x001FE0": 0,
+        "0x001FEA": 0,
+        "0x005E3C": 0,
+        "0x005ED2": 0,
+        "0x005ED8": 0,
+        "0x006012": 0,
+        "0x006016": 0,
+        "0x00602A": 0,
+        "0x00603C": 0,
+        "0x006040": 0,
+        "0x006044": 0,
+        "0x006048": 0,
+        "0x006548": 0,
+        "0x006558": 0,
+        "0x00655C": 0,
+        "0x006560": 0,
+        "0x006564": 0,
+        "0x00690C": 0,
+        "0x00691E": 0,
+        "0x006924": 0,
+        "0x006932": 0,
+        "0x006960": 0,
+        "0x00697E": 0,
+        "0x00B00A": 1
+      },
+      "target_dispatches": {
+        "0x001F08": 0,
+        "0x006044": 0,
+        "0x006560": 0
+      },
+      "summary": {
+        "event": "summary",
+        "core_version": "4.3.6",
+        "finish_reason": "breakpoint",
+        "frames_requested": 40,
+        "frames_executed": 0,
+        "compute_calls": 1,
+        "elapsed_seconds": 0.000273843,
+        "frames_per_second": 0,
+        "total_stops": 1,
+        "watch_stops": 0,
+        "breakpoint_stops": 1,
+        "known_writes": 0,
+        "random_samples": 0,
+        "unexpected_stops": 0,
+        "final_pc": "0x001F14",
+        "inputs_scheduled": 0,
+        "inputs_pressed": 0,
+        "inputs_released": 0,
+        "joystick_events_applied": 0,
+        "key_down_sent": false,
+        "key_up_sent": false,
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "human_player_mask": 1,
+        "round_points": [
+          0,
+          2,
+          0
+        ],
+        "last_nonzero_moves": [
+          0,
+          0,
+          0
+        ],
+        "round_number_bcd": 1,
+        "fight_seconds_bcd": 37,
+        "rounds_since_bonus": 1,
+        "next_bonus_is_bomb": 0,
+        "scenery_requests": {
+          "visitor": 0,
+          "fish": 0,
+          "birds": 0,
+          "periscope": 0
+        },
+        "scenery_id": 1,
+        "scenery_tick": 44,
+        "scenery_selection": 3,
+        "packed_key_history": "0x9FA69E00",
+        "previous_raw_key": 54,
+        "key_history": [
+          0,
+          158,
+          166,
+          159,
+          187
+        ],
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          }
+        ],
+        "random_cursor": "0x0135",
+        "watched_values": {
+          "0x0008DA": 0,
+          "0x01885D": 0,
+          "0x00062C": 0,
+          "0x00062D": 0,
+          "0x000903": 0,
+          "0x01885A": 0,
+          "0x01885B": 0,
+          "0x01885C": 0
+        }
+      },
+      "raw_observations": [
+        {
+          "observation_id": "trace.jsonl:1",
+          "event": "start",
+          "frame": 6139,
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:3",
+          "event": "stop",
+          "kind": "BREAKPOINT_REACHED",
+          "classification": "requested_breakpoint",
+          "instruction_pc": "0x001F14",
+          "instruction_executed": false,
+          "frame": 6139,
+          "elapsed_frames": 0,
+          "vpos": 151,
+          "hpos": 7,
+          "cpu_clock": 872432746,
+          "sr": "0x2004",
+          "d": [
+            "0x00000000",
+            "0x000003C0",
+            "0x001F0027",
+            "0x00000000",
+            "0x00FFE000",
+            "0xFE970000",
+            "0xFFFFFFFF",
+            "0x00000006"
+          ],
+          "a": [
+            "0x0007FC74",
+            "0x0007FD12",
+            "0x000000A0",
+            "0x0001C24E",
+            "0x0006A61C",
+            "0x0007BC12",
+            "0x00021A64",
+            "0x000004F8"
+          ],
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ]
+        },
+        {
+          "observation_id": "trace.jsonl:4",
+          "event": "summary",
+          "game_mode": 1,
+          "human_flags": [
+            1,
+            0,
+            0
+          ],
+          "human_player_count": 1,
+          "round_points": [
+            0,
+            2,
+            0
+          ],
+          "fight_seconds_bcd": 37,
+          "round_number_bcd": 1,
+          "last_nonzero_moves": [
+            0,
+            0,
+            0
+          ],
+          "packed_key_history": "0x9FA69E00",
+          "key_history": [
+            0,
+            158,
+            166,
+            159,
+            187
+          ],
+          "previous_raw_key": 54,
+          "joystick_ports": [
+            {
+              "port": 1,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "fire": false
+            }
+          ],
+          "final_pc": "0x001F14",
+          "finish_reason": "breakpoint",
+          "frames_executed": 0
+        }
+      ],
+      "raw_files": {
+        "trace.jsonl": {
+          "bytes": 4276,
+          "sha256": "a12d5a67d87b94a9bc8464182f83ae6f02171193eca536d058f46443a045e990"
+        },
+        "coverage.json": {
+          "bytes": 60803,
+          "sha256": "eaa3cbbb459e4050840afe52acf9816848e4f69c3519068c0dff68dc35454215"
+        },
+        "physical.jsonl": {
+          "bytes": 641,
+          "sha256": "befa21615878bb858b381375935768791875a156b42cf95c5557c291a9f2ab61"
+        },
+        "physical-summary.json": {
+          "bytes": 338,
+          "sha256": "9ae655ec295d11c9703aa46bffe5d5c9f83bf42f78234a533a7d1356d09ca6ab"
+        },
+        "command.json": {
+          "bytes": 509,
+          "sha256": "e7fbfb16f8dae2d1756bf94947b1f0c7777e9388da069034929a5bee2a5c24c4"
+        },
+        "invocation.json": {
+          "bytes": 695,
+          "sha256": "4d8fbc9882f4dcd204ebe417e6f110a0631d30da23b34187aa2c372b2a97b0b4"
+        }
+      },
+      "framebuffer": {
+        "bytes": 856383,
+        "sha256": "fcd1cce5a3c5ed66ae6d46b0c4717a53e98a4a67df068a5f46a160b3573639a0",
+        "width": 912,
+        "height": 313,
+        "maximum": 255,
+        "raster_bytes": 856368,
+        "raster_sha256": "9b27d735310d8bbb857cb4a2435077010ec4a51d88281d9fee005c5967b661c2"
+      },
+      "physical_validation": {
+        "passed": true,
+        "issues": []
+      }
+    }
+  },
+  "keyboard": {
+    "slan_signature_observations": [
+      {
+        "observation_id": "trace.jsonl:140",
+        "event": "input_state",
+        "elapsed_frames": 222,
+        "key": 54,
+        "game_mode": 1,
+        "human_flags": [
+          1,
+          0,
+          0
+        ],
+        "human_player_count": 1,
+        "round_points": [
+          0,
+          2,
+          0
+        ],
+        "fight_seconds_bcd": 37,
+        "round_number_bcd": 1,
+        "last_nonzero_moves": [
+          0,
+          0,
+          0
+        ],
+        "packed_key_history": "0x9FA69E31",
+        "key_history": [
+          0,
+          158,
+          166,
+          159,
+          187
+        ],
+        "previous_raw_key": 54,
+        "joystick_ports": [
+          {
+            "port": 1,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          },
+          {
+            "port": 2,
+            "x": 0,
+            "y": 0,
+            "fire": false
+          }
+        ]
+      }
+    ],
+    "help_key_down_observations": [
+      {
+        "observation_id": "trace.jsonl:8",
+        "event": "key_down",
+        "elapsed_frames": 2,
+        "input_id": 0,
+        "key": 95
+      }
+    ],
+    "final_N_release_note": "The first capture stops at frame227, before the requested N release at230; only the three required prefix releases are counted there."
+  },
+  "no_id24": {
+    "passed": true,
+    "forbidden_dispatch_totals": {
+      "0x001188": 0,
+      "0x00118E": 0,
+      "0x001F3A": 0,
+      "0x001F46": 0,
+      "0x001F4A": 0
+    },
+    "accepted_ids": {
+      "aux-shadow-arrival": 19,
+      "aux-recovery-arrival": 3
+    },
+    "reason": "Every auxiliary draw compares its masked/scaled ID before $1F3A. That ID24-only branch has zero dispatches, as do the retail ID24 producer and destructive body; the only two keyboard acceptances end in ID19 and ID3."
+  },
+  "shadow_memory": {
+    "passed": true,
+    "draw_buffer": "0x078000",
+    "glyph_count": 31,
+    "glyph_changed_bytes": 183,
+    "glyph_changed_scanlines": [
+      193,
+      194,
+      195,
+      196,
+      197
+    ],
+    "glyph_changed_planes": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "filter_changed_bytes": 141,
+    "filter_changed_scanlines": [
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199
+    ],
+    "filter_changed_planes": [
+      0
+    ],
+    "filter_register_contract_matches": true,
+    "full_bitmap_bytes_compared_per_step": 32000,
+    "bitmap_sha256": {
+      "before_draw": "3cb5e1de184451542015da493cd77814f56ba124317cae0e9a2961a55af3023c",
+      "after_draw_before_filter": "a9dd114150a846094b72e42e0def2ab3ac9391f8b793a0985d0b6ae51ce76cb8",
+      "after_filter": "42dd56edc8fb747bed8bfd26c1865ebc652fb2e416c1f4a8d52b2709551b034d"
+    },
+    "limits": "This is direct before/after memory evidence plus an offline comparison with the original glyph and filter contracts. It establishes the compositing order and pixel-byte changes, not a synthetic game run or a claim that the final captured raster has a legible ID19 line."
+  },
+  "target_dispatch_totals": {
+    "0x001F08": 17,
+    "0x006044": 1,
+    "0x006560": 21
+  },
+  "interpretation": {
+    "shadow": "ID19 selects palette index15 at signed hold>20. Actual drawing precedes the shadow filter: a 183-byte, five-scanline glyph change is followed by 141 changed bytes in the plane-zero filter region. The two calls are separated by unmodified breakpoint snapshots.",
+    "help": "Help is accepted in mode3 with hold0 and two humans; the participant formula selects ID3 and writes250. Recovery and time-award consumers independently require nonzero hold. It remains250 through both, while the ordinary mode1 decrement has zero dispatches.",
+    "time_award": "The accepted chain begins from a normal six-point round7 finish with time$11, human flags1/1/0, remembered moves1/1/0 and outcome10. Time$11 is11 decimal seconds, not17. The scene-message ID becomes$10 before the time-award auxiliary call.",
+    "misses": "The two earlier single-human setups ended with time0 and outcome1. Both are valid ordinary executions but unsuitable for the requested time-award gate; they remain counted and retained. The name aux-round-nonzero describes its attempted hypothesis, not its result."
+  },
+  "visual_review": [
+    {
+      "run": "aux-shadow-render",
+      "file": "framebuffer.png",
+      "observation": "The published fight raster was inspected. A complete legible ID19 line was not established from this frame; do not call this visual proof of readable shadow-slant text."
+    },
+    {
+      "run": "aux-time-award-arrival",
+      "file": "framebuffer.png",
+      "observation": "The two-participant belt/help line is visible along the bottom of the captured results frame. This snapshot is still before the$6044 call and is not proof of that call executing."
+    },
+    {
+      "run": "aux-time-award-render",
+      "file": "framebuffer.png",
+      "observation": "The bottom belt/help line remains visible with the blue-fighter remaining-time award panel. The following capture has one actual$6044 dispatch and a published frame."
+    }
+  ],
+  "limits": [
+    "A requested breakpoint is an arrival before instruction dispatch. Zero counters at the stopped call sites are expected; successor captures supply dispatch evidence.",
+    "Raw trace state fields do not include the auxiliary hold or ID. These come from independently decoded machine snapshots, not inferred sample counters.",
+    "Mode3 hold conservation applies to this measured recovery/results interval; it is not a universal250-frame duration claim.",
+    "Palette index15 is not a fixed RGB color. The actual S input also follows its ordinary palette-toggle handler.",
+    "Only the uploaded runtime three-NOP disk-check-call variant was executed. ID24, retail failure and manual machine-state changes were not used.",
+    "PNG previews are lossless format conversions of the canonical final PPMs, not substitute machine evidence.",
+    "The zero-frame after-filter capture executes instructions within the same PAL frame; zero elapsed frames does not mean zero dispatched instructions."
+  ],
+  "validation": {
+    "passed": true
+  }
+}

@@ -1,0 +1,94 @@
+; R12: title puzzle tile indexing, exact strip widths and plane-selective split.
+; All primary instruction boundaries already exist; no CODE or PTRS additions.
+
+LABEL TitlePuzzleRotatingColors $002A6C
+LABEL TitlePuzzleRotationDestinations $002A6E
+LABEL SelectTitlePuzzleStride $00515A
+LABEL InstallTitlePuzzlePalette $00516C
+LABEL ReadTitlePuzzleSourceTile $005230
+LABEL CopyTitlePuzzleTileScanline $005256
+LABEL AdvanceTitlePuzzleDestination $005276
+LABEL CountTitlePuzzleReveal $005286
+LABEL StoreTitlePuzzleRevealState $005296
+LABEL DivideTitlePuzzleTileIndex $0052A8
+LABEL ApplyTitlePuzzleTileOffsets $0052C2
+LABEL SelectTitlePuzzleScheduleA $0053DC
+LABEL SelectTitlePuzzleScheduleB $0053F8
+LABEL CheckTitlePuzzleMoveLimit $00540C
+LABEL LoadTitlePuzzleMove $005420
+LABEL FinishTitlePuzzleMoveStep $00545A
+LABEL ShiftTitlePuzzleRightRow $005474
+LABEL ShiftTitlePuzzleRightPlane $00547A
+LABEL CarryTitlePuzzleRightWord $005482
+LABEL CountTitlePuzzleRightStep $00549E
+LABEL ShiftTitlePuzzleLeftRow $0054B8
+LABEL ShiftTitlePuzzleLeftPlane $0054BE
+LABEL CarryTitlePuzzleLeftWord $0054D2
+LABEL CountTitlePuzzleLeftStep $0054EE
+LABEL CopyTitlePuzzleUpScanline $005510
+LABEL ClearTitlePuzzleUpEdge $00552E
+LABEL CountTitlePuzzleUpStep $00553C
+LABEL CarryTitlePuzzleDownScanline $005562
+LABEL CountTitlePuzzleDownStep $00558E
+LABEL RotateTitlePuzzlePaletteWords $0055C8
+LABEL CountTitleCardSplitVisit $005610
+LABEL FinishTitleCardSplitPass $005618
+LABEL ShiftTitleCardPlane3InwardRow $005648
+LABEL ShiftTitleCardPlane1OutwardRow $00567A
+LABEL SelectTitleCardPlane2Inward $0056CC
+LABEL BeginTitleCardVerticalRows $0056E0
+LABEL CopyTitleCardVerticalPair $0056E4
+LABEL ClearTitleCardVerticalEdges $005708
+
+
+BANNER $00518E TITLE TILE MAPS: DESTINATION INDEX SELECTS THE SOURCE TILE
+BANNER $00518E The shuffled pieces have the same final artwork in both layouts after their
+BANNER $00518E respective 14- or 15-move schedules. Two 60-byte maps at $518E/$51CA; zero
+BANNER $00518E word $62A selects A, any nonzero value selects B. A is a permutation of
+BANNER $00518E 0..59. B repeats source 30 and omits source 10, but their prepared 104-byte
+BANNER $00518E tiles are identical. Source tile 11 is all zero; the first move discards it
+BANNER $00518E and subsequent moves discard the newly blank cell. The selector is sampled
+BANNER $00518E each service. Maps, mutable words and parallel move arrays remain DATA.
+
+
+COMMENT $005218 ANDI.W #0 clears the complete low word regardless of stale high byte; BNE
+COMMENT $005218 cannot throttle.
+COMMENT $005276 Destination plus the largest stride is at most 96, so one subtraction of 60
+COMMENT $005276 suffices.
+COMMENT $005288 Signed count comparison; the bounded reveal contract starts from initialized
+COMMENT $005288 zero state.
+COMMENT $0052A8 DIVU consumes zero-extended input word. Legal indices 0..59 have quotient
+COMMENT $0052A8 0..5 and remainder 0..9.
+COMMENT $0052BE Second MULU uses only the preceding product's low word; out-of-domain
+COMMENT $0052BE indices can wrap.
+COMMENT $0052C2 Both indexed LEAs sign-extend WORD offsets; helper does not validate the
+COMMENT $0052C2 tile number.
+
+
+COMMENT $0053D4 Literal ANDI.W #0 also leaves every executed strip handler eligible to move.
+COMMENT $00545A A completed helper does not directly advance the title stage; this
+COMMENT $00545A dispatcher only retires the move.
+
+
+
+COMMENT $00549E Increment word pixel count and use signed >=16 to set move-finished; normal
+COMMENT $00549E entry count is 0.
+COMMENT $0054EE Same signed threshold; each valid stored horizontal length is positive.
+
+
+COMMENT $00552E Clear four word slots, not a whole 160-byte scanline.
+COMMENT $005562 D0..D3 carry one old word per plane; the first iteration stores zero to all
+COMMENT $005562 four planes.
+
+
+COMMENT $0055AA Cycle first, then signed stage tick>=200 requests advance; this is not
+COMMENT $0055AA measured elapsed time.
+
+
+
+
+
+COMMENT $005704 Five iterations each CLR.L through A2 and A3; ten longword writes, with
+COMMENT $005704 aliasing in the first pass (passes word 2).
+COMMENT $005710 Plane 0 has 790 distinct word destinations/800 word writes; plane 2 has
+COMMENT $005710 780/800.

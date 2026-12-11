@@ -1,0 +1,1976 @@
+{
+  "addresses": [
+    5874,
+    6027,
+    6072,
+    6160,
+    6212,
+    6230,
+    6300,
+    6316,
+    7112,
+    7114,
+    7160,
+    7166,
+    7188,
+    7210,
+    7222,
+    7382,
+    7404,
+    7414,
+    7430,
+    7468,
+    7538,
+    7570,
+    7594,
+    7608,
+    7620,
+    7658,
+    7668,
+    7696,
+    7706,
+    7722
+  ],
+  "new_rendered_comment_lines": 137,
+  "new_revision": "R59",
+  "note": "Exact R58 comments replaced by the R59 cold-startup editorial authority.",
+  "old_listing_comments": {
+    "$0016F2": {
+      "comment_indices": [
+        2698,
+        2699,
+        2700,
+        2701,
+        2702,
+        2703,
+        2704,
+        2705,
+        2706,
+        2707,
+        2708
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DEFAULT INITIALS: A HINT MESSAGE SPLIT INTO THREE-GLYPH ROWS",
+        "WHAT THE PLAYER SEES:",
+        "The initial ranking's names spell a hint when read in order.",
+        "Punctuation byte $3C is a dot in this font, not ASCII '<'.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Cold startup consumes exactly 51 triples from $16F2..$178A.",
+        "Subtract $30 from each byte and store the three glyph indices",
+        "in arrays separated by 51 bytes. The last triple seeds the",
+        "insertion workspace row; only rows 0..49 are displayed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2710,
+      "label_indices": [
+        2709
+      ],
+      "label_offsets": [
+        11
+      ],
+      "row_index": 2710
+    },
+    "$00178B": {
+      "comment_indices": [
+        2761,
+        2762,
+        2763,
+        2764,
+        2765,
+        2766,
+        2767
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "STORED INITIALS SUFFIX OUTSIDE THE INITIALIZATION LOOP",
+        "HOW THE DATA IS REPRESENTED:",
+        "Seven further ADM triples occupy $178B..$179F. The reviewed",
+        "51-row initializer does not read these 21 bytes. They remain",
+        "data immediately before EnterSupervisorStartup at $17A0.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2769,
+      "label_indices": [
+        2768
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 2769
+    },
+    "$0017B8": {
+      "comment_indices": [
+        2792,
+        2793,
+        2794,
+        2795,
+        2796,
+        2797
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "INITIALIZE THE MACHINE AND PERSISTENT TABLES",
+        "Use supervisor stack $500, mask CPU interrupts and disable game DMA/IRQs.",
+        "Signature $01010202 skips one-time artwork, vector and default-score setup on",
+        "a warm entry. Both paths then reset session state and enter the title.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2799,
+      "label_indices": [
+        2798
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2799
+    },
+    "$001810": {
+      "comment_indices": [
+        2820,
+        2821,
+        2822,
+        2823,
+        2824,
+        2825
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ONE-TIME GRAPHICS AND HARDWARE PREPARATION",
+        "Build mirrored fighter artwork, prepare scenery and packed art, clear the",
+        "background shadow plane and install the game interrupt vectors.",
+        "The startup signature guards this block; some helpers also have local guards.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2827,
+      "label_indices": [
+        2826
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2827
+    },
+    "$001844": {
+      "comment_indices": [
+        2840,
+        2841,
+        2842,
+        2843,
+        2844,
+        2845,
+        2846,
+        2847,
+        2848,
+        2849,
+        2850,
+        2851,
+        2852
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COLD STARTUP: GENERATE THE SIX HIGH-SCORE ARRAYS",
+        "WHAT THE PLAYER SEES:",
+        "Default scores are 10000, 9900, 9800, ... 5100 points.",
+        "The insertion workspace is also seeded, at 5000 points.",
+        "HOW THE DATA IS REPRESENTED:",
+        "This is an internal startup block, skipped by the signature",
+        "match at $17F2. Clear each marker/high byte, copy the current",
+        "low-byte BCD seed, then SBCD one. It runs 51 iterations.",
+        "The last initials SUBI has no borrow for the stored bytes,",
+        "leaving X=0 before SBCD. Thus the seed is 00,99,...,50.",
+        "Afterward replace row zero with high/low $01/$00.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2854,
+      "label_indices": [
+        2853
+      ],
+      "label_offsets": [
+        13
+      ],
+      "row_index": 2854
+    },
+    "$001856": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 2861,
+      "label_indices": [
+        2860
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2861
+    },
+    "$00189C": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 2878,
+      "label_indices": [],
+      "label_offsets": [],
+      "row_index": 2878
+    },
+    "$0018AC": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 2886,
+      "label_indices": [
+        2885
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2886
+    },
+    "$001BC8": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 3193,
+      "label_indices": [
+        3192
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 3193
+    },
+    "$001BCA": {
+      "comment_indices": [
+        3194,
+        3195,
+        3196,
+        3197,
+        3198,
+        3199,
+        3200
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PREPARE THE THREE STORED ART BANKS ONCE",
+        "If ArtConversionDone is nonzero, return without changing the banks.",
+        "Otherwise mark conversion started, then convert the background, sprite sheet",
+        "and title sheet in place. Each bank is 200 rows of 160 bytes.",
+        "This changes word order for the runtime plane layout; it is not decompression.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3202,
+      "label_indices": [
+        3201
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 3202
+    },
+    "$001BF8": {
+      "comment_indices": [
+        3217,
+        3218,
+        3219,
+        3220,
+        3221,
+        3222
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT ONE 32,000-BYTE ART BANK TO RUNTIME PLANE ORDER",
+        "A0 points to the bank. Process 200 rows and use ArtScanlineScratch for each",
+        "row. The same pixel values are retained; only their word order changes.",
+        "A0 and A5 finish at the first byte after the bank.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3224,
+      "label_indices": [
+        3223
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 3224
+    },
+    "$001BFE": {
+      "comment_indices": [
+        3226,
+        3227,
+        3228,
+        3229,
+        3230,
+        3231
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT ONE 160-BYTE ART ROW THROUGH SCRATCH",
+        "The stored row has twenty groups of four words: plane 0, 1, 2 and 3.",
+        "Scatter them into four 40-byte plane spans, then copy all 80 words back.",
+        "Buffering the whole row prevents an in-place write from destroying later input.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3233,
+      "label_indices": [
+        3232
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 3233
+    },
+    "$001C14": {
+      "comment_indices": [
+        3239
+      ],
+      "comments": [
+        "Store this group's plane 0, 1, 2 and 3 words in separate scratch spans."
+      ],
+      "entry_index": 3240,
+      "label_indices": [
+        3238
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 3240
+    },
+    "$001C2A": {
+      "comment_indices": [
+        3248
+      ],
+      "comments": [
+        "Copy the complete converted row back only after all source words are buffered."
+      ],
+      "entry_index": 3249,
+      "label_indices": [
+        3247
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 3249
+    },
+    "$001C36": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 3254,
+      "label_indices": [
+        3253
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 3254
+    },
+    "$001CD6": {
+      "comment_indices": [
+        3255,
+        3256,
+        3257,
+        3258,
+        3259,
+        3260
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COPY THE PREPARED BACKGROUND TO BOTH FIXED FRAMEBUFFERS",
+        "Copy the 32,000-byte four-plane BackgroundBitmap to $78000 and $70000.",
+        "This initializes screen memory only; it does not select the displayed buffer",
+        "or clear the separate one-plane contact images.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3262,
+      "label_indices": [
+        3261
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 3262
+    },
+    "$001CEC": {
+      "comment_indices": [
+        3267
+      ],
+      "comments": [
+        "Write the same source word to both screens; advance A0 on the second read."
+      ],
+      "entry_index": 3268,
+      "label_indices": [
+        3266
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 3268
+    },
+    "$001CF6": {
+      "comment_indices": [
+        3273,
+        3274,
+        3275,
+        3276,
+        3277,
+        3278
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BUILD THE OPPOSITE-FACING FIGHTER ART",
+        "Create a second pose-pointer table, mirror all floor-shadow rows and build",
+        "mirrored packet lists. Normal packet offsets are converted in place.",
+        "Mirrored pixels are written to RAM beyond the original loaded image.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3280,
+      "label_indices": [
+        3279
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 3280
+    },
+    "$001D06": {
+      "comment_indices": [
+        3283,
+        3284,
+        3285,
+        3286,
+        3287
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BUILD THE 96 MIRRORED POSE POINTERS",
+        "Copy each relative pointer. Keep zero entries zero; add $F600 to nonzero",
+        "entries. Both the normal and mirrored tables are resolved from $48220.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3289,
+      "label_indices": [
+        3288
+      ],
+      "label_offsets": [
+        5
+      ],
+      "row_index": 3289
+    },
+    "$001D2C": {
+      "comment_indices": [
+        3301,
+        3302,
+        3303,
+        3304,
+        3305
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MIRROR THE FIGHTER FLOOR-SHADOW ROWS",
+        "Each shadow row is five words, or 80 pixels. Reverse the word order and the",
+        "bits in each word. Process eight rows for each of the 96 pose slots.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3307,
+      "label_indices": [
+        3306
+      ],
+      "label_offsets": [
+        5
+      ],
+      "row_index": 3307
+    },
+    "$001D72": {
+      "comment_indices": [
+        3326,
+        3327,
+        3328,
+        3329,
+        3330
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "VISIT THE 96 FIGHTER PACKET LISTS",
+        "Load each relative pose pointer from the normal table. A zero pointer means",
+        "no packet list. Nonzero pointers select the normal list and its mirror output.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3332,
+      "label_indices": [
+        3331
+      ],
+      "label_offsets": [
+        5
+      ],
+      "row_index": 3332
+    },
+    "$001D92": {
+      "comment_indices": [
+        3340,
+        3341,
+        3342,
+        3343,
+        3344,
+        3345
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT ONE PACKET HEADER",
+        "Convert the normal row/column offset first. Then mask the row count with $7F.",
+        "A zero count ends the list and writes a zero mirrored terminator. A nonzero",
+        "count writes a mirrored header and is followed by that many pixel rows.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3347,
+      "label_indices": [
+        3346
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 3347
+    },
+    "$001DAA": {
+      "comment_indices": [
+        3357
+      ],
+      "comments": [
+        "Write the zero offset and zero count that terminate the mirrored list."
+      ],
+      "entry_index": 3358,
+      "label_indices": [
+        3356
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 3358
+    },
+    "$001DB8": {
+      "comment_indices": [
+        3362
+      ],
+      "comments": [
+        "Mirror the prepared horizontal offset, then store the masked row count."
+      ],
+      "entry_index": 3363,
+      "label_indices": [
+        3361
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 3363
+    },
+    "$001DC4": {
+      "comment_indices": [
+        3368,
+        3369,
+        3370,
+        3371,
+        3372
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MIRROR ONE FIGHTER PACKET ROW",
+        "Bit-reverse the three source-plane words independently and keep their plane",
+        "order. Header placement supplies the horizontal reflection.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3374,
+      "label_indices": [
+        3373
+      ],
+      "label_offsets": [
+        5
+      ],
+      "row_index": 3374
+    },
+    "$001DEA": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 3386,
+      "label_indices": [
+        3385
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 3386
+    },
+    "$001DF4": {
+      "comment_indices": [
+        3390,
+        3391,
+        3392,
+        3393,
+        3394,
+        3395
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MIRROR A PREPARED FIGHTER PACKET OFFSET",
+        "Divide the offset by 160 to keep the scanline, then map byte column c to 8-c.",
+        "Normal callers pass a zero-extended word. This routine saves only D1.W, so",
+        "D1's old upper word is not preserved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3397,
+      "label_indices": [
+        3396
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 3397
+    },
+    "$001E10": {
+      "comment_indices": [
+        3409,
+        3410,
+        3411,
+        3412,
+        3413,
+        3414
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "REVERSE THE BITS IN ONE 16-BIT WORD",
+        "Move sixteen source bits through X into a cleared result. D0.W returns the",
+        "horizontally reversed pixels. D0's upper word is unchanged; MOVEM.W restores",
+        "D1 and D2 from their low words with sign extension.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3416,
+      "label_indices": [
+        3415
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 3416
+    },
+    "$001E1A": {
+      "comment_indices": [
+        3419,
+        3420,
+        3421,
+        3422,
+        3423,
+        3424,
+        3425,
+        3426,
+        3427,
+        3428,
+        3429,
+        3430
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WORD BIT REVERSAL: EXTEND AND RESTORE WIDTHS",
+        "WHAT THE PLAYER SEES:",
+        "Sixteen neighboring one-bit pixels change horizontal order.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ROXR.W supplies the next source bit through X; ROXL.W appends",
+        "it to the cleared accumulator. After sixteen rounds the result",
+        "is independent of incoming X, and returned X is zero.",
+        "D0's upper word survives. MOVEM.W restores D1/D2 by sign",
+        "extension: their low words survive, their old upper words do not.",
+        "Final N/Z follow reversed D0.W; V/C are clear.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3432,
+      "label_indices": [
+        3431
+      ],
+      "label_offsets": [
+        12
+      ],
+      "row_index": 3432
+    },
+    "$001E2A": {
+      "comment_indices": [
+        3439,
+        3440,
+        3441,
+        3442,
+        3443,
+        3444
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT A STORED FIGHTER PACKET OFFSET",
+        "Keep offset/160 as the scanline and divide the remainder by four for the byte",
+        "column. Return scanline*160+column. Startup writes this prepared offset back",
+        "into the normal packet header.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3446,
+      "label_indices": [
+        3445
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 3446
+    }
+  },
+  "old_rendered_comment_lines": 135,
+  "old_upstream_comments": {
+    "$0016F2": {
+      "comment_indices": [
+        2306,
+        2307,
+        2308,
+        2309,
+        2310,
+        2311,
+        2312,
+        2313,
+        2314,
+        2315,
+        2316
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DEFAULT INITIALS: A HINT MESSAGE SPLIT INTO THREE-GLYPH ROWS",
+        "WHAT THE PLAYER SEES:",
+        "The initial ranking's names spell a hint when read in order.",
+        "Punctuation byte $3C is a dot in this font, not ASCII '<'.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Cold startup consumes exactly 51 triples from $16F2..$178A.",
+        "Subtract $30 from each byte and store the three glyph indices",
+        "in arrays separated by 51 bytes. The last triple seeds the",
+        "insertion workspace row; only rows 0..49 are displayed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2318,
+      "label_indices": [
+        2317
+      ],
+      "label_offsets": [
+        11
+      ],
+      "row_index": 2329
+    },
+    "$00178B": {
+      "comment_indices": [
+        2332,
+        2333,
+        2334,
+        2335,
+        2336,
+        2337,
+        2338
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "STORED INITIALS SUFFIX OUTSIDE THE INITIALIZATION LOOP",
+        "HOW THE DATA IS REPRESENTED:",
+        "Seven further ADM triples occupy $178B..$179F. The reviewed",
+        "51-row initializer does not read these 21 bytes. They remain",
+        "data immediately before EnterSupervisorStartup at $17A0.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2340,
+      "label_indices": [
+        2339
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 2343
+    },
+    "$0017B8": {
+      "comment_indices": [
+        2360,
+        2361,
+        2362,
+        2363,
+        2364,
+        2365
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "INITIALIZE THE MACHINE AND PERSISTENT TABLES",
+        "Use supervisor stack $500, mask CPU interrupts and disable game DMA/IRQs.",
+        "Signature $01010202 skips one-time artwork, vector and default-score setup on",
+        "a warm entry. Both paths then reset session state and enter the title.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2367,
+      "label_indices": [
+        2366
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2367
+    },
+    "$001810": {
+      "comment_indices": [
+        2388,
+        2389,
+        2390,
+        2391,
+        2392,
+        2393
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ONE-TIME GRAPHICS AND HARDWARE PREPARATION",
+        "Build mirrored fighter artwork, prepare scenery and packed art, clear the",
+        "background shadow plane and install the game interrupt vectors.",
+        "The startup signature guards this block; some helpers also have local guards.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2395,
+      "label_indices": [
+        2394
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2395
+    },
+    "$001844": {
+      "comment_indices": [
+        2408,
+        2409,
+        2410,
+        2411,
+        2412,
+        2413,
+        2414,
+        2415,
+        2416,
+        2417,
+        2418,
+        2419,
+        2420
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COLD STARTUP: GENERATE THE SIX HIGH-SCORE ARRAYS",
+        "WHAT THE PLAYER SEES:",
+        "Default scores are 10000, 9900, 9800, ... 5100 points.",
+        "The insertion workspace is also seeded, at 5000 points.",
+        "HOW THE DATA IS REPRESENTED:",
+        "This is an internal startup block, skipped by the signature",
+        "match at $17F2. Clear each marker/high byte, copy the current",
+        "low-byte BCD seed, then SBCD one. It runs 51 iterations.",
+        "The last initials SUBI has no borrow for the stored bytes,",
+        "leaving X=0 before SBCD. Thus the seed is 00,99,...,50.",
+        "Afterward replace row zero with high/low $01/$00.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2422,
+      "label_indices": [
+        2421
+      ],
+      "label_offsets": [
+        13
+      ],
+      "row_index": 2422
+    },
+    "$001856": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 2429,
+      "label_indices": [
+        2428
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2429
+    },
+    "$00189C": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 2446,
+      "label_indices": [],
+      "label_offsets": [],
+      "row_index": 2446
+    },
+    "$0018AC": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 2454,
+      "label_indices": [
+        2453
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2454
+    },
+    "$001BC8": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 2753,
+      "label_indices": [
+        2752
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2753
+    },
+    "$001BCA": {
+      "comment_indices": [
+        2754,
+        2755,
+        2756,
+        2757,
+        2758,
+        2759,
+        2760
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PREPARE THE THREE STORED ART BANKS ONCE",
+        "If ArtConversionDone is nonzero, return without changing the banks.",
+        "Otherwise mark conversion started, then convert the background, sprite sheet",
+        "and title sheet in place. Each bank is 200 rows of 160 bytes.",
+        "This changes word order for the runtime plane layout; it is not decompression.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2762,
+      "label_indices": [
+        2761
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 2762
+    },
+    "$001BF8": {
+      "comment_indices": [
+        2777,
+        2778,
+        2779,
+        2780,
+        2781,
+        2782
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT ONE 32,000-BYTE ART BANK TO RUNTIME PLANE ORDER",
+        "A0 points to the bank. Process 200 rows and use ArtScanlineScratch for each",
+        "row. The same pixel values are retained; only their word order changes.",
+        "A0 and A5 finish at the first byte after the bank.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2784,
+      "label_indices": [
+        2783
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2784
+    },
+    "$001BFE": {
+      "comment_indices": [
+        2786,
+        2787,
+        2788,
+        2789,
+        2790,
+        2791
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT ONE 160-BYTE ART ROW THROUGH SCRATCH",
+        "The stored row has twenty groups of four words: plane 0, 1, 2 and 3.",
+        "Scatter them into four 40-byte plane spans, then copy all 80 words back.",
+        "Buffering the whole row prevents an in-place write from destroying later input.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2793,
+      "label_indices": [
+        2792
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2793
+    },
+    "$001C14": {
+      "comment_indices": [
+        2799
+      ],
+      "comments": [
+        "Store this group's plane 0, 1, 2 and 3 words in separate scratch spans."
+      ],
+      "entry_index": 2800,
+      "label_indices": [
+        2798
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2800
+    },
+    "$001C2A": {
+      "comment_indices": [
+        2808
+      ],
+      "comments": [
+        "Copy the complete converted row back only after all source words are buffered."
+      ],
+      "entry_index": 2809,
+      "label_indices": [
+        2807
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2809
+    },
+    "$001C36": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 2814,
+      "label_indices": [
+        2813
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2814
+    },
+    "$001CD6": {
+      "comment_indices": [
+        2815,
+        2816,
+        2817,
+        2818,
+        2819,
+        2820
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COPY THE PREPARED BACKGROUND TO BOTH FIXED FRAMEBUFFERS",
+        "Copy the 32,000-byte four-plane BackgroundBitmap to $78000 and $70000.",
+        "This initializes screen memory only; it does not select the displayed buffer",
+        "or clear the separate one-plane contact images.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2822,
+      "label_indices": [
+        2821
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2822
+    },
+    "$001CEC": {
+      "comment_indices": [
+        2827
+      ],
+      "comments": [
+        "Write the same source word to both screens; advance A0 on the second read."
+      ],
+      "entry_index": 2828,
+      "label_indices": [
+        2826
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2828
+    },
+    "$001CF6": {
+      "comment_indices": [
+        2833,
+        2834,
+        2835,
+        2836,
+        2837,
+        2838
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BUILD THE OPPOSITE-FACING FIGHTER ART",
+        "Create a second pose-pointer table, mirror all floor-shadow rows and build",
+        "mirrored packet lists. Normal packet offsets are converted in place.",
+        "Mirrored pixels are written to RAM beyond the original loaded image.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2840,
+      "label_indices": [
+        2839
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2840
+    },
+    "$001D06": {
+      "comment_indices": [
+        2843,
+        2844,
+        2845,
+        2846,
+        2847
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "BUILD THE 96 MIRRORED POSE POINTERS",
+        "Copy each relative pointer. Keep zero entries zero; add $F600 to nonzero",
+        "entries. Both the normal and mirrored tables are resolved from $48220.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2849,
+      "label_indices": [
+        2848
+      ],
+      "label_offsets": [
+        5
+      ],
+      "row_index": 2849
+    },
+    "$001D2C": {
+      "comment_indices": [
+        2861,
+        2862,
+        2863,
+        2864,
+        2865
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MIRROR THE FIGHTER FLOOR-SHADOW ROWS",
+        "Each shadow row is five words, or 80 pixels. Reverse the word order and the",
+        "bits in each word. Process eight rows for each of the 96 pose slots.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2867,
+      "label_indices": [
+        2866
+      ],
+      "label_offsets": [
+        5
+      ],
+      "row_index": 2867
+    },
+    "$001D72": {
+      "comment_indices": [
+        2886,
+        2887,
+        2888,
+        2889,
+        2890
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "VISIT THE 96 FIGHTER PACKET LISTS",
+        "Load each relative pose pointer from the normal table. A zero pointer means",
+        "no packet list. Nonzero pointers select the normal list and its mirror output.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2892,
+      "label_indices": [
+        2891
+      ],
+      "label_offsets": [
+        5
+      ],
+      "row_index": 2892
+    },
+    "$001D92": {
+      "comment_indices": [
+        2900,
+        2901,
+        2902,
+        2903,
+        2904,
+        2905
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT ONE PACKET HEADER",
+        "Convert the normal row/column offset first. Then mask the row count with $7F.",
+        "A zero count ends the list and writes a zero mirrored terminator. A nonzero",
+        "count writes a mirrored header and is followed by that many pixel rows.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2907,
+      "label_indices": [
+        2906
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2907
+    },
+    "$001DAA": {
+      "comment_indices": [
+        2917
+      ],
+      "comments": [
+        "Write the zero offset and zero count that terminate the mirrored list."
+      ],
+      "entry_index": 2918,
+      "label_indices": [
+        2916
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2918
+    },
+    "$001DB8": {
+      "comment_indices": [
+        2922
+      ],
+      "comments": [
+        "Mirror the prepared horizontal offset, then store the masked row count."
+      ],
+      "entry_index": 2923,
+      "label_indices": [
+        2921
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2923
+    },
+    "$001DC4": {
+      "comment_indices": [
+        2928,
+        2929,
+        2930,
+        2931,
+        2932
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MIRROR ONE FIGHTER PACKET ROW",
+        "Bit-reverse the three source-plane words independently and keep their plane",
+        "order. Header placement supplies the horizontal reflection.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2934,
+      "label_indices": [
+        2933
+      ],
+      "label_offsets": [
+        5
+      ],
+      "row_index": 2934
+    },
+    "$001DEA": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 2946,
+      "label_indices": [
+        2945
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 2946
+    },
+    "$001DF4": {
+      "comment_indices": [
+        2950,
+        2951,
+        2952,
+        2953,
+        2954,
+        2955
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MIRROR A PREPARED FIGHTER PACKET OFFSET",
+        "Divide the offset by 160 to keep the scanline, then map byte column c to 8-c.",
+        "Normal callers pass a zero-extended word. This routine saves only D1.W, so",
+        "D1's old upper word is not preserved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2957,
+      "label_indices": [
+        2956
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2957
+    },
+    "$001E10": {
+      "comment_indices": [
+        2969,
+        2970,
+        2971,
+        2972,
+        2973,
+        2974
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "REVERSE THE BITS IN ONE 16-BIT WORD",
+        "Move sixteen source bits through X into a cleared result. D0.W returns the",
+        "horizontally reversed pixels. D0's upper word is unchanged; MOVEM.W restores",
+        "D1 and D2 from their low words with sign extension.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2976,
+      "label_indices": [
+        2975
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 2976
+    },
+    "$001E1A": {
+      "comment_indices": [
+        2979,
+        2980,
+        2981,
+        2982,
+        2983,
+        2984,
+        2985,
+        2986,
+        2987,
+        2988,
+        2989,
+        2990
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WORD BIT REVERSAL: EXTEND AND RESTORE WIDTHS",
+        "WHAT THE PLAYER SEES:",
+        "Sixteen neighboring one-bit pixels change horizontal order.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ROXR.W supplies the next source bit through X; ROXL.W appends",
+        "it to the cleared accumulator. After sixteen rounds the result",
+        "is independent of incoming X, and returned X is zero.",
+        "D0's upper word survives. MOVEM.W restores D1/D2 by sign",
+        "extension: their low words survive, their old upper words do not.",
+        "Final N/Z follow reversed D0.W; V/C are clear.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2992,
+      "label_indices": [
+        2991
+      ],
+      "label_offsets": [
+        12
+      ],
+      "row_index": 2992
+    },
+    "$001E2A": {
+      "comment_indices": [
+        2999,
+        3000,
+        3001,
+        3002,
+        3003,
+        3004
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT A STORED FIGHTER PACKET OFFSET",
+        "Keep offset/160 as the scanline and divide the remainder by four for the byte",
+        "column. Return scanline*160+column. Startup writes this prepared offset back",
+        "into the normal packet header.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3006,
+      "label_indices": [
+        3005
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 3006
+    }
+  },
+  "removed_annotation_directives": [
+    {
+      "address": 7706,
+      "directive": "BANNER $001E1A WORD BIT REVERSAL: EXTEND AND RESTORE WIDTHS",
+      "line": 29,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 7706,
+      "directive": "BANNER $001E1A WHAT THE PLAYER SEES:",
+      "line": 30,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 7706,
+      "directive": "BANNER $001E1A   Sixteen neighboring one-bit pixels change horizontal order.",
+      "line": 31,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 7706,
+      "directive": "BANNER $001E1A HOW THE DATA IS REPRESENTED:",
+      "line": 32,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 7706,
+      "directive": "BANNER $001E1A   ROXR.W supplies the next source bit through X; ROXL.W appends",
+      "line": 33,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 7706,
+      "directive": "BANNER $001E1A   it to the cleared accumulator. After sixteen rounds the result",
+      "line": 34,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 7706,
+      "directive": "BANNER $001E1A   is independent of incoming X, and returned X is zero.",
+      "line": 35,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 7706,
+      "directive": "BANNER $001E1A   D0's upper word survives. MOVEM.W restores D1/D2 by sign",
+      "line": 36,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 7706,
+      "directive": "BANNER $001E1A   extension: their low words survive, their old upper words do not.",
+      "line": 37,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 7706,
+      "directive": "BANNER $001E1A   Final N/Z follow reversed D0.W; V/C are clear.",
+      "line": 38,
+      "path": "disassembly/annotations/artwork-preparation.cnf"
+    },
+    {
+      "address": 7114,
+      "directive": "BANNER $001BCA PREPARE THE THREE STORED ART BANKS ONCE",
+      "line": 5,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7114,
+      "directive": "BANNER $001BCA If ArtConversionDone is nonzero, return without changing the banks.",
+      "line": 6,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7114,
+      "directive": "BANNER $001BCA Otherwise mark conversion started, then convert the background, sprite sheet",
+      "line": 7,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7114,
+      "directive": "BANNER $001BCA and title sheet in place. Each bank is 200 rows of 160 bytes.",
+      "line": 8,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7114,
+      "directive": "BANNER $001BCA This changes word order for the runtime plane layout; it is not decompression.",
+      "line": 9,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7160,
+      "directive": "BANNER $001BF8 CONVERT ONE 32,000-BYTE ART BANK TO RUNTIME PLANE ORDER",
+      "line": 11,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7160,
+      "directive": "BANNER $001BF8 A0 points to the bank. Process 200 rows and use ArtScanlineScratch for each",
+      "line": 12,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7160,
+      "directive": "BANNER $001BF8 row. The same pixel values are retained; only their word order changes.",
+      "line": 13,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7160,
+      "directive": "BANNER $001BF8 A0 and A5 finish at the first byte after the bank.",
+      "line": 14,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7166,
+      "directive": "BANNER $001BFE CONVERT ONE 160-BYTE ART ROW THROUGH SCRATCH",
+      "line": 16,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7166,
+      "directive": "BANNER $001BFE The stored row has twenty groups of four words: plane 0, 1, 2 and 3.",
+      "line": 17,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7166,
+      "directive": "BANNER $001BFE Scatter them into four 40-byte plane spans, then copy all 80 words back.",
+      "line": 18,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7166,
+      "directive": "BANNER $001BFE Buffering the whole row prevents an in-place write from destroying later input.",
+      "line": 19,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7188,
+      "directive": "COMMENT $001C14 Store this group's plane 0, 1, 2 and 3 words in separate scratch spans.",
+      "line": 21,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7210,
+      "directive": "COMMENT $001C2A Copy the complete converted row back only after all source words are buffered.",
+      "line": 23,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 COPY THE PREPARED BACKGROUND TO BOTH FIXED FRAMEBUFFERS",
+      "line": 25,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 Copy the 32,000-byte four-plane BackgroundBitmap to $78000 and $70000.",
+      "line": 26,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 This initializes screen memory only; it does not select the displayed buffer",
+      "line": 27,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 or clear the separate one-plane contact images.",
+      "line": 28,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7404,
+      "directive": "COMMENT $001CEC Write the same source word to both screens; advance A0 on the second read.",
+      "line": 30,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7414,
+      "directive": "BANNER $001CF6 BUILD THE OPPOSITE-FACING FIGHTER ART",
+      "line": 32,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7414,
+      "directive": "BANNER $001CF6 Create a second pose-pointer table, mirror all floor-shadow rows and build",
+      "line": 33,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7414,
+      "directive": "BANNER $001CF6 mirrored packet lists. Normal packet offsets are converted in place.",
+      "line": 34,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7414,
+      "directive": "BANNER $001CF6 Mirrored pixels are written to RAM beyond the original loaded image.",
+      "line": 35,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7430,
+      "directive": "BANNER $001D06 BUILD THE 96 MIRRORED POSE POINTERS",
+      "line": 37,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7430,
+      "directive": "BANNER $001D06 Copy each relative pointer. Keep zero entries zero; add $F600 to nonzero",
+      "line": 38,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7430,
+      "directive": "BANNER $001D06 entries. Both the normal and mirrored tables are resolved from $48220.",
+      "line": 39,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7468,
+      "directive": "BANNER $001D2C MIRROR THE FIGHTER FLOOR-SHADOW ROWS",
+      "line": 41,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7468,
+      "directive": "BANNER $001D2C Each shadow row is five words, or 80 pixels. Reverse the word order and the",
+      "line": 42,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7468,
+      "directive": "BANNER $001D2C bits in each word. Process eight rows for each of the 96 pose slots.",
+      "line": 43,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7538,
+      "directive": "BANNER $001D72 VISIT THE 96 FIGHTER PACKET LISTS",
+      "line": 45,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7538,
+      "directive": "BANNER $001D72 Load each relative pose pointer from the normal table. A zero pointer means",
+      "line": 46,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7538,
+      "directive": "BANNER $001D72 no packet list. Nonzero pointers select the normal list and its mirror output.",
+      "line": 47,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7570,
+      "directive": "BANNER $001D92 CONVERT ONE PACKET HEADER",
+      "line": 49,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7570,
+      "directive": "BANNER $001D92 Convert the normal row/column offset first. Then mask the row count with $7F.",
+      "line": 50,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7570,
+      "directive": "BANNER $001D92 A zero count ends the list and writes a zero mirrored terminator. A nonzero",
+      "line": 51,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7570,
+      "directive": "BANNER $001D92 count writes a mirrored header and is followed by that many pixel rows.",
+      "line": 52,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7594,
+      "directive": "COMMENT $001DAA Write the zero offset and zero count that terminate the mirrored list.",
+      "line": 54,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7608,
+      "directive": "COMMENT $001DB8 Mirror the prepared horizontal offset, then store the masked row count.",
+      "line": 56,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7620,
+      "directive": "BANNER $001DC4 MIRROR ONE FIGHTER PACKET ROW",
+      "line": 58,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7620,
+      "directive": "BANNER $001DC4 Bit-reverse the three source-plane words independently and keep their plane",
+      "line": 59,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7620,
+      "directive": "BANNER $001DC4 order. Header placement supplies the horizontal reflection.",
+      "line": 60,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7668,
+      "directive": "BANNER $001DF4 MIRROR A PREPARED FIGHTER PACKET OFFSET",
+      "line": 62,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7668,
+      "directive": "BANNER $001DF4 Divide the offset by 160 to keep the scanline, then map byte column c to 8-c.",
+      "line": 63,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7668,
+      "directive": "BANNER $001DF4 Normal callers pass a zero-extended word. This routine saves only D1.W, so",
+      "line": 64,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7668,
+      "directive": "BANNER $001DF4 D1's old upper word is not preserved.",
+      "line": 65,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7696,
+      "directive": "BANNER $001E10 REVERSE THE BITS IN ONE 16-BIT WORD",
+      "line": 67,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7696,
+      "directive": "BANNER $001E10 Move sixteen source bits through X into a cleared result. D0.W returns the",
+      "line": 68,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7696,
+      "directive": "BANNER $001E10 horizontally reversed pixels. D0's upper word is unchanged; MOVEM.W restores",
+      "line": 69,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7696,
+      "directive": "BANNER $001E10 D1 and D2 from their low words with sign extension.",
+      "line": 70,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7722,
+      "directive": "BANNER $001E2A CONVERT A STORED FIGHTER PACKET OFFSET",
+      "line": 72,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7722,
+      "directive": "BANNER $001E2A Keep offset/160 as the scanline and divide the remainder by four for the byte",
+      "line": 73,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7722,
+      "directive": "BANNER $001E2A column. Return scanline*160+column. Startup writes this prepared offset back",
+      "line": 74,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 7722,
+      "directive": "BANNER $001E2A into the normal packet header.",
+      "line": 75,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 6072,
+      "directive": "BANNER $0017B8 INITIALIZE THE MACHINE AND PERSISTENT TABLES",
+      "line": 126,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 6072,
+      "directive": "BANNER $0017B8 Use supervisor stack $500, mask CPU interrupts and disable game DMA/IRQs.",
+      "line": 127,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 6072,
+      "directive": "BANNER $0017B8 Signature $01010202 skips one-time artwork, vector and default-score setup on",
+      "line": 128,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 6072,
+      "directive": "BANNER $0017B8 a warm entry. Both paths then reset session state and enter the title.",
+      "line": 129,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 6160,
+      "directive": "BANNER $001810 ONE-TIME GRAPHICS AND HARDWARE PREPARATION",
+      "line": 142,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 6160,
+      "directive": "BANNER $001810 Build mirrored fighter artwork, prepare scenery and packed art, clear the",
+      "line": 143,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 6160,
+      "directive": "BANNER $001810 background shadow plane and install the game interrupt vectors.",
+      "line": 144,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 6160,
+      "directive": "BANNER $001810 The startup signature guards this block; some helpers also have local guards.",
+      "line": 145,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 5874,
+      "directive": "BANNER $0016F2 DEFAULT INITIALS: A HINT MESSAGE SPLIT INTO THREE-GLYPH ROWS",
+      "line": 96,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 5874,
+      "directive": "BANNER $0016F2 WHAT THE PLAYER SEES:",
+      "line": 97,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 5874,
+      "directive": "BANNER $0016F2   The initial ranking's names spell a hint when read in order.",
+      "line": 98,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 5874,
+      "directive": "BANNER $0016F2   Punctuation byte $3C is a dot in this font, not ASCII '<'.",
+      "line": 99,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 5874,
+      "directive": "BANNER $0016F2 HOW THE DATA IS REPRESENTED:",
+      "line": 100,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 5874,
+      "directive": "BANNER $0016F2   Cold startup consumes exactly 51 triples from $16F2..$178A.",
+      "line": 101,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 5874,
+      "directive": "BANNER $0016F2   Subtract $30 from each byte and store the three glyph indices",
+      "line": 102,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 5874,
+      "directive": "BANNER $0016F2   in arrays separated by 51 bytes. The last triple seeds the",
+      "line": 103,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 5874,
+      "directive": "BANNER $0016F2   insertion workspace row; only rows 0..49 are displayed.",
+      "line": 104,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6027,
+      "directive": "BANNER $00178B STORED INITIALS SUFFIX OUTSIDE THE INITIALIZATION LOOP",
+      "line": 105,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6027,
+      "directive": "BANNER $00178B HOW THE DATA IS REPRESENTED:",
+      "line": 106,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6027,
+      "directive": "BANNER $00178B   Seven further ADM triples occupy $178B..$179F. The reviewed",
+      "line": 107,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6027,
+      "directive": "BANNER $00178B   51-row initializer does not read these 21 bytes. They remain",
+      "line": 108,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6027,
+      "directive": "BANNER $00178B   data immediately before EnterSupervisorStartup at $17A0.",
+      "line": 109,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844 COLD STARTUP: GENERATE THE SIX HIGH-SCORE ARRAYS",
+      "line": 111,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844 WHAT THE PLAYER SEES:",
+      "line": 112,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844   Default scores are 10000, 9900, 9800, ... 5100 points.",
+      "line": 113,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844   The insertion workspace is also seeded, at 5000 points.",
+      "line": 114,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844 HOW THE DATA IS REPRESENTED:",
+      "line": 115,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844   This is an internal startup block, skipped by the signature",
+      "line": 116,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844   match at $17F2. Clear each marker/high byte, copy the current",
+      "line": 117,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844   low-byte BCD seed, then SBCD one. It runs 51 iterations.",
+      "line": 118,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844   The last initials SUBI has no borrow for the stored bytes,",
+      "line": 119,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844   leaving X=0 before SBCD. Thus the seed is 00,99,...,50.",
+      "line": 120,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    },
+    {
+      "address": 6212,
+      "directive": "BANNER $001844   Afterward replace row zero with high/low $01/$00.",
+      "line": 121,
+      "path": "disassembly/annotations/highscore-contracts.cnf"
+    }
+  ],
+  "schema": "ikplus-r59-cold-startup-history-v1",
+  "source_revision": "R58"
+}

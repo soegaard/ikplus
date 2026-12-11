@@ -1,0 +1,61 @@
+; R14 title miniature captures and delayed replicas. No CODE/PTRS changes.
+
+LABEL ClearTitleFramebuffers $002552
+LABEL InitializeTitleHistoryStorage $00255E
+LABEL ClearTitleHistoryWork $00256A
+LABEL ClearTitleLogoHighPlaneRow $002596
+LABEL ClearTitleLogoHighPlaneWord $00259A
+LABEL WaitForTitlePreviewSignal $0025B4
+LABEL InitializeTitlePreviewFighter $0025C2
+LABEL ClearTitleCaptureMask $002612
+LABEL StepTitlePreviewFighter $002626
+LABEL SelectTitleCaptureEnable $002640
+LABEL PublishTitleCaptureEnable $002664
+LABEL CaptureTitleHistoryFrame $00268C
+LABEL FinishTitlePreview $0026D0
+LABEL TitleReplicaPhasePadding $002784
+LABEL TitleReplicaHeightPadding $0027B1
+LABEL DrawNextTitleReplica $002810
+LABEL LoadTitleReplicaHistory $00283A
+LABEL LoadTitleReplicaDestination $002852
+LABEL CaptureHalfMaskRow $0028DE
+LABEL CaptureHalfMaskWord $0028E2
+LABEL CaptureQuarterMaskRow $00291C
+LABEL CaptureQuarterMaskWord $002920
+LABEL CompressSecondTitleMaskWord $00296C
+LABEL CopyWideTitleReplicaRow $0029F0
+LABEL CopyNarrowTitleReplicaRow $002A04
+LABEL RestoreTitleReplicaRegisters $002A14
+
+
+
+
+
+
+
+
+
+
+
+COMMENT $00255A D7=$0F9F gives 4000 iterations, eight bytes per buffer: 32000 bytes each.
+COMMENT $00256C D7=$0FA0 gives 4001 clears: the 16000-byte normal history plus four bytes.
+COMMENT $00259A Clear plane3 of the fixed logo destination, 20 bytes for each of 120 rows.
+COMMENT $002616 D1=$01B7 gives 440 iterations of eight bytes: 3520 bytes /88 mask rows.
+COMMENT $002648 Logical shift gives 0..4095; the following signed >=4 test admits all later
+COMMENT $002648 groups.
+COMMENT $002664 Publish capture enable immediately before drawing this fighter.
+COMMENT $002688 Signed new exit word >18 skips the remaining capture/draw/increment/wait
+COMMENT $002688 sequence.
+COMMENT $00269C The current large ring slot is written before all 22 replicas are selected.
+COMMENT $0026A6 Capture preserves A1; use the new normal half-size frame as quarter-capture
+COMMENT $0026A6 input.
+COMMENT $002814 Reread the preview word once per replica; ADD.B then ANDI.W keeps only the
+COMMENT $002814 low four bits.
+COMMENT $002844 Any negative mirror byte adds $F1E0; it is not an equality test against $80.
+COMMENT $0028E6 Keep source word bits14,12,...,0: odd horizontal pixel positions.
+COMMENT $0028F4 Predecrement writes reflected words right-to-left within this output row.
+COMMENT $0028FA Skip the alternate source row after consuming forty source bytes.
+COMMENT $002938 Skip the alternate half-size row after consuming twenty source bytes.
+COMMENT $0029E8 Compare the decremented height with39: only incoming D4.W=40 uses wide rows.
+COMMENT $002A04 All other heights use ten source bytes per row, even residual height39 or
+COMMENT $002A04 raw zero.

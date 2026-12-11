@@ -1,0 +1,60 @@
+; R9: VBlank gates, timer arithmetic, polling waits and frame publication.
+; These labels describe existing code/data. No CODE ranges are added.
+
+LABEL TimingAdjustment $000612
+LABEL ActiveVBlankCounter $0007E0
+LABEL AdvanceSceneHoldCountdown $000FB6
+LABEL ServiceEarlyVBlankTasks $000FC2
+LABEL ApplySuppressedDisplayPalette $000FEA
+LABEL HandleVBlankKeyboardAndFreeze $00100E
+LABEL RestoreInterruptedContinuation $001026
+LABEL PollCommandsBeforeFreezeEntry $001030
+LABEL CheckVBlankRestartRequest $00104C
+LABEL DispatchVBlankTitleOrActiveServices $0010A4
+LABEL CheckActiveVBlankServiceGates $0010C8
+LABEL AdvanceActiveVBlankTimers $0010E6
+LABEL IncrementActiveVBlankCounters $0010F2
+LABEL AdvanceOneFighterFeedbackTimers $001106
+LABEL AdvanceFighterRecoveryTimer $00110E
+LABEL AdvanceSecondaryRecoveryWait $00111C
+LABEL NextFighterFeedbackTimerSlot $001128
+LABEL AdvanceBonusSoundCooldowns $001132
+LABEL AdvanceDelayedEffectCountdown $00114A
+LABEL ServiceActiveVBlankSceneWork $001166
+LABEL CheckHudMarkerBlinkPhase $001194
+LABEL ServiceBonusObjectClocks $0011AC
+LABEL GateFightClockAdvance $0011B8
+LABEL AdvanceFightClockDivider $0011DC
+LABEL DecrementNonzeroFightClockBcd $0011E4
+LABEL FinishActiveVBlankService $0011FC
+LABEL ReturnFromVBlankServices $0011FE
+LABEL TestZeroFightClockGrace $006208
+LABEL TestRoundPointLimit $006212
+LABEL ReturnFightRoundFinished $006238
+LABEL ReadFightFrameElapsedCounter $0065BA
+LABEL CommitFightFramePointers $0065D6
+LABEL SelectNextDrawFramebuffer $0065F6
+LABEL SelectPublishedFramebuffer $006608
+LABEL RefreshPublishedFrameHud $00662E
+LABEL SampleWaitTickByte $007746
+LABEL WaitForTickByteChange $00774A
+LABEL ConsumeObservedTickChange $007750
+LABEL EndTickWait $00775A
+
+
+
+
+
+
+
+
+
+
+
+COMMENT $00620E Signed byte <20 includes divider bytes $80..$FF as well as 0..19.
+COMMENT $00621A Signed byte >=6 accepts 6..127; arbitrary high-bit point bytes do not take
+COMMENT $00621A this branch.
+COMMENT $006634 This helper preserves D0; the preceding HUD tail leaves D0.W as its sampled
+COMMENT $006634 clock low nibble.
+
+END

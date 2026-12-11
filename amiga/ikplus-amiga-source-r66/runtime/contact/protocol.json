@@ -1,0 +1,104 @@
+{
+  "schema": "ikplus-contact-protocol-r31-v1",
+  "baseline": {
+    "archive": "ikplus-amiga-source-r30.zip",
+    "bytes": 322492470,
+    "sha256": "8a43243804daa3d388b8618b519753ffb09d39c0253aeb4de76b27f1e0178ea7",
+    "retail_image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d"
+  },
+  "purpose": "R26 follow-up group 7: authenticate pose-dependent special contact shapes and seven-point saturation using ordinary game inputs.",
+  "source_contract": {
+    "shape23": "Attacker's recognized pose $12 (move $06) selects type2; target pose $20 (move $05) maps to shape $17, replaced by shape $23 at $790A.",
+    "shape13": "Target pose $1A during move $0A maps to shape $13; nonzero pair geometry tests $793A, with geometry7 clearing the shape at $7942.",
+    "saturation": "A natural five-point fighter receiving a type-two point award enters the signed clamp store at $7CFC; six HUD cells are separate."
+  },
+  "ordinary_input_only": true,
+  "forbidden": [
+    "game RAM, pose, facing, score or collision-mask writes",
+    "CPU register, program-counter, code or RNG injection",
+    "AI freeze or interference with gameplay",
+    "synthetic fixture execution counted as gameplay",
+    "using control or replay runs as additional coverage"
+  ],
+  "observer": "runtime/contact/observer.json",
+  "checkpoint": {
+    "path": "runtime/placement-evidence/placement-two-human-root/final.vasnap",
+    "sha256": "97121461dbbc2883af352bb74e9817887fe8789bd458e3b09c320f6598b58a31",
+    "meaning": "Retained R30 authentic two-human, mode-1 fight at frame6161; no new RAM setup. Controller ports are neutral when restored."
+  },
+  "input_generator": "tools/generate-contact-inputs.py",
+  "trial_order": [
+    "contact-neutral",
+    "contact-shape23-p12-m8",
+    "contact-shape23-p12-z0",
+    "contact-shape23-p12-p8",
+    "contact-shape23-p24-m8",
+    "contact-shape23-p24-z0",
+    "contact-shape23-p24-p8",
+    "contact-shape13-p12-z0",
+    "contact-shape13-p12-p8",
+    "contact-shape13-p12-p16",
+    "contact-shape13-p24-z0",
+    "contact-shape13-p24-p8",
+    "contact-shape13-p24-p16",
+    "contact-score-white",
+    "contact-score-red"
+  ],
+  "trial_families": {
+    "neutral": {
+      "frames": 500,
+      "description": "Passive control from the same authenticated checkpoint, no target breakpoint."
+    },
+    "shape23": {
+      "approach_frames": [12, 24],
+      "attack_offset_from_target_frames": [-8, 0, 8],
+      "frames": 500,
+      "break_at": [30986],
+      "description": "White port2 moves Right while red port1 moves Left, then red Down (move05) and white Down+Right (move06) begin with the declared phase difference. Normal phase gates may still prevent intended poses."
+    },
+    "shape13": {
+      "approach_frames": [12, 24],
+      "attack_offset_from_target_frames": [0, 8, 16],
+      "frames": 500,
+      "break_at": [31034],
+      "description": "After convergence, red port1 enters Up+Right+Fire (nominal move0A if facing/mapping permits), white port2 enters Down+Right. Measure geometry and actual pose if the pre-comparison breakpoint is reached."
+    },
+    "score": {
+      "attackers": ["white", "red"],
+      "approach_frames": 18,
+      "first_attack_frame": 40,
+      "pulse_period_frames": 60,
+      "pulse_on_frames": 20,
+      "frames": 1500,
+      "break_at": [31996],
+      "description": "One human repeatedly requests the nominal move06, the other holds Down, with no score editing. A time-out or non-five-point situation remains a complete negative."
+    }
+  },
+  "stop_rule": "Run the named fifteen finite scripts at most once, each from the identical unedited checkpoint. Stop on that script's first declared pre-dispatch breakpoint or its frame bound, retain all misses. No further adaptive movement sweep under this protocol.",
+  "continuations": {
+    "selection": "For each target, first eligible pre-dispatch witness in trial order; for the shape13 comparison additionally prefer the first geometry7 and first nonzero-non7 result if both are available. No extra input search.",
+    "maximum_selected_cases": 4,
+    "maximum_continuation_frames": 25,
+    "boundaries": [
+      "shape23 $7912: post-substitution store",
+      "shape13 $7946: geometry branch resolved",
+      "score $7D02: saturation store completed",
+      "optional 25-frame ordinary-input visible successor"
+    ],
+    "amendment_policy": "If a continuation is selected, record exact selected case/stop/neutral schedule in a dated append-only continuation document before executing it; never change the original sweep scripts."
+  },
+  "evidence_policy": "Retain complete physical logs, CPU dispatch counts, normalized machine snapshot and framebuffer from every attempt; separately retain and disclose any observer technical failure. Check actual input actions against the frozen scripts.",
+  "replay_policy": "Freeze outcomes only after bounded exploration, then independently replay every capture from its declared checkpoint with exact normalized trace, per-PC counts, physical logs, snapshot and framebuffer comparison; replay is verification, not extra gameplay.",
+  "scope_exclusions": [
+    "R30 narrow speaker placement retries",
+    "R29 near-bottom high-score qualification",
+    "R28 exact triple tie search",
+    "unbounded physical attack planning",
+    "special retail disk variant"
+  ],
+  "schedule_records": [
+    "runtime/contact/protocol-initial.json",
+    "runtime/contact/continuations.json"
+  ],
+  "amendment": "After all fifteen frozen movement trials and before any continuation, the first existing script that executed $790A was selected for three dependent stop/display controls. The initial protocol and exact selected schedules were recorded separately. No extra movement search, score modification or state injection was added."
+}

@@ -1,0 +1,2173 @@
+{
+  "schema": "ikplus-r36-editorial-comment-plan-v1",
+  "address_ranges": [
+    [
+      1580,
+      1582
+    ],
+    [
+      30930,
+      31794
+    ],
+    [
+      31942,
+      32306
+    ]
+  ],
+  "new_authority": "disassembly/annotations/editorial-contact-scoring.cnf",
+  "history": "docs/research-history/contact-scoring-r35.txt",
+  "anchors": [
+    {
+      "address": 1580,
+      "banner": [],
+      "comments": [
+        "No dedicated use identified; cleared at startup.",
+        "Its bytes are also sampled by the random-number routine."
+      ]
+    },
+    {
+      "address": 30930,
+      "banner": [
+        "RESOLVE ONE ATTACKER/TARGET CONTACT",
+        "WHAT THE PLAYER SEES:",
+        "A qualifying blow gives the target a reaction and a floating score",
+        "label, while the attacker's numerical score and round pips change.",
+        "INPUTS AND DATA:",
+        "ActingFighterSlot and OtherFighterSlot select attacker and target.",
+        "AttackTypeIndex selects attack tables; target pose maps to one of",
+        "36 six-anchor contact shapes. These are not pixel collision masks.",
+        "Byte X anchors use X+offset when normal and X+40-offset mirrored.",
+        "Each enabled lane accepts an oriented delta from 0 through width.",
+        "STATE AND ORDER:",
+        "The first passing lane selects hit class, score, graphic and timers.",
+        "Commit target feedback, then award attacker score and round points,",
+        "then initialize the target's reaction move. A later animation update",
+        "supplies its new visible pose. No later lane awards a second hit.",
+        "The caller rereads the target's hit-class byte; D0 is not a Boolean",
+        "result. Shared scratch and CurrentFighterSlot are changed.",
+        "See docs/fighter-contact-contracts.md for the surrounding pair pass;",
+        "docs/special-contact-investigation.md records the observed cases."
+      ],
+      "comments": []
+    },
+    {
+      "address": 30952,
+      "banner": [],
+      "comments": [
+        "No local pose bound check: every negative mapped byte rejects, not only $FF."
+      ]
+    },
+    {
+      "address": 30966,
+      "banner": [],
+      "comments": [
+        "Pose $20 maps to shape $17; attack index 2 substitutes shape $23.",
+        "A contact-shape ID selects anchor data, never the target's drawn pose."
+      ]
+    },
+    {
+      "address": 30986,
+      "banner": [],
+      "comments": []
+    },
+    {
+      "address": 30990,
+      "banner": [],
+      "comments": []
+    },
+    {
+      "address": 31006,
+      "banner": [],
+      "comments": [
+        "Keep facing-pair bits 0..1 here; FighterPairGeometry retains the full byte."
+      ]
+    },
+    {
+      "address": 31014,
+      "banner": [
+        "SPECIAL CONTACT SHAPE: ORIENTATION, NOT A DIFFERENT POSE",
+        "HOW THE DATA IS REPRESENTED:",
+        "Pose $1A maps to shape $13. Pair geometry 0 or 7 substitutes shape 0",
+        "without changing that pose or the pair-geometry byte. Other values",
+        "retain shape $13. Geometry uses byte-wrapped body references X+12",
+        "or X+28 for the two ordinary facing values.",
+        "Move $0A is a separate index: poses $19,$1B,$1A,$00 occupy entries",
+        "48..51. Holding the human request stops at $1B; release admits $1A.",
+        "Shape selection does not establish a hit. Lane/reach tests follow;",
+        "the later two-point test uses different geometry values, 1 and 6.",
+        "OBSERVATION LIMIT:",
+        "Geometry 0 clear and geometry 6 retain are observed. The exact",
+        "geometry-7 case remains open; see special-contact-investigation.md."
+      ],
+      "comments": []
+    },
+    {
+      "address": 31034,
+      "banner": [],
+      "comments": []
+    },
+    {
+      "address": 31042,
+      "banner": [],
+      "comments": [
+        "Only the shared contact-shape byte changes; visible pose remains intact."
+      ]
+    },
+    {
+      "address": 31072,
+      "banner": [],
+      "comments": [
+        "Every nonzero facing takes the mirrored formula; this code does not normalize it."
+      ]
+    },
+    {
+      "address": 31130,
+      "banner": [],
+      "comments": [
+        "Test lanes 0..5 in order, using mask bits $20,$10,$08,$04,$02,$01.",
+        "Disabled lanes skip the shape read. Shape*6+lane is byte arithmetic;",
+        "the ordinary shape domain 0..35 fits the 216-byte anchor table."
+      ]
+    },
+    {
+      "address": 31184,
+      "banner": [],
+      "comments": [
+        "SharedScratchByte1 receives a temporary shape-row/lane index, not fighter state."
+      ]
+    },
+    {
+      "address": 31198,
+      "banner": [],
+      "comments": [
+        "Stored $80 means absent; the sign test rejects any byte from $80 through $FF."
+      ]
+    },
+    {
+      "address": 31266,
+      "banner": [
+        "CONTACT REACH INCLUDES BOTH ENDPOINTS",
+        "Let A/T be byte attack/target anchors and W the width, in coarse X",
+        "units. Facing-pair 0,1,2,3 forms A-T+W, A-T, T-A, T-A+W respectively,",
+        "modulo 256. Negative byte results reject. Remaining deltas are",
+        "zero-extended and accepted exactly when 0 <= delta <= W.",
+        "Stored widths are 4..7. No drawn-pixel intersection is involved."
+      ],
+      "comments": []
+    },
+    {
+      "address": 31388,
+      "banner": [],
+      "comments": [
+        "Equality accepts the far endpoint before the following greater-or-equal rejection."
+      ]
+    },
+    {
+      "address": 31394,
+      "banner": [],
+      "comments": [
+        "For binary facings, geometry 1/6 selects hit class 2; the other six select class 1.",
+        "Score, floating graphic and recovery time come from independent class tables."
+      ]
+    },
+    {
+      "address": 31454,
+      "banner": [],
+      "comments": [
+        "Display timer is recovery-25 modulo 256; interrupt service can interleave these stores."
+      ]
+    },
+    {
+      "address": 31476,
+      "banner": [],
+      "comments": [
+        "D0.B is still the zero selection flag here, not hit class 2; D2.B is the attack index.",
+        "Two round points do not promise double numerical score: indices 7 and 9",
+        "award 1000 in either class. The binary class 2 is loaded at $7B2C."
+      ]
+    },
+    {
+      "address": 31520,
+      "banner": [],
+      "comments": [
+        "The same byte subtraction applies to class 2; timer counts are not wall-clock durations."
+      ]
+    },
+    {
+      "address": 31536,
+      "banner": [
+        "COMMIT TARGET FEEDBACK, THEN ATTACKER SCORE",
+        "D0.W is hit class 1 or 2; D1.W selects the target. Store that class",
+        "in its hit state and as PendingRoundPointIncrement. Set target-indexed",
+        "award colour-slot, X/Y and secondary recovery wait. Award X is byte",
+        "targetX+12; target slots 0,1,2 select Y positions 121,125,129.",
+        "Clear ScoreAwardLatch, select the attacker and mark its HitThisPass.",
+        "AwardScoreAndDrawDigits runs before AddRoundPointsAndDrawPips;",
+        "target reaction setup follows both calls. Active interrupts may run",
+        "between stores; this is not an atomic transaction."
+      ],
+      "comments": []
+    },
+    {
+      "address": 31606,
+      "banner": [],
+      "comments": [
+        "Difficulty 0..5 selects waits 255,200,150,100,75,50; there is no local index bound check."
+      ]
+    },
+    {
+      "address": 31624,
+      "banner": [],
+      "comments": [
+        "Signed comparison: ordinary attacker slots 0/1 update the foreground selector; slot 2 does not."
+      ]
+    },
+    {
+      "address": 31644,
+      "banner": [],
+      "comments": [
+        "HitThisPass marks the attacker that connected; FighterHitClasses marks the target."
+      ]
+    },
+    {
+      "address": 31660,
+      "banner": [
+        "INITIALIZE A REACTION WITHOUT REPLACING THE CURRENT POSE",
+        "Descriptor index is 4*attack+facingPair. Bit 7 supplies burst enable",
+        "as 0/1; the low seven bits supply the requested and forced move.",
+        "ANDI.W #$7F also establishes the zero high byte for the word index.",
+        "Setup clears target hold/playback/recovery fields but retains its",
+        "pose, X, facing, threat byte and hit class. The current slot remains",
+        "the target. D0.W returns its start cursor, not success/failure.",
+        "The preceding active score path leaves D5.W=0."
+      ],
+      "comments": []
+    },
+    {
+      "address": 31700,
+      "banner": [],
+      "comments": []
+    },
+    {
+      "address": 31716,
+      "banner": [],
+      "comments": [
+        "Store targetX+4, plus 18 for a nonzero facing, as a byte even if burst enable is zero."
+      ]
+    },
+    {
+      "address": 31734,
+      "banner": [],
+      "comments": []
+    },
+    {
+      "address": 31768,
+      "banner": [],
+      "comments": [
+        "A successful lane returns immediately; remaining lanes cannot add another award for this pair."
+      ]
+    },
+    {
+      "address": 31942,
+      "banner": [
+        "PIP COLOURS, HUD COLUMNS AND SCORE FIELD OFFSETS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three filled colours [1,4,5] precede three empty colours [3,3,3].",
+        "FighterHudColumns at $7D38 contains [0,10,20]; score columns at",
+        "$7D3B contain [40,50,60]. Total-score byte offsets [0,3,6] at $7D3E",
+        "precede score colours [1,4,5]. Relative to the $7D3E base, the score",
+        "routine reads columns at -3 and colours at +3."
+      ],
+      "comments": []
+    },
+    {
+      "address": 31948,
+      "banner": [
+        "ADD ROUND POINTS AND REDRAW THE SIX PIPS",
+        "WHAT THE PLAYER SEES:",
+        "A hit normally adds one or two round points. The six pip cells are",
+        "separate from the numerical score handled by AwardScoreAndDrawDigits.",
+        "INPUTS AND DATA:",
+        "CurrentFighterSlot selects the fighter, normally 0..2.",
+        "PendingRoundPointIncrement is a byte increment, retained after use.",
+        "Add to FighterRoundPoints[slot] modulo 256. The signed comparison",
+        "replaces results $07..$7F with 7; bytes $80..$FF remain unchanged.",
+        "STATE AND DISPLAY:",
+        "Redraw six cells in both screen buffers, using a signed fill test.",
+        "Stored 7 fills all six; high-bit counts fill none. Zero increment",
+        "still redraws, and no score latch is consulted. HudTextColor remains",
+        "the last cell's selected colour. D0-D7/A0-A6 are preserved.",
+        "For 5+2, ADD.B already stores 7; the following store writes 7 again.",
+        "EVIDENCE AND LIMITS:",
+        "Human 3+2 and AI 5+2 are observed; human 5+2 is not established.",
+        "See docs/special-contact-investigation.md for the retained evidence."
+      ],
+      "comments": []
+    },
+    {
+      "address": 31984,
+      "banner": [],
+      "comments": []
+    },
+    {
+      "address": 31988,
+      "banner": [],
+      "comments": [
+        "Signed comparison after byte wrapping, not an unsigned saturating add."
+      ]
+    },
+    {
+      "address": 31996,
+      "banner": [],
+      "comments": [
+        "With old count 5 and increment 2, this executes but writes the already stored 7."
+      ]
+    },
+    {
+      "address": 32018,
+      "banner": [],
+      "comments": []
+    },
+    {
+      "address": 32032,
+      "banner": [],
+      "comments": []
+    },
+    {
+      "address": 32036,
+      "banner": [],
+      "comments": [
+        "Paint glyph $0C in both buffers; the glyph helper replaces plane bytes, including zero bits."
+      ]
+    },
+    {
+      "address": 32068,
+      "banner": [
+        "ADD A PACKED-BCD SCORE AWARD AND REDRAW SIX DIGITS",
+        "WHAT THE PLAYER SEES:",
+        "The selected fighter's numerical score changes. Leading zero digits",
+        "are blanked, but the final digit is always drawn, including zero.",
+        "INPUTS AND DATA:",
+        "CurrentFighterSlot selects the fighter, normally 0..2.",
+        "PendingScoreHundredsBcd is packed BCD in hundreds: $02 means 200,",
+        "$10 means 1000. A nonzero ScoreAwardLatch skips arithmetic and drawing.",
+        "Otherwise copy the pending byte to the latch; a zero award leaves it",
+        "zero and still redraws. The pending byte is not cleared.",
+        "STATE AND DISPLAY:",
+        "Add to RoundScoreLowBcd[slot], carrying into RoundScoreHighBcd[slot].",
+        "Start a separate carry chain for the first two bytes of the fighter's",
+        "three-byte total; its final two decimal digits are unchanged.",
+        "Valid four-digit hundreds wrap modulo 10000; no saturation or BCD",
+        "validation occurs. Redraw both buffers and retain the fighter colour",
+        "in HudTextColor. D0-D4/A0-A2 are restored; the active path leaves",
+        "D5.W=0, unlike the early latch return."
+      ],
+      "comments": []
+    },
+    {
+      "address": 32070,
+      "banner": [],
+      "comments": []
+    },
+    {
+      "address": 32078,
+      "banner": [],
+      "comments": []
+    },
+    {
+      "address": 32096,
+      "banner": [],
+      "comments": [
+        "Clear X before each independent BCD chain; CLR.W D4 preserves X between its two ABCDs."
+      ]
+    },
+    {
+      "address": 32220,
+      "banner": [],
+      "comments": [
+        "HUD blank is eight-row-font index $0A; the five-row initials font uses $10 instead."
+      ]
+    },
+    {
+      "address": 32248,
+      "banner": [],
+      "comments": [
+        "At the last position, paint the low nibble even if all preceding digits were blanked."
+      ]
+    },
+    {
+      "address": 32280,
+      "banner": [
+        "AWARD WHILE PRESERVING THE PENDING BYTE AND LATCH",
+        "Save PendingScoreHundredsBcd and ScoreAwardLatch, clear the latch,",
+        "call the ordinary award routine, then restore both bytes. The bonus",
+        "caller uses this entry at $BB40. Accumulated scores are not undone.",
+        "Byte pushes and pops through A7 follow 68000 stack alignment."
+      ],
+      "comments": []
+    }
+  ],
+  "removed_directives": [
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 2,
+      "directive": "COMMENT $790A R31 replays an authentic red-attacker/white-target input sequence",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 3,
+      "directive": "COMMENT $790A to this PRE-DISPATCH stop. Red has attack type 2 and pose $12;",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 4,
+      "directive": "COMMENT $790A white has pose $20, whose mapped shape is $17. This boundary",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 5,
+      "directive": "COMMENT $790A does not yet execute the substitution or establish a hit.",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 6,
+      "directive": "COMMENT $790A The dependent zero-frame continuation actually executes this",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 7,
+      "directive": "COMMENT $790A instruction and the following byte store once each. D0 becomes",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 8,
+      "directive": "COMMENT $790A $23 and the ONLY changed Chip RAM byte is $835: $00 -> $23.",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 9,
+      "directive": "COMMENT $790A No points are awarded in the subsequent 25-frame continuation.",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 10,
+      "directive": "COMMENT $790A See docs/contact-investigation.md and contact-runtime.json.",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 11,
+      "directive": "COMMENT $790E The R31 post-store checkpoint stops before $7912: $790A/$790E",
+      "address": 30990
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 12,
+      "directive": "COMMENT $790E have dispatched, and all other Chip RAM bytes are unchanged.",
+      "address": 30990
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 13,
+      "directive": "COMMENT $793A None of the six bounded R31 shape13/geometry phase scripts",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 14,
+      "directive": "COMMENT $793A reaches this comparison. Older captures already include this",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 15,
+      "directive": "COMMENT $793A instruction and its $793E branch and $7942 clear, but R31 has",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 16,
+      "directive": "COMMENT $793A no paired geometry-seven/nonseven before/after witness.",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 17,
+      "directive": "COMMENT $7CFC One R31 scoring run naturally observes white at five and then",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 18,
+      "directive": "COMMENT $7CFC six round points, not five plus a two-point award. This seven",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 19,
+      "directive": "COMMENT $7CFC store remains a source-derived contract in this round; no new",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 20,
+      "directive": "COMMENT $7CFC R31 dispatch or before/after saturation capture is claimed.",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/contact-runtime.cnf",
+      "line": 21,
+      "directive": "COMMENT $7CFC Historical R21-R30 coverage already visited this instruction.",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 128,
+      "directive": "BANNER $0078D2 ORDINARY FIGHTER CONTACT: LANE ELIGIBILITY AND X INTERVALS",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 129,
+      "directive": "BANNER $0078D2 WHAT THE PLAYER SEES:",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 130,
+      "directive": "BANNER $0078D2   A qualifying blow starts the opponent's hit reaction, shows",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 131,
+      "directive": "BANNER $0078D2   a short score label and updates the attacker's score/pips.",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 132,
+      "directive": "BANNER $0078D2 HOW THE DATA IS REPRESENTED:",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 133,
+      "directive": "BANNER $0078D2   $67B and $686 identify attacker and target; $7D0 selects the",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 134,
+      "directive": "BANNER $0078D2   attack tables. The target pose selects six contact anchors.",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 135,
+      "directive": "BANNER $0078D2   Each eligible lane tests an oriented byte X difference in",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 136,
+      "directive": "BANNER $0078D2   the inclusive range 0..width. Normal offsets use X+offset;",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 137,
+      "directive": "BANNER $0078D2   mirrored offsets use X+40-offset. No pixel masks are tested.",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 138,
+      "directive": "BANNER $0078D2   Geometry table $72C2 chooses class 1 or 2, which is also the",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 139,
+      "directive": "BANNER $0078D2   round-point increment. Each class has independent score,",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 140,
+      "directive": "BANNER $0078D2   floating label and recovery-time tables. Write the display",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 141,
+      "directive": "BANNER $0078D2   timer as recovery-25; active VBlank service can intervene.",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 142,
+      "directive": "BANNER $0078D2   Commit target hit class/feedback before selecting attacker",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 143,
+      "directive": "BANNER $0078D2   and calling score, then pips. Select target and initialize",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 144,
+      "directive": "BANNER $0078D2   the low-seven-bit reaction move, retaining its visible pose",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 145,
+      "directive": "BANNER $0078D2   until a later animation update. The first passing lane",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 146,
+      "directive": "BANNER $0078D2   commits once; the caller rereads target hit class on return.",
+      "address": 30930
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 157,
+      "directive": "BANNER $007CCC ROUND POINTS: ADD ONE OR TWO AND REDRAW SIX PIPS",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 158,
+      "directive": "BANNER $007CCC WHAT THE PLAYER SEES:",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 159,
+      "directive": "BANNER $007CCC   A successful blow fills point markers beside the attacker's",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 160,
+      "directive": "BANNER $007CCC   score. One or two markers are earned according to hit class.",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 161,
+      "directive": "BANNER $007CCC HOW THE DATA IS REPRESENTED:",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 162,
+      "directive": "BANNER $007CCC   Add $842 to the current slot's byte in $7D2, wrapping first.",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 163,
+      "directive": "BANNER $007CCC   A signed-byte clamp maps results 7..127 to 7; $80..$FF",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 164,
+      "directive": "BANNER $007CCC   remain. Ordinary small nonnegative counts cap at seven,",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 165,
+      "directive": "BANNER $007CCC   with six glyphs: stored 7 draws six full, high-bit counts",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 166,
+      "directive": "BANNER $007CCC   draw none under the signed fill test. Filled/empty colors",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 167,
+      "directive": "BANNER $007CCC   come from the two three-byte groups at $7CC6. Increment",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 168,
+      "directive": "BANNER $007CCC   zero still redraws; the pending increment is not cleared.",
+      "address": 31948
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 170,
+      "directive": "BANNER $007D44 SCORE AWARD: PACKED BCD HUNDREDS AND SIX DECIMAL DIGITS",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 171,
+      "directive": "BANNER $007D44 WHAT THE PLAYER SEES:",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 172,
+      "directive": "BANNER $007D44   The current fighter's total score changes and its six-digit",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 173,
+      "directive": "BANNER $007D44   display is redrawn with leading zeros suppressed.",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 174,
+      "directive": "BANNER $007D44 HOW THE DATA IS REPRESENTED:",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 175,
+      "directive": "BANNER $007D44   $83C is a packed-BCD increment in hundreds of points. A",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 176,
+      "directive": "BANNER $007D44   nonzero $7D5 latch suppresses a repeated award until cleared.",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 177,
+      "directive": "BANNER $007D44   Add to low round-score byte $846[slot], then carry into the",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 178,
+      "directive": "BANNER $007D44   corresponding high byte $843[slot], using ABCD instructions.",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 179,
+      "directive": "BANNER $007D44   Cumulative totals at $7D6 are three BCD bytes per fighter.",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 180,
+      "directive": "BANNER $007D44   Add to the middle byte and carry into the first; the last",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 181,
+      "directive": "BANNER $007D44   byte's two decimal digits are untouched by these awards.",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 182,
+      "directive": "BANNER $007D44   Example: $02 adds 200 actual points, while $10 adds 1000.",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 183,
+      "directive": "BANNER $007D44   Each nibble becomes a glyph; the final digit is always drawn.",
+      "address": 32068
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 185,
+      "directive": "BANNER $007E18 AWARD WRAPPER: PRESERVE PENDING SCORE AND DUPLICATE LATCH",
+      "address": 32280
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 186,
+      "directive": "BANNER $007E18   Push $83C and $7D5, clear the latch, call $7D44, then restore",
+      "address": 32280
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 187,
+      "directive": "BANNER $007E18   both bytes. Used by the bonus code's call at $BB40. Each byte",
+      "address": 32280
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 188,
+      "directive": "BANNER $007E18   push/pop through A7 uses the 68000 stack's alignment behavior.",
+      "address": 32280
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 82,
+      "directive": "COMMENT $0078E8 No local target-pose bound check precedes this map read; every negative result rejects, not just FF.",
+      "address": 30952
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 84,
+      "directive": "BANNER $0078F6 TWO TARGET-SHAPE SUBSTITUTIONS PRECEDE LANE TESTS",
+      "address": 30966
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 85,
+      "directive": "BANNER $0078F6 WHAT THE PLAYER SEES:",
+      "address": 30966
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 86,
+      "directive": "BANNER $0078F6   Contact depends on pose and relative orientation; the",
+      "address": 30966
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 87,
+      "directive": "BANNER $0078F6   visible pose is not changed by selecting a contact shape.",
+      "address": 30966
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 88,
+      "directive": "BANNER $0078F6 HOW THE DATA IS REPRESENTED:",
+      "address": 30966
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 89,
+      "directive": "BANNER $0078F6   Mapped shape $17 with attack index 2 becomes shape $23.",
+      "address": 30966
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 90,
+      "directive": "BANNER $0078F6   After geometry classification, mapped shape $13 becomes",
+      "address": 30966
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 91,
+      "directive": "BANNER $0078F6   shape 0 for geometry 0 or 7. In the stored map these are",
+      "address": 30966
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 92,
+      "directive": "BANNER $0078F6   target poses $20 and $1A respectively. Geometry uses",
+      "address": 30966
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 93,
+      "directive": "BANNER $0078F6   byte-wrapped body references X+12/X+28 for binary facings.",
+      "address": 30966
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 95,
+      "directive": "COMMENT $00791E Keep geometry bits 0..1 as ContactFacingPair. The complete geometry byte remains at $68C for class selection.",
+      "address": 31006
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 96,
+      "directive": "COMMENT $007960 Zero facing adds the attack offset; every nonzero facing takes byte X+40-offset. No facing normalization occurs here.",
+      "address": 31072
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 98,
+      "directive": "BANNER $00799A SIX ORDERED LANES: THE FIRST QUALIFYING ONE COMMITS",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 99,
+      "directive": "BANNER $00799A WHAT THE PLAYER SEES:",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 100,
+      "directive": "BANNER $00799A   One accepted target contact causes one award/reaction",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 101,
+      "directive": "BANNER $00799A   sequence, even if another anchor could also overlap.",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 102,
+      "directive": "BANNER $00799A HOW THE DATA IS REPRESENTED:",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 103,
+      "directive": "BANNER $00799A   Shared loop byte $67C visits lanes 0..5. Masks use bits",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 104,
+      "directive": "BANNER $00799A   $20,$10,$08,$04,$02,$01 in that order. A disabled lane",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 105,
+      "directive": "BANNER $00799A   skips the shape read. Shape*6+lane is formed as a byte;",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 106,
+      "directive": "BANNER $00799A   ordinary shapes 0..35 stay in the 216 contact bytes.",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 107,
+      "directive": "BANNER $00799A   Any negative anchor is absent; stored rows use $80.",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 108,
+      "directive": "BANNER $00799A   A successful commit returns instead of advancing a lane.",
+      "address": 31130
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 110,
+      "directive": "COMMENT $0079D0 $653 is reused scratch: here it receives the byte shape-row/lane index, not a persistent fighter field.",
+      "address": 31184
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 111,
+      "directive": "COMMENT $0079DE BPL tests the loaded byte's sign; all $80..$FF values would take the absent-lane path.",
+      "address": 31198
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 113,
+      "directive": "BANNER $007A22 ORIENTED BYTE SEPARATION INCLUDES BOTH ENDPOINTS",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 114,
+      "directive": "BANNER $007A22 WHAT THE PLAYER SEES:",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 115,
+      "directive": "BANNER $007A22   Contact reach is checked against pose anchors in coarse X",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 116,
+      "directive": "BANNER $007A22   units. This routine does not intersect drawn pixel masks.",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 117,
+      "directive": "BANNER $007A22 HOW THE DATA IS REPRESENTED:",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 118,
+      "directive": "BANNER $007A22   Let A/T be byte attack/target anchors and W the width.",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 119,
+      "directive": "BANNER $007A22   Facing-pair 0,1,2,3 forms A-T+W,A-T,T-A,T-A+W,",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 120,
+      "directive": "BANNER $007A22   each modulo 256. Negative results reject; remaining bytes",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 121,
+      "directive": "BANNER $007A22   are zero-extended and accepted for 0<=delta<=W. Equality",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 122,
+      "directive": "BANNER $007A22   branches directly to acceptance before the BGE rejection.",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 123,
+      "directive": "BANNER $007A22   Stored widths are 4..7; a signed negative is not clamped.",
+      "address": 31266
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 125,
+      "directive": "COMMENT $007A9C Equality accepts the far endpoint; replacing the following test with delta<width would lose it.",
+      "address": 31388
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 126,
+      "directive": "COMMENT $007AA2 For binary facings geometry is 0..7. Only table entries 1/6 are zero and select class 2; the others select class 1.",
+      "address": 31394
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 127,
+      "directive": "COMMENT $007ADE Display byte receives recovery-25 modulo 256. Active interrupt service can run between this sequence's stores.",
+      "address": 31454
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 128,
+      "directive": "COMMENT $007B20 Same byte subtraction for class 2; these are timer values, not a promise of uninterrupted wall-clock duration.",
+      "address": 31520
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 130,
+      "directive": "BANNER $007B30 ACCEPTED CONTACT COMMITS TARGET STATE BEFORE ATTACKER SCORE",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 131,
+      "directive": "BANNER $007B30 WHAT THE PLAYER SEES:",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 132,
+      "directive": "BANNER $007B30   A hit supplies the target's reaction/award feedback while",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 133,
+      "directive": "BANNER $007B30   the attacker receives score and round-point pips.",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 134,
+      "directive": "BANNER $007B30 HOW THE DATA IS REPRESENTED:",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 135,
+      "directive": "BANNER $007B30   Write target hit class and pending point increment, then",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 136,
+      "directive": "BANNER $007B30   target-indexed award color-slot/X/Y and secondary wait.",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 137,
+      "directive": "BANNER $007B30   Award X is byte targetX+12; target slots 0/1/2 get Y",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 138,
+      "directive": "BANNER $007B30   121/125/129. Clear the score latch; nominal attacker 0/1",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 139,
+      "directive": "BANNER $007B30   replaces the foreground selector. Select the attacker,",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 140,
+      "directive": "BANNER $007B30   mark $80E+attacker=1, call score, then call pips. The",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 141,
+      "directive": "BANNER $007B30   target's move is initialized only after those HUD calls.",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 143,
+      "directive": "COMMENT $007B76 Difficulty 0..5 selects raw wait bytes 255,200,150,100,75,50, with no local index bound check.",
+      "address": 31606
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 144,
+      "directive": "COMMENT $007B88 Signed byte comparison; the ordinary attacker domain 0..2 gives foreground updates only for slots 0/1.",
+      "address": 31624
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 145,
+      "directive": "COMMENT $007B9C HitThisPass marks the attacker that connected, whereas FighterHitClasses marks the target.",
+      "address": 31644
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 147,
+      "directive": "BANNER $007BAC REACTION SETUP RETAINS THE CURRENT VISIBLE POSE",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 148,
+      "directive": "BANNER $007BAC WHAT THE PLAYER SEES:",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 149,
+      "directive": "BANNER $007BAC   The reaction's first new pose requires a later animation",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 150,
+      "directive": "BANNER $007BAC   update; selecting the move here does not draw it.",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 151,
+      "directive": "BANNER $007BAC HOW THE DATA IS REPRESENTED:",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 152,
+      "directive": "BANNER $007BAC   Descriptor index is 4*attack+facingPair. Bit 7 becomes",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 153,
+      "directive": "BANNER $007BAC   target burst flag 0/1; low seven bits become its request",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 154,
+      "directive": "BANNER $007BAC   and forced active move. ANDI.W #$7F also establishes the",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 155,
+      "directive": "BANNER $007BAC   zero high byte required by ForceFighterMove's word index.",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 156,
+      "directive": "BANNER $007BAC   Setup clears target hold/playback/recovery fields but",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 157,
+      "directive": "BANNER $007BAC   retains pose, X, facing, threat byte and hit class. Current",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 158,
+      "directive": "BANNER $007BAC   slot remains the target; D0.W returns its start cursor,",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 159,
+      "directive": "BANNER $007BAC   not a Boolean. Successful score work also leaves D5.W=0.",
+      "address": 31660
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 161,
+      "directive": "COMMENT $007BE4 Burst position is stored as a byte: targetX+4, plus 18 for a nonzero facing, even when its enable flag is zero.",
+      "address": 31716
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 162,
+      "directive": "COMMENT $007C18 A successful lane returns immediately; later lanes do not generate additional awards for this pair.",
+      "address": 31768
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 164,
+      "directive": "BANNER $007CF0 ROUND PIPS USE A SIGNED BYTE CLAMP AFTER WRAPPED ADDITION",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 165,
+      "directive": "BANNER $007CF0 WHAT THE PLAYER SEES:",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 166,
+      "directive": "BANNER $007CF0   Ordinary counts display zero through six filled cells;",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 167,
+      "directive": "BANNER $007CF0   a two-point award from five can store seven with six full.",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 168,
+      "directive": "BANNER $007CF0 HOW THE DATA IS REPRESENTED:",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 169,
+      "directive": "BANNER $007CF0   Add pending increment modulo 256. Signed results >=7",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 170,
+      "directive": "BANNER $007CF0   become 7: bytes 7..127 clamp, while $80..$FF remain.",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 171,
+      "directive": "BANNER $007CF0   Each index 0..5 is compared with the stored count as a",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 172,
+      "directive": "BANNER $007CF0   signed byte. High-bit counts therefore draw zero filled",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 173,
+      "directive": "BANNER $007CF0   cells in the bounded arbitrary-byte model. Zero increment",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 174,
+      "directive": "BANNER $007CF0   still redraws; the increment is retained and no score",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 175,
+      "directive": "BANNER $007CF0   latch is consulted. Reviewed paths preserve D0-D7/A0-A6.",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 177,
+      "directive": "COMMENT $007D20 HudTextColor is left at the last cell's selected color; it is not restored with the CPU registers.",
+      "address": 32032
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 178,
+      "directive": "COMMENT $007D24 Six calls repaint glyph $0C in both buffers; the separate glyph helper defines byte replacement and color-plane behavior.",
+      "address": 32036
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 2,
+      "directive": "COMMENT $007AA2 R34 live white-on-red witness: slot 0 pose $15, attack index 4,",
+      "address": 31394
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 3,
+      "directive": "COMMENT $007AA2 target slot 1 pose $20/shape $17, both facing 0. Lane 2 has",
+      "address": 31394
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 4,
+      "directive": "COMMENT $007AA2 attacker X=55+26=81, target X=74+10=84, width=5 and",
+      "address": 31394
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 5,
+      "directive": "COMMENT $007AA2 delta=81-84+5=2, so its inclusive contact test succeeds.",
+      "address": 31394
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 6,
+      "directive": "COMMENT $007AA2 Pair geometry 0 chooses class 1. This is original joystick",
+      "address": 31394
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 7,
+      "directive": "COMMENT $007AA2 execution, not an injected pose or theoretical contact.",
+      "address": 31394
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 9,
+      "directive": "COMMENT $007B30 R34 stops BEFORE this instruction at frame +117 with white slot 0",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 10,
+      "directive": "COMMENT $007B30 attacking red slot 1, D0.W=1 and round points [0,0,0].",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 11,
+      "directive": "COMMENT $007B30 The genuine zero-frame continuation stops BEFORE $7D02:",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 12,
+      "directive": "COMMENT $007B30 red hit class $80C=1, white hit-this-pass $80E=1, pending",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 13,
+      "directive": "COMMENT $007B30 points $842=1, white points $7D2=1. Class-one index 4",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 14,
+      "directive": "COMMENT $007B30 sets the BCD hundreds award $02: white score bytes $846",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 15,
+      "directive": "COMMENT $007B30 and $7D7 change 00 -> 02 (200 displayed points).",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 16,
+      "directive": "COMMENT $007B30 Exactly 85 Chip RAM bytes differ across the two snapshots:",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 17,
+      "directive": "COMMENT $007B30 50 saved-stack bytes, 11 low-RAM game fields and 24 score-HUD",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 18,
+      "directive": "COMMENT $007B30 byte positions split equally between both screen buffers.",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 19,
+      "directive": "COMMENT $007B30 This boundary does NOT yet execute $7D02 or repaint pips.",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 20,
+      "directive": "COMMENT $007B30 See docs/fighting-investigation.md for full machine evidence.",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 22,
+      "directive": "COMMENT $007CFC R34's four fixed continuations from a genuine five-point white",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 23,
+      "directive": "COMMENT $007CFC checkpoint never dispatch the class-two branch $7AF4 or this",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 24,
+      "directive": "COMMENT $007CFC seven-point store. The observed 5 -> 6 is not a 5+2 proof.",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 26,
+      "directive": "COMMENT $007D12 R34's 25-frame successor to the authentic hit executes the",
+      "address": 32018
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 27,
+      "directive": "COMMENT $007D12 $7D24 HUD paint call six times and the $7D36 return once.",
+      "address": 32018
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 28,
+      "directive": "COMMENT $007D12 The intervening complete frames can change other drawing state;",
+      "address": 32018
+    },
+    {
+      "path": "disassembly/annotations/fighting-runtime.cnf",
+      "line": 29,
+      "directive": "COMMENT $007D12 only the earlier zero-frame score/point stores are isolated.",
+      "address": 32018
+    },
+    {
+      "path": "disassembly/annotations/highscore-campaign-runtime.cnf",
+      "line": 2,
+      "directive": "COMMENT $793A R29 ordinary high-score setup captures dispatch this comparison",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/highscore-campaign-runtime.cnf",
+      "line": 3,
+      "directive": "COMMENT $793A and the following branch. These two starts were absent from the",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/highscore-campaign-runtime.cnf",
+      "line": 4,
+      "directive": "COMMENT $793A R28 union; the R26 zero-counter note remains historical. Counters",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/highscore-campaign-runtime.cnf",
+      "line": 5,
+      "directive": "COMMENT $793A alone do not establish a new contact outcome. See",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/highscore-campaign-runtime.cnf",
+      "line": 6,
+      "directive": "COMMENT $793A docs/highscore-progress.json.",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 125,
+      "directive": "BANNER $007CC6 PIP COLORS, HUD COLUMNS AND SCORE FIELD OFFSETS",
+      "address": 31942
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 126,
+      "directive": "BANNER $007CC6 WHAT THE PLAYER SEES:",
+      "address": 31942
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 127,
+      "directive": "BANNER $007CC6   Each fighter has six round pips and a separate six-digit score.",
+      "address": 31942
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 128,
+      "directive": "BANNER $007CC6 HOW THE DATA IS REPRESENTED:",
+      "address": 31942
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 129,
+      "directive": "BANNER $007CC6   Three filled colors [1,4,5] precede three empty colors [3,3,3].",
+      "address": 31942
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 130,
+      "directive": "BANNER $007CC6   $7D38 holds pip columns [0,10,20]; $7D3B score cells [40,50,60].",
+      "address": 31942
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 131,
+      "directive": "BANNER $007CC6   $7D3E holds total-score byte offsets [0,3,6], followed by",
+      "address": 31942
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 132,
+      "directive": "BANNER $007CC6   score colors [1,4,5]. The score routine reads columns at -3",
+      "address": 31942
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 133,
+      "directive": "BANNER $007CC6   and colors at +3 relative to the $7D3E base.",
+      "address": 31942
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 134,
+      "directive": "COMMENT $007CF4 Signed byte clamp. The normal small nonnegative point counts cap at seven; arbitrary high-bit values do not obey an unsigned cap.",
+      "address": 31988
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 135,
+      "directive": "COMMENT $007D46 A nonzero latch skips both arithmetic and HUD drawing. An active zero award leaves the latch zero and still redraws.",
+      "address": 32070
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 136,
+      "directive": "COMMENT $007D4E D5 is not in this save mask; the active six-digit path returns D5.W=0, unlike the early latch-return path.",
+      "address": 32078
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 138,
+      "directive": "BANNER $007D60 SCORE AWARD: TWO INDEPENDENT PACKED-BCD CHAINS",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 139,
+      "directive": "BANNER $007D60 WHAT THE PLAYER SEES:",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 140,
+      "directive": "BANNER $007D60   Pending byte $01 adds 100 points; $50 adds 5000 points.",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 141,
+      "directive": "BANNER $007D60   The six-digit HUD redraws with leading blanks and a final digit.",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 142,
+      "directive": "BANNER $007D60 HOW THE DATA IS REPRESENTED:",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 143,
+      "directive": "BANNER $007D60   Add the pending BCD byte to the selected round low byte,",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 144,
+      "directive": "BANNER $007D60   then propagate X into its high byte. Reset CCR before doing",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 145,
+      "directive": "BANNER $007D60   the same to the first two bytes of the three-byte total.",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 146,
+      "directive": "BANNER $007D60   CLR.W D4 preserves X between each pair of ABCD operations.",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 147,
+      "directive": "BANNER $007D60   The total's last byte is unchanged. There is no saturation",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 148,
+      "directive": "BANNER $007D60   or retained carry after the high byte: valid four-digit",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 149,
+      "directive": "BANNER $007D60   hundreds wrap modulo 10000. Invalid BCD is not validated.",
+      "address": 32096
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 150,
+      "directive": "COMMENT $007DDC HUD blank is eight-row-font index $0A; the five-row initials font uses blank index $10.",
+      "address": 32220
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 151,
+      "directive": "COMMENT $007DF8 At the last of six positions, paint the actual low nibble even when all preceding digits were blanked.",
+      "address": 32248
+    },
+    {
+      "path": "disassembly/annotations/highscore-contracts.cnf",
+      "line": 152,
+      "directive": "COMMENT $007E18 The wrapper restores pending/latch bytes after the forced award; it does not undo accumulated scores.",
+      "address": 32280
+    },
+    {
+      "path": "disassembly/annotations/label-audit-messages.cnf",
+      "line": 121,
+      "directive": "COMMENT $007942 Shape $13 becomes zero only for pair-geometry bytes 0 or 7 on this path.",
+      "address": 31042
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 27,
+      "directive": "COMMENT $007926 ------------------------------------------------------------------------------",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 28,
+      "directive": "COMMENT $007926 R35 STATIC CONTRACT: MOVE $0A, POSE $1A AND CONTACT SHAPE $13",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 29,
+      "directive": "COMMENT $007926 The target map assigns shape $13 to visible pose $1A. These",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 30,
+      "directive": "COMMENT $007926 are different index spaces, not alternative names for one move.",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 31,
+      "directive": "COMMENT $007926 Move $0A visits poses $19,$1B,$1A,$00 at stream indices 48..51.",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 32,
+      "directive": "COMMENT $007926 A human holding that request stops at pose $1B (frame flag $08).",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 33,
+      "directive": "COMMENT $007926 Releasing the held request admits the following pose $1A;",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 34,
+      "directive": "COMMENT $007926 its flag $10 is a transition point, not a held-pose flag.",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 35,
+      "directive": "COMMENT $007926 Geometry 0 or 7 changes only shared contact-shape byte $835",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 36,
+      "directive": "COMMENT $007926 from $13 to zero; it does not change the target's visible pose.",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 37,
+      "directive": "COMMENT $007926 The later class-two test uses geometry 1 or 6 AFTER a lane",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 38,
+      "directive": "COMMENT $007926 passes reach. Shape-zero substitution is not a two-point award.",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 39,
+      "directive": "COMMENT $007926 ------------------------------------------------------------------------------",
+      "address": 31014
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 41,
+      "directive": "COMMENT $007AF4 ------------------------------------------------------------------------------",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 42,
+      "directive": "COMMENT $007AF4 R35 STATIC CONTRACT: TWO ROUND POINTS, INDEPENDENT SCORE TABLES",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 43,
+      "directive": "COMMENT $007AF4 For binary facings only full geometry 1 or 6 selects this path,",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 44,
+      "directive": "COMMENT $007AF4 and only after a contact lane passes its inclusive reach test.",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 45,
+      "directive": "COMMENT $007AF4 At this pre-dispatch entry D0.B is the zero class-selection",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 46,
+      "directive": "COMMENT $007AF4 flag, not hit class 2. D1.B still holds geometry; the next",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 47,
+      "directive": "COMMENT $007AF4 instruction replaces it with the target slot. D2.B is attack.",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 48,
+      "directive": "COMMENT $007AF4 The class-two score, graphic and recovery arrays are independent.",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 49,
+      "directive": "COMMENT $007AF4 Two round points do not imply twice every class-one numeric",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 50,
+      "directive": "COMMENT $007AF4 score: attack indices 7 and 9 store $10 BCD hundreds (1000)",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 51,
+      "directive": "COMMENT $007AF4 in BOTH score tables. The binary hit class 2 is loaded at",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 52,
+      "directive": "COMMENT $007AF4 $7B2C, then shared by the target hit state and pending points.",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 53,
+      "directive": "COMMENT $007AF4 ------------------------------------------------------------------------------",
+      "address": 31476
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 55,
+      "directive": "COMMENT $00793A R35 LIVE RETAINED-SHAPE CONTROL: target white has pose $1A,",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 56,
+      "directive": "COMMENT $00793A shape $13 and geometry 6. At this pre-dispatch stop D0.B=6.",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 57,
+      "directive": "COMMENT $00793A The compare and following branch execute once each before",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 58,
+      "directive": "COMMENT $00793A $7946; all 2097152 Chip RAM bytes remain identical. This is",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 59,
+      "directive": "COMMENT $00793A the nonseven path, not the still-unobserved geometry-7 case.",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 61,
+      "directive": "COMMENT $007942 R35 LIVE SHAPE-ZERO CONTROL: white attacks blue pose $1A,",
+      "address": 31042
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 62,
+      "directive": "COMMENT $007942 both facing 0. Geometry 0 reaches this pre-dispatch stop.",
+      "address": 31042
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 63,
+      "directive": "COMMENT $007942 One actual CLR.B changes ONLY $835: $13 -> $00 before $7946.",
+      "address": 31042
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 64,
+      "directive": "COMMENT $007942 The target pose and every other Chip RAM byte are unchanged.",
+      "address": 31042
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 65,
+      "directive": "COMMENT $007942 This is contact-shape selection, not a successful hit by itself.",
+      "address": 31042
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 67,
+      "directive": "COMMENT $007B30 R35 ALSO HAS A LIVE HUMAN CLASS-TWO COMMIT: white slot 0 attacks",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 68,
+      "directive": "COMMENT $007B30 blue slot 2, pose $15/attack 4, geometry 1. Lane 2 anchors are 105;",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 69,
+      "directive": "COMMENT $007B30 delta 0 is the included near endpoint of width 5. Here D0.W=2.",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 70,
+      "directive": "COMMENT $007B30 The actual point add changes white 3 -> 5 and BCD score 600 ->",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 71,
+      "directive": "COMMENT $007B30 1000; the next 25-frame successor shows the floating 400 award.",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 72,
+      "directive": "COMMENT $007B30 The pending-point byte was already 2 from an earlier hit; use",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 73,
+      "directive": "COMMENT $007B30 the executed commit stores and point change, not that byte",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 74,
+      "directive": "COMMENT $007B30 alone, as evidence. See docs/special-contact-investigation.md.",
+      "address": 31536
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 76,
+      "directive": "COMMENT $007CF0 R35 LIVE FIVE-PLUS-TWO: red AI slot 1 has 5, D0.B=2, D2.W=1",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 77,
+      "directive": "COMMENT $007CF0 and A0=$7D2 immediately before this instruction. ADD/CMPI/BLT",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 78,
+      "directive": "COMMENT $007CF0 execute exactly once; only Chip RAM byte $7D3 changes 5 -> 7.",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 79,
+      "directive": "COMMENT $007CF0 The class-two attack is pose $14/index 3 at geometry 6. Numeric",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 80,
+      "directive": "COMMENT $007CF0 score 1800 -> 2600 is separate from its graphic selector 2.",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 81,
+      "directive": "COMMENT $007CF0 This proves the shared AI path, not a human-at-five witness.",
+      "address": 31984
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 83,
+      "directive": "COMMENT $007CFC ------------------------------------------------------------------------------",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 84,
+      "directive": "COMMENT $007CFC R35 STATIC BOUNDARY: THE POINT ADDITION PRECEDES THIS STORE",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 85,
+      "directive": "COMMENT $007CFC For old points 5 and pending increment 2, ADD.B at $7CF0",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 86,
+      "directive": "COMMENT $007CFC has ALREADY stored 7. The signed comparison sees equality,",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 87,
+      "directive": "COMMENT $007CFC so BLT at $7CFA falls through. A pre-$7CFC checkpoint must",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 88,
+      "directive": "COMMENT $007CFC therefore contain 7, not 5, for that ordinary five-plus-two case.",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 89,
+      "directive": "COMMENT $007CFC This instruction writes 7 again: an idempotent store. Equal",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 90,
+      "directive": "COMMENT $007CFC before/after RAM does not prove it was skipped; dispatch evidence",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 91,
+      "directive": "COMMENT $007CFC is needed. To establish 5+2, also retain the pre-add count and",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 92,
+      "directive": "COMMENT $007CFC pending increment. This store-to-$7D02 interval alone is not",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 93,
+      "directive": "COMMENT $007CFC the five-to-seven transition. Six visible pips remain separate.",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 94,
+      "directive": "COMMENT $007CFC ------------------------------------------------------------------------------",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 95,
+      "directive": "COMMENT $007CFC R35 LIVE IDEMPOTENT STORE: the isolated next instruction is",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 96,
+      "directive": "COMMENT $007CFC this MOVE.B, dispatched exactly once before pre-$7D02. All",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 97,
+      "directive": "COMMENT $007CFC 2097152 Chip RAM bytes remain equal because points are already 7.",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 98,
+      "directive": "COMMENT $007CFC CPU/device state still advances. A 25-frame successor paints",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 99,
+      "directive": "COMMENT $007CFC six full red pips and reaches mode 3 on the next round check.",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-contact.cnf",
+      "line": 100,
+      "directive": "COMMENT $007CFC Neither arbitrary counts above 7 nor human 5+2 is claimed.",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/special-poses.cnf",
+      "line": 23,
+      "directive": "COMMENT $00790A This $23 selects contact shape 35. It does not select drawing pose $23.",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/special-poses.cnf",
+      "line": 24,
+      "directive": "COMMENT $007BD4 Descriptor bit 7 becomes the target's HitBurstEnabled byte (0 or 1).",
+      "address": 31700
+    },
+    {
+      "path": "disassembly/annotations/special-poses.cnf",
+      "line": 25,
+      "directive": "COMMENT $007BF6 Save the target's coarse X+4, with another +18 when mirrored, for the burst.",
+      "address": 31734
+    },
+    {
+      "path": "disassembly/annotations/unvisited-regions.cnf",
+      "line": 105,
+      "directive": "COMMENT $00790A R26 gap 29: normal_candidate (1 instruction(s)); zero dispatches in the",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/unvisited-regions.cnf",
+      "line": 106,
+      "directive": "COMMENT $00790A R21-R25 union. See docs/unvisited-regions.md.",
+      "address": 30986
+    },
+    {
+      "path": "disassembly/annotations/unvisited-regions.cnf",
+      "line": 108,
+      "directive": "COMMENT $00793A R26 gap 30: normal_candidate (2 instruction(s)); zero dispatches in the",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/unvisited-regions.cnf",
+      "line": 109,
+      "directive": "COMMENT $00793A R21-R25 union. See docs/unvisited-regions.md.",
+      "address": 31034
+    },
+    {
+      "path": "disassembly/annotations/unvisited-regions.cnf",
+      "line": 111,
+      "directive": "COMMENT $007CFC R26 gap 31: normal_candidate (1 instruction(s)); zero dispatches in the",
+      "address": 31996
+    },
+    {
+      "path": "disassembly/annotations/unvisited-regions.cnf",
+      "line": 112,
+      "directive": "COMMENT $007CFC R21-R25 union. See docs/unvisited-regions.md.",
+      "address": 31996
+    }
+  ],
+  "baseline_comment_order_mismatches": [
+    {
+      "path": "source/ikplus.asm",
+      "address": 31394
+    },
+    {
+      "path": "disassembly/ikplus-annotated",
+      "address": 31394
+    }
+  ],
+  "removed_source_comment_lines": 313,
+  "new_source_comment_lines": 151,
+  "changed_paths": [
+    "source/ikplus.asm",
+    "disassembly/ikplus-annotated",
+    "disassembly/annotations/contact-runtime.cnf",
+    "disassembly/annotations/fight-contacts.cnf",
+    "disassembly/annotations/fighter-contact-contracts.cnf",
+    "disassembly/annotations/fighting-runtime.cnf",
+    "disassembly/annotations/highscore-campaign-runtime.cnf",
+    "disassembly/annotations/highscore-contracts.cnf",
+    "disassembly/annotations/label-audit-messages.cnf",
+    "disassembly/annotations/special-contact.cnf",
+    "disassembly/annotations/special-poses.cnf",
+    "disassembly/annotations/unvisited-regions.cnf"
+  ],
+  "baseline_source_sha256": "fc7df3f187b4da920f218af2fb5a8879f90cc973773862c38d291541c7c2be60"
+}

@@ -1,0 +1,80 @@
+; R5: round ranking, continuation rules, pause scripts and initialization.
+; These are existing decoded instructions. Internal labels are not new ABI entries.
+
+LABEL SharedScratchByte $000652
+LABEL RankedHumanMask $000693
+LABEL RoundResultMessageId $000694
+LABEL FighterRecoveryWaitTicks $000698
+LABEL NextBonusIsBomb $0006A4
+LABEL PauseSequenceCursors $0007CC
+LABEL FighterLastNonzeroRequests $000820
+LABEL RoundOutcomeIndex $0008EB
+LABEL PauseSavedPositions $0008EC
+LABEL PauseSavedFacings $0008EF
+LABEL PauseToggleCooldown $0008F5
+LABEL PausePoseSoundsEnabled $00094A
+LABEL RoundRecoverySoundSuppressed $000958
+
+LABEL RepeatGameModeDispatch $000BEC
+LABEL PauseStartPositions $005B30
+LABEL PauseMoveSequence $005B33
+LABEL PauseSequencePadding $005B40
+LABEL AdvancePauseMoveScripts $005BE4
+LABEL RestoreFightersAfterPause $005C82
+LABEL RoundStandingCompareLeftIndices $005CCA
+LABEL RoundStandingCompareRightIndices $005CCD
+LABEL RoundOutcomeCodes $005CD0
+LABEL DemoRoundMessageChoices $005CEC
+LABEL RoundResultHoldTicksByDifficulty $005D0C
+LABEL SortRoundStandings $005D4A
+LABEL ClassifyRoundStandingTies $005DB2
+LABEL StoreRoundTieClassOffset $005E00
+LABEL SelectRoundResultMessage $005E04
+LABEL PreparePostRoundRecovery $005E3C
+LABEL AnimatePostRoundRecovery $005EAE
+LABEL RedirectFailedDiskCheckReturn $005EB4
+LABEL ShowRoundResultMessage $005EDE
+LABEL CheckRoundParticipantRules $005EF8
+LABEL DropIdleHumanPlayer0 $005F66
+LABEL DropIdleHumanPlayer1 $005FAC
+LABEL ReturnIdlePlayersToTitle $005FD0
+LABEL PrepareRemainingTimeAward $006012
+LABEL AwardOneRemainingTimeUnit $00605A
+LABEL ApplyRoundContinuationMask $0060A8
+LABEL UpdateRetainedHumanFlags $0060E8
+LABEL PrepareMatchOver $00619E
+LABEL RoundResultsReturn $0061D2
+LABEL NextRoundWithoutHumanPlayers $0062DC
+LABEL SelectNextBonusMode $006342
+LABEL FighterStartPositions $0063AE
+LABEL FighterStartFacingsSolo $0063B1
+LABEL FighterStartFacingsTwoPlayer $0063B4
+LABEL FighterStartTablePadding $0063B7
+LABEL InitializeFighterSlots $006402
+LABEL RoundTimeWarningColors $006BB8
+
+
+
+
+
+
+
+BANNER $005EB4 DELAYED RESPONSE TO THE STARTUP DISK-CHECK STATUS
+BANNER $005EB4 A failed startup check can park foreground execution when the results
+BANNER $005EB4 routine later returns; interrupt services remain possible. A0=$0BE2 and
+BANNER $005EB4 signed displacement -1480 address word $061A, StartupDiskCheckFailed. When
+BANNER $005EB4 nonzero, write $0F8A into the caller return address at (A7). The eventual
+BANNER $005EB4 RTS then enters ParkMainExecution. This is a stack return rewrite, not a
+BANNER $005EB4 call to that loop at the point where the status is tested.
+
+
+
+
+
+
+
+
+COMMENT $005EB8 $0BE2-1480=$061A: the startup disk-check status word.
+COMMENT $005F5E Signed BGE compares packed BCD words; preserve the high-bit behavior.
+COMMENT $005FA4 Same signed BCD-word threshold for the second human player.
+COMMENT $0061FE Return the last CMP condition codes unchanged.

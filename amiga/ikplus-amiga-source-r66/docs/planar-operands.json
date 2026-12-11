@@ -1,0 +1,4476 @@
+{
+  "schema_version": 1,
+  "version": "R18",
+  "provenance": {
+    "origin": 1536,
+    "image_bytes": 362496,
+    "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "retained_sprite_catalog_sha256": "31c056bd30c4f89b851307d15bb12aa896c38722a904e566b8cc1f2f52f25606",
+    "instruction_census_sha256": "4285fc8de49445e48edb11240460179249adf945709d8d71ce2162e0ee2b6811"
+  },
+  "summary": {
+    "equates_total": 4,
+    "rewritten_instructions": 72,
+    "named_operands": 72,
+    "immediate_operands": 14,
+    "displacement_operands": 58,
+    "pinned_instruction_rows": 508,
+    "pinned_instruction_bytes": 1680,
+    "contexts": 9,
+    "dynamic_stencil_increments_retained": 2,
+    "new_runtime_labels": 0,
+    "new_instruction_bytes": 0
+  },
+  "constants": [
+    {
+      "name": "PlanarPlaneBytes",
+      "value": 40,
+      "kind": "plane_stride",
+      "meaning": "between adjacent planes in one four-plane scanline"
+    },
+    {
+      "name": "PlanarRowBytes",
+      "value": 160,
+      "kind": "scanline_stride",
+      "meaning": "between successive four-plane scanlines"
+    },
+    {
+      "name": "CollisionMaskRowBytes",
+      "value": 40,
+      "kind": "mask_row_stride",
+      "meaning": "between successive one-plane collision-mask rows"
+    },
+    {
+      "name": "SceneryStencilRowBytes",
+      "value": 40,
+      "kind": "stencil_row_stride",
+      "meaning": "row multiplier in the initial scenery-stencil address"
+    }
+  ],
+  "role_counts": {
+    "display_row_offset": 6,
+    "flat_display_row_divisor": 3,
+    "flat_mask_row_offset": 3,
+    "mask_row_advance": 5,
+    "planar_row_advance": 14,
+    "plane_component_offset": 39,
+    "stencil_row_offset": 2
+  },
+  "contexts": [
+    {
+      "label": "DrawBonusSpriteAndShield / BlitMaskedObject",
+      "start": 113406,
+      "end_exclusive": 113686,
+      "byte_count": 280,
+      "sha256": "65f2113669a5bd4ae7c1e1b0ea95a7bea3a33283780e955b35d6eabaa92531f5"
+    },
+    {
+      "label": "RecordRestoreEntryAndComposePixels",
+      "start": 113686,
+      "end_exclusive": 113702,
+      "byte_count": 16,
+      "sha256": "95464d3f1c7895ba39d51f799113c22e166f32b0aca6c90ccc6f91c4e86849cf"
+    },
+    {
+      "label": "ComposeMaskedPixels",
+      "start": 113702,
+      "end_exclusive": 113832,
+      "byte_count": 130,
+      "sha256": "587c96e9dcad6d1d00ef36ff059e42f686c14e59735f7c1de8ba054d1b2edc1e"
+    },
+    {
+      "label": "RestoreSpriteBackgroundAtPixelX / CoarseX",
+      "start": 113832,
+      "end_exclusive": 114012,
+      "byte_count": 180,
+      "sha256": "1f1affa0bcd7ede1bda15ec713797654cd9a73cd357b3fc5d9137f21c14c64d0"
+    },
+    {
+      "label": "RestoreMaskedBackgroundRows",
+      "start": 114012,
+      "end_exclusive": 114106,
+      "byte_count": 94,
+      "sha256": "43359275adbfb6638a8f74928ee539c866d44edfdd4c9d47490c680758eea89c"
+    },
+    {
+      "label": "IntersectCollisionBitplanes",
+      "start": 114106,
+      "end_exclusive": 114416,
+      "byte_count": 310,
+      "sha256": "583525cdc728ff6c6cdf6b4dc8084ebebcbe5d5f05557faa37db21f69300a169"
+    },
+    {
+      "label": "ClearSpriteSilhouette",
+      "start": 114416,
+      "end_exclusive": 114600,
+      "byte_count": 184,
+      "sha256": "c31484718cb49e8f22cb70406383a48114757106264e93a89d03e3d56dab5e7d"
+    },
+    {
+      "label": "OrBackgroundThroughSpriteMask",
+      "start": 114600,
+      "end_exclusive": 114806,
+      "byte_count": 206,
+      "sha256": "93fe5bbbf4ca4c1f54436d8f580df02aa46aa7c3f3443d719f30f3212cc6c243"
+    },
+    {
+      "label": "OrBackgroundAndTestSpriteContacts",
+      "start": 114806,
+      "end_exclusive": 115086,
+      "byte_count": 280,
+      "sha256": "8de770afde5cde4e8346c88f5bfb0b8ea92ec6c151bddfcb72659cd97d399992"
+    }
+  ],
+  "instruction_rewrites": [
+    {
+      "address": 113480,
+      "mnemonic": "MULU",
+      "bytes": "c4fc00a0",
+      "original_operands": "#$00a0,D2",
+      "canonical_operands": "#PlanarRowBytes,D2",
+      "roles": [
+        "display_row_offset"
+      ]
+    },
+    {
+      "address": 113572,
+      "mnemonic": "MULU",
+      "bytes": "c6fc0028",
+      "original_operands": "#$0028,D3",
+      "canonical_operands": "#SceneryStencilRowBytes,D3",
+      "roles": [
+        "stencil_row_offset"
+      ]
+    },
+    {
+      "address": 113630,
+      "mnemonic": "DIVU",
+      "bytes": "8afc00a0",
+      "original_operands": "#$00a0,D5",
+      "canonical_operands": "#PlanarRowBytes,D5",
+      "roles": [
+        "flat_display_row_divisor"
+      ]
+    },
+    {
+      "address": 113636,
+      "mnemonic": "MULU",
+      "bytes": "cafc0028",
+      "original_operands": "#$0028,D5",
+      "canonical_operands": "#CollisionMaskRowBytes,D5",
+      "roles": [
+        "flat_mask_row_offset"
+      ]
+    },
+    {
+      "address": 113712,
+      "mnemonic": "MOVE.W",
+      "bytes": "32280028",
+      "original_operands": "(40,A0),D1",
+      "canonical_operands": "(PlanarPlaneBytes,A0),D1",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 113716,
+      "mnemonic": "MOVE.W",
+      "bytes": "34280050",
+      "original_operands": "(80,A0),D2",
+      "canonical_operands": "(PlanarPlaneBytes*2,A0),D2",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 113720,
+      "mnemonic": "MOVE.W",
+      "bytes": "36280078",
+      "original_operands": "(120,A0),D3",
+      "canonical_operands": "(PlanarPlaneBytes*3,A0),D3",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 113770,
+      "mnemonic": "LEA",
+      "bytes": "4dee0028",
+      "original_operands": "(40,A6),A6",
+      "canonical_operands": "(CollisionMaskRowBytes,A6),A6",
+      "roles": [
+        "mask_row_advance"
+      ]
+    },
+    {
+      "address": 113786,
+      "mnemonic": "AND.L",
+      "bytes": "caa90028",
+      "original_operands": "(40,A1),D5",
+      "canonical_operands": "(PlanarPlaneBytes,A1),D5",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 113792,
+      "mnemonic": "MOVE.L",
+      "bytes": "23450028",
+      "original_operands": "D5,(40,A1)",
+      "canonical_operands": "D5,(PlanarPlaneBytes,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 113798,
+      "mnemonic": "AND.L",
+      "bytes": "caa90050",
+      "original_operands": "(80,A1),D5",
+      "canonical_operands": "(PlanarPlaneBytes*2,A1),D5",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 113804,
+      "mnemonic": "MOVE.L",
+      "bytes": "23450050",
+      "original_operands": "D5,(80,A1)",
+      "canonical_operands": "D5,(PlanarPlaneBytes*2,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 113808,
+      "mnemonic": "AND.L",
+      "bytes": "c8a90078",
+      "original_operands": "(120,A1),D4",
+      "canonical_operands": "(PlanarPlaneBytes*3,A1),D4",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 113814,
+      "mnemonic": "MOVE.L",
+      "bytes": "23440078",
+      "original_operands": "D4,(120,A1)",
+      "canonical_operands": "D4,(PlanarPlaneBytes*3,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 113818,
+      "mnemonic": "LEA",
+      "bytes": "43e900a0",
+      "original_operands": "(160,A1),A1",
+      "canonical_operands": "(PlanarRowBytes,A1),A1",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 113822,
+      "mnemonic": "LEA",
+      "bytes": "41e800a0",
+      "original_operands": "(160,A0),A0",
+      "canonical_operands": "(PlanarRowBytes,A0),A0",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 113904,
+      "mnemonic": "MULU",
+      "bytes": "c4fc00a0",
+      "original_operands": "#$00a0,D2",
+      "canonical_operands": "#PlanarRowBytes,D2",
+      "roles": [
+        "display_row_offset"
+      ]
+    },
+    {
+      "address": 114016,
+      "mnemonic": "OR.W",
+      "bytes": "80680028",
+      "original_operands": "(40,A0),D0",
+      "canonical_operands": "(PlanarPlaneBytes,A0),D0",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114020,
+      "mnemonic": "OR.W",
+      "bytes": "80680050",
+      "original_operands": "(80,A0),D0",
+      "canonical_operands": "(PlanarPlaneBytes*2,A0),D0",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114024,
+      "mnemonic": "OR.W",
+      "bytes": "80680078",
+      "original_operands": "(120,A0),D0",
+      "canonical_operands": "(PlanarPlaneBytes*3,A0),D0",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114048,
+      "mnemonic": "AND.L",
+      "bytes": "c8aa0028",
+      "original_operands": "(40,A2),D4",
+      "canonical_operands": "(PlanarPlaneBytes,A2),D4",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114052,
+      "mnemonic": "AND.L",
+      "bytes": "c3a90028",
+      "original_operands": "D1,(40,A1)",
+      "canonical_operands": "D1,(PlanarPlaneBytes,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114056,
+      "mnemonic": "OR.L",
+      "bytes": "89a90028",
+      "original_operands": "D4,(40,A1)",
+      "canonical_operands": "D4,(PlanarPlaneBytes,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114062,
+      "mnemonic": "AND.L",
+      "bytes": "c8aa0050",
+      "original_operands": "(80,A2),D4",
+      "canonical_operands": "(PlanarPlaneBytes*2,A2),D4",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114066,
+      "mnemonic": "AND.L",
+      "bytes": "c3a90050",
+      "original_operands": "D1,(80,A1)",
+      "canonical_operands": "D1,(PlanarPlaneBytes*2,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114070,
+      "mnemonic": "OR.L",
+      "bytes": "89a90050",
+      "original_operands": "D4,(80,A1)",
+      "canonical_operands": "D4,(PlanarPlaneBytes*2,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114076,
+      "mnemonic": "AND.L",
+      "bytes": "c8aa0078",
+      "original_operands": "(120,A2),D4",
+      "canonical_operands": "(PlanarPlaneBytes*3,A2),D4",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114080,
+      "mnemonic": "AND.L",
+      "bytes": "c3a90078",
+      "original_operands": "D1,(120,A1)",
+      "canonical_operands": "D1,(PlanarPlaneBytes*3,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114084,
+      "mnemonic": "OR.L",
+      "bytes": "89a90078",
+      "original_operands": "D4,(120,A1)",
+      "canonical_operands": "D4,(PlanarPlaneBytes*3,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114088,
+      "mnemonic": "LEA",
+      "bytes": "45ea00a0",
+      "original_operands": "(160,A2),A2",
+      "canonical_operands": "(PlanarRowBytes,A2),A2",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 114092,
+      "mnemonic": "LEA",
+      "bytes": "43e900a0",
+      "original_operands": "(160,A1),A1",
+      "canonical_operands": "(PlanarRowBytes,A1),A1",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 114096,
+      "mnemonic": "LEA",
+      "bytes": "41e800a0",
+      "original_operands": "(160,A0),A0",
+      "canonical_operands": "(PlanarRowBytes,A0),A0",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 114180,
+      "mnemonic": "MULU",
+      "bytes": "c4fc00a0",
+      "original_operands": "#$00a0,D2",
+      "canonical_operands": "#PlanarRowBytes,D2",
+      "roles": [
+        "display_row_offset"
+      ]
+    },
+    {
+      "address": 114272,
+      "mnemonic": "MULU",
+      "bytes": "c6fc0028",
+      "original_operands": "#$0028,D3",
+      "canonical_operands": "#SceneryStencilRowBytes,D3",
+      "roles": [
+        "stencil_row_offset"
+      ]
+    },
+    {
+      "address": 114296,
+      "mnemonic": "DIVU",
+      "bytes": "80fc00a0",
+      "original_operands": "#$00a0,D0",
+      "canonical_operands": "#PlanarRowBytes,D0",
+      "roles": [
+        "flat_display_row_divisor"
+      ]
+    },
+    {
+      "address": 114302,
+      "mnemonic": "MULU",
+      "bytes": "c0fc0028",
+      "original_operands": "#$0028,D0",
+      "canonical_operands": "#CollisionMaskRowBytes,D0",
+      "roles": [
+        "flat_mask_row_offset"
+      ]
+    },
+    {
+      "address": 114334,
+      "mnemonic": "OR.W",
+      "bytes": "80680028",
+      "original_operands": "(40,A0),D0",
+      "canonical_operands": "(PlanarPlaneBytes,A0),D0",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114338,
+      "mnemonic": "OR.W",
+      "bytes": "80680050",
+      "original_operands": "(80,A0),D0",
+      "canonical_operands": "(PlanarPlaneBytes*2,A0),D0",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114342,
+      "mnemonic": "OR.W",
+      "bytes": "80680078",
+      "original_operands": "(120,A0),D0",
+      "canonical_operands": "(PlanarPlaneBytes*3,A0),D0",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114370,
+      "mnemonic": "LEA",
+      "bytes": "43e90028",
+      "original_operands": "(40,A1),A1",
+      "canonical_operands": "(CollisionMaskRowBytes,A1),A1",
+      "roles": [
+        "mask_row_advance"
+      ]
+    },
+    {
+      "address": 114374,
+      "mnemonic": "LEA",
+      "bytes": "45ea0028",
+      "original_operands": "(40,A2),A2",
+      "canonical_operands": "(CollisionMaskRowBytes,A2),A2",
+      "roles": [
+        "mask_row_advance"
+      ]
+    },
+    {
+      "address": 114378,
+      "mnemonic": "LEA",
+      "bytes": "41e800a0",
+      "original_operands": "(160,A0),A0",
+      "canonical_operands": "(PlanarRowBytes,A0),A0",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 114464,
+      "mnemonic": "MULU",
+      "bytes": "c4fc00a0",
+      "original_operands": "#$00a0,D2",
+      "canonical_operands": "#PlanarRowBytes,D2",
+      "roles": [
+        "display_row_offset"
+      ]
+    },
+    {
+      "address": 114574,
+      "mnemonic": "AND.L",
+      "bytes": "c1a90028",
+      "original_operands": "D0,(40,A1)",
+      "canonical_operands": "D0,(PlanarPlaneBytes,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114578,
+      "mnemonic": "AND.L",
+      "bytes": "c1a90050",
+      "original_operands": "D0,(80,A1)",
+      "canonical_operands": "D0,(PlanarPlaneBytes*2,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114582,
+      "mnemonic": "AND.L",
+      "bytes": "c1a90078",
+      "original_operands": "D0,(120,A1)",
+      "canonical_operands": "D0,(PlanarPlaneBytes*3,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114586,
+      "mnemonic": "LEA",
+      "bytes": "43e900a0",
+      "original_operands": "(160,A1),A1",
+      "canonical_operands": "(PlanarRowBytes,A1),A1",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 114590,
+      "mnemonic": "LEA",
+      "bytes": "41e800a0",
+      "original_operands": "(160,A0),A0",
+      "canonical_operands": "(PlanarRowBytes,A0),A0",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 114648,
+      "mnemonic": "MULU",
+      "bytes": "c4fc00a0",
+      "original_operands": "#$00a0,D2",
+      "canonical_operands": "#PlanarRowBytes,D2",
+      "roles": [
+        "display_row_offset"
+      ]
+    },
+    {
+      "address": 114762,
+      "mnemonic": "AND.L",
+      "bytes": "c2aa0028",
+      "original_operands": "(40,A2),D1",
+      "canonical_operands": "(PlanarPlaneBytes,A2),D1",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114766,
+      "mnemonic": "OR.L",
+      "bytes": "83a90028",
+      "original_operands": "D1,(40,A1)",
+      "canonical_operands": "D1,(PlanarPlaneBytes,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114772,
+      "mnemonic": "AND.L",
+      "bytes": "c2aa0050",
+      "original_operands": "(80,A2),D1",
+      "canonical_operands": "(PlanarPlaneBytes*2,A2),D1",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114776,
+      "mnemonic": "OR.L",
+      "bytes": "83a90050",
+      "original_operands": "D1,(80,A1)",
+      "canonical_operands": "D1,(PlanarPlaneBytes*2,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114780,
+      "mnemonic": "AND.L",
+      "bytes": "c0aa0078",
+      "original_operands": "(120,A2),D0",
+      "canonical_operands": "(PlanarPlaneBytes*3,A2),D0",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114784,
+      "mnemonic": "OR.L",
+      "bytes": "81a90078",
+      "original_operands": "D0,(120,A1)",
+      "canonical_operands": "D0,(PlanarPlaneBytes*3,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 114788,
+      "mnemonic": "LEA",
+      "bytes": "45ea00a0",
+      "original_operands": "(160,A2),A2",
+      "canonical_operands": "(PlanarRowBytes,A2),A2",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 114792,
+      "mnemonic": "LEA",
+      "bytes": "43e900a0",
+      "original_operands": "(160,A1),A1",
+      "canonical_operands": "(PlanarRowBytes,A1),A1",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 114796,
+      "mnemonic": "LEA",
+      "bytes": "41e800a0",
+      "original_operands": "(160,A0),A0",
+      "canonical_operands": "(PlanarRowBytes,A0),A0",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 114854,
+      "mnemonic": "MULU",
+      "bytes": "c4fc00a0",
+      "original_operands": "#$00a0,D2",
+      "canonical_operands": "#PlanarRowBytes,D2",
+      "roles": [
+        "display_row_offset"
+      ]
+    },
+    {
+      "address": 114962,
+      "mnemonic": "DIVU",
+      "bytes": "82fc00a0",
+      "original_operands": "#$00a0,D1",
+      "canonical_operands": "#PlanarRowBytes,D1",
+      "roles": [
+        "flat_display_row_divisor"
+      ]
+    },
+    {
+      "address": 114968,
+      "mnemonic": "MULU",
+      "bytes": "c2fc0028",
+      "original_operands": "#$0028,D1",
+      "canonical_operands": "#CollisionMaskRowBytes,D1",
+      "roles": [
+        "flat_mask_row_offset"
+      ]
+    },
+    {
+      "address": 115014,
+      "mnemonic": "LEA",
+      "bytes": "47eb0028",
+      "original_operands": "(40,A3),A3",
+      "canonical_operands": "(CollisionMaskRowBytes,A3),A3",
+      "roles": [
+        "mask_row_advance"
+      ]
+    },
+    {
+      "address": 115018,
+      "mnemonic": "LEA",
+      "bytes": "49ec0028",
+      "original_operands": "(40,A4),A4",
+      "canonical_operands": "(CollisionMaskRowBytes,A4),A4",
+      "roles": [
+        "mask_row_advance"
+      ]
+    },
+    {
+      "address": 115030,
+      "mnemonic": "AND.L",
+      "bytes": "c2aa0028",
+      "original_operands": "(40,A2),D1",
+      "canonical_operands": "(PlanarPlaneBytes,A2),D1",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 115034,
+      "mnemonic": "OR.L",
+      "bytes": "83a90028",
+      "original_operands": "D1,(40,A1)",
+      "canonical_operands": "D1,(PlanarPlaneBytes,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 115040,
+      "mnemonic": "AND.L",
+      "bytes": "c2aa0050",
+      "original_operands": "(80,A2),D1",
+      "canonical_operands": "(PlanarPlaneBytes*2,A2),D1",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 115044,
+      "mnemonic": "OR.L",
+      "bytes": "83a90050",
+      "original_operands": "D1,(80,A1)",
+      "canonical_operands": "D1,(PlanarPlaneBytes*2,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 115048,
+      "mnemonic": "AND.L",
+      "bytes": "c0aa0078",
+      "original_operands": "(120,A2),D0",
+      "canonical_operands": "(PlanarPlaneBytes*3,A2),D0",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 115052,
+      "mnemonic": "OR.L",
+      "bytes": "81a90078",
+      "original_operands": "D0,(120,A1)",
+      "canonical_operands": "D0,(PlanarPlaneBytes*3,A1)",
+      "roles": [
+        "plane_component_offset"
+      ]
+    },
+    {
+      "address": 115056,
+      "mnemonic": "LEA",
+      "bytes": "45ea00a0",
+      "original_operands": "(160,A2),A2",
+      "canonical_operands": "(PlanarRowBytes,A2),A2",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 115060,
+      "mnemonic": "LEA",
+      "bytes": "43e900a0",
+      "original_operands": "(160,A1),A1",
+      "canonical_operands": "(PlanarRowBytes,A1),A1",
+      "roles": [
+        "planar_row_advance"
+      ]
+    },
+    {
+      "address": 115064,
+      "mnemonic": "LEA",
+      "bytes": "41e800a0",
+      "original_operands": "(160,A0),A0",
+      "canonical_operands": "(PlanarRowBytes,A0),A0",
+      "roles": [
+        "planar_row_advance"
+      ]
+    }
+  ],
+  "accesses": [
+    {
+      "address": 113480,
+      "kind": "immediate",
+      "value": 160,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D2",
+      "decoded_mnemonic": "MULU",
+      "expression": "PlanarRowBytes",
+      "role": "display_row_offset",
+      "context": "DrawBonusSpriteAndShield / BlitMaskedObject",
+      "extension_address": 113482,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 113572,
+      "kind": "immediate",
+      "value": 40,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D3",
+      "decoded_mnemonic": "MULU",
+      "expression": "SceneryStencilRowBytes",
+      "role": "stencil_row_offset",
+      "context": "DrawBonusSpriteAndShield / BlitMaskedObject",
+      "extension_address": 113574,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 113630,
+      "kind": "immediate",
+      "value": 160,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D5",
+      "decoded_mnemonic": "DIVU",
+      "expression": "PlanarRowBytes",
+      "role": "flat_display_row_divisor",
+      "context": "DrawBonusSpriteAndShield / BlitMaskedObject",
+      "extension_address": 113632,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 113636,
+      "kind": "immediate",
+      "value": 40,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D5",
+      "decoded_mnemonic": "MULU",
+      "expression": "CollisionMaskRowBytes",
+      "role": "flat_mask_row_offset",
+      "context": "DrawBonusSpriteAndShield / BlitMaskedObject",
+      "extension_address": 113638,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 113712,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A0",
+      "width": 2,
+      "access": "read",
+      "decoded_mnemonic": "MOVE.W",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113714,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 113716,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A0",
+      "width": 2,
+      "access": "read",
+      "decoded_mnemonic": "MOVE.W",
+      "data_register": "D2",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113718,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 113720,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A0",
+      "width": 2,
+      "access": "read",
+      "decoded_mnemonic": "MOVE.W",
+      "data_register": "D3",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113722,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 113770,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A6",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A6",
+      "expression": "CollisionMaskRowBytes",
+      "role": "mask_row_advance",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113772,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 113786,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A1",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D5",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113788,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 113792,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A1",
+      "width": 4,
+      "access": "write",
+      "data_register": "D5",
+      "decoded_mnemonic": "MOVE.L",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113794,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 113798,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A1",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D5",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113800,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 113804,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A1",
+      "width": 4,
+      "access": "write",
+      "data_register": "D5",
+      "decoded_mnemonic": "MOVE.L",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113806,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 113808,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A1",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D4",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113810,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 113814,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A1",
+      "width": 4,
+      "access": "write",
+      "data_register": "D4",
+      "decoded_mnemonic": "MOVE.L",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113816,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 113818,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A1",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A1",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113820,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 113822,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A0",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A0",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "ComposeMaskedPixels",
+      "extension_address": 113824,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 113904,
+      "kind": "immediate",
+      "value": 160,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D2",
+      "decoded_mnemonic": "MULU",
+      "expression": "PlanarRowBytes",
+      "role": "display_row_offset",
+      "context": "RestoreSpriteBackgroundAtPixelX / CoarseX",
+      "extension_address": 113906,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114016,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A0",
+      "width": 2,
+      "access": "read",
+      "decoded_mnemonic": "OR.W",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114018,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114020,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A0",
+      "width": 2,
+      "access": "read",
+      "decoded_mnemonic": "OR.W",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114022,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 114024,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A0",
+      "width": 2,
+      "access": "read",
+      "decoded_mnemonic": "OR.W",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114026,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 114048,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A2",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D4",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114050,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114052,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114054,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114056,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "OR.L",
+      "data_register": "D4",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114058,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114062,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A2",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D4",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114064,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 114066,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114068,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 114070,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "OR.L",
+      "data_register": "D4",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114072,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 114076,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A2",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D4",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114078,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 114080,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114082,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 114084,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "OR.L",
+      "data_register": "D4",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114086,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 114088,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A2",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A2",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114090,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114092,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A1",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A1",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114094,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114096,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A0",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A0",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "RestoreMaskedBackgroundRows",
+      "extension_address": 114098,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114180,
+      "kind": "immediate",
+      "value": 160,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D2",
+      "decoded_mnemonic": "MULU",
+      "expression": "PlanarRowBytes",
+      "role": "display_row_offset",
+      "context": "IntersectCollisionBitplanes",
+      "extension_address": 114182,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114272,
+      "kind": "immediate",
+      "value": 40,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D3",
+      "decoded_mnemonic": "MULU",
+      "expression": "SceneryStencilRowBytes",
+      "role": "stencil_row_offset",
+      "context": "IntersectCollisionBitplanes",
+      "extension_address": 114274,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114296,
+      "kind": "immediate",
+      "value": 160,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D0",
+      "decoded_mnemonic": "DIVU",
+      "expression": "PlanarRowBytes",
+      "role": "flat_display_row_divisor",
+      "context": "IntersectCollisionBitplanes",
+      "extension_address": 114298,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114302,
+      "kind": "immediate",
+      "value": 40,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D0",
+      "decoded_mnemonic": "MULU",
+      "expression": "CollisionMaskRowBytes",
+      "role": "flat_mask_row_offset",
+      "context": "IntersectCollisionBitplanes",
+      "extension_address": 114304,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114334,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A0",
+      "width": 2,
+      "access": "read",
+      "decoded_mnemonic": "OR.W",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "IntersectCollisionBitplanes",
+      "extension_address": 114336,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114338,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A0",
+      "width": 2,
+      "access": "read",
+      "decoded_mnemonic": "OR.W",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "IntersectCollisionBitplanes",
+      "extension_address": 114340,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 114342,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A0",
+      "width": 2,
+      "access": "read",
+      "decoded_mnemonic": "OR.W",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "IntersectCollisionBitplanes",
+      "extension_address": 114344,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 114370,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A1",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A1",
+      "expression": "CollisionMaskRowBytes",
+      "role": "mask_row_advance",
+      "context": "IntersectCollisionBitplanes",
+      "extension_address": 114372,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114374,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A2",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A2",
+      "expression": "CollisionMaskRowBytes",
+      "role": "mask_row_advance",
+      "context": "IntersectCollisionBitplanes",
+      "extension_address": 114376,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114378,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A0",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A0",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "IntersectCollisionBitplanes",
+      "extension_address": 114380,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114464,
+      "kind": "immediate",
+      "value": 160,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D2",
+      "decoded_mnemonic": "MULU",
+      "expression": "PlanarRowBytes",
+      "role": "display_row_offset",
+      "context": "ClearSpriteSilhouette",
+      "extension_address": 114466,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114574,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "ClearSpriteSilhouette",
+      "extension_address": 114576,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114578,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "ClearSpriteSilhouette",
+      "extension_address": 114580,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 114582,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "ClearSpriteSilhouette",
+      "extension_address": 114584,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 114586,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A1",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A1",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "ClearSpriteSilhouette",
+      "extension_address": 114588,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114590,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A0",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A0",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "ClearSpriteSilhouette",
+      "extension_address": 114592,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114648,
+      "kind": "immediate",
+      "value": 160,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D2",
+      "decoded_mnemonic": "MULU",
+      "expression": "PlanarRowBytes",
+      "role": "display_row_offset",
+      "context": "OrBackgroundThroughSpriteMask",
+      "extension_address": 114650,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114762,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A2",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundThroughSpriteMask",
+      "extension_address": 114764,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114766,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "OR.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundThroughSpriteMask",
+      "extension_address": 114768,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 114772,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A2",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundThroughSpriteMask",
+      "extension_address": 114774,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 114776,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "OR.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundThroughSpriteMask",
+      "extension_address": 114778,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 114780,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A2",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundThroughSpriteMask",
+      "extension_address": 114782,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 114784,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "OR.L",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundThroughSpriteMask",
+      "extension_address": 114786,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 114788,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A2",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A2",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "OrBackgroundThroughSpriteMask",
+      "extension_address": 114790,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114792,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A1",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A1",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "OrBackgroundThroughSpriteMask",
+      "extension_address": 114794,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114796,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A0",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A0",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "OrBackgroundThroughSpriteMask",
+      "extension_address": 114798,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114854,
+      "kind": "immediate",
+      "value": 160,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D2",
+      "decoded_mnemonic": "MULU",
+      "expression": "PlanarRowBytes",
+      "role": "display_row_offset",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 114856,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114962,
+      "kind": "immediate",
+      "value": 160,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D1",
+      "decoded_mnemonic": "DIVU",
+      "expression": "PlanarRowBytes",
+      "role": "flat_display_row_divisor",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 114964,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 114968,
+      "kind": "immediate",
+      "value": 40,
+      "width": 2,
+      "access": "constant_input",
+      "register": "D1",
+      "decoded_mnemonic": "MULU",
+      "expression": "CollisionMaskRowBytes",
+      "role": "flat_mask_row_offset",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 114970,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 115014,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A3",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A3",
+      "expression": "CollisionMaskRowBytes",
+      "role": "mask_row_advance",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115016,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 115018,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A4",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A4",
+      "expression": "CollisionMaskRowBytes",
+      "role": "mask_row_advance",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115020,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 115030,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A2",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115032,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 115034,
+      "kind": "displacement",
+      "value": 40,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "OR.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115036,
+      "extension_bytes": "0028"
+    },
+    {
+      "address": 115040,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A2",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115042,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 115044,
+      "kind": "displacement",
+      "value": 80,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "OR.L",
+      "data_register": "D1",
+      "expression": "PlanarPlaneBytes*2",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115046,
+      "extension_bytes": "0050"
+    },
+    {
+      "address": 115048,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A2",
+      "width": 4,
+      "access": "read",
+      "decoded_mnemonic": "AND.L",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115050,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 115052,
+      "kind": "displacement",
+      "value": 120,
+      "register": "A1",
+      "width": 4,
+      "access": "read_write",
+      "decoded_mnemonic": "OR.L",
+      "data_register": "D0",
+      "expression": "PlanarPlaneBytes*3",
+      "role": "plane_component_offset",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115054,
+      "extension_bytes": "0078"
+    },
+    {
+      "address": 115056,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A2",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A2",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115058,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 115060,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A1",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A1",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115062,
+      "extension_bytes": "00a0"
+    },
+    {
+      "address": 115064,
+      "kind": "displacement",
+      "value": 160,
+      "register": "A0",
+      "width": 0,
+      "access": "address",
+      "decoded_mnemonic": "LEA",
+      "destination_register": "A0",
+      "expression": "PlanarRowBytes",
+      "role": "planar_row_advance",
+      "context": "OrBackgroundAndTestSpriteContacts",
+      "extension_address": 115066,
+      "extension_bytes": "00a0"
+    }
+  ],
+  "dynamic_stencil_increments": [
+    {
+      "address": 113734,
+      "bytes": "d9cd",
+      "operation": "ADDA.L A5,A4"
+    },
+    {
+      "address": 114350,
+      "bytes": "d9cd",
+      "operation": "ADDA.L A5,A4"
+    }
+  ],
+  "instruction_census": [
+    [
+      113406,
+      "MOVEM.L",
+      "48e7fffe"
+    ],
+    [
+      113410,
+      "ANDI.L",
+      "0281000001ff"
+    ],
+    [
+      113416,
+      "MOVE.W",
+      "3e01"
+    ],
+    [
+      113418,
+      "ANDI.W",
+      "0247000f"
+    ],
+    [
+      113422,
+      "LSR.W",
+      "e249"
+    ],
+    [
+      113424,
+      "BRA.S",
+      "6012"
+    ],
+    [
+      113426,
+      "MOVEM.L",
+      "48e7fffe"
+    ],
+    [
+      113430,
+      "ANDI.L",
+      "0281000000ff"
+    ],
+    [
+      113436,
+      "MOVE.W",
+      "3e01"
+    ],
+    [
+      113438,
+      "ANDI.W",
+      "02470007"
+    ],
+    [
+      113442,
+      "ADD.W",
+      "de47"
+    ],
+    [
+      113444,
+      "ANDI.L",
+      "028200000fff"
+    ],
+    [
+      113450,
+      "CMPI.W",
+      "0c4200c8"
+    ],
+    [
+      113454,
+      "BGE.W",
+      "6c0000da"
+    ],
+    [
+      113458,
+      "MOVE.W",
+      "3602"
+    ],
+    [
+      113460,
+      "ADD.W",
+      "d646"
+    ],
+    [
+      113462,
+      "CMPI.W",
+      "0c4300c9"
+    ],
+    [
+      113466,
+      "BLT.W",
+      "6d000008"
+    ],
+    [
+      113470,
+      "MOVE.W",
+      "3c3c00c8"
+    ],
+    [
+      113474,
+      "SUB.W",
+      "9c42"
+    ],
+    [
+      113476,
+      "SUBQ.W",
+      "5346"
+    ],
+    [
+      113478,
+      "MOVE.W",
+      "3602"
+    ],
+    [
+      113480,
+      "MULU",
+      "c4fc00a0"
+    ],
+    [
+      113484,
+      "ANDI.W",
+      "024100f8"
+    ],
+    [
+      113488,
+      "MOVE.W",
+      "3a01"
+    ],
+    [
+      113490,
+      "LSR.W",
+      "e44d"
+    ],
+    [
+      113492,
+      "ADD.W",
+      "d445"
+    ],
+    [
+      113494,
+      "ANDI.W",
+      "02427ffe"
+    ],
+    [
+      113498,
+      "ADDA.L",
+      "d3c2"
+    ],
+    [
+      113500,
+      "SUBA.L",
+      "93fc00000004"
+    ],
+    [
+      113506,
+      "CMPA.W",
+      "bafc0000"
+    ],
+    [
+      113510,
+      "BNE.W",
+      "66000038"
+    ],
+    [
+      113514,
+      "LEA",
+      "49f900019696"
+    ],
+    [
+      113520,
+      "CMPI.W",
+      "0c410010"
+    ],
+    [
+      113524,
+      "BGE.W",
+      "6c000012"
+    ],
+    [
+      113528,
+      "LEA",
+      "49f90001969a"
+    ],
+    [
+      113534,
+      "CMPI.W",
+      "0c410008"
+    ],
+    [
+      113538,
+      "BLT.W",
+      "6d000086"
+    ],
+    [
+      113542,
+      "BRA.S",
+      "602c"
+    ],
+    [
+      113544,
+      "CMPI.W",
+      "0c4100a8"
+    ],
+    [
+      113548,
+      "BLT.W",
+      "6d000026"
+    ],
+    [
+      113552,
+      "LEA",
+      "49f90001969e"
+    ],
+    [
+      113558,
+      "CMPI.W",
+      "0c4100b0"
+    ],
+    [
+      113562,
+      "BGE.W",
+      "6c00006e"
+    ],
+    [
+      113566,
+      "BRA.S",
+      "6014"
+    ],
+    [
+      113568,
+      "SUBI.W",
+      "04430010"
+    ],
+    [
+      113572,
+      "MULU",
+      "c6fc0028"
+    ],
+    [
+      113576,
+      "LSR.W",
+      "e449"
+    ],
+    [
+      113578,
+      "ADD.W",
+      "d243"
+    ],
+    [
+      113580,
+      "LEA",
+      "49f90001a324"
+    ],
+    [
+      113586,
+      "ADDA.W",
+      "d8c1"
+    ],
+    [
+      113588,
+      "MOVE.L",
+      "23c900018934"
+    ],
+    [
+      113594,
+      "MOVEA.L",
+      "2c7c00000000"
+    ],
+    [
+      113600,
+      "TST.B",
+      "4a380616"
+    ],
+    [
+      113604,
+      "BEQ.W",
+      "67000006"
+    ],
+    [
+      113608,
+      "CLR.W",
+      "4240"
+    ],
+    [
+      113610,
+      "BRA.S",
+      "6028"
+    ],
+    [
+      113612,
+      "TST.W",
+      "4a79000096de"
+    ],
+    [
+      113618,
+      "BEQ.W",
+      "67000020"
+    ],
+    [
+      113622,
+      "MOVE.L",
+      "2a09"
+    ],
+    [
+      113624,
+      "ANDI.L",
+      "028500007ffe"
+    ],
+    [
+      113630,
+      "DIVU",
+      "8afc00a0"
+    ],
+    [
+      113634,
+      "MOVE.L",
+      "2205"
+    ],
+    [
+      113636,
+      "MULU",
+      "cafc0028"
+    ],
+    [
+      113640,
+      "SWAP",
+      "4841"
+    ],
+    [
+      113642,
+      "ADD.W",
+      "da41"
+    ],
+    [
+      113644,
+      "ADD.L",
+      "dab9000096d8"
+    ],
+    [
+      113650,
+      "MOVEA.L",
+      "2c45"
+    ],
+    [
+      113652,
+      "TST.W",
+      "4a40"
+    ],
+    [
+      113654,
+      "BEQ.W",
+      "6700000a"
+    ],
+    [
+      113658,
+      "JSR",
+      "4eb90001bc16"
+    ],
+    [
+      113664,
+      "BRA.S",
+      "600e"
+    ],
+    [
+      113666,
+      "JSR",
+      "4eb90001bc26"
+    ],
+    [
+      113672,
+      "BRA.S",
+      "6006"
+    ],
+    [
+      113674,
+      "CLR.L",
+      "42b900018934"
+    ],
+    [
+      113680,
+      "MOVEM.L",
+      "4cdf7fff"
+    ],
+    [
+      113684,
+      "RTS",
+      "4e75"
+    ],
+    [
+      113686,
+      "MOVEA.L",
+      "26780640"
+    ],
+    [
+      113690,
+      "MOVE.L",
+      "26c9"
+    ],
+    [
+      113692,
+      "MOVE.W",
+      "36c6"
+    ],
+    [
+      113694,
+      "ADDQ.W",
+      "526bfffe"
+    ],
+    [
+      113698,
+      "MOVE.L",
+      "21cb0640"
+    ],
+    [
+      113702,
+      "MOVEQ",
+      "7000"
+    ],
+    [
+      113704,
+      "MOVEQ",
+      "7200"
+    ],
+    [
+      113706,
+      "MOVEQ",
+      "7400"
+    ],
+    [
+      113708,
+      "MOVEQ",
+      "7600"
+    ],
+    [
+      113710,
+      "MOVE.W",
+      "3010"
+    ],
+    [
+      113712,
+      "MOVE.W",
+      "32280028"
+    ],
+    [
+      113716,
+      "MOVE.W",
+      "34280050"
+    ],
+    [
+      113720,
+      "MOVE.W",
+      "36280078"
+    ],
+    [
+      113724,
+      "SWAP",
+      "4840"
+    ],
+    [
+      113726,
+      "SWAP",
+      "4841"
+    ],
+    [
+      113728,
+      "SWAP",
+      "4842"
+    ],
+    [
+      113730,
+      "SWAP",
+      "4843"
+    ],
+    [
+      113732,
+      "MOVE.L",
+      "2814"
+    ],
+    [
+      113734,
+      "ADDA.L",
+      "d9cd"
+    ],
+    [
+      113736,
+      "ROR.L",
+      "eeb8"
+    ],
+    [
+      113738,
+      "ROR.L",
+      "eeb9"
+    ],
+    [
+      113740,
+      "ROR.L",
+      "eeba"
+    ],
+    [
+      113742,
+      "ROR.L",
+      "eebb"
+    ],
+    [
+      113744,
+      "AND.L",
+      "c084"
+    ],
+    [
+      113746,
+      "AND.L",
+      "c284"
+    ],
+    [
+      113748,
+      "AND.L",
+      "c484"
+    ],
+    [
+      113750,
+      "AND.L",
+      "c684"
+    ],
+    [
+      113752,
+      "MOVE.L",
+      "2800"
+    ],
+    [
+      113754,
+      "OR.L",
+      "8881"
+    ],
+    [
+      113756,
+      "OR.L",
+      "8882"
+    ],
+    [
+      113758,
+      "OR.L",
+      "8883"
+    ],
+    [
+      113760,
+      "CMPA.L",
+      "bdfc00000000"
+    ],
+    [
+      113766,
+      "BEQ.S",
+      "6706"
+    ],
+    [
+      113768,
+      "OR.L",
+      "8996"
+    ],
+    [
+      113770,
+      "LEA",
+      "4dee0028"
+    ],
+    [
+      113774,
+      "NOT.L",
+      "4684"
+    ],
+    [
+      113776,
+      "MOVE.L",
+      "2a04"
+    ],
+    [
+      113778,
+      "AND.L",
+      "ca91"
+    ],
+    [
+      113780,
+      "OR.L",
+      "8a80"
+    ],
+    [
+      113782,
+      "MOVE.L",
+      "2285"
+    ],
+    [
+      113784,
+      "MOVE.L",
+      "2a04"
+    ],
+    [
+      113786,
+      "AND.L",
+      "caa90028"
+    ],
+    [
+      113790,
+      "OR.L",
+      "8a81"
+    ],
+    [
+      113792,
+      "MOVE.L",
+      "23450028"
+    ],
+    [
+      113796,
+      "MOVE.L",
+      "2a04"
+    ],
+    [
+      113798,
+      "AND.L",
+      "caa90050"
+    ],
+    [
+      113802,
+      "OR.L",
+      "8a82"
+    ],
+    [
+      113804,
+      "MOVE.L",
+      "23450050"
+    ],
+    [
+      113808,
+      "AND.L",
+      "c8a90078"
+    ],
+    [
+      113812,
+      "OR.L",
+      "8883"
+    ],
+    [
+      113814,
+      "MOVE.L",
+      "23440078"
+    ],
+    [
+      113818,
+      "LEA",
+      "43e900a0"
+    ],
+    [
+      113822,
+      "LEA",
+      "41e800a0"
+    ],
+    [
+      113826,
+      "DBF",
+      "51ceff82"
+    ],
+    [
+      113830,
+      "RTS",
+      "4e75"
+    ],
+    [
+      113832,
+      "MOVEM.L",
+      "48e7fffe"
+    ],
+    [
+      113836,
+      "ANDI.L",
+      "0281000001ff"
+    ],
+    [
+      113842,
+      "MOVE.W",
+      "3e01"
+    ],
+    [
+      113844,
+      "ANDI.W",
+      "0247000f"
+    ],
+    [
+      113848,
+      "LSR.W",
+      "e249"
+    ],
+    [
+      113850,
+      "BRA.S",
+      "6012"
+    ],
+    [
+      113852,
+      "MOVEM.L",
+      "48e7fffe"
+    ],
+    [
+      113856,
+      "ANDI.L",
+      "0281000000ff"
+    ],
+    [
+      113862,
+      "MOVE.W",
+      "3e01"
+    ],
+    [
+      113864,
+      "ANDI.W",
+      "02470007"
+    ],
+    [
+      113868,
+      "ADD.W",
+      "de47"
+    ],
+    [
+      113870,
+      "ANDI.L",
+      "028200000fff"
+    ],
+    [
+      113876,
+      "CMPI.W",
+      "0c4200c8"
+    ],
+    [
+      113880,
+      "BGE.W",
+      "6c00007c"
+    ],
+    [
+      113884,
+      "MOVE.W",
+      "3602"
+    ],
+    [
+      113886,
+      "ADD.W",
+      "d646"
+    ],
+    [
+      113888,
+      "CMPI.W",
+      "0c4300c9"
+    ],
+    [
+      113892,
+      "BLT.W",
+      "6d000008"
+    ],
+    [
+      113896,
+      "MOVE.W",
+      "3c3c00c8"
+    ],
+    [
+      113900,
+      "SUB.W",
+      "9c42"
+    ],
+    [
+      113902,
+      "SUBQ.W",
+      "5346"
+    ],
+    [
+      113904,
+      "MULU",
+      "c4fc00a0"
+    ],
+    [
+      113908,
+      "ANDI.W",
+      "024100f8"
+    ],
+    [
+      113912,
+      "MOVE.W",
+      "3a01"
+    ],
+    [
+      113914,
+      "LSR.W",
+      "e44d"
+    ],
+    [
+      113916,
+      "ADD.W",
+      "d445"
+    ],
+    [
+      113918,
+      "ANDI.W",
+      "02427ffe"
+    ],
+    [
+      113922,
+      "ADDA.L",
+      "d3c2"
+    ],
+    [
+      113924,
+      "SUBA.L",
+      "93fc00000004"
+    ],
+    [
+      113930,
+      "MOVE.L",
+      "2809"
+    ],
+    [
+      113932,
+      "ANDI.L",
+      "028400007ffe"
+    ],
+    [
+      113938,
+      "ADDI.L",
+      "06840002c5ca"
+    ],
+    [
+      113944,
+      "MOVEA.L",
+      "2444"
+    ],
+    [
+      113946,
+      "MOVE.L",
+      "2a3900019696"
+    ],
+    [
+      113952,
+      "CMPI.W",
+      "0c410010"
+    ],
+    [
+      113956,
+      "BGE.W",
+      "6c000012"
+    ],
+    [
+      113960,
+      "MOVE.L",
+      "2a390001969a"
+    ],
+    [
+      113966,
+      "CMPI.W",
+      "0c410008"
+    ],
+    [
+      113970,
+      "BLT.W",
+      "6d000022"
+    ],
+    [
+      113974,
+      "BRA.S",
+      "6016"
+    ],
+    [
+      113976,
+      "CMPI.W",
+      "0c4100a8"
+    ],
+    [
+      113980,
+      "BLT.W",
+      "6d000010"
+    ],
+    [
+      113984,
+      "MOVE.L",
+      "2a390001969e"
+    ],
+    [
+      113990,
+      "CMPI.W",
+      "0c4100b0"
+    ],
+    [
+      113994,
+      "BGE.W",
+      "6c00000a"
+    ],
+    [
+      113998,
+      "SWAP",
+      "4845"
+    ],
+    [
+      114000,
+      "JSR",
+      "4eb90001bd5c"
+    ],
+    [
+      114006,
+      "MOVEM.L",
+      "4cdf7fff"
+    ],
+    [
+      114010,
+      "RTS",
+      "4e75"
+    ],
+    [
+      114012,
+      "MOVEQ",
+      "7000"
+    ],
+    [
+      114014,
+      "MOVE.W",
+      "3010"
+    ],
+    [
+      114016,
+      "OR.W",
+      "80680028"
+    ],
+    [
+      114020,
+      "OR.W",
+      "80680050"
+    ],
+    [
+      114024,
+      "OR.W",
+      "80680078"
+    ],
+    [
+      114028,
+      "ROR.L",
+      "eeb8"
+    ],
+    [
+      114030,
+      "AND.L",
+      "c085"
+    ],
+    [
+      114032,
+      "SWAP",
+      "4840"
+    ],
+    [
+      114034,
+      "MOVE.L",
+      "2200"
+    ],
+    [
+      114036,
+      "NOT.L",
+      "4681"
+    ],
+    [
+      114038,
+      "MOVE.L",
+      "2800"
+    ],
+    [
+      114040,
+      "AND.L",
+      "c892"
+    ],
+    [
+      114042,
+      "AND.L",
+      "c391"
+    ],
+    [
+      114044,
+      "OR.L",
+      "8991"
+    ],
+    [
+      114046,
+      "MOVE.L",
+      "2800"
+    ],
+    [
+      114048,
+      "AND.L",
+      "c8aa0028"
+    ],
+    [
+      114052,
+      "AND.L",
+      "c3a90028"
+    ],
+    [
+      114056,
+      "OR.L",
+      "89a90028"
+    ],
+    [
+      114060,
+      "MOVE.L",
+      "2800"
+    ],
+    [
+      114062,
+      "AND.L",
+      "c8aa0050"
+    ],
+    [
+      114066,
+      "AND.L",
+      "c3a90050"
+    ],
+    [
+      114070,
+      "OR.L",
+      "89a90050"
+    ],
+    [
+      114074,
+      "MOVE.L",
+      "2800"
+    ],
+    [
+      114076,
+      "AND.L",
+      "c8aa0078"
+    ],
+    [
+      114080,
+      "AND.L",
+      "c3a90078"
+    ],
+    [
+      114084,
+      "OR.L",
+      "89a90078"
+    ],
+    [
+      114088,
+      "LEA",
+      "45ea00a0"
+    ],
+    [
+      114092,
+      "LEA",
+      "43e900a0"
+    ],
+    [
+      114096,
+      "LEA",
+      "41e800a0"
+    ],
+    [
+      114100,
+      "DBF",
+      "51ceffa6"
+    ],
+    [
+      114104,
+      "RTS",
+      "4e75"
+    ],
+    [
+      114106,
+      "MOVEM.L",
+      "48e7fffe"
+    ],
+    [
+      114110,
+      "ANDI.L",
+      "0281000001ff"
+    ],
+    [
+      114116,
+      "MOVE.W",
+      "3e01"
+    ],
+    [
+      114118,
+      "ANDI.W",
+      "0247000f"
+    ],
+    [
+      114122,
+      "LSR.W",
+      "e249"
+    ],
+    [
+      114124,
+      "BRA.S",
+      "6012"
+    ],
+    [
+      114126,
+      "MOVEM.L",
+      "48e7fffe"
+    ],
+    [
+      114130,
+      "ANDI.L",
+      "0281000000ff"
+    ],
+    [
+      114136,
+      "MOVE.W",
+      "3e01"
+    ],
+    [
+      114138,
+      "ANDI.W",
+      "02470007"
+    ],
+    [
+      114142,
+      "ADD.W",
+      "de47"
+    ],
+    [
+      114144,
+      "ANDI.L",
+      "0282000000ff"
+    ],
+    [
+      114150,
+      "CMPI.W",
+      "0c4200c8"
+    ],
+    [
+      114154,
+      "BGE.W",
+      "6c0000f0"
+    ],
+    [
+      114158,
+      "MOVE.W",
+      "3602"
+    ],
+    [
+      114160,
+      "ADD.W",
+      "d646"
+    ],
+    [
+      114162,
+      "CMPI.W",
+      "0c4300c9"
+    ],
+    [
+      114166,
+      "BLT.W",
+      "6d000008"
+    ],
+    [
+      114170,
+      "MOVE.W",
+      "3c3c00c8"
+    ],
+    [
+      114174,
+      "SUB.W",
+      "9c42"
+    ],
+    [
+      114176,
+      "SUBQ.W",
+      "5346"
+    ],
+    [
+      114178,
+      "MOVE.W",
+      "3602"
+    ],
+    [
+      114180,
+      "MULU",
+      "c4fc00a0"
+    ],
+    [
+      114184,
+      "ANDI.W",
+      "024100f8"
+    ],
+    [
+      114188,
+      "MOVE.W",
+      "3a01"
+    ],
+    [
+      114190,
+      "LSR.W",
+      "e44d"
+    ],
+    [
+      114192,
+      "ADD.W",
+      "d445"
+    ],
+    [
+      114194,
+      "ANDI.W",
+      "02427ffe"
+    ],
+    [
+      114198,
+      "ADDA.L",
+      "d3c2"
+    ],
+    [
+      114200,
+      "SUBA.L",
+      "93fc00000004"
+    ],
+    [
+      114206,
+      "CMPA.W",
+      "bafc0000"
+    ],
+    [
+      114210,
+      "BNE.W",
+      "66000038"
+    ],
+    [
+      114214,
+      "LEA",
+      "49f900019696"
+    ],
+    [
+      114220,
+      "CMPI.W",
+      "0c410010"
+    ],
+    [
+      114224,
+      "BGE.W",
+      "6c000012"
+    ],
+    [
+      114228,
+      "LEA",
+      "49f90001969a"
+    ],
+    [
+      114234,
+      "CMPI.W",
+      "0c410008"
+    ],
+    [
+      114238,
+      "BLT.W",
+      "6d00009c"
+    ],
+    [
+      114242,
+      "BRA.S",
+      "602c"
+    ],
+    [
+      114244,
+      "CMPI.W",
+      "0c4100a8"
+    ],
+    [
+      114248,
+      "BLT.W",
+      "6d000026"
+    ],
+    [
+      114252,
+      "LEA",
+      "49f90001969e"
+    ],
+    [
+      114258,
+      "CMPI.W",
+      "0c4100b0"
+    ],
+    [
+      114262,
+      "BGE.W",
+      "6c000084"
+    ],
+    [
+      114266,
+      "BRA.S",
+      "6014"
+    ],
+    [
+      114268,
+      "SUBI.W",
+      "04430010"
+    ],
+    [
+      114272,
+      "MULU",
+      "c6fc0028"
+    ],
+    [
+      114276,
+      "LSR.W",
+      "e449"
+    ],
+    [
+      114278,
+      "ADD.W",
+      "d243"
+    ],
+    [
+      114280,
+      "LEA",
+      "49f90001a324"
+    ],
+    [
+      114286,
+      "ADDA.W",
+      "d8c1"
+    ],
+    [
+      114288,
+      "MOVE.L",
+      "2009"
+    ],
+    [
+      114290,
+      "ANDI.L",
+      "028000007ffe"
+    ],
+    [
+      114296,
+      "DIVU",
+      "80fc00a0"
+    ],
+    [
+      114300,
+      "MOVE.L",
+      "2200"
+    ],
+    [
+      114302,
+      "MULU",
+      "c0fc0028"
+    ],
+    [
+      114306,
+      "SWAP",
+      "4841"
+    ],
+    [
+      114308,
+      "ADD.W",
+      "d041"
+    ],
+    [
+      114310,
+      "MOVEA.L",
+      "2279000096cc"
+    ],
+    [
+      114316,
+      "MOVEA.L",
+      "2479000096d0"
+    ],
+    [
+      114322,
+      "ADDA.L",
+      "d3c0"
+    ],
+    [
+      114324,
+      "ADDA.L",
+      "d5c0"
+    ],
+    [
+      114326,
+      "CLR.L",
+      "4282"
+    ],
+    [
+      114328,
+      "CLR.L",
+      "4283"
+    ],
+    [
+      114330,
+      "MOVEQ",
+      "7000"
+    ],
+    [
+      114332,
+      "MOVE.W",
+      "3010"
+    ],
+    [
+      114334,
+      "OR.W",
+      "80680028"
+    ],
+    [
+      114338,
+      "OR.W",
+      "80680050"
+    ],
+    [
+      114342,
+      "OR.W",
+      "80680078"
+    ],
+    [
+      114346,
+      "SWAP",
+      "4840"
+    ],
+    [
+      114348,
+      "MOVE.L",
+      "2214"
+    ],
+    [
+      114350,
+      "ADDA.L",
+      "d9cd"
+    ],
+    [
+      114352,
+      "ROR.L",
+      "eeb8"
+    ],
+    [
+      114354,
+      "AND.L",
+      "c081"
+    ],
+    [
+      114356,
+      "MOVE.L",
+      "2800"
+    ],
+    [
+      114358,
+      "MOVE.L",
+      "2011"
+    ],
+    [
+      114360,
+      "MOVE.L",
+      "2212"
+    ],
+    [
+      114362,
+      "AND.L",
+      "c084"
+    ],
+    [
+      114364,
+      "AND.L",
+      "c284"
+    ],
+    [
+      114366,
+      "OR.L",
+      "8480"
+    ],
+    [
+      114368,
+      "OR.L",
+      "8681"
+    ],
+    [
+      114370,
+      "LEA",
+      "43e90028"
+    ],
+    [
+      114374,
+      "LEA",
+      "45ea0028"
+    ],
+    [
+      114378,
+      "LEA",
+      "41e800a0"
+    ],
+    [
+      114382,
+      "DBF",
+      "51ceffca"
+    ],
+    [
+      114386,
+      "MOVE.L",
+      "2002"
+    ],
+    [
+      114388,
+      "MOVE.L",
+      "2203"
+    ],
+    [
+      114390,
+      "OR.L",
+      "8682"
+    ],
+    [
+      114392,
+      "BNE.W",
+      "6600000c"
+    ],
+    [
+      114396,
+      "MOVEM.L",
+      "4cdf7fff"
+    ],
+    [
+      114400,
+      "MOVEQ",
+      "7000"
+    ],
+    [
+      114402,
+      "MOVEQ",
+      "7200"
+    ],
+    [
+      114404,
+      "BRA.S",
+      "6008"
+    ],
+    [
+      114406,
+      "MOVE.L",
+      "241f"
+    ],
+    [
+      114408,
+      "MOVE.L",
+      "241f"
+    ],
+    [
+      114410,
+      "MOVEM.L",
+      "4cdf7ffc"
+    ],
+    [
+      114414,
+      "RTS",
+      "4e75"
+    ],
+    [
+      114416,
+      "ANDI.L",
+      "0281000001ff"
+    ],
+    [
+      114422,
+      "MOVE.W",
+      "3e01"
+    ],
+    [
+      114424,
+      "ANDI.W",
+      "0247000f"
+    ],
+    [
+      114428,
+      "LSR.W",
+      "e249"
+    ],
+    [
+      114430,
+      "ANDI.L",
+      "028200000fff"
+    ],
+    [
+      114436,
+      "CMPI.W",
+      "0c4200c8"
+    ],
+    [
+      114440,
+      "BGE.W",
+      "6c00009c"
+    ],
+    [
+      114444,
+      "MOVE.W",
+      "3602"
+    ],
+    [
+      114446,
+      "ADD.W",
+      "d646"
+    ],
+    [
+      114448,
+      "CMPI.W",
+      "0c4300c9"
+    ],
+    [
+      114452,
+      "BLT.W",
+      "6d000008"
+    ],
+    [
+      114456,
+      "MOVE.W",
+      "3c3c00c8"
+    ],
+    [
+      114460,
+      "SUB.W",
+      "9c42"
+    ],
+    [
+      114462,
+      "SUBQ.W",
+      "5346"
+    ],
+    [
+      114464,
+      "MULU",
+      "c4fc00a0"
+    ],
+    [
+      114468,
+      "ANDI.W",
+      "024100f8"
+    ],
+    [
+      114472,
+      "MOVE.W",
+      "3a01"
+    ],
+    [
+      114474,
+      "LSR.W",
+      "e44d"
+    ],
+    [
+      114476,
+      "ADD.W",
+      "d445"
+    ],
+    [
+      114478,
+      "ANDI.W",
+      "02427ffe"
+    ],
+    [
+      114482,
+      "ADDA.L",
+      "d3c2"
+    ],
+    [
+      114484,
+      "SUBA.L",
+      "93fc00000004"
+    ],
+    [
+      114490,
+      "MOVE.L",
+      "2809"
+    ],
+    [
+      114492,
+      "ANDI.L",
+      "028400007ffe"
+    ],
+    [
+      114498,
+      "ADDI.L",
+      "06840002c5ca"
+    ],
+    [
+      114504,
+      "MOVEA.L",
+      "2444"
+    ],
+    [
+      114506,
+      "MOVE.L",
+      "2a3900019696"
+    ],
+    [
+      114512,
+      "CMPI.W",
+      "0c410010"
+    ],
+    [
+      114516,
+      "BGE.W",
+      "6c000012"
+    ],
+    [
+      114520,
+      "MOVE.L",
+      "2a390001969a"
+    ],
+    [
+      114526,
+      "CMPI.W",
+      "0c410008"
+    ],
+    [
+      114530,
+      "BLT.W",
+      "6d000042"
+    ],
+    [
+      114534,
+      "BRA.S",
+      "6016"
+    ],
+    [
+      114536,
+      "CMPI.W",
+      "0c4100a8"
+    ],
+    [
+      114540,
+      "BLT.W",
+      "6d000010"
+    ],
+    [
+      114544,
+      "MOVE.L",
+      "2a390001969e"
+    ],
+    [
+      114550,
+      "CMPI.W",
+      "0c4100b0"
+    ],
+    [
+      114554,
+      "BGE.W",
+      "6c00002a"
+    ],
+    [
+      114558,
+      "SWAP",
+      "4845"
+    ],
+    [
+      114560,
+      "MOVEQ",
+      "7000"
+    ],
+    [
+      114562,
+      "MOVE.W",
+      "3010"
+    ],
+    [
+      114564,
+      "ROR.L",
+      "eeb8"
+    ],
+    [
+      114566,
+      "AND.L",
+      "c085"
+    ],
+    [
+      114568,
+      "NOT.L",
+      "4680"
+    ],
+    [
+      114570,
+      "SWAP",
+      "4840"
+    ],
+    [
+      114572,
+      "AND.L",
+      "c191"
+    ],
+    [
+      114574,
+      "AND.L",
+      "c1a90028"
+    ],
+    [
+      114578,
+      "AND.L",
+      "c1a90050"
+    ],
+    [
+      114582,
+      "AND.L",
+      "c1a90078"
+    ],
+    [
+      114586,
+      "LEA",
+      "43e900a0"
+    ],
+    [
+      114590,
+      "LEA",
+      "41e800a0"
+    ],
+    [
+      114594,
+      "DBF",
+      "51ceffdc"
+    ],
+    [
+      114598,
+      "RTS",
+      "4e75"
+    ],
+    [
+      114600,
+      "ANDI.L",
+      "0281000001ff"
+    ],
+    [
+      114606,
+      "MOVE.W",
+      "3e01"
+    ],
+    [
+      114608,
+      "ANDI.W",
+      "0247000f"
+    ],
+    [
+      114612,
+      "LSR.W",
+      "e249"
+    ],
+    [
+      114614,
+      "ANDI.L",
+      "0282000000ff"
+    ],
+    [
+      114620,
+      "CMPI.W",
+      "0c4200c8"
+    ],
+    [
+      114624,
+      "BGE.W",
+      "6c0000b2"
+    ],
+    [
+      114628,
+      "MOVE.W",
+      "3602"
+    ],
+    [
+      114630,
+      "ADD.W",
+      "d646"
+    ],
+    [
+      114632,
+      "CMPI.W",
+      "0c4300c9"
+    ],
+    [
+      114636,
+      "BLT.W",
+      "6d000008"
+    ],
+    [
+      114640,
+      "MOVE.W",
+      "3c3c00c8"
+    ],
+    [
+      114644,
+      "SUB.W",
+      "9c42"
+    ],
+    [
+      114646,
+      "SUBQ.W",
+      "5346"
+    ],
+    [
+      114648,
+      "MULU",
+      "c4fc00a0"
+    ],
+    [
+      114652,
+      "ANDI.W",
+      "024100f8"
+    ],
+    [
+      114656,
+      "MOVE.W",
+      "3a01"
+    ],
+    [
+      114658,
+      "LSR.W",
+      "e44d"
+    ],
+    [
+      114660,
+      "ADD.W",
+      "d445"
+    ],
+    [
+      114662,
+      "ANDI.W",
+      "02427ffe"
+    ],
+    [
+      114666,
+      "ADDA.L",
+      "d3c2"
+    ],
+    [
+      114668,
+      "SUBA.L",
+      "93fc00000004"
+    ],
+    [
+      114674,
+      "MOVE.L",
+      "2809"
+    ],
+    [
+      114676,
+      "ANDI.L",
+      "028400007ffe"
+    ],
+    [
+      114682,
+      "ADDI.L",
+      "06840002c5ca"
+    ],
+    [
+      114688,
+      "MOVEA.L",
+      "2444"
+    ],
+    [
+      114690,
+      "MOVE.L",
+      "2a3900019696"
+    ],
+    [
+      114696,
+      "CMPI.W",
+      "0c410010"
+    ],
+    [
+      114700,
+      "BGE.W",
+      "6c000012"
+    ],
+    [
+      114704,
+      "MOVE.L",
+      "2a390001969a"
+    ],
+    [
+      114710,
+      "CMPI.W",
+      "0c410008"
+    ],
+    [
+      114714,
+      "BLT.W",
+      "6d000058"
+    ],
+    [
+      114718,
+      "BRA.S",
+      "6016"
+    ],
+    [
+      114720,
+      "CMPI.W",
+      "0c4100a8"
+    ],
+    [
+      114724,
+      "BLT.W",
+      "6d000010"
+    ],
+    [
+      114728,
+      "MOVE.L",
+      "2a390001969e"
+    ],
+    [
+      114734,
+      "CMPI.W",
+      "0c4100b0"
+    ],
+    [
+      114738,
+      "BGE.W",
+      "6c000040"
+    ],
+    [
+      114742,
+      "SWAP",
+      "4845"
+    ],
+    [
+      114744,
+      "MOVEQ",
+      "7000"
+    ],
+    [
+      114746,
+      "MOVE.W",
+      "3010"
+    ],
+    [
+      114748,
+      "ROR.L",
+      "eeb8"
+    ],
+    [
+      114750,
+      "AND.L",
+      "c085"
+    ],
+    [
+      114752,
+      "SWAP",
+      "4840"
+    ],
+    [
+      114754,
+      "MOVE.L",
+      "2200"
+    ],
+    [
+      114756,
+      "AND.L",
+      "c292"
+    ],
+    [
+      114758,
+      "OR.L",
+      "8391"
+    ],
+    [
+      114760,
+      "MOVE.L",
+      "2200"
+    ],
+    [
+      114762,
+      "AND.L",
+      "c2aa0028"
+    ],
+    [
+      114766,
+      "OR.L",
+      "83a90028"
+    ],
+    [
+      114770,
+      "MOVE.L",
+      "2200"
+    ],
+    [
+      114772,
+      "AND.L",
+      "c2aa0050"
+    ],
+    [
+      114776,
+      "OR.L",
+      "83a90050"
+    ],
+    [
+      114780,
+      "AND.L",
+      "c0aa0078"
+    ],
+    [
+      114784,
+      "OR.L",
+      "81a90078"
+    ],
+    [
+      114788,
+      "LEA",
+      "45ea00a0"
+    ],
+    [
+      114792,
+      "LEA",
+      "43e900a0"
+    ],
+    [
+      114796,
+      "LEA",
+      "41e800a0"
+    ],
+    [
+      114800,
+      "DBF",
+      "51ceffc6"
+    ],
+    [
+      114804,
+      "RTS",
+      "4e75"
+    ],
+    [
+      114806,
+      "ANDI.L",
+      "0281000001ff"
+    ],
+    [
+      114812,
+      "MOVE.W",
+      "3e01"
+    ],
+    [
+      114814,
+      "ANDI.W",
+      "0247000f"
+    ],
+    [
+      114818,
+      "LSR.W",
+      "e249"
+    ],
+    [
+      114820,
+      "ANDI.L",
+      "0282000000ff"
+    ],
+    [
+      114826,
+      "CMPI.W",
+      "0c4200c8"
+    ],
+    [
+      114830,
+      "BGE.W",
+      "6c0000f8"
+    ],
+    [
+      114834,
+      "MOVE.W",
+      "3602"
+    ],
+    [
+      114836,
+      "ADD.W",
+      "d646"
+    ],
+    [
+      114838,
+      "CMPI.W",
+      "0c4300c9"
+    ],
+    [
+      114842,
+      "BLT.W",
+      "6d000008"
+    ],
+    [
+      114846,
+      "MOVE.W",
+      "3c3c00c8"
+    ],
+    [
+      114850,
+      "SUB.W",
+      "9c42"
+    ],
+    [
+      114852,
+      "SUBQ.W",
+      "5346"
+    ],
+    [
+      114854,
+      "MULU",
+      "c4fc00a0"
+    ],
+    [
+      114858,
+      "ANDI.W",
+      "024100f8"
+    ],
+    [
+      114862,
+      "MOVE.W",
+      "3a01"
+    ],
+    [
+      114864,
+      "LSR.W",
+      "e44d"
+    ],
+    [
+      114866,
+      "ADD.W",
+      "d445"
+    ],
+    [
+      114868,
+      "ANDI.W",
+      "02427ffe"
+    ],
+    [
+      114872,
+      "ADDA.L",
+      "d3c2"
+    ],
+    [
+      114874,
+      "SUBA.L",
+      "93fc00000004"
+    ],
+    [
+      114880,
+      "MOVE.L",
+      "2809"
+    ],
+    [
+      114882,
+      "ANDI.L",
+      "028400007ffe"
+    ],
+    [
+      114888,
+      "ADDI.L",
+      "06840002c5ca"
+    ],
+    [
+      114894,
+      "MOVEA.L",
+      "2444"
+    ],
+    [
+      114896,
+      "MOVE.L",
+      "2a3900019696"
+    ],
+    [
+      114902,
+      "CMPI.W",
+      "0c410010"
+    ],
+    [
+      114906,
+      "BGE.W",
+      "6c000012"
+    ],
+    [
+      114910,
+      "MOVE.L",
+      "2a390001969a"
+    ],
+    [
+      114916,
+      "CMPI.W",
+      "0c410008"
+    ],
+    [
+      114920,
+      "BLT.W",
+      "6d00009e"
+    ],
+    [
+      114924,
+      "BRA.S",
+      "6016"
+    ],
+    [
+      114926,
+      "CMPI.W",
+      "0c4100a8"
+    ],
+    [
+      114930,
+      "BLT.W",
+      "6d000010"
+    ],
+    [
+      114934,
+      "MOVE.L",
+      "2a390001969e"
+    ],
+    [
+      114940,
+      "CMPI.W",
+      "0c4100b0"
+    ],
+    [
+      114944,
+      "BGE.W",
+      "6c000086"
+    ],
+    [
+      114948,
+      "SWAP",
+      "4845"
+    ],
+    [
+      114950,
+      "MOVEQ",
+      "7600"
+    ],
+    [
+      114952,
+      "MOVE.L",
+      "2803"
+    ],
+    [
+      114954,
+      "MOVE.L",
+      "2209"
+    ],
+    [
+      114956,
+      "ANDI.L",
+      "028100007ffe"
+    ],
+    [
+      114962,
+      "DIVU",
+      "82fc00a0"
+    ],
+    [
+      114966,
+      "MOVE.L",
+      "2001"
+    ],
+    [
+      114968,
+      "MULU",
+      "c2fc0028"
+    ],
+    [
+      114972,
+      "SWAP",
+      "4840"
+    ],
+    [
+      114974,
+      "ADD.W",
+      "d240"
+    ],
+    [
+      114976,
+      "MOVEA.L",
+      "2679000096cc"
+    ],
+    [
+      114982,
+      "MOVEA.L",
+      "2879000096d0"
+    ],
+    [
+      114988,
+      "ADDA.L",
+      "d7c1"
+    ],
+    [
+      114990,
+      "ADDA.L",
+      "d9c1"
+    ],
+    [
+      114992,
+      "MOVEQ",
+      "7000"
+    ],
+    [
+      114994,
+      "MOVE.W",
+      "3010"
+    ],
+    [
+      114996,
+      "ROR.L",
+      "eeb8"
+    ],
+    [
+      114998,
+      "AND.L",
+      "c085"
+    ],
+    [
+      115000,
+      "SWAP",
+      "4840"
+    ],
+    [
+      115002,
+      "MOVE.L",
+      "2413"
+    ],
+    [
+      115004,
+      "AND.L",
+      "c480"
+    ],
+    [
+      115006,
+      "OR.L",
+      "8682"
+    ],
+    [
+      115008,
+      "MOVE.L",
+      "2414"
+    ],
+    [
+      115010,
+      "AND.L",
+      "c480"
+    ],
+    [
+      115012,
+      "OR.L",
+      "8882"
+    ],
+    [
+      115014,
+      "LEA",
+      "47eb0028"
+    ],
+    [
+      115018,
+      "LEA",
+      "49ec0028"
+    ],
+    [
+      115022,
+      "MOVE.L",
+      "2200"
+    ],
+    [
+      115024,
+      "AND.L",
+      "c292"
+    ],
+    [
+      115026,
+      "OR.L",
+      "8391"
+    ],
+    [
+      115028,
+      "MOVE.L",
+      "2200"
+    ],
+    [
+      115030,
+      "AND.L",
+      "c2aa0028"
+    ],
+    [
+      115034,
+      "OR.L",
+      "83a90028"
+    ],
+    [
+      115038,
+      "MOVE.L",
+      "2200"
+    ],
+    [
+      115040,
+      "AND.L",
+      "c2aa0050"
+    ],
+    [
+      115044,
+      "OR.L",
+      "83a90050"
+    ],
+    [
+      115048,
+      "AND.L",
+      "c0aa0078"
+    ],
+    [
+      115052,
+      "OR.L",
+      "81a90078"
+    ],
+    [
+      115056,
+      "LEA",
+      "45ea00a0"
+    ],
+    [
+      115060,
+      "LEA",
+      "43e900a0"
+    ],
+    [
+      115064,
+      "LEA",
+      "41e800a0"
+    ],
+    [
+      115068,
+      "DBF",
+      "51ceffb2"
+    ],
+    [
+      115072,
+      "MOVE.L",
+      "2403"
+    ],
+    [
+      115074,
+      "OR.L",
+      "8484"
+    ],
+    [
+      115076,
+      "BNE.W",
+      "66000006"
+    ],
+    [
+      115080,
+      "CLR.L",
+      "4283"
+    ],
+    [
+      115082,
+      "CLR.L",
+      "4284"
+    ],
+    [
+      115084,
+      "RTS",
+      "4e75"
+    ]
+  ],
+  "limits": [
+    "These constants describe the established input/prepared register roles of the shared CPU helpers, not arbitrary raw entries.",
+    "PlanarPlaneBytes separates planes within a scanline; PlanarRowBytes advances a full four-plane row.",
+    "Collision masks and scenery stencil calculations retain separate names despite equal numeric row sizes.",
+    "Stencil row advancement remains the caller-supplied A5 and is not forced to the initial-address multiplier.",
+    "The flat-offset division/remainder algorithm and its word widths, clipping, row counts and memory footprints are unchanged.",
+    "No hardware Blitter usage, new callable routine, live game observation or timing evidence is claimed."
+  ]
+}

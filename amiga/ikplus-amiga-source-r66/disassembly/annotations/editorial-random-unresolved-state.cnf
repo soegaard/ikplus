@@ -1,0 +1,120 @@
+; Current explanation of the shared random service and unresolved state.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact R48 comments are retained in docs/research-history/random-state-r48.json.
+
+
+
+
+COMMENT $00092E Sixteen-bit cursor for the shared random service. Each call increments it
+COMMENT $00092E before either lookup. The session-state clear resets this word.
+
+COMMENT $002E90 Private counter used only by ResidualGenerateSampleMixedValue.
+
+COMMENT $002E92 Private accumulator used only by ResidualGenerateSampleMixedValue.
+
+BANNER $002E94 TITLE RANDOM-WORD WRAPPER
+BANNER $002E94 Call the shared word generator and return D0 in the range $0000..$FFFF. This
+BANNER $002E94 wrapper does not reseed the generator. Title particle layout uses a separate
+BANNER $002E94 selector at TitleParticleSeedPatternIndex.
+
+BANNER $002E9C RESIDUAL SAMPLE-MIXED VALUE GENERATOR
+BANNER $002E9C No normal caller or player-visible use is identified. TitleRandomWord
+BANNER $002E9C returns before this body, so it is separate from the live title path. Update
+BANNER $002E9C the private counter and accumulator, mix MasterVBlankTick, multiply unsigned
+BANNER $002E9C words, then read two bytes relative to EffectSampleData with signed word
+BANNER $002E9C indexes. Byte loads replace only the low register bytes. Return D0.L with
+BANNER $002E9C the product high word retained. Preserve D3 and A0.
+
+COMMENT $002EA0 Increment the private counter before adding it to the accumulator.
+
+COMMENT $002EAC ADD.B changes only D0.B; it does not carry into D0 bits 8..15.
+
+COMMENT $002EBE Signed D0.W can select bytes before or after EffectSampleData.
+
+COMMENT $002EC2 Signed D3.W independently selects the second sample byte.
+
+COMMENT $002EC6 The word XOR includes the high bytes retained by both byte loads.
+
+COMMENT $002ECE Add the updated private counter to the low word of D0.
+
+COMMENT $002ED2 OR the accumulator into D0.W; the multiplication high word remains.
+
+BANNER $0073DE CHOOSE A RANDOM INDEX BELOW A BYTE BOUND
+BANNER $0073DE D1.B supplies an unsigned bound; known callers use 6, 8, 10 or 12. Draw one
+BANNER $0073DE byte and try sample AND 31. If rejected, try the same sample AND 15. Draw
+BANNER $0073DE another byte only when both candidates reach the bound. Return the accepted
+BANNER $0073DE index in D1.W and restore D0.L. This is not remainder. A zero bound cannot
+BANNER $0073DE finish; the loop has no fixed retry limit.
+
+COMMENT $0073E0 Repeated rejection can consume more than one shared-generator value.
+
+COMMENT $0073E6 The first candidate is the low five bits of the sampled byte.
+
+COMMENT $0073F4 After the first rejection, reuse the same sample with a four-bit mask.
+
+COMMENT $0073FA Retry only when the four-bit candidate is still outside the bound.
+
+COMMENT $0073FC Return the accepted nonnegative index in D1.W.
+
+COMMENT $0073FE Restoring D0.L sets N/Z; the returned flags do not describe D1.
+
+BANNER $007856 SHARED RANDOM STATE
+BANNER $007856 RandomStateA, B and C are three 16-bit words outside the session clear. Each
+BANNER $007856 word-generator call adds $01B1, $023B and $02B3 respectively.
+BANNER $007856 RandomLookupCursor at $92E is inside the session clear and increments by
+BANNER $007856 one. Starting a new session therefore resets the cursor but not these three
+BANNER $007856 words. All callers share the state, so call order changes results.
+
+BANNER $00785C RANDOM BYTE WRAPPER
+BANNER $00785C Call the shared word generator, then keep only D0 bits 0..7. Return D0.L in
+BANNER $00785C the range 0..255. This wrapper does not reseed state.
+
+COMMENT $007862 Mask the complete longword, so every bit above bit 7 becomes zero.
+
+BANNER $00786A ADVANCE THE SHARED RANDOM WORD
+BANNER $00786A Increment the cursor and three state words, read two live-memory bytes, mix
+BANNER $00786A MasterVBlankTick, then combine the result with unsigned multiply, word
+BANNER $00786A addition and word XOR. Return D0.L with only bits 0..15 set. D3 and A0 are
+BANNER $00786A preserved. The routine has no local interrupt exclusion. The indexed reads
+BANNER $00786A use signed words; they are not a 256-byte table.
+
+COMMENT $00786E Increment the 16-bit cursor before either lookup; wrapping is modulo 65536.
+
+COMMENT $007872 Add the three constants as independent 16-bit word updates.
+
+BANNER $007884 RANDOM LOOKUPS USE SIGNED WORD INDEXES
+BANNER $007884 Load the updated cursor into D0.W. The first read uses $785C+s16(cursor),
+BANNER $007884 replacing only D0.B and retaining its high byte. ADD.B mixes
+BANNER $007884 MasterVBlankTick into D0.B without a carry into the high byte. The second
+BANNER $007884 read uses $785C+100+s16(D0.W). Neither address is masked to the program
+BANNER $007884 image, and both reads see current mutable memory.
+
+COMMENT $00788E Use signed D0.W as the index. Replace only D0.B and retain bits 8..15. This
+COMMENT $00788E generic memory sample does not establish a dedicated field consumer.
+
+COMMENT $007892 Byte addition wraps without carrying into D0 bits 8..15.
+
+COMMENT $007896 Use the mixed signed index and decimal displacement 100 ($64). This second
+COMMENT $007896 live-memory sample occurs before the XOR and subtraction.
+
+COMMENT $00789C Subtract the high byte of RandomLookupCursor at $92E, not byte $92F.
+
+BANNER $0078A0 FORM THE RANDOM WORD RESULT
+BANNER $0078A0 Treat D0.W as unsigned for MULU with RandomStateA. Add state B to the low
+BANNER $0078A0 word, XOR state C, then discard the multiplication high word. The cursor
+BANNER $0078A0 high byte retained through the byte operations participates in the multiply.
+BANNER $0078A0 D0 returns 0..65535; D3 and A0 are restored.
+
+COMMENT $0078AE Mask to 16 bits. N=0 and V=C=0; X keeps the preceding ADD.W carry.
+
+
+
+
+
+COMMENT $018986 Clear unresolved scenery byte $1885B.
+
+COMMENT $01898C Clear unresolved scenery byte $1885C.
+
+COMMENT $0192CC Bounded group 0..3 reads one of four loaded zero default bytes.
+
+COMMENT $019328 Clear unresolved scenery byte $1885A during basic-event setup.

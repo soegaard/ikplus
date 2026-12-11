@@ -1,0 +1,159 @@
+IK+ Amiga reconstruction R32 — verification and handoff record
+Date: 2026-10-28 (Europe/Copenhagen)
+
+RESULT: PASS — TWO EXACT NATURAL TRANSITIONS; ONE BOUNDED NEGATIVE RESULT
+
+WHAT R32 ESTABLISHES
+R32 completes the eighth finite follow-up group of the unchanged R26 audit.
+Four original trials, two zero-frame after-instruction controls and two
+25-frame ordinary successors make eight new canonical captures. All were
+independently replayed without retries. The natural R28 mode8 title call
+at $BE0 returns through $BE6 after 2877 frames; exactly one BRA.W dispatch
+changes no Chip RAM bytes. The authentic R19 both-human continuation
+reaches $638C at round BCD $63, mode5, difficulty6 after 1493 frames;
+two real dispatched opcodes ($638C and $6392) change only byte $83D from
+6 to 5. The 25-frame successors retain the resulting modes/difficulty.
+
+Two originally declared no-human, neutral 24000-frame trials execute eight
+real round advances and difficulty increments EACH but do not dispatch the
+$6302 difficulty-wrap store. They each show four short auto-play fights
+with title/session resets that clear the difficulty byte. This is a
+bounded miss, NOT proof $6302 is universally unreachable. The 16 real
+advances, all four primary trials and both misses are retained intact.
+
+No game RAM, human flags, score, difficulty, poses, RNG, PC, registers or
+game code were artificially changed; no AI was frozen. Only ordinary
+physical inputs, original CPU instructions and prior genuine checkpoints
+were used. An inherited, separately documented three-NOP runtime disk-
+check bypass at $180A..$180F is NOT present in the reconstructed retail
+assembly, which retains the original disk-check JSR.
+
+BASELINE AND IMMUTABLE HISTORICAL EVIDENCE
+  filename: ikplus-amiga-source-r31.zip
+  bytes: 357234070
+  SHA-256: ac3690fa6b30b5b257d1d10f4996d7c5165f3b06c6bee0a1f5884af2ee535032
+  Historical files: 2625
+  Retained original paths: 2625 / 2625
+  Byte-identical original files: 2616
+  Intentionally updated historical text/generated files: 9
+  Missing or nonregular replacements: 0
+
+All 2064 historical top-level runtime files, 798222011 bytes total, are
+byte-identical. Four nested historical runtime fixtures, 2829020 bytes,
+are also byte-identical. Changes to the nine retained historical files
+are limited to README.md, README-SOURCE-BUNDLE.txt, source/ikplus.asm,
+disassembly/ikplus-annotated, tools/finish-source.py, tools/regenerate.py,
+docs/source-index.json, docs/assembly-constants.md and
+docs/assembly-constants.tsv. Detailed proof and per-file SHA identities:
+docs/progression-preservation.json. No past evidence, traces, input
+schedules, capture results, failed trials or expectation records change.
+
+FINAL READABLE SOURCE
+  path: source/ikplus.asm
+  bytes: 2357498
+  lines: 49316
+  SHA-256: 7456928cb35b90a2c01b141794e200ceb11e474b553f8eafa220d04761352d27
+
+All 39240 noncomment lines are identical to R31. All 10020 decoded
+instruction records (address, mnemonic, operand and encoding) are in
+exactly the same order with exactly the same fields; their encoded
+instruction extent remains 40378 bytes. The seven historical unresolved
+data fields remain unresolved; no game data or boundaries are reclassified.
+
+FULL SOURCE REGENERATION
+Executed tools/regenerate.py from the full R32 root, supplied with the
+retained R30 IRA, vasm, Amiga includes and original verification-only retail
+reference. Exit status: 0. Exact final output in
+docs/progression-verification/regeneration.log:
+  PASS: byte-identical R32 reconstruction; all R19-R31 evidence preserved,
+  R32 title return and bonus cap causally verified, bounded demo-wrap
+  misses retained, eight independent captures and offline regressions verified
+
+The full pipeline also ran every historical report/checkpoint validator,
+the R32 root inventory, frozen plan, cumulative analysis, semantic
+before/after checker and its 36 adversarial regressions. The supplied
+reference is the same R30 retail-image verification copy; no new ADF,
+retail binary acquisition or reconstructed binary is packaged.
+
+INDEPENDENT RETAIL ASSEMBLY
+  tools/verify.py exit: 0
+  Reconstructed binary: 362496 bytes
+  Original reference: 362496 bytes
+  Both SHA-256: 009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+  Complete byte-for-byte equality: PASS
+  Maintained label addresses: 2643 / 2643 match
+  Assembly constants: 39 / 39 match
+  Selected audio include constants: 10 / 10 match
+
+The independent 769-file source-and-tools selection was assembled in an
+isolated directory with NO reference retail binary, raw runtime evidence
+or tests. It generated the same 362496-byte original-image SHA and passed
+label/constant checks. Logs and JSON identities are in
+docs/progression-verification/small-source-assembly.*.
+
+OFFLINE REGRESSIONS — ALL PASS
+  49  test-ball-completion-replay.py
+  60  test-ball-completion-runtime.py
+  30  test-contact-runtime.py
+  59  test-highscore-candidates.py
+  74  test-highscore-presentation.py
+ 121  test-highscore-replay.py
+  38  test-phase1-auxiliary.py
+  22  test-phase1-german.py
+  77  test-phase1-replay.py
+  14  test-phase1-scenery.py
+  41  test-placement-geometry.py
+ 132  test-placement-replay.py
+  59  test-placement-runtime.py
+  36  test-progression-runtime.py (new R32)
+  52  test-round-inactivity.py
+  28  test-round-ties.py
+  82  test-rounds-replay.py
+  46  test-unvisited-regions.py
+ ---
+1020  tests in 18 suites = 984 retained + 36 R32 tests.
+
+All suites returned exit0 and reported OK. The per-suite exact commands,
+durations, source hashes, original stdout logs, results.json, new regression
+runner and independent assembly record are in docs/progression-verification.
+None of these tests alters canonical evidence; mutation tests work on
+temporary private in-memory copies.
+
+OBSERVER AND REPLAY IDENTITY
+  Native executable bytes: 11902824
+  SHA-256: ba2564e1635dd38e2b15e24a4ab4dd7c1f21e2ba1fd715f40491ce1f3d2ec22e
+  Retained patched core commit: 42bdfa2f70c0f1a34d6bad74a378c021cf04e42a
+
+This is precisely the unchanged R30/R31 observer, not a new build.
+Original four-case protocol was frozen BEFORE gameplay. The later four
+continuations were declared in a dated amendment BEFORE their captures.
+All eight original accepted physical-input logs, full snapshots, CPU
+profiles, complete framebuffers and normalized traces are preserved.
+The independent verification run created a separate fresh dependency tree;
+both zero-frame and visible successors consumed NEW parent snapshots.
+Exact normalized state, profile, trace, physical input and framebuffer
+comparisons all returned PASS, with zero replay retries. See
+runtime/progression/replay-verification.json and
+docs/progression-verification/independent-replay.log. Verification is NOT
+counted again as gameplay coverage.
+
+FINAL CUMULATIVE COVERAGE
+  New R32 canonical captures: 8
+  New R32 frames: 52420
+  New R32 instruction dispatches: 678683019
+  Cumulative canonical captures: 191
+  Cumulative emulated frames: 277610
+  Cumulative instruction dispatches: 3651069794
+  Visited decoded instruction starts: 9653 / 10020 = 96.34%
+  Newly visited starts: $BE6, $638C, $6392
+  Unvisited starts / contiguous gaps: 367 / 41
+  Visited direct-call targets: 222 / 229
+  Unexpected / odd / upper-alias in-image dispatches: 0
+
+R32 adds three genuine new instruction starts. This is not branch coverage
+or a measure of all game logic understood, and the bounded unvisited
+$6302 store is an OPEN path. The next distinct R26 follow-up is group9:
+static producer/ownership contracts for AI hold/threat near $7088 and
+bottom clipping near $1BCE8/$1BDFA; later experimental campaigns require
+their own finite frozen protocol. R31 shape13 geometry and five-plus-two
+point saturation and earlier edge cases remain open separately.

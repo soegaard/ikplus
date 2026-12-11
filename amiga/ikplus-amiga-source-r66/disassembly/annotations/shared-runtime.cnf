@@ -1,0 +1,79 @@
+; R4: shared initialization, waits, bonus physics and mask operations.
+
+CODE $006530 $006548
+CODE $01BEF0 $01C18E
+CODE $024850 $024878
+
+LABEL ConvertPackedArtOnce $001BCA
+LABEL ConvertPackedWordsToScanlinePlanes $001BF8
+LABEL ArtConversionDone $001BC8
+LABEL ArtScanlineScratch $001C36
+LABEL CopyBackgroundToBothScreens $001CD6
+LABEL DrawFightFrameWithoutMessages $006530
+LABEL DrawFightFramesUntilHoldExpires $00656C
+LABEL DrawFightSpeedBadge $006C22
+LABEL DrawFixedHudBadge $006C42
+LABEL FightSpeedBadgePointers $006C0E
+LABEL WaitVBlankTicks $00773C
+LABEL AdvanceRetailRandomWord $00786A
+LABEL RandomLookupCursor $00092E
+LABEL RandomStateA $007856
+LABEL RandomStateB $007858
+LABEL RandomStateC $00785A
+LABEL ClearAllBonusCollisionMasks $0096E0
+LABEL ClearFortyByteRows $009722
+LABEL RestoreLowerSceneAndResetLists $00ADAE
+LABEL ClearBonusPresentation $00B8FE
+LABEL DrawBonusShield $00B97A
+LABEL QueueBonusReactionSound $00BA5A
+LABEL NegateBonusVelocityY $00BEB2
+LABEL NegateBonusVelocityX $00BEDA
+LABEL HalveBonusVelocityY $00BF02
+LABEL HalveBonusVelocityX $00BF20
+LABEL RestoreAndDrawBonusShadow $00C188
+LABEL DrawBonusObjectShadow $00C1E4
+LABEL DrawAllBallSprites $00C2C6
+LABEL RecordRestoreEntryAndComposePixels $01BC16
+LABEL ClearSpriteSilhouette $01BEF0
+LABEL OrBackgroundThroughSpriteMask $01BFA8
+LABEL OrBackgroundAndTestSpriteContacts $01C076
+LABEL SpriteInteriorClipMask $019696
+LABEL SpriteLeftClipMask $01969A
+LABEL SpriteRightClipMask $01969E
+LABEL CheckStartupDiskSignature $02475C
+LABEL StartupDiskDmaInterrupt $024850
+LABEL FinishStartupDriveSelection $024878
+LABEL StartupDiskDmaComplete $0248C8
+LABEL StartupDiskCheckFailed $00061A
+LABEL BackgroundBitmap $02C5CA
+LABEL SceneHoldVBlanks $0007D1
+
+
+
+
+
+BANNER $00656C KEEP DRAWING WHILE THE SCENE-HOLD COUNTER IS NONZERO
+BANNER $00656C Results and short presentation pauses remain visibly refreshed. Each
+BANNER $00656C iteration uses the auxiliary-message path when $952 is nonzero; otherwise it
+BANNER $00656C restores/draws fighters, scene message and shadows, then publishes a paced
+BANNER $00656C frame. Byte $7D1 is tested afterward. VBlank decrements it; zero on entry
+BANNER $00656C still draws once.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

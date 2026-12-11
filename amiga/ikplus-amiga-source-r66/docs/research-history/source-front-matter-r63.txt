@@ -1,0 +1,71 @@
+; ============================================================================
+; IK+ (International Karate Plus), Commodore Amiga — annotated 68000 source
+; Source/reference edition R63
+; ============================================================================
+;
+; WHAT THIS FILE IS
+;   A byte-exact reconstruction of the unpacked Amiga retail program, not
+;   recovered author source. Names and explanations are reconstructed. Code
+;   and data remain in original address order, including unresolved fields.
+;   Runtime addresses use file offset = address - $600. The image is 362,496
+;   bytes and loads at $00000600.
+;
+; WHAT THE PLAYER SEES
+;   Three fighters exchange attacks beside a shore and setting sun. Separate
+;   services animate water, creatures and other background events. Bonus
+;   rounds replace fighting with ball deflection or bomb kicking. The title,
+;   results, score display and sound have their own state and timing.
+;
+; HOW TO READ THE PROGRAM
+;   Start at DispatchGameMode, then follow StepFightRound for normal combat.
+;   Human input or AI selects a move; animation selects a visible pose. The
+;   fight loop draws and publishes before resolving contact, so reactions
+;   appear on a later pass. Video refreshes, fight passes and animation
+;   entries are different events; do not call them all frames.
+;
+;   docs/readers-guide.md gives subject-based routes and terminology.
+;   docs/fighting-engine.md follows one normal fight pass.
+;   docs/runtime-state-layout.md explains mutable RAM and array layout.
+;   docs/static-tables-and-assets.md catalogs table counts and markers.
+;   docs/naming-and-uncertainty.md states the limits of reconstructed names.
+;   docs/current-status.md separates established behavior from open questions.
+;
+; DATA CONVENTIONS
+;   Words and longwords are big-endian. Most fighter fields are parallel
+;   three-byte arrays indexed by fighter slot 0..2, not large records. Move
+;   ID, animation cursor, pose ID and contact-shape ID are distinct. Fighter X
+;   uses coarse units of two pixels. Bonus objects use split 8.8 positions and
+;   velocities; title particles use six fraction bits. Round points,
+;   packed-BCD numerical scores and score graphics are separate. Graphics are
+;   planar; palette and Copper state determine displayed colors.
+;
+; COMMENT STYLE
+;   Maintained full-line prose is limited to 76 characters before the comment
+;   prefix. Banner headings are uppercase phrases without terminal
+;   punctuation.
+;   Prose uses VBlank, framebuffer, drawing buffer, bitplane, longword and
+;   color consistently. Routine comments emphasize inputs, state changes,
+;   outputs and non-obvious limits. Repeated subsystem explanations belong in
+;   the reader documents instead of every local helper.
+;
+; STATUS AND EVIDENCE
+;   Local comments describe current understanding; unresolved names say so.
+;   Historical experiments and unsuccessful trials remain in the R35 evidence
+;   baseline. This source edition does not bundle their machine snapshots.
+;   docs/evidence-baseline.json identifies that unchanged archive. Original
+;   disk-check execution remains deferred; its retail call is intact.
+;
+; BUILD AND EDIT
+;   See README.md for assembly and source-only checks. Regeneration also needs
+;   an independently supplied unpacked image and IRA; it is not emulation.
+;   Maintain full-line comments in disassembly/annotations and this front
+;   matter in tools/finish-source.py. Do not edit only the generated listing.
+;   Use tab stops every 8 columns. Preserve operand widths, address comments,
+;   label values and original byte order when improving presentation.
+;
+; AMIGA HARDWARE NAMES
+;   Register names use meithecatte/amiga-includes. Lower-case header symbols
+;   are register offsets; upper-case aliases here are absolute addresses.
+;   Assemble with the Include directory on vasm's include path.
+; ============================================================================
+

@@ -1,0 +1,3125 @@
+{
+  "addresses": [
+    5212,
+    8206,
+    29872,
+    29980,
+    30020,
+    30093,
+    35110,
+    36382,
+    36510,
+    37022,
+    39074,
+    40458,
+    40500,
+    40744,
+    40988,
+    54740,
+    54998,
+    55954,
+    56942,
+    57602,
+    59222,
+    63622,
+    64006,
+    112750,
+    113060,
+    213706,
+    213834,
+    213962,
+    295456,
+    303520,
+    358432
+  ],
+  "new_rendered_comment_lines": 195,
+  "new_revision": "R61",
+  "note": "Exact R60 comments replaced or consolidated by the static-table editorial authority.",
+  "old_listing_comments": {
+    "$00145C": {
+      "comment_indices": [
+        2336,
+        2337,
+        2338,
+        2339,
+        2340,
+        2341,
+        2342
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "POSE-SOUND TABLES: 17 ROWS",
+        "One pose-ID array indexes seven parallel byte arrays:",
+        "movement ID/delay/delayed ID, contact ID/delay/delayed ID,",
+        "and reaction ID. Negative IDs mean no selection.",
+        "Only a positive delay replaces the one shared delayed-effect pair.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2344,
+      "label_indices": [
+        2343
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 2344
+    },
+    "$00200E": {
+      "comment_indices": [
+        3645,
+        3646,
+        3647,
+        3648,
+        3649,
+        3650,
+        3651
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ENGLISH AUXILIARY POINTER TABLE",
+        "Twenty-five nonzero pointers are followed by sixteen zero longwords. The",
+        "five-bit ID mask reaches slots 0..31: IDs 25..31 are null. Slots 32..40",
+        "exist in storage but cannot be selected by that mask. IDs 5 and 6 alias",
+        "the same warning stream.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3653,
+      "label_indices": [
+        3652
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 3653
+    },
+    "$0074B0": {
+      "comment_indices": [
+        9290,
+        9291,
+        9292,
+        9293,
+        9294,
+        9295,
+        9296,
+        9297,
+        9298
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONTACT ATTACK TABLES: TEN VISIBLE POSES CAN HIT",
+        "The contact pass recognizes these ten pose IDs. A move ID or frame",
+        "flag alone does not make a frame able to hit. Parallel tables give",
+        "each attack its coarse-X origin, enabled target lanes, reach width,",
+        "packed-BCD score, floating graphic, recovery time and reaction data.",
+        "Class 1 and class 2 use separate award tables. The trailing $FF ends",
+        "the pose list and is not an eleventh attack.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 9300,
+      "label_indices": [
+        9299
+      ],
+      "label_offsets": [
+        9
+      ],
+      "row_index": 9300
+    },
+    "$00751C": {
+      "comment_indices": [
+        9323,
+        9324,
+        9325,
+        9326,
+        9327,
+        9328
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HIT REACTIONS: ATTACK INDEX AND FACING CHOOSE A MOVE",
+        "Each attack has four descriptors, indexed by the two facing bits.",
+        "The low seven bits are the target reaction move. Bit 7 enables the",
+        "extra hit-burst effect. This table is used only after contact passes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 9330,
+      "label_indices": [
+        9329
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 9330
+    },
+    "$007544": {
+      "comment_indices": [
+        9340,
+        9341,
+        9342,
+        9343,
+        9344,
+        9345,
+        9346
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TARGET POSES SELECT CONTACT SHAPES",
+        "The target pose indexes this 73-byte map. $FF rejects the target.",
+        "A valid value selects one row of six coarse-X anchors. Within a row,",
+        "$80 means that lane has no anchor. These are geometry tables, not",
+        "bitmap masks, and selecting a shape does not change the visible pose.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 9348,
+      "label_indices": [
+        9347
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 9348
+    },
+    "$00758D": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 9354,
+      "label_indices": [
+        9353
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 9354
+    },
+    "$008926": {
+      "comment_indices": [
+        10924,
+        10925,
+        10926,
+        10927,
+        10928,
+        10929
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE POINTER TABLE",
+        "Forty-two pointers are stored. UpdateSceneMessage accepts changed IDs 0..39.",
+        "Slots 40 and 41 are stored aliases but are rejected by that gate. Some accepted",
+        "IDs have no located ordinary selector; storage does not prove reachability.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 10931,
+      "label_indices": [
+        10930
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 10931
+    },
+    "$008E1E": {
+      "comment_indices": [
+        11372,
+        11373,
+        11374,
+        11375,
+        11376,
+        11377
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TEXT COLOR MASKS FOR THE FOUR DISPLAY PLANES",
+        "Sixteen records represent palette indices 0..15. Each record has four words;",
+        "a word is $FFFF when that palette-index bit belongs in the plane, otherwise",
+        "$0000. These are pixel masks, not RGB color values.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 11379,
+      "label_indices": [
+        11378
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 11379
+    },
+    "$008E9E": {
+      "comment_indices": [
+        11395,
+        11396,
+        11397,
+        11398,
+        11399,
+        11400
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "EIGHT-BY-EIGHT HUD FONT",
+        "Sixty-four glyph records, eight row bytes each. Bit 7 is the leftmost pixel.",
+        "All-zero records are retained as stored; a zero pattern alone does not prove",
+        "a separate intended character name.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 11402,
+      "label_indices": [
+        11401
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 11402
+    },
+    "$00909E": {
+      "comment_indices": [
+        11466,
+        11467,
+        11468,
+        11469,
+        11470,
+        11471
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIVE-ROW SCENE AND SMALL-TEXT FONT",
+        "Each record is five row bytes. Ordinary encoded characters start at $30, so",
+        "font index = encoded byte-$30. The scene and small-font painters share this",
+        "artwork but apply different placement and background rules.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 11473,
+      "label_indices": [
+        11472
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 11473
+    },
+    "$0098A2": {
+      "comment_indices": [
+        12337,
+        12338,
+        12339,
+        12340,
+        12341,
+        12342,
+        12343,
+        12344,
+        12345
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER POSE SPANS AND COMPUTER RECOVERY THRESHOLDS",
+        "HOW THE DATA IS REPRESENTED:",
+        "PoseEdgeSpans has 80 bytes, indexed by pose ID, and describes",
+        "horizontal extents in coarse X units. The fighting sequences",
+        "below use pose IDs 0..69. This table also serves other paths.",
+        "The next six bytes are difficulty-indexed recovery thresholds:",
+        "125, 100, 75, 50, 25, 0. They are data, not instructions.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 12347,
+      "label_indices": [
+        12346
+      ],
+      "label_offsets": [
+        9
+      ],
+      "row_index": 12347
+    },
+    "$009E0A": {
+      "comment_indices": [
+        12845,
+        12846,
+        12847,
+        12848,
+        12849,
+        12850,
+        12851,
+        12852
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MOVE TABLE: 41 SEQUENCES SHARE THREE PARALLEL STREAMS",
+        "The 42 boundary bytes define moves $00..$28 plus end sentinel 243.",
+        "Move m uses entries start[m] through start[m+1]-1 in all streams.",
+        "A move ID is not a pose ID. Moves $01..$10 are the sixteen standard",
+        "human controls; move $14 is selected by the context input map.",
+        "Other moves serve reactions, recovery, AI or presentation code.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 12854,
+      "label_indices": [
+        12853
+      ],
+      "label_offsets": [
+        8
+      ],
+      "row_index": 12854
+    },
+    "$009E34": {
+      "comment_indices": [
+        12860,
+        12861,
+        12862,
+        12863,
+        12864,
+        12865,
+        12866,
+        12868
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "POSE STREAM: ONE VISIBLE POSE ID PER ENTRY",
+        "Pose IDs index the normal or mirrored drawing-packet tables. Reusing",
+        "a pose ID reuses exactly the same artwork. The row comments give the",
+        "game's names for moves $01..$10; other names stay numeric unless",
+        "their role is established.",
+        "------------------------------------------------------------------------------",
+        "Move $00 - Idle: 2 entries, stream offsets 0..1"
+      ],
+      "entry_index": 12869,
+      "label_indices": [
+        12867
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 12869
+    },
+    "$009F28": {
+      "comment_indices": [
+        12951,
+        12952,
+        12953,
+        12954,
+        12955,
+        12956,
+        12957,
+        12959
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "X-DELTA STREAM: SIGNED STEPS IN COARSE X UNITS",
+        "Interpret each byte as signed two's-complement. One unit is two",
+        "displayed pixels before drawing offsets. Facing chooses the direction",
+        "in which the step is applied. The row uses the same entries as pose",
+        "and frame flags.",
+        "------------------------------------------------------------------------------",
+        "Move $00 - Idle: 2 entries, stream offsets 0..1"
+      ],
+      "entry_index": 12960,
+      "label_indices": [
+        12958
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 12960
+    },
+    "$00A01C": {
+      "comment_indices": [
+        13042,
+        13043,
+        13044,
+        13045,
+        13046,
+        13047,
+        13048,
+        13049,
+        13051
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FRAME-FLAG STREAM: CONTROL BITS FOR EACH ANIMATION ENTRY",
+        "$01 draw slots 0/1 last; $02 turn; $04 allow reverse playback;",
+        "$08 allow a human hold; $10 allow a move transition; $20 enter",
+        "recovery; $40 mark a threat phase for input and AI. Combinations",
+        "belong to stream entries. Attack eligibility is separate: the",
+        "contact pass recognizes ten pose IDs from AttackPoseIds.",
+        "------------------------------------------------------------------------------",
+        "Move $00 - Idle: 2 entries, stream offsets 0..1"
+      ],
+      "entry_index": 13052,
+      "label_indices": [
+        13050
+      ],
+      "label_offsets": [
+        8
+      ],
+      "row_index": 13052
+    },
+    "$00D5D4": {
+      "comment_indices": [
+        18191,
+        18192,
+        18193,
+        18194,
+        18195,
+        18196,
+        18197,
+        18198,
+        18199
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE STATE: FOUR RECORDS OF 62 BYTES",
+        "Each voice keeps duration, period, slide, modulation, envelope, event",
+        "and sample state between services. Stop/enable routines do not rebuild it.",
+        "The records begin at $D5D4,$D612,$D650,$D68E. The stride is $3E, not $40.",
+        "Words +58 and +60 are written but have no identified reader.",
+        "Note/rest onset copies +62 to +60, crossing into the next record or sentinel.",
+        "No audible purpose is assigned to that copy.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 18201,
+      "label_indices": [
+        18200
+      ],
+      "label_offsets": [
+        9
+      ],
+      "row_index": 18201
+    },
+    "$00D6D6": {
+      "comment_indices": [
+        18313,
+        18314,
+        18315,
+        18316,
+        18317,
+        18318,
+        18319,
+        18320,
+        18321,
+        18322
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE 1 PATTERN ORDER: 237 POINTERS, THEN ZERO AND ONE",
+        "WHAT THE PLAYER SEES:",
+        "This sequence supplies the event patterns for hardware audio voice 1.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Nonzero longword pointers occupy $D6D6..$DA8A and reference 20 entry",
+        "addresses. A zero pointer at $DA8A triggers restart; the following",
+        "longword 1 at $DA8E is not read by that path. Stored duration words",
+        "sum to 22848 per full list cycle, as they do for the other three lists.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 18324,
+      "label_indices": [
+        18323
+      ],
+      "label_offsets": [
+        10
+      ],
+      "row_index": 18324
+    },
+    "$00DA92": {
+      "comment_indices": [
+        18565,
+        18566,
+        18567,
+        18568,
+        18569,
+        18570,
+        18571,
+        18572,
+        18573
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE 0 PATTERN ORDER: 245 POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "Repeated pattern entries form this voice's part of the music sequence.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$DA92..$DE66 holds 245 nonzero pointers to 12 distinct entry points.",
+        "The zero terminator is at $DE66; the unconsumed longword 1 is at $DE6A.",
+        "This is the restart list of the state record at $D5D4.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 18575,
+      "label_indices": [
+        18574
+      ],
+      "label_offsets": [
+        9
+      ],
+      "row_index": 18575
+    },
+    "$00DE6E": {
+      "comment_indices": [
+        18824,
+        18825,
+        18826,
+        18827,
+        18828,
+        18829,
+        18830,
+        18831,
+        18832
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE 2 PATTERN ORDER: 163 POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "This voice begins with control setup before reaching its timed events.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$DE6E..$E0FA holds 163 nonzero pointers to 43 distinct entry points.",
+        "The zero terminator is at $E0FA; the unconsumed longword 1 is at $E0FE.",
+        "The first pattern at $E764 sets an envelope and descriptor, then advances.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 18834,
+      "label_indices": [
+        18833
+      ],
+      "label_offsets": [
+        9
+      ],
+      "row_index": 18834
+    },
+    "$00E102": {
+      "comment_indices": [
+        19001,
+        19002,
+        19003,
+        19004,
+        19005,
+        19006,
+        19007,
+        19008,
+        19009,
+        19010
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE 3 PATTERN ORDER: 403 POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "The fourth music sequence keeps advancing even while an effect borrows",
+        "its hardware channel and register writes are redirected to dummy RAM.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$E102..$E74E holds 403 nonzero pointers to 26 distinct entry points.",
+        "The zero terminator is at $E74E; the unconsumed longword 1 is at $E752.",
+        "These are sequence pointers, not sample addresses or executable code.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 19012,
+      "label_indices": [
+        19011
+      ],
+      "label_offsets": [
+        10
+      ],
+      "row_index": 19012
+    },
+    "$00E756": {
+      "comment_indices": [
+        19419,
+        19420,
+        19421,
+        19422,
+        19423,
+        19424,
+        19425,
+        19426,
+        19427,
+        19428,
+        19429,
+        19430,
+        19431
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "MUSIC EVENTS: RECORD BOUNDARIES ARE SEPARATE FROM INITIAL-LIST ENTRY POINTS",
+        "WHAT THE PLAYER HEARS:",
+        "The four initial lists select the established 79 pattern entry points.",
+        "HOW THE DATA IS REPRESENTED:",
+        "All 4400 bytes here parse as 1054 command/note records. The initial-list",
+        "views cover 1030 records; 24 further records form seven terminated fragments",
+        "outside those views. Unlisted labels describe their physical data only.",
+        "Commands $04/$0C carry longword pointers; notes carry period/duration words.",
+        "All values and pointer bytes are retained; no fragment is added to a list.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 19433,
+      "label_indices": [
+        19432
+      ],
+      "label_offsets": [
+        13
+      ],
+      "row_index": 19433
+    },
+    "$00F886": {
+      "comment_indices": [
+        20733,
+        20734,
+        20735,
+        20736,
+        20737,
+        20738,
+        20739,
+        20740,
+        20741,
+        20742,
+        20743,
+        20744,
+        20745,
+        20746
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC INSTRUMENT DESCRIPTORS: DIRECT OR ATTACK/LOOP FORM",
+        "WHAT THE PLAYER SEES:",
+        "Pattern commands choose how sample data is programmed for a voice;",
+        "no instrument name or audible identity is inferred from the bytes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Fifteen descriptor addresses are referenced by the catalogued patterns.",
+        "Mode zero uses 8 bytes: mode.W, sample address.L, word length.W.",
+        "Nonzero mode uses 14: mode.W, attack address.L, attack word length.W,",
+        "loop address.L, loop word length.W. Every referenced nonzero mode is 1.",
+        "Copies at $D558/$D55C cross logical field boundaries: together they",
+        "install the attack length, four-byte loop pointer and loop length.",
+        "Repeated byte-identical descriptors remain separate stored records.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 20748,
+      "label_indices": [
+        20747
+      ],
+      "label_offsets": [
+        14
+      ],
+      "row_index": 20748
+    },
+    "$00FA06": {
+      "comment_indices": [
+        20877,
+        20878,
+        20879,
+        20880,
+        20881,
+        20882,
+        20883,
+        20884,
+        20885,
+        20886,
+        20887,
+        20888
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOLUME ENVELOPES: WORD VALUES FOLLOWED BY A HOLD MARKER",
+        "WHAT THE PLAYER SEES:",
+        "Some notes use a constant volume level; others follow a short sequence",
+        "of stored levels before holding their final value.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eighteen envelope addresses are referenced. Sixteen contain a value",
+        "and $00FF; two contain eighteen values and a final $00FF.",
+        "The player advances a word cursor unless the next word is $00FF,",
+        "which holds the preceding value. Values are scaled by MusicVolumeScale.",
+        "The unreferenced gaps between these streams remain unnamed data.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 20890,
+      "label_indices": [
+        20889
+      ],
+      "label_offsets": [
+        12
+      ],
+      "row_index": 20890
+    },
+    "$01B86E": {
+      "comment_indices": [
+        26042,
+        26043,
+        26044,
+        26045,
+        26046
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "GERMAN SCENE POINTER TABLE",
+        "Forty-two pointers mirror the English allocation. IDs 0..39 are accepted by",
+        "the scene-update gate. Stored slots 40 and 41 are aliases rejected by that gate.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 26048,
+      "label_indices": [
+        26047
+      ],
+      "label_offsets": [
+        5
+      ],
+      "row_index": 26048
+    },
+    "$01B9A4": {
+      "comment_indices": [
+        26104,
+        26105,
+        26106,
+        26107,
+        26108,
+        26109
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "GERMAN AUXILIARY POINTER TABLE",
+        "Only IDs 0..3 have German streams. IDs 4..23 point to the English messages.",
+        "The table ends after 24 pointers. The interpreter mask still permits IDs",
+        "24..31, which read the following name metadata and text; no padding is present.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 26111,
+      "label_indices": [
+        26110
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 26111
+    },
+    "$0342CA": {
+      "comment_indices": [
+        34558,
+        34559,
+        34560,
+        34561,
+        34562,
+        34563,
+        34564,
+        34565,
+        34566,
+        34567
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "EFFECT SAMPLE OFFSETS",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Eighteen numeric effect IDs select the original sampled sounds.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Two 32-longword arrays hold starts and ends relative to",
+        "EffectSampleData at $343CA. Only IDs 0..17 are accepted;",
+        "remaining slots are zero-filled. Names such as punch or",
+        "shout require listening evidence and are not assigned here.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 34569,
+      "label_indices": [
+        34568
+      ],
+      "label_offsets": [
+        10
+      ],
+      "row_index": 34569
+    },
+    "$03434A": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 34602,
+      "label_indices": [
+        34601
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 34602
+    },
+    "$0343CA": {
+      "comment_indices": [
+        34634,
+        34635,
+        34636,
+        34637,
+        34638,
+        34639,
+        34640,
+        34641,
+        34642,
+        34643,
+        34644,
+        34645,
+        34646,
+        34647,
+        34648,
+        34649
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ORIGINAL EFFECT SAMPLE BANK: IDS $00 THROUGH $11",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Fighter poses, bonus-object contacts and a restart path",
+        "request effects from this bank. Numeric names identify",
+        "table entries without guessing what a recording sounds like.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eighteen adjacent stored intervals occupy 81454 bytes,",
+        "ending before $481F8. Starts/ends in $342CA/$3434A are",
+        "relative to this base; all starts are already even.",
+        "The AUD3LEN arithmetic rounds these lengths down to a",
+        "multiple of four bytes. IDs $01,$0B,$0C,$0E,$0F each omit",
+        "two original tail bytes when programmed: 81444 bytes total.",
+        "These tails contain nonzero data and are not zero padding.",
+        "ID $0A is accepted, but its request source is still unknown.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 34651,
+      "label_indices": [
+        34650
+      ],
+      "label_offsets": [
+        16
+      ],
+      "row_index": 34651
+    },
+    "$048220": {
+      "comment_indices": [
+        39794,
+        39795,
+        39796,
+        39797,
+        39798,
+        39799,
+        39800
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DATA: ORIGINAL FIGHTER POSE OFFSETS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ninety-six longword entries, 88 nonzero in the unpacked image.",
+        "Zero means no image. Other entries are relative to this base.",
+        "Startup converts packet offsets and creates a mirrored bank.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 39802,
+      "label_indices": [
+        39801
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 39802
+    },
+    "$04A1A0": {
+      "comment_indices": [
+        40640,
+        40641,
+        40642,
+        40643,
+        40644,
+        40645,
+        40646,
+        40647,
+        40648,
+        40649,
+        40650,
+        40651,
+        40652,
+        40653,
+        40654,
+        40655,
+        40656,
+        40657,
+        40658
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER ARTWORK: 85 DRAWABLE POSES AND THREE EMPTY LISTS",
+        "WHAT THE PLAYER SEES:",
+        "Shared fighter poses supply both orientations and all three",
+        "player colors. The numbered SVG atlas exposes the stored",
+        "artwork without guessing a move name from a single pose.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The 96-entry table has 88 distinct nonzero pointers. Lists",
+        "$00..$54 contain 16-pixel strips with three words per row;",
+        "$55..$57 each contain only a four-byte zero terminator.",
+        "Slots $58..$5F have zero pointers. Packet lists occupy the",
+        "contiguous interval $4A1A0..$57810, end exclusive.",
+        "Startup converts each stored offset as row*160+(rem>>2),",
+        "where row/rem = offset DIVU 160. The source pixel index is",
+        "P0+2*P1+4*P2; zero is transparent. Source indices 1..6",
+        "occur, but 7 does not. Source indices are not live RGB.",
+        "See docs/fighter-pose-atlas.svg and fighter-pose-catalog.json",
+        "for all 96 slots, packet boundaries and move-stream uses.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 40660,
+      "label_indices": [
+        40659
+      ],
+      "label_offsets": [
+        19
+      ],
+      "row_index": 40660
+    },
+    "$057820": {
+      "comment_indices": [
+        45197,
+        45198,
+        45199,
+        45200,
+        45201,
+        45202,
+        45203,
+        45204
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RAM: GENERATED MIRRORED FIGHTER POSE OFFSETS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Startup fills these 96 entries from $48220 with $F600 added.",
+        "Entries STILL use base $48220, not this table's own address.",
+        "File bytes here must not be mistaken for the initialized",
+        "mirrored sprites that the game will build at runtime.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 45206,
+      "label_indices": [
+        45205
+      ],
+      "label_offsets": [
+        8
+      ],
+      "row_index": 45206
+    }
+  },
+  "old_rendered_comment_lines": 259,
+  "old_upstream_comments": {
+    "$00145C": {
+      "comment_indices": [
+        2062,
+        2063,
+        2064,
+        2065,
+        2066,
+        2067,
+        2068
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "POSE-SOUND TABLES: 17 ROWS",
+        "One pose-ID array indexes seven parallel byte arrays:",
+        "movement ID/delay/delayed ID, contact ID/delay/delayed ID,",
+        "and reaction ID. Negative IDs mean no selection.",
+        "Only a positive delay replaces the one shared delayed-effect pair.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 2070,
+      "label_indices": [
+        2069
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 2070
+    },
+    "$00200E": {
+      "comment_indices": [
+        3203,
+        3204,
+        3205,
+        3206,
+        3207,
+        3208,
+        3209
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ENGLISH AUXILIARY POINTER TABLE",
+        "Twenty-five nonzero pointers are followed by sixteen zero longwords. The",
+        "five-bit ID mask reaches slots 0..31: IDs 25..31 are null. Slots 32..40",
+        "exist in storage but cannot be selected by that mask. IDs 5 and 6 alias",
+        "the same warning stream.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 3211,
+      "label_indices": [
+        3210
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 3211
+    },
+    "$0074B0": {
+      "comment_indices": [
+        8486,
+        8487,
+        8488,
+        8489,
+        8490,
+        8491,
+        8492,
+        8493,
+        8494
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONTACT ATTACK TABLES: TEN VISIBLE POSES CAN HIT",
+        "The contact pass recognizes these ten pose IDs. A move ID or frame",
+        "flag alone does not make a frame able to hit. Parallel tables give",
+        "each attack its coarse-X origin, enabled target lanes, reach width,",
+        "packed-BCD score, floating graphic, recovery time and reaction data.",
+        "Class 1 and class 2 use separate award tables. The trailing $FF ends",
+        "the pose list and is not an eleventh attack.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 8496,
+      "label_indices": [
+        8495
+      ],
+      "label_offsets": [
+        9
+      ],
+      "row_index": 8496
+    },
+    "$00751C": {
+      "comment_indices": [
+        8539,
+        8540,
+        8541,
+        8542,
+        8543,
+        8544
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HIT REACTIONS: ATTACK INDEX AND FACING CHOOSE A MOVE",
+        "Each attack has four descriptors, indexed by the two facing bits.",
+        "The low seven bits are the target reaction move. Bit 7 enables the",
+        "extra hit-burst effect. This table is used only after contact passes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 8546,
+      "label_indices": [
+        8545
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 8546
+    },
+    "$007544": {
+      "comment_indices": [
+        8549,
+        8550,
+        8551,
+        8552,
+        8553,
+        8554,
+        8555
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TARGET POSES SELECT CONTACT SHAPES",
+        "The target pose indexes this 73-byte map. $FF rejects the target.",
+        "A valid value selects one row of six coarse-X anchors. Within a row,",
+        "$80 means that lane has no anchor. These are geometry tables, not",
+        "bitmap masks, and selecting a shape does not change the visible pose.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 8557,
+      "label_indices": [
+        8556
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 8557
+    },
+    "$00758D": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 8564,
+      "label_indices": [
+        8563
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 8564
+    },
+    "$008926": {
+      "comment_indices": [
+        10158,
+        10159,
+        10160,
+        10161,
+        10162,
+        10163
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SCENE MESSAGE POINTER TABLE",
+        "Forty-two pointers are stored. UpdateSceneMessage accepts changed IDs 0..39.",
+        "Slots 40 and 41 are stored aliases but are rejected by that gate. Some accepted",
+        "IDs have no located ordinary selector; storage does not prove reachability.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 10165,
+      "label_indices": [
+        10164
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 10165
+    },
+    "$008E1E": {
+      "comment_indices": [
+        10573,
+        10574,
+        10575,
+        10576,
+        10577,
+        10578
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TEXT COLOR MASKS FOR THE FOUR DISPLAY PLANES",
+        "Sixteen records represent palette indices 0..15. Each record has four words;",
+        "a word is $FFFF when that palette-index bit belongs in the plane, otherwise",
+        "$0000. These are pixel masks, not RGB color values.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 10580,
+      "label_indices": [
+        10579
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 10580
+    },
+    "$008E9E": {
+      "comment_indices": [
+        10595,
+        10596,
+        10597,
+        10598,
+        10599,
+        10600
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "EIGHT-BY-EIGHT HUD FONT",
+        "Sixty-four glyph records, eight row bytes each. Bit 7 is the leftmost pixel.",
+        "All-zero records are retained as stored; a zero pattern alone does not prove",
+        "a separate intended character name.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 10602,
+      "label_indices": [
+        10601
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 10602
+    },
+    "$00909E": {
+      "comment_indices": [
+        10638,
+        10639,
+        10640,
+        10641,
+        10642,
+        10643
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIVE-ROW SCENE AND SMALL-TEXT FONT",
+        "Each record is five row bytes. Ordinary encoded characters start at $30, so",
+        "font index = encoded byte-$30. The scene and small-font painters share this",
+        "artwork but apply different placement and background rules.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 10645,
+      "label_indices": [
+        10644
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 10645
+    },
+    "$0098A2": {
+      "comment_indices": [
+        11474,
+        11475,
+        11476,
+        11477,
+        11478,
+        11479,
+        11480,
+        11481,
+        11482
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER POSE SPANS AND COMPUTER RECOVERY THRESHOLDS",
+        "HOW THE DATA IS REPRESENTED:",
+        "PoseEdgeSpans has 80 bytes, indexed by pose ID, and describes",
+        "horizontal extents in coarse X units. The fighting sequences",
+        "below use pose IDs 0..69. This table also serves other paths.",
+        "The next six bytes are difficulty-indexed recovery thresholds:",
+        "125, 100, 75, 50, 25, 0. They are data, not instructions.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 11484,
+      "label_indices": [
+        11483
+      ],
+      "label_offsets": [
+        9
+      ],
+      "row_index": 11484
+    },
+    "$009E0A": {
+      "comment_indices": [
+        11982,
+        11983,
+        11984,
+        11985,
+        11986,
+        11987,
+        11988,
+        11989
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MOVE TABLE: 41 SEQUENCES SHARE THREE PARALLEL STREAMS",
+        "The 42 boundary bytes define moves $00..$28 plus end sentinel 243.",
+        "Move m uses entries start[m] through start[m+1]-1 in all streams.",
+        "A move ID is not a pose ID. Moves $01..$10 are the sixteen standard",
+        "human controls; move $14 is selected by the context input map.",
+        "Other moves serve reactions, recovery, AI or presentation code.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 11991,
+      "label_indices": [
+        11990
+      ],
+      "label_offsets": [
+        8
+      ],
+      "row_index": 11991
+    },
+    "$009E34": {
+      "comment_indices": [
+        11997,
+        11998,
+        11999,
+        12000,
+        12001,
+        12002,
+        12003
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "POSE STREAM: ONE VISIBLE POSE ID PER ENTRY",
+        "Pose IDs index the normal or mirrored drawing-packet tables. Reusing",
+        "a pose ID reuses exactly the same artwork. The row comments give the",
+        "game's names for moves $01..$10; other names stay numeric unless",
+        "their role is established.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 12005,
+      "label_indices": [
+        12004
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 12005
+    },
+    "$009F28": {
+      "comment_indices": [
+        12021,
+        12022,
+        12023,
+        12024,
+        12025,
+        12026,
+        12027
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "X-DELTA STREAM: SIGNED STEPS IN COARSE X UNITS",
+        "Interpret each byte as signed two's-complement. One unit is two",
+        "displayed pixels before drawing offsets. Facing chooses the direction",
+        "in which the step is applied. The row uses the same entries as pose",
+        "and frame flags.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 12029,
+      "label_indices": [
+        12028
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 12029
+    },
+    "$00A01C": {
+      "comment_indices": [
+        12049,
+        12050,
+        12051,
+        12052,
+        12053,
+        12054,
+        12055,
+        12056
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FRAME-FLAG STREAM: CONTROL BITS FOR EACH ANIMATION ENTRY",
+        "$01 draw slots 0/1 last; $02 turn; $04 allow reverse playback;",
+        "$08 allow a human hold; $10 allow a move transition; $20 enter",
+        "recovery; $40 mark a threat phase for input and AI. Combinations",
+        "belong to stream entries. Attack eligibility is separate: the",
+        "contact pass recognizes ten pose IDs from AttackPoseIds.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 12058,
+      "label_indices": [
+        12057
+      ],
+      "label_offsets": [
+        8
+      ],
+      "row_index": 12058
+    },
+    "$00D5D4": {
+      "comment_indices": [
+        17386,
+        17387,
+        17388,
+        17389,
+        17390,
+        17391,
+        17392,
+        17393,
+        17394
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE STATE: FOUR RECORDS OF 62 BYTES",
+        "Each voice keeps duration, period, slide, modulation, envelope, event",
+        "and sample state between services. Stop/enable routines do not rebuild it.",
+        "The records begin at $D5D4,$D612,$D650,$D68E. The stride is $3E, not $40.",
+        "Words +58 and +60 are written but have no identified reader.",
+        "Note/rest onset copies +62 to +60, crossing into the next record or sentinel.",
+        "No audible purpose is assigned to that copy.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 17396,
+      "label_indices": [
+        17395
+      ],
+      "label_offsets": [
+        9
+      ],
+      "row_index": 17396
+    },
+    "$00D6D6": {
+      "comment_indices": [
+        17436,
+        17437,
+        17438,
+        17439,
+        17440,
+        17441,
+        17442,
+        17443,
+        17444,
+        17445
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE 1 PATTERN ORDER: 237 POINTERS, THEN ZERO AND ONE",
+        "WHAT THE PLAYER SEES:",
+        "This sequence supplies the event patterns for hardware audio voice 1.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Nonzero longword pointers occupy $D6D6..$DA8A and reference 20 entry",
+        "addresses. A zero pointer at $DA8A triggers restart; the following",
+        "longword 1 at $DA8E is not read by that path. Stored duration words",
+        "sum to 22848 per full list cycle, as they do for the other three lists.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 17447,
+      "label_indices": [
+        17446
+      ],
+      "label_offsets": [
+        10
+      ],
+      "row_index": 17447
+    },
+    "$00DA92": {
+      "comment_indices": [
+        17688,
+        17689,
+        17690,
+        17691,
+        17692,
+        17693,
+        17694,
+        17695,
+        17696
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE 0 PATTERN ORDER: 245 POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "Repeated pattern entries form this voice's part of the music sequence.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$DA92..$DE66 holds 245 nonzero pointers to 12 distinct entry points.",
+        "The zero terminator is at $DE66; the unconsumed longword 1 is at $DE6A.",
+        "This is the restart list of the state record at $D5D4.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 17698,
+      "label_indices": [
+        17697
+      ],
+      "label_offsets": [
+        9
+      ],
+      "row_index": 17698
+    },
+    "$00DE6E": {
+      "comment_indices": [
+        17947,
+        17948,
+        17949,
+        17950,
+        17951,
+        17952,
+        17953,
+        17954,
+        17955
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE 2 PATTERN ORDER: 163 POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "This voice begins with control setup before reaching its timed events.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$DE6E..$E0FA holds 163 nonzero pointers to 43 distinct entry points.",
+        "The zero terminator is at $E0FA; the unconsumed longword 1 is at $E0FE.",
+        "The first pattern at $E764 sets an envelope and descriptor, then advances.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 17957,
+      "label_indices": [
+        17956
+      ],
+      "label_offsets": [
+        9
+      ],
+      "row_index": 17957
+    },
+    "$00E102": {
+      "comment_indices": [
+        18124,
+        18125,
+        18126,
+        18127,
+        18128,
+        18129,
+        18130,
+        18131,
+        18132,
+        18133
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE 3 PATTERN ORDER: 403 POINTERS",
+        "WHAT THE PLAYER SEES:",
+        "The fourth music sequence keeps advancing even while an effect borrows",
+        "its hardware channel and register writes are redirected to dummy RAM.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$E102..$E74E holds 403 nonzero pointers to 26 distinct entry points.",
+        "The zero terminator is at $E74E; the unconsumed longword 1 is at $E752.",
+        "These are sequence pointers, not sample addresses or executable code.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 18135,
+      "label_indices": [
+        18134
+      ],
+      "label_offsets": [
+        10
+      ],
+      "row_index": 18135
+    },
+    "$00E756": {
+      "comment_indices": [
+        18542,
+        18543,
+        18544,
+        18545,
+        18546,
+        18547,
+        18548,
+        18549,
+        18550,
+        18551,
+        18552,
+        18553,
+        18554
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "MUSIC EVENTS: RECORD BOUNDARIES ARE SEPARATE FROM INITIAL-LIST ENTRY POINTS",
+        "WHAT THE PLAYER HEARS:",
+        "The four initial lists select the established 79 pattern entry points.",
+        "HOW THE DATA IS REPRESENTED:",
+        "All 4400 bytes here parse as 1054 command/note records. The initial-list",
+        "views cover 1030 records; 24 further records form seven terminated fragments",
+        "outside those views. Unlisted labels describe their physical data only.",
+        "Commands $04/$0C carry longword pointers; notes carry period/duration words.",
+        "All values and pointer bytes are retained; no fragment is added to a list.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 18556,
+      "label_indices": [
+        18555
+      ],
+      "label_offsets": [
+        13
+      ],
+      "row_index": 18556
+    },
+    "$00F886": {
+      "comment_indices": [
+        19253,
+        19254,
+        19255,
+        19256,
+        19257,
+        19258,
+        19259,
+        19260,
+        19261,
+        19262,
+        19263,
+        19264,
+        19265,
+        19266
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC INSTRUMENT DESCRIPTORS: DIRECT OR ATTACK/LOOP FORM",
+        "WHAT THE PLAYER SEES:",
+        "Pattern commands choose how sample data is programmed for a voice;",
+        "no instrument name or audible identity is inferred from the bytes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Fifteen descriptor addresses are referenced by the catalogued patterns.",
+        "Mode zero uses 8 bytes: mode.W, sample address.L, word length.W.",
+        "Nonzero mode uses 14: mode.W, attack address.L, attack word length.W,",
+        "loop address.L, loop word length.W. Every referenced nonzero mode is 1.",
+        "Copies at $D558/$D55C cross logical field boundaries: together they",
+        "install the attack length, four-byte loop pointer and loop length.",
+        "Repeated byte-identical descriptors remain separate stored records.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 19268,
+      "label_indices": [
+        19267
+      ],
+      "label_offsets": [
+        14
+      ],
+      "row_index": 19268
+    },
+    "$00FA06": {
+      "comment_indices": [
+        19391,
+        19392,
+        19393,
+        19394,
+        19395,
+        19396,
+        19397,
+        19398,
+        19399,
+        19400,
+        19401,
+        19402
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOLUME ENVELOPES: WORD VALUES FOLLOWED BY A HOLD MARKER",
+        "WHAT THE PLAYER SEES:",
+        "Some notes use a constant volume level; others follow a short sequence",
+        "of stored levels before holding their final value.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eighteen envelope addresses are referenced. Sixteen contain a value",
+        "and $00FF; two contain eighteen values and a final $00FF.",
+        "The player advances a word cursor unless the next word is $00FF,",
+        "which holds the preceding value. Values are scaled by MusicVolumeScale.",
+        "The unreferenced gaps between these streams remain unnamed data.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 19404,
+      "label_indices": [
+        19403
+      ],
+      "label_offsets": [
+        12
+      ],
+      "row_index": 19404
+    },
+    "$01B86E": {
+      "comment_indices": [
+        24381,
+        24382,
+        24383,
+        24384,
+        24385
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "GERMAN SCENE POINTER TABLE",
+        "Forty-two pointers mirror the English allocation. IDs 0..39 are accepted by",
+        "the scene-update gate. Stored slots 40 and 41 are aliases rejected by that gate.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 24387,
+      "label_indices": [
+        24386
+      ],
+      "label_offsets": [
+        5
+      ],
+      "row_index": 24387
+    },
+    "$01B9A4": {
+      "comment_indices": [
+        24418,
+        24419,
+        24420,
+        24421,
+        24422,
+        24423
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "GERMAN AUXILIARY POINTER TABLE",
+        "Only IDs 0..3 have German streams. IDs 4..23 point to the English messages.",
+        "The table ends after 24 pointers. The interpreter mask still permits IDs",
+        "24..31, which read the following name metadata and text; no padding is present.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 24425,
+      "label_indices": [
+        24424
+      ],
+      "label_offsets": [
+        6
+      ],
+      "row_index": 24425
+    },
+    "$0342CA": {
+      "comment_indices": [
+        32856,
+        32857,
+        32858,
+        32859,
+        32860,
+        32861,
+        32862,
+        32863,
+        32864,
+        32865
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "EFFECT SAMPLE OFFSETS",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Eighteen numeric effect IDs select the original sampled sounds.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Two 32-longword arrays hold starts and ends relative to",
+        "EffectSampleData at $343CA. Only IDs 0..17 are accepted;",
+        "remaining slots are zero-filled. Names such as punch or",
+        "shout require listening evidence and are not assigned here.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 32867,
+      "label_indices": [
+        32866
+      ],
+      "label_offsets": [
+        10
+      ],
+      "row_index": 32867
+    },
+    "$03434A": {
+      "comment_indices": [],
+      "comments": [],
+      "entry_index": 32875,
+      "label_indices": [
+        32874
+      ],
+      "label_offsets": [
+        0
+      ],
+      "row_index": 32875
+    },
+    "$0343CA": {
+      "comment_indices": [
+        32881,
+        32882,
+        32883,
+        32884,
+        32885,
+        32886,
+        32887,
+        32888,
+        32889,
+        32890,
+        32891,
+        32892,
+        32893,
+        32894,
+        32895,
+        32896
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ORIGINAL EFFECT SAMPLE BANK: IDS $00 THROUGH $11",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Fighter poses, bonus-object contacts and a restart path",
+        "request effects from this bank. Numeric names identify",
+        "table entries without guessing what a recording sounds like.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eighteen adjacent stored intervals occupy 81454 bytes,",
+        "ending before $481F8. Starts/ends in $342CA/$3434A are",
+        "relative to this base; all starts are already even.",
+        "The AUD3LEN arithmetic rounds these lengths down to a",
+        "multiple of four bytes. IDs $01,$0B,$0C,$0E,$0F each omit",
+        "two original tail bytes when programmed: 81444 bytes total.",
+        "These tails contain nonzero data and are not zero padding.",
+        "ID $0A is accepted, but its request source is still unknown.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 32898,
+      "label_indices": [
+        32897
+      ],
+      "label_offsets": [
+        16
+      ],
+      "row_index": 32898
+    },
+    "$048220": {
+      "comment_indices": [
+        38041,
+        38042,
+        38043,
+        38044,
+        38045,
+        38046,
+        38047
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DATA: ORIGINAL FIGHTER POSE OFFSETS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ninety-six longword entries, 88 nonzero in the unpacked image.",
+        "Zero means no image. Other entries are relative to this base.",
+        "Startup converts packet offsets and creates a mirrored bank.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 38049,
+      "label_indices": [
+        38048
+      ],
+      "label_offsets": [
+        7
+      ],
+      "row_index": 38049
+    },
+    "$04A1A0": {
+      "comment_indices": [
+        38887,
+        38888,
+        38889,
+        38890,
+        38891,
+        38892,
+        38893,
+        38894,
+        38895,
+        38896,
+        38897,
+        38898,
+        38899,
+        38900,
+        38901,
+        38902,
+        38903,
+        38904,
+        38905
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER ARTWORK: 85 DRAWABLE POSES AND THREE EMPTY LISTS",
+        "WHAT THE PLAYER SEES:",
+        "Shared fighter poses supply both orientations and all three",
+        "player colors. The numbered SVG atlas exposes the stored",
+        "artwork without guessing a move name from a single pose.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The 96-entry table has 88 distinct nonzero pointers. Lists",
+        "$00..$54 contain 16-pixel strips with three words per row;",
+        "$55..$57 each contain only a four-byte zero terminator.",
+        "Slots $58..$5F have zero pointers. Packet lists occupy the",
+        "contiguous interval $4A1A0..$57810, end exclusive.",
+        "Startup converts each stored offset as row*160+(rem>>2),",
+        "where row/rem = offset DIVU 160. The source pixel index is",
+        "P0+2*P1+4*P2; zero is transparent. Source indices 1..6",
+        "occur, but 7 does not. Source indices are not live RGB.",
+        "See docs/fighter-pose-atlas.svg and fighter-pose-catalog.json",
+        "for all 96 slots, packet boundaries and move-stream uses.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 38907,
+      "label_indices": [
+        38906
+      ],
+      "label_offsets": [
+        19
+      ],
+      "row_index": 38907
+    },
+    "$057820": {
+      "comment_indices": [
+        43444,
+        43445,
+        43446,
+        43447,
+        43448,
+        43449,
+        43450,
+        43451
+      ],
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RAM: GENERATED MIRRORED FIGHTER POSE OFFSETS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Startup fills these 96 entries from $48220 with $F600 added.",
+        "Entries STILL use base $48220, not this table's own address.",
+        "File bytes here must not be mistaken for the initialized",
+        "mirrored sprites that the game will build at runtime.",
+        "------------------------------------------------------------------------------"
+      ],
+      "entry_index": 43453,
+      "label_indices": [
+        43452
+      ],
+      "label_offsets": [
+        8
+      ],
+      "row_index": 43453
+    }
+  },
+  "removed_annotation_directives": [
+    {
+      "address": 213706,
+      "directive": "BANNER $0342CA EFFECT SAMPLE OFFSETS",
+      "line": 118,
+      "path": "disassembly/annotations/audio-interrupts.cnf"
+    },
+    {
+      "address": 213706,
+      "directive": "BANNER $0342CA WHAT THE PLAYER SEES AND HEARS:",
+      "line": 119,
+      "path": "disassembly/annotations/audio-interrupts.cnf"
+    },
+    {
+      "address": 213706,
+      "directive": "BANNER $0342CA   Eighteen numeric effect IDs select the original sampled sounds.",
+      "line": 120,
+      "path": "disassembly/annotations/audio-interrupts.cnf"
+    },
+    {
+      "address": 213706,
+      "directive": "BANNER $0342CA HOW THE DATA IS REPRESENTED:",
+      "line": 121,
+      "path": "disassembly/annotations/audio-interrupts.cnf"
+    },
+    {
+      "address": 213706,
+      "directive": "BANNER $0342CA   Two 32-longword arrays hold starts and ends relative to",
+      "line": 122,
+      "path": "disassembly/annotations/audio-interrupts.cnf"
+    },
+    {
+      "address": 213706,
+      "directive": "BANNER $0342CA   EffectSampleData at $343CA. Only IDs 0..17 are accepted;",
+      "line": 123,
+      "path": "disassembly/annotations/audio-interrupts.cnf"
+    },
+    {
+      "address": 213706,
+      "directive": "BANNER $0342CA   remaining slots are zero-filled. Names such as punch or",
+      "line": 124,
+      "path": "disassembly/annotations/audio-interrupts.cnf"
+    },
+    {
+      "address": 213706,
+      "directive": "BANNER $0342CA   shout require listening evidence and are not assigned here.",
+      "line": 125,
+      "path": "disassembly/annotations/audio-interrupts.cnf"
+    },
+    {
+      "address": 29872,
+      "directive": "BANNER $0074B0 CONTACT ATTACK TABLES: TEN VISIBLE POSES CAN HIT",
+      "line": 24,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 29872,
+      "directive": "BANNER $0074B0 The contact pass recognizes these ten pose IDs. A move ID or frame",
+      "line": 25,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 29872,
+      "directive": "BANNER $0074B0 flag alone does not make a frame able to hit. Parallel tables give",
+      "line": 26,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 29872,
+      "directive": "BANNER $0074B0 each attack its coarse-X origin, enabled target lanes, reach width,",
+      "line": 27,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 29872,
+      "directive": "BANNER $0074B0 packed-BCD score, floating graphic, recovery time and reaction data.",
+      "line": 28,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 29872,
+      "directive": "BANNER $0074B0 Class 1 and class 2 use separate award tables. The trailing $FF ends",
+      "line": 29,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 29872,
+      "directive": "BANNER $0074B0 the pose list and is not an eleventh attack.",
+      "line": 30,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 29980,
+      "directive": "BANNER $00751C HIT REACTIONS: ATTACK INDEX AND FACING CHOOSE A MOVE",
+      "line": 32,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 29980,
+      "directive": "BANNER $00751C Each attack has four descriptors, indexed by the two facing bits.",
+      "line": 33,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 29980,
+      "directive": "BANNER $00751C The low seven bits are the target reaction move. Bit 7 enables the",
+      "line": 34,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 29980,
+      "directive": "BANNER $00751C extra hit-burst effect. This table is used only after contact passes.",
+      "line": 35,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 30020,
+      "directive": "BANNER $007544 TARGET POSES SELECT CONTACT SHAPES",
+      "line": 37,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 30020,
+      "directive": "BANNER $007544 The target pose indexes this 73-byte map. $FF rejects the target.",
+      "line": 38,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 30020,
+      "directive": "BANNER $007544 A valid value selects one row of six coarse-X anchors. Within a row,",
+      "line": 39,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 30020,
+      "directive": "BANNER $007544 $80 means that lane has no anchor. These are geometry tables, not",
+      "line": 40,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 30020,
+      "directive": "BANNER $007544 bitmap masks, and selecting a shape does not change the visible pose.",
+      "line": 41,
+      "path": "disassembly/annotations/editorial-fighter-contact-scoring.cnf"
+    },
+    {
+      "address": 36382,
+      "directive": "BANNER $008E1E TEXT COLOR MASKS FOR THE FOUR DISPLAY PLANES",
+      "line": 95,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 36382,
+      "directive": "BANNER $008E1E Sixteen records represent palette indices 0..15. Each record has four words;",
+      "line": 96,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 36382,
+      "directive": "BANNER $008E1E a word is $FFFF when that palette-index bit belongs in the plane, otherwise",
+      "line": 97,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 36382,
+      "directive": "BANNER $008E1E $0000. These are pixel masks, not RGB color values.",
+      "line": 98,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 36510,
+      "directive": "BANNER $008E9E EIGHT-BY-EIGHT HUD FONT",
+      "line": 100,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 36510,
+      "directive": "BANNER $008E9E Sixty-four glyph records, eight row bytes each. Bit 7 is the leftmost pixel.",
+      "line": 101,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 36510,
+      "directive": "BANNER $008E9E All-zero records are retained as stored; a zero pattern alone does not prove",
+      "line": 102,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 36510,
+      "directive": "BANNER $008E9E a separate intended character name.",
+      "line": 103,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 37022,
+      "directive": "BANNER $00909E FIVE-ROW SCENE AND SMALL-TEXT FONT",
+      "line": 105,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 37022,
+      "directive": "BANNER $00909E Each record is five row bytes. Ordinary encoded characters start at $30, so",
+      "line": 106,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 37022,
+      "directive": "BANNER $00909E font index = encoded byte-$30. The scene and small-font painters share this",
+      "line": 107,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 37022,
+      "directive": "BANNER $00909E artwork but apply different placement and background rules.",
+      "line": 108,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 40458,
+      "directive": "BANNER $00009E0A MOVE TABLE: 41 SEQUENCES SHARE THREE PARALLEL STREAMS",
+      "line": 126,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40458,
+      "directive": "BANNER $00009E0A   The 42 boundary bytes define moves $00..$28 plus end sentinel 243.",
+      "line": 127,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40458,
+      "directive": "BANNER $00009E0A   Move m uses entries start[m] through start[m+1]-1 in all streams.",
+      "line": 128,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40458,
+      "directive": "BANNER $00009E0A   A move ID is not a pose ID. Moves $01..$10 are the sixteen standard",
+      "line": 129,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40458,
+      "directive": "BANNER $00009E0A   human controls; move $14 is selected by the context input map.",
+      "line": 130,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40458,
+      "directive": "BANNER $00009E0A   Other moves serve reactions, recovery, AI or presentation code.",
+      "line": 131,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40500,
+      "directive": "BANNER $00009E34 POSE STREAM: ONE VISIBLE POSE ID PER ENTRY",
+      "line": 133,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40500,
+      "directive": "BANNER $00009E34   Pose IDs index the normal or mirrored drawing-packet tables. Reusing",
+      "line": 134,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40500,
+      "directive": "BANNER $00009E34   a pose ID reuses exactly the same artwork. The row comments give the",
+      "line": 135,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40500,
+      "directive": "BANNER $00009E34   game's names for moves $01..$10; other names stay numeric unless",
+      "line": 136,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40500,
+      "directive": "BANNER $00009E34   their role is established.",
+      "line": 137,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40744,
+      "directive": "BANNER $00009F28 X-DELTA STREAM: SIGNED STEPS IN COARSE X UNITS",
+      "line": 139,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40744,
+      "directive": "BANNER $00009F28   Interpret each byte as signed two's-complement. One unit is two",
+      "line": 140,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40744,
+      "directive": "BANNER $00009F28   displayed pixels before drawing offsets. Facing chooses the direction",
+      "line": 141,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40744,
+      "directive": "BANNER $00009F28   in which the step is applied. The row uses the same entries as pose",
+      "line": 142,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40744,
+      "directive": "BANNER $00009F28   and frame flags.",
+      "line": 143,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40988,
+      "directive": "BANNER $0000A01C FRAME-FLAG STREAM: CONTROL BITS FOR EACH ANIMATION ENTRY",
+      "line": 145,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40988,
+      "directive": "BANNER $0000A01C   $01 draw slots 0/1 last; $02 turn; $04 allow reverse playback;",
+      "line": 146,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40988,
+      "directive": "BANNER $0000A01C   $08 allow a human hold; $10 allow a move transition; $20 enter",
+      "line": 147,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40988,
+      "directive": "BANNER $0000A01C   recovery; $40 mark a threat phase for input and AI. Combinations",
+      "line": 148,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40988,
+      "directive": "BANNER $0000A01C   belong to stream entries. Attack eligibility is separate: the",
+      "line": 149,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 40988,
+      "directive": "BANNER $0000A01C   contact pass recognizes ten pose IDs from AttackPoseIds.",
+      "line": 150,
+      "path": "disassembly/annotations/editorial-input-animation.cnf"
+    },
+    {
+      "address": 8206,
+      "directive": "BANNER $00200E ENGLISH AUXILIARY POINTER TABLE",
+      "line": 58,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 8206,
+      "directive": "BANNER $00200E Twenty-five nonzero pointers are followed by sixteen zero longwords. The",
+      "line": 59,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 8206,
+      "directive": "BANNER $00200E five-bit ID mask reaches slots 0..31: IDs 25..31 are null. Slots 32..40",
+      "line": 60,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 8206,
+      "directive": "BANNER $00200E exist in storage but cannot be selected by that mask. IDs 5 and 6 alias",
+      "line": 61,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 8206,
+      "directive": "BANNER $00200E the same warning stream.",
+      "line": 62,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 35110,
+      "directive": "BANNER $008926 SCENE MESSAGE POINTER TABLE",
+      "line": 180,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 35110,
+      "directive": "BANNER $008926 Forty-two pointers are stored. UpdateSceneMessage accepts changed IDs 0..39.",
+      "line": 181,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 35110,
+      "directive": "BANNER $008926 Slots 40 and 41 are stored aliases but are rejected by that gate. Some accepted",
+      "line": 182,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 35110,
+      "directive": "BANNER $008926 IDs have no located ordinary selector; storage does not prove reachability.",
+      "line": 183,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 112750,
+      "directive": "BANNER $01B86E GERMAN SCENE POINTER TABLE",
+      "line": 229,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 112750,
+      "directive": "BANNER $01B86E Forty-two pointers mirror the English allocation. IDs 0..39 are accepted by",
+      "line": 230,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 112750,
+      "directive": "BANNER $01B86E the scene-update gate. Stored slots 40 and 41 are aliases rejected by that gate.",
+      "line": 231,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 113060,
+      "directive": "BANNER $01B9A4 GERMAN AUXILIARY POINTER TABLE",
+      "line": 233,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 113060,
+      "directive": "BANNER $01B9A4 Only IDs 0..3 have German streams. IDs 4..23 point to the English messages.",
+      "line": 234,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 113060,
+      "directive": "BANNER $01B9A4 The table ends after 24 pointers. The interpreter mask still permits IDs",
+      "line": 235,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 113060,
+      "directive": "BANNER $01B9A4 24..31, which read the following name metadata and text; no padding is present.",
+      "line": 236,
+      "path": "disassembly/annotations/editorial-messages-localization.cnf"
+    },
+    {
+      "address": 5212,
+      "directive": "BANNER $00145C POSE-SOUND TABLES: 17 ROWS",
+      "line": 112,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 5212,
+      "directive": "BANNER $00145C One pose-ID array indexes seven parallel byte arrays:",
+      "line": 113,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 5212,
+      "directive": "BANNER $00145C movement ID/delay/delayed ID, contact ID/delay/delayed ID,",
+      "line": 114,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 5212,
+      "directive": "BANNER $00145C and reaction ID. Negative IDs mean no selection.",
+      "line": 115,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 5212,
+      "directive": "BANNER $00145C Only a positive delay replaces the one shared delayed-effect pair.",
+      "line": 116,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 54740,
+      "directive": "BANNER $00D5D4 MUSIC VOICE STATE: FOUR RECORDS OF 62 BYTES",
+      "line": 362,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 54740,
+      "directive": "BANNER $00D5D4 Each voice keeps duration, period, slide, modulation, envelope, event",
+      "line": 363,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 54740,
+      "directive": "BANNER $00D5D4 and sample state between services. Stop/enable routines do not rebuild it.",
+      "line": 364,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 54740,
+      "directive": "BANNER $00D5D4 The records begin at $D5D4,$D612,$D650,$D68E. The stride is $3E, not $40.",
+      "line": 365,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 54740,
+      "directive": "BANNER $00D5D4 Words +58 and +60 are written but have no identified reader.",
+      "line": 366,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 54740,
+      "directive": "BANNER $00D5D4 Note/rest onset copies +62 to +60, crossing into the next record or sentinel.",
+      "line": 367,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 54740,
+      "directive": "BANNER $00D5D4 No audible purpose is assigned to that copy.",
+      "line": 368,
+      "path": "disassembly/annotations/editorial-music-audio.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA ORIGINAL EFFECT SAMPLE BANK: IDS $00 THROUGH $11",
+      "line": 29,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA WHAT THE PLAYER SEES AND HEARS:",
+      "line": 30,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   Fighter poses, bonus-object contacts and a restart path",
+      "line": 31,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   request effects from this bank. Numeric names identify",
+      "line": 32,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   table entries without guessing what a recording sounds like.",
+      "line": 33,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA HOW THE DATA IS REPRESENTED:",
+      "line": 34,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   Eighteen adjacent stored intervals occupy 81454 bytes,",
+      "line": 35,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   ending before $481F8. Starts/ends in $342CA/$3434A are",
+      "line": 36,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   relative to this base; all starts are already even.",
+      "line": 37,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   The AUD3LEN arithmetic rounds these lengths down to a",
+      "line": 38,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   multiple of four bytes. IDs $01,$0B,$0C,$0E,$0F each omit",
+      "line": 39,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   two original tail bytes when programmed: 81444 bytes total.",
+      "line": 40,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   These tails contain nonzero data and are not zero padding.",
+      "line": 41,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 213962,
+      "directive": "BANNER $0343CA   ID $0A is accepted, but its request source is still unknown.",
+      "line": 42,
+      "path": "disassembly/annotations/effect-samples.cnf"
+    },
+    {
+      "address": 295456,
+      "directive": "BANNER $048220 DATA: ORIGINAL FIGHTER POSE OFFSETS",
+      "line": 65,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 295456,
+      "directive": "BANNER $048220 HOW THE DATA IS REPRESENTED:",
+      "line": 66,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 295456,
+      "directive": "BANNER $048220   Ninety-six longword entries, 88 nonzero in the unpacked image.",
+      "line": 67,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 295456,
+      "directive": "BANNER $048220   Zero means no image. Other entries are relative to this base.",
+      "line": 68,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 295456,
+      "directive": "BANNER $048220   Startup converts packet offsets and creates a mirrored bank.",
+      "line": 69,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 358432,
+      "directive": "BANNER $057820 RAM: GENERATED MIRRORED FIGHTER POSE OFFSETS",
+      "line": 71,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 358432,
+      "directive": "BANNER $057820 HOW THE DATA IS REPRESENTED:",
+      "line": 72,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 358432,
+      "directive": "BANNER $057820   Startup fills these 96 entries from $48220 with $F600 added.",
+      "line": 73,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 358432,
+      "directive": "BANNER $057820   Entries STILL use base $48220, not this table's own address.",
+      "line": 74,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 358432,
+      "directive": "BANNER $057820   File bytes here must not be mistaken for the initialized",
+      "line": 75,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 358432,
+      "directive": "BANNER $057820   mirrored sprites that the game will build at runtime.",
+      "line": 76,
+      "path": "disassembly/annotations/fighter-graphics.cnf"
+    },
+    {
+      "address": 39074,
+      "directive": "BANNER $0098A2 FIGHTER POSE SPANS AND COMPUTER RECOVERY THRESHOLDS",
+      "line": 68,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 39074,
+      "directive": "BANNER $0098A2 HOW THE DATA IS REPRESENTED:",
+      "line": 69,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 39074,
+      "directive": "BANNER $0098A2   PoseEdgeSpans has 80 bytes, indexed by pose ID, and describes",
+      "line": 70,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 39074,
+      "directive": "BANNER $0098A2   horizontal extents in coarse X units. The fighting sequences",
+      "line": 71,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 39074,
+      "directive": "BANNER $0098A2   below use pose IDs 0..69. This table also serves other paths.",
+      "line": 72,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 39074,
+      "directive": "BANNER $0098A2   The next six bytes are difficulty-indexed recovery thresholds:",
+      "line": 73,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 39074,
+      "directive": "BANNER $0098A2   125, 100, 75, 50, 25, 0. They are data, not instructions.",
+      "line": 74,
+      "path": "disassembly/annotations/fighter-state.cnf"
+    },
+    {
+      "address": 54998,
+      "directive": "BANNER $00D6D6 MUSIC VOICE 1 PATTERN ORDER: 237 POINTERS, THEN ZERO AND ONE",
+      "line": 322,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 54998,
+      "directive": "BANNER $00D6D6 WHAT THE PLAYER SEES:",
+      "line": 323,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 54998,
+      "directive": "BANNER $00D6D6   This sequence supplies the event patterns for hardware audio voice 1.",
+      "line": 324,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 54998,
+      "directive": "BANNER $00D6D6 HOW THE DATA IS REPRESENTED:",
+      "line": 325,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 54998,
+      "directive": "BANNER $00D6D6   Nonzero longword pointers occupy $D6D6..$DA8A and reference 20 entry",
+      "line": 326,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 54998,
+      "directive": "BANNER $00D6D6   addresses. A zero pointer at $DA8A triggers restart; the following",
+      "line": 327,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 54998,
+      "directive": "BANNER $00D6D6   longword 1 at $DA8E is not read by that path. Stored duration words",
+      "line": 328,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 54998,
+      "directive": "BANNER $00D6D6   sum to 22848 per full list cycle, as they do for the other three lists.",
+      "line": 329,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 55954,
+      "directive": "BANNER $00DA92 MUSIC VOICE 0 PATTERN ORDER: 245 POINTERS",
+      "line": 331,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 55954,
+      "directive": "BANNER $00DA92 WHAT THE PLAYER SEES:",
+      "line": 332,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 55954,
+      "directive": "BANNER $00DA92   Repeated pattern entries form this voice's part of the music sequence.",
+      "line": 333,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 55954,
+      "directive": "BANNER $00DA92 HOW THE DATA IS REPRESENTED:",
+      "line": 334,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 55954,
+      "directive": "BANNER $00DA92   $DA92..$DE66 holds 245 nonzero pointers to 12 distinct entry points.",
+      "line": 335,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 55954,
+      "directive": "BANNER $00DA92   The zero terminator is at $DE66; the unconsumed longword 1 is at $DE6A.",
+      "line": 336,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 55954,
+      "directive": "BANNER $00DA92   This is the restart list of the state record at $D5D4.",
+      "line": 337,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 56942,
+      "directive": "BANNER $00DE6E MUSIC VOICE 2 PATTERN ORDER: 163 POINTERS",
+      "line": 339,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 56942,
+      "directive": "BANNER $00DE6E WHAT THE PLAYER SEES:",
+      "line": 340,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 56942,
+      "directive": "BANNER $00DE6E   This voice begins with control setup before reaching its timed events.",
+      "line": 341,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 56942,
+      "directive": "BANNER $00DE6E HOW THE DATA IS REPRESENTED:",
+      "line": 342,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 56942,
+      "directive": "BANNER $00DE6E   $DE6E..$E0FA holds 163 nonzero pointers to 43 distinct entry points.",
+      "line": 343,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 56942,
+      "directive": "BANNER $00DE6E   The zero terminator is at $E0FA; the unconsumed longword 1 is at $E0FE.",
+      "line": 344,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 56942,
+      "directive": "BANNER $00DE6E   The first pattern at $E764 sets an envelope and descriptor, then advances.",
+      "line": 345,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 57602,
+      "directive": "BANNER $00E102 MUSIC VOICE 3 PATTERN ORDER: 403 POINTERS",
+      "line": 347,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 57602,
+      "directive": "BANNER $00E102 WHAT THE PLAYER SEES:",
+      "line": 348,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 57602,
+      "directive": "BANNER $00E102   The fourth music sequence keeps advancing even while an effect borrows",
+      "line": 349,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 57602,
+      "directive": "BANNER $00E102   its hardware channel and register writes are redirected to dummy RAM.",
+      "line": 350,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 57602,
+      "directive": "BANNER $00E102 HOW THE DATA IS REPRESENTED:",
+      "line": 351,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 57602,
+      "directive": "BANNER $00E102   $E102..$E74E holds 403 nonzero pointers to 26 distinct entry points.",
+      "line": 352,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 57602,
+      "directive": "BANNER $00E102   The zero terminator is at $E74E; the unconsumed longword 1 is at $E752.",
+      "line": 353,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 57602,
+      "directive": "BANNER $00E102   These are sequence pointers, not sample addresses or executable code.",
+      "line": 354,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886 MUSIC INSTRUMENT DESCRIPTORS: DIRECT OR ATTACK/LOOP FORM",
+      "line": 371,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886 WHAT THE PLAYER SEES:",
+      "line": 372,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886   Pattern commands choose how sample data is programmed for a voice;",
+      "line": 373,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886   no instrument name or audible identity is inferred from the bytes.",
+      "line": 374,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886 HOW THE DATA IS REPRESENTED:",
+      "line": 375,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886   Fifteen descriptor addresses are referenced by the catalogued patterns.",
+      "line": 376,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886   Mode zero uses 8 bytes: mode.W, sample address.L, word length.W.",
+      "line": 377,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886   Nonzero mode uses 14: mode.W, attack address.L, attack word length.W,",
+      "line": 378,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886   loop address.L, loop word length.W. Every referenced nonzero mode is 1.",
+      "line": 379,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886   Copies at $D558/$D55C cross logical field boundaries: together they",
+      "line": 380,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886   install the attack length, four-byte loop pointer and loop length.",
+      "line": 381,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 63622,
+      "directive": "BANNER $00F886   Repeated byte-identical descriptors remain separate stored records.",
+      "line": 382,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 64006,
+      "directive": "BANNER $00FA06 MUSIC VOLUME ENVELOPES: WORD VALUES FOLLOWED BY A HOLD MARKER",
+      "line": 392,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 64006,
+      "directive": "BANNER $00FA06 WHAT THE PLAYER SEES:",
+      "line": 393,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 64006,
+      "directive": "BANNER $00FA06   Some notes use a constant volume level; others follow a short sequence",
+      "line": 394,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 64006,
+      "directive": "BANNER $00FA06   of stored levels before holding their final value.",
+      "line": 395,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 64006,
+      "directive": "BANNER $00FA06 HOW THE DATA IS REPRESENTED:",
+      "line": 396,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 64006,
+      "directive": "BANNER $00FA06   Eighteen envelope addresses are referenced. Sixteen contain a value",
+      "line": 397,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 64006,
+      "directive": "BANNER $00FA06   and $00FF; two contain eighteen values and a final $00FF.",
+      "line": 398,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 64006,
+      "directive": "BANNER $00FA06   The player advances a word cursor unless the next word is $00FF,",
+      "line": 399,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 64006,
+      "directive": "BANNER $00FA06   which holds the preceding value. Values are scaled by MusicVolumeScale.",
+      "line": 400,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 64006,
+      "directive": "BANNER $00FA06   The unreferenced gaps between these streams remain unnamed data.",
+      "line": 401,
+      "path": "disassembly/annotations/music-data.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 ------------------------------------------------------------------------------",
+      "line": 22,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 MUSIC EVENTS: RECORD BOUNDARIES ARE SEPARATE FROM INITIAL-LIST ENTRY POINTS",
+      "line": 23,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 WHAT THE PLAYER HEARS:",
+      "line": 24,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 The four initial lists select the established 79 pattern entry points.",
+      "line": 25,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 HOW THE DATA IS REPRESENTED:",
+      "line": 26,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 All 4400 bytes here parse as 1054 command/note records. The initial-list",
+      "line": 27,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 views cover 1030 records; 24 further records form seven terminated fragments",
+      "line": 28,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 outside those views. Unlisted labels describe their physical data only.",
+      "line": 29,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 Commands $04/$0C carry longword pointers; notes carry period/duration words.",
+      "line": 30,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 All values and pointer bytes are retained; no fragment is added to a list.",
+      "line": 31,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 59222,
+      "directive": "BANNER $00E756 ------------------------------------------------------------------------------",
+      "line": 32,
+      "path": "disassembly/annotations/music-layout.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0 FIGHTER ARTWORK: 85 DRAWABLE POSES AND THREE EMPTY LISTS",
+      "line": 93,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0 WHAT THE PLAYER SEES:",
+      "line": 94,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   Shared fighter poses supply both orientations and all three",
+      "line": 95,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   player colors. The numbered SVG atlas exposes the stored",
+      "line": 96,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   artwork without guessing a move name from a single pose.",
+      "line": 97,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0 HOW THE DATA IS REPRESENTED:",
+      "line": 98,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   The 96-entry table has 88 distinct nonzero pointers. Lists",
+      "line": 99,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   $00..$54 contain 16-pixel strips with three words per row;",
+      "line": 100,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   $55..$57 each contain only a four-byte zero terminator.",
+      "line": 101,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   Slots $58..$5F have zero pointers. Packet lists occupy the",
+      "line": 102,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   contiguous interval $4A1A0..$57810, end exclusive.",
+      "line": 103,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   Startup converts each stored offset as row*160+(rem>>2),",
+      "line": 104,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   where row/rem = offset DIVU 160. The source pixel index is",
+      "line": 105,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   P0+2*P1+4*P2; zero is transparent. Source indices 1..6",
+      "line": 106,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   occur, but 7 does not. Source indices are not live RGB.",
+      "line": 107,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   See docs/fighter-pose-atlas.svg and fighter-pose-catalog.json",
+      "line": 108,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    },
+    {
+      "address": 303520,
+      "directive": "BANNER $04A1A0   for all 96 slots, packet boundaries and move-stream uses.",
+      "line": 109,
+      "path": "disassembly/annotations/pose-catalog.cnf"
+    }
+  ],
+  "schema": "ikplus-r61-static-tables-history-v1",
+  "source_revision": "R60"
+}

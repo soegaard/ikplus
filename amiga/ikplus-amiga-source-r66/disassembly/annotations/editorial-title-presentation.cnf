@@ -1,0 +1,268 @@
+; Current explanation of the title preview, particles, tile puzzle and panels.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/title-presentation-r54.json.
+
+
+BANNER $002632 ENABLE PREVIEW CAPTURE ONE FIGHTER AT A TIME
+BANNER $002632 Run this test after updating each title-preview fighter. A nonzero
+BANNER $002632 TitleScriptFinished disables mask capture. Otherwise use the unsigned group
+BANNER $002632 TitlePreviewFrame>>4: slots 0, 1 and 2 begin capture at frame words 0, 16
+BANNER $002632 and 32. Group 4 and later admit all three slots. Only one-bit mask capture
+BANNER $002632 is gated; the full fighter drawing still runs. TitleScriptFinished is read
+BANNER $002632 again for each fighter and is not latched here.
+
+BANNER $002676 DRAIN OLD PREVIEW MASKS AFTER THE TITLE SCRIPT
+BANNER $002676 Before the script finishes, continue with ordinary capture and replica
+BANNER $002676 drawing. After it finishes, increment TitlePreviewExitVisits. A signed new
+BANNER $002676 value greater than 18 leaves the preview before capture, replica drawing,
+BANNER $002676 frame increment and the VBlank wait. Starting from zero gives 18 drain
+BANNER $002676 visits and exits on visit 19. This is a visit count, not a statement about
+BANNER $002676 elapsed video frames.
+
+BANNER $0026EE TITLE PREVIEW HISTORY BANK POINTERS
+BANNER $0026EE Four sixteen-entry pointer tables select large and small masks in normal or
+BANNER $0026EE reflected form. Large slots are 800 bytes at $68E20..$6C01F; small slots are
+BANNER $0026EE 200 bytes at $6C020..$6CC9F. Adding $F1E0 selects the matching reflected
+BANNER $0026EE banks at $78000..$7BE7F. The capture path writes slot TitlePreviewFrame AND
+BANNER $0026EE 15 before replicas read it.
+
+BANNER $00276E TITLE REPLICA DESCRIPTION TABLES
+BANNER $00276E Twenty-two entries describe eleven normal and eleven reflected copies. Each
+BANNER $00276E entry supplies a ring phase, reflection flag, height, destination plane and
+BANNER $00276E fixed screen address. The source slot is (TitlePreviewFrame + phase) AND 15.
+BANNER $00276E Height 40 selects the large 20-byte rows. Other ordinary entries use the
+BANNER $00276E small 10-byte rows and height 20. Each replica writes one bitplane only.
+
+
+
+BANNER $0029E0 DRAW ONE TITLE FIGHTER REPLICA
+BANNER $0029E0 D4.W=40 selects five longwords, or 20 bytes, per source row. Every other
+BANNER $0029E0 height selects five words, or 10 bytes, per row. Source rows are contiguous;
+BANNER $0029E0 destination rows are 160 bytes apart. Ordinary callers use 160 by 40 or 80
+BANNER $0029E0 by 20 one-bit masks. The body-first DBF loop treats height zero as 65536
+BANNER $0029E0 rows. There is no clipping or restoration record. D0-D7 and A0-A1 are saved
+BANNER $0029E0 and restored.
+
+BANNER $002A7A RESET THE TITLE SCRIPT STATE
+BANNER $002A7A Clear the stage index, advance request, finished word and preview-ready
+BANNER $002A7A word. Copy all 32 bytes of TitleBlackPalette into TitleCurrentPalette. The
+BANNER $002A7A stored table is black, but this routine performs a copy rather than
+BANNER $002A7A constructing zeros. It does not clear the stage tick or help-color state.
+
+BANNER $002AB0 PUBLISH THE CURRENT TITLE PALETTE
+BANNER $002AB0 Write the sixteen TitleCurrentPalette words directly to COLOR00..COLOR15.
+BANNER $002AB0 The stage handler runs afterward and may change the RAM palette; those
+BANNER $002AB0 changes are published on a later service call. This is a CPU hardware write,
+BANNER $002AB0 not a Copper-list update.
+
+BANNER $002AD4 SELECT A TITLE STAGE HANDLER
+BANNER $002AD4 Form the byte offset as (TitleStageIndex*4) modulo 65536, then compare that
+BANNER $002AD4 word as signed against $0080. Normal indices 0..31 select handlers. Index 32
+BANNER $002AD4 marks the script finished and is not dispatched. Raw high or negative stage
+BANNER $002AD4 words can alias other addresses. Freeze skips the call only after the table
+BANNER $002AD4 pointer has been read.
+
+BANNER $002F4C CHOOSE A TITLE-PARTICLE VELOCITY PAIR
+BANNER $002F4C For each random word, use low byte when bit 15 is clear and low byte-256
+BANNER $002F4C when bit 15 is set. A candidate therefore ranges from -256 to 255; it is not
+BANNER $002F4C a sign-extended random byte. Reject the pair when the OR of both absolute
+BANNER $002F4C magnitudes is below 32. The product test compares only the signed low word
+BANNER $002F4C with $2000. Accepted values are shifted right once, giving stored velocities
+BANNER $002F4C -128..127. Clear both previous-pixel words before returning.
+
+BANNER $0030A2 ERASE AND UPDATE ONE TITLE PARTICLE
+BANNER $0030A2 Load the six-word record and always erase its previous plane-3 pixel first.
+BANNER $0030A2 With a stable signed stage tick below 300, all 300 records move. At ticks
+BANNER $0030A2 300..389, only records 0..24 move; later records are only erased. At ticks
+BANNER $0030A2 390..32767, the first 25 restore their old pixel before moving. Negative
+BANNER $0030A2 tick words take the all-record path. The tick is read separately for each
+BANNER $0030A2 record. Shared pixels have no ownership count.
+
+BANNER $0030CE REFLECT A TITLE PARTICLE AT ITS BOUNDS
+BANNER $0030CE Add the signed velocity. Valid Q6 ranges are X=$1540..$397F and
+BANNER $0030CE Y=$0B40..$257F. If an addition leaves its range, negate that velocity and
+BANNER $0030CE add it to the failed candidate. This returns the coordinate to its previous
+BANNER $0030CE value for the current visit; it does not reflect the overshoot distance.
+
+BANNER $0030F6 STORE AND PLOT ONE TITLE PARTICLE
+BANNER $0030F6 Store X, Y, dX and dY, then shift X and Y right by six to obtain pixels.
+BANNER $0030F6 Normal bounds give X=85..229 and Y=45..149. Set one bit in plane 3 of the
+BANNER $0030F6 fixed $70000 screen, and save that mask and byte offset in record words +8
+BANNER $0030F6 and +10 for the next erase. No background color is saved.
+
+BANNER $004FD0 TITLE HOLD STAGES USE SIGNED TICK LIMITS
+BANNER $004FD0 This entry requests stage advance when TitleStageTicks is at least 300;
+BANNER $004FD0 related entries use limits 50 or 20. The comparisons are signed, so words
+BANNER $004FD0 with bit 15 set do not pass. These helpers neither increment the tick nor
+BANNER $004FD0 clear an earlier advance request.
+
+BANNER $0050A4 PREPARE THE HELP-COLOR STAGE
+BANNER $0050A4 When the signed stage tick reaches 50, request stage advance and clear the
+BANNER $0050A4 help stream cursor, rotation-cycle count and rotation-step count.
+BANNER $0050A4 TitleHelpColorDelay is retained, so the next stage begins with its current
+BANNER $0050A4 delay value rather than a locally forced zero.
+
+BANNER $0050C2 FILL THE CENTER PANEL AND RESET PALETTE 8..15
+BANNER $0050C2 Repeat the first 20 bytes of TitleBlackPalette across all four planes at
+BANNER $0050C2 screen X80..239,Y40..159, for 120 rows. The stored bytes are zero, but the
+BANNER $0050C2 routine copies a runtime pattern rather than synthesizing zero longwords.
+BANNER $0050C2 Copy the first sixteen bytes to palette entries 8..15 and request advance.
+BANNER $0050C2 The logo helper's extra row at Y160 is outside this fill.
+
+BANNER $00515A INITIALIZE THE TITLE TILE PUZZLE
+BANNER $00515A Clear the move index, pixel count, move-finished flag, copied-tile count and
+BANNER $00515A destination tile. RandomByte AND 6 selects byte offset 0,2,4 or 6 into
+BANNER $00515A stride words 7,37,13,17. Each stride is coprime to 60 and visits every
+BANNER $00515A destination tile once. Copy the 32-byte puzzle palette and request advance.
+
+BANNER $005230 COPY ONE 16 BY 13 TITLE-PUZZLE TILE
+BANNER $005230 Read one tile from the startup-converted title sheet and replace all four
+BANNER $005230 planes at its destination in the 10 by 6 card. The card covers screen
+BANNER $005230 X80..239,Y61..138. Each tile copy writes thirteen rows with a 160-byte
+BANNER $005230 screen stride and uses no opacity mask. The sixtieth copy stores count 60,
+BANNER $005230 wraps the destination to zero and requests advance. A further call would
+BANNER $005230 repeat that destination copy.
+
+BANNER $0053BA TITLE-PUZZLE STRIP DIRECTION TABLE
+BANNER $0053BA Four absolute routine pointers are stored in this order: right, down, left,
+BANNER $0053BA up. The script direction word is multiplied by four before indexing. Stored
+BANNER $0053BA scripts use only 0..3. This table lookup has no separate range check.
+
+BANNER $00540C DISPATCH ONE TITLE-PUZZLE STRIP STEP
+BANNER $00540C Parallel word arrays supply column, row, length and direction. Compute the
+BANNER $00540C selected tile address, load the stored length and call one direction helper.
+BANNER $00540C When a strip finishes, clear its finished flag and pixel count, then advance
+BANNER $00540C the move index. The exhausted schedule is detected on the following visit,
+BANNER $00540C so each complete script has one final dispatch visit after its last move.
+
+BANNER $005470 SHIFT A TITLE-PUZZLE STRIP BY ONE PIXEL
+BANNER $005470 Horizontal helpers touch length+1 words in each plane for thirteen rows and
+BANNER $005470 carry bits only within one plane row. Vertical helpers touch (length+1)*13
+BANNER $005470 scanlines and copy one word from each plane. Sixteen horizontal visits or
+BANNER $005470 thirteen vertical visits move a strip by one tile and set
+BANNER $005470 TitlePuzzleMoveFinished.
+
+BANNER $00547A SHIFT A TITLE-PUZZLE STRIP RIGHT
+BANNER $00547A For each of thirteen rows and four planes, LSR seeds X from the selected
+BANNER $00547A word and ROXR carries through length following words. The operation touches
+BANNER $00547A length+1 words, including the receiving neighbor. Zero enters on the left;
+BANNER $00547A the outgoing right bit is discarded. Each plane row starts a new carry
+BANNER $00547A chain.
+
+BANNER $0054BE SHIFT A TITLE-PUZZLE STRIP LEFT
+BANNER $0054BE Seed X from column+length-1, then ROXL through length words to column-1. The
+BANNER $0054BE touched range therefore includes the receiving neighbor on the left. Zero
+BANNER $0054BE enters from the right and the outgoing left bit is discarded. The helper
+BANNER $0054BE does not check that the neighboring tile is blank.
+
+BANNER $005510 SHIFT A TITLE-PUZZLE STRIP VERTICALLY
+BANNER $005510 The upward path begins one tile row above the selection, copies each next
+BANNER $005510 scanline into the current one for (length+1)*13 rows, then clears the final
+BANNER $005510 four-plane row. The downward path carries four words from an initial zero
+BANNER $005510 through the same height, clearing the first row and discarding the last.
+BANNER $005510 Thirteen visits complete one tile-height displacement.
+
+BANNER $0055C8 ROTATE PUZZLE PALETTE ENTRIES 9..15
+BANNER $0055C8 Run only when MasterVBlankTick AND 3 is zero. Move old entries 9..14 to
+BANNER $0055C8 10..15, then move old entry 15 to 9. Seven admitted calls restore the
+BANNER $0055C8 original order. Entries 0..8 and the bitmap are unchanged. There is no local
+BANNER $0055C8 once-per-tick latch. The title dispatcher publishes the palette before
+BANNER $0055C8 calling the stage handler.
+
+BANNER $005610 COUNT THE TWO TITLE-CARD SPLIT PASSES
+BANNER $005610 Run the horizontal split on every call. Run the vertical split only when a
+BANNER $005610 separate read of MasterVBlankTick has bit 0 set. Each pass lasts 80 executed
+BANNER $005610 calls. After pass one, reload 80 and select the second plane pair; after
+BANNER $005610 pass two, request stage advance. Alternating tick parity is not guaranteed
+BANNER $005610 by this local counter.
+
+BANNER $005648 SECOND SPLIT PASS: MOVE PLANE 3 INWARD
+BANNER $005648 For 79 rows, shift the left 80 pixels right and the right 80 pixels left.
+BANNER $005648 Each half is a separate five-word carry chain, so no bit crosses the center.
+BANNER $005648 The stored row range is Y61..139, one row taller than the revealed card.
+BANNER $005648 Eighty calls clear both halves of this plane.
+
+BANNER $00567A FIRST SPLIT PASS: MOVE PLANE 1 OUTWARD
+BANNER $00567A Shift the left 80 pixels left and the right 80 pixels right. Zeros enter at
+BANNER $00567A the two center edges and outer bits are discarded. The two halves use
+BANNER $00567A separate carry chains and only plane 1 is changed.
+
+BANNER $0056E4 SPLIT THE TITLE CARD VERTICALLY
+BANNER $0056E4 Each call copies two 20-byte half-rows for 39 iterations. The first pass
+BANNER $0056E4 moves plane 0 away from the center; the second moves plane 2 inward. On the
+BANNER $0056E4 first pass, source row 39 supplies both halves before the shared center row
+BANNER $0056E4 is cleared. On the second pass, row 78 is read but is not cleared or
+BANNER $0056E4 rewritten by this helper. The earlier center fill normally supplies a blank
+BANNER $0056E4 border, but this routine does not enforce that condition.
+
+BANNER $005742 STEP ONE TITLE PALETTE COLOR TOWARD ITS TARGET
+BANNER $005742 Visit the blue, green and red nibbles in that order. Move each differing
+BANNER $005742 component by one unit toward the target and set D5.B when any component
+BANNER $005742 changes. Repeat for sixteen color words. The unused high nibble is retained.
+
+BANNER $00578E HELP-COLOR STREAM LEAD-IN
+BANNER $00578E Seven zero words precede the named stream. With cursor zero, the first
+BANNER $00578E sixteen-byte window begins fourteen bytes before the stream and therefore
+BANNER $00578E uses these seven words plus the first stream word. The still earlier word at
+BANNER $00578E $578C is outside the ordinary first window.
+
+BANNER $0058D0 STORED HELP-COLOR TAIL OUTSIDE NORMAL CONSUMPTION
+BANNER $0058D0 The data area contains 162 words. Ordinary cursor progression consumes 154
+BANNER $0058D0 words through $58CE, then reaches byte offset $0134 and requests completion.
+BANNER $0058D0 The final eight stored zero words are not loaded by that progression.
+BANNER $0058D0 Completion is controlled by the cursor limit, not by a sentinel word.
+
+BANNER $005912 ROTATE TITLE PALETTE ENTRIES 8..15
+BANNER $005912 Move old entries 9..15 to 8..14, then move old entry 8 to 15. Decrement the
+BANNER $005912 step counter after rotating. When it becomes zero, decrement the cycle count
+BANNER $005912 and reload eight steps only if cycles remain. A raw zero step count wraps to
+BANNER $005912 $FFFF rather than starting a rotation cycle.
+
+BANNER $005940 LOAD THE NEXT EIGHT-COLOR HELP WINDOW
+BANNER $005940 Keep the old byte cursor in D0.W, advance the stored cursor by two, then
+BANNER $005940 load four longwords from stream+signed(old cursor)-14 into palette entries
+BANNER $005940 8..15. The high nibble of the final copied word is also the rotation
+BANNER $005940 command; the copy does not remove that nibble. Ordinary progression uses
+BANNER $005940 even cursors.
+
+BANNER $005964 START A HELP-PALETTE ROTATION COMMAND
+BANNER $005964 Use the command word's high nibble as the cycle count and set the step count
+BANNER $005964 to eight. $EEEE requests fourteen cycles, or 112 rotations; $4EEE requests
+BANNER $005964 four cycles, or 32 rotations. The final consumed $3000 installs three
+BANNER $005964 cycles, but the next cursor-limit check completes the stage before those
+BANNER $005964 rotations.
+
+BANNER $005974 COPY THE TITLE LOGO PANEL
+BANNER $005974 Copy the prepared sheet's left half, X0..159 and Y0..120, to the fixed
+BANNER $005974 $70000 screen at X80..239,Y40..160. All four planes are replaced, including
+BANNER $005974 source color zero. The inclusive 121-row copy writes 9680 bytes and performs
+BANNER $005974 no clipping or framebuffer-pointer lookup.
+
+BANNER $0059E2 DRAW TRANSPARENT TITLE-CREDIT ROWS
+BANNER $0059E2 OR all four source planes to form opacity. Source color zero keeps the old
+BANNER $0059E2 screen pixel; every nonzero source color replaces all four destination bits.
+BANNER $0059E2 Five 32-pixel blocks cover 160 pixels. Each named entry draws 41 rows, and
+BANNER $0059E2 the upper and lower entries share the boundary row at screen Y102.
+
+BANNER $005A3E COPY THE FULL TITLE-CREDITS PANEL
+BANNER $005A3E Replace all four planes for 81 source rows, title rows 120..200, at screen
+BANNER $005A3E Y62..142. The final source row belongs to the next prepared background bank.
+BANNER $005A3E The following lower clear begins at Y141 and overwrites two copied rows, so
+BANNER $005A3E 79 copied rows remain after the complete helper.
+
+BANNER $005A7A CLEAR THE TWO BANDS AROUND THE CREDITS
+BANNER $005A7A Clear X80..239 in all four planes for Y40..61 and Y141..162. Each band is 22
+BANNER $005A7A rows because D7.W starts at 21. When this follows the full credit copy, the
+BANNER $005A7A lower band overwrites the two copied rows at Y141 and Y142.
+
+BANNER $005AC6 PROMOTE CREDIT PIXELS TO PALETTE ENTRIES 8..15
+BANNER $005AC6 For X80..239,Y62..142, OR source planes 0..2 into plane 3. Color index zero
+BANNER $005AC6 stays zero; every other index becomes oldIndex OR 8. Planes 0..2 are not
+BANNER $005AC6 changed, and existing plane-3 bits are retained. No palette word is read.
+
+BANNER $005AF2 COPY THE TITLE HELP PANEL
+BANNER $005AF2 Copy the prepared sheet's right half, X160..319 and Y0..119, to the fixed
+BANNER $005AF2 $70000 screen at X80..239,Y40..159. Five longwords per plane replace all
+BANNER $005AF2 four planes for 120 rows, including source color zero. The routine does not
+BANNER $005AF2 use framebuffer pointers, the scene stencil, clipping or restoration
+BANNER $005AF2 records.

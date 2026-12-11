@@ -1,0 +1,177 @@
+IK+ annotated Amiga reconstruction R18 — verification
+Date: 2026-10-27 (Europe/Copenhagen)
+
+RESULT: PASS — the complete assembly reproduces every byte of the known
+loaded image. All maintained address names, local constants and selected
+external include values agree with the assembler's symbol table.
+
+Comparison provenance
+  The saved R2 source was assembled locally in an earlier continuation with
+  vasm and the specified external Amiga includes. That image matches the
+  recorded unpacked-retail size and SHA-256. R3 through R18 use this baseline.
+  This pass did not independently unpack a new retail executable or disk.
+  No new live Amiga playthrough, timing capture or listening test was made.
+
+Whole-image and source gates
+  Runtime origin: $600
+  Rebuilt bytes: 362496
+  Rebuilt SHA-256: 009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+  Full IRA/formatter/vasm/index regeneration: PASS
+  Explicit whole-image byte comparison: identical
+  Assembly options: vasm -no-opt -Fbin -L <listing> -Lall
+  Final source bytes: 2266120
+  Final source lines: 48036
+  Final source SHA-256: 247e5ca2e63b5ccaa36f92b5daa378d7161e66dc595c64c005772148362bce92
+  Final source agrees with the frozen post-regeneration copy.
+  All 10020 instruction boundaries, mnemonics and byte sequences match R17.
+  Instruction bytes: 40378; overlap, odd address and out-of-image checks: PASS
+  No malformed/unparsed non-data instruction candidates.
+  Every opcode-byte comment agrees with the reference image.
+  Exactly 108 existing instruction rows change operand text:
+    particles 18, planar geometry 72, effect control 18.
+  These three site sets are disjoint; no other instruction operands change.
+  Every final changed operand matches its checked canonical expression.
+
+Title-particle field and count operands
+  Ten new constants: six word-field offsets, twelve-byte stride, full count
+    300, leading count 25 and six Q6 fraction bits.
+  Eighteen instruction rewrites: eight explicit field references, three
+    stride LEAs, four loop-count initializers, one descending-counter
+    threshold and two logical word shifts.
+  Three complete bodies, 133 pinned instructions and 452 bytes.
+  Initializer/painter records use A0; redirection records use A1. Direction
+    data retains its separate indexed A0 accesses.
+  The six (A0)+ initializer writes and both MOVEM.W transfers retain their
+    original indirect encodings; comments explain their six-word layout.
+  The descending leading-particle threshold stays 300-25=275.
+  The separate title timer literal 300 remains numeric and unchanged.
+  Earlier signed low-word velocity-product and boundary-response contracts
+    remain authoritative; no new particle motion is claimed.
+  Exact case is required for symbolic constants. The malformed uppercase
+    field-reference probe now rejects before writing; canonical output and
+    the catalog stayed identical to their previously assembled versions.
+
+Planar geometry operands
+  Four new constants: PlanarPlaneBytes=40, PlanarRowBytes=160,
+    CollisionMaskRowBytes=40, SceneryStencilRowBytes=40.
+  Seventy-two four-byte instructions: 58 signed d16 displacements and
+    14 immediate operands, pinned inside 508 instructions / 1680 bytes.
+  Categories: 39 plane-component offsets, 14 planar row advances, five
+    collision-row advances, six display-row multipliers, three flat-offset
+    divisors, three collision-row multipliers and two stencil-row multipliers.
+  The three equal-valued 40-byte roles remain distinct; a same-valued symbol
+    with the wrong semantic role is rejected by the normalizer.
+  Plane-2 and plane-3 expressions multiply the plane width by two and three.
+  Single-source-word helpers still step through prepared artwork by 160 bytes.
+  Both dynamic ADDA.L A5,A4 stencil increments and plane-zero (A0) accesses
+    remain unchanged, as do clipping and operand widths.
+  The flat display-offset quotient/remainder mapping is retained; it is not
+    replaced with an assumed geometric X/Y conversion at edge coordinates.
+  Independent review reconstructed all 72 sites and their register roles
+    from R17 raw instructions without using the maintained target inventory.
+
+Effect command and address operands
+  Eighteen instructions: sixteen command/mask operands and two existing
+    immediate data addresses. No new effect equates or address labels.
+  Six pinned blocks, 126 instructions / 666 bytes.
+  Ten existing constants come from hardware/dmabits.i and hardware/intbits.i.
+  Each named expression reproduces the raw encoded immediate; combined
+    masks have disjoint bits, so addition equals their bitwise union.
+  INTF_SETCLR+INTF_AUD3 is $8400 and omits master INTF_INTEN.
+  DMAF_SETCLR+DMAF_MASTER+DMAF_AUD3 is $8208 and includes master DMA.
+  Clear/set commands are not complete register readback values.
+  ANDI.W #INTF_AUD3,INTREQR remains the original read-modify-write instruction.
+    Its physical chipset effect is not inferred from the symbolic spelling.
+  Audio3StopSample=$12C6 and EffectSampleData=$343CA remain existing data
+    addresses; the former is stored as a pointer, not loaded as contents.
+  The selected include definitions match the actual pinned external headers;
+    all ten include values and both data symbols also match the vasm listing.
+  Local imported-name redefinitions, wrong-case names and moved data labels
+    are rejected. No new sound identity or playback reachability is claimed.
+
+Separate constant and address inventories
+  Local assembly constants: 39 = 25 retained music + 10 particle + 4 planar.
+  Record-layout subset: 32, containing only field offsets and record strides.
+  The other seven are two counts, one coordinate-shift count and four geometry
+    strides. They are not recorded as runtime addresses or call targets.
+  Ten selected external include constants are listed in their own category.
+  The generated constant TSV contains 49 entries, with values and definition
+    files; local definitions also have exact final-source line numbers.
+  verify.py checks all 39 local and ten external assembled values.
+  Focused index checks reject missing, duplicate, changed and malformed local
+    definitions; missing/changed assembled values; and duplicate catalog names.
+  The three passes compose without changing each other's constant blocks.
+    Reversing block insertion order changes only textual block order; the
+    canonical operands and emitted executable bytes agree.
+
+Retained evidence and scope
+  The R18 final pipeline reproduces all three new operand catalogs and the
+    retained R11 particle, R8 sprite, R12 effect-runtime and R7 effect-sample
+    manifests after the symbolic changes.
+  R16's boundary, low-state, scenery-state and music-layout checks pass.
+  R17's water, font/atlas, machine and music-field checks pass, including
+    the retained R9 music-runtime check and assembled music equate values.
+  The combined R15 label audit also reproduces its retained manifest.
+  All prior runtime-address names and numeric values remain unchanged.
+  All 229 direct-call targets are named and decoded; no extra independently
+    callable routine or CPU code byte is claimed in R18.
+  The retained boundary audit has 98 CPU spans and no unclosed direct target.
+    Its limited scans do not prove all possible entry forms absent.
+  Seven automatic data labels remain unresolved: word $062C; bytes $08DA,
+    $0903, $1885A, $1885B, $1885C and $1885D.
+  Music offsets +58/+60 also retain neutral unresolved names. Unlisted music
+    records keep their physical-layout status without inferred playback paths.
+  Previous local arithmetic/execution models remain subject to their input,
+    decoded-code and asynchronous-hardware limits.
+
+Indexes, annotations and configuration
+  Runtime-address semantic labels: 2643; all checked against vasm.
+  New runtime-address labels: 0; new CPU labels: 0.
+  Banner addresses: 587; new addresses: 1.
+  COMMENT declarations: 945; distinct address/text
+    pairs: 945; addresses: 914.
+  BANNER declarations: 6146; distinct address/text pairs:
+    6083; addresses: 587.
+  Every configured annotation occurrence is present at its original address,
+    including duplicate text multiplicities.
+  Base/annotation configuration files: 73, plus automatic map.
+  CODE declarations: 86; PTRS declarations: 172; both unchanged from R17.
+  Calls: 639 = 634 direct + 5 computed; 229 direct targets, all named/decoded.
+  Direct JMP: 130 at 87 destinations; computed JMP: 2.
+  All seven computed transfers audited; 68 stored dispatch pointers plus
+    two immediate callback choices retain their established contracts.
+
+Release hygiene and packaging
+  Python tools parsed/compiled in memory: 74.
+  JSON documents parsed: 60.
+  Markdown files: 74; local links resolved:
+    921 to 257 targets.
+  Broken local links and Markdown parse errors: zero.
+  Postprocessors: 22 of 22 pass
+    ordinary idempotence on separate disposable full-source copies.
+  Explicit --check supported/read-only: 12 processors.
+  All three retained SVG artifacts are byte-identical to R17.
+  Maintained hashes/sizes/mtimes remain stable throughout hygiene.
+  This final verification.txt is recorded after those checks, before packaging.
+  Package: 291 maintained files; ZIP member equality and CRC checks required.
+  Standalone ikplus.asm is identical to the source inside the archive.
+  Raw binaries, build outputs, IRA output, assembler listings, private audits,
+    caches, toolchains and external includes are excluded from the archive.
+
+Toolchain and reproduction
+  IRA 2.09, commit bb7c11384a32c409341fdb0d16d715b7959a0290
+  vasm 2.0f / M68k 2.8c / Motorola 3.19f,
+    commit a13e7e728a3dd5a9ba468bf479119e0bc23e70fd
+  meithecatte/amiga-includes,
+    commit 899280c5bf164b439f0c025fb9fd5886bc83ccb5
+  tools/regenerate.py runs the complete pipeline with --original, --ira,
+    --assembler and --include-dir pointing to independently supplied inputs.
+  tools/verify.py checks the image and assembled labels/constants; --original
+    adds explicit whole-image byte comparison with the supplied reference.
+  The README and three R18 guides give all read-only operand-manifest checks.
+
+Limits
+  Byte equality establishes preservation, not complete behavioral recovery.
+  Unknown move/sound identities, unproved residual entry paths and opaque
+    regions remain. Static naming coverage is not a percentage of understood
+    behavior. No new live-game, emulator or listening evidence is claimed.

@@ -1,0 +1,107 @@
+; R8: CPU sprite geometry, mask storage and six-byte restoration lifecycle.
+; No CODE ranges are added. PTRS describes 14 original longs / 56 DATA bytes.
+; Existing Blit/Blitter symbol spellings are retained for source continuity.
+
+LABEL FightRestoreListPair $006644
+LABEL FightDisplayBufferPair $00664C
+LABEL FightFighterMaskReadPair $006654
+LABEL FightSecondaryMaskReadPair $00665C
+LABEL FightFighterMaskWritePair $006664
+LABEL FightSecondaryMaskWritePair $00666C
+PTRS $00663C $006674
+
+LABEL SecondaryMaskWritePtr $0096D8
+LABEL SecondaryMaskCaptureEnabled $0096DE
+
+LABEL ReadNextRestorationRecord $00AE6C
+LABEL RestoreRecordedFourPlaneRow $00AEBC
+LABEL FinishRestorationListScan $00AEF8
+
+LABEL PrepareSpriteDrawCoordinates $01BB24
+LABEL FinalizeSpriteDrawRows $01BB44
+LABEL SelectSpriteDrawEdgeMask $01BB6A
+LABEL SelectSpriteDrawStencilMask $01BBA0
+LABEL PrepareSpriteDrawMaskCapture $01BBB4
+LABEL TestSecondaryMaskCapture $01BBCC
+LABEL LocateSecondaryMaskDestination $01BBD6
+LABEL SelectSpriteRestoreRecording $01BBF4
+LABEL RejectSpriteDraw $01BC0A
+LABEL ReturnFromSpriteDraw $01BC10
+
+LABEL PrepareSpriteRestoreCoordinates $01BCCE
+LABEL FinalizeSpriteRestoreRows $01BCEE
+LABEL RestoreSpriteClippedRows $01BD4E
+LABEL ReturnFromSpriteRestore $01BD56
+
+LABEL ClearSpriteSilhouetteRow $01BF80
+LABEL ReturnFromSpriteSilhouetteClear $01BFA6
+LABEL OrBackgroundMaskRow $01C038
+LABEL ReturnFromBackgroundMaskOr $01C074
+LABEL PrepareSpriteContactMaskPointers $01C104
+LABEL OrBackgroundAndTestMaskRow $01C130
+LABEL ClearSpriteContactResults $01C188
+LABEL ReturnFromSpriteContactTest $01C18C
+
+LABEL RestoreListBuffer0 $01C1DC
+LABEL RestoreList0FirstRowWord $01C1E0
+LABEL RestoreListBuffer1 $01C5DC
+LABEL RestoreList1FirstRowWord $01C5E0
+
+COMMENT $006602 Publishing the selected list resets the append cursor; clearing its bytes at
+COMMENT $006602 $AF00 does not.
+
+
+COMMENT $00AE6E The pre-read increment and >=60 test permit record indices 0..58 only.
+COMMENT $00AE7E Test the original whole row word before masking; $0080 is nonzero and later
+COMMENT $00AE7E restores one row.
+COMMENT $00AEF0 The stored positive height is used directly as a DBF count, unlike the
+COMMENT $00AEF0 drawing loops.
+COMMENT $00AF1A Ten predecrement stores of nine longs clear 360 bytes; RestoreListCursor is
+COMMENT $00AF1A not changed.
+
+COMMENT $01BB62 CMPA.W compares the full A5 register with sign-extended zero; nonzero
+COMMENT $01BB62 selects the stencil path.
+
+
+COMMENT $01BBD8 Flat offset o=A1&$7FFE becomes 40*floor(o/160)+(o%160); left bucket column
+COMMENT $01BBD8 -2 crosses a row boundary.
+COMMENT $01BC1E Add one back to the decremented drawing count: the record stores the clipped
+COMMENT $01BC1E height.
+
+
+
+BANNER $01BF80 RAW ONE-WORD MASK CLEAR: CALLER REGISTERS ARE SCRATCH
+BANNER $01BF80 A bomb or fragment path clears its selected silhouette pixels. Read only the
+BANNER $01BF80 word at A0, not the OR of four source planes. Rotate/clip it and AND its
+BANNER $01BF80 inverse into all four display planes. A0/A1 advance 160 bytes. This entry
+BANNER $01BF80 uses 12-bit Y and ignores A5; D0-D7/A0-A2 are scratch. A2 is computed but
+BANNER $01BF80 unused by the clear loop. Callers needing coordinates/pointers save them.
+
+BANNER $01C038 OR-ONLY BACKGROUND OPERATION IS NOT A MASKED COPY
+BANNER $01C038 When the destination was cleared, selected background bits can restore its
+BANNER $01C038 colors. This entry has no decoded direct caller. Read one source word per
+BANNER $01C038 160-byte row. For each plane compute old | (background & alignedMask); there
+BANNER $01C038 is no destination AND. It uses 8-bit Y, fixed edge masks and a decremented
+BANNER $01C038 height. D0-D7/A0-A2 are scratch; A3-A6 are unchanged.
+
+BANNER $01C104 ONE-WORD CONTACT TEST ALSO ORS BACKGROUND BITS
+BANNER $01C104 Bomb and fragment paths obtain separate fighter and kick-region contacts
+BANNER $01C104 while applying the same OR-only background operation. Convert adjusted
+BANNER $01C104 display address to mask offset by DIVU160, quotient*40 + remainder. Add the
+BANNER $01C104 active read pointers $96CC/$96D0. D3/D4 OR the two sets of overlap bits, not
+BANNER $01C104 a count of pixels. A0/A1/A2 advance 160; A3/A4 advance 40. This entry uses
+BANNER $01C104 8-bit Y, ignores A5 and does not save D0-D7/A0-A4. A5/A6 stay unchanged.
+BANNER $01C104 Full rejection returns D3=D4=0; D2 is not a consistent result on that early
+BANNER $01C104 path even though the completed loop forms D3|D4.
+COMMENT $01C188 Clear both contact results on full rejection or zero combined overlap; D2
+COMMENT $01C188 remains scratch.
+
+BANNER $01C1DC TWO RESTORATION LIST BASES INSIDE STORED ZERO DATA
+BANNER $01C1DC Each drawing buffer can erase strips left by its preceding frame. List bases
+BANNER $01C1DC are $1C1DC/$1C5DC, separated by 1024 bytes. Their first records are
+BANNER $01C1DC destination.L followed by row/control.W. The reference has zero data through
+BANNER $01C1DC $1CA5B; only a 360-byte prefix per list is cleared by $AF00. That is 60
+BANNER $01C1DC six-byte slots, while the consumer processes at most 59. Appenders check no
+BANNER $01C1DC capacity and write no following terminator; unused cleared slots supply
+BANNER $01C1DC zeros. Do not equate larger stored zero spans with a demonstrated bounded
+BANNER $01C1DC allocation. $ADAE resets only each head.

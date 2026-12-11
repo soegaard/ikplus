@@ -1,0 +1,69 @@
+; R12: water CPU contracts, exact table widths and bounded write geometry.
+; Annotation-only: no CODE, PTRS, source bytes or existing boundary changes.
+; Runtime addresses, end-exclusive ranges and models are retained in
+; docs/water-runtime-contracts.json. No hardware-frame cadence is inferred.
+
+LABEL WaterRow1Phase $01886A
+LABEL WaterRow2Phase $01886B
+LABEL WaterRow3Phase $01886C
+LABEL WaterRow4Phase $01886D
+LABEL WaterRow5Phase $01886E
+LABEL WaterRow6Phase $01886F
+LABEL FoamPairedOffset1 $0188C0
+LABEL FoamPairedOffset2 $0188C2
+LABEL FoamPairedOffset3 $0188C4
+LABEL FoamRightOffset0 $0188C6
+LABEL FoamRightOffset1 $0188C8
+LABEL FoamLeftOffset0 $0188CA
+LABEL FoamLeftOffset1 $0188CC
+LABEL InitializeWaterRowTablesLoop $018A3A
+LABEL WaterLowBitRunMasks $018A80
+LABEL WaterHighBitRunMasks $018A89
+LABEL WaterRowShapeVariants $018AAA
+LABEL PaintWaterLayers $018C64
+LABEL UpdateWaterRowPhaseAndMasks $018CB4
+LABEL DrawSunReflectionRow $018D02
+LABEL ApplySunReflectionBottomStencil $018D38
+LABEL DrawShorelinePoint $018DDC
+LABEL FoamPairedPositionOffsets $018E04
+LABEL FoamRightPositionOffsets $018E84
+LABEL FoamLeftPositionOffsets $018EC4
+LABEL DrawSecondPairedFoamSite $018FAA
+LABEL DrawThirdPairedFoamSite $018FEE
+LABEL DrawFourthPairedFoamSite $01902C
+LABEL DrawRightFoamSites $01906A
+LABEL DrawSecondRightFoamSite $0190C0
+LABEL DrawLeftFoamSites $0190FE
+LABEL DrawSecondLeftFoamSite $019154
+LABEL ReturnFromWaterFoam $01918E
+LABEL DriftWaterRowPhase $0191CC
+LABEL ReturnFromWaterPhaseDrift $0191F2
+
+
+
+
+COMMENT $018CB8 The word AND clears a stale upper byte left by the byte add.
+COMMENT $018CC4 Actual row bases and oscillation values sum to at most 251; no byte wrap
+COMMENT $018CC4 occurs.
+COMMENT $018CD2 Variant 0..8 becomes a record byte offset 0,16,...,128.
+COMMENT $018CDA The current painters consume masks built before this possible phase drift.
+
+COMMENT $018CEE The value $30D0 is a framebuffer-relative constant; the title-code label at
+COMMENT $018CEE that address is unrelated.
+COMMENT $018D32 D7 is 0,2,...,40: 21 word offsets and 21 destination rows.
+COMMENT $018D38 The value $3D52 is a framebuffer-relative constant; it does not address the
+COMMENT $018D38 loaded title-particle workspace.
+
+COMMENT $018DE0 The stored indices are 5..38; .W indexing stays nonnegative within 42
+COMMENT $018DE0 adjacent bytes.
+COMMENT $018DF2 Plane 2 is replaced by M, just like plane 1; this is not an all-plane
+COMMENT $018DF2 transparent merge.
+
+
+COMMENT $018F90 Relocation tests the just-written mask byte, not the old position word.
+COMMENT $018FA2 New offset is stored only after all old paired bytes have received zero.
+COMMENT $0190A2 Eight-bit circular rotation, not a word shift or a multiply by eight.
+COMMENT $019126 This AND clears bit 5 only; its result also controls zero-before-relocation.
+COMMENT $01918E The original RTS lies immediately before the drift-step data at $19190.
+
+COMMENT $0191D2 The original NOP remains part of the complete instruction span.

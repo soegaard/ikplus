@@ -1,0 +1,46 @@
+; R10: startup artwork transforms and exact word/register contracts.
+; Existing decoded code/data boundaries are retained.
+LABEL ColdStartupBuildMirroredArt $001810
+LABEL ColdStartupConvertPackedArt $00181C
+LABEL PackedArtConversionReturn $001BF6
+LABEL PreparePackedArtScanline $001BFE
+LABEL ScatterPackedArtWords $001C14
+LABEL CopyConvertedScanlineBack $001C2A
+LABEL CopyBackgroundWordToBothScreens $001CEC
+LABEL BuildNextMirroredPoseOffset $001D06
+LABEL StoreMirroredPoseOffset $001D16
+LABEL MirrorNextFighterShadowRow $001D2C
+LABEL PrepareNextFighterPoseList $001D72
+LABEL ConvertNextFighterPacketHeader $001D92
+LABEL WriteMirroredPacketTerminator $001DAA
+LABEL WriteMirroredLivePacketHeader $001DB8
+LABEL MirrorNextFighterPacketRow $001DC4
+LABEL AdvanceMirrorPoseTableIndex $001DEA
+LABEL ReverseNextWordBit $001E1A
+LABEL ClearNextBackgroundShadowRow $00AF60
+
+
+
+
+
+
+
+
+
+
+COMMENT $001BD2 Set the once flag before any of the three bank calls, not after completion.
+COMMENT $001BDE First bank: $2C5CA..$342CA, end exclusive.
+COMMENT $001BE8 Second bank: $1CA5C..$2475C, end exclusive.
+COMMENT $001BF2 Third bank: $248CA..$2C5CA, end exclusive.
+COMMENT $001CEE Read the same source word again, then advance A0 for the next pair.
+COMMENT $001D10 Add a relative displacement; do not resolve against the mirror-table base.
+COMMENT $001D34 First source shadow word becomes the last destination word of this row.
+COMMENT $001D9C The normal offset is modified even for a terminating header.
+COMMENT $001DA2 Mask before deciding termination; unlike the body painters' whole-word test.
+COMMENT $001DC0 Copy the masked count to the mirror; original count storage is unchanged.
+COMMENT $001DF6 ANDI.W #$FFFF does not clear D0 bits 16..31; DIVU consumes D0.L.
+COMMENT $001E0C Only D1.W is restored; its upper word now contains the division quotient.
+COMMENT $001E24 MOVEM.W sign-extends both restored words to full D1/D2 longwords.
+COMMENT $001E2E This helper really clears the upper word before its unsigned division.
+COMMENT $001E42 Add the quarter-remainder as a word; D1-D4 are restored as longwords.
+COMMENT $00AF74 Skip planes 1..3 to the next row's plane-zero bytes.

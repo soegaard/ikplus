@@ -1,0 +1,785 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "image_bytes": 362496,
+    "origin": 1536,
+    "runtime_emulation": false
+  },
+  "summary": {
+    "opcode_anchors": 29,
+    "core_instructions": 20,
+    "byte_call_sites": 34,
+    "word_core_call_sites": 2,
+    "title_word_call_sites": 2,
+    "audited_call_sites": 38,
+    "synthetic_cursor_cases": 65536,
+    "snapshot_cases": 10
+  },
+  "state_words": [
+    {
+      "address": 2350,
+      "initial_word": 0,
+      "increment": 1,
+      "inside_session_clear": true
+    },
+    {
+      "address": 30806,
+      "initial_word": 0,
+      "increment": 433,
+      "inside_session_clear": false
+    },
+    {
+      "address": 30808,
+      "initial_word": 0,
+      "increment": 571,
+      "inside_session_clear": false
+    },
+    {
+      "address": 30810,
+      "initial_word": 0,
+      "increment": 691,
+      "inside_session_clear": false
+    }
+  ],
+  "opcode_anchors": [
+    {
+      "address": 30826,
+      "bytes_hex": "48e71080",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30830,
+      "bytes_hex": "5278092e",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30834,
+      "bytes_hex": "067801b17856",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30840,
+      "bytes_hex": "0678023b7858",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30846,
+      "bytes_hex": "067802b3785a",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30852,
+      "bytes_hex": "4280",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30854,
+      "bytes_hex": "3038092e",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30858,
+      "bytes_hex": "41f8785c",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30862,
+      "bytes_hex": "10300000",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30866,
+      "bytes_hex": "d0380608",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30870,
+      "bytes_hex": "16300064",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30874,
+      "bytes_hex": "b700",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30876,
+      "bytes_hex": "9038092e",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30880,
+      "bytes_hex": "c0f87856",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30884,
+      "bytes_hex": "d0787858",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30888,
+      "bytes_hex": "3638785a",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30892,
+      "bytes_hex": "b740",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30894,
+      "bytes_hex": "02800000ffff",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30900,
+      "bytes_hex": "4cdf0108",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30904,
+      "bytes_hex": "4e75",
+      "role": "live word-generator instruction"
+    },
+    {
+      "address": 30812,
+      "bytes_hex": "4eb90000786a",
+      "role": "byte wrapper calls the word generator"
+    },
+    {
+      "address": 30818,
+      "bytes_hex": "0280000000ff",
+      "role": "byte wrapper clears every bit above bit 7"
+    },
+    {
+      "address": 30824,
+      "bytes_hex": "4e75",
+      "role": "byte wrapper return"
+    },
+    {
+      "address": 11924,
+      "bytes_hex": "4eb90000786a",
+      "role": "title wrapper uses the same word generator"
+    },
+    {
+      "address": 11930,
+      "bytes_hex": "4e75",
+      "role": "title wrapper returns before residual code"
+    },
+    {
+      "address": 30662,
+      "bytes_hex": "303c033b",
+      "role": "inclusive reset count"
+    },
+    {
+      "address": 30666,
+      "bytes_hex": "41f80650",
+      "role": "reset base"
+    },
+    {
+      "address": 30670,
+      "bytes_hex": "42300000",
+      "role": "indexed byte clear"
+    },
+    {
+      "address": 30674,
+      "bytes_hex": "51c8fffa",
+      "role": "reset loop DBF"
+    }
+  ],
+  "calls": [
+    {
+      "address": 5812,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "audio",
+      "local_use": "first period component, byte & $3F"
+    },
+    {
+      "address": 5824,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "audio",
+      "local_use": "second period component, byte & $0F; add first component and 314"
+    },
+    {
+      "address": 11924,
+      "target": 30826,
+      "bytes_hex": "4eb90000786a",
+      "group": "wrapper",
+      "local_use": "shared generator call"
+    },
+    {
+      "address": 12110,
+      "target": 11924,
+      "bytes_hex": "4eb82e94",
+      "group": "title",
+      "local_use": "signed-word particle velocity component"
+    },
+    {
+      "address": 12148,
+      "target": 11924,
+      "bytes_hex": "4eb82e94",
+      "group": "title",
+      "local_use": "signed-word particle velocity component"
+    },
+    {
+      "address": 12258,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "title",
+      "local_use": "particle redirection branch and direction-table choice"
+    },
+    {
+      "address": 12292,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "title",
+      "local_use": "four direction records, byte offsets 0/4/8/12"
+    },
+    {
+      "address": 12334,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "title",
+      "local_use": "horizontal particle magnitude, (byte & $7F) | $20; preserve old sign"
+    },
+    {
+      "address": 12362,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "title",
+      "local_use": "vertical particle magnitude, byte & $7F; preserve old sign"
+    },
+    {
+      "address": 20820,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "title",
+      "local_use": "one of four puzzle strides, byte offsets 0/2/4/6"
+    },
+    {
+      "address": 23480,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "pause",
+      "local_use": "one-bit gate for extra fighter animation calls"
+    },
+    {
+      "address": 24102,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "round results",
+      "local_use": "one of 32 demo-message choices"
+    },
+    {
+      "address": 25672,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "round setup",
+      "local_use": "add a 0..3 displacement to the starting X anchor"
+    },
+    {
+      "address": 28884,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "AI",
+      "local_use": "restricted threat-response threshold and two-bit response selector"
+    },
+    {
+      "address": 28978,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "AI",
+      "local_use": "general threat-response threshold and three-bit response selector"
+    },
+    {
+      "address": 29056,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "AI",
+      "local_use": "initiative threshold comparison"
+    },
+    {
+      "address": 29664,
+      "target": 30812,
+      "bytes_hex": "4eb90000785c",
+      "group": "AI",
+      "local_use": "bounded-choice rejection loop; a site may call repeatedly"
+    },
+    {
+      "address": 30812,
+      "target": 30826,
+      "bytes_hex": "4eb90000786a",
+      "group": "wrapper",
+      "local_use": "shared generator call"
+    },
+    {
+      "address": 33426,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "messages",
+      "local_use": "one of 32 decorative X offsets"
+    },
+    {
+      "address": 33440,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "messages",
+      "local_use": "separate call for one of 32 decorative Y offsets"
+    },
+    {
+      "address": 38902,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "fighter control",
+      "local_use": "idle-variation gate from saved byte & $7F"
+    },
+    {
+      "address": 38936,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "fighter control",
+      "local_use": "idle count (byte & $3F) + 1"
+    },
+    {
+      "address": 41826,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "high scores",
+      "local_use": "one-bit fighter-2/row drawing order"
+    },
+    {
+      "address": 49336,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "ball bonus",
+      "local_use": "sprite phase and initial kind from the same byte & 7"
+    },
+    {
+      "address": 51876,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "bomb bonus",
+      "local_use": "late-spawn position component (byte & 15) + 3"
+    },
+    {
+      "address": 53366,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "bomb fragments",
+      "local_use": "one of 16 X adjustment words, even byte offset"
+    },
+    {
+      "address": 53388,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "bomb fragments",
+      "local_use": "separate call for one of 16 Y velocity words"
+    },
+    {
+      "address": 103024,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "preliminary choice; consumed even if later scheduling overwrites it"
+    },
+    {
+      "address": 103056,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "basic/extended gate; basic choice uses byte & 31"
+    },
+    {
+      "address": 103240,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "bird bank gate and selector, both from the same result"
+    },
+    {
+      "address": 104998,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "fish frame period (byte & 1) + 3"
+    },
+    {
+      "address": 105014,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "fish X/Y lookup index and motion flag from the same result"
+    },
+    {
+      "address": 105560,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "one of 16 extended-event table entries"
+    },
+    {
+      "address": 105716,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "one of 16 paired leaf X/Y starting words"
+    },
+    {
+      "address": 105810,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "one of 16 leaf horizontal drift words"
+    },
+    {
+      "address": 105874,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "leaf stopping threshold on the eligible odd-tick path"
+    },
+    {
+      "address": 106928,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "one of eight periscope scripts"
+    },
+    {
+      "address": 106942,
+      "target": 30812,
+      "bytes_hex": "4eb8785c",
+      "group": "scenery",
+      "local_use": "separate call for one of eight periscope positions"
+    }
+  ],
+  "lookup_address_domains": [
+    {
+      "displacement": 0,
+      "signed_sum_minimum": -1956,
+      "signed_sum_maximum": 63579,
+      "possible_indices": 65536,
+      "addresses_outside_loaded_image": 3492,
+      "negative_sum_effective_start": 4294965340,
+      "known_image_first_index_word": 36260
+    },
+    {
+      "displacement": 100,
+      "signed_sum_minimum": -1856,
+      "signed_sum_maximum": 63679,
+      "possible_indices": 65536,
+      "addresses_outside_loaded_image": 3392,
+      "negative_sum_effective_start": 4294965440,
+      "known_image_first_index_word": 36160
+    }
+  ],
+  "snapshot_vectors": [
+    {
+      "before_state": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tick": 0,
+      "assumption": "loaded-image bytes plus explicit state/tick overrides; uninterrupted call",
+      "status": "computed",
+      "result": {
+        "word": 60231,
+        "byte": 71,
+        "x_flag": 0,
+        "state": [
+          1,
+          433,
+          571,
+          691
+        ],
+        "lookups": [
+          {
+            "effective_address": 30813,
+            "value": 185
+          },
+          {
+            "effective_address": 31097,
+            "value": 48
+          }
+        ],
+        "mixed_index": 185,
+        "multiplicand": 137
+      }
+    },
+    {
+      "before_state": [
+        255,
+        0,
+        0,
+        0
+      ],
+      "tick": 255,
+      "assumption": "loaded-image bytes plus explicit state/tick overrides; uninterrupted call",
+      "status": "computed",
+      "result": {
+        "word": 14953,
+        "byte": 105,
+        "x_flag": 0,
+        "state": [
+          256,
+          433,
+          571,
+          691
+        ],
+        "lookups": [
+          {
+            "effective_address": 31068,
+            "value": 65
+          },
+          {
+            "effective_address": 31232,
+            "value": 16
+          }
+        ],
+        "mixed_index": 320,
+        "multiplicand": 335
+      }
+    },
+    {
+      "before_state": [
+        32766,
+        0,
+        0,
+        0
+      ],
+      "tick": 0,
+      "assumption": "loaded-image bytes plus explicit state/tick overrides; uninterrupted call",
+      "status": "computed",
+      "result": {
+        "word": 64393,
+        "byte": 137,
+        "x_flag": 0,
+        "state": [
+          32767,
+          433,
+          571,
+          691
+        ],
+        "lookups": [
+          {
+            "effective_address": 63579,
+            "value": 46
+          },
+          {
+            "effective_address": 63470,
+            "value": 0
+          }
+        ],
+        "mixed_index": 32558,
+        "multiplicand": 32687
+      }
+    },
+    {
+      "before_state": [
+        32767,
+        0,
+        0,
+        0
+      ],
+      "tick": 0,
+      "assumption": "loaded-image bytes plus explicit state/tick overrides; uninterrupted call",
+      "status": "unknown_memory",
+      "reason": "No supplied byte at $FFFFF85C"
+    },
+    {
+      "before_state": [
+        36259,
+        0,
+        0,
+        0
+      ],
+      "tick": 0,
+      "assumption": "loaded-image bytes plus explicit state/tick overrides; uninterrupted call",
+      "status": "computed",
+      "result": {
+        "word": 50975,
+        "byte": 31,
+        "x_flag": 0,
+        "state": [
+          36260,
+          433,
+          571,
+          691
+        ],
+        "lookups": [
+          {
+            "effective_address": 1536,
+            "value": 78
+          },
+          {
+            "effective_address": 1550,
+            "value": 0
+          }
+        ],
+        "mixed_index": 36174,
+        "multiplicand": 36289
+      }
+    },
+    {
+      "before_state": [
+        36267,
+        0,
+        0,
+        0
+      ],
+      "tick": 17,
+      "assumption": "loaded-image bytes plus explicit state/tick overrides; uninterrupted call",
+      "status": "unknown_memory",
+      "reason": "No supplied byte at $000005E2"
+    },
+    {
+      "before_state": [
+        37073,
+        0,
+        0,
+        0
+      ],
+      "tick": 127,
+      "assumption": "loaded-image bytes plus explicit state/tick overrides; uninterrupted call",
+      "status": "computed",
+      "result": {
+        "word": 27577,
+        "byte": 185,
+        "x_flag": 0,
+        "state": [
+          37074,
+          433,
+          571,
+          691
+        ],
+        "lookups": [
+          {
+            "effective_address": 2350,
+            "value": 144
+          },
+          {
+            "effective_address": 2255,
+            "value": 0
+          }
+        ],
+        "mixed_index": 36879,
+        "multiplicand": 36991
+      }
+    },
+    {
+      "before_state": [
+        65529,
+        0,
+        0,
+        0
+      ],
+      "tick": 0,
+      "assumption": "loaded-image bytes plus explicit state/tick overrides; uninterrupted call",
+      "status": "computed",
+      "result": {
+        "word": 35174,
+        "byte": 102,
+        "x_flag": 0,
+        "state": [
+          65530,
+          433,
+          571,
+          691
+        ],
+        "lookups": [
+          {
+            "effective_address": 30806,
+            "value": 1
+          },
+          {
+            "effective_address": 30657,
+            "value": 184
+          }
+        ],
+        "mixed_index": 65281,
+        "multiplicand": 65466
+      }
+    },
+    {
+      "before_state": [
+        65534,
+        0,
+        0,
+        0
+      ],
+      "tick": 0,
+      "assumption": "loaded-image bytes plus explicit state/tick overrides; uninterrupted call",
+      "status": "computed",
+      "result": {
+        "word": 43252,
+        "byte": 244,
+        "x_flag": 0,
+        "state": [
+          65535,
+          433,
+          571,
+          691
+        ],
+        "lookups": [
+          {
+            "effective_address": 30811,
+            "value": 179
+          },
+          {
+            "effective_address": 30835,
+            "value": 120
+          }
+        ],
+        "mixed_index": 65459,
+        "multiplicand": 65484
+      }
+    },
+    {
+      "before_state": [
+        65535,
+        0,
+        0,
+        0
+      ],
+      "tick": 255,
+      "assumption": "loaded-image bytes plus explicit state/tick overrides; uninterrupted call",
+      "status": "computed",
+      "result": {
+        "word": 48890,
+        "byte": 250,
+        "x_flag": 0,
+        "state": [
+          0,
+          433,
+          571,
+          691
+        ],
+        "lookups": [
+          {
+            "effective_address": 30812,
+            "value": 78
+          },
+          {
+            "effective_address": 30989,
+            "value": 35
+          }
+        ],
+        "mixed_index": 77,
+        "multiplicand": 110
+      }
+    }
+  ],
+  "limits": [
+    "No interrupt or stack-memory emulation",
+    "Synthetic memory fixtures do not predict live game outputs",
+    "Snapshot reads outside the supplied image are rejected",
+    "Caller counts describe instruction sites, not invocation counts",
+    "No uniformity, independence or full-generator period is claimed"
+  ]
+}

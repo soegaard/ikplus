@@ -1,0 +1,1349 @@
+{
+  "curated_layouts": [
+    {
+      "category": "image container",
+      "end_exclusive": 364032,
+      "guides": [
+        "README.md",
+        "current-status.md"
+      ],
+      "id": "unpacked-image",
+      "label": null,
+      "meaning": "Contains all in-image code, mutable state and stored data. External work buffers are outside this range.",
+      "start": 1536,
+      "stored_shape": "362,496 bytes loaded at $00000600",
+      "title": "Complete unpacked program image"
+    },
+    {
+      "category": "mutable in-image",
+      "end_exclusive": 1616,
+      "guides": [
+        "runtime-state-layout.md"
+      ],
+      "id": "global-state",
+      "label": "MasterVBlankTick",
+      "meaning": "Survives the ordinary new-session clear and includes machine-facing options, pointers and timing state.",
+      "start": 1544,
+      "stored_shape": "72 bytes",
+      "title": "Global and machine-facing state"
+    },
+    {
+      "category": "mutable in-image",
+      "end_exclusive": 2444,
+      "guides": [
+        "runtime-state-layout.md"
+      ],
+      "id": "session-state",
+      "label": "SessionStateBlock",
+      "meaning": "Cleared for a new game session; contains fighter, round, bonus, message, title and keyboard state.",
+      "start": 1616,
+      "stored_shape": "828 bytes",
+      "title": "Ordinary session state block"
+    },
+    {
+      "category": "mutable in-image",
+      "end_exclusive": 2446,
+      "guides": [
+        "runtime-state-layout.md",
+        "naming-and-uncertainty.md"
+      ],
+      "id": "state-gap",
+      "label": null,
+      "meaning": "Not named as session state or as part of the high-score arrays.",
+      "start": 2444,
+      "stored_shape": "2 bytes",
+      "title": "Unnamed bytes before high scores"
+    },
+    {
+      "category": "mutable in-image",
+      "end_exclusive": 2752,
+      "guides": [
+        "runtime-state-layout.md",
+        "round-results-and-highscores.md"
+      ],
+      "id": "high-score-arrays",
+      "label": "HighScoreHighBcd",
+      "meaning": "Stores two score bytes, one candidate byte and three initial-glyph bytes per row.",
+      "start": 2446,
+      "stored_shape": "6 arrays by 51 bytes",
+      "title": "Six persistent high-score arrays"
+    },
+    {
+      "category": "static/work image",
+      "end_exclusive": 213706,
+      "guides": [
+        "graphics-text-and-packed-art.md",
+        "shared-low-level-utilities.md"
+      ],
+      "id": "background-bitmap",
+      "label": "BackgroundBitmap",
+      "meaning": "Clean four-plane scene copied to both framebuffers and used by restoration helpers.",
+      "start": 181706,
+      "stored_shape": "200 rows by 160 bytes",
+      "title": "Prepared clean background bitmap"
+    },
+    {
+      "category": "external work memory",
+      "end_exclusive": 429408,
+      "guides": [
+        "fighter-drawing-and-restoration.md",
+        "naming-and-uncertainty.md"
+      ],
+      "id": "primary-mask-a",
+      "label": "PrimaryContactMaskBufferA",
+      "meaning": "First physical one-bit primary contact image; role can alternate.",
+      "start": 421408,
+      "stored_shape": "200 rows by 40 bytes",
+      "title": "Primary contact-mask allocation A"
+    },
+    {
+      "category": "external work memory",
+      "end_exclusive": 437600,
+      "guides": [
+        "fighter-drawing-and-restoration.md",
+        "naming-and-uncertainty.md"
+      ],
+      "id": "primary-mask-b",
+      "label": "PrimaryContactMaskBufferB",
+      "meaning": "Second physical one-bit primary contact image; title code also reuses part as workspace.",
+      "start": 429600,
+      "stored_shape": "200 rows by 40 bytes",
+      "title": "Primary contact-mask allocation B"
+    },
+    {
+      "category": "external work memory",
+      "end_exclusive": 445792,
+      "guides": [
+        "fighter-drawing-and-restoration.md",
+        "naming-and-uncertainty.md"
+      ],
+      "id": "secondary-mask-a",
+      "label": "SecondaryContactMaskBufferA",
+      "meaning": "First physical one-bit secondary contact image; role can alternate.",
+      "start": 437792,
+      "stored_shape": "200 rows by 40 bytes",
+      "title": "Secondary contact-mask allocation A"
+    },
+    {
+      "category": "external work memory",
+      "end_exclusive": 453984,
+      "guides": [
+        "fighter-drawing-and-restoration.md",
+        "naming-and-uncertainty.md"
+      ],
+      "id": "secondary-mask-b",
+      "label": "SecondaryContactMaskBufferB",
+      "meaning": "Second physical one-bit secondary contact image; role can alternate.",
+      "start": 445984,
+      "stored_shape": "200 rows by 40 bytes",
+      "title": "Secondary contact-mask allocation B"
+    },
+    {
+      "category": "external framebuffer",
+      "end_exclusive": 490752,
+      "guides": [
+        "startup-interrupts-and-frames.md",
+        "naming-and-uncertainty.md"
+      ],
+      "id": "framebuffer-a",
+      "label": "FramebufferA",
+      "meaning": "First fixed 32,000-byte four-plane allocation. A does not mean permanent display or drawing ownership.",
+      "start": 458752,
+      "stored_shape": "200 rows by 160 bytes",
+      "title": "Physical framebuffer A"
+    },
+    {
+      "category": "external framebuffer",
+      "end_exclusive": 523520,
+      "guides": [
+        "startup-interrupts-and-frames.md",
+        "naming-and-uncertainty.md"
+      ],
+      "id": "framebuffer-b",
+      "label": "FramebufferB",
+      "meaning": "Second fixed 32,000-byte four-plane allocation. B does not mean permanent display or drawing ownership.",
+      "start": 491520,
+      "stored_shape": "200 rows by 160 bytes",
+      "title": "Physical framebuffer B"
+    }
+  ],
+  "generated_files": [
+    "reference-guide.md",
+    "glossary.md",
+    "subsystem-map.md",
+    "data-layout-index.md",
+    "reading-routes.md",
+    "landmark-index.tsv"
+  ],
+  "glossary": [
+    {
+      "contrast": "A VBlank service or one animation entry.",
+      "definition": "One non-interrupt activity selected by GameMode.",
+      "group": "Execution and timing",
+      "term": "Foreground service"
+    },
+    {
+      "contrast": "A video frame; one pass can span several VBlanks.",
+      "definition": "One paced visit to StepFightRound and its update/draw/contact sequence.",
+      "group": "Execution and timing",
+      "term": "Fight pass"
+    },
+    {
+      "contrast": "Every foreground update or every animation step.",
+      "definition": "The vertical-blanking interrupt and its display-refresh clock.",
+      "group": "Execution and timing",
+      "term": "VBlank"
+    },
+    {
+      "contrast": "A fight pass or a stored animation entry.",
+      "definition": "One display refresh shown by the hardware.",
+      "group": "Execution and timing",
+      "term": "Video frame"
+    },
+    {
+      "contrast": "Elapsed time measured in display frames.",
+      "definition": "One indexed pose, X-step and flag tuple in the parallel streams.",
+      "group": "Execution and timing",
+      "term": "Animation entry"
+    },
+    {
+      "contrast": "An ordinary JSR subroutine.",
+      "definition": "Code entered through an installed exception vector and returned with RTE.",
+      "group": "Execution and timing",
+      "term": "Interrupt service"
+    },
+    {
+      "contrast": "Drawing into the other physical allocation.",
+      "definition": "The pointer/state change that makes a completed framebuffer the display source.",
+      "group": "Execution and timing",
+      "term": "Frame publication"
+    },
+    {
+      "contrast": "A direct call whose target is encoded in the instruction.",
+      "definition": "A JSR or JMP whose target is loaded from a table or register.",
+      "group": "Execution and timing",
+      "term": "Computed transfer"
+    },
+    {
+      "contrast": "Proof that the target is a general public API.",
+      "definition": "A routine address selected and called through a register for a local role.",
+      "group": "Execution and timing",
+      "term": "Callback"
+    },
+    {
+      "contrast": "A pointer to one packed fighter structure.",
+      "definition": "Index 0, 1 or 2 used across the fighter parallel arrays.",
+      "group": "Fighter and scoring",
+      "term": "Fighter slot"
+    },
+    {
+      "contrast": "A visible pose or an animation-stream cursor.",
+      "definition": "Selector for a move sequence or request.",
+      "group": "Fighter and scoring",
+      "term": "Move ID"
+    },
+    {
+      "contrast": "A video-frame count.",
+      "definition": "Index into the pose, displacement and flag streams for the active move.",
+      "group": "Fighter and scoring",
+      "term": "Animation cursor"
+    },
+    {
+      "contrast": "The move that produced the pose.",
+      "definition": "Selector for visible fighter artwork and pose-dependent tables.",
+      "group": "Fighter and scoring",
+      "term": "Pose ID"
+    },
+    {
+      "contrast": "The target sprite or visible pose itself.",
+      "definition": "Selector for up to six target contact anchors.",
+      "group": "Fighter and scoring",
+      "term": "Contact-shape ID"
+    },
+    {
+      "contrast": "A successful hit or a contact-shape selector.",
+      "definition": "Encoded distance/facing relationship for one fighter pair.",
+      "group": "Fighter and scoring",
+      "term": "Pair geometry"
+    },
+    {
+      "contrast": "The earlier working-register branch class.",
+      "definition": "One- or two-point consequence selected after contact reach succeeds.",
+      "group": "Fighter and scoring",
+      "term": "Hit class"
+    },
+    {
+      "contrast": "The sound ID or floating award image.",
+      "definition": "Move request installed after an accepted blow.",
+      "group": "Fighter and scoring",
+      "term": "Reaction move"
+    },
+    {
+      "contrast": "The packed-BCD numerical score.",
+      "definition": "Ordinary byte count used for pips and round completion.",
+      "group": "Fighter and scoring",
+      "term": "Round points"
+    },
+    {
+      "contrast": "Round points or a floating award selector.",
+      "definition": "Three packed-BCD byte pairs used for digits and standings.",
+      "group": "Fighter and scoring",
+      "term": "Numerical score"
+    },
+    {
+      "contrast": "Proof that the numerical increment has the same printed value.",
+      "definition": "Temporary image selector and screen state shown after a hit.",
+      "group": "Fighter and scoring",
+      "term": "Floating award"
+    },
+    {
+      "contrast": "A raw byte offset in a 40-byte bitplane row.",
+      "definition": "Fighter and bonus horizontal unit equal to two screen pixels before painter offsets.",
+      "group": "Fighter and scoring",
+      "term": "Coarse X"
+    },
+    {
+      "contrast": "Its temporary display or drawing role.",
+      "definition": "One physical 32,000-byte four-plane screen allocation.",
+      "group": "Graphics and display",
+      "term": "Framebuffer"
+    },
+    {
+      "contrast": "A permanent physical allocation; the role alternates.",
+      "definition": "The framebuffer currently receiving new drawing.",
+      "group": "Graphics and display",
+      "term": "Drawing buffer"
+    },
+    {
+      "contrast": "A permanently front-named allocation.",
+      "definition": "The framebuffer currently published to the bitplane pointers.",
+      "group": "Graphics and display",
+      "term": "Display buffer"
+    },
+    {
+      "contrast": "A packed pixel byte containing all colors.",
+      "definition": "One one-bit component of the Amiga planar image.",
+      "group": "Graphics and display",
+      "term": "Bitplane"
+    },
+    {
+      "contrast": "A one-bit contact row, which is only 40 bytes.",
+      "definition": "A prepared 160-byte row: four consecutive 40-byte plane rows.",
+      "group": "Graphics and display",
+      "term": "Planar scanline"
+    },
+    {
+      "contrast": "The visible four-plane fighter artwork.",
+      "definition": "A one-bit 40-byte-per-row mask used for overlap tests.",
+      "group": "Graphics and display",
+      "term": "Contact image"
+    },
+    {
+      "contrast": "A complete saved bitmap.",
+      "definition": "Six-byte entry describing a screen strip to copy back from the clean background.",
+      "group": "Graphics and display",
+      "term": "Restoration record"
+    },
+    {
+      "contrast": "68000 code or a CPU-side palette table.",
+      "definition": "Stored coprocessor instructions that wait on raster positions and write hardware registers.",
+      "group": "Graphics and display",
+      "term": "Copper list"
+    },
+    {
+      "contrast": "An immediate hardware color change in every case.",
+      "definition": "A CPU write to mutable color words that a later Copper MOVE can publish.",
+      "group": "Graphics and display",
+      "term": "Palette patch"
+    },
+    {
+      "contrast": "ASCII or another external character encoding.",
+      "definition": "Game-specific font-table selector.",
+      "group": "Graphics and display",
+      "term": "Glyph index"
+    },
+    {
+      "contrast": "A packed array of multi-field records.",
+      "definition": "One field stored for several slots in a separate array.",
+      "group": "Data and tables",
+      "term": "Parallel array"
+    },
+    {
+      "contrast": "One adjacent signed 16-bit word.",
+      "definition": "Integer and fractional bytes stored in separate parallel arrays.",
+      "group": "Data and tables",
+      "term": "Split 8.8"
+    },
+    {
+      "contrast": "The bonus-object split 8.8 representation.",
+      "definition": "Word with six fractional bits used by title particles.",
+      "group": "Data and tables",
+      "term": "Q6 coordinate"
+    },
+    {
+      "contrast": "A binary integer with the same printed digits.",
+      "definition": "Two decimal digits encoded in the high and low nibbles of one byte.",
+      "group": "Data and tables",
+      "term": "Packed BCD"
+    },
+    {
+      "contrast": "Every physically stored slot.",
+      "definition": "The values a documented consumer can legally use to choose records or handlers.",
+      "group": "Data and tables",
+      "term": "Selector domain"
+    },
+    {
+      "contrast": "Proof that normal control flow selects it.",
+      "definition": "A physical table position present in the image.",
+      "group": "Data and tables",
+      "term": "Stored slot"
+    },
+    {
+      "contrast": "A terminator consumed as part of the range.",
+      "definition": "The first value or address after a range.",
+      "group": "Data and tables",
+      "term": "Exclusive boundary"
+    },
+    {
+      "contrast": "Any zero, padding byte or final boundary.",
+      "definition": "A distinguished value tested by a consumer to change or stop processing.",
+      "group": "Data and tables",
+      "term": "Sentinel"
+    },
+    {
+      "contrast": "A fixed-count table end or unused slot.",
+      "definition": "A sentinel that ends a scanned stream or list.",
+      "group": "Data and tables",
+      "term": "Terminator"
+    },
+    {
+      "contrast": "A terminator unless the consumer tests it.",
+      "definition": "Stored byte retained for alignment or shape but not selected as a logical entry.",
+      "group": "Data and tables",
+      "term": "Padding byte"
+    },
+    {
+      "contrast": "The end of the table unless scanning code says so.",
+      "definition": "A fixed pointer-table entry whose value is zero.",
+      "group": "Data and tables",
+      "term": "Null pointer slot"
+    },
+    {
+      "contrast": "A front/back, read/write or display/draw ownership claim.",
+      "definition": "A fixed memory range identified independently of its current role.",
+      "group": "Data and tables",
+      "term": "Physical allocation"
+    },
+    {
+      "contrast": "Proof of the original author name or intent.",
+      "definition": "Maintained symbolic name attached to an exact runtime address.",
+      "group": "Evidence and naming",
+      "term": "Source label"
+    },
+    {
+      "contrast": "Recovered author source.",
+      "definition": "Editorial name based on established storage or control-flow behavior.",
+      "group": "Evidence and naming",
+      "term": "Reconstructed name"
+    },
+    {
+      "contrast": "A stronger gameplay purpose not shown by the code.",
+      "definition": "A name limited to a verified physical location or producer/consumer relationship.",
+      "group": "Evidence and naming",
+      "term": "Established address role"
+    },
+    {
+      "contrast": "Proof that normal gameplay selects it.",
+      "definition": "Target or table entry present in decoded data and reachable by the documented selector arithmetic.",
+      "group": "Evidence and naming",
+      "term": "Static candidate"
+    },
+    {
+      "contrast": "A conclusion established only by static analysis.",
+      "definition": "Effect recorded by a retained emulator experiment.",
+      "group": "Evidence and naming",
+      "term": "Observed runtime behavior"
+    },
+    {
+      "contrast": "An invitation to infer a flag, timer or counter from adjacency.",
+      "definition": "Address and access width are known, but a narrower purpose is not established.",
+      "group": "Evidence and naming",
+      "term": "Unresolved field"
+    },
+    {
+      "contrast": "The lean source/reference package.",
+      "definition": "Separate historical archive containing raw captures and replay artifacts.",
+      "group": "Evidence and naming",
+      "term": "Evidence baseline"
+    },
+    {
+      "contrast": "A bootable ADF or the historical evidence archive.",
+      "definition": "Complete reconstructed assembly plus maintained comments, indexes and source-only checks.",
+      "group": "Evidence and naming",
+      "term": "Source edition"
+    }
+  ],
+  "purpose": "One machine-checked navigation layer over the source, subsystem guides, table catalog and evidence limits.",
+  "representations": [
+    {
+      "guide": "runtime-state-layout.md",
+      "name": "Fighter parallel arrays",
+      "shape": "Mostly three-byte arrays indexed by fighter slot 0..2"
+    },
+    {
+      "guide": "runtime-state-layout.md",
+      "name": "Bonus split 8.8",
+      "shape": "Integer and fraction components in separate ten-byte arrays"
+    },
+    {
+      "guide": "title-animation-and-panels.md",
+      "name": "Title-particle Q6",
+      "shape": "Twelve-byte records with word coordinates using six fractional bits"
+    },
+    {
+      "guide": "graphics-text-and-packed-art.md",
+      "name": "Prepared planar row",
+      "shape": "Four consecutive 40-byte bitplane rows, 160 bytes total"
+    },
+    {
+      "guide": "fighter-drawing-and-restoration.md",
+      "name": "One-bit contact row",
+      "shape": "One 40-byte row, advanced separately from the 160-byte display row"
+    },
+    {
+      "guide": "runtime-state-layout.md",
+      "name": "Packed-BCD score",
+      "shape": "Two decimal digits per byte; three byte pairs per fighter total"
+    },
+    {
+      "guide": "shared-low-level-utilities.md",
+      "name": "Restoration list",
+      "shape": "Up to sixty six-byte strip records plus terminators in a 360-byte area"
+    },
+    {
+      "guide": "music-and-sound.md",
+      "name": "Music voice state",
+      "shape": "Four 62-byte records followed by a ten-byte bootstrap trailer"
+    }
+  ],
+  "revision": "R64",
+  "routes": [
+    {
+      "goal": "Learn what the package is, how addresses work and where the major systems live.",
+      "id": "orientation",
+      "landmarks": [
+        "EnterSupervisorStartup",
+        "DispatchGameMode",
+        "GameVBlankInterrupt"
+      ],
+      "steps": [
+        {
+          "document": "reference-guide.md",
+          "reason": "Use the lookup hub and evidence legend."
+        },
+        {
+          "document": "current-status.md",
+          "reason": "Separate exact bytes, code-established meaning and observed behavior."
+        },
+        {
+          "document": "subsystem-map.md",
+          "reason": "See the major foreground, interrupt and data paths."
+        },
+        {
+          "document": "glossary.md",
+          "reason": "Fix the terms that are easy to merge."
+        }
+      ],
+      "title": "Fifteen-minute orientation"
+    },
+    {
+      "goal": "Trace input, animation, drawing, publication, contact and score changes in execution order.",
+      "id": "fight-update",
+      "landmarks": [
+        "StepFightRound",
+        "UpdateAllFighters",
+        "RestoreAndDrawFighters",
+        "WaitAndSwapFightFrame",
+        "CheckAllFighterContacts"
+      ],
+      "steps": [
+        {
+          "document": "game-modes-and-round-flow.md",
+          "reason": "Start with the foreground dispatcher and round gate."
+        },
+        {
+          "document": "fighter-input-and-animation.md",
+          "reason": "Follow human or computer control into a move and pose."
+        },
+        {
+          "document": "fighter-drawing-and-restoration.md",
+          "reason": "See restoration, pose packets and drawing."
+        },
+        {
+          "document": "fighting-engine.md",
+          "reason": "Read the full pass in order."
+        },
+        {
+          "document": "fighter-contact-and-scoring.md",
+          "reason": "Finish with the post-publication contact pass."
+        }
+      ],
+      "title": "Follow one normal fight update"
+    },
+    {
+      "goal": "Understand how a clean background becomes the displayed four-plane picture.",
+      "id": "published-frame",
+      "landmarks": [
+        "RestoreAndDrawFighters",
+        "RefreshPublishedFrameHud",
+        "PublishFightFrame",
+        "RefreshSceneCopperColors"
+      ],
+      "steps": [
+        {
+          "document": "graphics-text-and-packed-art.md",
+          "reason": "Learn the prepared planar layout and shared painters."
+        },
+        {
+          "document": "fighter-drawing-and-restoration.md",
+          "reason": "Trace fighter restoration and pose drawing."
+        },
+        {
+          "document": "fight-hud-feedback-and-shadows.md",
+          "reason": "Add HUD, overlays, belts and shadows."
+        },
+        {
+          "document": "startup-interrupts-and-frames.md",
+          "reason": "Follow publication and pointer ownership."
+        },
+        {
+          "document": "copper-display-and-palettes.md",
+          "reason": "See how Copper and palette state complete the display."
+        }
+      ],
+      "title": "Trace a visible fight frame"
+    },
+    {
+      "goal": "Trace the title stage machine and the independent water/background event services.",
+      "id": "title-scenery",
+      "landmarks": [
+        "RunTitlePresentation",
+        "StepTitlePresentation",
+        "StepWaterAndScenery",
+        "DispatchSceneryEvents"
+      ],
+      "steps": [
+        {
+          "document": "title-animation-and-panels.md",
+          "reason": "Follow the title foreground and VBlank stages."
+        },
+        {
+          "document": "title-scenery-and-bonus.md",
+          "reason": "Place title, scenery and bonus services in one overview."
+        },
+        {
+          "document": "water-and-ambient-scenery.md",
+          "reason": "Trace water rows and all ambient handlers."
+        },
+        {
+          "document": "messages-and-localization.md",
+          "reason": "Add scene panels and localized text."
+        }
+      ],
+      "title": "Follow title and ambient scenery"
+    },
+    {
+      "goal": "Compare shared object storage with the different ball/shield and bomb state machines.",
+      "id": "bonus-games",
+      "landmarks": [
+        "EnterBonusRound",
+        "DispatchBonusBall",
+        "EnterBombBonusRound",
+        "ServiceBombBonusObjects"
+      ],
+      "steps": [
+        {
+          "document": "runtime-state-layout.md",
+          "reason": "Start with the shared ten-slot arrays and bomb-only extensions."
+        },
+        {
+          "document": "ball-and-shield-bonus.md",
+          "reason": "Trace ball spawning, motion and shield/body contact."
+        },
+        {
+          "document": "bomb-bonus.md",
+          "reason": "Trace reservations, fuse states, kicks and fragments."
+        },
+        {
+          "document": "shared-low-level-utilities.md",
+          "reason": "Check split 8.8 helpers and contact-image utilities."
+        }
+      ],
+      "title": "Understand both bonus games"
+    },
+    {
+      "goal": "Find exact storage, selector domains, markers, units and naming limits before interpreting bytes.",
+      "id": "data-audit",
+      "landmarks": [
+        "SessionStateBlock",
+        "FighterMoveStartOffsets",
+        "EffectSampleData",
+        "MusicChannel0State"
+      ],
+      "steps": [
+        {
+          "document": "data-layout-index.md",
+          "reason": "Locate the physical range and representation."
+        },
+        {
+          "document": "static-tables-and-assets.md",
+          "reason": "Check stored count, logical count and marker rules."
+        },
+        {
+          "document": "naming-and-uncertainty.md",
+          "reason": "Check whether a name states storage, producer or purpose."
+        },
+        {
+          "document": "source-index.json",
+          "reason": "Use the machine-readable symbol and transfer inventory."
+        },
+        {
+          "document": "source/ikplus.asm",
+          "reason": "Inspect the exact instruction or data bytes in address order."
+        }
+      ],
+      "title": "Audit a table or data layout"
+    },
+    {
+      "goal": "Check what is reproduced by source-only validation and what remains in the separate evidence archive.",
+      "id": "verification",
+      "landmarks": [
+        "EnterSupervisorStartup",
+        "GameVBlankInterrupt"
+      ],
+      "steps": [
+        {
+          "document": "README.md",
+          "reason": "Use the assembly and source-check commands."
+        },
+        {
+          "document": "navigation-and-final-reference.md",
+          "reason": "Read the scope of the navigation pass."
+        },
+        {
+          "document": "whole-listing-technical-copyedit.md",
+          "reason": "Confirm the maintained prose contract."
+        },
+        {
+          "document": "evidence-baseline.json",
+          "reason": "Identify the separate historical debug/evidence archive."
+        },
+        {
+          "document": "editorial-verification.json",
+          "reason": "Read the current release result."
+        }
+      ],
+      "title": "Verify the reconstruction boundary"
+    }
+  ],
+  "schema": "ikplus-r64-navigation-reference-v1",
+  "source_revision": "R64",
+  "subsystems": [
+    {
+      "guides": [
+        "startup-interrupts-and-frames.md",
+        "cold-startup-and-data-preparation.md",
+        "machine-ownership.md"
+      ],
+      "id": "startup-machine",
+      "landmarks": [
+        {
+          "label": "EnterSupervisorStartup",
+          "role": "supervisor entry"
+        },
+        {
+          "label": "ColdStartupBuildMirroredArt",
+          "role": "cold-only mirrored art"
+        },
+        {
+          "label": "ColdStartupConvertPackedArt",
+          "role": "cold-only packed-art conversion"
+        },
+        {
+          "label": "GameVBlankInterrupt",
+          "role": "shared VBlank handler"
+        },
+        {
+          "label": "EnterModeDispatchAfterStartup",
+          "role": "foreground handoff"
+        }
+      ],
+      "summary": "Takes control of the machine, separates cold and warm startup, prepares persistent data, installs interrupt paths and enters the foreground dispatcher.",
+      "title": "Startup, machine ownership and interrupts",
+      "visible": "The program starts, prepares its graphics, enables the display and begins servicing frames."
+    },
+    {
+      "guides": [
+        "copper-display-and-palettes.md",
+        "startup-interrupts-and-frames.md",
+        "display-copper.md"
+      ],
+      "id": "display-copper",
+      "landmarks": [
+        {
+          "label": "RefreshSceneCopperColors",
+          "role": "scene color refresh"
+        },
+        {
+          "label": "GameCopperInterrupt",
+          "role": "Copper interrupt service"
+        },
+        {
+          "label": "PublishFightFrame",
+          "role": "fight-frame publication"
+        },
+        {
+          "label": "SelectNextDrawFramebuffer",
+          "role": "next drawing allocation"
+        },
+        {
+          "label": "SelectPublishedFramebuffer",
+          "role": "published allocation"
+        },
+        {
+          "label": "SelectTitleWipeCopper",
+          "role": "title-wipe list selection"
+        }
+      ],
+      "summary": "Chooses physical framebuffers, publishes completed frames, selects Copper programs and patches scene or title colors.",
+      "title": "Display publication, Copper programs and palettes",
+      "visible": "Finished pictures become visible and palette bands change at specific raster positions."
+    },
+    {
+      "guides": [
+        "game-modes-and-round-flow.md",
+        "fighting-engine.md",
+        "round-results-and-highscores.md"
+      ],
+      "id": "mode-round",
+      "landmarks": [
+        {
+          "label": "DispatchGameMode",
+          "role": "foreground dispatcher"
+        },
+        {
+          "label": "StepFightRound",
+          "role": "normal fight pass"
+        },
+        {
+          "label": "AdvanceRoundCycle",
+          "role": "round-cycle transition"
+        },
+        {
+          "label": "SelectNextBonusMode",
+          "role": "bonus-mode selection"
+        },
+        {
+          "label": "CheckRoundResultsMode",
+          "role": "results-mode gate"
+        }
+      ],
+      "summary": "Dispatches the active foreground mode, runs one normal fight pass, advances rounds and selects results or bonus modes.",
+      "title": "Foreground modes, fight passes and round flow",
+      "visible": "The game moves between title, fighting, results, high scores and the two bonus games."
+    },
+    {
+      "guides": [
+        "keyboard-input-and-pause.md",
+        "input-sampling.md",
+        "keyboard-commands.md"
+      ],
+      "id": "input-pause",
+      "landmarks": [
+        {
+          "label": "PollKeyboardAndJoysticks",
+          "role": "physical polling"
+        },
+        {
+          "label": "ServiceKeyboardCommands",
+          "role": "global keyboard commands"
+        },
+        {
+          "label": "TranslatePlayerJoystickCommands",
+          "role": "joystick translation"
+        },
+        {
+          "label": "CheckPauseRequest",
+          "role": "pause request"
+        },
+        {
+          "label": "RunPauseMode",
+          "role": "pause foreground service"
+        }
+      ],
+      "summary": "Samples the physical inputs, translates joystick directions into move requests, handles global key commands and enters or leaves pause mode.",
+      "title": "Keyboard, joystick and pause control",
+      "visible": "Players control fighters, toggle options, start games and pause or resume play."
+    },
+    {
+      "guides": [
+        "fighter-input-and-animation.md",
+        "fighter-ai.md",
+        "fighter-control-contracts.md"
+      ],
+      "id": "fighter-control",
+      "landmarks": [
+        {
+          "label": "UpdateAllFighters",
+          "role": "three-fighter update"
+        },
+        {
+          "label": "SampleHumanMoveInput",
+          "role": "human move sample"
+        },
+        {
+          "label": "UpdateComputerFighterControl",
+          "role": "computer control"
+        },
+        {
+          "label": "StartComputerSelectedMove",
+          "role": "computer move commit"
+        },
+        {
+          "label": "UpdateFighterAnimation",
+          "role": "animation-stream update"
+        }
+      ],
+      "summary": "Chooses fighter moves from human or computer control and advances the parallel animation streams that select poses, motion and frame flags.",
+      "title": "Human control, computer choice and animation",
+      "visible": "Fighters walk, attack, recover and react through table-driven move sequences."
+    },
+    {
+      "guides": [
+        "fighter-drawing-and-restoration.md",
+        "graphics-text-and-packed-art.md",
+        "fighter-painter-contracts.md"
+      ],
+      "id": "fighter-rendering",
+      "landmarks": [
+        {
+          "label": "RestoreAndDrawFighters",
+          "role": "restore-and-draw pass"
+        },
+        {
+          "label": "DrawFighterSlot0",
+          "role": "fighter slot 0 painter"
+        },
+        {
+          "label": "DrawFighterSlot1",
+          "role": "fighter slot 1 painter"
+        },
+        {
+          "label": "DrawFighterSlot2",
+          "role": "fighter slot 2 painter"
+        },
+        {
+          "label": "WaitAndSwapFightFrame",
+          "role": "fight pacing and publication"
+        }
+      ],
+      "summary": "Restores old fighter areas, decodes pose packets, draws each fighter with its plane mapping and waits before publishing the completed fight frame.",
+      "title": "Fighter drawing, restoration and frame pacing",
+      "visible": "The three fighters appear in their selected poses without leaving stale body pixels behind."
+    },
+    {
+      "guides": [
+        "fighter-contact-and-scoring.md",
+        "fighter-contact-contracts.md",
+        "fighting-engine.md"
+      ],
+      "id": "contact-scoring",
+      "landmarks": [
+        {
+          "label": "CheckAllFighterContacts",
+          "role": "all-pairs contact pass"
+        },
+        {
+          "label": "ResolveFighterAttackContact",
+          "role": "one attack test"
+        },
+        {
+          "label": "SelectContactHitClass",
+          "role": "hit-class selection"
+        },
+        {
+          "label": "AddRoundPointsAndDrawPips",
+          "role": "round-point award"
+        },
+        {
+          "label": "AwardScoreAndDrawDigits",
+          "role": "numerical-score award"
+        }
+      ],
+      "summary": "Tests attack poses against target contact shapes, selects the hit class and updates round points and packed-BCD score through separate paths.",
+      "title": "Fighter contact, reactions and scoring",
+      "visible": "Accepted blows trigger reactions, pips, sound and numerical score awards."
+    },
+    {
+      "guides": [
+        "fight-hud-feedback-and-shadows.md",
+        "graphics-text-and-packed-art.md",
+        "floor-shadow-contracts.md"
+      ],
+      "id": "fight-presentation",
+      "landmarks": [
+        {
+          "label": "RefreshPublishedFrameHud",
+          "role": "published-frame HUD refresh"
+        },
+        {
+          "label": "DrawRoundStatusHud",
+          "role": "round status text"
+        },
+        {
+          "label": "DrawFloatingHitAward",
+          "role": "floating award image"
+        },
+        {
+          "label": "UpdateFighterBeltColors",
+          "role": "belt-color update"
+        },
+        {
+          "label": "DrawFighterFloorShadow",
+          "role": "one fighter shadow"
+        }
+      ],
+      "summary": "Draws the fight status around decisions made by the control and contact systems: clocks, markers, floating awards, belt colors and floor shadows.",
+      "title": "Fight HUD, feedback, belts and shadows",
+      "visible": "The HUD, score feedback, belt colors and shadows track the current fight."
+    },
+    {
+      "guides": [
+        "round-results-and-highscores.md",
+        "text-highscores.md",
+        "highscore-contracts.md"
+      ],
+      "id": "round-highscore",
+      "landmarks": [
+        {
+          "label": "SelectRoundResultMessage",
+          "role": "result-message selection"
+        },
+        {
+          "label": "ProcessHighScoreEntry",
+          "role": "high-score mode entry"
+        },
+        {
+          "label": "SortHighScoreRows",
+          "role": "six-array sort"
+        },
+        {
+          "label": "BrowseHighScoreTable",
+          "role": "high-score browser"
+        },
+        {
+          "label": "DrawVisibleHighScoreRows",
+          "role": "visible-row drawing"
+        }
+      ],
+      "summary": "Selects result messages, decides continuation, inserts qualifying scores, sorts six parallel arrays and presents the high-score browser.",
+      "title": "Round results, continuation and high scores",
+      "visible": "The game announces results, asks for continuation and accepts initials for qualifying scores."
+    },
+    {
+      "guides": [
+        "messages-and-localization.md",
+        "text-scripts.md",
+        "text-painter-contracts.md"
+      ],
+      "id": "messages-localization",
+      "landmarks": [
+        {
+          "label": "DrawAuxiliaryMessage",
+          "role": "auxiliary overlay"
+        },
+        {
+          "label": "InterpretSceneMessage",
+          "role": "scene bytecode interpreter"
+        },
+        {
+          "label": "DrawSceneMessagePanel",
+          "role": "panel painter"
+        },
+        {
+          "label": "DrawMessageSpeaker",
+          "role": "speaker painter"
+        },
+        {
+          "label": "DrawSceneMessageCharacter",
+          "role": "scene glyph painter"
+        }
+      ],
+      "summary": "Renders auxiliary overlays and scene-message bytecode, chooses panel placement and speaker presentation, and selects English or German pointer tables.",
+      "title": "Messages, text bytecode and localization",
+      "visible": "Bordered speech panels, short overlays and localized text appear over the scene."
+    },
+    {
+      "guides": [
+        "title-animation-and-panels.md",
+        "title-scenery-and-bonus.md",
+        "title-presentation.md"
+      ],
+      "id": "title",
+      "landmarks": [
+        {
+          "label": "RunTitlePresentation",
+          "role": "foreground title service"
+        },
+        {
+          "label": "StepTitlePresentation",
+          "role": "VBlank stage dispatcher"
+        },
+        {
+          "label": "DrawTitleFighterReplicas",
+          "role": "miniature fighters"
+        },
+        {
+          "label": "TitleStageInitializeParticles",
+          "role": "particle initialization"
+        },
+        {
+          "label": "TitleStageInitializePuzzle",
+          "role": "puzzle initialization"
+        },
+        {
+          "label": "TitleStageDrawHelpPanel",
+          "role": "help panel"
+        }
+      ],
+      "summary": "Runs the foreground title presentation and its VBlank stage machine, including miniature fighters, particles, the production-card puzzle, credits and help.",
+      "title": "Title preview, particles, puzzle and panels",
+      "visible": "The title sequence changes from fighter preview to particles, logo, puzzle, credits and help panels."
+    },
+    {
+      "guides": [
+        "water-and-ambient-scenery.md",
+        "scenery-control.md",
+        "water-runtime-contracts.md"
+      ],
+      "id": "water-scenery",
+      "landmarks": [
+        {
+          "label": "StepWaterAndScenery",
+          "role": "combined water/scenery service"
+        },
+        {
+          "label": "AnimateWaterPhases",
+          "role": "water phase update"
+        },
+        {
+          "label": "DispatchSceneryEvents",
+          "role": "ambient event selection"
+        },
+        {
+          "label": "AnimateFlyingBirds",
+          "role": "bird event"
+        },
+        {
+          "label": "AnimateHangingSpider",
+          "role": "spider event"
+        },
+        {
+          "label": "AnimateFallingLeaves",
+          "role": "leaf event"
+        }
+      ],
+      "summary": "Updates the water rows and selects or advances ambient events such as birds, spider, crawler, fish, leaves, visitor and periscope.",
+      "title": "Water and ambient scenery",
+      "visible": "The shore, foam, reflection and small background events continue behind the main scene."
+    },
+    {
+      "guides": [
+        "ball-and-shield-bonus.md",
+        "ball-bonus-contracts.md",
+        "collision-contracts.md"
+      ],
+      "id": "ball-shield",
+      "landmarks": [
+        {
+          "label": "EnterBonusRound",
+          "role": "bonus-round entry"
+        },
+        {
+          "label": "ServiceBonusFrame",
+          "role": "foreground frame service"
+        },
+        {
+          "label": "DispatchBonusBall",
+          "role": "ball dispatcher"
+        },
+        {
+          "label": "CheckBonusCollisions",
+          "role": "collision pass"
+        },
+        {
+          "label": "SelectShieldPose",
+          "role": "shield state machine"
+        },
+        {
+          "label": "PublishBallBonusFrame",
+          "role": "bonus-frame publication"
+        }
+      ],
+      "summary": "Runs each player turn, advances split 8.8 ball motion, updates the seven-state shield, tests shield before body contact and publishes bonus frames.",
+      "title": "Ball-and-shield bonus",
+      "visible": "The player deflects incoming balls with a movable shield until success or a body hit."
+    },
+    {
+      "guides": [
+        "bomb-bonus.md",
+        "bomb-runtime-contracts.md",
+        "bomb-contact.md"
+      ],
+      "id": "bomb",
+      "landmarks": [
+        {
+          "label": "EnterBombBonusRound",
+          "role": "bomb-round entry"
+        },
+        {
+          "label": "ServiceBombBonusFrame",
+          "role": "foreground frame service"
+        },
+        {
+          "label": "ServiceBombBonusObjects",
+          "role": "ten-slot object dispatcher"
+        },
+        {
+          "label": "SpawnBombWhenReady",
+          "role": "spawn service"
+        },
+        {
+          "label": "StepBombFragment",
+          "role": "fragment update"
+        },
+        {
+          "label": "DrawBombBonusFrameObjects",
+          "role": "frame-object drawing"
+        }
+      ],
+      "summary": "Reserves object groups, spawns bombs, advances fuse states, detects kicks, draws explosions and turns parent bombs into four moving fragments.",
+      "title": "Bomb bonus",
+      "visible": "The player kicks timed bombs away while explosions and fragments cross the scene."
+    },
+    {
+      "guides": [
+        "music-and-sound.md",
+        "audio-interrupts.md",
+        "effect-samples.md"
+      ],
+      "id": "audio",
+      "landmarks": [
+        {
+          "label": "RequestSoundEffect",
+          "role": "foreground effect request"
+        },
+        {
+          "label": "PromotePendingSoundEffect",
+          "role": "request promotion"
+        },
+        {
+          "label": "ProgramAudio3Sample",
+          "role": "sample programming"
+        },
+        {
+          "label": "ServiceMusicTick",
+          "role": "VBlank music gate"
+        },
+        {
+          "label": "StepAllMusicChannels",
+          "role": "four-voice step"
+        },
+        {
+          "label": "StepMusicChannel",
+          "role": "one music voice"
+        }
+      ],
+      "summary": "Queues sampled effects for audio channel 3, promotes requests across interrupt phases and advances four table-driven music voices.",
+      "title": "Sampled effects and music",
+      "visible": "Attacks, reactions and bonus events trigger samples while the music continues independently."
+    },
+    {
+      "guides": [
+        "graphics-text-and-packed-art.md",
+        "artwork-preparation.md",
+        "text-painter-contracts.md"
+      ],
+      "id": "graphics-text",
+      "landmarks": [
+        {
+          "label": "ConvertPackedWordsToScanlinePlanes",
+          "role": "packed-art conversion"
+        },
+        {
+          "label": "PaintPlanarByteRows",
+          "role": "four-plane byte painter"
+        },
+        {
+          "label": "DrawFightFrameWithMessage",
+          "role": "fight frame with message"
+        },
+        {
+          "label": "DrawSmallGlyphCurrentBuffer",
+          "role": "small glyph painter"
+        },
+        {
+          "label": "RestoreSpriteBackgroundAtPixelX",
+          "role": "pixel-X restoration wrapper"
+        }
+      ],
+      "summary": "Converts packed artwork, paints four-plane rows, combines scene messages with fight frames, draws small glyphs and restores masked sprite backgrounds.",
+      "title": "Packed art, planar painters and text",
+      "visible": "Background art, fighters, text and masked objects are composed into the interleaved planar framebuffers."
+    },
+    {
+      "guides": [
+        "shared-low-level-utilities.md",
+        "randomness-and-unresolved-state.md",
+        "random-service.md"
+      ],
+      "id": "shared-services",
+      "landmarks": [
+        {
+          "label": "WaitVBlankTicks",
+          "role": "VBlank-count wait"
+        },
+        {
+          "label": "WaitForRasterRange",
+          "role": "raster-range wait"
+        },
+        {
+          "label": "RetailRandomByte",
+          "role": "retail random byte"
+        },
+        {
+          "label": "ReverseWordBits",
+          "role": "sixteen-bit reversal"
+        },
+        {
+          "label": "RestoreSceneryStrip",
+          "role": "scenery strip restoration"
+        },
+        {
+          "label": "ClearFortyByteRows",
+          "role": "forty-byte row clear"
+        }
+      ],
+      "summary": "Provides polling waits, bounded random values, bit reversal, fixed row clears and background restoration used by otherwise separate systems.",
+      "title": "Shared waits, randomness and low-level utilities",
+      "visible": "These helpers have no independent scene; they support timing, drawing and table-driven choices."
+    }
+  ],
+  "summary": {
+    "curated_layouts": 12,
+    "glossary_terms": 51,
+    "reading_routes": 7,
+    "representations": 8,
+    "subsystems": 17
+  }
+}

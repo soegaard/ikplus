@@ -1,0 +1,86 @@
+; R14 title palette, dispatcher and help color contracts.
+; Internal locations and data only; no CODE/PTRS changes.
+LABEL TitleUpperPaletteColors $002A6A
+LABEL TitleCurrentPaletteColor13 $002A74
+LABEL TitleUpperPaletteLastColor $002A78
+LABEL PublishTitlePalette $002AB0
+LABEL ConsumeTitleStageAdvance $002AC8
+LABEL TestTitleStageOffset $002AD4
+LABEL MarkTitleScriptFinished $002AE2
+LABEL LoadTitleStageHandler $002AEC
+LABEL ReturnTitleStageService $002B00
+LABEL ReturnPreviewPaletteStage $004FCE
+LABEL ReturnTitle300TickHold $004FE0
+LABEL ReturnTitle50TickHold $005092
+LABEL ReturnHelpColorPreparation $0050C0
+LABEL ReturnTitle20TickHold $005114
+LABEL BeginTitlePaletteFadePass $005736
+LABEL BeginTitleFadeColor $005742
+LABEL CompareTitleFadeComponent $00574E
+LABEL DecreaseTitleFadeComponent $005760
+LABEL IncreaseTitleFadeComponent $005766
+LABEL MarkTitleFadeChanged $005768
+LABEL NextTitleFadeComponent $00576A
+LABEL NextTitleFadeColor $005772
+LABEL CompleteUnchangedTitleFadePass $005784
+LABEL ReturnTitlePaletteFade $00578A
+LABEL TitleHelpColorLeadInWindow $00578E
+LABEL TitleHelpFourteenCycleToken $00584A
+LABEL TitleHelpFourCycleToken $00584C
+LABEL TitleHelpLastConsumedWord $0058CE
+LABEL TitleHelpColorConsumedEnd $0058D0
+LABEL CheckTitleHelpCursorLimit $0058F4
+LABEL RequestTitleHelpStageAdvance $005900
+LABEL TestTitleHelpRotationMode $00590A
+LABEL RotateTitleUpperPalette $005912
+LABEL AdvanceTitleHelpRotationCounters $005926
+LABEL ReloadTitleHelpRotationSteps $005936
+LABEL LoadTitleHelpColorWindow $005940
+LABEL ExtractTitleHelpRotationCommand $005958
+LABEL InstallTitleHelpRotationCommand $005964
+LABEL ReturnTitleHelpColorService $005972
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+COMMENT $002AA2 Palette selection tests the old stage index before a requested increment.
+COMMENT $002AC0 Finished is checked only when the advance request is already nonzero.
+COMMENT $002AF2 Read the pointer before testing freeze; the freeze word is not a bounds
+COMMENT $002AF2 guard.
+COMMENT $004FC0 A preexisting nonzero request is also sufficient to release the preview.
+COMMENT $0050B4 Clear three help words; the delay word at $974 is deliberately untouched.
+COMMENT $005722 Increment first, then retain only the low four pacing bits.
+COMMENT $005732 Signed interval comparison: nonpositive intervals admit; positive values
+COMMENT $005732 above 15 never do.
+COMMENT $005768 Mark a change even when this adjustment just reached the final target
+COMMENT $005768 component.
+COMMENT $00577E Only a later admitted pass with no differences sets the advance request.
+COMMENT $00584A High nibble 14 requests 112 complete palette-rotation updates after this
+COMMENT $00584A window load.
+COMMENT $00584C High nibble 4 requests 32 complete palette-rotation updates after this
+COMMENT $00584C window load.
+COMMENT $0058CE Last consumed word installs cycles 3, then the cursor limit bypasses their
+COMMENT $0058CE execution.
+COMMENT $0058E6 Old low nibble 0 becomes $FFFF and needs sixteen calls to its first admitted
+COMMENT $0058E6 update.
+COMMENT $0058F8 Signed cursor test precedes cycle handling; normal cursor $134 finishes
+COMMENT $0058F8 here.
+COMMENT $005926 Raw steps 0 wraps to $FFFF; a cycle ends only when subtraction produces
+COMMENT $005926 zero.
+COMMENT $005932 The final exhausted cycle leaves steps at zero instead of reloading eight.
+COMMENT $005944 Increment stored cursor now, but the window and token loads retain old D0.W.
+COMMENT $00594C Read eight words ending at the current token; preserve all 16 bits of each.
+COMMENT $00595C This masks D0 for command extraction only; the copied palette words retain
+COMMENT $00595C their high nibble.

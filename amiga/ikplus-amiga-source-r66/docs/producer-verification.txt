@@ -1,0 +1,151 @@
+IK+ Amiga reconstruction R33 — static producer-domain verification and handoff
+Date: 2026-10-28 (Europe/Copenhagen)
+
+RESULT: PASS — INITIALIZED-CALLER BOTTOM CLIPS EXCLUDED; AI OWNERSHIP GAP OPEN
+
+R33 COMPLETES R26 FOLLOW-UP GROUP 9
+R33 does not conduct a new emulator run or modify a canonical gameplay
+checkpoint. It audits AI opponent threat/hold producers and masked sprite /
+collision bottom-clipping branches against the original retail bytes.
+
+  $007088: AI response requires separate threat!=0 and u8(hold)>=4.
+            All 256 active-move bytes restrict frame fetch to cursors0..242.
+            None loads the only combined threat/hold flag at raw cursor255.
+            No nominal move has a later threat after a held frame within
+            one initialization. An upper-approximate 54-ID AI request set
+            contains aliased $48/$54 intervals that can put hold before a
+            later threat; actual selection plus a preserved human/AI
+            handoff remain unestablished. Not globally excluded.
+  $01BCE8: bottom clip excluded under all four established initialized
+            restoration caller contracts: fixed scene pointer and border,
+            ball-sprite restoration and bomb-parent fuse restoration.
+            Includes exact 256-byte integration domains, retired-slot Y,
+            four-ball D2 high-byte accumulation and 12-bit masking.
+  $01BDFA: bottom clip excluded for established initialized ball collision
+            caller; its 8-bit Y and height11 would require stored ball
+            Y94..103, impossible in the floor85 post-physics domain.
+
+These bounds do not cover foreign/alias RAM writes, patched floor values,
+unmodeled alternate callers, arbitrary CPU-register injection or malformed
+height. Artificial arithmetic cases in tests are NOT gameplay observations.
+All three reviewed target starts retain cumulative dispatch count zero.
+
+BASELINE AND IMMUTABLE HISTORICAL EVIDENCE
+  baseline: ikplus-amiga-source-r32.zip
+  bytes: 374630579
+  SHA-256: 22f7d9f0655c2832eca435d0017638a411e2d253ddf1bb1a75f81fe200671384
+  original paths retained: 2766 / 2766
+  historical files byte-identical: 2757
+  historical files changed intentionally: 9
+  missing historical files: 0
+  historical top-level runtime: 2157 files, 834635723 bytes, all byte-identical
+  historical nested runtime fixtures: 4 files, 2829020 bytes, all identical
+
+Only README.md, README-SOURCE-BUNDLE.txt, source/ikplus.asm,
+disassembly/ikplus-annotated, tools/finish-source.py, tools/regenerate.py,
+docs/source-index.json, docs/assembly-constants.md and
+docs/assembly-constants.tsv change among the preexisting 2766 files.
+Detailed per-file hashes and evidence in docs/producer-preservation.json.
+The full archive also retains every R32 runtime capture, failure case,
+input schedule, replay result, cumulative-counter report and earlier round.
+
+FINAL SOURCE AND ORIGINAL RETAIL IMAGE
+  source: source/ikplus.asm
+  bytes: 2361013
+  lines: 49372
+  SHA-256: c6bc8aa9592fddd69ee12ddf58e9ae026bc58ea509851e74d9401598dabca933
+  noncomment lines: 39240, identical and in same order as R32
+  original decoded instructions: 10020, same addresses, operands and encodings
+  encoded instruction bytes: 40378, unchanged
+  original image: 362496 bytes
+  original and regenerated SHA-256:
+    009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+
+The listing is an annotated, lossless reconstruction of the original
+UNPACKED retail program, NOT recovered original author source. No new
+symbols, code/data boundaries or game logic are inferred as certain.
+The retail disk-check JSR remains original in this assembly; a three-NOP
+runtime bypass belongs exclusively to retained old experimental evidence.
+
+FULL REGENERATION AND STATIC DOMAIN VALIDATION
+The full tools/regenerate.py pipeline supplied the retained R30 IRA,
+vasmm68k_mot, Amiga include tree and SHA-pinned verification-only retail
+image. It repeated all historical analyzers, checks, cumulative reports,
+replay-manifest validators, assembler checks and R33 producer checks.
+Complete output: docs/producer-verification/regeneration.log.
+
+  R33 producer audit: PASS
+  Original machine instruction bytes checked: 48
+  Exhaustively enumerated move-ID byte values: 256
+  Exhaustively enumerated preintegrated Y values per floor: 256
+  Four-slot D2 propagation: all allowed states per slot
+  New gameplay captures: 0
+  New gameplay frames: 0
+  New instruction dispatches: 0
+  New visited instruction starts: 0
+
+INDEPENDENT RETAIL ASSEMBLY
+  tools/verify.py exit: 0
+  Reconstructed source: 362496 bytes, exact original SHA-256
+  Byte-for-byte equality against retained reference: PASS
+  Maintained label addresses: 2643 / 2643
+  Source assembly constants: 39 / 39
+  Selected audio include constants: 10 / 10
+  Independent comparison record: docs/producer-verification/assembly.json
+
+The isolated 812-file source-and-tools selection was copied without raw
+runtime evidence, tests or reference retail image. Its own assembly returned
+exactly the same original 362496-byte SHA-256 and passed all label/
+constant comparisons. See docs/producer-verification/small-source-assembly.*
+and the selection/report under build/r33-small-preflight (not shipped).
+
+OFFLINE REGRESSIONS — ALL PASS
+  49  test-ball-completion-replay.py
+  60  test-ball-completion-runtime.py
+  30  test-contact-runtime.py
+  59  test-highscore-candidates.py
+  74  test-highscore-presentation.py
+ 121  test-highscore-replay.py
+  38  test-phase1-auxiliary.py
+  22  test-phase1-german.py
+  77  test-phase1-replay.py
+  14  test-phase1-scenery.py
+  41  test-placement-geometry.py
+ 132  test-placement-replay.py
+  59  test-placement-runtime.py
+  62  test-producer-domains.py (NEW R33)
+  36  test-progression-runtime.py
+  52  test-round-inactivity.py
+  28  test-round-ties.py
+  82  test-rounds-replay.py
+  46  test-unvisited-regions.py
+ ---
+1082  tests in 19 suites = 1020 retained + 62 new static tests.
+
+All suites returned exit0 and reported OK. Tests of altered opcodes,
+bad table offsets, alien cursor values, artificial bottom clipping,
+register carry and uninitialized domains modify ONLY synthetic private
+byte arrays or pure integer models, not retail code or gameplay data.
+Commands, output, SHA hashes and full per-suite logs are in
+docs/producer-verification/results.json and its adjacent files.
+
+CUMULATIVE OBSERVED GAMEPLAY — UNCHANGED FROM R32
+  Canonical captures: 191
+  Frames: 277610
+  In-image instruction dispatches: 3651069794
+  Visited decoded instruction starts: 9653 / 10020 = 96.34%
+  Unvisited instruction starts / contiguous gaps: 367 / 41
+  Visited direct-call targets: 222 / 229
+  R33 new gameplay witnesses / dispatches / starts: 0 / 0 / 0
+
+No new branch coverage is claimed, and previous bounded misses remain
+recorded: the $6302 no-human difficulty wrap; shape-$13 and five-plus-two
+scoring; narrow speaker placement; exact ties and edge viewport cases.
+
+NEXT ROADMAP GATE
+Group10 (candidate R34) is a SEPARATE retail-disk variant investigation.
+Its prerequisite is a provenance-attributed retail disk and boot/drive
+environment including selected drive, motor, cylinder, side and rotational
+state. No such source is presumed; the inherited three-NOP runtime bypass
+at $180A cannot prove original retail disk-check or failure behavior.
+No new disk, ROM or original executable was acquired or distributed in R33.

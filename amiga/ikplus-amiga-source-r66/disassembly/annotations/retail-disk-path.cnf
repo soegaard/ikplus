@@ -1,0 +1,19 @@
+; R22: bounded retail disk-check and saved-state audit. Comments only.
+; No restored-retail emulator run or normal-play coverage is claimed.
+
+
+COMMENT $02476A Clear $C00 longwords (12288 bytes), less than the requested $3A00-byte DMA
+COMMENT $02476A transfer.
+COMMENT $02479C After clearing ADKCON, $9100 sets MFM precompensation and FAST; WORDSYNC
+COMMENT $02479C remains clear.
+COMMENT $0247B6 DSKLEN $9D00 means read $1D00 words: 7424 words / 14848 bytes. The second
+COMMENT $0247B6 write arms DMA.
+COMMENT $0247C2 If completion stays zero, D1=$FFFF and D2=20 allow 21*65536=1376256 tests.
+COMMENT $0247C2 This is an instruction bound, not a measured duration.
+COMMENT $024800 Counter $1D00 permits 7425 candidates at two-byte steps; final four-byte
+COMMENT $024800 read is [$7BA00,$7BA04), beyond the requested DMA interval.
+COMMENT $02483E The first candidate's wrong predecessor fails immediately; do not search
+COMMENT $02483E onward for a later valid pair or alignment.
+COMMENT $0248C0 Restoring the retail call at $180A would not naturally reach this delay. Its
+COMMENT $0248C0 only decoded incoming calls are $248AA/$248B2/$248BA within the separate
+COMMENT $0248C0 residual island.

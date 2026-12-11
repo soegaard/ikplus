@@ -1,0 +1,201 @@
+; R42 current explanation of title, ambient scenery and both bonus games.
+; Comments only: no labels, boundaries, instructions or stored data.
+; Detailed proofs and runtime histories remain in the subject reports.
+
+BANNER $0024AC TITLE PRESENTATION: FOREGROUND PREVIEW AND VBLANK STAGES
+BANNER $0024AC The main thread prepares the title screens, waits for the preview signal,
+BANNER $0024AC updates three computer-controlled fighters and captures their masks. VBlank
+BANNER $0024AC service independently advances palettes, panels and transitions.
+BANNER $0024AC TitlePreviewFrame and TitleStageTicks therefore measure different work.
+BANNER $0024AC After the stage script finishes, the foreground loop drains 19 visits,
+BANNER $0024AC restores the normal scene and starts the fight.
+
+COMMENT $0025B4 Wait until the VBlank title stage sets TitleFighterPreviewReady. This loop
+COMMENT $0025B4 does not draw or advance the fighters.
+
+BANNER $0025C2 PREPARE THE THREE TITLE-PREVIEW FIGHTERS
+BANNER $0025C2 Visit slots 2, 1 and 0. Clear request, hit and recovery state, then force an
+BANNER $0025C2 active move and store blank visible pose $57. D0 is cleared only before the
+BANNER $0025C2 loop: slot 2 receives move $00, while the later slots receive move $57 after
+BANNER $0025C2 the blank-pose load changes D0.B. Active move and visible pose are separate
+BANNER $0025C2 fields.
+
+BANNER $0025F0 RUN ONE FOREGROUND TITLE-PREVIEW VISIT
+BANNER $0025F0 Clear the shared fighter mask, update the three preview fighters, capture
+BANNER $0025F0 the current mask and draw the delayed copies. When the VBlank script is
+BANNER $0025F0 finished, stop new captures and count the exit visits. The capture path
+BANNER $0025F0 waits one VBlank before repeating.
+
+BANNER $00268C CAPTURE ONE PREVIEW FRAME
+BANNER $00268C Use TitlePreviewFrame AND 15 as the ring index. Store a half-size mask,
+BANNER $00268C derive a quarter-size mask, draw all replicas, then increment the frame
+BANNER $00268C counter and wait one VBlank.
+
+BANNER $00280A DRAW TWENTY-TWO DELAYED FIGHTER COPIES
+BANNER $00280A Tables select history delay, size, reflection, color and fixed destination.
+BANNER $00280A TitlePreviewFrame is read again for each copy; it is not latched once here.
+BANNER $00280A The routine writes one-bit rows directly and has no clipping or restore
+BANNER $00280A list.
+
+
+
+BANNER $002A98 ADVANCE THE VBLANK TITLE STAGE
+BANNER $002A98 Increment the stage tick and publish the palette for the old stage index.
+BANNER $002A98 Then consume a pending advance request, reset the tick and select the next
+BANNER $002A98 handler. Normal progression calls indices 0 through 31; index 32 marks the
+BANNER $002A98 script finished. The handler pointer is read before the freeze-word test.
+
+BANNER $002B02 TITLE STAGE TABLE
+BANNER $002B02 Thirty-three absolute pointers are stored here. Normal stage progression
+BANNER $002B02 uses slots 0 through 31. Slot 32 is another idle pointer, not a terminator.
+BANNER $002B02 Some slots share the same handler.
+
+COMMENT $002B8C Install the first wipe position, rebuild the Copper wait words, reset the
+COMMENT $002B8C particle color cursor and request the next stage.
+
+BANNER $002BA4 ANIMATE TITLE PARTICLES AND THE MOVING COLOR BAND
+BANNER $002BA4 Step the point records and adjust the Copper wipe. At tick 300, redirect the
+BANNER $002BA4 first 25 particles. Later tick ranges change how many records are erased or
+BANNER $002BA4 moved. Request the next stage after the signed tick passes 450.
+
+
+
+
+BANNER $002FE2 REDIRECT THE FIRST TWENTY-FIVE PARTICLES
+BANNER $002FE2 Change only the X/Y velocity words. One random branch chooses values from a
+BANNER $002FE2 direction table; the other chooses new magnitudes and keeps the old signs.
+BANNER $002FE2 Particle positions and saved pixels are not changed here.
+
+BANNER $00308E ERASE, MOVE AND DRAW THE TITLE PARTICLES
+BANNER $00308E Each 12-byte record stores X, Y, dX, dY, old mask and old byte offset.
+BANNER $00308E Coordinates have six fraction bits. Erase the old point when required, add
+BANNER $00308E signed velocities, reflect at the bounds, then store and draw one pixel. The
+BANNER $00308E stage tick selects whether 300 or only 25 records are processed.
+
+COMMENT $004E20 Draw the particles first, then request the next stage when the signed tick
+COMMENT $004E20 is at least 5.
+
+BANNER $004E9E CLEAR THE FIXED TITLE DISPLAY SCREEN
+BANNER $004E9E Write exactly 32,000 zero bytes to $70000..$77CFF, then request the next
+BANNER $004E9E stage. This does not clear the drawing screen at $78000.
+
+COMMENT $004ED8 Copy the title logo panel, then request the next stage immediately.
+
+BANNER $004FB2 FADE TO THE FIGHTER-PREVIEW PALETTE
+BANNER $004FB2 Use the shared palette fade with interval 2. When the stage-advance word is
+BANNER $004FB2 nonzero, set TitleFighterPreviewReady for the foreground loop. The ordinary
+BANNER $004FB2 dispatcher clears an old advance request before entering here.
+
+BANNER $005136 INITIALIZE THE PRODUCTION-CARD PUZZLE
+BANNER $005136 Clear the reveal and strip-move state. A random byte AND 6 selects stride 7,
+BANNER $005136 37, 13 or 17. Copy the 16-word puzzle palette, then request the reveal
+BANNER $005136 stage. This routine does not clear the card area.
+
+BANNER $005206 REVEAL ONE OF SIXTY TITLE-CARD TILES
+BANNER $005206 The current destination selects a source tile through layout A or B. Copy
+BANNER $005206 one 16 by 13 tile in all four planes, advance the destination by the chosen
+BANNER $005206 stride modulo 60, and request the next stage after tile 60. Layout B repeats
+BANNER $005206 source 30 and omits 10; those prepared tiles are identical.
+
+BANNER $0053CA MOVE ONE PIXEL STEP OF A PUZZLE STRIP
+BANNER $0053CA Four parallel tables provide column, row, length and direction. Layout A has
+BANNER $0053CA 14 moves and layout B has 15. A direction helper shifts one pixel per call;
+BANNER $0053CA 16 horizontal or 13 vertical steps complete one tile-sized move.
+
+BANNER $0055A4 ROTATE PUZZLE COLORS DURING THE HOLD
+BANNER $0055A4 On eligible calls, rotate complete palette words 9 through 15. Then request
+BANNER $0055A4 the next stage when the signed stage tick is at least 200.
+
+BANNER $0055DE INITIALIZE THE TWO CARD-SPLIT PASSES
+BANNER $0055DE Set 80 visits for the current pass and two passes in total. The next stage
+BANNER $0055DE moves selected bitplanes apart and then moves different bitplanes inward.
+
+BANNER $0055F6 SPLIT THE TITLE CARD BY BITPLANE
+BANNER $0055F6 Each call shifts the selected horizontal halves. Vertical work also runs
+BANNER $0055F6 when the sampled master-tick low bit permits it. Pass one moves planes 1 and
+BANNER $0055F6 0 outward; pass two moves planes 3 and 2 inward. After 160 calls, request
+BANNER $0055F6 the next stage.
+
+BANNER $005712 COPY THE KEYBOARD-CONTROLS PANEL
+BANNER $005712 Copy source X 160..319, Y 0..119 from the prepared title sheet to fixed
+BANNER $005712 screen X 80..239, Y 40..159. All four planes are replaced: 9,600 bytes.
+
+BANNER $005720 FADE THE CURRENT TITLE PALETTE TOWARD A TARGET
+BANNER $005720 A1 points to 16 target colors and D0.W is the update interval. On an
+BANNER $005720 admitted pass, move each RGB nibble one step toward its target while keeping
+BANNER $005720 the high nibble. A later admitted no-change pass sets the stage-advance
+BANNER $005720 word.
+
+BANNER $0058E0 ANIMATE THE HELP-PANEL COLORS
+BANNER $0058E0 Copy an eight-word stream window to palette entries 8..15. A nonzero high
+BANNER $0058E0 nibble in a stream word also requests that many eight-step rotations.
+BANNER $0058E0 Separate cursor, delay and rotation counters control the interpreter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+COMMENT $018C64 Water painters always run in this order: shoreline, foam, sun reflection,
+COMMENT $018C64 then the current scenery handler.
+
+
+
+
+
+
+
+
+
+COMMENT $019290 Use a fresh random byte to choose the basic-event or extended-event
+COMMENT $019290 selector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+

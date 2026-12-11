@@ -1,0 +1,611 @@
+{
+  "addresses": [
+    10346,
+    10372,
+    26340,
+    38718,
+    38756,
+    38794,
+    38798,
+    38826,
+    50488,
+    50514,
+    50540,
+    50560,
+    50562,
+    50584,
+    115086,
+    115100,
+    115104,
+    115114,
+    115120,
+    115134,
+    115144
+  ],
+  "baseline": "R49 source edition",
+  "note": "This file preserves the exact R49 prose replaced by the R50 editorial pass.",
+  "old_rendered_comments": {
+    "00286A": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "RESIDUAL TITLE HISTORY STRIP",
+        "No normal caller is identified; the preceding routine returns.",
+        "If called, select large history [(TitlePreviewFrame+3) AND 15],",
+        "with A1 as source, A0=$70002 and D4.W=39.",
+        "The shared blitter's wide path requires D4=40, so this call copies",
+        "only ten source bytes per row for 39 rows in one display plane:",
+        "an 80-pixel-wide strip with 160 destination bytes between rows.",
+        "This differs from the ordinary 20-byte-row large-history layout.",
+        "No incoming register argument; clobbers D0/D4 and A0/A1.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "RESIDUAL TITLE HISTORY STRIP",
+        "No normal caller is identified; the preceding routine returns.",
+        "If called, select large history [(TitlePreviewFrame+3) AND 15],",
+        "with A1 as source, A0=$70002 and D4.W=39.",
+        "The shared blitter's wide path requires D4=40, so this call copies",
+        "only ten source bytes per row for 39 rows in one display plane:",
+        "an 80-pixel-wide strip with 160 destination bytes between rows.",
+        "This differs from the ordinary 20-byte-row large-history layout.",
+        "No incoming register argument; clobbers D0/D4 and A0/A1.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "002884": {
+      "annotated": [],
+      "source": []
+    },
+    "0066E4": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "RESIDUAL KEYBOARD TICK GATE",
+        "The preceding unconditional jump skips this block, and no other incoming edge",
+        "is established. Preserve the instructions, but do not present them as part of",
+        "the ordinary command path.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "RESIDUAL KEYBOARD TICK GATE",
+        "The preceding unconditional jump skips this block, and no other incoming edge",
+        "is established. Preserve the instructions, but do not present them as part of",
+        "the ordinary command path.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00973E": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "RESIDUAL COLLISION-MASK DISPLAY",
+        "No normal entry is established; internal calls and enabled capture flags",
+        "alone do not make this a reachable game command.",
+        "The first entry tests $96DC and reads $96CC; the second tests $96DE",
+        "and reads $96D0. A zero enable word returns.",
+        "Skip 4480 bytes (mask row 112), then copy 80 rows to $78A00 or $70A00.",
+        "These are fixed framebuffer destinations starting at screen row 16.",
+        "Replicate each source word across four planes, 40 bytes apart:",
+        "320 one-bit pixels become a band of palette indices 0 and 15.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "RESIDUAL COLLISION-MASK DISPLAY",
+        "No normal entry is established; internal calls and enabled capture flags",
+        "alone do not make this a reachable game command.",
+        "The first entry tests $96DC and reads $96CC; the second tests $96DE",
+        "and reads $96D0. A zero enable word returns.",
+        "Skip 4480 bytes (mask row 112), then copy 80 rows to $78A00 or $70A00.",
+        "These are fixed framebuffer destinations starting at screen row 16.",
+        "Replicate each source word across four planes, 40 bytes apart:",
+        "320 one-bit pixels become a band of palette indices 0 and 15.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "009764": {
+      "annotated": [
+        "The second bitmap holds the shield in ball mode and the kick strip in",
+        "bomb mode; a nonzero capture flag is not evidence of entry here."
+      ],
+      "source": [
+        "The second bitmap holds the shield in ball mode and the kick strip in",
+        "bomb mode; a nonzero capture flag is not evidence of entry here."
+      ]
+    },
+    "00978A": {
+      "annotated": [
+        "A0: 40-byte source rows. A1: four-plane destination.",
+        "D7.W: row count minus one."
+      ],
+      "source": [
+        "A0: 40-byte source rows. A1: four-plane destination.",
+        "D7.W: row count minus one."
+      ]
+    },
+    "00978E": {
+      "annotated": [
+        "Twenty words per row; source advances 40 bytes and destination 160."
+      ],
+      "source": [
+        "Twenty words per row; source advances 40 bytes and destination 160."
+      ]
+    },
+    "0097AA": {
+      "annotated": [
+        "D7 is a raw DBF count here: the two callers pass 79 for 80 rows."
+      ],
+      "source": [
+        "D7 is a raw DBF count here: the two callers pass 79 for 80 rows."
+      ]
+    },
+    "00C538": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "RESIDUAL HUD HEXADECIMAL WRITERS",
+        "No normal entry is established. If called, draw fixed-width uppercase",
+        "hexadecimal digits to both buffers, keeping leading zeroes and no prefix.",
+        "D0 supplies the value; D1.W is the HUD character-cell cursor.",
+        "The 32-bit entry draws eight digits high word first; the 16-bit entry",
+        "draws four high byte first; the 8-bit entry draws the low byte's two.",
+        "All preserve D0 and D2; D1.W advances by eight, four or two.",
+        "Nibbles 0..9 use digit glyphs; 10..15 add seven for A..F (indices 17..22).",
+        "Known calls are internal wrappers, not an established debug command.",
+        "$C537 remains padding; $C5A4 begins bomb-spawn timing data.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "RESIDUAL HUD HEXADECIMAL WRITERS",
+        "No normal entry is established. If called, draw fixed-width uppercase",
+        "hexadecimal digits to both buffers, keeping leading zeroes and no prefix.",
+        "D0 supplies the value; D1.W is the HUD character-cell cursor.",
+        "The 32-bit entry draws eight digits high word first; the 16-bit entry",
+        "draws four high byte first; the 8-bit entry draws the low byte's two.",
+        "All preserve D0 and D2; D1.W advances by eight, four or two.",
+        "Nibbles 0..9 use digit glyphs; 10..15 add seven for A..F (indices 17..22).",
+        "Known calls are internal wrappers, not an established debug command.",
+        "$C537 remains padding; $C5A4 begins bomb-spawn timing data.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "00C552": {
+      "annotated": [
+        "Draw the low word as four hexadecimal digits, high byte first."
+      ],
+      "source": [
+        "Draw the low word as four hexadecimal digits, high byte first."
+      ]
+    },
+    "00C56C": {
+      "annotated": [
+        "Draw the low byte as two hexadecimal digits, high nibble first."
+      ],
+      "source": [
+        "Draw the low byte as two hexadecimal digits, high nibble first."
+      ]
+    },
+    "00C580": {
+      "annotated": [
+        "Nibble 10 becomes font index 17 (A); 15 becomes 22 (F)."
+      ],
+      "source": [
+        "Nibble 10 becomes font index 17 (A); 15 becomes 22 (F)."
+      ]
+    },
+    "00C582": {
+      "annotated": [
+        "Residual high-nibble glyph join; local conversion does not establish an external printer caller.",
+        "DrawHudGlyphBothBuffers preserves D1; this wrapper advances it explicitly."
+      ],
+      "source": [
+        "Residual high-nibble glyph join; local conversion does not establish an external printer caller.",
+        "DrawHudGlyphBothBuffers preserves D1; this wrapper advances it explicitly."
+      ]
+    },
+    "00C598": {
+      "annotated": [
+        "Residual low-nibble glyph join; numeric glyphs skip the +7 alphabetic adjustment.",
+        "The low nibble is painted without suppressing a leading zero."
+      ],
+      "source": [
+        "Residual low-nibble glyph join; numeric glyphs skip the +7 alphabetic adjustment.",
+        "The low nibble is painted without suppressing a leading zero."
+      ]
+    },
+    "01C18E": {
+      "annotated": [
+        "------------------------------------------------------------------------------",
+        "RESIDUAL DATA PATCH AND COLD-ENTRY TRANSFER",
+        "No external entry is established. If entered, this path patches",
+        "fighter data, erases its own prefix and does not return.",
+        "For i=0..95, subtract $20 independently from both words of the longword",
+        "at $48220+4*i and from the word at $4C224+4*i. These are word",
+        "subtractions, not a longword relocation.",
+        "Set A7=$528 and A2=$1234; clear ten longwords at $1C18E..$1C1B5.",
+        "The active clear loop and final jump lie outside that erased prefix.",
+        "JMP $600 enters cold startup and clears its signature; it is not RESET.",
+        "------------------------------------------------------------------------------"
+      ],
+      "source": [
+        "------------------------------------------------------------------------------",
+        "RESIDUAL DATA PATCH AND COLD-ENTRY TRANSFER",
+        "No external entry is established. If entered, this path patches",
+        "fighter data, erases its own prefix and does not return.",
+        "For i=0..95, subtract $20 independently from both words of the longword",
+        "at $48220+4*i and from the word at $4C224+4*i. These are word",
+        "subtractions, not a longword relocation.",
+        "Set A7=$528 and A2=$1234; clear ten longwords at $1C18E..$1C1B5.",
+        "The active clear loop and final jump lie outside that erased prefix.",
+        "JMP $600 enters cold startup and clears its signature; it is not RESET.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "01C19C": {
+      "annotated": [
+        "Residual: no external entry established; third subtraction uses A2 after both word increments.",
+        "Subtract from the high word, then low word, of one pose-offset entry."
+      ],
+      "source": [
+        "Residual: no external entry established; third subtraction uses A2 after both word increments.",
+        "Subtract from the high word, then low word, of one pose-offset entry."
+      ]
+    },
+    "01C1A0": {
+      "annotated": [
+        "Third write is $4C224+4*i, through $4C3A0 inclusive; stride is four bytes."
+      ],
+      "source": [
+        "Third write is $4C224+4*i, through $4C3A0 inclusive; stride is four bytes."
+      ]
+    },
+    "01C1AA": {
+      "annotated": [
+        "Discard the caller's stack; this path has no RTS return contract."
+      ],
+      "source": [
+        "Discard the caller's stack; this path has no RTS return contract."
+      ]
+    },
+    "01C1B0": {
+      "annotated": [
+        "This merely loads $1234 into A2; it does not branch to the Copper register-save instruction there."
+      ],
+      "source": [
+        "This merely loads $1234 into A2; it does not branch to the Copper register-save instruction there."
+      ]
+    },
+    "01C1BE": {
+      "annotated": [
+        "Residual self-erasure clears 40 bytes from $1C18E; the surviving tail jumps to $600.",
+        "Ten CLR.L stores erase 40 already-passed instruction bytes only."
+      ],
+      "source": [
+        "Residual self-erasure clears 40 bytes from $1C18E; the surviving tail jumps to $600.",
+        "Ten CLR.L stores erase 40 already-passed instruction bytes only."
+      ]
+    },
+    "01C1C8": {
+      "annotated": [
+        "The following zero-filled region remains data, outside the recovered code."
+      ],
+      "source": [
+        "The following zero-filled region remains data, outside the recovered code."
+      ]
+    }
+  },
+  "removed_directives": [
+    {
+      "line": 40,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00286A RESIDUAL TITLE HISTORY STRIP"
+    },
+    {
+      "line": 41,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00286A No normal caller is identified; the preceding routine returns."
+    },
+    {
+      "line": 42,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00286A If called, select large history [(TitlePreviewFrame+3) AND 15],"
+    },
+    {
+      "line": 43,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00286A with A1 as source, A0=$70002 and D4.W=39."
+    },
+    {
+      "line": 44,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00286A The shared blitter's wide path requires D4=40, so this call copies"
+    },
+    {
+      "line": 45,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00286A only ten source bytes per row for 39 rows in one display plane:"
+    },
+    {
+      "line": 46,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00286A an 80-pixel-wide strip with 160 destination bytes between rows."
+    },
+    {
+      "line": 47,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00286A This differs from the ordinary 20-byte-row large-history layout."
+    },
+    {
+      "line": 48,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00286A No incoming register argument; clobbers D0/D4 and A0/A1."
+    },
+    {
+      "line": 167,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00973E RESIDUAL COLLISION-MASK DISPLAY"
+    },
+    {
+      "line": 168,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00973E No normal entry is established; internal calls and enabled capture flags"
+    },
+    {
+      "line": 169,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00973E alone do not make this a reachable game command."
+    },
+    {
+      "line": 170,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00973E The first entry tests $96DC and reads $96CC; the second tests $96DE"
+    },
+    {
+      "line": 171,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00973E and reads $96D0. A zero enable word returns."
+    },
+    {
+      "line": 172,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00973E Skip 4480 bytes (mask row 112), then copy 80 rows to $78A00 or $70A00."
+    },
+    {
+      "line": 173,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00973E These are fixed framebuffer destinations starting at screen row 16."
+    },
+    {
+      "line": 174,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00973E Replicate each source word across four planes, 40 bytes apart:"
+    },
+    {
+      "line": 175,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00973E 320 one-bit pixels become a band of palette indices 0 and 15."
+    },
+    {
+      "line": 177,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "COMMENT $009764 The second bitmap holds the shield in ball mode and the kick strip in"
+    },
+    {
+      "line": 178,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "COMMENT $009764 bomb mode; a nonzero capture flag is not evidence of entry here."
+    },
+    {
+      "line": 180,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "COMMENT $00978A A0: 40-byte source rows. A1: four-plane destination."
+    },
+    {
+      "line": 181,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "COMMENT $00978A D7.W: row count minus one."
+    },
+    {
+      "line": 300,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00C538 RESIDUAL HUD HEXADECIMAL WRITERS"
+    },
+    {
+      "line": 301,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00C538 No normal entry is established. If called, draw fixed-width uppercase"
+    },
+    {
+      "line": 302,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00C538 hexadecimal digits to both buffers, keeping leading zeroes and no prefix."
+    },
+    {
+      "line": 303,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00C538 D0 supplies the value; D1.W is the HUD character-cell cursor."
+    },
+    {
+      "line": 304,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00C538 The 32-bit entry draws eight digits high word first; the 16-bit entry"
+    },
+    {
+      "line": 305,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00C538 draws four high byte first; the 8-bit entry draws the low byte's two."
+    },
+    {
+      "line": 306,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00C538 All preserve D0 and D2; D1.W advances by eight, four or two."
+    },
+    {
+      "line": 307,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00C538 Nibbles 0..9 use digit glyphs; 10..15 add seven for A..F (indices 17..22)."
+    },
+    {
+      "line": 308,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00C538 Known calls are internal wrappers, not an established debug command."
+    },
+    {
+      "line": 309,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $00C538 $C537 remains padding; $C5A4 begins bomb-spawn timing data."
+    },
+    {
+      "line": 311,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "COMMENT $00C552 Draw the low word as four hexadecimal digits, high byte first."
+    },
+    {
+      "line": 313,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "COMMENT $00C56C Draw the low byte as two hexadecimal digits, high nibble first."
+    },
+    {
+      "line": 546,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $01C18E RESIDUAL DATA PATCH AND COLD-ENTRY TRANSFER"
+    },
+    {
+      "line": 547,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $01C18E No external entry is established. If entered, this path patches"
+    },
+    {
+      "line": 548,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $01C18E fighter data, erases its own prefix and does not return."
+    },
+    {
+      "line": 549,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $01C18E For i=0..95, subtract $20 independently from both words of the longword"
+    },
+    {
+      "line": 550,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $01C18E at $48220+4*i and from the word at $4C224+4*i. These are word"
+    },
+    {
+      "line": 551,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $01C18E subtractions, not a longword relocation."
+    },
+    {
+      "line": 552,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $01C18E Set A7=$528 and A2=$1234; clear ten longwords at $1C18E..$1C1B5."
+    },
+    {
+      "line": 553,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $01C18E The active clear loop and final jump lie outside that erased prefix."
+    },
+    {
+      "line": 554,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "text": "BANNER $01C18E JMP $600 enters cold startup and clears its signature; it is not RESET."
+    },
+    {
+      "line": 129,
+      "path": "disassembly/annotations/editorial-keyboard-pause.cnf",
+      "text": "BANNER $0066E4 RESIDUAL KEYBOARD TICK GATE"
+    },
+    {
+      "line": 130,
+      "path": "disassembly/annotations/editorial-keyboard-pause.cnf",
+      "text": "BANNER $0066E4 The preceding unconditional jump skips this block, and no other incoming edge"
+    },
+    {
+      "line": 131,
+      "path": "disassembly/annotations/editorial-keyboard-pause.cnf",
+      "text": "BANNER $0066E4 is established. Preserve the instructions, but do not present them as part of"
+    },
+    {
+      "line": 132,
+      "path": "disassembly/annotations/editorial-keyboard-pause.cnf",
+      "text": "BANNER $0066E4 the ordinary command path."
+    },
+    {
+      "line": 63,
+      "path": "disassembly/annotations/exception-transfers.cnf",
+      "text": "COMMENT $01C1B0 This merely loads $1234 into A2; it does not branch to the Copper register-save instruction there."
+    },
+    {
+      "line": 116,
+      "path": "disassembly/annotations/label-audit-bonus.cnf",
+      "text": "COMMENT $00C582 Residual high-nibble glyph join; local conversion does not establish an external printer caller."
+    },
+    {
+      "line": 117,
+      "path": "disassembly/annotations/label-audit-bonus.cnf",
+      "text": "COMMENT $00C598 Residual low-nibble glyph join; numeric glyphs skip the +7 alphabetic adjustment."
+    },
+    {
+      "line": 126,
+      "path": "disassembly/annotations/label-audit-bonus.cnf",
+      "text": "COMMENT $01C19C Residual: no external entry established; third subtraction uses A2 after both word increments."
+    },
+    {
+      "line": 127,
+      "path": "disassembly/annotations/label-audit-bonus.cnf",
+      "text": "COMMENT $01C1BE Residual self-erasure clears 40 bytes from $1C18E; the surviving tail jumps to $600."
+    },
+    {
+      "line": 23,
+      "path": "disassembly/annotations/residual-code.cnf",
+      "text": "COMMENT $00978E Twenty words per row; source advances 40 bytes and destination 160."
+    },
+    {
+      "line": 24,
+      "path": "disassembly/annotations/residual-code.cnf",
+      "text": "COMMENT $0097AA D7 is a raw DBF count here: the two callers pass 79 for 80 rows."
+    },
+    {
+      "line": 27,
+      "path": "disassembly/annotations/residual-code.cnf",
+      "text": "COMMENT $01C19C Subtract from the high word, then low word, of one pose-offset entry."
+    },
+    {
+      "line": 28,
+      "path": "disassembly/annotations/residual-code.cnf",
+      "text": "COMMENT $01C1A0 Third write is $4C224+4*i, through $4C3A0 inclusive; stride is four bytes."
+    },
+    {
+      "line": 29,
+      "path": "disassembly/annotations/residual-code.cnf",
+      "text": "COMMENT $01C1AA Discard the caller's stack; this path has no RTS return contract."
+    },
+    {
+      "line": 30,
+      "path": "disassembly/annotations/residual-code.cnf",
+      "text": "COMMENT $01C1BE Ten CLR.L stores erase 40 already-passed instruction bytes only."
+    },
+    {
+      "line": 31,
+      "path": "disassembly/annotations/residual-code.cnf",
+      "text": "COMMENT $01C1C8 The following zero-filled region remains data, outside the recovered code."
+    },
+    {
+      "line": 16,
+      "path": "disassembly/annotations/residual-print.cnf",
+      "text": "COMMENT $00C580 Nibble 10 becomes font index 17 (A); 15 becomes 22 (F)."
+    },
+    {
+      "line": 17,
+      "path": "disassembly/annotations/residual-print.cnf",
+      "text": "COMMENT $00C582 DrawHudGlyphBothBuffers preserves D1; this wrapper advances it explicitly."
+    },
+    {
+      "line": 18,
+      "path": "disassembly/annotations/residual-print.cnf",
+      "text": "COMMENT $00C598 The low nibble is painted without suppressing a leading zero."
+    }
+  ],
+  "schema": "ikplus-r50-residual-reachability-history-v1",
+  "topic": "residual and diagnostic code"
+}

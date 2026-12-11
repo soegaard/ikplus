@@ -1,0 +1,920 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "image_size_bytes": 362496,
+    "load_address": 1536,
+    "input_description": "Locally rebuilt R2 reference identical to the recorded unpacked retail hash",
+    "method": "Bounded original opcode/data checks plus independent pixel, row-count and pointer models"
+  },
+  "summary": {
+    "new_code_bytes": 0,
+    "verified_pointer_fields": 14,
+    "pointer_data_bytes": 56,
+    "record_bytes": 6,
+    "maximum_records_consumed": 59,
+    "bytes_cleared_per_list": 360,
+    "hardware_blitter_used_by_reviewed_helpers": false
+  },
+  "regions": [
+    {
+      "label": "PublishFightFrame",
+      "start": 26052,
+      "end_exclusive": 26172,
+      "byte_count": 120,
+      "sha256": "3d1580fdb335ba5f2a36744e2f0f2e05f8298688ab551e4a36e2c304bc065437"
+    },
+    {
+      "label": "RestoreFighterBackgrounds",
+      "start": 44632,
+      "end_exclusive": 44800,
+      "byte_count": 168,
+      "sha256": "e6e90bdb7cce36d23d413dd9048b3a1ba55e5614c218a3b784cfeef31a075359"
+    },
+    {
+      "label": "ClearFighterRestorationList",
+      "start": 44800,
+      "end_exclusive": 44868,
+      "byte_count": 68,
+      "sha256": "3578b1b5ad789c47a55f60362ddd333f0c1e24226de387f5b3af7dfd9112b2e0"
+    },
+    {
+      "label": "DrawBonusSpriteAndShield / BlitMaskedObject",
+      "start": 113406,
+      "end_exclusive": 113686,
+      "byte_count": 280,
+      "sha256": "65f2113669a5bd4ae7c1e1b0ea95a7bea3a33283780e955b35d6eabaa92531f5"
+    },
+    {
+      "label": "RecordRestoreEntryAndComposePixels",
+      "start": 113686,
+      "end_exclusive": 113702,
+      "byte_count": 16,
+      "sha256": "95464d3f1c7895ba39d51f799113c22e166f32b0aca6c90ccc6f91c4e86849cf"
+    },
+    {
+      "label": "ComposeMaskedPixels",
+      "start": 113702,
+      "end_exclusive": 113832,
+      "byte_count": 130,
+      "sha256": "587c96e9dcad6d1d00ef36ff059e42f686c14e59735f7c1de8ba054d1b2edc1e"
+    },
+    {
+      "label": "RestoreSpriteBackgroundAtPixelX / CoarseX",
+      "start": 113832,
+      "end_exclusive": 114012,
+      "byte_count": 180,
+      "sha256": "1f1affa0bcd7ede1bda15ec713797654cd9a73cd357b3fc5d9137f21c14c64d0"
+    },
+    {
+      "label": "RestoreMaskedBackgroundRows",
+      "start": 114012,
+      "end_exclusive": 114106,
+      "byte_count": 94,
+      "sha256": "43359275adbfb6638a8f74928ee539c866d44edfdd4c9d47490c680758eea89c"
+    },
+    {
+      "label": "IntersectCollisionBitplanes",
+      "start": 114106,
+      "end_exclusive": 114416,
+      "byte_count": 310,
+      "sha256": "583525cdc728ff6c6cdf6b4dc8084ebebcbe5d5f05557faa37db21f69300a169"
+    },
+    {
+      "label": "ClearSpriteSilhouette",
+      "start": 114416,
+      "end_exclusive": 114600,
+      "byte_count": 184,
+      "sha256": "c31484718cb49e8f22cb70406383a48114757106264e93a89d03e3d56dab5e7d"
+    },
+    {
+      "label": "OrBackgroundThroughSpriteMask",
+      "start": 114600,
+      "end_exclusive": 114806,
+      "byte_count": 206,
+      "sha256": "93fe5bbbf4ca4c1f54436d8f580df02aa46aa7c3f3443d719f30f3212cc6c243"
+    },
+    {
+      "label": "OrBackgroundAndTestSpriteContacts",
+      "start": 114806,
+      "end_exclusive": 115086,
+      "byte_count": 280,
+      "sha256": "8de770afde5cde4e8346c88f5bfb0b8ea92ec6c151bddfcb72659cd97d399992"
+    }
+  ],
+  "edge_masks": [
+    {
+      "address": 104086,
+      "value": 4294967295,
+      "label": "SpriteInteriorClipMask"
+    },
+    {
+      "address": 104090,
+      "value": 65535,
+      "label": "SpriteLeftClipMask"
+    },
+    {
+      "address": 104094,
+      "value": 4294901760,
+      "label": "SpriteRightClipMask"
+    }
+  ],
+  "geometry": {
+    "pixel_x_mask": 511,
+    "coarse_x_mask": 255,
+    "coarse_units_in_pixels": 2,
+    "rotation": "pixelX & 15",
+    "column_formula": "2*floor((pixelX & 511)/16)-4",
+    "draw_destination": "framebuffer + 160*normalizedY + column",
+    "fixed_accepted_pixel_x": [
+      16,
+      351
+    ],
+    "left_clip_pixel_x": [
+      16,
+      31
+    ],
+    "interior_pixel_x": [
+      32,
+      335
+    ],
+    "right_clip_pixel_x": [
+      336,
+      351
+    ],
+    "y_masks": {
+      "draw": 4095,
+      "masked_restore": 4095,
+      "silhouette_clear": 4095,
+      "background_or": 255,
+      "background_or_contacts": 255,
+      "collision_test": 255
+    },
+    "positive_rows": "For heights 1..200: reject normalizedY>=200; otherwise min(height,200-normalizedY)",
+    "stencil": {
+      "base": 107300,
+      "initial_four_bytes_hex": "9bcc4e75",
+      "pointer_formula": "base + signed16(40*(normalizedY-16) + ((coarseX & 248)>>2))",
+      "row_stride": "A5; demonstrated scenery callers pass 40",
+      "note": "Nonzero A5 bypasses fixed horizontal rejection/masks; the base overlaps original CLR.L/RTS bytes"
+    },
+    "flat_background_formula": "BackgroundBitmap + (adjusted_destination & 0x7FFE)",
+    "flat_mask_formula": "o=adjusted_destination&0x7FFE; 40*floor(o/160)+(o%160)"
+  },
+  "buffer_pointer_table": {
+    "address": 26172,
+    "end_exclusive": 26228,
+    "byte_count": 56,
+    "bytes": [
+      0,
+      7,
+      128,
+      0,
+      0,
+      7,
+      0,
+      0,
+      0,
+      1,
+      193,
+      220,
+      0,
+      1,
+      197,
+      220,
+      0,
+      7,
+      0,
+      0,
+      0,
+      7,
+      128,
+      0,
+      0,
+      6,
+      110,
+      32,
+      0,
+      6,
+      142,
+      32,
+      0,
+      6,
+      174,
+      32,
+      0,
+      6,
+      206,
+      32,
+      0,
+      6,
+      142,
+      32,
+      0,
+      6,
+      110,
+      32,
+      0,
+      6,
+      206,
+      32,
+      0,
+      6,
+      174,
+      32
+    ],
+    "pointers": [
+      491520,
+      458752,
+      115164,
+      116188,
+      458752,
+      491520,
+      421408,
+      429600,
+      437792,
+      445984,
+      429600,
+      421408,
+      445984,
+      437792
+    ],
+    "field_order": [
+      "draw_framebuffer",
+      "restoration_list",
+      "display_framebuffer",
+      "fighter_mask_read",
+      "secondary_mask_read",
+      "fighter_mask_write",
+      "secondary_mask_write"
+    ],
+    "buffer_sets": [
+      {
+        "selector_byte_offset": 0,
+        "draw_framebuffer": 491520,
+        "restoration_list": 115164,
+        "display_framebuffer": 458752,
+        "fighter_mask_read": 421408,
+        "secondary_mask_read": 437792,
+        "fighter_mask_write": 429600,
+        "secondary_mask_write": 445984
+      },
+      {
+        "selector_byte_offset": 4,
+        "draw_framebuffer": 458752,
+        "restoration_list": 116188,
+        "display_framebuffer": 491520,
+        "fighter_mask_read": 429600,
+        "secondary_mask_read": 445984,
+        "fighter_mask_write": 421408,
+        "secondary_mask_write": 437792
+      }
+    ]
+  },
+  "restoration_storage": {
+    "bases": [
+      115164,
+      116188
+    ],
+    "stored_zero_span": [
+      115164,
+      117340
+    ],
+    "cleared_prefix_bytes": 360,
+    "cleared_six_byte_slots": 60,
+    "maximum_processed_records": 59,
+    "fields": [
+      {
+        "offset": 0,
+        "width": 4,
+        "role": "absolute adjusted display destination"
+      },
+      {
+        "offset": 4,
+        "width": 2,
+        "role": "original row/count/control word"
+      }
+    ],
+    "terminator": "zero destination OR original unmasked row word zero",
+    "restored_rows": "(stored_row_word & 127)+1 after the terminator checks",
+    "generic_writer": "writes D6+1 after outer painter decremented D6",
+    "fighter_writer": "copies raw pose strip count/control word before mask/decrement",
+    "clear_resets_cursor": false,
+    "append_writes_terminator": false,
+    "append_checks_capacity": false,
+    "head_only_reset_sites": [
+      44468,
+      44474,
+      44480,
+      44486
+    ]
+  },
+  "state_names": [
+    {
+      "label": "SecondaryMaskWritePtr",
+      "address": 38616,
+      "width": 4
+    },
+    {
+      "label": "SecondaryMaskCaptureEnabled",
+      "address": 38622,
+      "width": 2
+    }
+  ],
+  "mask_capture": {
+    "wrapper_gate": "InVBlankService==0 AND SecondaryMaskCaptureEnabled!=0",
+    "recording_gate": "InVBlankService==0 AND incoming D0.W!=0",
+    "independent_gates": true,
+    "row_stride": 40,
+    "captured_bits": "OR of four rotated, clipped source-plane words",
+    "vblank_effect": "forces internal D0=0 and leaves internal A6=0"
+  },
+  "calls": [
+    {
+      "label": "DrawBonusSpriteAndShield",
+      "target": 113406,
+      "direct_call_sites": [
+        47586,
+        47610,
+        49944,
+        53554,
+        105958,
+        105970,
+        106070,
+        106490
+      ]
+    },
+    {
+      "label": "BlitMaskedObject",
+      "target": 113426,
+      "direct_call_sites": [
+        27744,
+        27756,
+        27768,
+        27780,
+        27918,
+        27930,
+        32572,
+        33516,
+        37502,
+        37512,
+        37610,
+        37622,
+        37716,
+        37726,
+        51462,
+        104890,
+        105304,
+        107216,
+        107256
+      ]
+    },
+    {
+      "label": "RestoreSpriteBackgroundAtPixelX",
+      "target": 113832,
+      "direct_call_sites": [
+        50082,
+        53874
+      ]
+    },
+    {
+      "label": "RestoreSpriteBackgroundAtCoarseX",
+      "target": 113852,
+      "direct_call_sites": [
+        32518,
+        32528
+      ]
+    },
+    {
+      "label": "ClearSpriteSilhouette",
+      "target": 114416,
+      "direct_call_sites": [
+        53116,
+        53496
+      ]
+    },
+    {
+      "label": "OrBackgroundThroughSpriteMask",
+      "target": 114600,
+      "direct_call_sites": []
+    },
+    {
+      "label": "OrBackgroundAndTestSpriteContacts",
+      "target": 114806,
+      "direct_call_sites": [
+        52906,
+        53670
+      ]
+    },
+    {
+      "label": "RecordRestoreEntryAndComposePixels",
+      "target": 113686,
+      "direct_call_sites": [
+        113658
+      ]
+    },
+    {
+      "label": "ComposeMaskedPixels",
+      "target": 113702,
+      "direct_call_sites": [
+        113666
+      ]
+    },
+    {
+      "label": "RestoreMaskedBackgroundRows",
+      "target": 114012,
+      "direct_call_sites": [
+        114000
+      ]
+    },
+    {
+      "label": "IntersectCollisionBitplanes",
+      "target": 114106,
+      "direct_call_sites": [
+        50112
+      ]
+    }
+  ],
+  "indirect_callback": {
+    "call_address": 42444,
+    "register": "A6",
+    "bindings": [
+      {
+        "load": 42226,
+        "target": 113832
+      },
+      {
+        "load": 42268,
+        "target": 113406
+      }
+    ],
+    "rows": 3
+  },
+  "opcode_evidence": [
+    {
+      "runtime_address": 27732,
+      "hex": "3c3c0005",
+      "meaning": "HUD badges supply five rows"
+    },
+    {
+      "runtime_address": 47530,
+      "hex": "3c3c0017",
+      "meaning": "Shield columns supply 23 rows"
+    },
+    {
+      "runtime_address": 49874,
+      "hex": "3c3c000b",
+      "meaning": "Ball columns supply eleven rows"
+    },
+    {
+      "runtime_address": 49994,
+      "hex": "3c3c000b",
+      "meaning": "Ball collision caller also supplies eleven rows"
+    },
+    {
+      "runtime_address": 51442,
+      "hex": "3c3c0001",
+      "meaning": "Bomb kick strip supplies one row"
+    },
+    {
+      "runtime_address": 52902,
+      "hex": "3c3c0009",
+      "meaning": "Fragment contact mask supplies nine rows"
+    },
+    {
+      "runtime_address": 53112,
+      "hex": "3c3c0009",
+      "meaning": "Fragment clearing supplies nine rows"
+    },
+    {
+      "runtime_address": 53482,
+      "hex": "3c3c000a",
+      "meaning": "Bomb body clearing supplies ten rows"
+    },
+    {
+      "runtime_address": 53514,
+      "hex": "3c3c000d",
+      "meaning": "Bomb fuse painting supplies thirteen rows"
+    },
+    {
+      "runtime_address": 42216,
+      "hex": "3c3c0003",
+      "meaning": "High-score border callback receives three rows"
+    },
+    {
+      "runtime_address": 26114,
+      "hex": "21f8063c0640",
+      "meaning": "Frame publication resets cursor to newly selected list base"
+    },
+    {
+      "runtime_address": 37940,
+      "hex": "26c936c60246007f5346",
+      "meaning": "Fighter 0 records raw count, masks it, then decrements for drawing"
+    },
+    {
+      "runtime_address": 38196,
+      "hex": "26c936c60246007f5346",
+      "meaning": "Fighter 1 uses the same record/count sequence"
+    },
+    {
+      "runtime_address": 38458,
+      "hex": "26c936c60246007f5346",
+      "meaning": "Fighter 2 uses the same record/count sequence"
+    },
+    {
+      "runtime_address": 44652,
+      "hex": "52430c43003c6c000084",
+      "meaning": "Increment record index before rejecting index 60"
+    },
+    {
+      "runtime_address": 44662,
+      "hex": "201b6700007e321b67000078",
+      "meaning": "Zero destination or unmasked zero row word terminates the scan"
+    },
+    {
+      "runtime_address": 44674,
+      "hex": "0241007f",
+      "meaning": "Restore reader masks count to seven bits without a decrement"
+    },
+    {
+      "runtime_address": 44682,
+      "hex": "028200007ffe84fc00a0",
+      "meaning": "Convert masked flat destination offset to quotient/remainder"
+    },
+    {
+      "runtime_address": 44784,
+      "hex": "51c9ffca",
+      "meaning": "Restoration row loop uses the masked word directly as DBF counter"
+    },
+    {
+      "runtime_address": 44804,
+      "hex": "47eb0168",
+      "meaning": "Clear begins at list base plus 360"
+    },
+    {
+      "runtime_address": 44826,
+      "hex": "48e3ff8048e3ff8048e3ff8048e3ff8048e3ff8048e3ff8048e3ff8048e3ff8048e3ff8048e3ff80",
+      "meaning": "Ten stores of nine longwords clear exactly 360 bytes"
+    },
+    {
+      "runtime_address": 113406,
+      "hex": "48e7fffe",
+      "meaning": "Pixel-X drawing entry saves D0-D7/A0-A6"
+    },
+    {
+      "runtime_address": 113410,
+      "hex": "0281000001ff",
+      "meaning": "Pixel X normalization is modulo 512"
+    },
+    {
+      "runtime_address": 113418,
+      "hex": "0247000fe249",
+      "meaning": "Rotation is X AND 15, then halve X for shared addressing"
+    },
+    {
+      "runtime_address": 113426,
+      "hex": "48e7fffe",
+      "meaning": "Coarse-X drawing entry saves the same register set"
+    },
+    {
+      "runtime_address": 113430,
+      "hex": "0281000000ff",
+      "meaning": "Coarse X normalization is modulo 256"
+    },
+    {
+      "runtime_address": 113438,
+      "hex": "02470007de47",
+      "meaning": "Coarse rotation is twice X AND 7"
+    },
+    {
+      "runtime_address": 113444,
+      "hex": "028200000fff",
+      "meaning": "Painter normalizes Y to twelve bits"
+    },
+    {
+      "runtime_address": 113450,
+      "hex": "0c4200c8",
+      "meaning": "Normalized Y at least 200 is rejected"
+    },
+    {
+      "runtime_address": 113462,
+      "hex": "0c4300c9",
+      "meaning": "Bottom clipping uses signed comparison with 201"
+    },
+    {
+      "runtime_address": 113476,
+      "hex": "5346",
+      "meaning": "Painter converts row count to DBF count"
+    },
+    {
+      "runtime_address": 113480,
+      "hex": "c4fc00a0",
+      "meaning": "Display scanline stride is 160 bytes"
+    },
+    {
+      "runtime_address": 113484,
+      "hex": "024100f8",
+      "meaning": "Quantize coarse X to an eight-unit bucket"
+    },
+    {
+      "runtime_address": 113494,
+      "hex": "02427ffe",
+      "meaning": "Address offset low word is masked to $7FFE"
+    },
+    {
+      "runtime_address": 113500,
+      "hex": "93fc00000004",
+      "meaning": "Subtract four display bytes from destination"
+    },
+    {
+      "runtime_address": 113506,
+      "hex": "bafc0000",
+      "meaning": "A5 equal to zero chooses fixed edge masks"
+    },
+    {
+      "runtime_address": 113568,
+      "hex": "04430010c6fc0028",
+      "meaning": "Stencil row arithmetic uses (Y-16)*40"
+    },
+    {
+      "runtime_address": 113580,
+      "hex": "49f90001a324",
+      "meaning": "Stencil address is exactly $1A324, inside existing code bytes"
+    },
+    {
+      "runtime_address": 113588,
+      "hex": "23c900018934",
+      "meaning": "Successful coordinate setup publishes adjusted destination"
+    },
+    {
+      "runtime_address": 113594,
+      "hex": "2c7c00000000",
+      "meaning": "Mask-write pointer initially disabled"
+    },
+    {
+      "runtime_address": 113600,
+      "hex": "4a3806166700000642406028",
+      "meaning": "VBlank context clears D0 and bypasses secondary mask setup"
+    },
+    {
+      "runtime_address": 113612,
+      "hex": "4a79000096de",
+      "meaning": "Secondary mask capture flag"
+    },
+    {
+      "runtime_address": 113624,
+      "hex": "028500007ffe8afc00a0",
+      "meaning": "Secondary mask uses masked flat destination offset"
+    },
+    {
+      "runtime_address": 113644,
+      "hex": "dab9000096d8",
+      "meaning": "Add SecondaryMaskWritePtr"
+    },
+    {
+      "runtime_address": 113652,
+      "hex": "4a406700000a",
+      "meaning": "Nonzero D0 selects recording after VBlank override"
+    },
+    {
+      "runtime_address": 113674,
+      "hex": "42b900018934",
+      "meaning": "Rejected draw clears the shared destination result"
+    },
+    {
+      "runtime_address": 113680,
+      "hex": "4cdf7fff4e75",
+      "meaning": "Outer drawing entry restores every saved register"
+    },
+    {
+      "runtime_address": 113686,
+      "hex": "2678064026c936c6526bfffe21cb0640",
+      "meaning": "Six-byte append stores loop counter plus one and advances cursor"
+    },
+    {
+      "runtime_address": 113732,
+      "hex": "2814d9cd",
+      "meaning": "Load clipping/stencil word and advance by A5 per row"
+    },
+    {
+      "runtime_address": 113768,
+      "hex": "89964dee0028",
+      "meaning": "Optional silhouette capture ORs into one-bit rows, stride 40"
+    },
+    {
+      "runtime_address": 113826,
+      "hex": "51ceff824e75",
+      "meaning": "Compositor DBF and return"
+    },
+    {
+      "runtime_address": 113832,
+      "hex": "48e7fffe",
+      "meaning": "Masked restoration wrapper saves all ordinary registers"
+    },
+    {
+      "runtime_address": 113870,
+      "hex": "028200000fff",
+      "meaning": "Masked restoration normalizes Y to twelve bits"
+    },
+    {
+      "runtime_address": 113902,
+      "hex": "5346",
+      "meaning": "Masked restoration converts height to DBF count"
+    },
+    {
+      "runtime_address": 113932,
+      "hex": "028400007ffe06840002c5ca",
+      "meaning": "Background lookup uses masked flat offset plus $2C5CA"
+    },
+    {
+      "runtime_address": 113998,
+      "hex": "4845",
+      "meaning": "Swap the edge mask to match low-word-first rotation"
+    },
+    {
+      "runtime_address": 114006,
+      "hex": "4cdf7fff4e75",
+      "meaning": "Masked restoration restores the saved registers"
+    },
+    {
+      "runtime_address": 114028,
+      "hex": "eeb8c0854840",
+      "meaning": "Rotate low-word opacity, clip with swapped mask, then swap"
+    },
+    {
+      "runtime_address": 114176,
+      "hex": "5346",
+      "meaning": "R7 collision count decrement remains intact"
+    },
+    {
+      "runtime_address": 114416,
+      "hex": "0281000001ff",
+      "meaning": "Raw mask clear uses pixel-X normalization"
+    },
+    {
+      "runtime_address": 114430,
+      "hex": "028200000fff",
+      "meaning": "Raw mask clear normalizes Y to twelve bits"
+    },
+    {
+      "runtime_address": 114462,
+      "hex": "5346",
+      "meaning": "Raw mask clear decrements the supplied row count"
+    },
+    {
+      "runtime_address": 114560,
+      "hex": "70003010eeb8c08546804840",
+      "meaning": "Single-plane silhouette clear loop"
+    },
+    {
+      "runtime_address": 114614,
+      "hex": "0282000000ff",
+      "meaning": "OR-background helper instead normalizes Y to eight bits"
+    },
+    {
+      "runtime_address": 114646,
+      "hex": "5346",
+      "meaning": "OR-background helper decrements row count"
+    },
+    {
+      "runtime_address": 114744,
+      "hex": "70003010eeb8c0854840",
+      "meaning": "Single-plane OR mask loop"
+    },
+    {
+      "runtime_address": 114820,
+      "hex": "0282000000ff",
+      "meaning": "Contact/OR helper also normalizes Y to eight bits"
+    },
+    {
+      "runtime_address": 114852,
+      "hex": "5346",
+      "meaning": "Contact/OR helper decrements row count"
+    },
+    {
+      "runtime_address": 114956,
+      "hex": "028100007ffe82fc00a0",
+      "meaning": "Contact pointers use masked flat-offset conversion"
+    },
+    {
+      "runtime_address": 114976,
+      "hex": "2679000096cc2879000096d0",
+      "meaning": "Read the two active collision-mask pointers"
+    },
+    {
+      "runtime_address": 115002,
+      "hex": "2413c48086822414c4808882",
+      "meaning": "Accumulate separate body and second-mask overlaps"
+    },
+    {
+      "runtime_address": 115080,
+      "hex": "428342844e75",
+      "meaning": "Full rejection/no contact returns zero D3 and D4"
+    }
+  ],
+  "model_checks": {
+    "pixel_rotation_basis_cases": 8192,
+    "coarse_pixel_equivalence_cases": 256,
+    "positive_height_clipping_cases": 1638400,
+    "zero_height_body_count": 65536,
+    "pixel_compositing_cases": 512,
+    "clear_then_or_truth_table_cases": 8,
+    "or_only_counterexample": {
+      "old": 1,
+      "background": 0,
+      "mask": 1,
+      "or_only_result": 1,
+      "masked_copy_result": 0
+    },
+    "flat_to_mask_cases": 134400,
+    "flat_to_mask_non_geometric_cases": [
+      {
+        "delta": 120,
+        "cases": 6368
+      },
+      {
+        "delta": 8288,
+        "cases": 32
+      }
+    ],
+    "restoration_row_examples": [
+      {
+        "stored_row_word": 0,
+        "terminates": true,
+        "restoration_rows": null
+      },
+      {
+        "stored_row_word": 1,
+        "terminates": false,
+        "restoration_rows": 2
+      },
+      {
+        "stored_row_word": 5,
+        "terminates": false,
+        "restoration_rows": 6
+      },
+      {
+        "stored_row_word": 7,
+        "terminates": false,
+        "restoration_rows": 8
+      },
+      {
+        "stored_row_word": 9,
+        "terminates": false,
+        "restoration_rows": 10
+      },
+      {
+        "stored_row_word": 11,
+        "terminates": false,
+        "restoration_rows": 12
+      },
+      {
+        "stored_row_word": 12,
+        "terminates": false,
+        "restoration_rows": 13
+      },
+      {
+        "stored_row_word": 23,
+        "terminates": false,
+        "restoration_rows": 24
+      },
+      {
+        "stored_row_word": 50,
+        "terminates": false,
+        "restoration_rows": 51
+      },
+      {
+        "stored_row_word": 127,
+        "terminates": false,
+        "restoration_rows": 128
+      },
+      {
+        "stored_row_word": 128,
+        "terminates": false,
+        "restoration_rows": 1
+      },
+      {
+        "stored_row_word": 200,
+        "terminates": false,
+        "restoration_rows": 73
+      },
+      {
+        "stored_row_word": 33025,
+        "terminates": false,
+        "restoration_rows": 2
+      }
+    ],
+    "restoration_prefix_cases": 62,
+    "scope": "Counter/bit/coordinate models only; no execution, cycle timing or observed gameplay assertion"
+  },
+  "caveats": [
+    "Established Blit/Blitter label spellings are retained; these helpers perform CPU memory operations, not hardware Blitter programming.",
+    "Models check the stated static contracts; they do not emulate caller scheduling, interrupts, clipping visibility or gameplay outcomes.",
+    "The fixed-mask conversion has a 120-byte left-edge discrepancy from naive geometric mask addressing for Y>=1; raw arithmetic is retained without declaring a demonstrated gameplay defect.",
+    "Zero input height is not rejected before DBF; if other clipping permits it, the loop body executes 65536 times.",
+    "A restoration list's cleared prefix has 60 slots, but the consumer handles at most 59 and appenders have no capacity check.",
+    "Extra restoration rows and original flag bits are preserved without assigning intent.",
+    "No decoded direct caller of OrBackgroundThroughSpriteMask is identified; its body is still audited.",
+    "The R7 eleven-row collision caller and true stencil alias $1A324 remain unchanged."
+  ]
+}

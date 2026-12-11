@@ -1,0 +1,108 @@
+; R62 naming and uncertainty audit.
+; Names describe established address, width, producer or physical layout.
+; An Unresolved prefix is a deliberate limit, not a placeholder for a guess.
+
+LABEL UnresolvedStartupWord062C $0000062C
+LABEL UnresolvedBonusByte08DA $000008DA
+LABEL UnresolvedSessionByte0903 $00000903
+LABEL UnresolvedSceneryByte1885A $0001885A
+LABEL UnresolvedSceneryByte1885B $0001885B
+LABEL UnresolvedSceneryByte1885C $0001885C
+LABEL SceneryGroupDefaultByte $0001885D
+SYMBOL PrimaryContactMaskBufferA $00066E20
+SYMBOL TitlePreviewCaptureMaskBase $00067FA0
+SYMBOL PrimaryContactMaskBufferB $00068E20
+SYMBOL SecondaryContactMaskBufferA $0006AE20
+SYMBOL SecondaryContactMaskBufferB $0006CE20
+SYMBOL FramebufferABaseMinus2 $0006FFFE
+SYMBOL FramebufferA $00070000
+SYMBOL FramebufferAPlus2 $00070002
+SYMBOL FramebufferAPlane3Base $00070078
+SYMBOL FramebufferAPlane0Row16 $00070A00
+SYMBOL TitlePanelScreenBase $0007190A
+SYMBOL TitleCardPlane0Row61 $0007262A
+SYMBOL TitleCardPlane1Row61 $00072652
+SYMBOL TitleCardPlane2Row61 $0007267A
+SYMBOL TitleCardPlane3Row61 $000726A2
+SYMBOL TitleCreditsScreenBase $000726CA
+SYMBOL FramebufferALeftFoamBase $000730C0
+SYMBOL FramebufferARightFoamBase $000730D6
+SYMBOL FramebufferAPairedFoamBase $000732BA
+SYMBOL FramebufferAPairedFoamMirrorBase $00073DED
+SYMBOL TitleCardPlane2Row99 $00073E3A
+SYMBOL TitleCardPlane0Row100 $00073E8A
+SYMBOL TitleCardPlane2Row100 $00073EDA
+SYMBOL TitleLowerCreditsScreenBase $00073FCA
+SYMBOL TitleCardPlane0Row138 $0007564A
+SYMBOL TitleCreditsLowerClearBase $0007582A
+SYMBOL FramebufferAEnd $00077D00
+SYMBOL FramebufferBBaseMinus2 $00077FFE
+SYMBOL FramebufferB $00078000
+SYMBOL FramebufferBPlane0Row16 $00078A00
+SYMBOL FramebufferBLeftFoamBase $0007B0C0
+SYMBOL FramebufferBRightFoamBase $0007B0D6
+SYMBOL FramebufferBPairedFoamBase $0007B2BA
+SYMBOL FramebufferBPairedFoamMirrorBase $0007BDED
+SYMBOL StartupDiskCheckFailedMinus2000 $FFFFFE4A
+
+COMMENT $00062C UnresolvedStartupWord062C is an address-and-width name, not a guessed role.
+COMMENT $00062C Startup clears both bytes. Computed random reads can sample them, but no
+COMMENT $00062C dedicated field-specific consumer is established.
+COMMENT $0008DA UnresolvedBonusByte08DA names the one byte written at this address.
+COMMENT $0008DA Ball-bonus setup stores 3. The neighboring reserved byte does not make this
+COMMENT $0008DA a word-sized field, and no dedicated reader is established.
+COMMENT $000903 UnresolvedSessionByte0903 is explicitly cleared before the first round. The
+COMMENT $000903 occupancy map starts at $904. Generic random sampling does not make this
+COMMENT $000903 byte part of that map or establish its purpose.
+BANNER $00117C FAILED DISK STATUS SELECTS SPECIAL AUXILIARY MESSAGE 24
+BANNER $00117C A failed startup check can select message 24 while fighting. The later
+BANNER $00117C renderer has a code-writing path; its screen result and timing have not been
+BANNER $00117C reproduced. StartupDiskCheckFailedMinus2000 is the signed value $FFFFFE4A.
+BANNER $00117C LEA with .W sign-extends $FE4A; displacement 2000 then reaches
+BANNER $00117C StartupDiskCheckFailed at $61A. This is an address expression, not storage.
+BANNER $00117C The compare also requires FightTimeBcd=$26. A nonzero result stores hold=200
+BANNER $00117C and ID=24; this may repeat while the time remains $26.
+BANNER $001CD6 COPY THE BACKGROUND TO BOTH PHYSICAL FRAMEBUFFERS
+BANNER $001CD6 FramebufferA is $70000 and FramebufferB is $78000. Each stores 200
+BANNER $001CD6 interleaved four-plane rows, 32,000 bytes in total. A/B identifies physical
+BANNER $001CD6 memory, not current display or drawing ownership. Input: none. Each source
+BANNER $001CD6 word is copied once to each framebuffer. Return: A0=$342CA,
+BANNER $001CD6 A1=FramebufferB+$7D00, A2=FramebufferAEnd, D0.W=$FFFF with the upper word
+BANNER $001CD6 retained. Contact buffers are unchanged.
+BANNER $00255E CLEAR TITLE HISTORY IN A REUSED MASK BUFFER
+BANNER $00255E PrimaryContactMaskBufferB begins at $68E20 and is reused here for title
+BANNER $00255E history. Its physical name does not claim exclusive ownership. Clear sixteen
+BANNER $00255E 800-byte large slots and sixteen 200-byte small slots. D7=$0FA0 with DBF
+BANNER $00255E writes 4,001 longwords: 16,004 bytes, four beyond the 16,000-byte useful
+BANNER $00255E history area. The reflected banks in FramebufferB were already cleared.
+BANNER $00562E TITLE-CARD FIXED SCREEN COORDINATES
+BANNER $00562E The plane-row symbols name exact locations in FramebufferA at x=80 pixels.
+BANNER $00562E They are aliases into one screen, not separately allocated buffers. Pass one
+BANNER $00562E shifts plane 1 from row 61; pass two shifts plane 3 from row 61.
+BANNER $0096E0 CLEAR FOUR PHYSICAL CONTACT-MASK BUFFERS
+BANNER $0096E0 Primary A/B and secondary A/B each store one 320-by-200 one-bit image: 8,000
+BANNER $0096E0 bytes at forty bytes per row. Read/write ownership can alternate; A/B
+BANNER $0096E0 identifies physical storage only. Title presentation can temporarily reuse
+BANNER $0096E0 part of PrimaryContactMaskBufferB.
+BANNER $01885A UNRESOLVED SCENERY STORAGE: FOUR ADDRESS-BASED NAMES
+BANNER $01885A The names at $1885A..$1885C state only address and width; no dedicated
+BANNER $01885A readers are established. $1885D records its known table producer, not a
+BANNER $01885A purpose. Adjacency to active scenery fields does not make one record.
+COMMENT $01885A Cleared during basic-event placement; no dedicated read is established.
+COMMENT $01885B First byte of a reset-only unresolved pair; no dedicated read is
+COMMENT $01885B established.
+COMMENT $01885C Second byte of the same unresolved pair; no dedicated read is established.
+COMMENT $01885D Stores BasicSceneryGroupDefaults[group]; all four loaded entries are zero.
+COMMENT $01885D No dedicated reader or gameplay purpose is established.
+BANNER $018F44 DRAW AND RELOCATE WATER FOAM AT FIXED SCREEN ADDRESSES
+BANNER $018F44 The left, right, paired and mirror symbols are exact aliases inside
+BANNER $018F44 FramebufferA and FramebufferB; they are not separate allocations. Write
+BANNER $018F44 eight state-controlled patterns to both physical screens. A mark selects a
+BANNER $018F44 new table position only when the byte just written is zero. This path uses
+BANNER $018F44 water phases and MasterVBlankTick and makes no random call.
+BANNER $01976C LOCATE A SPIDER WORD IN BOTH PHYSICAL FRAMEBUFFERS
+BANNER $01976C FramebufferABaseMinus2 and FramebufferBBaseMinus2 are deliberate pre-base
+BANNER $01976C anchors. Adding the computed offset reaches the same word in both screens.
+BANNER $01976C The minus-two address is not a header, guard byte or separate allocation.
+
+END

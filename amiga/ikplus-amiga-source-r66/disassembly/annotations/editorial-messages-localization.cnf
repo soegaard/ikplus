@@ -1,0 +1,278 @@
+; Current explanation of scene messages, auxiliary text, placement and language tables.
+; Comments only: no labels, boundaries, instructions or stored data.
+; Detailed historical evidence remains in the subject reports and research history.
+
+BANNER $000632 LANGUAGE SELECTION WORD
+BANNER $000632 Zero selects the English tables. Any nonzero word selects German where the
+BANNER $000632 calling routine checks this field. Scene text, auxiliary Help text, fighter
+BANNER $000632 names, belt names and fixed headings use separate language-dependent tables.
+
+
+
+
+COMMENT $00087E The three end columns are already stored when this third span byte is
+COMMENT $00087E replaced with ten.
+
+
+
+BANNER $001ECE GATE AUXILIARY TEXT IN A FIGHT FRAME
+BANNER $001ECE Draw auxiliary text only while the signed timer is greater than 20. Palette
+BANNER $001ECE index $0F is drawn before the floor-shadow filter. Other colors are drawn
+BANNER $001ECE after filtering, with the small-glyph edge mask set to $FFFF.
+
+BANNER $001F08 DRAW COLOR-$0F AUXILIARY TEXT BEFORE SHADOW FILTERING
+BANNER $001F08 The fight-frame caller has already required a signed timer above 20. Among
+BANNER $001F08 the declared messages, ID $13 uses palette index $0F. The value is a palette
+BANNER $001F08 index; it is not a fixed RGB color.
+
+COMMENT $001F0E Apply the floor-shadow filter, then continue to the common frame-publication
+COMMENT $001F0E path.
+
+BANNER $001F1C INTERPRET ONE AUXILIARY MESSAGE
+BANNER $001F1C Mask the ID to 0..31, select its color and language-dependent pointer, then
+BANNER $001F1C draw a small-font stream. $9B ends; $9C starts the next 40-cell row;
+BANNER $001F1C $00..$14 advance that many cells; $20 advances one cell; $9F/$A0 insert the
+BANNER $001F1C eight-glyph belt names for player slots 0 and 1. Other bytes select
+BANNER $001F1C small-font glyph (byte-$30) AND $3F. This is not the scene-message grammar.
+
+COMMENT $001F20 The five-bit mask permits IDs 0..31. The German table contains only 24
+COMMENT $001F20 pointers.
+
+COMMENT $001F32 Scaled offset $60 is ID 24. Test its special path before choosing a language
+COMMENT $001F32 table.
+
+COMMENT $001F3A ID 24 enters the special write loop when the signed timer is 50 or less.
+
+BANNER $001F46 SPECIAL ID-24 WRITE LOOP — PRESERVE THE ORIGINAL CODE
+BANNER $001F46 A0 begins at $2484 and D0.W is $0060. The loop writes D0.L to successive
+BANNER $001F46 longwords while subtracting one from the longword at $1366. That address
+BANNER $001F46 covers instruction bytes, not a declared counter. Later writes also reach
+BANNER $001F46 loaded code. Do not describe this as a normal text effect or assume
+BANNER $001F46 completion.
+
+COMMENT $001F48 The first subtraction changes code bytes $4E7533FC to $4E7533FB.
+
+COMMENT $001F62 Use the English table when UseGermanText is zero, otherwise the German
+COMMENT $001F62 table. German IDs 24..31 read the following metadata/text because there is
+COMMENT $001F62 no local bounds check.
+
+COMMENT $001F6A A null pointer cancels the auxiliary timer and message ID, then returns.
+
+COMMENT $001FE0 Command $A0 derives player slot 1's belt rank from its two high packed-BCD
+COMMENT $001FE0 score bytes.
+
+COMMENT $001FFE The small painter masks the derived font index with $3F; auxiliary byte $5F
+COMMENT $001FFE therefore selects glyph 47.
+
+
+BANNER $0020B2 AUXILIARY MESSAGE STREAMS
+BANNER $0020B2 Streams use cell movement and the five-row small font. Nine leading $9C
+BANNER $0020B2 tokens move Help and belt text near the bottom of the screen. Here $0A means
+BANNER $0020B2 advance ten cells; it does not insert a ranked fighter name.
+
+BANNER $00246C UNREFERENCED TERMINATED AUXILIARY STRING
+BANNER $00246C This separate stream says MUST BE TYPED 4 TIMES and ends at $2482. No
+BANNER $00246C pointer-table entry or complete stored address selects $246C. Keep it
+BANNER $00246C separate from the preceding ID-24 stream and do not claim a live command.
+
+COMMENT $002483 One zero alignment byte follows the unreferenced stream; it is not the
+COMMENT $002483 stream terminator.
+
+BANNER $007E32 UPDATE AND DRAW THE CURRENT SCENE MESSAGE
+BANNER $007E32 A negative requested ID suppresses the message. When that ID changes,
+BANNER $007E32 restore the old message area in both buffers. A changed ID below 40 loads
+BANNER $007E32 its width and may choose a new speaker position. Drawing the panel, text and
+BANNER $007E32 speaker uses three separate paths.
+
+BANNER $007E5E HANDLE AN UNCHANGED OR CHANGED NONNEGATIVE ID
+BANNER $007E5E An unchanged ID goes directly to drawing and keeps the existing placement. A
+BANNER $007E5E changed ID is cached first, then IDs 40 and above restore/suppress instead
+BANNER $007E5E of selecting width and text tables.
+
+COMMENT $007E86 For German text, use the German width table. The stored width later gains
+COMMENT $007E86 two panel-border cells.
+
+COMMENT $007EAA Choose a new speaker column only when no scene message is currently visible.
+
+COMMENT $007EB0 Reload forty possible decoration allocations; this is not a forty-frame
+COMMENT $007EB0 timer.
+
+BANNER $007EE4 RESTORE THE MESSAGE POINTER IN BOTH BUFFERS
+BANNER $007EE4 Use the seven-row pointer graphic as an opacity mask at coarse X
+BANNER $007EE4 4*MessageSpeakerColumn+19 and Y=138. Restore the display buffer first, then
+BANNER $007EE4 the drawing buffer. The full 21-row message band is restored separately.
+
+BANNER $007F18 DRAW THE MESSAGE POINTER
+BANNER $007F18 Draw the same seven-row graphic into the current drawing buffer at coarse X
+BANNER $007F18 4*MessageSpeakerColumn+19 and Y=138. D0=1 enables normal restoration-list
+BANNER $007F18 recording for this foreground object.
+
+BANNER $007F44 CHOOSE A SPEAKER COLUMN
+BANNER $007F44 Mode 6 uses fixed column 34. Otherwise clear a 40-byte occupancy map, mark
+BANNER $007F44 the three fighter spans, keep the first longest free run, adjust a run
+BANNER $007F44 shorter than six cells, and then place the text from the chosen speaker
+BANNER $007F44 column.
+
+COMMENT $007F56 Mode 6 fixes the speaker at column 34 and skips the occupancy search.
+
+COMMENT $007F6C Clear exactly forty occupancy bytes, from index 39 down through index 0.
+
+COMMENT $007F76 Only decoration phase slots 5..0 are seeded here; slots 6 and 7 keep their
+COMMENT $007F76 current values.
+
+COMMENT $007F7A Seed each visited decoration phase with slot AND 3.
+
+COMMENT $00803A Apply this edge correction to fighter slot 2 specifically; it is not a
+COMMENT $00803A search for the leftmost fighter.
+
+BANNER $00804A MARK THE THREE FIGHTER SPANS
+BANNER $00804A For slots 0, 1 and 2, step from the stored start to the exclusive end and
+BANNER $00804A write slot+1 in the occupancy map. Start/end calculations use fighter X,
+BANNER $00804A pose edge span and facing. The loop uses signed byte comparisons.
+
+COMMENT $008056 The signed upper test is not a complete clipping rule for arbitrary raw
+COMMENT $008056 state.
+
+BANNER $00808E FIND THE FIRST LONGEST FREE RUN
+BANNER $00808E A zero map byte extends the current run. An occupied byte compares that run
+BANNER $00808E with the saved best. Store only a strictly longer run, so equal lengths keep
+BANNER $00808E the earlier start. At column 40, compare the trailing run without reading
+BANNER $00808E cell 40.
+
+COMMENT $00809A Equal-length runs do not replace the saved result; the first longest run
+COMMENT $00809A wins.
+
+COMMENT $0080C0 At column 40, flush the trailing free run once without reading past the map.
+
+COMMENT $0080CA A saved run of at least six cells uses normal centering. Shorter runs enter
+COMMENT $0080CA the neighbor-adjustment path.
+
+BANNER $0080D6 ADJUST A NARROW FREE RUN
+BANNER $0080D6 Inspect the neighboring occupancy bytes and move the saved start inward,
+BANNER $0080D6 then clear the saved length before final placement. Arithmetic wraps as
+BANNER $0080D6 bytes and comparisons are signed. No ordinary-play witness for this path is
+BANNER $0080D6 established.
+
+COMMENT $0080DA SUBQ.B changes only D2.B. With the cleared high byte, underflow gives word
+COMMENT $0080DA $00FF; BMI runs before the map load.
+
+COMMENT $008132 For a nonzero run length, add (length-6)>>1. A cleared narrow-run length
+COMMENT $008132 contributes zero.
+
+COMMENT $008146 The fixed mode-6 path joins here before the common text-left-column
+COMMENT $008146 calculation.
+
+COMMENT $00815E Signed speaker-column tests split left, centered and right-edge text
+COMMENT $00815E placement at columns 10 and 27.
+
+COMMENT $00818E Return after storing the speaker and text-left columns; drawing happens
+COMMENT $00818E later.
+
+BANNER $008190 MESSAGE-SPEAKER POSE CYCLE
+BANNER $008190 The four phases are poses $46,$47,$48,$47. MessageSpeakerPoseBias adds
+BANNER $008190 either $00 or $0C. The bias changes pose IDs; it is not a color value.
+
+BANNER $008194 DRAW THE MESSAGE SPEAKER BY BORROWING FIGHTER SLOT 0
+BANNER $008194 Save slot 0 pose, facing and X. Select the base or animated speaker pose,
+BANNER $008194 force facing zero, draw at coarse X=4*column+20, then restore the three
+BANNER $008194 saved bytes. This is a temporary drawing substitution, not a move or
+BANNER $008194 fighter-state update.
+
+COMMENT $0081C8 The message-indexed animation flag is separate from the four pose-cycle
+COMMENT $0081C8 bytes.
+
+BANNER $00825A ANIMATE SMALL MARKS AROUND THE SPEAKER
+BANNER $00825A Visit eight decoration slots. A free slot consumes one allocation, samples
+BANNER $00825A independent X/Y tables and starts at phase 3. Existing phases count down
+BANNER $00825A before drawing. The allocation budget counts new marks; it is not elapsed
+BANNER $00825A time.
+
+COMMENT $00827A Visit slots 7 down to 0, including the two slots not seeded by the placement
+COMMENT $00827A routine.
+
+COMMENT $00829A Choose X from the first 32 table bytes; the byte at $8238 is outside this
+COMMENT $00829A selection.
+
+COMMENT $0082A8 Choose Y independently from $8239..$8258; the byte at $8259 is outside this
+COMMENT $0082A8 selection.
+
+COMMENT $0082B6 An existing nonzero phase decrements before drawing; a newly allocated phase
+COMMENT $0082B6 3 does not.
+
+BANNER $00834C ENGLISH SCENE-MESSAGE STREAMS
+BANNER $00834C These streams provide result text, prompts and bonus/high-score messages.
+BANNER $00834C $0A/$0B/$0C insert the fighters ranked first, second and third. $40 is the
+BANNER $00834C font blank glyph. Keep the stored spelling and token bytes unchanged.
+
+
+COMMENT $0089FE Forty-eight speaker-animation flag bytes are stored; normal scene-message
+COMMENT $0089FE IDs use only 0..39.
+
+BANNER $008A2E INTERPRET ONE SCENE-MESSAGE STREAM
+BANNER $008A2E Select the English or German pointer, then read byte tokens until $9B or
+BANNER $008A2E byte offset $80. $01..$09 draw that many blanks; $0A..$0C insert ranked
+BANNER $008A2E names; $30..$5E draw font glyphs; $9A/$9E select double/normal height; $9C
+BANNER $008A2E starts the next line; $9D draws two BCD digits. Other bytes are consumed
+BANNER $008A2E with no draw.
+
+COMMENT $008A42 If the cached ID is at least 40, use width three and restore the current
+COMMENT $008A42 band before pointer selection.
+
+COMMENT $008A92 Use GermanSceneMessagePointers when UseGermanText is nonzero.
+
+COMMENT $008AE0 Resolve a name token through FighterStandings, then select that fighter
+COMMENT $008AE0 slot's name, length and color.
+
+COMMENT $008B08 Use the fighter name color only while drawing the substituted name; restore
+COMMENT $008B08 the message color afterwards.
+
+COMMENT $008B20 For German text, change only the character base to GermanFighterNames; the
+COMMENT $008B20 original length/offset arrays remain in use.
+
+COMMENT $008B4C The upper glyph bound is exclusive: encoded $5F is consumed but not drawn,
+COMMENT $008B4C even though the font stores an umlaut glyph there.
+
+COMMENT $008B6E A leading $9A also saves the current line and selects line 3; a later $9A
+COMMENT $008B6E changes height only.
+
+COMMENT $008BB8 A line token at signed line 3 or above changes no line/column state, but the
+COMMENT $008BB8 stream offset still advances.
+
+COMMENT $008BC6 Draw two BCD cells: a zero high nibble becomes a blank, then draw the low
+COMMENT $008BC6 nibble.
+
+COMMENT $008BFC The remaining recognized control token is $9E, which restores normal
+COMMENT $008BFC source-row height.
+
+COMMENT $008C00 Consume an unrecognized token without drawing or changing the text column.
+
+COMMENT $008C04 For a leading $9E, restore the saved line as well as normal height; later
+COMMENT $008C04 $9E tokens change height only.
+
+COMMENT $008C1A Stop if the byte offset reaches $80. All cataloged scene streams reach their
+COMMENT $008C1A $9B terminator first.
+
+BANNER $01B340 GERMAN SCENE-MESSAGE STREAMS
+BANNER $01B340 These streams use the same interpreter as English. The stored font has an
+BANNER $01B340 umlaut at encoded $5F, but the scene interpreter accepts only $30..$5E, so
+BANNER $01B340 $5F is skipped without advancing the column. A stored $21 is also skipped.
+BANNER $01B340 Do not silently repair the displayed text in the source comments.
+
+BANNER $01B844 GERMAN SCENE WIDTHS
+BANNER $01B844 The first forty bytes correspond to accepted IDs 0..39. Two following zero
+BANNER $01B844 bytes are padding. The update routine adds two cells for the panel borders.
+
+
+
+BANNER $01BA04 GERMAN FIGHTER NAMES AND COPIED METADATA
+BANNER $01BA04 German name substitution uses the character bytes WEISS, ROT and BLAU. The
+BANNER $01BA04 nearby copied length, offset and color arrays are stored data, but the
+BANNER $01BA04 reviewed scene-name path continues to use the original arrays at
+BANNER $01BA04 $8324/$8327/$8339.
+
+BANNER $01BA3E GERMAN BELT-NAME RECORDS
+BANNER $01BA3E Twenty-four fixed records contain eight glyph bytes each, with no
+BANNER $01BA3E terminator. The belt-rank routine selects one record. Here $3C is a dot and
+BANNER $01BA3E $5F draws the umlaut through the small-font painter. English uses the same
+BANNER $01BA3E 24-by-8 layout.
+

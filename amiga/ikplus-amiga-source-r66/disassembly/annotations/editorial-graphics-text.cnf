@@ -1,0 +1,211 @@
+; Current explanation of packed artwork, text drawing and shared CPU sprite services.
+; Comments only: no labels, boundaries, instructions or stored data.
+; Detailed proofs and older wording remain in the subject reports and research history.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BANNER $007C32 DRAW ONE 8-BY-8 HUD GLYPH IN BOTH FRAMEBUFFERS
+BANNER $007C32 D0 selects one of 64 glyphs, D1 selects a 40-column cell and HudTextColor
+BANNER $007C32 selects a palette index. The routine replaces all four plane bytes for each
+BANNER $007C32 of eight rows in both fixed framebuffers. It preserves D0-D7/A0-A3.
+
+BANNER $007C36 CALCULATE THE HUD CELL ADDRESS
+BANNER $007C36 Mask the cell to ten bits. The byte offset is 1280*(cell/40)+(cell mod 40).
+BANNER $007C36 Use fixed buffers $78000 and $70000. The mask selects an address; it is not
+BANNER $007C36 a vertical clipping check for the final 24 cell values.
+
+BANNER $007C64 SELECT THE HUD GLYPH AND FOUR PLANE COLOR MASKS
+BANNER $007C64 Mask the glyph to six bits and select its eight bytes in Font8x8Rows. Mask
+BANNER $007C64 the color to four bits and load one word mask for each display plane.
+
+BANNER $007C86 REPLACE ONE HUD GLYPH ROW IN BOTH BUFFERS
+BANNER $007C86 For each plane, write sourceRow AND colorMask. Source zero bits therefore
+BANNER $007C86 become palette index zero; this painter replaces the whole eight-pixel cell.
+BANNER $007C86 Advance both destinations by one 160-byte scanline.
+
+COMMENT $007CC0 Restore the saved longword registers after all eight glyph rows are written.
+
+BANNER $008C2A DRAW ONE FIVE-ROW SCENE-MESSAGE GLYPH
+BANNER $008C2A D0.B is the $30-based character code. Draw into the current framebuffer at
+BANNER $008C2A SceneMessageLine and SceneMessageColumn. Set font bits take the selected
+BANNER $008C2A palette index; zero font bits leave the existing picture unchanged.
+
+BANNER $008C32 SAVE THE GLYPH INPUTS AFTER DECODING THE CHARACTER BYTE
+BANNER $008C32 The subtraction from D0.B has already happened. The following word multiply
+BANNER $008C32 uses D0.W, so intended callers keep bits 8..15 clear. The painter itself
+BANNER $008C32 does not check the 48-record font range.
+
+BANNER $008C3A LOCATE THE SCENE GLYPH SOURCE AND DESTINATION
+BANNER $008C3A Choose one of four message-line offsets, add DrawFramebufferPtr and the
+BANNER $008C3A six-bit column, then select five bytes from Font8x5Rows. Load four color
+BANNER $008C3A masks from PlanarTextColorMasks. Intended callers clear D0.W and D1.W first.
+
+BANNER $008C7C PAINT ONE SOURCE ROW, WITH OPTIONAL DOUBLE HEIGHT
+BANNER $008C7C Paint the font byte once. If SceneMessageDoubleHeight is nonzero, paint the
+BANNER $008C7C same byte again on the next scanline. The flag is reread for every source
+BANNER $008C7C row.
+
+COMMENT $008C96 Advance to the next of five source rows and repeat until all are painted.
+
+COMMENT $008C9E Advance the message column once, restore D0-D2 and return.
+
+BANNER $008CA8 DRAW THE 21-SCANLINE MESSAGE PANEL
+BANNER $008CA8 Use SceneMessageWidth and SceneMessageLeftColumn to paint a tapered left
+BANNER $008CA8 edge, filled interior columns and a tapered right edge. Accepted widths are
+BANNER $008CA8 3..129; ordinary tables use 15..21. Then draw the separate pointer sprite
+BANNER $008CA8 below.
+
+COMMENT $008CD6 Paint the left edge as 1 row of $01, 19 rows of $03 and 1 row of $01.
+
+COMMENT $008D06 Advance one byte column and fill all eight pixels for 21 scanlines.
+
+COMMENT $008D24 Paint the matching right edge with masks $80, $C0 and $80.
+
+
+COMMENT $008D76 For each plane compute (old AND NOT mask) OR (mask AND colorMask).
+
+BANNER $008DC2 RESTORE THE ROW-PAINTER INPUT WORDS
+BANNER $008DC2 MOVEM.W restores D0-D3 with sign extension. Their low words survive, but
+BANNER $008DC2 their old upper words do not. A0 remains advanced by 160 bytes for every
+BANNER $008DC2 row.
+
+BANNER $008DC8 RESTORE THE MESSAGE BAND IN THE CURRENT DRAWING BUFFER
+BANNER $008DC8 This wrapper copies the prepared background over scanlines 117..137 and
+BANNER $008DC8 returns.
+
+BANNER $008DD0 COPY THE FULL-WIDTH MESSAGE BAND FROM THE BACKGROUND
+BANNER $008DD0 Copy 21 complete 160-byte rows from BackgroundBitmap+$4920 to the current
+BANNER $008DD0 drawing buffer at the same offset. Preserve D0-D7/A0-A6. No restore-list
+BANNER $008DD0 entry or collision-mask update is made.
+
+COMMENT $008DEA Copy four 40-byte plane spans, then advance both pointers by one scanline.
+
+
+
+
+BANNER $00A5D6 DRAW ONE SMALL GLYPH IN BOTH FIXED BUFFERS
+BANNER $00A5D6 Save D0-D7/A0-A3, select $78000 and $70000, then join the shared five-row
+BANNER $00A5D6 painter. This path keeps initials, ranks, belts and scores in both buffers.
+
+BANNER $00A5E8 DRAW ONE SMALL GLYPH IN THE CURRENT BUFFER
+BANNER $00A5E8 Save D0-D7/A0-A3 and use DrawFramebufferPtr for both destination pointers.
+BANNER $00A5E8 The shared painter writes the same byte twice to that one buffer.
+
+BANNER $00A5F4 PREPARE THE SHARED SMALL-GLYPH PAINTER
+BANNER $00A5F4 Add the unsigned cell increment to SmallTextCellBase, mask the result to ten
+BANNER $00A5F4 bits and locate the five-row glyph and four plane color masks. Apply the
+BANNER $00A5F4 additional signed SmallTextVerticalByteOffset to both destinations.
+
+BANNER $00A654 COMPOSE ONE SMALL-GLYPH ROW
+BANNER $00A654 Inside glyph bits, replace each plane with the selected color. Outside them,
+BANNER $00A654 keep the old byte. An optional edge term from SmallGlyphEdgeHighlightMask is
+BANNER $00A654 ORed into every plane. Paint five rows, advancing one scanline each time.
+
+BANNER $01BAFE DRAW A MASKED OBJECT: PIXEL-X ENTRY
+BANNER $01BAFE D1 is pixel X modulo 512. Save all general registers, derive the 0..15 bit
+BANNER $01BAFE rotation, convert X to the shared word-column form and join the common
+BANNER $01BAFE painter. This is CPU drawing; it does not program the Amiga hardware
+BANNER $01BAFE Blitter.
+
+BANNER $01BB12 DRAW A MASKED OBJECT: COARSE-X ENTRY
+BANNER $01BB12 D1 is an eight-bit X in two-pixel units. Save all general registers and use
+BANNER $01BB12 rotation 2*(X AND 7). Small scenery, bonus objects and UI pieces use this
+BANNER $01BB12 path.
+
+BANNER $01BB24 CLIP THE MASKED OBJECT AND CALCULATE ITS DESTINATION
+BANNER $01BB24 Normalize Y to 12 bits and reject Y>=200. Clip a positive height at row 199,
+BANNER $01BB24 convert it to a DBF count, and calculate the four-plane destination address.
+BANNER $01BB24 The public entries preserve the caller's original registers.
+
+COMMENT $01BB44 Convert the clipped row count to DBF form. A zero input height is not
+COMMENT $01BB44 guarded.
+
+COMMENT $01BB5C Start four bytes left so a rotated 16-bit source can span two destination
+COMMENT $01BB5C words.
+
+BANNER $01BB6A SELECT A FIXED HORIZONTAL CLIP MASK
+BANNER $01BB6A With no scenery stencil, use left, interior or right masks from the X
+BANNER $01BB6A bucket. Reject objects wholly outside the accepted 16..351 pixel range.
+
+COMMENT $01BB88 Select the right-edge mask for pixel X 336..351; reject X>=352.
+
+BANNER $01BBA0 SELECT THE OPTIONAL SCENERY STENCIL
+BANNER $01BBA0 A nonzero A5 bypasses the fixed edge masks. Locate SceneryScreenStencil
+BANNER $01BBA0 using Y-16 and coarse X, then advance the stencil by the caller-supplied A5
+BANNER $01BBA0 each row. The stencil base intentionally overlaps the preceding instruction
+BANNER $01BBA0 bytes.
+
+BANNER $01BBB4 SELECT OPTIONAL CONTACT CAPTURE AND RESTORE RECORDING
+BANNER $01BBB4 Publish the adjusted destination in LastSpriteDrawAddress. VBlank drawing
+BANNER $01BBB4 disables both restore-list recording and secondary-mask capture. Outside
+BANNER $01BBB4 VBlank, those two features are selected independently.
+
+COMMENT $01BBCC If secondary-mask capture is enabled, calculate its one-plane destination.
+
+BANNER $01BBD6 MAP A FOUR-PLANE DISPLAY OFFSET TO A ONE-PLANE CONTACT IMAGE
+BANNER $01BBD6 Use 40*floor(offset/160)+(offset mod 160), then add SecondaryMaskWritePtr.
+BANNER $01BBD6 The retained remainder is a flat byte position; it is not reduced modulo 40.
+
+COMMENT $01BBF4 A nonzero D0.W appends a restore record; zero draws without one.
+
+COMMENT $01BC02 Draw without a restore record. Optional one-plane capture may still be
+COMMENT $01BC02 active.
+
+COMMENT $01BC0A A rejected draw clears LastSpriteDrawAddress before restoring the caller
+COMMENT $01BC0A state.
+
+BANNER $01BC16 APPEND A SIX-BYTE RESTORE RECORD
+BANNER $01BC16 Store the adjusted destination longword and clipped row count, advance
+BANNER $01BC16 RestoreListCursor by six bytes, then fall through to the pixel compositor.
+
+BANNER $01BC26 COMPOSE MASKED FOUR-PLANE PIXELS WITH THE CPU
+BANNER $01BC26 Read one word from each source plane, align and clip them, and OR the four
+BANNER $01BC26 planes to form opacity M. For each destination plane write (old AND NOT M)
+BANNER $01BC26 OR sourcePlane. Source color zero remains transparent.
+
+BANNER $01BC6E WRITE THE FOUR DESTINATION PLANE LONGWORDS
+BANNER $01BC6E Use the shared inverse opacity mask for all planes. If A6 is nonzero, the
+BANNER $01BC6E preceding stage also ORs opacity into a one-plane contact image. Artwork and
+BANNER $01BC6E display rows advance by 160 bytes; contact rows advance by 40.
+
+
+
+BANNER $01BCCE CLIP THE RESTORE AREA AND LOCATE CLEAN BACKGROUND
+BANNER $01BCCE Normalize Y to 12 bits, clip a positive height at row 199 and select a fixed
+BANNER $01BCCE left, interior or right mask. Clean pixels come from BackgroundBitmap at the
+BANNER $01BCCE same flat display offset. This path does not read contact images.
+
+COMMENT $01BCEE Convert the clipped positive height to a DBF row count.
+
+COMMENT $01BD38 Use the right-edge mask for the final accepted X bucket; reject the next
+COMMENT $01BD38 one.
+
+COMMENT $01BD4E Swap the clip mask into the word half expected by the row compositor.
+
+
+BANNER $01BE70 LOCATE THE TWO ONE-PLANE CONTACT BUFFERS
+BANNER $01BE70 Convert the adjusted four-plane display offset to a 40-byte-row offset while
+BANNER $01BE70 keeping the original flat remainder. Add that offset to the fighter and
+BANNER $01BE70 shield contact-buffer pointers. The two buffers are independent images.
+
+BANNER $01BE9A TEST ALIGNED SPRITE OPACITY AGAINST TWO CONTACT IMAGES
+BANNER $01BE9A OR the four source planes into one silhouette, align and clip it, then test
+BANNER $01BE9A the same bits against both one-plane buffers. D0 and D1 return accumulated
+BANNER $01BE9A overlap bits, not pixel counts. Artwork advances 160 bytes; contact rows
+BANNER $01BE9A advance 40.

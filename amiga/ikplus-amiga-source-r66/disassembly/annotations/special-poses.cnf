@@ -1,0 +1,46 @@
+; R6 special pose selectors and hit overlays. Existing numeric packet names
+; remain unchanged. This fragment adds data/state names and comments only.
+
+LABEL MessageSpeakerPoseBias $000617
+LABEL Fighter1PoseId $00067E
+LABEL Fighter2PoseId $00067F
+LABEL Fighter1XPosition $000681
+LABEL Fighter2XPosition $000682
+LABEL Fighter1Facing $000684
+LABEL Fighter2Facing $000685
+LABEL HighScoreFighter2OverRows $00082A
+LABEL HitBurstEnabled $0008E0
+LABEL HitBurstXPositions $0008E5
+LABEL MessageSpeakerPoseCycle $008190
+LABEL HitReactionEffectXOffsets $00918E
+LABEL HitReactionEffectYPositions $00919A
+LABEL HitReactionEffectLeftPointers $0091A6
+LABEL HitReactionEffectRightPointers $0091BE
+LABEL ShieldPoseTablePadding $00C537
+LABEL HitBurstFrameColumns $023860
+
+COMMENT $0018E6 Reset the speaker artwork bias to zero; the keyboard can select +$0C.
+
+
+COMMENT $009260 The second strip pointer is in the six-entry array 24 bytes after the first.
+COMMENT $009320 Only poses $28..$2A reach the three-frame burst lookup below.
+COMMENT $0093A0 DrawSelectedFighter calls its three overlay helpers only for poses $24..$2F
+COMMENT $0093A0 inclusive.
+COMMENT $00995A This $23 is recovery move 35, not drawing pose 35.
+COMMENT $009C44 Frame flag $20 clears the auxiliary burst latch as recovery is entered.
+
+
+COMMENT $00A374 Direct selector for the sign artwork in FighterPose3FPackets.
+
+COMMENT $00C4A0 Write the selected shield-state pose directly into the current bonus fighter
+COMMENT $00C4A0 slot.
+
+
+BANNER $023860 HIT BURST: THREE ADJACENT TWO-COLUMN FRAMES
+BANNER $023860 A short expanding burst accompanies selected airborne hit poses. In the
+BANNER $023860 converted runtime sprite sheet, each frame is two adjacent 16-pixel columns
+BANNER $023860 and 24 rows. For poses $28..$2A, frame=pose-$28; the first column address is
+BANNER $023860 $23860+4*frame. The second column is two bytes later and 16 pixels right.
+BANNER $023860 Y=131; coarse X comes from HitBurstXPositions, captured at hit. These
+BANNER $023860 four-plane bitmap columns are separate from the three-plane sparse packets
+BANNER $023860 in FighterPoseOffsets.

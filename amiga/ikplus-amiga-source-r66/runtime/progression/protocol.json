@@ -1,0 +1,93 @@
+{
+  "schema": "ikplus-progression-protocol-r32-v1",
+  "date": "2026-10-28",
+  "phase": "Frozen before any R32 gameplay capture or independent replay.",
+  "baseline": {
+    "archive": "ikplus-amiga-source-r31.zip",
+    "bytes": 357234070,
+    "sha256": "ac3690fa6b30b5b257d1d10f4996d7c5165f3b06c6bee0a1f5884af2ee535032",
+    "retail_image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d"
+  },
+  "purpose": "R26 follow-up group 8: actual dispatcher title return, no-human demonstration difficulty wrap, and two-human bonus difficulty cap.",
+  "ordinary_input_only": true,
+  "observer": "runtime/progression/observer.json",
+  "forbidden": [
+    "game RAM, score, pose, human-control, mode or difficulty edits",
+    "PC, CPU register, code, checkpoint or RNG injection",
+    "AI freeze or interference with gameplay",
+    "counting independent verification or static fixtures as new gameplay",
+    "adaptive input search beyond these four declared physical schedules"
+  ],
+  "baseline_source_anchors": {
+    "title_entry": 3040,
+    "title_return": 3046,
+    "demo_increment": 25332,
+    "demo_compare": 25336,
+    "demo_store": 25346,
+    "bonus_increment": 25470,
+    "bonus_branch": 25480,
+    "bonus_store": 25484,
+    "bonus_branch_after_store": 25490
+  },
+  "authentic_roots": {
+    "title": {
+      "path": "runtime/rounds-evidence/inactive-both-title-arrival/final.vasnap",
+      "sha256": "f859e59599385466b4050c480b1a8486a5d7e0f550f4cbcb9338bc47399c7240",
+      "meaning": "R28 actual both-idle mode8 title dispatch at pre-call $BE0; human flags 0,0; no PC injection."
+    },
+    "demo_startup": {
+      "path": "runtime/checkpoints/startup-3000.vasnap",
+      "sha256": "1d4104cd374655aa60a1a8e172b35b55b0a4e21413e552aee7bd3c0c741fe0ed",
+      "meaning": "R19 no-human startup/title near its natural completion; difficulty currently5, not a patched setup."
+    },
+    "demo_after_session": {
+      "path": "runtime/rounds-evidence/inactive-both-title-render/final.vasnap",
+      "sha256": "c51305ff8dccd3102a5c247f1b6942372954810a3b6b446f7d98f845e6858a2c",
+      "meaning": "R28 naturally entered mode8 title, 120 frames after call; both human flags cleared."
+    },
+    "bonus": {
+      "path": "runtime/checkpoints/long-session-end.vasnap",
+      "sha256": "0fb42eb75aba15c586abf8586875009ac1b578ef7a3acdd325df472a9461b3f1",
+      "meaning": "Authentic R19 80,000-frame both-Up continuation: mode3, human flags1,1, difficulty5, round $61, RoundsSinceBonus1. R19 is baseline root provenance, not a new R32 case."
+    }
+  },
+  "trial_order": [
+    "progress-title-return",
+    "progress-demo-startup",
+    "progress-demo-after-session",
+    "progress-bonus-cap"
+  ],
+  "trials": [
+    {"name": "progress-title-return", "root": "title", "input": "runtime/progression/inputs/neutral.keys", "frames": 10000, "sample_every": 25, "break_at": [3046], "hypothesis": "Actual $BE0 title caller returns through $BE6 after natural title completion; no restart key."},
+    {"name": "progress-demo-startup", "root": "demo_startup", "input": "runtime/progression/inputs/neutral.keys", "frames": 24000, "sample_every": 25, "break_at": [25346], "hypothesis": "No-human auto-play after startup title eventually increments difficulty3 to4 and wraps to2."},
+    {"name": "progress-demo-after-session", "root": "demo_after_session", "input": "runtime/progression/inputs/neutral.keys", "frames": 24000, "sample_every": 25, "break_at": [25346], "hypothesis": "Independently test no-human progression through a real session-finish title."},
+    {"name": "progress-bonus-cap", "root": "bonus", "input": "runtime/progression/inputs/both-up.keys", "frames": 12000, "sample_every": 25, "break_at": [25484], "hypothesis": "R19 retained two-human difficulty5 route continues through the next natural bonus selection and its at-least-six cap."}
+  ],
+  "stop_rule": "Execute all four finite primary trials exactly once, retaining every miss. Stop each at the first requested pre-dispatch boundary or its frame limit. Do not perform new movement search. Never count a pre-dispatch arrival as execution of the stopped instruction.",
+  "continuations": {
+    "selection": "For each of the three distinct targets, choose the first eligible authentic breakpoint witness in trial order; for demo prefer first successful baseline route and preserve other complete trial separately. Record selected controls in a dated continuation amendment before executing them. No new physical input search.",
+    "maximum_selected_cases": 3,
+    "maximum_visible_frames_per_case": 25,
+    "boundaries": [
+      "$BEC after dispatcher title branch $BE6",
+      "$6308 after no-human $6302 store",
+      "$63AA after bonus $638C store and $6392 branch",
+      "optional 25 full-frame ordinary-input successor per selected success"
+    ]
+  },
+  "scope_exclusions": [
+    "R31 shape13 geometry and five-plus-two contact retry",
+    "R30 narrow scene-message placement retry",
+    "R29 bottom-row high-score qualification retry",
+    "R28 exact all-three ranking tie retry",
+    "R26 retail variant disk check",
+    "unbounded progression or artificially changed game state"
+  ],
+  "evidence_policy": "Pin every original checkpoint, physical schedule and observer identity; retain raw trace, CPU dispatch profile, physical input logs, exact machine snapshot and framebuffer for every complete run. Keep recorded output expectations distinct from pre-run hypotheses.",
+  "replay_policy": "Freeze complete results only after all primary and any predeclared continuation captures; independently re-execute parent-dependent chains with exact normalized trace, profile, physical logs, machine-state and framebuffer comparisons. Verification adds no gameplay coverage.",
+  "schedule_records": [
+    "runtime/progression/protocol-initial.json",
+    "runtime/progression/continuations.json"
+  ],
+  "amendment": "After all four frozen primary trials and before any dependent capture, two eligible pre-dispatch targets were selected for zero-frame after-instruction and 25-frame visible controls. The original four input schedules and two complete no-human difficulty-wrap misses remain unchanged. See continuations.json."
+}

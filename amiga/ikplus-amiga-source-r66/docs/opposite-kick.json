@@ -1,0 +1,4208 @@
+{
+  "schema": "ikplus-opposite-kick-r23-v1",
+  "status": "verified",
+  "method": "Validate ordinary controller replays, complete normal/physical/dispatch captures, exact configured observation breakpoints, numeric source anchors, and independent post-direction snapshot fields.",
+  "source": {
+    "file": "source/ikplus.asm",
+    "decoded_instruction_layout_sha256": "f43ffc13fc9fe5bd78bcf85c274d5741519a617df9df56ac9be886fb3f6012d2",
+    "hash_scope": "Decoded instruction bytes/addresses/mnemonics, excluding all comments; scoped bodies pinned separately.",
+    "blocks": [
+      {
+        "name": "human_input_translation",
+        "begin": "0x006D24",
+        "end_exclusive": "0x006E5E",
+        "instruction_count": 79,
+        "bytes": 314,
+        "sha256": "d45ed2c5f33431872e8c36d1fbe16b855e54d07bccd739220e958e3d169bf796"
+      },
+      {
+        "name": "hold_request_and_release",
+        "begin": "0x009AFA",
+        "end_exclusive": "0x009B7E",
+        "instruction_count": 34,
+        "bytes": 132,
+        "sha256": "e0e59fac56ec5c881c522ce94e56db0822c7ffb9a6c2255e6d1c78c08504049f"
+      },
+      {
+        "name": "transition_and_backward_exit",
+        "begin": "0x009B7E",
+        "end_exclusive": "0x009BE6",
+        "instruction_count": 25,
+        "bytes": 104,
+        "sha256": "49573fa38ffb5dfd1ec04fe8c5baa7aae944fde1b525fae2377ffaa51e7bb16b"
+      },
+      {
+        "name": "bomb_foreground_service",
+        "begin": "0x00C82E",
+        "end_exclusive": "0x00C88A",
+        "instruction_count": 21,
+        "bytes": 92,
+        "sha256": "1f6bb43e568657de553c256fd6840e0f9fb488bbdcbc912378faca6c936e686a"
+      },
+      {
+        "name": "kick_strip",
+        "begin": "0x00C88A",
+        "end_exclusive": "0x00C90E",
+        "instruction_count": 35,
+        "bytes": 132,
+        "sha256": "cd48e458de6a434b3fd7204a04279aeb721d11f3c19c065ed57bb723d3dc85cc"
+      },
+      {
+        "name": "kick_contact_and_commit",
+        "begin": "0x00D15A",
+        "end_exclusive": "0x00D23C",
+        "instruction_count": 56,
+        "bytes": 226,
+        "sha256": "a9431a994d3dce5a33d3f36c416d68e5292e08dbde1e59034521f2507ad17ff8"
+      }
+    ],
+    "tables": [
+      {
+        "name": "normal_move_map",
+        "address": "0x006E6C",
+        "bytes_hex": "0000000000040203000608070005010000000000000c0a0b000e100f000d0900"
+      },
+      {
+        "name": "mirrored_move_map",
+        "address": "0x006E8C",
+        "bytes_hex": "0000000000060807000402030005010000000000000e100f000c0a0b000d0900"
+      },
+      {
+        "name": "context_normal_move_map",
+        "address": "0x006EAC",
+        "bytes_hex": "0000000000040203000614140005010000000000000c0a0b00061414000d0900"
+      },
+      {
+        "name": "context_mirrored_move_map",
+        "address": "0x006ECC",
+        "bytes_hex": "000000000006141400040203000501000000000000061414000c0a0b000d0900"
+      },
+      {
+        "name": "move_start_offsets",
+        "address": "0x009E0A",
+        "bytes_hex": "0002080c12161a1e242930343a40454d585f666d75797b7f87888b9095a3a4a6aebdc2cad2dce5e9edf3"
+      },
+      {
+        "name": "low_kick_pose_streams",
+        "address": "0x009E46",
+        "bytes_hex": "0d150d0021202100"
+      },
+      {
+        "name": "low_kick_flag_streams",
+        "address": "0x00A02E",
+        "bytes_hex": "4508101045081010"
+      },
+      {
+        "name": "pose_15_edge_span",
+        "address": "0x0098B7",
+        "bytes_hex": "1c"
+      },
+      {
+        "name": "pose_20_edge_span",
+        "address": "0x0098C2",
+        "bytes_hex": "24"
+      },
+      {
+        "name": "move_0d_pose_stream",
+        "address": "0x009E74",
+        "bytes_hex": "3a21202100"
+      },
+      {
+        "name": "move_0d_displacement_stream",
+        "address": "0x009F68",
+        "bytes_hex": "00160000fd"
+      },
+      {
+        "name": "move_0d_flag_stream",
+        "address": "0x00A05C",
+        "bytes_hex": "4546081010"
+      }
+    ],
+    "decoded_contracts": {
+      "down_without_fire_move_in_all_four_maps": 5,
+      "move_05_stream_offsets": [
+        22,
+        26
+      ],
+      "move_05_poses": [
+        "0x21",
+        "0x20",
+        "0x21",
+        "0x00"
+      ],
+      "move_05_flags": [
+        "0x45",
+        "0x08",
+        "0x10",
+        "0x10"
+      ],
+      "hold_increment_threshold": 120,
+      "backward_exit_nonzero_facing_byte": 3,
+      "backward_exit_zero_facing_byte": 253,
+      "kick_pose_ids": [
+        "0x20",
+        "0x15"
+      ],
+      "kick_hold_limit_exclusive": 3,
+      "kick_strip_y": 184,
+      "kick_strip_rows": 1,
+      "kick_flags": "0x13",
+      "kick_gravity": "0x30",
+      "kick_initial_vx_integer_store": 4,
+      "kick_final_vx_integer_magnitude": 1,
+      "kick_vx_fraction": 0,
+      "kick_vy_integer_byte": "0xFD",
+      "kick_vy_fraction": 0,
+      "kick_award_hundreds_bcd": "0x01"
+    },
+    "turn_instruction_anchors": [
+      {
+        "pc": "0x009BE6",
+        "bytes": "41f8081a",
+        "instruction": "LEA FighterFrameFlags.W,A0"
+      },
+      {
+        "pc": "0x009BEA",
+        "bytes": "10302000",
+        "instruction": "MOVE.B (0,A0,D2.W),D0"
+      },
+      {
+        "pc": "0x009BEE",
+        "bytes": "02400002",
+        "instruction": "ANDI.W #$0002,D0"
+      },
+      {
+        "pc": "0x009BF2",
+        "bytes": "67000016",
+        "instruction": "BEQ.W ApplyFighterDrawPriorityFlag"
+      },
+      {
+        "pc": "0x009BF6",
+        "bytes": "41f80683",
+        "instruction": "LEA FighterFacings.W,A0"
+      },
+      {
+        "pc": "0x009BFA",
+        "bytes": "0a3000012000",
+        "instruction": "EORI.B #$01,(0,A0,D2.W)"
+      },
+      {
+        "pc": "0x009C00",
+        "bytes": "41f807ed",
+        "instruction": "LEA FighterTurnInputFlags.W,A0"
+      },
+      {
+        "pc": "0x009C04",
+        "bytes": "11bc00012000",
+        "instruction": "MOVE.B #$01,(0,A0,D2.W)"
+      }
+    ],
+    "additional_decoded_contracts": {
+      "down_fire_move_in_all_four_maps": 13,
+      "move_0d_stream_offsets": [
+        64,
+        69
+      ],
+      "move_0d_poses": [
+        58,
+        33,
+        32,
+        33,
+        0
+      ],
+      "move_0d_flags": [
+        69,
+        70,
+        8,
+        16,
+        16
+      ],
+      "turn_flag_mask": 2,
+      "turn_facing_xor": 1,
+      "facing_zero_strip_x": "(fighter_x + pose_edge_span - 4) modulo 256",
+      "pose_20_edge_span": 36,
+      "pose_20_strip_offset": 32,
+      "positive_direction_branch": "Facing zero makes $D210 branch directly to $D21A, skipping $D214."
+    }
+  },
+  "run_order": [
+    "opposite-turn-lowkick",
+    "opposite-turn-left95",
+    "opposite-positive-commit"
+  ],
+  "runs": {
+    "opposite-turn-lowkick": {
+      "status": "verified",
+      "capture_complete": true,
+      "frames_executed": 2000,
+      "frames_requested": 2000,
+      "initial_frame": 13918,
+      "final_frame": 15918,
+      "finish_reason": "frame_limit",
+      "total_dispatches": 26917736,
+      "unexpected_stops": 0,
+      "configured_breakpoints": [
+        "0x00C8DC",
+        "0x00D210"
+      ],
+      "resume_breakpoints": true,
+      "configuration_provenance": "invocation.json; configured addresses absent from raw start are explicitly retained, including never-reached targets",
+      "breakpoint_stops": 66,
+      "controller_events_scheduled": 248,
+      "controller_events_delivered": 248,
+      "exact_schedule_and_delivery": true,
+      "sample_count": 80,
+      "physical_capture": {
+        "complete": true,
+        "target_transfers": 0,
+        "dropped": 0,
+        "io_failed": false,
+        "scope": "Existing narrow target-address watcher; not a fighter/bomb-object memory-write history."
+      },
+      "files": [
+        {
+          "file": "opposite-turn-lowkick/coverage.json",
+          "bytes": 523010,
+          "sha256": "a789c2a784517610e858868229706877a68ec09093cd3edc4b91f0fd5ba0c64c"
+        },
+        {
+          "file": "opposite-turn-lowkick/trace.jsonl",
+          "bytes": 176192,
+          "sha256": "8ae4db13ec82da4f07de9055c43d3e04c479823cbf5ea0da99192ee8bf63221a"
+        },
+        {
+          "file": "opposite-turn-lowkick/summary.json",
+          "bytes": 1133,
+          "sha256": "6d5210ed7f9e5c888567400cbd2e11b26e2bfed5fb6d9a136d0b92b75bf5d6e3"
+        },
+        {
+          "file": "opposite-turn-lowkick/physical.jsonl",
+          "bytes": 654,
+          "sha256": "cf7ba99c95fc59d4b3a17f53e1a9e832425255eee5f73609569c28fcbe679e6c"
+        },
+        {
+          "file": "opposite-turn-lowkick/physical-summary.json",
+          "bytes": 350,
+          "sha256": "08a5261adb7ee71975c3555fe88a6b44f155072ed4ecaafadf88419dc6affc0a"
+        },
+        {
+          "file": "opposite-turn-lowkick/final.vasnap",
+          "bytes": 2791541,
+          "sha256": "2259916b40d2fffdc1a0aadf4d4efce73b15173b43e970d1a0135d60803bb265"
+        },
+        {
+          "file": "opposite-turn-lowkick/invocation.json",
+          "bytes": 1025,
+          "sha256": "96b7e2c7e43c7390fa0860dd13dae4d4f6268d5dd5753c31f343028efea609a0"
+        }
+      ],
+      "input_script": {
+        "file": "runtime/bonus/inputs/opposite-turn-lowkick.keys",
+        "bytes": 5155,
+        "sha256": "089ff11c8b313e30a59fec4ab02f607887fe619e0e8d3e98ad8aff8c7642bf55"
+      },
+      "delivered_input_schedule": [
+        [
+          0,
+          1,
+          "RELEASE_XY"
+        ],
+        [
+          0,
+          1,
+          "RELEASE_FIRE"
+        ],
+        [
+          0,
+          2,
+          "RELEASE_XY"
+        ],
+        [
+          0,
+          2,
+          "RELEASE_FIRE"
+        ],
+        [
+          20,
+          1,
+          "PULL_LEFT"
+        ],
+        [
+          20,
+          2,
+          "PULL_LEFT"
+        ],
+        [
+          65,
+          1,
+          "RELEASE_X"
+        ],
+        [
+          65,
+          2,
+          "RELEASE_X"
+        ],
+        [
+          70,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          70,
+          1,
+          "PRESS_FIRE"
+        ],
+        [
+          70,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          70,
+          2,
+          "PRESS_FIRE"
+        ],
+        [
+          94,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          94,
+          1,
+          "RELEASE_FIRE"
+        ],
+        [
+          94,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          94,
+          2,
+          "RELEASE_FIRE"
+        ],
+        [
+          120,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          120,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          136,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          136,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          152,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          152,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          168,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          168,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          184,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          184,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          200,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          200,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          216,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          216,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          232,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          232,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          248,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          248,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          264,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          264,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          280,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          280,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          296,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          296,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          312,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          312,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          328,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          328,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          344,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          344,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          360,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          360,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          376,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          376,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          392,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          392,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          408,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          408,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          424,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          424,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          440,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          440,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          456,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          456,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          472,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          472,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          488,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          488,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          504,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          504,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          520,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          520,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          536,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          536,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          552,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          552,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          568,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          568,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          584,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          584,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          600,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          600,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          616,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          616,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          632,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          632,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          648,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          648,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          664,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          664,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          680,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          680,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          696,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          696,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          712,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          712,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          728,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          728,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          744,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          744,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          760,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          760,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          776,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          776,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          792,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          792,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          808,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          808,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          824,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          824,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          840,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          840,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          856,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          856,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          872,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          872,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          888,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          888,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          904,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          904,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          920,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          920,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          936,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          936,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          952,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          952,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          968,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          968,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          984,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          984,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1000,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1000,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1016,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1016,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1032,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1032,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1048,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1048,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1064,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1064,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1080,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1080,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1096,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1096,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1112,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1112,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1128,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1128,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1144,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1144,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1160,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1160,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1176,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1176,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1192,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1192,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1208,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1208,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1224,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1224,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1240,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1240,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1256,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1256,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1272,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1272,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1288,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1288,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1304,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1304,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1320,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1320,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1336,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1336,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1352,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1352,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1368,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1368,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1384,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1384,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1400,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1400,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1416,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1416,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1432,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1432,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1448,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1448,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1464,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1464,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1480,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1480,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1496,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1496,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1512,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1512,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1528,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1528,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1544,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1544,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1560,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1560,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1576,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1576,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1592,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1592,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1608,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1608,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1624,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1624,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1640,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1640,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1656,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1656,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1672,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1672,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1688,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1688,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1704,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1704,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1720,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1720,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1736,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1736,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1752,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1752,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1768,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1768,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1784,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1784,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1800,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1800,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1816,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1816,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1832,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1832,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1848,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1848,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1864,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1864,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1880,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1880,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1896,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1896,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1912,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1912,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1928,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1928,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1944,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1944,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1960,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1960,
+          2,
+          "RELEASE_Y"
+        ]
+      ],
+      "dispatch_checks": [
+        {
+          "pc": "0x009BFA",
+          "source_bytes": "0a3000012000",
+          "dispatches": 1
+        },
+        {
+          "pc": "0x00C6C2",
+          "source_bytes": "1038069e",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00C6D8",
+          "source_bytes": "4eb87d44",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00C8DC",
+          "source_bytes": "d2313000",
+          "dispatches": 66
+        },
+        {
+          "pc": "0x00C8E0",
+          "source_bytes": "5901",
+          "dispatches": 66
+        },
+        {
+          "pc": "0x00C8E2",
+          "source_bytes": "600a",
+          "dispatches": 66
+        },
+        {
+          "pc": "0x00C8E4",
+          "source_bytes": "06010028",
+          "dispatches": 38
+        },
+        {
+          "pc": "0x00C906",
+          "source_bytes": "4eb90001bb12",
+          "dispatches": 104
+        },
+        {
+          "pc": "0x00CAA4",
+          "source_bytes": "4eb8785c",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00CB14",
+          "source_bytes": "423808d7",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D1B6",
+          "source_bytes": "49f8070b",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D1C6",
+          "source_bytes": "48e7fffe",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D210",
+          "source_bytes": "67000008",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D214",
+          "source_bytes": "4eb90000beda",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D21A",
+          "source_bytes": "11fc0001083c",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D22A",
+          "source_bytes": "4eb87e18",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D238",
+          "source_bytes": "4cdf7fff",
+          "dispatches": 0
+        }
+      ],
+      "kick_commit_body_instruction_counts": {
+        "0x00D1C6": 0,
+        "0x00D1CA": 0,
+        "0x00D1CE": 0,
+        "0x00D1D4": 0,
+        "0x00D1D6": 0,
+        "0x00D1DA": 0,
+        "0x00D1DC": 0,
+        "0x00D1E0": 0,
+        "0x00D1E4": 0,
+        "0x00D1EA": 0,
+        "0x00D1F0": 0,
+        "0x00D1F6": 0,
+        "0x00D1FC": 0,
+        "0x00D202": 0,
+        "0x00D208": 0,
+        "0x00D20C": 0,
+        "0x00D210": 0,
+        "0x00D214": 0,
+        "0x00D21A": 0,
+        "0x00D220": 0,
+        "0x00D224": 0,
+        "0x00D22A": 0,
+        "0x00D22E": 0,
+        "0x00D234": 0,
+        "0x00D238": 0
+      },
+      "strip_pre_dispatch_observations": [
+        {
+          "frame": 82,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 96,
+          "pose": "0x20",
+          "selected_strip_x": 128
+        },
+        {
+          "frame": 85,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 96,
+          "pose": "0x20",
+          "selected_strip_x": 128
+        },
+        {
+          "frame": 125,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 95,
+          "pose": "0x20",
+          "selected_strip_x": 127
+        },
+        {
+          "frame": 129,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 95,
+          "pose": "0x20",
+          "selected_strip_x": 127
+        },
+        {
+          "frame": 157,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 96,
+          "pose": "0x20",
+          "selected_strip_x": 128
+        },
+        {
+          "frame": 161,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 96,
+          "pose": "0x20",
+          "selected_strip_x": 128
+        },
+        {
+          "frame": 191,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 97,
+          "pose": "0x20",
+          "selected_strip_x": 129
+        },
+        {
+          "frame": 195,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 97,
+          "pose": "0x20",
+          "selected_strip_x": 129
+        },
+        {
+          "frame": 223,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 98,
+          "pose": "0x20",
+          "selected_strip_x": 130
+        },
+        {
+          "frame": 227,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 98,
+          "pose": "0x20",
+          "selected_strip_x": 130
+        },
+        {
+          "frame": 255,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 99,
+          "pose": "0x20",
+          "selected_strip_x": 131
+        },
+        {
+          "frame": 259,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 99,
+          "pose": "0x20",
+          "selected_strip_x": 131
+        },
+        {
+          "frame": 287,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 100,
+          "pose": "0x20",
+          "selected_strip_x": 132
+        },
+        {
+          "frame": 291,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 100,
+          "pose": "0x20",
+          "selected_strip_x": 132
+        },
+        {
+          "frame": 319,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 101,
+          "pose": "0x20",
+          "selected_strip_x": 133
+        },
+        {
+          "frame": 323,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 101,
+          "pose": "0x20",
+          "selected_strip_x": 133
+        },
+        {
+          "frame": 351,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 102,
+          "pose": "0x20",
+          "selected_strip_x": 134
+        },
+        {
+          "frame": 355,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 102,
+          "pose": "0x20",
+          "selected_strip_x": 134
+        },
+        {
+          "frame": 383,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 103,
+          "pose": "0x20",
+          "selected_strip_x": 135
+        },
+        {
+          "frame": 387,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 103,
+          "pose": "0x20",
+          "selected_strip_x": 135
+        },
+        {
+          "frame": 415,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 104,
+          "pose": "0x20",
+          "selected_strip_x": 136
+        },
+        {
+          "frame": 419,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 104,
+          "pose": "0x20",
+          "selected_strip_x": 136
+        },
+        {
+          "frame": 447,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 105,
+          "pose": "0x20",
+          "selected_strip_x": 137
+        },
+        {
+          "frame": 451,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 105,
+          "pose": "0x20",
+          "selected_strip_x": 137
+        },
+        {
+          "frame": 479,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 106,
+          "pose": "0x20",
+          "selected_strip_x": 138
+        },
+        {
+          "frame": 483,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 106,
+          "pose": "0x20",
+          "selected_strip_x": 138
+        },
+        {
+          "frame": 511,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 107,
+          "pose": "0x20",
+          "selected_strip_x": 139
+        },
+        {
+          "frame": 515,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 107,
+          "pose": "0x20",
+          "selected_strip_x": 139
+        },
+        {
+          "frame": 543,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 108,
+          "pose": "0x20",
+          "selected_strip_x": 140
+        },
+        {
+          "frame": 547,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 108,
+          "pose": "0x20",
+          "selected_strip_x": 140
+        },
+        {
+          "frame": 575,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 109,
+          "pose": "0x20",
+          "selected_strip_x": 141
+        },
+        {
+          "frame": 579,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 109,
+          "pose": "0x20",
+          "selected_strip_x": 141
+        },
+        {
+          "frame": 607,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 110,
+          "pose": "0x20",
+          "selected_strip_x": 142
+        },
+        {
+          "frame": 611,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 110,
+          "pose": "0x20",
+          "selected_strip_x": 142
+        },
+        {
+          "frame": 639,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 111,
+          "pose": "0x20",
+          "selected_strip_x": 143
+        },
+        {
+          "frame": 643,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 111,
+          "pose": "0x20",
+          "selected_strip_x": 143
+        },
+        {
+          "frame": 671,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 112,
+          "pose": "0x20",
+          "selected_strip_x": 144
+        },
+        {
+          "frame": 675,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 112,
+          "pose": "0x20",
+          "selected_strip_x": 144
+        },
+        {
+          "frame": 703,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 113,
+          "pose": "0x20",
+          "selected_strip_x": 145
+        },
+        {
+          "frame": 707,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 113,
+          "pose": "0x20",
+          "selected_strip_x": 145
+        },
+        {
+          "frame": 735,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 114,
+          "pose": "0x20",
+          "selected_strip_x": 146
+        },
+        {
+          "frame": 739,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 114,
+          "pose": "0x20",
+          "selected_strip_x": 146
+        },
+        {
+          "frame": 767,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 115,
+          "pose": "0x20",
+          "selected_strip_x": 147
+        },
+        {
+          "frame": 771,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 115,
+          "pose": "0x20",
+          "selected_strip_x": 147
+        },
+        {
+          "frame": 799,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 116,
+          "pose": "0x20",
+          "selected_strip_x": 148
+        },
+        {
+          "frame": 803,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 116,
+          "pose": "0x20",
+          "selected_strip_x": 148
+        },
+        {
+          "frame": 831,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 117,
+          "pose": "0x20",
+          "selected_strip_x": 149
+        },
+        {
+          "frame": 835,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 117,
+          "pose": "0x20",
+          "selected_strip_x": 149
+        },
+        {
+          "frame": 863,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 118,
+          "pose": "0x20",
+          "selected_strip_x": 150
+        },
+        {
+          "frame": 867,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 118,
+          "pose": "0x20",
+          "selected_strip_x": 150
+        },
+        {
+          "frame": 895,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 119,
+          "pose": "0x20",
+          "selected_strip_x": 151
+        },
+        {
+          "frame": 899,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 119,
+          "pose": "0x20",
+          "selected_strip_x": 151
+        },
+        {
+          "frame": 927,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 120,
+          "pose": "0x20",
+          "selected_strip_x": 152
+        },
+        {
+          "frame": 931,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 120,
+          "pose": "0x20",
+          "selected_strip_x": 152
+        },
+        {
+          "frame": 959,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 121,
+          "pose": "0x20",
+          "selected_strip_x": 153
+        },
+        {
+          "frame": 963,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 121,
+          "pose": "0x20",
+          "selected_strip_x": 153
+        },
+        {
+          "frame": 991,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 122,
+          "pose": "0x20",
+          "selected_strip_x": 154
+        },
+        {
+          "frame": 995,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 122,
+          "pose": "0x20",
+          "selected_strip_x": 154
+        },
+        {
+          "frame": 1023,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 123,
+          "pose": "0x20",
+          "selected_strip_x": 155
+        },
+        {
+          "frame": 1027,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 123,
+          "pose": "0x20",
+          "selected_strip_x": 155
+        },
+        {
+          "frame": 1055,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 124,
+          "pose": "0x20",
+          "selected_strip_x": 156
+        },
+        {
+          "frame": 1059,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 124,
+          "pose": "0x20",
+          "selected_strip_x": 156
+        },
+        {
+          "frame": 1087,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 125,
+          "pose": "0x20",
+          "selected_strip_x": 157
+        },
+        {
+          "frame": 1091,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 125,
+          "pose": "0x20",
+          "selected_strip_x": 157
+        },
+        {
+          "frame": 1119,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 126,
+          "pose": "0x20",
+          "selected_strip_x": 158
+        },
+        {
+          "frame": 1123,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 126,
+          "pose": "0x20",
+          "selected_strip_x": 158
+        }
+      ],
+      "positive_direction_pre_dispatch_observation": null,
+      "final_snapshot": {
+        "cpu_pc": "0x00AE94",
+        "cpu_pc0": "0x00AE94",
+        "game_mode": 7,
+        "sequence_fighter_slot": 0,
+        "current_bonus_object_slot": 10,
+        "fighter_x": [
+          101,
+          99,
+          120
+        ],
+        "fighter_facings": [
+          1,
+          0,
+          1
+        ],
+        "fighter_poses": [
+          0,
+          43,
+          87
+        ],
+        "fighter_holds": [
+          0,
+          0,
+          0
+        ],
+        "bonus_spawn_count": 3,
+        "bonus_player_hit": 0,
+        "pinned_source_tables_and_bodies_match": true,
+        "normalized_decoded_sha256": "f66e7e46f2695dd746e0fb67bccd49dd40a319bc0370e88bc4ac7e59cdd2e7d9"
+      }
+    },
+    "opposite-turn-left95": {
+      "status": "verified",
+      "capture_complete": true,
+      "frames_executed": 2000,
+      "frames_requested": 2000,
+      "initial_frame": 13918,
+      "final_frame": 15918,
+      "finish_reason": "frame_limit",
+      "total_dispatches": 26887807,
+      "unexpected_stops": 0,
+      "configured_breakpoints": [
+        "0x00C8DC",
+        "0x00D210"
+      ],
+      "resume_breakpoints": true,
+      "configuration_provenance": "invocation.json; configured addresses absent from raw start are explicitly retained, including never-reached targets",
+      "breakpoint_stops": 29,
+      "controller_events_scheduled": 240,
+      "controller_events_delivered": 240,
+      "exact_schedule_and_delivery": true,
+      "sample_count": 80,
+      "physical_capture": {
+        "complete": true,
+        "target_transfers": 0,
+        "dropped": 0,
+        "io_failed": false,
+        "scope": "Existing narrow target-address watcher; not a fighter/bomb-object memory-write history."
+      },
+      "files": [
+        {
+          "file": "opposite-turn-left95/coverage.json",
+          "bytes": 592926,
+          "sha256": "f956b3f1bbbe524c583274b416e81159b0f0e2219dcf49a3f9e566f325e6d4f3"
+        },
+        {
+          "file": "opposite-turn-left95/trace.jsonl",
+          "bytes": 131189,
+          "sha256": "4d7089b6de26a52daf0ebc82eaf229bc08973f8ffe6254d77068a11350a6fa8d"
+        },
+        {
+          "file": "opposite-turn-left95/summary.json",
+          "bytes": 1134,
+          "sha256": "221f7032d37185789514e46d25ad50f1ccc8a575cc6db6ecd53d49268a84bc2d"
+        },
+        {
+          "file": "opposite-turn-left95/physical.jsonl",
+          "bytes": 654,
+          "sha256": "48e8f36764f8fc15b8456ae888ba98dcab79776dab216636af1445ce75422f25"
+        },
+        {
+          "file": "opposite-turn-left95/physical-summary.json",
+          "bytes": 350,
+          "sha256": "e20e21653f7c6d4bc28ff708d631c00126905afe14d542f5c514041a7febd9d8"
+        },
+        {
+          "file": "opposite-turn-left95/final.vasnap",
+          "bytes": 2789408,
+          "sha256": "0a00f3d4ef713d0460f6990233fd6f275f393fa12af39ae4350a95578b13303c"
+        },
+        {
+          "file": "opposite-turn-left95/invocation.json",
+          "bytes": 1022,
+          "sha256": "63613eb4d3235eafc2390bbbb408914447af4064a72759938b7786e6a7c5a342"
+        }
+      ],
+      "input_script": {
+        "file": "runtime/bonus/inputs/opposite-turn-left95.keys",
+        "bytes": 5007,
+        "sha256": "e0aa2613b1f4d1627e68cf5e56a7dc7c2967a7b2ef52027b3ab2dee758623cc7"
+      },
+      "delivered_input_schedule": [
+        [
+          0,
+          1,
+          "RELEASE_XY"
+        ],
+        [
+          0,
+          1,
+          "RELEASE_FIRE"
+        ],
+        [
+          0,
+          2,
+          "RELEASE_XY"
+        ],
+        [
+          0,
+          2,
+          "RELEASE_FIRE"
+        ],
+        [
+          20,
+          1,
+          "PULL_LEFT"
+        ],
+        [
+          20,
+          2,
+          "PULL_LEFT"
+        ],
+        [
+          115,
+          1,
+          "RELEASE_X"
+        ],
+        [
+          115,
+          2,
+          "RELEASE_X"
+        ],
+        [
+          120,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          120,
+          1,
+          "PRESS_FIRE"
+        ],
+        [
+          120,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          120,
+          2,
+          "PRESS_FIRE"
+        ],
+        [
+          144,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          144,
+          1,
+          "RELEASE_FIRE"
+        ],
+        [
+          144,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          144,
+          2,
+          "RELEASE_FIRE"
+        ],
+        [
+          170,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          170,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          186,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          186,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          202,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          202,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          218,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          218,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          234,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          234,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          250,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          250,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          266,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          266,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          282,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          282,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          298,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          298,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          314,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          314,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          330,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          330,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          346,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          346,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          362,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          362,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          378,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          378,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          394,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          394,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          410,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          410,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          426,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          426,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          442,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          442,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          458,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          458,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          474,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          474,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          490,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          490,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          506,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          506,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          522,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          522,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          538,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          538,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          554,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          554,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          570,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          570,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          586,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          586,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          602,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          602,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          618,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          618,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          634,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          634,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          650,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          650,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          666,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          666,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          682,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          682,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          698,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          698,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          714,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          714,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          730,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          730,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          746,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          746,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          762,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          762,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          778,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          778,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          794,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          794,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          810,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          810,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          826,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          826,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          842,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          842,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          858,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          858,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          874,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          874,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          890,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          890,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          906,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          906,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          922,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          922,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          938,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          938,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          954,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          954,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          970,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          970,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          986,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          986,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1002,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1002,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1018,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1018,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1034,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1034,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1050,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1050,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1066,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1066,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1082,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1082,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1098,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1098,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1114,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1114,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1130,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1130,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1146,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1146,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1162,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1162,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1178,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1178,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1194,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1194,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1210,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1210,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1226,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1226,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1242,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1242,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1258,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1258,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1274,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1274,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1290,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1290,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1306,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1306,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1322,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1322,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1338,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1338,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1354,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1354,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1370,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1370,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1386,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1386,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1402,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1402,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1418,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1418,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1434,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1434,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1450,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1450,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1466,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1466,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1482,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1482,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1498,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1498,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1514,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1514,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1530,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1530,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1546,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1546,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1562,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1562,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1578,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1578,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1594,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1594,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1610,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1610,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1626,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1626,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1642,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1642,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1658,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1658,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1674,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1674,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1690,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1690,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1706,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1706,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1722,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1722,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1738,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1738,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1754,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1754,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1770,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1770,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1786,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1786,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1802,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1802,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1818,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1818,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1834,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1834,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1850,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1850,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1866,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1866,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1882,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1882,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1898,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1898,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1914,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1914,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          1930,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          1930,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          1946,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          1946,
+          2,
+          "RELEASE_Y"
+        ]
+      ],
+      "dispatch_checks": [
+        {
+          "pc": "0x009BFA",
+          "source_bytes": "0a3000012000",
+          "dispatches": 1
+        },
+        {
+          "pc": "0x00C6C2",
+          "source_bytes": "1038069e",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00C6D8",
+          "source_bytes": "4eb87d44",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00C8DC",
+          "source_bytes": "d2313000",
+          "dispatches": 28
+        },
+        {
+          "pc": "0x00C8E0",
+          "source_bytes": "5901",
+          "dispatches": 28
+        },
+        {
+          "pc": "0x00C8E2",
+          "source_bytes": "600a",
+          "dispatches": 28
+        },
+        {
+          "pc": "0x00C8E4",
+          "source_bytes": "06010028",
+          "dispatches": 54
+        },
+        {
+          "pc": "0x00C906",
+          "source_bytes": "4eb90001bb12",
+          "dispatches": 82
+        },
+        {
+          "pc": "0x00CAA4",
+          "source_bytes": "4eb8785c",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00CB14",
+          "source_bytes": "423808d7",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D1B6",
+          "source_bytes": "49f8070b",
+          "dispatches": 2
+        },
+        {
+          "pc": "0x00D1C6",
+          "source_bytes": "48e7fffe",
+          "dispatches": 1
+        },
+        {
+          "pc": "0x00D210",
+          "source_bytes": "67000008",
+          "dispatches": 1
+        },
+        {
+          "pc": "0x00D214",
+          "source_bytes": "4eb90000beda",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D21A",
+          "source_bytes": "11fc0001083c",
+          "dispatches": 1
+        },
+        {
+          "pc": "0x00D22A",
+          "source_bytes": "4eb87e18",
+          "dispatches": 1
+        },
+        {
+          "pc": "0x00D238",
+          "source_bytes": "4cdf7fff",
+          "dispatches": 1
+        }
+      ],
+      "kick_commit_body_instruction_counts": {
+        "0x00D1C6": 1,
+        "0x00D1CA": 1,
+        "0x00D1CE": 1,
+        "0x00D1D4": 1,
+        "0x00D1D6": 1,
+        "0x00D1DA": 1,
+        "0x00D1DC": 1,
+        "0x00D1E0": 1,
+        "0x00D1E4": 1,
+        "0x00D1EA": 1,
+        "0x00D1F0": 1,
+        "0x00D1F6": 1,
+        "0x00D1FC": 1,
+        "0x00D202": 1,
+        "0x00D208": 1,
+        "0x00D20C": 1,
+        "0x00D210": 1,
+        "0x00D214": 0,
+        "0x00D21A": 1,
+        "0x00D220": 1,
+        "0x00D224": 1,
+        "0x00D22A": 1,
+        "0x00D22E": 1,
+        "0x00D234": 1,
+        "0x00D238": 1
+      },
+      "strip_pre_dispatch_observations": [
+        {
+          "frame": 129,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 46,
+          "pose": "0x20",
+          "selected_strip_x": 78
+        },
+        {
+          "frame": 133,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 46,
+          "pose": "0x20",
+          "selected_strip_x": 78
+        },
+        {
+          "frame": 175,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 45,
+          "pose": "0x20",
+          "selected_strip_x": 77
+        },
+        {
+          "frame": 179,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 45,
+          "pose": "0x20",
+          "selected_strip_x": 77
+        },
+        {
+          "frame": 207,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 46,
+          "pose": "0x20",
+          "selected_strip_x": 78
+        },
+        {
+          "frame": 211,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 46,
+          "pose": "0x20",
+          "selected_strip_x": 78
+        },
+        {
+          "frame": 239,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 47,
+          "pose": "0x20",
+          "selected_strip_x": 79
+        },
+        {
+          "frame": 243,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 47,
+          "pose": "0x20",
+          "selected_strip_x": 79
+        },
+        {
+          "frame": 271,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 48,
+          "pose": "0x20",
+          "selected_strip_x": 80
+        },
+        {
+          "frame": 275,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 48,
+          "pose": "0x20",
+          "selected_strip_x": 80
+        },
+        {
+          "frame": 303,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 49,
+          "pose": "0x20",
+          "selected_strip_x": 81
+        },
+        {
+          "frame": 307,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 49,
+          "pose": "0x20",
+          "selected_strip_x": 81
+        },
+        {
+          "frame": 335,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 50,
+          "pose": "0x20",
+          "selected_strip_x": 82
+        },
+        {
+          "frame": 339,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 50,
+          "pose": "0x20",
+          "selected_strip_x": 82
+        },
+        {
+          "frame": 367,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 51,
+          "pose": "0x20",
+          "selected_strip_x": 83
+        },
+        {
+          "frame": 371,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 51,
+          "pose": "0x20",
+          "selected_strip_x": 83
+        },
+        {
+          "frame": 399,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 52,
+          "pose": "0x20",
+          "selected_strip_x": 84
+        },
+        {
+          "frame": 403,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 52,
+          "pose": "0x20",
+          "selected_strip_x": 84
+        },
+        {
+          "frame": 431,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 53,
+          "pose": "0x20",
+          "selected_strip_x": 85
+        },
+        {
+          "frame": 435,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 53,
+          "pose": "0x20",
+          "selected_strip_x": 85
+        },
+        {
+          "frame": 463,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 54,
+          "pose": "0x20",
+          "selected_strip_x": 86
+        },
+        {
+          "frame": 467,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 54,
+          "pose": "0x20",
+          "selected_strip_x": 86
+        },
+        {
+          "frame": 495,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 55,
+          "pose": "0x20",
+          "selected_strip_x": 87
+        },
+        {
+          "frame": 499,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 55,
+          "pose": "0x20",
+          "selected_strip_x": 87
+        },
+        {
+          "frame": 527,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 56,
+          "pose": "0x20",
+          "selected_strip_x": 88
+        },
+        {
+          "frame": 531,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 56,
+          "pose": "0x20",
+          "selected_strip_x": 88
+        },
+        {
+          "frame": 559,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 57,
+          "pose": "0x20",
+          "selected_strip_x": 89
+        },
+        {
+          "frame": 563,
+          "fighter_slot": 1,
+          "fighter_x_before_add": 57,
+          "pose": "0x20",
+          "selected_strip_x": 89
+        }
+      ],
+      "positive_direction_pre_dispatch_observation": {
+        "elapsed_frames": 211,
+        "pc": "0x00D210",
+        "sr": "0x2204",
+        "zero_flag": true,
+        "object_slot_d1_word": 0,
+        "fighter_slot_d2_word": 1
+      },
+      "final_snapshot": {
+        "cpu_pc": "0x001984",
+        "cpu_pc0": "0x001984",
+        "game_mode": 1,
+        "sequence_fighter_slot": 255,
+        "current_bonus_object_slot": 10,
+        "fighter_x": [
+          36,
+          80,
+          120
+        ],
+        "fighter_facings": [
+          0,
+          0,
+          1
+        ],
+        "fighter_poses": [
+          49,
+          49,
+          49
+        ],
+        "fighter_holds": [
+          0,
+          0,
+          0
+        ],
+        "bonus_spawn_count": 4,
+        "bonus_player_hit": 1,
+        "pinned_source_tables_and_bodies_match": true,
+        "normalized_decoded_sha256": "cae74273e5f02e8cbf33fbe2eaa8cb1bc2a9c4728cf9011c0f402936054cb290"
+      }
+    },
+    "opposite-positive-commit": {
+      "status": "verified",
+      "capture_complete": true,
+      "frames_executed": 211,
+      "frames_requested": 2000,
+      "initial_frame": 13918,
+      "final_frame": 14129,
+      "finish_reason": "breakpoint",
+      "total_dispatches": 2924704,
+      "unexpected_stops": 0,
+      "configured_breakpoints": [
+        "0x00D21A"
+      ],
+      "resume_breakpoints": false,
+      "configuration_provenance": "invocation.json; configured addresses absent from raw start are explicitly retained, including never-reached targets",
+      "breakpoint_stops": 1,
+      "controller_events_scheduled": 240,
+      "controller_events_delivered": 22,
+      "exact_schedule_and_delivery": true,
+      "sample_count": 8,
+      "physical_capture": {
+        "complete": true,
+        "target_transfers": 0,
+        "dropped": 0,
+        "io_failed": false,
+        "scope": "Existing narrow target-address watcher; not a fighter/bomb-object memory-write history."
+      },
+      "files": [
+        {
+          "file": "opposite-positive-commit/coverage.json",
+          "bytes": 460282,
+          "sha256": "7bda1944f768c0fdd1cb98ab0095ef3d76430d0b9635eb9db8a7387777970580"
+        },
+        {
+          "file": "opposite-positive-commit/trace.jsonl",
+          "bytes": 12420,
+          "sha256": "730128b42bdedcbdae4a80c7c7dff31f9611a2a0c30066fc5196e58199f9bc2f"
+        },
+        {
+          "file": "opposite-positive-commit/summary.json",
+          "bytes": 1129,
+          "sha256": "e20d36725077a63466c71d9d88b5c32b127d1291ba334db25ab78ae4e99ddbda"
+        },
+        {
+          "file": "opposite-positive-commit/physical.jsonl",
+          "bytes": 651,
+          "sha256": "b642b9be34cc26734e7521c09fd9bbb494d7e57bc0192169e1a1f04a6127b223"
+        },
+        {
+          "file": "opposite-positive-commit/physical-summary.json",
+          "bytes": 347,
+          "sha256": "b180d9a1061cf8262bd53653eac57ca7de4d7fe76c38028f2be2a229f83de276"
+        },
+        {
+          "file": "opposite-positive-commit/final.vasnap",
+          "bytes": 2789683,
+          "sha256": "eab37a40f00a85e32c666675ff7ae4b41e10870065105129675305a05d59daa4"
+        },
+        {
+          "file": "opposite-positive-commit/invocation.json",
+          "bytes": 1015,
+          "sha256": "4959ce84173bc38f17c8281af62556fdd14c4d23996f42a24ff0f8a782ceec91"
+        }
+      ],
+      "input_script": {
+        "file": "runtime/bonus/inputs/opposite-positive-commit.keys",
+        "bytes": 5007,
+        "sha256": "e0aa2613b1f4d1627e68cf5e56a7dc7c2967a7b2ef52027b3ab2dee758623cc7"
+      },
+      "delivered_input_schedule": [
+        [
+          0,
+          1,
+          "RELEASE_XY"
+        ],
+        [
+          0,
+          1,
+          "RELEASE_FIRE"
+        ],
+        [
+          0,
+          2,
+          "RELEASE_XY"
+        ],
+        [
+          0,
+          2,
+          "RELEASE_FIRE"
+        ],
+        [
+          20,
+          1,
+          "PULL_LEFT"
+        ],
+        [
+          20,
+          2,
+          "PULL_LEFT"
+        ],
+        [
+          115,
+          1,
+          "RELEASE_X"
+        ],
+        [
+          115,
+          2,
+          "RELEASE_X"
+        ],
+        [
+          120,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          120,
+          1,
+          "PRESS_FIRE"
+        ],
+        [
+          120,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          120,
+          2,
+          "PRESS_FIRE"
+        ],
+        [
+          144,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          144,
+          1,
+          "RELEASE_FIRE"
+        ],
+        [
+          144,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          144,
+          2,
+          "RELEASE_FIRE"
+        ],
+        [
+          170,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          170,
+          2,
+          "PULL_DOWN"
+        ],
+        [
+          186,
+          1,
+          "RELEASE_Y"
+        ],
+        [
+          186,
+          2,
+          "RELEASE_Y"
+        ],
+        [
+          202,
+          1,
+          "PULL_DOWN"
+        ],
+        [
+          202,
+          2,
+          "PULL_DOWN"
+        ]
+      ],
+      "dispatch_checks": [
+        {
+          "pc": "0x009BFA",
+          "source_bytes": "0a3000012000",
+          "dispatches": 1
+        },
+        {
+          "pc": "0x00C6C2",
+          "source_bytes": "1038069e",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00C6D8",
+          "source_bytes": "4eb87d44",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00C8DC",
+          "source_bytes": "d2313000",
+          "dispatches": 5
+        },
+        {
+          "pc": "0x00C8E0",
+          "source_bytes": "5901",
+          "dispatches": 5
+        },
+        {
+          "pc": "0x00C8E2",
+          "source_bytes": "600a",
+          "dispatches": 5
+        },
+        {
+          "pc": "0x00C8E4",
+          "source_bytes": "06010028",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00C906",
+          "source_bytes": "4eb90001bb12",
+          "dispatches": 5
+        },
+        {
+          "pc": "0x00CAA4",
+          "source_bytes": "4eb8785c",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00CB14",
+          "source_bytes": "423808d7",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D1B6",
+          "source_bytes": "49f8070b",
+          "dispatches": 1
+        },
+        {
+          "pc": "0x00D1C6",
+          "source_bytes": "48e7fffe",
+          "dispatches": 1
+        },
+        {
+          "pc": "0x00D210",
+          "source_bytes": "67000008",
+          "dispatches": 1
+        },
+        {
+          "pc": "0x00D214",
+          "source_bytes": "4eb90000beda",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D21A",
+          "source_bytes": "11fc0001083c",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D22A",
+          "source_bytes": "4eb87e18",
+          "dispatches": 0
+        },
+        {
+          "pc": "0x00D238",
+          "source_bytes": "4cdf7fff",
+          "dispatches": 0
+        }
+      ],
+      "kick_commit_body_instruction_counts": {
+        "0x00D1C6": 1,
+        "0x00D1CA": 1,
+        "0x00D1CE": 1,
+        "0x00D1D4": 1,
+        "0x00D1D6": 1,
+        "0x00D1DA": 1,
+        "0x00D1DC": 1,
+        "0x00D1E0": 1,
+        "0x00D1E4": 1,
+        "0x00D1EA": 1,
+        "0x00D1F0": 1,
+        "0x00D1F6": 1,
+        "0x00D1FC": 1,
+        "0x00D202": 1,
+        "0x00D208": 1,
+        "0x00D20C": 1,
+        "0x00D210": 1,
+        "0x00D214": 0,
+        "0x00D21A": 0,
+        "0x00D220": 0,
+        "0x00D224": 0,
+        "0x00D22A": 0,
+        "0x00D22E": 0,
+        "0x00D234": 0,
+        "0x00D238": 0
+      },
+      "strip_pre_dispatch_observations": [],
+      "positive_direction_pre_dispatch_observation": null,
+      "final_snapshot": {
+        "cpu_pc": "0x00D21A",
+        "cpu_pc0": "0x00D21A",
+        "game_mode": 7,
+        "sequence_fighter_slot": 1,
+        "current_bonus_object_slot": 0,
+        "fighter_x": [
+          120,
+          46,
+          120
+        ],
+        "fighter_facings": [
+          1,
+          0,
+          1
+        ],
+        "fighter_poses": [
+          87,
+          32,
+          87
+        ],
+        "fighter_holds": [
+          0,
+          1,
+          0
+        ],
+        "bonus_spawn_count": 1,
+        "bonus_player_hit": 0,
+        "pinned_source_tables_and_bodies_match": true,
+        "normalized_decoded_sha256": "08d865653ca0cbbe5c147bf41c74411fc043955d0e5ad796e86e2a1fe1546e3d",
+        "post_direction_branch_observation": {
+          "scope": "After velocity/flag stores and direction branch; before $D21A score setup and $D22A award.",
+          "object_slot": 0,
+          "fighter_slot": 1,
+          "fields": [
+            {
+              "name": "flags",
+              "address": "0x00070B",
+              "byte": 19
+            },
+            {
+              "name": "gravity",
+              "address": "0x000715",
+              "byte": 48
+            },
+            {
+              "name": "vx_integer",
+              "address": "0x0006F7",
+              "byte": 1
+            },
+            {
+              "name": "vx_fraction",
+              "address": "0x000701",
+              "byte": 0
+            },
+            {
+              "name": "vy_integer",
+              "address": "0x0006D9",
+              "byte": 253
+            },
+            {
+              "name": "vy_fraction",
+              "address": "0x0006CF",
+              "byte": 0
+            },
+            {
+              "name": "x_integer",
+              "address": "0x0006ED",
+              "byte": 80
+            },
+            {
+              "name": "x_fraction",
+              "address": "0x0006E3",
+              "byte": 0
+            },
+            {
+              "name": "y_integer",
+              "address": "0x0006C5",
+              "byte": 86
+            },
+            {
+              "name": "y_fraction",
+              "address": "0x0006BB",
+              "byte": 0
+            },
+            {
+              "name": "state",
+              "address": "0x000747",
+              "byte": 1
+            },
+            {
+              "name": "fuse_phase",
+              "address": "0x000751",
+              "byte": 0
+            }
+          ],
+          "vx_signed_8_8": 256,
+          "vy_signed_8_8": -768,
+          "vx_units_per_update": 1.0,
+          "vy_units_per_update": -3.0,
+          "fighter_x": 46,
+          "fighter_facing": 0,
+          "fighter_pose": "0x20",
+          "fighter_hold": 1,
+          "pose_20_strip_x_from_source": 78,
+          "fuse_before_after_comparison": false
+        }
+      }
+    }
+  },
+  "summary": {
+    "frames_executed": 4211,
+    "facing_zero_strip_body_observed": true,
+    "full_replay_positive_x_kick_commits": 1,
+    "full_replay_kick_award_calls": 1,
+    "post_direction_snapshot_observations": 1,
+    "checkpoint_replays_same_initial_gameplay": true,
+    "successful_bonus_completion_observed": false
+  },
+  "limits": [
+    "These are three separate branches from one authentic starting checkpoint; their frames are summed workloads, not a continuous game.",
+    "The short replay observes the same first positive kick as the full successful replay. It does not establish an additional distinct gameplay kick.",
+    "Breakpoint events are before dispatch. $D21A and $D22A have zero dispatches in the short replay; its object state is committed but its award has not executed.",
+    "Only the short post-direction checkpoint supplies immediate object/fighter bytes. The two long terminal snapshots are later observations.",
+    "The physical watcher observes its existing narrow unresolved-address set, not these bomb velocity/flag or fighter position fields.",
+    "Dispatch coverage stores first opcode words and counts; it is not a complete RAM-write or call-edge history.",
+    "The source contract leaves fuse fields unchanged. One post-kick fuse value is not a measured before/after fuse comparison.",
+    "The initial positioning trial reaches 66 facing-zero strips but no admitted kick; a drawn strip alone does not establish bomb contact.",
+    "Neither these runs nor this report establishes a surviving 32-bomb turn, spawn-27 wait removal, or the 5,000-point success award."
+  ]
+}

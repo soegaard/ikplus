@@ -1,0 +1,2243 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "image_size_bytes": 362496,
+    "load_address": 1536,
+    "input_description": "Locally rebuilt R2 reference matching the recorded unpacked retail SHA-256; no new disk extraction",
+    "method": "Exact byte extraction and word-width arithmetic with bounded static control-flow audit; no audio listening or runtime emulation"
+  },
+  "summary": {
+    "accepted_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "stored_slots_per_offset_table": 32,
+    "rejected_zero_slots": [
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "stored_sample_bytes": 81454,
+    "programmed_bytes_total": 81444,
+    "omitted_tail_bytes_total": 10,
+    "direct_request_call_sites": 9,
+    "delayed_id_write_sites": 4,
+    "ids_with_identified_request_provenance": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "ids_without_identified_request_provenance": [
+      10
+    ],
+    "recovered_code_bytes": 0,
+    "formatted_table_bytes": 392
+  },
+  "layout": {
+    "bank_start": 213962,
+    "bank_end_exclusive": 295416,
+    "stored_gaps": [],
+    "stored_overlaps": [],
+    "programmed_tail_gaps": [
+      {
+        "after_id": 1,
+        "start": 222406,
+        "end_exclusive": 222408,
+        "byte_count": 2,
+        "hex": "0804"
+      },
+      {
+        "after_id": 11,
+        "start": 263444,
+        "end_exclusive": 263446,
+        "byte_count": 2,
+        "hex": "2c20"
+      },
+      {
+        "after_id": 12,
+        "start": 266046,
+        "end_exclusive": 266048,
+        "byte_count": 2,
+        "hex": "0004"
+      },
+      {
+        "after_id": 14,
+        "start": 277260,
+        "end_exclusive": 277262,
+        "byte_count": 2,
+        "hex": "0404"
+      },
+      {
+        "after_id": 15,
+        "start": 283294,
+        "end_exclusive": 283296,
+        "byte_count": 2,
+        "hex": "241c"
+      }
+    ],
+    "pose_table_padding": {
+      "start": 5348,
+      "end_exclusive": 5350,
+      "byte_count": 2,
+      "hex": "0000"
+    },
+    "after_bank_padding": {
+      "start": 295416,
+      "end_exclusive": 295456,
+      "byte_count": 40,
+      "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "following_label": "FighterPoseOffsets"
+    }
+  },
+  "programming": {
+    "id_formula": "D1.W & 0x1F; reject masked IDs >= 18",
+    "pointer_formula": "(0x343CA + start_offset) & 0xFFFFFFFE",
+    "length_formula": "(((end_offset - start_offset) & 0xFFFF) >> 1) & 0x7FFE",
+    "length_unit": "16-bit sample words; programmed byte count is twice AUD3LEN",
+    "observed_simplification": "All starts are even and all extents fit 16 bits; byte lengths round down to multiples of four",
+    "volume": 64,
+    "periods": {
+      "mode_7": "358",
+      "mode_5": "(420 - 2*BonusSpawnCount + (MasterVBlankTick & 7)) & 0xFFFF",
+      "other_modes": "314 + (first RetailRandomByte & 63) + (second RetailRandomByte & 15)"
+    }
+  },
+  "tables": [
+    {
+      "label": "SoundTriggerPoseIds",
+      "runtime_address": 5212,
+      "file_offset": 3676,
+      "byte_count": 17,
+      "following_label": "MovementSoundIds",
+      "display_style": "poses",
+      "bytes": [
+        27,
+        7,
+        14,
+        6,
+        16,
+        18,
+        20,
+        21,
+        69,
+        32,
+        47,
+        43,
+        39,
+        67,
+        61,
+        68,
+        58
+      ],
+      "sha256": "539ebd8d7ee1cd3e9f9aadaa1ff62f1a18fef7f7439c812422e37f474248d066"
+    },
+    {
+      "label": "MovementSoundIds",
+      "runtime_address": 5229,
+      "file_offset": 3693,
+      "byte_count": 17,
+      "following_label": "MovementSoundDelays",
+      "display_style": "immediate_ids",
+      "bytes": [
+        5,
+        255,
+        0,
+        255,
+        2,
+        1,
+        2,
+        255,
+        8,
+        4,
+        255,
+        255,
+        255,
+        9,
+        9,
+        2,
+        255
+      ],
+      "sha256": "90b4b72c97230b7d91695a34038edf8794a4aa93bf4b5a8059fe3c69ca7299d9"
+    },
+    {
+      "label": "MovementSoundDelays",
+      "runtime_address": 5246,
+      "file_offset": 3710,
+      "byte_count": 17,
+      "following_label": "MovementDelayedSoundIds",
+      "display_style": "delays",
+      "bytes": [
+        255,
+        1,
+        255,
+        3,
+        1,
+        255,
+        255,
+        3,
+        255,
+        2,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        4
+      ],
+      "sha256": "24581d550a6f4b77868715d0357d013037c1ce6637297da34fd83241bb551262"
+    },
+    {
+      "label": "MovementDelayedSoundIds",
+      "runtime_address": 5263,
+      "file_offset": 3727,
+      "byte_count": 17,
+      "following_label": "ContactSoundIds",
+      "display_style": "delayed_ids",
+      "bytes": [
+        255,
+        8,
+        255,
+        8,
+        4,
+        255,
+        255,
+        7,
+        255,
+        4,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        9
+      ],
+      "sha256": "138f9b235965d417bbd49ee7d20b1cf012371dbdca659fba3595e3610346c422"
+    },
+    {
+      "label": "ContactSoundIds",
+      "runtime_address": 5280,
+      "file_offset": 3744,
+      "byte_count": 17,
+      "following_label": "ContactSoundDelays",
+      "display_style": "immediate_ids",
+      "bytes": [
+        1,
+        255,
+        5,
+        255,
+        1,
+        5,
+        0,
+        0,
+        1,
+        9,
+        255,
+        255,
+        255,
+        4,
+        255,
+        5,
+        255
+      ],
+      "sha256": "03ad46e0c61bccf71f8d04ef1a857285000c4058dac9346f61b3235bdccd4863"
+    },
+    {
+      "label": "ContactSoundDelays",
+      "runtime_address": 5297,
+      "file_offset": 3761,
+      "byte_count": 17,
+      "following_label": "ContactDelayedSoundIds",
+      "display_style": "delays",
+      "bytes": [
+        4,
+        255,
+        8,
+        255,
+        3,
+        255,
+        255,
+        3,
+        8,
+        3,
+        255,
+        255,
+        255,
+        4,
+        255,
+        6,
+        255
+      ],
+      "sha256": "62622a00067f97f87037049c08dc55a6769c2def3ee2a412f6b0f881944ff58c"
+    },
+    {
+      "label": "ContactDelayedSoundIds",
+      "runtime_address": 5314,
+      "file_offset": 3778,
+      "byte_count": 17,
+      "following_label": "ReactionSoundIds",
+      "display_style": "delayed_ids",
+      "bytes": [
+        1,
+        255,
+        6,
+        255,
+        1,
+        255,
+        255,
+        0,
+        6,
+        2,
+        255,
+        255,
+        255,
+        4,
+        255,
+        5,
+        255
+      ],
+      "sha256": "9431d78d81ae9b8e70c0e015b9a20a9128d83e8a8c9a855b1627d4db19e97456"
+    },
+    {
+      "label": "ReactionSoundIds",
+      "runtime_address": 5331,
+      "file_offset": 3795,
+      "byte_count": 17,
+      "following_label": "PoseSoundTablePadding",
+      "display_style": "immediate_ids",
+      "bytes": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        13,
+        12,
+        14,
+        255,
+        255,
+        255,
+        255
+      ],
+      "sha256": "1bfe1a33892fa46647ce00e5d27d6446ee99b43acf870cb40746fb659d316f61"
+    },
+    {
+      "label": "EffectSampleStartOffsets",
+      "runtime_address": 213706,
+      "file_offset": 212170,
+      "byte_count": 128,
+      "following_label": "EffectSampleEndOffsets",
+      "display_style": "starts",
+      "bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        15,
+        120,
+        0,
+        0,
+        32,
+        254,
+        0,
+        0,
+        49,
+        214,
+        0,
+        0,
+        64,
+        238,
+        0,
+        0,
+        80,
+        234,
+        0,
+        0,
+        99,
+        6,
+        0,
+        0,
+        125,
+        158,
+        0,
+        0,
+        142,
+        6,
+        0,
+        0,
+        161,
+        2,
+        0,
+        0,
+        173,
+        178,
+        0,
+        0,
+        182,
+        174,
+        0,
+        0,
+        193,
+        76,
+        0,
+        0,
+        203,
+        118,
+        0,
+        0,
+        227,
+        38,
+        0,
+        0,
+        247,
+        68,
+        0,
+        1,
+        14,
+        214,
+        0,
+        1,
+        53,
+        94,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "a8af23842ef84e97abe518edf9fe6356679a2e8b34a45f09fa144b619289e1b9"
+    },
+    {
+      "label": "EffectSampleEndOffsets",
+      "runtime_address": 213834,
+      "file_offset": 212298,
+      "byte_count": 128,
+      "following_label": "EffectSampleData",
+      "display_style": "ends",
+      "bytes": [
+        0,
+        0,
+        15,
+        120,
+        0,
+        0,
+        32,
+        254,
+        0,
+        0,
+        49,
+        214,
+        0,
+        0,
+        64,
+        238,
+        0,
+        0,
+        80,
+        234,
+        0,
+        0,
+        99,
+        6,
+        0,
+        0,
+        125,
+        158,
+        0,
+        0,
+        142,
+        6,
+        0,
+        0,
+        161,
+        2,
+        0,
+        0,
+        173,
+        178,
+        0,
+        0,
+        182,
+        174,
+        0,
+        0,
+        193,
+        76,
+        0,
+        0,
+        203,
+        118,
+        0,
+        0,
+        227,
+        38,
+        0,
+        0,
+        247,
+        68,
+        0,
+        1,
+        14,
+        214,
+        0,
+        1,
+        53,
+        94,
+        0,
+        1,
+        62,
+        46,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "4e8c1bf0336b98de264aaa0ebcca62637e748768b7f961240513d5fdeb08babb"
+    }
+  ],
+  "tables_sha256": "c49df2d52d501cc7eec547c1f2b2a53f9ad7a474a5bd98d9683ae08519e92a61",
+  "pose_rows": [
+    {
+      "index": 0,
+      "pose_id": 27,
+      "movement": {
+        "immediate_id_byte": 5,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 1,
+        "delay_byte": 4,
+        "delayed_id_byte": 1,
+        "schedules_delay": true
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 1,
+      "pose_id": 7,
+      "movement": {
+        "immediate_id_byte": 255,
+        "delay_byte": 1,
+        "delayed_id_byte": 8,
+        "schedules_delay": true
+      },
+      "contact": {
+        "immediate_id_byte": 255,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 2,
+      "pose_id": 14,
+      "movement": {
+        "immediate_id_byte": 0,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 5,
+        "delay_byte": 8,
+        "delayed_id_byte": 6,
+        "schedules_delay": true
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 3,
+      "pose_id": 6,
+      "movement": {
+        "immediate_id_byte": 255,
+        "delay_byte": 3,
+        "delayed_id_byte": 8,
+        "schedules_delay": true
+      },
+      "contact": {
+        "immediate_id_byte": 255,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 4,
+      "pose_id": 16,
+      "movement": {
+        "immediate_id_byte": 2,
+        "delay_byte": 1,
+        "delayed_id_byte": 4,
+        "schedules_delay": true
+      },
+      "contact": {
+        "immediate_id_byte": 1,
+        "delay_byte": 3,
+        "delayed_id_byte": 1,
+        "schedules_delay": true
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 5,
+      "pose_id": 18,
+      "movement": {
+        "immediate_id_byte": 1,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 5,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 6,
+      "pose_id": 20,
+      "movement": {
+        "immediate_id_byte": 2,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 0,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 7,
+      "pose_id": 21,
+      "movement": {
+        "immediate_id_byte": 255,
+        "delay_byte": 3,
+        "delayed_id_byte": 7,
+        "schedules_delay": true
+      },
+      "contact": {
+        "immediate_id_byte": 0,
+        "delay_byte": 3,
+        "delayed_id_byte": 0,
+        "schedules_delay": true
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 8,
+      "pose_id": 69,
+      "movement": {
+        "immediate_id_byte": 8,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 1,
+        "delay_byte": 8,
+        "delayed_id_byte": 6,
+        "schedules_delay": true
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 9,
+      "pose_id": 32,
+      "movement": {
+        "immediate_id_byte": 4,
+        "delay_byte": 2,
+        "delayed_id_byte": 4,
+        "schedules_delay": true
+      },
+      "contact": {
+        "immediate_id_byte": 9,
+        "delay_byte": 3,
+        "delayed_id_byte": 2,
+        "schedules_delay": true
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 10,
+      "pose_id": 47,
+      "movement": {
+        "immediate_id_byte": 255,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 255,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "reaction_id_byte": 13
+    },
+    {
+      "index": 11,
+      "pose_id": 43,
+      "movement": {
+        "immediate_id_byte": 255,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 255,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "reaction_id_byte": 12
+    },
+    {
+      "index": 12,
+      "pose_id": 39,
+      "movement": {
+        "immediate_id_byte": 255,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 255,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "reaction_id_byte": 14
+    },
+    {
+      "index": 13,
+      "pose_id": 67,
+      "movement": {
+        "immediate_id_byte": 9,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 4,
+        "delay_byte": 4,
+        "delayed_id_byte": 4,
+        "schedules_delay": true
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 14,
+      "pose_id": 61,
+      "movement": {
+        "immediate_id_byte": 9,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 255,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 15,
+      "pose_id": 68,
+      "movement": {
+        "immediate_id_byte": 2,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "contact": {
+        "immediate_id_byte": 5,
+        "delay_byte": 6,
+        "delayed_id_byte": 5,
+        "schedules_delay": true
+      },
+      "reaction_id_byte": 255
+    },
+    {
+      "index": 16,
+      "pose_id": 58,
+      "movement": {
+        "immediate_id_byte": 255,
+        "delay_byte": 4,
+        "delayed_id_byte": 9,
+        "schedules_delay": true
+      },
+      "contact": {
+        "immediate_id_byte": 255,
+        "delay_byte": 255,
+        "delayed_id_byte": 255,
+        "schedules_delay": false
+      },
+      "reaction_id_byte": 255
+    }
+  ],
+  "samples": [
+    {
+      "id": 0,
+      "id_hex": "$00",
+      "label": "EffectSampleData",
+      "start_offset": 0,
+      "end_offset_exclusive": 3960,
+      "stored_start": 213962,
+      "stored_end_exclusive": 217922,
+      "file_offset": 212426,
+      "stored_bytes": 3960,
+      "programmed_start": 213962,
+      "alignment_delta": 0,
+      "aud3len_words": 1980,
+      "programmed_bytes": 3960,
+      "programmed_end_exclusive": 217922,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "f51e47d22188d95b6cd5117cede7de043835ab02ff0f79b62d57aa6555677fc8",
+      "programmed_sha256": "f51e47d22188d95b6cd5117cede7de043835ab02ff0f79b62d57aa6555677fc8",
+      "request_associations": [
+        {
+          "kind": "movement_immediate",
+          "pose_id": 14,
+          "row_index": 2,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_immediate",
+          "pose_id": 20,
+          "row_index": 6,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_immediate",
+          "pose_id": 21,
+          "row_index": 7,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_delayed",
+          "pose_id": 21,
+          "row_index": 7,
+          "delay_eligible_services": 3,
+          "request_site": 4448
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "id_hex": "$01",
+      "label": "EffectSample01",
+      "start_offset": 3960,
+      "end_offset_exclusive": 8446,
+      "stored_start": 217922,
+      "stored_end_exclusive": 222408,
+      "file_offset": 216386,
+      "stored_bytes": 4486,
+      "programmed_start": 217922,
+      "alignment_delta": 0,
+      "aud3len_words": 2242,
+      "programmed_bytes": 4484,
+      "programmed_end_exclusive": 222406,
+      "omitted_tail_bytes": 2,
+      "omitted_tail_hex": "0804",
+      "stored_sha256": "65ce981f6680211e45baf23376e3e7756b73b61586a5f7b48f01127119f52006",
+      "programmed_sha256": "8f51cb77fc19cadeceb467cdea1730c2f53eefd73af147dfbc823f9578c179e0",
+      "request_associations": [
+        {
+          "kind": "contact_immediate",
+          "pose_id": 27,
+          "row_index": 0,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_delayed",
+          "pose_id": 27,
+          "row_index": 0,
+          "delay_eligible_services": 4,
+          "request_site": 4448
+        },
+        {
+          "kind": "contact_immediate",
+          "pose_id": 16,
+          "row_index": 4,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_delayed",
+          "pose_id": 16,
+          "row_index": 4,
+          "delay_eligible_services": 3,
+          "request_site": 4448
+        },
+        {
+          "kind": "movement_immediate",
+          "pose_id": 18,
+          "row_index": 5,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_immediate",
+          "pose_id": 69,
+          "row_index": 8,
+          "request_site": 5204
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "id_hex": "$02",
+      "label": "EffectSample02",
+      "start_offset": 8446,
+      "end_offset_exclusive": 12758,
+      "stored_start": 222408,
+      "stored_end_exclusive": 226720,
+      "file_offset": 220872,
+      "stored_bytes": 4312,
+      "programmed_start": 222408,
+      "alignment_delta": 0,
+      "aud3len_words": 2156,
+      "programmed_bytes": 4312,
+      "programmed_end_exclusive": 226720,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "39ec1846acf00d667b2a561a029b09f58b1ea95d235885fef35bc39970ca708d",
+      "programmed_sha256": "39ec1846acf00d667b2a561a029b09f58b1ea95d235885fef35bc39970ca708d",
+      "request_associations": [
+        {
+          "kind": "movement_immediate",
+          "pose_id": 16,
+          "row_index": 4,
+          "request_site": 5204
+        },
+        {
+          "kind": "movement_immediate",
+          "pose_id": 20,
+          "row_index": 6,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_delayed",
+          "pose_id": 32,
+          "row_index": 9,
+          "delay_eligible_services": 3,
+          "request_site": 4448
+        },
+        {
+          "kind": "movement_immediate",
+          "pose_id": 68,
+          "row_index": 15,
+          "request_site": 5204
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "id_hex": "$03",
+      "label": "EffectSample03",
+      "start_offset": 12758,
+      "end_offset_exclusive": 16622,
+      "stored_start": 226720,
+      "stored_end_exclusive": 230584,
+      "file_offset": 225184,
+      "stored_bytes": 3864,
+      "programmed_start": 226720,
+      "alignment_delta": 0,
+      "aud3len_words": 1932,
+      "programmed_bytes": 3864,
+      "programmed_end_exclusive": 230584,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "436b984c261fe07f3719725c65dcc8d5c0f0d181f650a566450aa311038cf1cf",
+      "programmed_sha256": "436b984c261fe07f3719725c65dcc8d5c0f0d181f650a566450aa311038cf1cf",
+      "request_associations": [
+        {
+          "kind": "direct_request",
+          "request_site": 48000,
+          "condition": "Body overlap with BonusPlayerHit already nonzero; shield path was not taken."
+        },
+        {
+          "kind": "direct_request",
+          "request_site": 48524,
+          "condition": "Reflected floor contact with nonzero vertical velocity and both shared cooldowns zero; balls, bombs and fragments call this helper."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "id_hex": "$04",
+      "label": "EffectSample04",
+      "start_offset": 16622,
+      "end_offset_exclusive": 20714,
+      "stored_start": 230584,
+      "stored_end_exclusive": 234676,
+      "file_offset": 229048,
+      "stored_bytes": 4092,
+      "programmed_start": 230584,
+      "alignment_delta": 0,
+      "aud3len_words": 2046,
+      "programmed_bytes": 4092,
+      "programmed_end_exclusive": 234676,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "894d9b967c1c20c4f781509c625fe1d68e0319b7764c7cd2a7665e2345d872e3",
+      "programmed_sha256": "894d9b967c1c20c4f781509c625fe1d68e0319b7764c7cd2a7665e2345d872e3",
+      "request_associations": [
+        {
+          "kind": "movement_delayed",
+          "pose_id": 16,
+          "row_index": 4,
+          "delay_eligible_services": 1,
+          "request_site": 4448
+        },
+        {
+          "kind": "movement_immediate",
+          "pose_id": 32,
+          "row_index": 9,
+          "request_site": 5204
+        },
+        {
+          "kind": "movement_delayed",
+          "pose_id": 32,
+          "row_index": 9,
+          "delay_eligible_services": 2,
+          "request_site": 4448
+        },
+        {
+          "kind": "contact_immediate",
+          "pose_id": 67,
+          "row_index": 13,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_delayed",
+          "pose_id": 67,
+          "row_index": 13,
+          "delay_eligible_services": 4,
+          "request_site": 4448
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "id_hex": "$05",
+      "label": "EffectSample05",
+      "start_offset": 20714,
+      "end_offset_exclusive": 25350,
+      "stored_start": 234676,
+      "stored_end_exclusive": 239312,
+      "file_offset": 233140,
+      "stored_bytes": 4636,
+      "programmed_start": 234676,
+      "alignment_delta": 0,
+      "aud3len_words": 2318,
+      "programmed_bytes": 4636,
+      "programmed_end_exclusive": 239312,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "83fde20be0b6fac40b7e0d0b237ebcd26fa16c141371d89e5811aea05297734f",
+      "programmed_sha256": "83fde20be0b6fac40b7e0d0b237ebcd26fa16c141371d89e5811aea05297734f",
+      "request_associations": [
+        {
+          "kind": "movement_immediate",
+          "pose_id": 27,
+          "row_index": 0,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_immediate",
+          "pose_id": 14,
+          "row_index": 2,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_immediate",
+          "pose_id": 18,
+          "row_index": 5,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_immediate",
+          "pose_id": 68,
+          "row_index": 15,
+          "request_site": 5204
+        },
+        {
+          "kind": "contact_delayed",
+          "pose_id": 68,
+          "row_index": 15,
+          "delay_eligible_services": 6,
+          "request_site": 4448
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "id_hex": "$06",
+      "label": "EffectSample06",
+      "start_offset": 25350,
+      "end_offset_exclusive": 32158,
+      "stored_start": 239312,
+      "stored_end_exclusive": 246120,
+      "file_offset": 237776,
+      "stored_bytes": 6808,
+      "programmed_start": 239312,
+      "alignment_delta": 0,
+      "aud3len_words": 3404,
+      "programmed_bytes": 6808,
+      "programmed_end_exclusive": 246120,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "b6a913bce00fb77a6a15308ae37f3c05c60541d7c503434ac45bd8fb23ee14f3",
+      "programmed_sha256": "b6a913bce00fb77a6a15308ae37f3c05c60541d7c503434ac45bd8fb23ee14f3",
+      "request_associations": [
+        {
+          "kind": "contact_delayed",
+          "pose_id": 14,
+          "row_index": 2,
+          "delay_eligible_services": 8,
+          "request_site": 4448
+        },
+        {
+          "kind": "contact_delayed",
+          "pose_id": 69,
+          "row_index": 8,
+          "delay_eligible_services": 8,
+          "request_site": 4448
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "id_hex": "$07",
+      "label": "EffectSample07",
+      "start_offset": 32158,
+      "end_offset_exclusive": 36358,
+      "stored_start": 246120,
+      "stored_end_exclusive": 250320,
+      "file_offset": 244584,
+      "stored_bytes": 4200,
+      "programmed_start": 246120,
+      "alignment_delta": 0,
+      "aud3len_words": 2100,
+      "programmed_bytes": 4200,
+      "programmed_end_exclusive": 250320,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "b3c372911bc239ce2c3be8e28dbbbb8ed5a6fd8f59980b2500af30331d5efa57",
+      "programmed_sha256": "b3c372911bc239ce2c3be8e28dbbbb8ed5a6fd8f59980b2500af30331d5efa57",
+      "request_associations": [
+        {
+          "kind": "movement_delayed",
+          "pose_id": 21,
+          "row_index": 7,
+          "delay_eligible_services": 3,
+          "request_site": 4448
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "id_hex": "$08",
+      "label": "EffectSample08",
+      "start_offset": 36358,
+      "end_offset_exclusive": 41218,
+      "stored_start": 250320,
+      "stored_end_exclusive": 255180,
+      "file_offset": 248784,
+      "stored_bytes": 4860,
+      "programmed_start": 250320,
+      "alignment_delta": 0,
+      "aud3len_words": 2430,
+      "programmed_bytes": 4860,
+      "programmed_end_exclusive": 255180,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "63d3173e00a2b1b0dd9241efec0e5ed5434144633da2e40d3c1fb6a6e1127af3",
+      "programmed_sha256": "63d3173e00a2b1b0dd9241efec0e5ed5434144633da2e40d3c1fb6a6e1127af3",
+      "request_associations": [
+        {
+          "kind": "movement_delayed",
+          "pose_id": 7,
+          "row_index": 1,
+          "delay_eligible_services": 1,
+          "request_site": 4448
+        },
+        {
+          "kind": "movement_delayed",
+          "pose_id": 6,
+          "row_index": 3,
+          "delay_eligible_services": 3,
+          "request_site": 4448
+        },
+        {
+          "kind": "movement_immediate",
+          "pose_id": 69,
+          "row_index": 8,
+          "request_site": 5204
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "id_hex": "$09",
+      "label": "EffectSample09",
+      "start_offset": 41218,
+      "end_offset_exclusive": 44466,
+      "stored_start": 255180,
+      "stored_end_exclusive": 258428,
+      "file_offset": 253644,
+      "stored_bytes": 3248,
+      "programmed_start": 255180,
+      "alignment_delta": 0,
+      "aud3len_words": 1624,
+      "programmed_bytes": 3248,
+      "programmed_end_exclusive": 258428,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "2b4f8bc58bfaa9d9cfdb5897d13d9b970c44d9c299bdd5773e53df59220c7f57",
+      "programmed_sha256": "2b4f8bc58bfaa9d9cfdb5897d13d9b970c44d9c299bdd5773e53df59220c7f57",
+      "request_associations": [
+        {
+          "kind": "contact_immediate",
+          "pose_id": 32,
+          "row_index": 9,
+          "request_site": 5204
+        },
+        {
+          "kind": "movement_immediate",
+          "pose_id": 67,
+          "row_index": 13,
+          "request_site": 5204
+        },
+        {
+          "kind": "movement_immediate",
+          "pose_id": 61,
+          "row_index": 14,
+          "request_site": 5204
+        },
+        {
+          "kind": "movement_delayed",
+          "pose_id": 58,
+          "row_index": 16,
+          "delay_eligible_services": 4,
+          "request_site": 4448
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "id_hex": "$0A",
+      "label": "EffectSample0A",
+      "start_offset": 44466,
+      "end_offset_exclusive": 46766,
+      "stored_start": 258428,
+      "stored_end_exclusive": 260728,
+      "file_offset": 256892,
+      "stored_bytes": 2300,
+      "programmed_start": 258428,
+      "alignment_delta": 0,
+      "aud3len_words": 1150,
+      "programmed_bytes": 2300,
+      "programmed_end_exclusive": 260728,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "c1a8a3ea21d1d548373e901619b349087c730044a391b65b9bc5b0345a3b429b",
+      "programmed_sha256": "c1a8a3ea21d1d548373e901619b349087c730044a391b65b9bc5b0345a3b429b",
+      "request_associations": []
+    },
+    {
+      "id": 11,
+      "id_hex": "$0B",
+      "label": "EffectSample0B",
+      "start_offset": 46766,
+      "end_offset_exclusive": 49484,
+      "stored_start": 260728,
+      "stored_end_exclusive": 263446,
+      "file_offset": 259192,
+      "stored_bytes": 2718,
+      "programmed_start": 260728,
+      "alignment_delta": 0,
+      "aud3len_words": 1358,
+      "programmed_bytes": 2716,
+      "programmed_end_exclusive": 263444,
+      "omitted_tail_bytes": 2,
+      "omitted_tail_hex": "2c20",
+      "stored_sha256": "5a9d62722422b4a30d6b67931e0d3454471a5e0af866a45f4d8d424f69c81c4f",
+      "programmed_sha256": "8c2f83235d38aa3013384d074bbf5c3fc5c17cc2396e5570feee3037c939a923",
+      "request_associations": [
+        {
+          "kind": "direct_request",
+          "request_site": 47888,
+          "condition": "Active object slot below 4, flag bit 1 clear, shield overlap; kind 7 selects $0B, otherwise $0F."
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "id_hex": "$0C",
+      "label": "EffectSample0C",
+      "start_offset": 49484,
+      "end_offset_exclusive": 52086,
+      "stored_start": 263446,
+      "stored_end_exclusive": 266048,
+      "file_offset": 261910,
+      "stored_bytes": 2602,
+      "programmed_start": 263446,
+      "alignment_delta": 0,
+      "aud3len_words": 1300,
+      "programmed_bytes": 2600,
+      "programmed_end_exclusive": 266046,
+      "omitted_tail_bytes": 2,
+      "omitted_tail_hex": "0004",
+      "stored_sha256": "660f8ef0cd22799cdf1199ab1f8b9eab90fb0e417f6a40694385a807bd8de056",
+      "programmed_sha256": "3955bf2fd0fba0d58c7def488fd8eea38128b313354cca60aa4efa56987d9ca2",
+      "request_associations": [
+        {
+          "kind": "reaction_immediate",
+          "pose_id": 43,
+          "row_index": 11,
+          "request_site": 5204
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "id_hex": "$0D",
+      "label": "EffectSample0D",
+      "start_offset": 52086,
+      "end_offset_exclusive": 58150,
+      "stored_start": 266048,
+      "stored_end_exclusive": 272112,
+      "file_offset": 264512,
+      "stored_bytes": 6064,
+      "programmed_start": 266048,
+      "alignment_delta": 0,
+      "aud3len_words": 3032,
+      "programmed_bytes": 6064,
+      "programmed_end_exclusive": 272112,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "d50362ce8216008b9ddfac84ef7196d7fa8ff05b202b37ef8cb0c6ed8407f239",
+      "programmed_sha256": "d50362ce8216008b9ddfac84ef7196d7fa8ff05b202b37ef8cb0c6ed8407f239",
+      "request_associations": [
+        {
+          "kind": "reaction_immediate",
+          "pose_id": 47,
+          "row_index": 10,
+          "request_site": 5204
+        },
+        {
+          "kind": "bonus_reaction_delayed",
+          "pose_id": 46,
+          "writer": 47746,
+          "request_site": 4448,
+          "delay_eligible_services": 3
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "id_hex": "$0E",
+      "label": "EffectSample0E",
+      "start_offset": 58150,
+      "end_offset_exclusive": 63300,
+      "stored_start": 272112,
+      "stored_end_exclusive": 277262,
+      "file_offset": 270576,
+      "stored_bytes": 5150,
+      "programmed_start": 272112,
+      "alignment_delta": 0,
+      "aud3len_words": 2574,
+      "programmed_bytes": 5148,
+      "programmed_end_exclusive": 277260,
+      "omitted_tail_bytes": 2,
+      "omitted_tail_hex": "0404",
+      "stored_sha256": "d464a128d987c34bedcc4ed338c5a127d1e7ee95871a9347cca26933d3abcf95",
+      "programmed_sha256": "b228981689770a22db619bb9c07fd188cbc6ce292fa6267eba6b1e95ace9a7da",
+      "request_associations": [
+        {
+          "kind": "reaction_immediate",
+          "pose_id": 39,
+          "row_index": 12,
+          "request_site": 5204
+        },
+        {
+          "kind": "bonus_reaction_delayed",
+          "pose_id": 42,
+          "writer": 47746,
+          "request_site": 4448,
+          "delay_eligible_services": 3
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "id_hex": "$0F",
+      "label": "EffectSample0F",
+      "start_offset": 63300,
+      "end_offset_exclusive": 69334,
+      "stored_start": 277262,
+      "stored_end_exclusive": 283296,
+      "file_offset": 275726,
+      "stored_bytes": 6034,
+      "programmed_start": 277262,
+      "alignment_delta": 0,
+      "aud3len_words": 3016,
+      "programmed_bytes": 6032,
+      "programmed_end_exclusive": 283294,
+      "omitted_tail_bytes": 2,
+      "omitted_tail_hex": "241c",
+      "stored_sha256": "bbbf6ba9c0137f3cff2c8d0b4ca361a83e2e5e027a63159a61f49eba8c097194",
+      "programmed_sha256": "adfa96cca0bd152c3c3d6106325a8c0a24d70c45262a01afea3e95789b9bcf07",
+      "request_associations": [
+        {
+          "kind": "direct_request",
+          "request_site": 2824,
+          "condition": "After StartFightGame returns in the restart path."
+        },
+        {
+          "kind": "direct_request",
+          "request_site": 47888,
+          "condition": "Active object slot below 4, flag bit 1 clear, shield overlap; kind 7 selects $0B, otherwise $0F."
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "id_hex": "$10",
+      "label": "EffectSample10",
+      "start_offset": 69334,
+      "end_offset_exclusive": 79198,
+      "stored_start": 283296,
+      "stored_end_exclusive": 293160,
+      "file_offset": 281760,
+      "stored_bytes": 9864,
+      "programmed_start": 283296,
+      "alignment_delta": 0,
+      "aud3len_words": 4932,
+      "programmed_bytes": 9864,
+      "programmed_end_exclusive": 293160,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "0c75988ec8b3b36dc007c8d5e6355686759f7c98fbbe37296ec04bfc26820fb9",
+      "programmed_sha256": "0c75988ec8b3b36dc007c8d5e6355686759f7c98fbbe37296ec04bfc26820fb9",
+      "request_associations": [
+        {
+          "kind": "direct_request",
+          "request_site": 52616,
+          "condition": "Old central-explosion cursor zero and adjusted X in [16,152); request precedes cursor increment."
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "id_hex": "$11",
+      "label": "EffectSample11",
+      "start_offset": 79198,
+      "end_offset_exclusive": 81454,
+      "stored_start": 293160,
+      "stored_end_exclusive": 295416,
+      "file_offset": 291624,
+      "stored_bytes": 2256,
+      "programmed_start": 293160,
+      "alignment_delta": 0,
+      "aud3len_words": 1128,
+      "programmed_bytes": 2256,
+      "programmed_end_exclusive": 295416,
+      "omitted_tail_bytes": 0,
+      "omitted_tail_hex": "",
+      "stored_sha256": "5971160c3ae137054924352a33ea462fcad91d0039bd8c36e653677fa9013c82",
+      "programmed_sha256": "5971160c3ae137054924352a33ea462fcad91d0039bd8c36e653677fa9013c82",
+      "request_associations": [
+        {
+          "kind": "direct_request",
+          "request_site": 48036,
+          "condition": "Body overlap while BonusPlayerHit was zero; this branch sets it to one."
+        },
+        {
+          "kind": "direct_request",
+          "request_site": 52940,
+          "condition": "Saved fragment drawing exists, body-mask overlap is nonzero, and BonusPlayerHit is zero; same ID also delayed by 3 eligible services."
+        },
+        {
+          "kind": "fragment_contact_delayed",
+          "writer": 52930,
+          "request_site": 4448,
+          "delay_eligible_services": 3
+        }
+      ]
+    }
+  ],
+  "request_sites": [
+    {
+      "runtime_address": 2824,
+      "routine": "RestartGame",
+      "possible_fixed_ids": [
+        15
+      ],
+      "context": "foreground",
+      "condition": "After StartFightGame returns in the restart path.",
+      "instruction_hex": "4eb90000159a"
+    },
+    {
+      "runtime_address": 4448,
+      "routine": "GameVBlankInterrupt",
+      "possible_fixed_ids": null,
+      "context": "interrupt",
+      "condition": "Shared delayed countdown has just reached zero; request retained DelayedSoundId.",
+      "instruction_hex": "4eb90000159a"
+    },
+    {
+      "runtime_address": 5204,
+      "routine": "DispatchFighterPoseSounds",
+      "possible_fixed_ids": null,
+      "context": "foreground callers",
+      "condition": "Last nonnegative immediate selection from changed fighter poses, slots 2,1,0.",
+      "instruction_hex": "4eb90000159a"
+    },
+    {
+      "runtime_address": 47888,
+      "routine": "DispatchBonusBall",
+      "possible_fixed_ids": [
+        15,
+        11
+      ],
+      "context": "interrupt",
+      "condition": "Active object slot below 4, flag bit 1 clear, shield overlap; kind 7 selects $0B, otherwise $0F.",
+      "instruction_hex": "4eb8159a"
+    },
+    {
+      "runtime_address": 48000,
+      "routine": "DispatchBonusBall",
+      "possible_fixed_ids": [
+        3
+      ],
+      "context": "interrupt",
+      "condition": "Body overlap with BonusPlayerHit already nonzero; shield path was not taken.",
+      "instruction_hex": "4eb8159a"
+    },
+    {
+      "runtime_address": 48036,
+      "routine": "DispatchBonusBall",
+      "possible_fixed_ids": [
+        17
+      ],
+      "context": "interrupt",
+      "condition": "Body overlap while BonusPlayerHit was zero; this branch sets it to one.",
+      "instruction_hex": "4eb8159a"
+    },
+    {
+      "runtime_address": 48524,
+      "routine": "AdvanceBallFixedPoint",
+      "possible_fixed_ids": [
+        3
+      ],
+      "context": "interrupt callers",
+      "condition": "Reflected floor contact with nonzero vertical velocity and both shared cooldowns zero; balls, bombs and fragments call this helper.",
+      "instruction_hex": "4eb8159a"
+    },
+    {
+      "runtime_address": 52616,
+      "routine": "DrawBombExplosion",
+      "possible_fixed_ids": [
+        16
+      ],
+      "context": "foreground",
+      "condition": "Old central-explosion cursor zero and adjusted X in [16,152); request precedes cursor increment.",
+      "instruction_hex": "4eb8159a"
+    },
+    {
+      "runtime_address": 52940,
+      "routine": "RestoreBombFragmentAndCheckPlayer",
+      "possible_fixed_ids": [
+        17
+      ],
+      "context": "interrupt",
+      "condition": "Saved fragment drawing exists, body-mask overlap is nonzero, and BonusPlayerHit is zero; same ID also delayed by 3 eligible services.",
+      "instruction_hex": "4eb8159a"
+    }
+  ],
+  "delayed_id_writers": [
+    {
+      "runtime_address": 5430,
+      "count_write_address": 5422,
+      "source": "ContactDelayedSoundIds",
+      "gate": "Signed delay > 0"
+    },
+    {
+      "runtime_address": 5512,
+      "count_write_address": 5504,
+      "source": "MovementDelayedSoundIds",
+      "gate": "Signed delay > 0"
+    },
+    {
+      "runtime_address": 47746,
+      "count_write_address": 47750,
+      "source": "Pose $2E -> ID $0D; pose $2A -> ID $0E",
+      "delay": 3,
+      "gate": "Current selected fighter pose matches; no pose-edge test"
+    },
+    {
+      "runtime_address": 52930,
+      "count_write_address": 52934,
+      "source": "ID $11",
+      "delay": 3,
+      "gate": "First fragment/body contact; immediate request at $CECC also follows"
+    }
+  ],
+  "pose_dispatch_callers": [
+    {
+      "runtime_address": 7820,
+      "routine": "StepFightRound",
+      "condition": "After CheckAllFighterContacts.",
+      "instruction_hex": "4eb813f6"
+    },
+    {
+      "runtime_address": 23668,
+      "routine": "RunPauseMode",
+      "condition": "PausePoseSoundsEnabled must be nonzero.",
+      "instruction_hex": "4eb813f6"
+    },
+    {
+      "runtime_address": 24270,
+      "routine": "AnimatePostRoundRecovery",
+      "condition": "RoundRecoverySoundSuppressed must be zero.",
+      "instruction_hex": "4eb813f6"
+    },
+    {
+      "runtime_address": 51326,
+      "routine": "ServiceBombBonusFrame",
+      "condition": "After the bomb frame is published and central explosions are drawn.",
+      "instruction_hex": "4eb813f6"
+    }
+  ],
+  "shared_physics_callers": [
+    {
+      "runtime_address": 48174,
+      "routine": "DispatchBonusBall",
+      "condition": "",
+      "instruction_hex": "4eb90000bcdc"
+    },
+    {
+      "runtime_address": 52038,
+      "routine": "StepBombInitialFuseWait",
+      "condition": "",
+      "instruction_hex": "4eb90000bcdc"
+    },
+    {
+      "runtime_address": 52300,
+      "routine": "StepBombEarlyFuse",
+      "condition": "",
+      "instruction_hex": "4eb90000bcdc"
+    },
+    {
+      "runtime_address": 52362,
+      "routine": "StepBombMiddleFuseWait",
+      "condition": "",
+      "instruction_hex": "4eb90000bcdc"
+    },
+    {
+      "runtime_address": 52440,
+      "routine": "StepBombLateFuse",
+      "condition": "",
+      "instruction_hex": "4eb90000bcdc"
+    },
+    {
+      "runtime_address": 52722,
+      "routine": "StepBombFragment",
+      "condition": "",
+      "instruction_hex": "4eb90000bcdc"
+    }
+  ],
+  "bonus_reaction_callers": [
+    {
+      "runtime_address": 47248,
+      "routine": "Ball bonus recovery loop",
+      "condition": "",
+      "instruction_hex": "4eb90000ba5a"
+    },
+    {
+      "runtime_address": 51006,
+      "routine": "Bomb bonus recovery loop",
+      "condition": "",
+      "instruction_hex": "4eb90000ba5a"
+    }
+  ],
+  "opcode_evidence": [
+    {
+      "runtime_address": 2820,
+      "hex": "323c000f",
+      "meaning": "RestartGame selects ID $0F after StartFightGame"
+    },
+    {
+      "runtime_address": 4034,
+      "hex": "4eb9000015e6",
+      "meaning": "VBlank promotes pending requests before delayed service"
+    },
+    {
+      "runtime_address": 4106,
+      "hex": "600001f2",
+      "meaning": "Suppressed display path skips eligible delayed service"
+    },
+    {
+      "runtime_address": 4258,
+      "hex": "4e73",
+      "meaning": "Restart redirects execution before delayed service"
+    },
+    {
+      "runtime_address": 4292,
+      "hex": "60000138",
+      "meaning": "Title VBlank path skips delayed service"
+    },
+    {
+      "runtime_address": 4322,
+      "hex": "6600011a",
+      "meaning": "Frozen foreground skips delayed service"
+    },
+    {
+      "runtime_address": 4434,
+      "hex": "5338086e",
+      "meaning": "Decrement shared delayed count"
+    },
+    {
+      "runtime_address": 4438,
+      "hex": "6600000e",
+      "meaning": "Only a new zero count reaches the request"
+    },
+    {
+      "runtime_address": 4444,
+      "hex": "1238086f",
+      "meaning": "Load retained delayed ID; it is not cleared here"
+    },
+    {
+      "runtime_address": 5124,
+      "hex": "11fc0002086b",
+      "meaning": "Start fighter sound traversal at slot 2"
+    },
+    {
+      "runtime_address": 5158,
+      "hex": "11802000",
+      "meaning": "Remember the current pose before eligibility tests"
+    },
+    {
+      "runtime_address": 5164,
+      "hex": "67000018",
+      "meaning": "An unchanged pose skips the selector"
+    },
+    {
+      "runtime_address": 5190,
+      "hex": "5338086b",
+      "meaning": "Traverse fighter slots 2, 1, 0"
+    },
+    {
+      "runtime_address": 5390,
+      "hex": "4a301000",
+      "meaning": "Contact flag takes priority"
+    },
+    {
+      "runtime_address": 5422,
+      "hex": "11c3086e",
+      "meaning": "Positive contact delay overwrites the shared count"
+    },
+    {
+      "runtime_address": 5430,
+      "hex": "11f02000086f",
+      "meaning": "Contact table overwrites the shared delayed ID"
+    },
+    {
+      "runtime_address": 5446,
+      "hex": "10301000",
+      "meaning": "Nonzero hit class selects the reaction branch"
+    },
+    {
+      "runtime_address": 5472,
+      "hex": "0240004d",
+      "meaning": "Movement branch tests flags AND $4D"
+    },
+    {
+      "runtime_address": 5476,
+      "hex": "67000032",
+      "meaning": "Any nonzero selected flag bit admits the movement branch"
+    },
+    {
+      "runtime_address": 5504,
+      "hex": "11c3086e",
+      "meaning": "Positive movement delay overwrites the shared count"
+    },
+    {
+      "runtime_address": 5512,
+      "hex": "11f02000086f",
+      "meaning": "Movement table overwrites the shared delayed ID"
+    },
+    {
+      "runtime_address": 5518,
+      "hex": "4a00",
+      "meaning": "Immediate ID is checked after possible delay assignment"
+    },
+    {
+      "runtime_address": 5520,
+      "hex": "6b000006",
+      "meaning": "Negative immediate ID preserves any earlier selection"
+    },
+    {
+      "runtime_address": 5530,
+      "hex": "0241001f",
+      "meaning": "Request ID is first masked to five bits"
+    },
+    {
+      "runtime_address": 5534,
+      "hex": "0c010012",
+      "meaning": "Only masked IDs 0..17 are accepted"
+    },
+    {
+      "runtime_address": 5542,
+      "hex": "4a380611",
+      "meaning": "SoundEffectsEnabled gates requests"
+    },
+    {
+      "runtime_address": 5550,
+      "hex": "4a380616",
+      "meaning": "InVBlankService selects one of two request latches"
+    },
+    {
+      "runtime_address": 5606,
+      "hex": "31f815da15dc",
+      "meaning": "Foreground pending latch has promotion priority"
+    },
+    {
+      "runtime_address": 5680,
+      "hex": "0241001f",
+      "meaning": "Programmer repeats the five-bit ID mask"
+    },
+    {
+      "runtime_address": 5684,
+      "hex": "0c010012",
+      "meaning": "Programmer repeats the 18-ID limit"
+    },
+    {
+      "runtime_address": 5704,
+      "hex": "e549",
+      "meaning": "Scale accepted ID by four for longword offsets"
+    },
+    {
+      "runtime_address": 5706,
+      "hex": "4df9000342ca",
+      "meaning": "Start-offset table address"
+    },
+    {
+      "runtime_address": 5716,
+      "hex": "2803",
+      "meaning": "Retain the unaligned relative start for length subtraction"
+    },
+    {
+      "runtime_address": 5718,
+      "hex": "0683000343ca",
+      "meaning": "Add sample bank base"
+    },
+    {
+      "runtime_address": 5724,
+      "hex": "0243fffe",
+      "meaning": "Clear low address bit using a word operation"
+    },
+    {
+      "runtime_address": 5728,
+      "hex": "23c300dff0d0",
+      "meaning": "Write absolute start to AUD3LCH/AUD3LCL"
+    },
+    {
+      "runtime_address": 5734,
+      "hex": "4df90003434a",
+      "meaning": "End-offset table address"
+    },
+    {
+      "runtime_address": 5744,
+      "hex": "9684",
+      "meaning": "Subtract original relative start from relative end"
+    },
+    {
+      "runtime_address": 5746,
+      "hex": "e24b",
+      "meaning": "Shift only the low word of the difference"
+    },
+    {
+      "runtime_address": 5748,
+      "hex": "028300007ffe",
+      "meaning": "Keep an even word count, clearing all high bits"
+    },
+    {
+      "runtime_address": 5754,
+      "hex": "33c300dff0d4",
+      "meaning": "Write word count to AUD3LEN"
+    },
+    {
+      "runtime_address": 5760,
+      "hex": "343c0166",
+      "meaning": "Mode 7 retains period 358"
+    },
+    {
+      "runtime_address": 5784,
+      "hex": "343c01a4",
+      "meaning": "Mode 5 period begins at 420"
+    },
+    {
+      "runtime_address": 5790,
+      "hex": "1038069c",
+      "meaning": "Mode 5 reads BonusSpawnCount"
+    },
+    {
+      "runtime_address": 5794,
+      "hex": "d040",
+      "meaning": "Double spawn count"
+    },
+    {
+      "runtime_address": 5796,
+      "hex": "9440",
+      "meaning": "Subtract doubled spawn count from period"
+    },
+    {
+      "runtime_address": 5802,
+      "hex": "02400007",
+      "meaning": "Add low three master-tick bits"
+    },
+    {
+      "runtime_address": 5818,
+      "hex": "0240003f",
+      "meaning": "Other modes use six low bits of one random result"
+    },
+    {
+      "runtime_address": 5830,
+      "hex": "0240000f",
+      "meaning": "Other modes use four low bits of another random result"
+    },
+    {
+      "runtime_address": 5836,
+      "hex": "0640013a",
+      "meaning": "Other-mode period base is 314"
+    },
+    {
+      "runtime_address": 5848,
+      "hex": "33fc004000dff0d8",
+      "meaning": "Audio-3 effect volume is 64"
+    },
+    {
+      "runtime_address": 24222,
+      "hex": "0c380006086f",
+      "meaning": "Post-round suppression tests retained ID $06 alone"
+    },
+    {
+      "runtime_address": 47718,
+      "hex": "323c000d",
+      "meaning": "Bonus pose $2E selects delayed ID $0D"
+    },
+    {
+      "runtime_address": 47722,
+      "hex": "0c30002e2000",
+      "meaning": "First bonus reaction pose comparison"
+    },
+    {
+      "runtime_address": 47732,
+      "hex": "323c000e",
+      "meaning": "Bonus pose $2A selects delayed ID $0E"
+    },
+    {
+      "runtime_address": 47736,
+      "hex": "0c30002a2000",
+      "meaning": "Second bonus reaction pose comparison"
+    },
+    {
+      "runtime_address": 47746,
+      "hex": "11c1086f",
+      "meaning": "Bonus helper overwrites delayed ID"
+    },
+    {
+      "runtime_address": 47750,
+      "hex": "11fc0003086e",
+      "meaning": "Bonus helper reloads delay 3 on every qualifying call"
+    },
+    {
+      "runtime_address": 47854,
+      "hex": "4a301000",
+      "meaning": "Shield overlap byte gates the ball deflection path"
+    },
+    {
+      "runtime_address": 47866,
+      "hex": "323c000f",
+      "meaning": "Ordinary shield contact selects ID $0F"
+    },
+    {
+      "runtime_address": 47874,
+      "hex": "0c3100072000",
+      "meaning": "Sprite kind 7 selects the alternate shield effect"
+    },
+    {
+      "runtime_address": 47884,
+      "hex": "323c000b",
+      "meaning": "Alternate shield contact selects ID $0B"
+    },
+    {
+      "runtime_address": 47956,
+      "hex": "4a301000",
+      "meaning": "Body overlap byte gates the ball player-contact path"
+    },
+    {
+      "runtime_address": 47964,
+      "hex": "4a3806a5",
+      "meaning": "Existing player-hit state distinguishes first/additional contact"
+    },
+    {
+      "runtime_address": 47996,
+      "hex": "323c0003",
+      "meaning": "Additional ball body contact selects ID $03"
+    },
+    {
+      "runtime_address": 48032,
+      "hex": "323c0011",
+      "meaning": "First ball body contact selects ID $11"
+    },
+    {
+      "runtime_address": 48440,
+      "hex": "b043",
+      "meaning": "Shared object physics compares Y to its floor"
+    },
+    {
+      "runtime_address": 48468,
+      "hex": "4eb90000beb2",
+      "meaning": "Reflect vertical velocity on floor contact"
+    },
+    {
+      "runtime_address": 48482,
+      "hex": "803010f6",
+      "meaning": "Require a nonzero integer/fraction velocity pair"
+    },
+    {
+      "runtime_address": 48498,
+      "hex": "4a3806a2",
+      "meaning": "Deflection cooldown must be zero for the floor request"
+    },
+    {
+      "runtime_address": 48506,
+      "hex": "4a3806a3",
+      "meaning": "Impact cooldown must also be zero"
+    },
+    {
+      "runtime_address": 48514,
+      "hex": "11fc000a06a3",
+      "meaning": "Floor request sets impact cooldown to 10"
+    },
+    {
+      "runtime_address": 48520,
+      "hex": "323c0003",
+      "meaning": "Shared floor bounce selects ID $03"
+    },
+    {
+      "runtime_address": 52608,
+      "hex": "6600000a",
+      "meaning": "Only old central-explosion cursor zero requests the effect"
+    },
+    {
+      "runtime_address": 52612,
+      "hex": "323c0010",
+      "meaning": "First accepted explosion draw selects ID $10"
+    },
+    {
+      "runtime_address": 52912,
+      "hex": "4a83",
+      "meaning": "Fragment helper returned nonzero body-mask overlap"
+    },
+    {
+      "runtime_address": 52918,
+      "hex": "4a3806a5",
+      "meaning": "Fragment contact requires player not already hit"
+    },
+    {
+      "runtime_address": 52926,
+      "hex": "323c0011",
+      "meaning": "Fragment contact selects ID $11"
+    },
+    {
+      "runtime_address": 52930,
+      "hex": "11c1086f",
+      "meaning": "Fragment contact also stores delayed ID $11"
+    },
+    {
+      "runtime_address": 52934,
+      "hex": "11fc0003086e",
+      "meaning": "Fragment contact sets delay 3"
+    }
+  ],
+  "caveats": [
+    "Request associations describe conditional code paths, not guaranteed audible playback or a sample's audible identity.",
+    "Immediate and delayed pose choices share independent last-writer selections; they can originate from different fighter slots.",
+    "Foreground and interrupt requests are overwriteable single-entry latches; foreground promotion has priority.",
+    "Delayed service is skipped during screen suppression, restart redirection, title mode and foreground freeze; promotion occurs earlier in VBlank.",
+    "The retained delayed ID is not cleared on expiry; post-round suppression compares it to $06 without testing the count.",
+    "ID $0A has a valid accepted sample entry but no request association in the currently decoded catalog; this is not proof of total runtime unreachability.",
+    "The omitted sample tails contain original nonzero bytes; they are not zero padding. The separate 40-byte gap after the bank is zero-filled.",
+    "All annotations and formatted tables are DATA; no CODE range or recovered-code count is added."
+  ]
+}

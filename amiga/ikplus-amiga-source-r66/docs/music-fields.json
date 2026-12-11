@@ -1,0 +1,2640 @@
+{
+  "schema_version": 1,
+  "version": "R17",
+  "provenance": {
+    "origin": 1536,
+    "image_bytes": 362496,
+    "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "retained_music_catalog_sha256": "afceef0245bd99c45df0125379e67570ed7c0cbe6c70922cacc435346e49035f",
+    "instruction_census_sha256": "84fd6aff030f760e3341fb3a8d8854451fee369ae35db9138a0530646494ab5f"
+  },
+  "summary": {
+    "field_equates": 24,
+    "stride_equates": 1,
+    "equates_total": 25,
+    "displacement_references": 76,
+    "rewritten_instructions": 70,
+    "distinct_displacements": 25,
+    "pinned_instruction_rows": 184,
+    "body_instruction_rows": 157,
+    "cross_field_accesses": 7,
+    "following_record_reads": 2,
+    "new_absolute_labels": 0,
+    "new_instruction_bytes": 0
+  },
+  "constants": [
+    {
+      "name": "MusicVoiceBypassWord",
+      "value": 0
+    },
+    {
+      "name": "MusicVoiceRemainingDuration",
+      "value": 2
+    },
+    {
+      "name": "MusicVoiceSampleModePhase",
+      "value": 4
+    },
+    {
+      "name": "MusicVoiceCurrentPeriod",
+      "value": 6
+    },
+    {
+      "name": "MusicVoiceSlideMode",
+      "value": 8
+    },
+    {
+      "name": "MusicVoiceSlideStep",
+      "value": 10
+    },
+    {
+      "name": "MusicVoiceSlideLimit",
+      "value": 12
+    },
+    {
+      "name": "MusicVoiceSlideDelay",
+      "value": 14
+    },
+    {
+      "name": "MusicVoiceModulationPhase",
+      "value": 16
+    },
+    {
+      "name": "MusicVoiceEnvelopeCursor",
+      "value": 18
+    },
+    {
+      "name": "MusicVoiceEventCursor",
+      "value": 22
+    },
+    {
+      "name": "MusicVoiceNextPatternCursor",
+      "value": 26
+    },
+    {
+      "name": "MusicVoicePatternListRestart",
+      "value": 30
+    },
+    {
+      "name": "MusicVoiceEnvelopeStart",
+      "value": 34
+    },
+    {
+      "name": "MusicVoiceAttackSampleAddress",
+      "value": 38
+    },
+    {
+      "name": "MusicVoiceAttackLengthWords",
+      "value": 42
+    },
+    {
+      "name": "MusicVoiceLoopSampleAddress",
+      "value": 44
+    },
+    {
+      "name": "MusicVoiceLoopLengthWords",
+      "value": 48
+    },
+    {
+      "name": "MusicVoiceModulationCountdown",
+      "value": 50
+    },
+    {
+      "name": "MusicVoiceModulationReload",
+      "value": 52
+    },
+    {
+      "name": "MusicVoiceModulationAddStep",
+      "value": 54
+    },
+    {
+      "name": "MusicVoiceModulationSubtractStep",
+      "value": 56
+    },
+    {
+      "name": "MusicVoiceUnresolved58",
+      "value": 58
+    },
+    {
+      "name": "MusicVoiceUnresolved60",
+      "value": 60
+    },
+    {
+      "name": "MusicVoiceSize",
+      "value": 62
+    }
+  ],
+  "fields": [
+    {
+      "offset": 0,
+      "width": 2,
+      "constant": "MusicVoiceBypassWord",
+      "retained_field_key": "bypass_word"
+    },
+    {
+      "offset": 2,
+      "width": 2,
+      "constant": "MusicVoiceRemainingDuration",
+      "retained_field_key": "remaining_duration"
+    },
+    {
+      "offset": 4,
+      "width": 2,
+      "constant": "MusicVoiceSampleModePhase",
+      "retained_field_key": "sample_mode_phase"
+    },
+    {
+      "offset": 6,
+      "width": 2,
+      "constant": "MusicVoiceCurrentPeriod",
+      "retained_field_key": "current_period"
+    },
+    {
+      "offset": 8,
+      "width": 2,
+      "constant": "MusicVoiceSlideMode",
+      "retained_field_key": "period_slide_mode"
+    },
+    {
+      "offset": 10,
+      "width": 2,
+      "constant": "MusicVoiceSlideStep",
+      "retained_field_key": "period_slide_step"
+    },
+    {
+      "offset": 12,
+      "width": 2,
+      "constant": "MusicVoiceSlideLimit",
+      "retained_field_key": "period_slide_limit"
+    },
+    {
+      "offset": 14,
+      "width": 2,
+      "constant": "MusicVoiceSlideDelay",
+      "retained_field_key": "period_slide_delay"
+    },
+    {
+      "offset": 16,
+      "width": 2,
+      "constant": "MusicVoiceModulationPhase",
+      "retained_field_key": "pitch_modulation_phase"
+    },
+    {
+      "offset": 18,
+      "width": 4,
+      "constant": "MusicVoiceEnvelopeCursor",
+      "retained_field_key": "envelope_cursor"
+    },
+    {
+      "offset": 22,
+      "width": 4,
+      "constant": "MusicVoiceEventCursor",
+      "retained_field_key": "event_cursor"
+    },
+    {
+      "offset": 26,
+      "width": 4,
+      "constant": "MusicVoiceNextPatternCursor",
+      "retained_field_key": "next_pattern_cursor"
+    },
+    {
+      "offset": 30,
+      "width": 4,
+      "constant": "MusicVoicePatternListRestart",
+      "retained_field_key": "pattern_list_restart"
+    },
+    {
+      "offset": 34,
+      "width": 4,
+      "constant": "MusicVoiceEnvelopeStart",
+      "retained_field_key": "envelope_start"
+    },
+    {
+      "offset": 38,
+      "width": 4,
+      "constant": "MusicVoiceAttackSampleAddress",
+      "retained_field_key": "attack_sample_address"
+    },
+    {
+      "offset": 42,
+      "width": 2,
+      "constant": "MusicVoiceAttackLengthWords",
+      "retained_field_key": "attack_length_words"
+    },
+    {
+      "offset": 44,
+      "width": 4,
+      "constant": "MusicVoiceLoopSampleAddress",
+      "retained_field_key": "loop_sample_address"
+    },
+    {
+      "offset": 48,
+      "width": 2,
+      "constant": "MusicVoiceLoopLengthWords",
+      "retained_field_key": "loop_length_words"
+    },
+    {
+      "offset": 50,
+      "width": 2,
+      "constant": "MusicVoiceModulationCountdown",
+      "retained_field_key": "modulation_countdown"
+    },
+    {
+      "offset": 52,
+      "width": 2,
+      "constant": "MusicVoiceModulationReload",
+      "retained_field_key": "modulation_reload"
+    },
+    {
+      "offset": 54,
+      "width": 2,
+      "constant": "MusicVoiceModulationAddStep",
+      "retained_field_key": "modulation_add_step"
+    },
+    {
+      "offset": 56,
+      "width": 2,
+      "constant": "MusicVoiceModulationSubtractStep",
+      "retained_field_key": "modulation_subtract_step"
+    },
+    {
+      "offset": 58,
+      "width": 2,
+      "constant": "MusicVoiceUnresolved58",
+      "retained_field_key": "unread_parameter_word"
+    },
+    {
+      "offset": 60,
+      "width": 2,
+      "constant": "MusicVoiceUnresolved60",
+      "retained_field_key": "copied_parameter_word"
+    }
+  ],
+  "callers": [
+    {
+      "channel": 0,
+      "setup_address": 53892,
+      "call_address": 53912,
+      "a0_base": 54740
+    },
+    {
+      "channel": 1,
+      "setup_address": 53918,
+      "call_address": 53938,
+      "a0_base": 54802
+    },
+    {
+      "channel": 2,
+      "setup_address": 53944,
+      "call_address": 53964,
+      "a0_base": 54864
+    },
+    {
+      "channel": 3,
+      "setup_address": 53970,
+      "call_address": 54016,
+      "a0_base": 54926
+    }
+  ],
+  "defined_command_targets": [
+    54554,
+    54582,
+    54630,
+    54656,
+    54664,
+    54676,
+    54698,
+    54706,
+    54426,
+    54558,
+    54570
+  ],
+  "access_counts": {
+    "read": 32,
+    "read_write": 11,
+    "write": 33
+  },
+  "accesses": [
+    {
+      "address": 54034,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c6800000002",
+      "offset": 2,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceRemainingDuration",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceRemainingDuration",
+          "offset": 2,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54044,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c6800010002",
+      "offset": 2,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceRemainingDuration",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceRemainingDuration",
+          "offset": 2,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54054,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c6800030004",
+      "offset": 4,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceSampleModePhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSampleModePhase",
+          "offset": 4,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54064,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "SUBQ.W",
+      "bytes": "53680002",
+      "offset": 2,
+      "width": 2,
+      "access": "read_write",
+      "expression": "MusicVoiceRemainingDuration",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceRemainingDuration",
+          "offset": 2,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54074,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "34280006",
+      "offset": 6,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceCurrentPeriod",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceCurrentPeriod",
+          "offset": 6,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54078,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "TST.W",
+      "bytes": "4a680008",
+      "offset": 8,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceSlideMode",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSlideMode",
+          "offset": 8,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54086,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "TST.W",
+      "bytes": "4a68000e",
+      "offset": 14,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceSlideDelay",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSlideDelay",
+          "offset": 14,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54094,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "SUBQ.W",
+      "bytes": "5368000e",
+      "offset": 14,
+      "width": 2,
+      "access": "read_write",
+      "expression": "MusicVoiceSlideDelay",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSlideDelay",
+          "offset": 14,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54108,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "3628000a",
+      "offset": 10,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceSlideStep",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSlideStep",
+          "offset": 10,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54112,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "3828000c",
+      "offset": 12,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceSlideLimit",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSlideLimit",
+          "offset": 12,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54116,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c6800010008",
+      "offset": 8,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceSlideMode",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSlideMode",
+          "offset": 8,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54148,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CLR.W",
+      "bytes": "42680008",
+      "offset": 8,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceSlideMode",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSlideMode",
+          "offset": 8,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54152,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "TST.W",
+      "bytes": "4a680010",
+      "offset": 16,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceModulationPhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationPhase",
+          "offset": 16,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54160,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "TST.W",
+      "bytes": "4a680032",
+      "offset": 50,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceModulationCountdown",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationCountdown",
+          "offset": 50,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54168,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "SUBQ.W",
+      "bytes": "53680032",
+      "offset": 50,
+      "width": 2,
+      "access": "read_write",
+      "expression": "MusicVoiceModulationCountdown",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationCountdown",
+          "offset": 50,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54176,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "316800340032",
+      "offset": 52,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceModulationReload",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationReload",
+          "offset": 52,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54176,
+      "operand_index_within_a0_displacements": 1,
+      "mnemonic": "MOVE.W",
+      "bytes": "316800340032",
+      "offset": 50,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceModulationCountdown",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationCountdown",
+          "offset": 50,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54188,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c6800030010",
+      "offset": 16,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceModulationPhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationPhase",
+          "offset": 16,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54198,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "36280038",
+      "offset": 56,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceModulationSubtractStep",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationSubtractStep",
+          "offset": 56,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54204,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "ADDQ.W",
+      "bytes": "52680010",
+      "offset": 16,
+      "width": 2,
+      "access": "read_write",
+      "expression": "MusicVoiceModulationPhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationPhase",
+          "offset": 16,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54212,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "36280036",
+      "offset": 54,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceModulationAddStep",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationAddStep",
+          "offset": 54,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54218,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "ADDQ.W",
+      "bytes": "52680010",
+      "offset": 16,
+      "width": 2,
+      "access": "read_write",
+      "expression": "MusicVoiceModulationPhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationPhase",
+          "offset": 16,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54222,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c6800050010",
+      "offset": 16,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceModulationPhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationPhase",
+          "offset": 16,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54232,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "317c00010010",
+      "offset": 16,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceModulationPhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationPhase",
+          "offset": 16,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54248,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "31420006",
+      "offset": 6,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceCurrentPeriod",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceCurrentPeriod",
+          "offset": 6,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54256,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVEA.L",
+      "bytes": "22680012",
+      "offset": 18,
+      "width": 4,
+      "access": "read",
+      "expression": "MusicVoiceEnvelopeCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEnvelopeCursor",
+          "offset": 18,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54290,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "21490012",
+      "offset": 18,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceEnvelopeCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEnvelopeCursor",
+          "offset": 18,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54296,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "317c00030004",
+      "offset": 4,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceSampleModePhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSampleModePhase",
+          "offset": 4,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54302,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "24a80026",
+      "offset": 38,
+      "width": 4,
+      "access": "read",
+      "expression": "MusicVoiceAttackSampleAddress",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceAttackSampleAddress",
+          "offset": 38,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54306,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "3568002a0004",
+      "offset": 42,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceAttackLengthWords",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceAttackLengthWords",
+          "offset": 42,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54320,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "24a8002c",
+      "offset": 44,
+      "width": 4,
+      "access": "read",
+      "expression": "MusicVoiceLoopSampleAddress",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceLoopSampleAddress",
+          "offset": 44,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54324,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "356800300004",
+      "offset": 48,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceLoopLengthWords",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceLoopLengthWords",
+          "offset": 48,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54330,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "SUBQ.W",
+      "bytes": "53680002",
+      "offset": 2,
+      "width": 2,
+      "access": "read_write",
+      "expression": "MusicVoiceRemainingDuration",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceRemainingDuration",
+          "offset": 2,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54334,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "317c00010004",
+      "offset": 4,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceSampleModePhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSampleModePhase",
+          "offset": 4,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54344,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVEA.L",
+      "bytes": "22680016",
+      "offset": 22,
+      "width": 4,
+      "access": "read",
+      "expression": "MusicVoiceEventCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEventCursor",
+          "offset": 22,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54358,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "31400006",
+      "offset": 6,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceCurrentPeriod",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceCurrentPeriod",
+          "offset": 6,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54366,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "31590002",
+      "offset": 2,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceRemainingDuration",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceRemainingDuration",
+          "offset": 2,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54370,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "SUBQ.W",
+      "bytes": "53680002",
+      "offset": 2,
+      "width": 2,
+      "access": "read_write",
+      "expression": "MusicVoiceRemainingDuration",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceRemainingDuration",
+          "offset": 2,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54374,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "21490016",
+      "offset": 22,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceEventCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEventCursor",
+          "offset": 22,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54378,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "216800220012",
+      "offset": 34,
+      "width": 4,
+      "access": "read",
+      "expression": "MusicVoiceEnvelopeStart",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEnvelopeStart",
+          "offset": 34,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54378,
+      "operand_index_within_a0_displacements": 1,
+      "mnemonic": "MOVE.L",
+      "bytes": "216800220012",
+      "offset": 18,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceEnvelopeCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEnvelopeCursor",
+          "offset": 18,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54384,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "3168003e003c",
+      "offset": 62,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceSize",
+      "overlapped_fields": [],
+      "outside_record": true
+    },
+    {
+      "address": 54384,
+      "operand_index_within_a0_displacements": 1,
+      "mnemonic": "MOVE.W",
+      "bytes": "3168003e003c",
+      "offset": 60,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceUnresolved60",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceUnresolved60",
+          "offset": 60,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54390,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "TST.W",
+      "bytes": "4a680010",
+      "offset": 16,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceModulationPhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationPhase",
+          "offset": 16,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54398,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "317c00010010",
+      "offset": 16,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceModulationPhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationPhase",
+          "offset": 16,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54404,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c6800000004",
+      "offset": 4,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceSampleModePhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSampleModePhase",
+          "offset": 4,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54426,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "31590002",
+      "offset": 2,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceRemainingDuration",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceRemainingDuration",
+          "offset": 2,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54430,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "SUBQ.W",
+      "bytes": "53680002",
+      "offset": 2,
+      "width": 2,
+      "access": "read_write",
+      "expression": "MusicVoiceRemainingDuration",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceRemainingDuration",
+          "offset": 2,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54434,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "21490016",
+      "offset": 22,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceEventCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEventCursor",
+          "offset": 22,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54438,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "216800220012",
+      "offset": 34,
+      "width": 4,
+      "access": "read",
+      "expression": "MusicVoiceEnvelopeStart",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEnvelopeStart",
+          "offset": 34,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54438,
+      "operand_index_within_a0_displacements": 1,
+      "mnemonic": "MOVE.L",
+      "bytes": "216800220012",
+      "offset": 18,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceEnvelopeCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEnvelopeCursor",
+          "offset": 18,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54444,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "3168003e003c",
+      "offset": 62,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceSize",
+      "overlapped_fields": [],
+      "outside_record": true
+    },
+    {
+      "address": 54444,
+      "operand_index_within_a0_displacements": 1,
+      "mnemonic": "MOVE.W",
+      "bytes": "3168003e003c",
+      "offset": 60,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceUnresolved60",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceUnresolved60",
+          "offset": 60,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54456,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "217c0000d4c20012",
+      "offset": 18,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceEnvelopeCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEnvelopeCursor",
+          "offset": 18,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54474,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c6800000004",
+      "offset": 4,
+      "width": 2,
+      "access": "read",
+      "expression": "MusicVoiceSampleModePhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSampleModePhase",
+          "offset": 4,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54490,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "SUBQ.W",
+      "bytes": "53680002",
+      "offset": 2,
+      "width": 2,
+      "access": "read_write",
+      "expression": "MusicVoiceRemainingDuration",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceRemainingDuration",
+          "offset": 2,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54592,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "315b0004",
+      "offset": 4,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceSampleModePhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSampleModePhase",
+          "offset": 4,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54608,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "315b0004",
+      "offset": 4,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceSampleModePhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSampleModePhase",
+          "offset": 4,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54612,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "215b0026",
+      "offset": 38,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceAttackSampleAddress",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceAttackSampleAddress",
+          "offset": 38,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54616,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "215b002a",
+      "offset": 42,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceAttackLengthWords",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceAttackLengthWords",
+          "offset": 42,
+          "width": 2
+        },
+        {
+          "name": "MusicVoiceLoopSampleAddress",
+          "offset": 44,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54620,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "2153002e",
+      "offset": 46,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceLoopSampleAddress+2",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceLoopSampleAddress",
+          "offset": 44,
+          "width": 4
+        },
+        {
+          "name": "MusicVoiceLoopLengthWords",
+          "offset": 48,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54630,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVEA.L",
+      "bytes": "2268001a",
+      "offset": 26,
+      "width": 4,
+      "access": "read",
+      "expression": "MusicVoiceNextPatternCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceNextPatternCursor",
+          "offset": 26,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54644,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "ADDQ.L",
+      "bytes": "58a8001a",
+      "offset": 26,
+      "width": 4,
+      "access": "read_write",
+      "expression": "MusicVoiceNextPatternCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceNextPatternCursor",
+          "offset": 26,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54656,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "21590022",
+      "offset": 34,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceEnvelopeStart",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceEnvelopeStart",
+          "offset": 34,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54664,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "21590008",
+      "offset": 8,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceSlideMode",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSlideMode",
+          "offset": 8,
+          "width": 2
+        },
+        {
+          "name": "MusicVoiceSlideStep",
+          "offset": 10,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54668,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "2159000c",
+      "offset": 12,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceSlideLimit",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSlideLimit",
+          "offset": 12,
+          "width": 2
+        },
+        {
+          "name": "MusicVoiceSlideDelay",
+          "offset": 14,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54676,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.W",
+      "bytes": "317c00010010",
+      "offset": 16,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceModulationPhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationPhase",
+          "offset": 16,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54682,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "21590032",
+      "offset": 50,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceModulationCountdown",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationCountdown",
+          "offset": 50,
+          "width": 2
+        },
+        {
+          "name": "MusicVoiceModulationReload",
+          "offset": 52,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54686,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "21590036",
+      "offset": 54,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceModulationAddStep",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationAddStep",
+          "offset": 54,
+          "width": 2
+        },
+        {
+          "name": "MusicVoiceModulationSubtractStep",
+          "offset": 56,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54690,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "2159003a",
+      "offset": 58,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceUnresolved58",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceUnresolved58",
+          "offset": 58,
+          "width": 2
+        },
+        {
+          "name": "MusicVoiceUnresolved60",
+          "offset": 60,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54698,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CLR.W",
+      "bytes": "42680008",
+      "offset": 8,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceSlideMode",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceSlideMode",
+          "offset": 8,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54706,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "CLR.W",
+      "bytes": "42680010",
+      "offset": 16,
+      "width": 2,
+      "access": "write",
+      "expression": "MusicVoiceModulationPhase",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceModulationPhase",
+          "offset": 16,
+          "width": 2
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54716,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVE.L",
+      "bytes": "2168001e001a",
+      "offset": 30,
+      "width": 4,
+      "access": "read",
+      "expression": "MusicVoicePatternListRestart",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoicePatternListRestart",
+          "offset": 30,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54716,
+      "operand_index_within_a0_displacements": 1,
+      "mnemonic": "MOVE.L",
+      "bytes": "2168001e001a",
+      "offset": 26,
+      "width": 4,
+      "access": "write",
+      "expression": "MusicVoiceNextPatternCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceNextPatternCursor",
+          "offset": 26,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54722,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "MOVEA.L",
+      "bytes": "2268001a",
+      "offset": 26,
+      "width": 4,
+      "access": "read",
+      "expression": "MusicVoiceNextPatternCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceNextPatternCursor",
+          "offset": 26,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    },
+    {
+      "address": 54726,
+      "operand_index_within_a0_displacements": 0,
+      "mnemonic": "ADDQ.L",
+      "bytes": "58a8001a",
+      "offset": 26,
+      "width": 4,
+      "access": "read_write",
+      "expression": "MusicVoiceNextPatternCursor",
+      "overlapped_fields": [
+        {
+          "name": "MusicVoiceNextPatternCursor",
+          "offset": 26,
+          "width": 4
+        }
+      ],
+      "outside_record": false
+    }
+  ],
+  "instruction_census": [
+    [
+      53892,
+      "LEA",
+      "41f90000d5d4"
+    ],
+    [
+      53898,
+      "LEA",
+      "45f900dff0a0"
+    ],
+    [
+      53904,
+      "MOVE.W",
+      "323c8201"
+    ],
+    [
+      53908,
+      "MOVE.W",
+      "3a3c0001"
+    ],
+    [
+      53912,
+      "JSR",
+      "4eb90000d308"
+    ],
+    [
+      53918,
+      "LEA",
+      "41f90000d612"
+    ],
+    [
+      53924,
+      "LEA",
+      "45f900dff0b0"
+    ],
+    [
+      53930,
+      "MOVE.W",
+      "323c8202"
+    ],
+    [
+      53934,
+      "MOVE.W",
+      "3a3c0002"
+    ],
+    [
+      53938,
+      "JSR",
+      "4eb90000d308"
+    ],
+    [
+      53944,
+      "LEA",
+      "41f90000d650"
+    ],
+    [
+      53950,
+      "LEA",
+      "45f900dff0c0"
+    ],
+    [
+      53956,
+      "MOVE.W",
+      "323c8204"
+    ],
+    [
+      53960,
+      "MOVE.W",
+      "3a3c0004"
+    ],
+    [
+      53964,
+      "JSR",
+      "4eb90000d308"
+    ],
+    [
+      53970,
+      "LEA",
+      "41f90000d68e"
+    ],
+    [
+      53976,
+      "LEA",
+      "45f900dff0d0"
+    ],
+    [
+      53982,
+      "TST.W",
+      "4a78094e"
+    ],
+    [
+      53986,
+      "BEQ.W",
+      "67000014"
+    ],
+    [
+      53990,
+      "LEA",
+      "45f90000faf4"
+    ],
+    [
+      53996,
+      "MOVE.W",
+      "323c8200"
+    ],
+    [
+      54000,
+      "MOVE.W",
+      "3a3c0000"
+    ],
+    [
+      54004,
+      "BRA.W",
+      "6000000a"
+    ],
+    [
+      54008,
+      "MOVE.W",
+      "323c8208"
+    ],
+    [
+      54012,
+      "MOVE.W",
+      "3a3c0008"
+    ],
+    [
+      54016,
+      "JSR",
+      "4eb90000d308"
+    ],
+    [
+      54022,
+      "RTS",
+      "4e75"
+    ],
+    [
+      54024,
+      "CMPI.W",
+      "0c500000"
+    ],
+    [
+      54028,
+      "BEQ.W",
+      "67000004"
+    ],
+    [
+      54032,
+      "RTS",
+      "4e75"
+    ],
+    [
+      54034,
+      "CMPI.W",
+      "0c6800000002"
+    ],
+    [
+      54040,
+      "BEQ.W",
+      "6700012e"
+    ],
+    [
+      54044,
+      "CMPI.W",
+      "0c6800010002"
+    ],
+    [
+      54050,
+      "BEQ.W",
+      "670001a6"
+    ],
+    [
+      54054,
+      "CMPI.W",
+      "0c6800030004"
+    ],
+    [
+      54060,
+      "BEQ.W",
+      "67000102"
+    ],
+    [
+      54064,
+      "SUBQ.W",
+      "53680002"
+    ],
+    [
+      54068,
+      "CLR.W",
+      "42790000d5d2"
+    ],
+    [
+      54074,
+      "MOVE.W",
+      "34280006"
+    ],
+    [
+      54078,
+      "TST.W",
+      "4a680008"
+    ],
+    [
+      54082,
+      "BEQ.W",
+      "67000044"
+    ],
+    [
+      54086,
+      "TST.W",
+      "4a68000e"
+    ],
+    [
+      54090,
+      "BEQ.W",
+      "6700000a"
+    ],
+    [
+      54094,
+      "SUBQ.W",
+      "5368000e"
+    ],
+    [
+      54098,
+      "BRA.W",
+      "60000034"
+    ],
+    [
+      54102,
+      "ADDQ.W",
+      "52790000d5d2"
+    ],
+    [
+      54108,
+      "MOVE.W",
+      "3628000a"
+    ],
+    [
+      54112,
+      "MOVE.W",
+      "3828000c"
+    ],
+    [
+      54116,
+      "CMPI.W",
+      "0c6800010008"
+    ],
+    [
+      54122,
+      "BEQ.W",
+      "6700000e"
+    ],
+    [
+      54126,
+      "SUB.W",
+      "9443"
+    ],
+    [
+      54128,
+      "CMP.W",
+      "b842"
+    ],
+    [
+      54130,
+      "BCS.W",
+      "65000014"
+    ],
+    [
+      54134,
+      "BRA.W",
+      "6000000a"
+    ],
+    [
+      54138,
+      "ADD.W",
+      "d443"
+    ],
+    [
+      54140,
+      "CMP.W",
+      "b842"
+    ],
+    [
+      54142,
+      "BCC.W",
+      "64000008"
+    ],
+    [
+      54146,
+      "MOVE.W",
+      "3404"
+    ],
+    [
+      54148,
+      "CLR.W",
+      "42680008"
+    ],
+    [
+      54152,
+      "TST.W",
+      "4a680010"
+    ],
+    [
+      54156,
+      "BEQ.W",
+      "67000050"
+    ],
+    [
+      54160,
+      "TST.W",
+      "4a680032"
+    ],
+    [
+      54164,
+      "BEQ.W",
+      "6700000a"
+    ],
+    [
+      54168,
+      "SUBQ.W",
+      "53680032"
+    ],
+    [
+      54172,
+      "BRA.W",
+      "60000040"
+    ],
+    [
+      54176,
+      "MOVE.W",
+      "316800340032"
+    ],
+    [
+      54182,
+      "ADDQ.W",
+      "52790000d5d2"
+    ],
+    [
+      54188,
+      "CMPI.W",
+      "0c6800030010"
+    ],
+    [
+      54194,
+      "BCC.W",
+      "64000010"
+    ],
+    [
+      54198,
+      "MOVE.W",
+      "36280038"
+    ],
+    [
+      54202,
+      "SUB.W",
+      "9443"
+    ],
+    [
+      54204,
+      "ADDQ.W",
+      "52680010"
+    ],
+    [
+      54208,
+      "BRA.W",
+      "6000001c"
+    ],
+    [
+      54212,
+      "MOVE.W",
+      "36280036"
+    ],
+    [
+      54216,
+      "ADD.W",
+      "d443"
+    ],
+    [
+      54218,
+      "ADDQ.W",
+      "52680010"
+    ],
+    [
+      54222,
+      "CMPI.W",
+      "0c6800050010"
+    ],
+    [
+      54228,
+      "BNE.W",
+      "66000008"
+    ],
+    [
+      54232,
+      "MOVE.W",
+      "317c00010010"
+    ],
+    [
+      54238,
+      "TST.W",
+      "4a790000d5d2"
+    ],
+    [
+      54244,
+      "BEQ.W",
+      "6700000a"
+    ],
+    [
+      54248,
+      "MOVE.W",
+      "31420006"
+    ],
+    [
+      54252,
+      "MOVE.W",
+      "35420006"
+    ],
+    [
+      54256,
+      "MOVEA.L",
+      "22680012"
+    ],
+    [
+      54260,
+      "MOVE.W",
+      "3029fffe"
+    ],
+    [
+      54264,
+      "MOVE.W",
+      "3e380626"
+    ],
+    [
+      54268,
+      "CMPI.W",
+      "0c5100ff"
+    ],
+    [
+      54272,
+      "BEQ.W",
+      "67000004"
+    ],
+    [
+      54276,
+      "MOVE.W",
+      "3019"
+    ],
+    [
+      54278,
+      "MULU",
+      "c0c7"
+    ],
+    [
+      54280,
+      "LSR.W",
+      "e848"
+    ],
+    [
+      54282,
+      "ANDI.W",
+      "0240007f"
+    ],
+    [
+      54286,
+      "MOVE.W",
+      "35400008"
+    ],
+    [
+      54290,
+      "MOVE.L",
+      "21490012"
+    ],
+    [
+      54294,
+      "RTS",
+      "4e75"
+    ],
+    [
+      54296,
+      "MOVE.W",
+      "317c00030004"
+    ],
+    [
+      54302,
+      "MOVE.L",
+      "24a80026"
+    ],
+    [
+      54306,
+      "MOVE.W",
+      "3568002a0004"
+    ],
+    [
+      54312,
+      "MOVE.W",
+      "33c100dff096"
+    ],
+    [
+      54318,
+      "BRA.S",
+      "60c0"
+    ],
+    [
+      54320,
+      "MOVE.L",
+      "24a8002c"
+    ],
+    [
+      54324,
+      "MOVE.W",
+      "356800300004"
+    ],
+    [
+      54330,
+      "SUBQ.W",
+      "53680002"
+    ],
+    [
+      54334,
+      "MOVE.W",
+      "317c00010004"
+    ],
+    [
+      54340,
+      "BRA.W",
+      "6000feee"
+    ],
+    [
+      54344,
+      "MOVEA.L",
+      "22680016"
+    ],
+    [
+      54348,
+      "MOVE.W",
+      "3019"
+    ],
+    [
+      54350,
+      "CMPI.W",
+      "0c400064"
+    ],
+    [
+      54354,
+      "BLS.W",
+      "6300008e"
+    ],
+    [
+      54358,
+      "MOVE.W",
+      "31400006"
+    ],
+    [
+      54362,
+      "MOVE.W",
+      "35400006"
+    ],
+    [
+      54366,
+      "MOVE.W",
+      "31590002"
+    ],
+    [
+      54370,
+      "SUBQ.W",
+      "53680002"
+    ],
+    [
+      54374,
+      "MOVE.L",
+      "21490016"
+    ],
+    [
+      54378,
+      "MOVE.L",
+      "216800220012"
+    ],
+    [
+      54384,
+      "MOVE.W",
+      "3168003e003c"
+    ],
+    [
+      54390,
+      "TST.W",
+      "4a680010"
+    ],
+    [
+      54394,
+      "BEQ.W",
+      "67000008"
+    ],
+    [
+      54398,
+      "MOVE.W",
+      "317c00010010"
+    ],
+    [
+      54404,
+      "CMPI.W",
+      "0c6800000004"
+    ],
+    [
+      54410,
+      "BEQ.W",
+      "67000004"
+    ],
+    [
+      54414,
+      "BRA.S",
+      "6088"
+    ],
+    [
+      54416,
+      "MOVE.W",
+      "33c100dff096"
+    ],
+    [
+      54422,
+      "BRA.W",
+      "6000ff58"
+    ],
+    [
+      54426,
+      "MOVE.W",
+      "31590002"
+    ],
+    [
+      54430,
+      "SUBQ.W",
+      "53680002"
+    ],
+    [
+      54434,
+      "MOVE.L",
+      "21490016"
+    ],
+    [
+      54438,
+      "MOVE.L",
+      "216800220012"
+    ],
+    [
+      54444,
+      "MOVE.W",
+      "3168003e003c"
+    ],
+    [
+      54450,
+      "MOVE.W",
+      "357c00000008"
+    ],
+    [
+      54456,
+      "MOVE.L",
+      "217c0000d4c20012"
+    ],
+    [
+      54464,
+      "RTS",
+      "4e75"
+    ],
+    [
+      54474,
+      "CMPI.W",
+      "0c6800000004"
+    ],
+    [
+      54480,
+      "BEQ.W",
+      "67000008"
+    ],
+    [
+      54484,
+      "MOVE.W",
+      "33c500dff096"
+    ],
+    [
+      54490,
+      "SUBQ.W",
+      "53680002"
+    ],
+    [
+      54494,
+      "BRA.W",
+      "6000fe54"
+    ],
+    [
+      54498,
+      "MOVEA.L",
+      "267c0000d4ee"
+    ],
+    [
+      54504,
+      "MOVEA.L",
+      "28730000"
+    ],
+    [
+      54508,
+      "JMP",
+      "4ed4"
+    ],
+    [
+      54554,
+      "NOP",
+      "4e71"
+    ],
+    [
+      54556,
+      "RTS",
+      "4e75"
+    ],
+    [
+      54558,
+      "BCLR",
+      "08b9000100bfe001"
+    ],
+    [
+      54566,
+      "BRA.W",
+      "6000ff24"
+    ],
+    [
+      54570,
+      "BSET",
+      "08f9000100bfe001"
+    ],
+    [
+      54578,
+      "BRA.W",
+      "6000ff18"
+    ],
+    [
+      54582,
+      "MOVEA.L",
+      "2659"
+    ],
+    [
+      54584,
+      "CMPI.W",
+      "0c530000"
+    ],
+    [
+      54588,
+      "BNE.W",
+      "66000012"
+    ],
+    [
+      54592,
+      "MOVE.W",
+      "315b0004"
+    ],
+    [
+      54596,
+      "MOVE.L",
+      "249b"
+    ],
+    [
+      54598,
+      "MOVE.W",
+      "35530004"
+    ],
+    [
+      54602,
+      "JMP",
+      "4ef90000d44c"
+    ],
+    [
+      54608,
+      "MOVE.W",
+      "315b0004"
+    ],
+    [
+      54612,
+      "MOVE.L",
+      "215b0026"
+    ],
+    [
+      54616,
+      "MOVE.L",
+      "215b002a"
+    ],
+    [
+      54620,
+      "MOVE.L",
+      "2153002e"
+    ],
+    [
+      54624,
+      "JMP",
+      "4ef90000d44c"
+    ],
+    [
+      54630,
+      "MOVEA.L",
+      "2268001a"
+    ],
+    [
+      54634,
+      "CMPI.L",
+      "0c9100000000"
+    ],
+    [
+      54640,
+      "BEQ.W",
+      "67000048"
+    ],
+    [
+      54644,
+      "ADDQ.L",
+      "58a8001a"
+    ],
+    [
+      54648,
+      "MOVEA.L",
+      "2251"
+    ],
+    [
+      54650,
+      "JMP",
+      "4ef90000d44c"
+    ],
+    [
+      54656,
+      "MOVE.L",
+      "21590022"
+    ],
+    [
+      54660,
+      "BRA.W",
+      "6000fec6"
+    ],
+    [
+      54664,
+      "MOVE.L",
+      "21590008"
+    ],
+    [
+      54668,
+      "MOVE.L",
+      "2159000c"
+    ],
+    [
+      54672,
+      "BRA.W",
+      "6000feba"
+    ],
+    [
+      54676,
+      "MOVE.W",
+      "317c00010010"
+    ],
+    [
+      54682,
+      "MOVE.L",
+      "21590032"
+    ],
+    [
+      54686,
+      "MOVE.L",
+      "21590036"
+    ],
+    [
+      54690,
+      "MOVE.L",
+      "2159003a"
+    ],
+    [
+      54694,
+      "BRA.W",
+      "6000fea4"
+    ],
+    [
+      54698,
+      "CLR.W",
+      "42680008"
+    ],
+    [
+      54702,
+      "BRA.W",
+      "6000fe9c"
+    ],
+    [
+      54706,
+      "CLR.W",
+      "42680010"
+    ],
+    [
+      54710,
+      "BRA.W",
+      "6000fe94"
+    ],
+    [
+      54714,
+      "ADDQ.L",
+      "5889"
+    ],
+    [
+      54716,
+      "MOVE.L",
+      "2168001e001a"
+    ],
+    [
+      54722,
+      "MOVEA.L",
+      "2268001a"
+    ],
+    [
+      54726,
+      "ADDQ.L",
+      "58a8001a"
+    ],
+    [
+      54730,
+      "MOVEA.L",
+      "2251"
+    ],
+    [
+      54732,
+      "JMP",
+      "4ef90000d44c"
+    ]
+  ],
+  "limits": [
+    "These equates are byte offsets, not additional runtime address labels or recovered author symbols.",
+    "The A0 contract is the four established callers and unchanged A0 within the pinned body; arbitrary external raw entry is not established.",
+    "The original indirect (A0) bypass read retains its shorter encoding rather than becoming displacement zero.",
+    "Longword accesses can span fields; offsets +58/+60 retain unresolved purpose.",
+    "The +62 word read lies outside the 62-byte record: next voice bypass or fourth-voice bootstrap.",
+    "No additional playback path, unlisted-record use or audible effect is inferred."
+  ]
+}

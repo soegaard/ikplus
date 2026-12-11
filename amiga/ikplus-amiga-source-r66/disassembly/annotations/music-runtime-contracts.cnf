@@ -1,0 +1,42 @@
+; R9: service order and arithmetic inside the existing music interpreter.
+; No CODE, DATA or PTRS boundaries change. R6 remains the music-data catalog.
+; TimingAdjustment $612 is declared by the pacing/timing audit.
+
+LABEL CheckMusicPlaybackEnable $001358
+LABEL RouteMusicVoice3ToDummy $00D2E6
+LABEL UseMusicVoice3Hardware $00D2F8
+LABEL StepFourthMusicVoice $00D300
+LABEL ReturnBypassedMusicVoice $00D310
+LABEL CheckMusicVoiceDuration $00D312
+LABEL DecrementContinuingMusicDuration $00D330
+LABEL CheckMusicSlideDelay $00D346
+LABEL ApplyMusicPeriodSlide $00D356
+LABEL SubtractMusicSlideStep $00D36E
+LABEL AddMusicSlideStep $00D37A
+LABEL ClampAndDisableMusicSlide $00D382
+LABEL UpdateMusicPitchModulation $00D388
+LABEL ReloadMusicModulationCountdown $00D3A0
+LABEL SubtractMusicModulationStep $00D3B6
+LABEL AddMusicModulationStep $00D3C4
+LABEL CommitMusicPeriodIfChanged $00D3DE
+LABEL ConsumeMusicEnvelopeWord $00D404
+LABEL ScaleAndWriteMusicEnvelope $00D406
+LABEL ResetActiveMusicModulationPhase $00D476
+LABEL SelectMusicNoteSamplePhase $00D484
+LABEL EnableMusicDmaForNote $00D490
+LABEL DecrementFinishedMusicDuration $00D4DA
+LABEL LoadMusicAttackLoopFields $00D550
+LABEL TakeNextMusicPatternPointer $00D574
+LABEL TakeRestartedMusicPatternPointer $00D5C6
+
+
+
+
+COMMENT $00D34E Reaching zero by this decrement does not apply a slide step until a later
+COMMENT $00D34E pitch update.
+
+
+
+
+
+

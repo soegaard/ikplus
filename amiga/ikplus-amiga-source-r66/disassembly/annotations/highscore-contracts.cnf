@@ -1,0 +1,135 @@
+; R8: exact high-score defaults, qualification, initials, belts and score arithmetic.
+; All code below was already decoded in R7. No CODE ranges or executable bytes
+; are added. Loop/tail labels are internal targets, not new RTS entry contracts.
+; See docs/highscore-contracts.md and the 133 opcode proofs in its JSON manifest.
+
+LABEL ThirdPlaceFighterSlot $000697
+LABEL Fighter0ScoreHundredsBcd $0007D7
+LABEL Fighter0ScoreUnitsBcd $0007D8
+LABEL Fighter1TotalScoreBcd $0007D9
+LABEL Fighter1ScoreHundredsBcd $0007DA
+LABEL Fighter1ScoreUnitsBcd $0007DB
+LABEL Fighter2TotalScoreBcd $0007DC
+LABEL Fighter2ScoreHundredsBcd $0007DD
+LABEL Fighter2ScoreUnitsBcd $0007DE
+LABEL InitialsGlyphBufferSecond $000937
+LABEL InitialsGlyphBufferThird $000938
+LABEL SmallGlyphRowsRemaining $00093C
+LABEL HighScoreLowBcdRow5 $0009C6
+
+LABEL DefaultHighScoreInitialsText $0016F2
+LABEL HighScoreInitialsSeedTail $00178B
+LABEL ColdStartupHighScoreInitialization $001844
+LABEL InitializeNextDefaultHighScoreRow $001856
+LABEL OverrideFirstDefaultHighScore $0018AC
+
+LABEL RoundPipEmptyColors $007CC9
+LABEL ReadUpdatedRoundPipCount $007D02
+LABEL DrawNextRoundPip $007D12
+LABEL PaintRoundPip $007D24
+LABEL FighterScoreHudColumns $007D3B
+LABEL FighterScoreHudColors $007D41
+LABEL AddPendingRoundScoreBcd $007D60
+LABEL AddPendingTotalScoreBcd $007D92
+LABEL DrawNextHudScoreByte $007DC6
+LABEL ChooseHudScoreHighDigit $007DD4
+LABEL PaintHudScoreHighDigit $007DE0
+LABEL ChooseHudScoreLowDigit $007DF6
+LABEL PaintHudScoreLowDigit $007E06
+LABEL ReturnFromScoreAward $007E16
+
+LABEL SortThenBrowseHighScores $00A120
+LABEL PrepareHighScoreCandidate $00A132
+LABEL ClearNextVisibleCandidateFlag $00A146
+LABEL CopyCandidateScoreBytes $00A15E
+LABEL ShowScoreDidNotQualify $00A1A2
+LABEL LeaveInitialsQualificationPath $00A1B2
+LABEL SortQualifyingHighScore $00A1DE
+LABEL FindSortedCandidateMarker $00A1E6
+LABEL ChooseCandidateScoreViewport $00A202
+LABEL StoreCandidateScoreViewport $00A22C
+LABEL WaitForHighScoreAfterEntryWraps $00A2E6
+LABEL FinishHighScoreMode $00A304
+LABEL InitializeNextHighScoreBrowserFighter $00A334
+LABEL AutoScrollHighScoreRows $00A3BA
+LABEL CloseHighScoreBrowser $00A3EC
+LABEL PollHighScoreBrowseKeys $00A3FE
+LABEL TestHighScoreBrowseForwardKey $00A41E
+LABEL TestHighScoreBrowseTimeout $00A436
+
+LABEL PollInitialsEntry $00A734
+LABEL TestInitialsDirectionRepeat $00A75C
+LABEL DecrementInitialsSelection $00A77E
+LABEL TestInitialsIncrementDirection $00A7B0
+LABEL StoreInitialsSelection $00A7E8
+LABEL BlinkInitialsSelection $00A7EC
+LABEL PaintInitialsCursor $00A804
+LABEL AcceptSelectedInitial $00A826
+LABEL FinishInitialsEntry $00A880
+LABEL FindAndDrawBeltName $00A8FA
+LABEL DrawNextBeltNameCharacter $00A908
+LABEL PaintBeltNameCharacter $00A91C
+LABEL CompareNextBeltThreshold $00A9CA
+LABEL ReturnBeltRank $00A9DC
+
+LABEL DrawNextHighScoreHeadingGlyph $00AB60
+LABEL ReadHighScoreHeadingGlyph $00AB74
+LABEL AdvanceHighScoreHeadingGlyph $00AB8A
+LABEL ConvertFirstVisibleRowToBcd $00ABC8
+LABEL StoreInitialHighScoreRankBcd $00ABDA
+LABEL DrawNextVisibleHighScoreRow $00ABDE
+LABEL ReturnFromHighScoreRows $00ACB8
+LABEL ExtractSmallBcdHighDigit $00ACD0
+LABEL PaintSmallBcdHighDigit $00ACE0
+LABEL ExtractSmallBcdLowDigit $00ACFE
+LABEL PaintSmallBcdLowDigit $00AD0C
+LABEL BeginHighScoreSortPass $00AD20
+LABEL CompareNextHighScorePair $00AD26
+LABEL AdvanceHighScoreSortPair $00AD3E
+LABEL ReturnHighScoreCompareFlags $00AD7C
+LABEL SwapNextHighScoreField $00AD88
+
+COMMENT $0007D6 Three consecutive three-byte totals: packed-BCD
+COMMENT $0007D6 hundred-thousands/ten-thousands, thousands/hundreds, tens/units. Awards
+COMMENT $0007D6 change only the first two bytes.
+COMMENT $00093C Small-font scanline countdown starts at 4 and continues through 0, giving
+COMMENT $00093C five source rows.
+COMMENT $0009C6 Also used as an address base by $24840: displacement -940 reaches $61A, not
+COMMENT $0009C6 this score byte.
+
+
+COMMENT $0018A6 Compare against 51, not 50: initialization also supplies all six fields of
+COMMENT $0018A6 the insertion workspace.
+
+
+
+COMMENT $00A1F6 Search only rows 0..49. An unfound marker takes the failure message and
+COMMENT $00A1F6 common sorted browser.
+COMMENT $00A218 Candidate rows 45..49 use start row 45, so this bottom window contains five
+COMMENT $00A218 rankings, never workspace row 50.
+COMMENT $00A3CC The keyboard table maps raw Up/Down positions $4C/$4D to these $48/$50
+COMMENT $00A3CC history bytes. The browser itself does not clear that history.
+COMMENT $00A436 Signed byte timeout; ordinary wrap counts reach five, while bytes $80..$FF
+COMMENT $00A436 compare negative.
+
+COMMENT $00A766 Signed repeat threshold: bytes 5..127 are ready; $80..$FF compare negative.
+COMMENT $00A766 Only the active non-title VBlank path increments this counter.
+COMMENT $00A76E Clear repeat before testing directions, including neutral. Bit 2 clear
+COMMENT $00A76E decrements; otherwise bit 3 clear increments. Both clear prefer decrement.
+COMMENT $00A794 Selection wraps blank $10 backward to Z $2A; the forward path wraps Z to
+COMMENT $00A794 blank. These are 27 font indices.
+COMMENT $00A7F8 Blink colors 4 and 8 use low-five-bit phases 0..23 and 24..31 respectively.
+
+
+
+COMMENT $00A8C2 No controller-index clamp here. The match-over path supplies a fighter slot;
+COMMENT $00A8C2 zero/nonzero score-source selection is a different operation.
+COMMENT $00A9DC D1.W returns 0..23. D0.L/A0.L are restored; D1's upper word is not cleared
+COMMENT $00A9DC by this routine.
+COMMENT $00AB8C Only 27 of 28 stored heading bytes are visited. The final byte is a blank in
+COMMENT $00AB8C both languages.
+COMMENT $00AC72 Scores in the list append two zero digits. The following overwrite forces
+COMMENT $00AC72 the final cell to zero even for an all-zero score.
+COMMENT $00ACBA Uses shared scratch $653 for the input byte and $652 for leading-zero
+COMMENT $00ACBA replacement. D2.B advances twice; callers choose the initial replacement,
+COMMENT $00ACBA usually blank $10.

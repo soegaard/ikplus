@@ -1,0 +1,82 @@
+; R13: bird movement, direct CPU painting and five-row restoration contracts.
+; Internal labels and byte-data frame labels; no new CODE or PTRS ranges.
+LABEL SelectBirdDirection $0193F4
+LABEL StepBirdLeft $01940A
+LABEL StepBirdRight $019416
+LABEL CheckBirdEndpoint $01941C
+LABEL CompleteBirdFlight $01942A
+LABEL DrawMovedBirdFlock $019442
+LABEL ReturnBirdEvent $019448
+LABEL RestoreBirdBackgroundRow $019514
+LABEL ReturnBirdRestore $01954C
+LABEL BuildBirdStencilAddress $019590
+LABEL ClipBirdLeftEdge $0195C6
+LABEL ClipBirdRightEdge $0195D8
+LABEL SelectBirdMonochromeColor $0195EA
+LABEL SelectBirdFlapFrame $0195F8
+LABEL PaintBirdMaskRow $01961A
+LABEL PaintBirdSecondWord $019656
+LABEL ReturnBirdPainter $019694
+
+; BirdFrameBanks already names bank 0/frame 0 at $1944A.
+LABEL BirdBank0Frame1 $019454
+LABEL BirdBank0Frame2 $01945E
+LABEL BirdBank0Frame3 $019468
+LABEL BirdBank1Frame0 $019472
+LABEL BirdBank1Frame1 $01947C
+LABEL BirdBank1Frame2 $019486
+LABEL BirdBank1Frame3 $019490
+LABEL BirdBank2Frame0 $01949A
+LABEL BirdBank2Frame1 $0194A4
+LABEL BirdBank2Frame2 $0194AE
+LABEL BirdBank2Frame3 $0194B8
+LABEL BirdBank3Frame0 $0194C2
+LABEL BirdBank3Frame1 $0194CC
+LABEL BirdBank3Frame2 $0194D6
+LABEL BirdBank3Frame3 $0194E0
+
+COMMENT $0193EC This byte mask is a per-call eligibility test; repeated calls at the same
+COMMENT $0193EC tick can move repeatedly.
+COMMENT $019402 The zero-extended site byte indexes the direction table without a local mask
+COMMENT $019402 to seven.
+
+COMMENT $01942A Endpoint handling clears the event byte before the requested-event word and
+COMMENT $01942A restore call.
+COMMENT $01943C No final-frame draw follows an endpoint match; the saved address itself
+COMMENT $01943C remains retained.
+
+
+BANNER $019514 BIRD RESTORATION: FIVE ROWS IN BOTH FRAMEBUFFERS
+BANNER $019514 The previous flock mark is replaced with saved scene pixels. A nonzero saved
+BANNER $019514 pointer was masked with $00007FFE. Four longwords per row are copied from
+BANNER $019514 BackgroundBitmap to both $78000 and $70000; DBF begins at four, so five rows
+BANNER $019514 execute. There are forty longword reads and forty longword stores, covering
+BANNER $019514 eighty source bytes and eighty bytes per buffer. The saved pointer is
+BANNER $019514 retained, and no coordinate clipping or scene-event gate is performed by
+BANNER $019514 this direct entry.
+COMMENT $0194F0 Only a zero full longword skips restoration; a nonzero pointer can normalize
+COMMENT $0194F0 to offset zero.
+COMMENT $019548 DBF changes only D6.W: five complete four-plane rows have been copied before
+COMMENT $019548 return.
+
+COMMENT $019582 Store the new address before either horizontal rejection; this field can
+COMMENT $019582 name an unpainted rectangle.
+COMMENT $0195AE ADD.W discards the high product word; raw Y below sixteen is not a signed
+COMMENT $0195AE negative row offset.
+
+COMMENT $0195D4 A left rejection occurs after PreviousBirdDrawAddress has already been
+COMMENT $0195D4 replaced.
+COMMENT $0195E6 A right rejection likewise retains its newly computed address, without
+COMMENT $0195E6 reading frame or stencil rows.
+
+COMMENT $019606 ADD.B preserves the zero upper bytes and wraps only the low byte of the
+COMMENT $019606 computed offset.
+
+COMMENT $01961E Rotate a cleared longword containing one source word; the high half receives
+COMMENT $01961E the rightward spill.
+COMMENT $01963C Copy the plane-zero result derived from A1 into A2; this is not a
+COMMENT $01963C read/modify/write of A2's old word.
+COMMENT $019668 The second word uses the same cross-buffer plane-zero copy, including a zero
+COMMENT $019668 edge mask.
+COMMENT $019690 Five rows advance frame source by ten bytes, destinations by 800 and stencil
+COMMENT $019690 by 200.

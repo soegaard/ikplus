@@ -1,0 +1,2826 @@
+{
+  "schema": "ikplus-r60-shared-utilities-history-v1",
+  "source_revision": "R59",
+  "new_revision": "R60",
+  "note": "Exact R59 comments replaced by the shared low-level utilities editorial authority.",
+  "addresses": [
+    7382,
+    7668,
+    7696,
+    7722,
+    10440,
+    10508,
+    10570,
+    10652,
+    21152,
+    30524,
+    30534,
+    30556,
+    36190,
+    36210,
+    38690,
+    38794,
+    44800,
+    44868,
+    44882,
+    44886,
+    48348,
+    48818,
+    48858,
+    48898,
+    48928,
+    105362,
+    113832,
+    113852,
+    114012,
+    114106,
+    114126,
+    114416,
+    114600,
+    114806
+  ],
+  "old_rendered_comment_lines": 218,
+  "new_rendered_comment_lines": 237,
+  "old_listing_comments": {
+    "$001CD6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COPY THE PREPARED BACKGROUND TO BOTH FIXED SCREENS",
+        "Copy 32,000 bytes from BackgroundBitmap to $78000 and $70000.",
+        "This fills screen memory only. It does not publish a display buffer and",
+        "does not clear the separate one-bit contact images.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        3266,
+        3267,
+        3268,
+        3269,
+        3270,
+        3271
+      ],
+      "label_indices": [
+        3272
+      ],
+      "row_index": 3273,
+      "entry_index": 3273
+    },
+    "$001DF4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MIRROR A PREPARED FIGHTER PACKET OFFSET",
+        "For normal prepared offsets, keep the scanline and map byte column c to",
+        "8-c. Callers pass a zero-extended word. Only D1.W is saved, so the old",
+        "upper half of D1 is not preserved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        3404,
+        3405,
+        3406,
+        3407,
+        3408,
+        3409
+      ],
+      "label_indices": [
+        3410
+      ],
+      "row_index": 3411,
+      "entry_index": 3411
+    },
+    "$001E10": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "REVERSE THE BITS IN ONE 16-BIT WORD",
+        "Transfer sixteen bits from D0.W through X into a cleared accumulator.",
+        "Return the reversed word in D0.W. D0 upper bits survive. MOVEM.W restores",
+        "D1 and D2 from their saved low words with sign extension.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        3423,
+        3424,
+        3425,
+        3426,
+        3427,
+        3428
+      ],
+      "label_indices": [
+        3429
+      ],
+      "row_index": 3430,
+      "entry_index": 3430
+    },
+    "$001E2A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT A STORED PACKET OFFSET TO A RUNTIME BYTE COLUMN",
+        "Clear D0 upper bits, divide the stored offset by 160, keep the scanline,",
+        "and divide the row remainder by four. Stored columns 0,8,16,24,32 become",
+        "prepared byte columns 0,2,4,6,8. D1-D4 are preserved as longwords.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        3442,
+        3443,
+        3444,
+        3445,
+        3446,
+        3447
+      ],
+      "label_indices": [
+        3448
+      ],
+      "row_index": 3449,
+      "entry_index": 3449
+    },
+    "$0028C8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CAPTURE THE HALF-SIZE TITLE MASK",
+        "Read odd X pixels from even source rows of the 320 by 80 fighter mask.",
+        "The result is 160 by 40 pixels, or 800 bytes. Store a normal copy and a",
+        "horizontally reflected copy. No averaging is performed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        4215,
+        4216,
+        4217,
+        4218,
+        4219,
+        4220
+      ],
+      "label_indices": [
+        4221
+      ],
+      "row_index": 4222,
+      "entry_index": 4222
+    },
+    "$00290C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CAPTURE THE QUARTER-SIZE TITLE MASK",
+        "Apply the same sampling rule to the normal half-size mask.",
+        "The result is 80 by 20 pixels, or 200 bytes, with a reflected copy beside it.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        4245,
+        4246,
+        4247,
+        4248,
+        4249
+      ],
+      "label_indices": [
+        4250
+      ],
+      "row_index": 4251,
+      "entry_index": 4251
+    },
+    "$00294A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DECIMATE TWO MASK WORDS TO ONE",
+        "Select D0 bits 14,12,...,0, then the same bits from D1, and pack them into",
+        "D0.W. Screen-left pixels use the high bits, so the result keeps every",
+        "other source pixel. This is point sampling; it does not average pixels.",
+        "D0, D1 and the condition codes are scratch.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ],
+      "comment_indices": [
+        4271,
+        4272,
+        4273,
+        4274,
+        4275,
+        4276,
+        4277
+      ],
+      "label_indices": [
+        4278
+      ],
+      "row_index": 4279,
+      "entry_index": 4279
+    },
+    "$00299C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "REVERSE ONE SIXTEEN-BIT MASK WORD",
+        "Shift all sixteen bits from D0.W into D1.W in reverse order, then return",
+        "the reversed word in both D0.W and D1.W. The caller also reverses the",
+        "order of words in a row, producing a complete horizontal reflection.",
+        "The high words of D0 and D1 are retained.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ],
+      "comment_indices": [
+        4319,
+        4320,
+        4321,
+        4322,
+        4323,
+        4324,
+        4325
+      ],
+      "label_indices": [
+        4326
+      ],
+      "row_index": 4327,
+      "entry_index": 4327
+    },
+    "$0052A0": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ],
+      "comment_indices": [],
+      "label_indices": [
+        5510
+      ],
+      "row_index": 5511,
+      "entry_index": 5511
+    },
+    "$00773C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WAIT FOR CHANGES OF THE VBLANK LOW-BYTE COUNTER",
+        "WHAT THE PLAYER SEES:",
+        "Title and bonus sequences can wait while interrupt work continues.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D1.W supplies the requested count. Mode zero returns immediately.",
+        "Otherwise the routine first waits for byte $608 to change, then",
+        "tests/decrements D1. Consequently an input count of zero still",
+        "waits for one change. D0.B is scratch; no registers are saved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ],
+      "comment_indices": [
+        9473,
+        9474,
+        9475,
+        9476,
+        9477,
+        9478,
+        9479,
+        9480,
+        9481,
+        9482
+      ],
+      "label_indices": [
+        9483
+      ],
+      "row_index": 9484,
+      "entry_index": 9484
+    },
+    "$007746": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WAIT FOR CHANGES OF THE MASTER VBLANK BYTE",
+        "If GameMode is zero, return. Otherwise wait for MasterVBlankTick to differ,",
+        "then test and decrement D1.W. A requested count of zero still waits once.",
+        "Missed increments can collapse into one observed change; a full byte wrap can",
+        "look unchanged. The inner poll does not recheck GameMode.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ],
+      "comment_indices": [
+        9486,
+        9487,
+        9488,
+        9489,
+        9490,
+        9491,
+        9492
+      ],
+      "label_indices": [
+        9493
+      ],
+      "row_index": 9494,
+      "entry_index": 9494
+    },
+    "$00775C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WAIT FOR AN INCLUSIVE RASTER-LINE RANGE",
+        "Read VPOSR, extract the nine-bit vertical position and poll until",
+        "D0.W <= line <= D1.W. D0 and D1 are preserved; D3 and CCR are scratch.",
+        "There is no timeout and a reversed range is not treated as wraparound.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        9506,
+        9507,
+        9508,
+        9509,
+        9510,
+        9511
+      ],
+      "label_indices": [
+        9512
+      ],
+      "row_index": 9513,
+      "entry_index": 9513
+    },
+    "$008D5E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PANEL COLUMN ADDRESS: UNSIGNED BYTE, NO COLUMN MASK",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.L=zeroextend8($653); A0=DrawFramebufferPtr+$4920+D0.",
+        "Other data/address registers are untouched. The column is",
+        "not masked to six bits here and not clamped to 0..39.",
+        "Values beyond a plane's 40 bytes are flat memory offsets.",
+        "Reread DrawFramebufferPtr for every column-helper call.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ],
+      "comment_indices": [
+        11262,
+        11263,
+        11264,
+        11265,
+        11266,
+        11267,
+        11268,
+        11269,
+        11270
+      ],
+      "label_indices": [
+        11271
+      ],
+      "row_index": 11272,
+      "entry_index": 11272
+    },
+    "$008D72": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PAINT A BYTE MASK INTO ONE OR MORE FOUR-PLANE ROWS",
+        "A0 points at plane 0; the other planes are +40, +80 and +120. D0.B is the",
+        "pixel mask and D4-D7 select the new color bits. Outside the mask keep old",
+        "pixels; inside it write the chosen palette index. D3.W is a DBF row count.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        11278,
+        11279,
+        11280,
+        11281,
+        11282,
+        11283
+      ],
+      "label_indices": [
+        11284
+      ],
+      "row_index": 11285,
+      "entry_index": 11285
+    },
+    "$009722": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR FORTY-BYTE ROWS",
+        "A0 points at the first row and D7.W is a raw DBF counter. Write ten zero",
+        "longwords, advance forty bytes, and repeat D7+1 times. D1 is cleared and",
+        "D7 is consumed; the helper performs no bounds check.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        12143,
+        12144,
+        12145,
+        12146,
+        12147,
+        12148
+      ],
+      "label_indices": [
+        12149
+      ],
+      "row_index": 12150,
+      "entry_index": 12150
+    },
+    "$00978A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COPY A ONE-BIT MASK TO ALL FOUR DISPLAY PLANES",
+        "A0 points to packed 40-byte source rows. A1 points to an interleaved",
+        "four-plane destination. D7.W is the raw DBF rows-minus-one count.",
+        "D0.W and D6.W are scratch. A0 advances by 40 bytes and A1 by 160",
+        "bytes per row. The helper has only the two residual wrapper callers.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ],
+      "comment_indices": [
+        12195,
+        12196,
+        12197,
+        12198,
+        12199,
+        12200,
+        12201
+      ],
+      "label_indices": [
+        12202
+      ],
+      "row_index": 12203,
+      "entry_index": 12203
+    },
+    "$00AF00": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE FIXED FIGHTER RESTORATION LIST",
+        "Clear 360 bytes with ten predecrement MOVEM stores of nine longwords. This is",
+        "space for sixty six-byte records and also clears all possible terminators.",
+        "D0..D7, A0 and A3 are scratch. RestoreListCursor is not changed here.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        14475,
+        14476,
+        14477,
+        14478,
+        14479,
+        14480
+      ],
+      "label_indices": [
+        14481
+      ],
+      "row_index": 14482,
+      "entry_index": 14482
+    },
+    "$00AF44": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE FLOOR-SHADOW PLANE",
+        "The background entry selects base $2C5CA; the drawing entry selects the",
+        "current draw buffer. Both clear plane 0 in screen rows 192..199 only.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        14505,
+        14506,
+        14507,
+        14508,
+        14509
+      ],
+      "label_indices": [
+        14510
+      ],
+      "row_index": 14511,
+      "entry_index": 14511
+    },
+    "$00AF52": {
+      "comments": [
+        "Select DrawFramebufferPtr as the clear base, then enter the shared body."
+      ],
+      "label_offsets": [
+        0
+      ],
+      "comment_indices": [
+        14515
+      ],
+      "label_indices": [
+        14514
+      ],
+      "row_index": 14516,
+      "entry_index": 14516
+    },
+    "$00AF56": {
+      "comments": [
+        "Begin at base+30720: plane 0 of screen row 192."
+      ],
+      "label_offsets": [
+        0
+      ],
+      "comment_indices": [
+        14518
+      ],
+      "label_indices": [
+        14517
+      ],
+      "row_index": 14519,
+      "entry_index": 14519
+    },
+    "$00BCDC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "INTEGRATE ONE BONUS OBJECT IN SPLIT 8.8 FORMAT",
+        "Add unsigned fractional gravity to Y velocity, then add velocity to Y position.",
+        "Test floor reflection before the unreflected Y>=104 retirement test. Integrate X",
+        "last and keep only zero-extended integer X values 3..182. CLR.W preserves X,",
+        "so the fractional ADDX carry reaches the integer byte.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ],
+      "comment_indices": [
+        15701,
+        15702,
+        15703,
+        15704,
+        15705,
+        15706,
+        15707
+      ],
+      "label_indices": [
+        15708
+      ],
+      "row_index": 15709,
+      "entry_index": 15709
+    },
+    "$00BEB2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "NEGATE A SPLIT SIGNED 8.8 VELOCITY",
+        "Complement fraction and integer bytes, add one to the fraction and propagate",
+        "carry to the integer. This is two's-complement negation across separated arrays.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        15869,
+        15870,
+        15871,
+        15872,
+        15873
+      ],
+      "label_indices": [
+        15874
+      ],
+      "row_index": 15875,
+      "entry_index": 15875
+    },
+    "$00BEDA": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ],
+      "comment_indices": [],
+      "label_indices": [
+        15887
+      ],
+      "row_index": 15888,
+      "entry_index": 15888
+    },
+    "$00BF02": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HALVE A SPLIT SIGNED 8.8 VELOCITY",
+        "ASR the signed integer byte, then ROXR the fraction through X. This is one",
+        "arithmetic right shift of the combined 16-bit value. Negative odd values",
+        "round downward. D1 selects the slot and is unchanged.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        15900,
+        15901,
+        15902,
+        15903,
+        15904,
+        15905
+      ],
+      "label_indices": [
+        15906
+      ],
+      "row_index": 15907,
+      "entry_index": 15907
+    },
+    "$00BF20": {
+      "comments": [
+        "This entry applies the same split arithmetic shift to X velocity. Its known",
+        "caller requires a reflected floor contact and flag $04."
+      ],
+      "label_offsets": [
+        0
+      ],
+      "comment_indices": [
+        15917,
+        15918
+      ],
+      "label_indices": [
+        15916
+      ],
+      "row_index": 15919,
+      "entry_index": 15919
+    },
+    "$019B92": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE A NARROW SCENERY RECTANGLE",
+        "D1 is the old destination. Normalize it to a background offset and copy four",
+        "planes from BackgroundBitmap. D6 is a raw DBF count, so rows copied = D6+1.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        24899,
+        24900,
+        24901,
+        24902,
+        24903
+      ],
+      "label_indices": [
+        24904
+      ],
+      "row_index": 24905,
+      "entry_index": 24905
+    },
+    "$01BCA8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE MASKED BACKGROUND: PIXEL-X ENTRY",
+        "D1 is pixel X modulo 512. Save all general registers, derive the 0..15 shift",
+        "and join the common restoration path. Pixels outside the object opacity stay.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        26369,
+        26370,
+        26371,
+        26372,
+        26373
+      ],
+      "label_indices": [
+        26374
+      ],
+      "row_index": 26375,
+      "entry_index": 26375
+    },
+    "$01BCBC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE MASKED BACKGROUND: COARSE-X ENTRY",
+        "D1 is an eight-bit X in two-pixel units. Use shift 2*(X AND 7), then join the",
+        "same clipping and restoration path as the pixel-X entry.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        26381,
+        26382,
+        26383,
+        26384,
+        26385
+      ],
+      "label_indices": [
+        26386
+      ],
+      "row_index": 26387,
+      "entry_index": 26387
+    },
+    "$01BD5C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE ONE MASKED BACKGROUND ROW",
+        "OR the four artwork planes to obtain opacity M, align and clip it, then write",
+        "(old AND NOT M) OR (background AND M) to each destination plane. Advance the",
+        "artwork, clean background and destination by one 160-byte scanline.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        26451,
+        26452,
+        26453,
+        26454,
+        26455,
+        26456
+      ],
+      "label_indices": [
+        26457
+      ],
+      "row_index": 26458,
+      "entry_index": 26458
+    },
+    "$01BDBA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ACTUAL BALL/SHIELD/FIGHTER BITFIELD INTERSECTIONS",
+        "WHAT THE PLAYER SEES:",
+        "A collision occurs only if opaque ball pixels really overlap",
+        "shield or fighter pixels, not merely bounding rectangles.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Fighter bitmap pointer $96CC, shield pointer $96D0.",
+        "Each is a separate 320x200 one-bit bitmap. Four 16-bit",
+        "projectile planes are ORed per scanline. SWAP moves the",
+        "opaque mask to a 32-bit word's high half; ROR by X&15",
+        "aligns it with the appropriate destination longword.",
+        "D6 is a row count, clipped at the bottom and decremented once",
+        "before DBF. The ball caller supplies 11, so at most ELEVEN",
+        "rows are tested. D0 accumulates fighter bits; D1 shield bits.",
+        "VERIFIED: Opcodes at $1BE86..$1BECE and RAM pointers.",
+        "UNKNOWN: Exact initialized runtime contents of both masks.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        17
+      ],
+      "comment_indices": [
+        26489,
+        26490,
+        26491,
+        26492,
+        26493,
+        26494,
+        26495,
+        26496,
+        26497,
+        26498,
+        26499,
+        26500,
+        26501,
+        26502,
+        26503,
+        26504,
+        26505
+      ],
+      "label_indices": [
+        26506
+      ],
+      "row_index": 26507,
+      "entry_index": 26507
+    },
+    "$01BDCE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ALTERNATE COLLISION ENTRY: COARSE X",
+        "D1 is an eight-bit X in two-pixel units; rotation is 2*(X&7).",
+        "The normal entry instead takes nine-bit pixel X, rotates by X&15",
+        "and halves X before the shared calculation.",
+        "Both entries preserve the caller's D6 and share row clipping.",
+        "No caller to this alternate entry has been established.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        8
+      ],
+      "comment_indices": [
+        26513,
+        26514,
+        26515,
+        26516,
+        26517,
+        26518,
+        26519,
+        26520
+      ],
+      "label_indices": [
+        26521
+      ],
+      "row_index": 26522,
+      "entry_index": 26522
+    },
+    "$01BEF0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR PIXELS UNDER A ONE-WORD-WIDE SPRITE MASK",
+        "WHAT THE PLAYER SEES:",
+        "A bomb or fragment drawing step can clear its opaque footprint.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A0 is a mask with 160-byte row stride, A1 the destination base,",
+        "D1 pixel X, D2 Y, D6 the number of rows. The helper subtracts",
+        "one for its DBF loop. After clipping, shifted",
+        "source words are inverted and ANDed into all four display",
+        "planes. This clears the silhouette to zero; it does not by",
+        "itself restore background colors. Registers are not preserved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ],
+      "comment_indices": [
+        26649,
+        26650,
+        26651,
+        26652,
+        26653,
+        26654,
+        26655,
+        26656,
+        26657,
+        26658,
+        26659,
+        26660
+      ],
+      "label_indices": [
+        26661
+      ],
+      "row_index": 26662,
+      "entry_index": 26662
+    },
+    "$01BFA8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "STANDALONE BACKGROUND OR THROUGH A SPRITE MASK",
+        "Shift and clip one source-mask word per 160-byte artwork row, then OR",
+        "selected BackgroundBitmap pixels into all four destination planes.",
+        "This does not clear the destination; clearing is a separate operation.",
+        "The input layout matches ClearSpriteSilhouette, but Y is masked to",
+        "eight bits here.",
+        "No external entry into this body is established in the unchanged-code",
+        "control-flow inventory. The preceding routine returns at $1BFA6.",
+        "OrBackgroundAndTestSpriteContacts has its own OR loop; its callers do",
+        "not enter this standalone routine. See docs/mask-reachability.md.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ],
+      "comment_indices": [
+        26733,
+        26734,
+        26735,
+        26736,
+        26737,
+        26738,
+        26739,
+        26740,
+        26741,
+        26742,
+        26743,
+        26744
+      ],
+      "label_indices": [
+        26745
+      ],
+      "row_index": 26746,
+      "entry_index": 26746
+    },
+    "$01C076": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE BACKGROUND BITS AND ACCUMULATE TWO CONTACT MASKS",
+        "WHAT THE PLAYER SEES:",
+        "Bombs can detect a kick and fragments can hit a fighter while",
+        "the drawing path also restores background pixels.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Uses the same input layout and OR restoration as $1BFA8.",
+        "D3 accumulates intersections with the one-bit image at pointer",
+        "$96CC; D4 uses $96D0. Mask rows advance 40 bytes, while display",
+        "rows advance 160. These are bitwise OR accumulators, not pixel",
+        "counts. Fully rejected offscreen exits clear both results;",
+        "partially clipped draws still test their remaining pixels.",
+        "In bomb mode the second image represents the kick region;",
+        "its existing ShieldCollisionBufferPtr name comes from ball mode.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        15
+      ],
+      "comment_indices": [
+        26823,
+        26824,
+        26825,
+        26826,
+        26827,
+        26828,
+        26829,
+        26830,
+        26831,
+        26832,
+        26833,
+        26834,
+        26835,
+        26836,
+        26837
+      ],
+      "label_indices": [
+        26838
+      ],
+      "row_index": 26839,
+      "entry_index": 26839
+    }
+  },
+  "old_upstream_comments": {
+    "$001CD6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COPY THE PREPARED BACKGROUND TO BOTH FIXED SCREENS",
+        "Copy 32,000 bytes from BackgroundBitmap to $78000 and $70000.",
+        "This fills screen memory only. It does not publish a display buffer and",
+        "does not clear the separate one-bit contact images.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        2825,
+        2826,
+        2827,
+        2828,
+        2829,
+        2830
+      ],
+      "label_indices": [
+        2831
+      ],
+      "row_index": 2832,
+      "entry_index": 2832
+    },
+    "$001DF4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "MIRROR A PREPARED FIGHTER PACKET OFFSET",
+        "For normal prepared offsets, keep the scanline and map byte column c to",
+        "8-c. Callers pass a zero-extended word. Only D1.W is saved, so the old",
+        "upper half of D1 is not preserved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        2963,
+        2964,
+        2965,
+        2966,
+        2967,
+        2968
+      ],
+      "label_indices": [
+        2969
+      ],
+      "row_index": 2970,
+      "entry_index": 2970
+    },
+    "$001E10": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "REVERSE THE BITS IN ONE 16-BIT WORD",
+        "Transfer sixteen bits from D0.W through X into a cleared accumulator.",
+        "Return the reversed word in D0.W. D0 upper bits survive. MOVEM.W restores",
+        "D1 and D2 from their saved low words with sign extension.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        2982,
+        2983,
+        2984,
+        2985,
+        2986,
+        2987
+      ],
+      "label_indices": [
+        2988
+      ],
+      "row_index": 2989,
+      "entry_index": 2989
+    },
+    "$001E2A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CONVERT A STORED PACKET OFFSET TO A RUNTIME BYTE COLUMN",
+        "Clear D0 upper bits, divide the stored offset by 160, keep the scanline,",
+        "and divide the row remainder by four. Stored columns 0,8,16,24,32 become",
+        "prepared byte columns 0,2,4,6,8. D1-D4 are preserved as longwords.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        3001,
+        3002,
+        3003,
+        3004,
+        3005,
+        3006
+      ],
+      "label_indices": [
+        3007
+      ],
+      "row_index": 3008,
+      "entry_index": 3008
+    },
+    "$0028C8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CAPTURE THE HALF-SIZE TITLE MASK",
+        "Read odd X pixels from even source rows of the 320 by 80 fighter mask.",
+        "The result is 160 by 40 pixels, or 800 bytes. Store a normal copy and a",
+        "horizontally reflected copy. No averaging is performed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        3712,
+        3713,
+        3714,
+        3715,
+        3716,
+        3717
+      ],
+      "label_indices": [
+        3718
+      ],
+      "row_index": 3719,
+      "entry_index": 3719
+    },
+    "$00290C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CAPTURE THE QUARTER-SIZE TITLE MASK",
+        "Apply the same sampling rule to the normal half-size mask.",
+        "The result is 80 by 20 pixels, or 200 bytes, with a reflected copy beside it.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        3742,
+        3743,
+        3744,
+        3745,
+        3746
+      ],
+      "label_indices": [
+        3747
+      ],
+      "row_index": 3748,
+      "entry_index": 3748
+    },
+    "$00294A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "DECIMATE TWO MASK WORDS TO ONE",
+        "Select D0 bits 14,12,...,0, then the same bits from D1, and pack them into",
+        "D0.W. Screen-left pixels use the high bits, so the result keeps every",
+        "other source pixel. This is point sampling; it does not average pixels.",
+        "D0, D1 and the condition codes are scratch.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ],
+      "comment_indices": [
+        3768,
+        3769,
+        3770,
+        3771,
+        3772,
+        3773,
+        3774
+      ],
+      "label_indices": [
+        3775
+      ],
+      "row_index": 3776,
+      "entry_index": 3776
+    },
+    "$00299C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "REVERSE ONE SIXTEEN-BIT MASK WORD",
+        "Shift all sixteen bits from D0.W into D1.W in reverse order, then return",
+        "the reversed word in both D0.W and D1.W. The caller also reverses the",
+        "order of words in a row, producing a complete horizontal reflection.",
+        "The high words of D0 and D1 are retained.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ],
+      "comment_indices": [
+        3816,
+        3817,
+        3818,
+        3819,
+        3820,
+        3821,
+        3822
+      ],
+      "label_indices": [
+        3823
+      ],
+      "row_index": 3824,
+      "entry_index": 3824
+    },
+    "$0052A0": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ],
+      "comment_indices": [],
+      "label_indices": [
+        4872
+      ],
+      "row_index": 4873,
+      "entry_index": 4873
+    },
+    "$00773C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WAIT FOR CHANGES OF THE VBLANK LOW-BYTE COUNTER",
+        "WHAT THE PLAYER SEES:",
+        "Title and bonus sequences can wait while interrupt work continues.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D1.W supplies the requested count. Mode zero returns immediately.",
+        "Otherwise the routine first waits for byte $608 to change, then",
+        "tests/decrements D1. Consequently an input count of zero still",
+        "waits for one change. D0.B is scratch; no registers are saved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ],
+      "comment_indices": [
+        8662,
+        8663,
+        8664,
+        8665,
+        8666,
+        8667,
+        8668,
+        8669,
+        8670,
+        8671
+      ],
+      "label_indices": [
+        8672
+      ],
+      "row_index": 8673,
+      "entry_index": 8673
+    },
+    "$007746": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WAIT FOR CHANGES OF THE MASTER VBLANK BYTE",
+        "If GameMode is zero, return. Otherwise wait for MasterVBlankTick to differ,",
+        "then test and decrement D1.W. A requested count of zero still waits once.",
+        "Missed increments can collapse into one observed change; a full byte wrap can",
+        "look unchanged. The inner poll does not recheck GameMode.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ],
+      "comment_indices": [
+        8675,
+        8676,
+        8677,
+        8678,
+        8679,
+        8680,
+        8681
+      ],
+      "label_indices": [
+        8682
+      ],
+      "row_index": 8683,
+      "entry_index": 8683
+    },
+    "$00775C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "WAIT FOR AN INCLUSIVE RASTER-LINE RANGE",
+        "Read VPOSR, extract the nine-bit vertical position and poll until",
+        "D0.W <= line <= D1.W. D0 and D1 are preserved; D3 and CCR are scratch.",
+        "There is no timeout and a reversed range is not treated as wraparound.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        8695,
+        8696,
+        8697,
+        8698,
+        8699,
+        8700
+      ],
+      "label_indices": [
+        8701
+      ],
+      "row_index": 8702,
+      "entry_index": 8702
+    },
+    "$008D5E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PANEL COLUMN ADDRESS: UNSIGNED BYTE, NO COLUMN MASK",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.L=zeroextend8($653); A0=DrawFramebufferPtr+$4920+D0.",
+        "Other data/address registers are untouched. The column is",
+        "not masked to six bits here and not clamped to 0..39.",
+        "Values beyond a plane's 40 bytes are flat memory offsets.",
+        "Reread DrawFramebufferPtr for every column-helper call.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        9
+      ],
+      "comment_indices": [
+        10464,
+        10465,
+        10466,
+        10467,
+        10468,
+        10469,
+        10470,
+        10471,
+        10472
+      ],
+      "label_indices": [
+        10473
+      ],
+      "row_index": 10474,
+      "entry_index": 10474
+    },
+    "$008D72": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PAINT A BYTE MASK INTO ONE OR MORE FOUR-PLANE ROWS",
+        "A0 points at plane 0; the other planes are +40, +80 and +120. D0.B is the",
+        "pixel mask and D4-D7 select the new color bits. Outside the mask keep old",
+        "pixels; inside it write the chosen palette index. D3.W is a DBF row count.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        10480,
+        10481,
+        10482,
+        10483,
+        10484,
+        10485
+      ],
+      "label_indices": [
+        10486
+      ],
+      "row_index": 10487,
+      "entry_index": 10487
+    },
+    "$009722": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR FORTY-BYTE ROWS",
+        "A0 points at the first row and D7.W is a raw DBF counter. Write ten zero",
+        "longwords, advance forty bytes, and repeat D7+1 times. D1 is cleared and",
+        "D7 is consumed; the helper performs no bounds check.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        11281,
+        11282,
+        11283,
+        11284,
+        11285,
+        11286
+      ],
+      "label_indices": [
+        11287
+      ],
+      "row_index": 11288,
+      "entry_index": 11288
+    },
+    "$00978A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COPY A ONE-BIT MASK TO ALL FOUR DISPLAY PLANES",
+        "A0 points to packed 40-byte source rows. A1 points to an interleaved",
+        "four-plane destination. D7.W is the raw DBF rows-minus-one count.",
+        "D0.W and D6.W are scratch. A0 advances by 40 bytes and A1 by 160",
+        "bytes per row. The helper has only the two residual wrapper callers.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ],
+      "comment_indices": [
+        11333,
+        11334,
+        11335,
+        11336,
+        11337,
+        11338,
+        11339
+      ],
+      "label_indices": [
+        11340
+      ],
+      "row_index": 11341,
+      "entry_index": 11341
+    },
+    "$00AF00": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE FIXED FIGHTER RESTORATION LIST",
+        "Clear 360 bytes with ten predecrement MOVEM stores of nine longwords. This is",
+        "space for sixty six-byte records and also clears all possible terminators.",
+        "D0..D7, A0 and A3 are scratch. RestoreListCursor is not changed here.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        13352,
+        13353,
+        13354,
+        13355,
+        13356,
+        13357
+      ],
+      "label_indices": [
+        13358
+      ],
+      "row_index": 13359,
+      "entry_index": 13359
+    },
+    "$00AF44": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE FLOOR-SHADOW PLANE",
+        "The background entry selects base $2C5CA; the drawing entry selects the",
+        "current draw buffer. Both clear plane 0 in screen rows 192..199 only.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        13382,
+        13383,
+        13384,
+        13385,
+        13386
+      ],
+      "label_indices": [
+        13387
+      ],
+      "row_index": 13388,
+      "entry_index": 13388
+    },
+    "$00AF52": {
+      "comments": [
+        "Select DrawFramebufferPtr as the clear base, then enter the shared body."
+      ],
+      "label_offsets": [
+        0
+      ],
+      "comment_indices": [
+        13392
+      ],
+      "label_indices": [
+        13391
+      ],
+      "row_index": 13393,
+      "entry_index": 13393
+    },
+    "$00AF56": {
+      "comments": [
+        "Begin at base+30720: plane 0 of screen row 192."
+      ],
+      "label_offsets": [
+        0
+      ],
+      "comment_indices": [
+        13395
+      ],
+      "label_indices": [
+        13394
+      ],
+      "row_index": 13396,
+      "entry_index": 13396
+    },
+    "$00BCDC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "INTEGRATE ONE BONUS OBJECT IN SPLIT 8.8 FORMAT",
+        "Add unsigned fractional gravity to Y velocity, then add velocity to Y position.",
+        "Test floor reflection before the unreflected Y>=104 retirement test. Integrate X",
+        "last and keep only zero-extended integer X values 3..182. CLR.W preserves X,",
+        "so the fractional ADDX carry reaches the integer byte.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        7
+      ],
+      "comment_indices": [
+        14911,
+        14912,
+        14913,
+        14914,
+        14915,
+        14916,
+        14917
+      ],
+      "label_indices": [
+        14918
+      ],
+      "row_index": 14919,
+      "entry_index": 14919
+    },
+    "$00BEB2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "NEGATE A SPLIT SIGNED 8.8 VELOCITY",
+        "Complement fraction and integer bytes, add one to the fraction and propagate",
+        "carry to the integer. This is two's-complement negation across separated arrays.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        15079,
+        15080,
+        15081,
+        15082,
+        15083
+      ],
+      "label_indices": [
+        15084
+      ],
+      "row_index": 15085,
+      "entry_index": 15085
+    },
+    "$00BEDA": {
+      "comments": [],
+      "label_offsets": [
+        0
+      ],
+      "comment_indices": [],
+      "label_indices": [
+        15097
+      ],
+      "row_index": 15098,
+      "entry_index": 15098
+    },
+    "$00BF02": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HALVE A SPLIT SIGNED 8.8 VELOCITY",
+        "ASR the signed integer byte, then ROXR the fraction through X. This is one",
+        "arithmetic right shift of the combined 16-bit value. Negative odd values",
+        "round downward. D1 selects the slot and is unchanged.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        15110,
+        15111,
+        15112,
+        15113,
+        15114,
+        15115
+      ],
+      "label_indices": [
+        15116
+      ],
+      "row_index": 15117,
+      "entry_index": 15117
+    },
+    "$00BF20": {
+      "comments": [
+        "This entry applies the same split arithmetic shift to X velocity. Its known",
+        "caller requires a reflected floor contact and flag $04."
+      ],
+      "label_offsets": [
+        0
+      ],
+      "comment_indices": [
+        15127,
+        15128
+      ],
+      "label_indices": [
+        15126
+      ],
+      "row_index": 15129,
+      "entry_index": 15129
+    },
+    "$019B92": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE A NARROW SCENERY RECTANGLE",
+        "D1 is the old destination. Normalize it to a background offset and copy four",
+        "planes from BackgroundBitmap. D6 is a raw DBF count, so rows copied = D6+1.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        23302,
+        23303,
+        23304,
+        23305,
+        23306
+      ],
+      "label_indices": [
+        23307
+      ],
+      "row_index": 23308,
+      "entry_index": 23308
+    },
+    "$01BCA8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE MASKED BACKGROUND: PIXEL-X ENTRY",
+        "D1 is pixel X modulo 512. Save all general registers, derive the 0..15 shift",
+        "and join the common restoration path. Pixels outside the object opacity stay.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        24667,
+        24668,
+        24669,
+        24670,
+        24671
+      ],
+      "label_indices": [
+        24672
+      ],
+      "row_index": 24673,
+      "entry_index": 24673
+    },
+    "$01BCBC": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE MASKED BACKGROUND: COARSE-X ENTRY",
+        "D1 is an eight-bit X in two-pixel units. Use shift 2*(X AND 7), then join the",
+        "same clipping and restoration path as the pixel-X entry.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        5
+      ],
+      "comment_indices": [
+        24679,
+        24680,
+        24681,
+        24682,
+        24683
+      ],
+      "label_indices": [
+        24684
+      ],
+      "row_index": 24685,
+      "entry_index": 24685
+    },
+    "$01BD5C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE ONE MASKED BACKGROUND ROW",
+        "OR the four artwork planes to obtain opacity M, align and clip it, then write",
+        "(old AND NOT M) OR (background AND M) to each destination plane. Advance the",
+        "artwork, clean background and destination by one 160-byte scanline.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        6
+      ],
+      "comment_indices": [
+        24749,
+        24750,
+        24751,
+        24752,
+        24753,
+        24754
+      ],
+      "label_indices": [
+        24755
+      ],
+      "row_index": 24756,
+      "entry_index": 24756
+    },
+    "$01BDBA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ACTUAL BALL/SHIELD/FIGHTER BITFIELD INTERSECTIONS",
+        "WHAT THE PLAYER SEES:",
+        "A collision occurs only if opaque ball pixels really overlap",
+        "shield or fighter pixels, not merely bounding rectangles.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Fighter bitmap pointer $96CC, shield pointer $96D0.",
+        "Each is a separate 320x200 one-bit bitmap. Four 16-bit",
+        "projectile planes are ORed per scanline. SWAP moves the",
+        "opaque mask to a 32-bit word's high half; ROR by X&15",
+        "aligns it with the appropriate destination longword.",
+        "D6 is a row count, clipped at the bottom and decremented once",
+        "before DBF. The ball caller supplies 11, so at most ELEVEN",
+        "rows are tested. D0 accumulates fighter bits; D1 shield bits.",
+        "VERIFIED: Opcodes at $1BE86..$1BECE and RAM pointers.",
+        "UNKNOWN: Exact initialized runtime contents of both masks.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        17
+      ],
+      "comment_indices": [
+        24787,
+        24788,
+        24789,
+        24790,
+        24791,
+        24792,
+        24793,
+        24794,
+        24795,
+        24796,
+        24797,
+        24798,
+        24799,
+        24800,
+        24801,
+        24802,
+        24803
+      ],
+      "label_indices": [
+        24804
+      ],
+      "row_index": 24805,
+      "entry_index": 24805
+    },
+    "$01BDCE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ALTERNATE COLLISION ENTRY: COARSE X",
+        "D1 is an eight-bit X in two-pixel units; rotation is 2*(X&7).",
+        "The normal entry instead takes nine-bit pixel X, rotates by X&15",
+        "and halves X before the shared calculation.",
+        "Both entries preserve the caller's D6 and share row clipping.",
+        "No caller to this alternate entry has been established.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        8
+      ],
+      "comment_indices": [
+        24811,
+        24812,
+        24813,
+        24814,
+        24815,
+        24816,
+        24817,
+        24818
+      ],
+      "label_indices": [
+        24819
+      ],
+      "row_index": 24820,
+      "entry_index": 24820
+    },
+    "$01BEF0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR PIXELS UNDER A ONE-WORD-WIDE SPRITE MASK",
+        "WHAT THE PLAYER SEES:",
+        "A bomb or fragment drawing step can clear its opaque footprint.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A0 is a mask with 160-byte row stride, A1 the destination base,",
+        "D1 pixel X, D2 Y, D6 the number of rows. The helper subtracts",
+        "one for its DBF loop. After clipping, shifted",
+        "source words are inverted and ANDed into all four display",
+        "planes. This clears the silhouette to zero; it does not by",
+        "itself restore background colors. Registers are not preserved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ],
+      "comment_indices": [
+        24947,
+        24948,
+        24949,
+        24950,
+        24951,
+        24952,
+        24953,
+        24954,
+        24955,
+        24956,
+        24957,
+        24958
+      ],
+      "label_indices": [
+        24959
+      ],
+      "row_index": 24960,
+      "entry_index": 24960
+    },
+    "$01BFA8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "STANDALONE BACKGROUND OR THROUGH A SPRITE MASK",
+        "Shift and clip one source-mask word per 160-byte artwork row, then OR",
+        "selected BackgroundBitmap pixels into all four destination planes.",
+        "This does not clear the destination; clearing is a separate operation.",
+        "The input layout matches ClearSpriteSilhouette, but Y is masked to",
+        "eight bits here.",
+        "No external entry into this body is established in the unchanged-code",
+        "control-flow inventory. The preceding routine returns at $1BFA6.",
+        "OrBackgroundAndTestSpriteContacts has its own OR loop; its callers do",
+        "not enter this standalone routine. See docs/mask-reachability.md.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ],
+      "comment_indices": [
+        25031,
+        25032,
+        25033,
+        25034,
+        25035,
+        25036,
+        25037,
+        25038,
+        25039,
+        25040,
+        25041,
+        25042
+      ],
+      "label_indices": [
+        25043
+      ],
+      "row_index": 25044,
+      "entry_index": 25044
+    },
+    "$01C076": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RESTORE BACKGROUND BITS AND ACCUMULATE TWO CONTACT MASKS",
+        "WHAT THE PLAYER SEES:",
+        "Bombs can detect a kick and fragments can hit a fighter while",
+        "the drawing path also restores background pixels.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Uses the same input layout and OR restoration as $1BFA8.",
+        "D3 accumulates intersections with the one-bit image at pointer",
+        "$96CC; D4 uses $96D0. Mask rows advance 40 bytes, while display",
+        "rows advance 160. These are bitwise OR accumulators, not pixel",
+        "counts. Fully rejected offscreen exits clear both results;",
+        "partially clipped draws still test their remaining pixels.",
+        "In bomb mode the second image represents the kick region;",
+        "its existing ShieldCollisionBufferPtr name comes from ball mode.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        15
+      ],
+      "comment_indices": [
+        25121,
+        25122,
+        25123,
+        25124,
+        25125,
+        25126,
+        25127,
+        25128,
+        25129,
+        25130,
+        25131,
+        25132,
+        25133,
+        25134,
+        25135
+      ],
+      "label_indices": [
+        25136
+      ],
+      "row_index": 25137,
+      "entry_index": 25137
+    }
+  },
+  "removed_annotation_directives": [
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA ACTUAL BALL/SHIELD/FIGHTER BITFIELD INTERSECTIONS",
+      "line": 84,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA WHAT THE PLAYER SEES:",
+      "line": 85,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA   A collision occurs only if opaque ball pixels really overlap",
+      "line": 86,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA   shield or fighter pixels, not merely bounding rectangles.",
+      "line": 87,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA HOW THE DATA IS REPRESENTED:",
+      "line": 88,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA   Fighter bitmap pointer $96CC, shield pointer $96D0.",
+      "line": 89,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA   Each is a separate 320x200 one-bit bitmap. Four 16-bit",
+      "line": 90,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA   projectile planes are ORed per scanline. SWAP moves the",
+      "line": 91,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA   opaque mask to a 32-bit word's high half; ROR by X&15",
+      "line": 92,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA   aligns it with the appropriate destination longword.",
+      "line": 93,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA   D6 is a row count, clipped at the bottom and decremented once",
+      "line": 94,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA   before DBF. The ball caller supplies 11, so at most ELEVEN",
+      "line": 95,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA   rows are tested. D0 accumulates fighter bits; D1 shield bits.",
+      "line": 96,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA VERIFIED: Opcodes at $1BE86..$1BECE and RAM pointers.",
+      "line": 97,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 114106,
+      "directive": "BANNER $01BDBA UNKNOWN: Exact initialized runtime contents of both masks.",
+      "line": 98,
+      "path": "disassembly/ikplus.cnf"
+    },
+    {
+      "address": 48348,
+      "directive": "BANNER $00BCDC INTEGRATE ONE BONUS OBJECT IN SPLIT 8.8 FORMAT",
+      "line": 136,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48348,
+      "directive": "BANNER $00BCDC Add unsigned fractional gravity to Y velocity, then add velocity to Y position.",
+      "line": 137,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48348,
+      "directive": "BANNER $00BCDC Test floor reflection before the unreflected Y>=104 retirement test. Integrate X",
+      "line": 138,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48348,
+      "directive": "BANNER $00BCDC last and keep only zero-extended integer X values 3..182. CLR.W preserves X,",
+      "line": 139,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48348,
+      "directive": "BANNER $00BCDC so the fractional ADDX carry reaches the integer byte.",
+      "line": 140,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2 NEGATE A SPLIT SIGNED 8.8 VELOCITY",
+      "line": 158,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2 Complement fraction and integer bytes, add one to the fraction and propagate",
+      "line": 159,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48818,
+      "directive": "BANNER $00BEB2 carry to the integer. This is two's-complement negation across separated arrays.",
+      "line": 160,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02 HALVE A SPLIT SIGNED 8.8 VELOCITY",
+      "line": 279,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02 ASR the signed integer byte, then ROXR the fraction through X. This is one",
+      "line": 280,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02 arithmetic right shift of the combined 16-bit value. Negative odd values",
+      "line": 281,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48898,
+      "directive": "BANNER $00BF02 round downward. D1 selects the slot and is unchanged.",
+      "line": 282,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48928,
+      "directive": "COMMENT $00BF20 This entry applies the same split arithmetic shift to X velocity. Its known",
+      "line": 284,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 48928,
+      "directive": "COMMENT $00BF20 caller requires a reflected floor contact and flag $04.",
+      "line": 285,
+      "path": "disassembly/annotations/editorial-ball-shield-bonus.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 COPY THE PREPARED BACKGROUND TO BOTH FIXED SCREENS",
+      "line": 72,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 Copy 32,000 bytes from BackgroundBitmap to $78000 and $70000.",
+      "line": 73,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 This fills screen memory only. It does not publish a display buffer and",
+      "line": 74,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7382,
+      "directive": "BANNER $001CD6 does not clear the separate one-bit contact images.",
+      "line": 75,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7668,
+      "directive": "BANNER $001DF4 MIRROR A PREPARED FIGHTER PACKET OFFSET",
+      "line": 113,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7668,
+      "directive": "BANNER $001DF4 For normal prepared offsets, keep the scanline and map byte column c to",
+      "line": 114,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7668,
+      "directive": "BANNER $001DF4 8-c. Callers pass a zero-extended word. Only D1.W is saved, so the old",
+      "line": 115,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7668,
+      "directive": "BANNER $001DF4 upper half of D1 is not preserved.",
+      "line": 116,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7696,
+      "directive": "BANNER $001E10 REVERSE THE BITS IN ONE 16-BIT WORD",
+      "line": 118,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7696,
+      "directive": "BANNER $001E10 Transfer sixteen bits from D0.W through X into a cleared accumulator.",
+      "line": 119,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7696,
+      "directive": "BANNER $001E10 Return the reversed word in D0.W. D0 upper bits survive. MOVEM.W restores",
+      "line": 120,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7696,
+      "directive": "BANNER $001E10 D1 and D2 from their saved low words with sign extension.",
+      "line": 121,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7722,
+      "directive": "BANNER $001E2A CONVERT A STORED PACKET OFFSET TO A RUNTIME BYTE COLUMN",
+      "line": 125,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7722,
+      "directive": "BANNER $001E2A Clear D0 upper bits, divide the stored offset by 160, keep the scanline,",
+      "line": 126,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7722,
+      "directive": "BANNER $001E2A and divide the row remainder by four. Stored columns 0,8,16,24,32 become",
+      "line": 127,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 7722,
+      "directive": "BANNER $001E2A prepared byte columns 0,2,4,6,8. D1-D4 are preserved as longwords.",
+      "line": 128,
+      "path": "disassembly/annotations/editorial-cold-startup.cnf"
+    },
+    {
+      "address": 114126,
+      "directive": "BANNER $01BDCE ALTERNATE COLLISION ENTRY: COARSE X",
+      "line": 328,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114126,
+      "directive": "BANNER $01BDCE D1 is an eight-bit X in two-pixel units; rotation is 2*(X&7).",
+      "line": 329,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114126,
+      "directive": "BANNER $01BDCE The normal entry instead takes nine-bit pixel X, rotates by X&15",
+      "line": 330,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114126,
+      "directive": "BANNER $01BDCE and halves X before the shared calculation.",
+      "line": 331,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114126,
+      "directive": "BANNER $01BDCE Both entries preserve the caller's D6 and share row clipping.",
+      "line": 332,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114126,
+      "directive": "BANNER $01BDCE No caller to this alternate entry has been established.",
+      "line": 333,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114600,
+      "directive": "BANNER $01BFA8 STANDALONE BACKGROUND OR THROUGH A SPRITE MASK",
+      "line": 354,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114600,
+      "directive": "BANNER $01BFA8 Shift and clip one source-mask word per 160-byte artwork row, then OR",
+      "line": 355,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114600,
+      "directive": "BANNER $01BFA8 selected BackgroundBitmap pixels into all four destination planes.",
+      "line": 356,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114600,
+      "directive": "BANNER $01BFA8 This does not clear the destination; clearing is a separate operation.",
+      "line": 357,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114600,
+      "directive": "BANNER $01BFA8 The input layout matches ClearSpriteSilhouette, but Y is masked to",
+      "line": 358,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114600,
+      "directive": "BANNER $01BFA8 eight bits here.",
+      "line": 359,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114600,
+      "directive": "BANNER $01BFA8 No external entry into this body is established in the unchanged-code",
+      "line": 360,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114600,
+      "directive": "BANNER $01BFA8 control-flow inventory. The preceding routine returns at $1BFA6.",
+      "line": 361,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114600,
+      "directive": "BANNER $01BFA8 OrBackgroundAndTestSpriteContacts has its own OR loop; its callers do",
+      "line": 362,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 114600,
+      "directive": "BANNER $01BFA8 not enter this standalone routine. See docs/mask-reachability.md.",
+      "line": 363,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44 CLEAR THE FLOOR-SHADOW PLANE",
+      "line": 141,
+      "path": "disassembly/annotations/editorial-fight-presentation.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44 The background entry selects base $2C5CA; the drawing entry selects the",
+      "line": 142,
+      "path": "disassembly/annotations/editorial-fight-presentation.cnf"
+    },
+    {
+      "address": 44868,
+      "directive": "BANNER $00AF44 current draw buffer. Both clear plane 0 in screen rows 192..199 only.",
+      "line": 143,
+      "path": "disassembly/annotations/editorial-fight-presentation.cnf"
+    },
+    {
+      "address": 44882,
+      "directive": "COMMENT $00AF52 Select DrawFramebufferPtr as the clear base, then enter the shared body.",
+      "line": 145,
+      "path": "disassembly/annotations/editorial-fight-presentation.cnf"
+    },
+    {
+      "address": 44886,
+      "directive": "COMMENT $00AF56 Begin at base+30720: plane 0 of screen row 192.",
+      "line": 147,
+      "path": "disassembly/annotations/editorial-fight-presentation.cnf"
+    },
+    {
+      "address": 38690,
+      "directive": "BANNER $009722 CLEAR FORTY-BYTE ROWS",
+      "line": 149,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 38690,
+      "directive": "BANNER $009722 A0 points at the first row and D7.W is a raw DBF counter. Write ten zero",
+      "line": 150,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 38690,
+      "directive": "BANNER $009722 longwords, advance forty bytes, and repeat D7+1 times. D1 is cleared and",
+      "line": 151,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 38690,
+      "directive": "BANNER $009722 D7 is consumed; the helper performs no bounds check.",
+      "line": 152,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 44800,
+      "directive": "BANNER $00AF00 CLEAR THE FIXED FIGHTER RESTORATION LIST",
+      "line": 199,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 44800,
+      "directive": "BANNER $00AF00 Clear 360 bytes with ten predecrement MOVEM stores of nine longwords. This is",
+      "line": 200,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 44800,
+      "directive": "BANNER $00AF00 space for sixty six-byte records and also clears all possible terminators.",
+      "line": 201,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 44800,
+      "directive": "BANNER $00AF00 D0..D7, A0 and A3 are scratch. RestoreListCursor is not changed here.",
+      "line": 202,
+      "path": "disassembly/annotations/editorial-fighter-rendering.cnf"
+    },
+    {
+      "address": 36210,
+      "directive": "BANNER $008D72 PAINT A BYTE MASK INTO ONE OR MORE FOUR-PLANE ROWS",
+      "line": 78,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 36210,
+      "directive": "BANNER $008D72 A0 points at plane 0; the other planes are +40, +80 and +120. D0.B is the",
+      "line": 79,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 36210,
+      "directive": "BANNER $008D72 pixel mask and D4-D7 select the new color bits. Outside the mask keep old",
+      "line": 80,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 36210,
+      "directive": "BANNER $008D72 pixels; inside it write the chosen palette index. D3.W is a DBF row count.",
+      "line": 81,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 113832,
+      "directive": "BANNER $01BCA8 RESTORE MASKED BACKGROUND: PIXEL-X ENTRY",
+      "line": 192,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 113832,
+      "directive": "BANNER $01BCA8 D1 is pixel X modulo 512. Save all general registers, derive the 0..15 shift",
+      "line": 193,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 113832,
+      "directive": "BANNER $01BCA8 and join the common restoration path. Pixels outside the object opacity stay.",
+      "line": 194,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 113852,
+      "directive": "BANNER $01BCBC RESTORE MASKED BACKGROUND: COARSE-X ENTRY",
+      "line": 196,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 113852,
+      "directive": "BANNER $01BCBC D1 is an eight-bit X in two-pixel units. Use shift 2*(X AND 7), then join the",
+      "line": 197,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 113852,
+      "directive": "BANNER $01BCBC same clipping and restoration path as the pixel-X entry.",
+      "line": 198,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 114012,
+      "directive": "BANNER $01BD5C RESTORE ONE MASKED BACKGROUND ROW",
+      "line": 211,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 114012,
+      "directive": "BANNER $01BD5C OR the four artwork planes to obtain opacity M, align and clip it, then write",
+      "line": 212,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 114012,
+      "directive": "BANNER $01BD5C (old AND NOT M) OR (background AND M) to each destination plane. Advance the",
+      "line": 213,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 114012,
+      "directive": "BANNER $01BD5C artwork, clean background and destination by one 160-byte scanline.",
+      "line": 214,
+      "path": "disassembly/annotations/editorial-graphics-text.cnf"
+    },
+    {
+      "address": 38794,
+      "directive": "BANNER $00978A COPY A ONE-BIT MASK TO ALL FOUR DISPLAY PLANES",
+      "line": 33,
+      "path": "disassembly/annotations/editorial-residual-reachability.cnf"
+    },
+    {
+      "address": 38794,
+      "directive": "BANNER $00978A A0 points to packed 40-byte source rows. A1 points to an interleaved",
+      "line": 34,
+      "path": "disassembly/annotations/editorial-residual-reachability.cnf"
+    },
+    {
+      "address": 38794,
+      "directive": "BANNER $00978A four-plane destination. D7.W is the raw DBF rows-minus-one count.",
+      "line": 35,
+      "path": "disassembly/annotations/editorial-residual-reachability.cnf"
+    },
+    {
+      "address": 38794,
+      "directive": "BANNER $00978A D0.W and D6.W are scratch. A0 advances by 40 bytes and A1 by 160",
+      "line": 36,
+      "path": "disassembly/annotations/editorial-residual-reachability.cnf"
+    },
+    {
+      "address": 38794,
+      "directive": "BANNER $00978A bytes per row. The helper has only the two residual wrapper callers.",
+      "line": 37,
+      "path": "disassembly/annotations/editorial-residual-reachability.cnf"
+    },
+    {
+      "address": 30534,
+      "directive": "BANNER $007746 WAIT FOR CHANGES OF THE MASTER VBLANK BYTE",
+      "line": 211,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 30534,
+      "directive": "BANNER $007746 If GameMode is zero, return. Otherwise wait for MasterVBlankTick to differ,",
+      "line": 212,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 30534,
+      "directive": "BANNER $007746 then test and decrement D1.W. A requested count of zero still waits once.",
+      "line": 213,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 30534,
+      "directive": "BANNER $007746 Missed increments can collapse into one observed change; a full byte wrap can",
+      "line": 214,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 30534,
+      "directive": "BANNER $007746 look unchanged. The inner poll does not recheck GameMode.",
+      "line": 215,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 30556,
+      "directive": "BANNER $00775C WAIT FOR AN INCLUSIVE RASTER-LINE RANGE",
+      "line": 219,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 30556,
+      "directive": "BANNER $00775C Read VPOSR, extract the nine-bit vertical position and poll until",
+      "line": 220,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 30556,
+      "directive": "BANNER $00775C D0.W <= line <= D1.W. D0 and D1 are preserved; D3 and CCR are scratch.",
+      "line": 221,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 30556,
+      "directive": "BANNER $00775C There is no timeout and a reversed range is not treated as wraparound.",
+      "line": 222,
+      "path": "disassembly/annotations/editorial-startup-interrupts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A DECIMATE TWO MASK WORDS TO ONE",
+      "line": 43,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A Select D0 bits 14,12,...,0, then the same bits from D1, and pack them into",
+      "line": 44,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A D0.W. Screen-left pixels use the high bits, so the result keeps every",
+      "line": 45,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A other source pixel. This is point sampling; it does not average pixels.",
+      "line": 46,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A D0, D1 and the condition codes are scratch.",
+      "line": 47,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C REVERSE ONE SIXTEEN-BIT MASK WORD",
+      "line": 49,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C Shift all sixteen bits from D0.W into D1.W in reverse order, then return",
+      "line": 50,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C the reversed word in both D0.W and D1.W. The caller also reverses the",
+      "line": 51,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C order of words in a row, producing a complete horizontal reflection.",
+      "line": 52,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C The high words of D0 and D1 are retained.",
+      "line": 53,
+      "path": "disassembly/annotations/editorial-title-presentation.cnf"
+    },
+    {
+      "address": 10440,
+      "directive": "BANNER $0028C8 CAPTURE THE HALF-SIZE TITLE MASK",
+      "line": 39,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 10440,
+      "directive": "BANNER $0028C8 Read odd X pixels from even source rows of the 320 by 80 fighter mask.",
+      "line": 40,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 10440,
+      "directive": "BANNER $0028C8 The result is 160 by 40 pixels, or 800 bytes. Store a normal copy and a",
+      "line": 41,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 10440,
+      "directive": "BANNER $0028C8 horizontally reflected copy. No averaging is performed.",
+      "line": 42,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 10508,
+      "directive": "BANNER $00290C CAPTURE THE QUARTER-SIZE TITLE MASK",
+      "line": 44,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 10508,
+      "directive": "BANNER $00290C Apply the same sampling rule to the normal half-size mask.",
+      "line": 45,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 10508,
+      "directive": "BANNER $00290C The result is 80 by 20 pixels, or 200 bytes, with a reflected copy beside it.",
+      "line": 46,
+      "path": "disassembly/annotations/editorial-title-scenery-bonus.cnf"
+    },
+    {
+      "address": 105362,
+      "directive": "BANNER $019B92 RESTORE A NARROW SCENERY RECTANGLE",
+      "line": 248,
+      "path": "disassembly/annotations/editorial-water-scenery.cnf"
+    },
+    {
+      "address": 105362,
+      "directive": "BANNER $019B92 D1 is the old destination. Normalize it to a background offset and copy four",
+      "line": 249,
+      "path": "disassembly/annotations/editorial-water-scenery.cnf"
+    },
+    {
+      "address": 105362,
+      "directive": "BANNER $019B92 planes from BackgroundBitmap. D6 is a raw DBF count, so rows copied = D6+1.",
+      "line": 250,
+      "path": "disassembly/annotations/editorial-water-scenery.cnf"
+    },
+    {
+      "address": 30524,
+      "directive": "BANNER $00773C WAIT FOR CHANGES OF THE VBLANK LOW-BYTE COUNTER",
+      "line": 65,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30524,
+      "directive": "BANNER $00773C WHAT THE PLAYER SEES:",
+      "line": 66,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30524,
+      "directive": "BANNER $00773C   Title and bonus sequences can wait while interrupt work continues.",
+      "line": 67,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30524,
+      "directive": "BANNER $00773C HOW THE DATA IS REPRESENTED:",
+      "line": 68,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30524,
+      "directive": "BANNER $00773C   D1.W supplies the requested count. Mode zero returns immediately.",
+      "line": 69,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30524,
+      "directive": "BANNER $00773C   Otherwise the routine first waits for byte $608 to change, then",
+      "line": 70,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30524,
+      "directive": "BANNER $00773C   tests/decrements D1. Consequently an input count of zero still",
+      "line": 71,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 30524,
+      "directive": "BANNER $00773C   waits for one change. D0.B is scratch; no registers are saved.",
+      "line": 72,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114416,
+      "directive": "BANNER $01BEF0 CLEAR PIXELS UNDER A ONE-WORD-WIDE SPRITE MASK",
+      "line": 88,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114416,
+      "directive": "BANNER $01BEF0 WHAT THE PLAYER SEES:",
+      "line": 89,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114416,
+      "directive": "BANNER $01BEF0   A bomb or fragment drawing step can clear its opaque footprint.",
+      "line": 90,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114416,
+      "directive": "BANNER $01BEF0 HOW THE DATA IS REPRESENTED:",
+      "line": 91,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114416,
+      "directive": "BANNER $01BEF0   A0 is a mask with 160-byte row stride, A1 the destination base,",
+      "line": 92,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114416,
+      "directive": "BANNER $01BEF0   D1 pixel X, D2 Y, D6 the number of rows. The helper subtracts",
+      "line": 93,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114416,
+      "directive": "BANNER $01BEF0   one for its DBF loop. After clipping, shifted",
+      "line": 94,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114416,
+      "directive": "BANNER $01BEF0   source words are inverted and ANDed into all four display",
+      "line": 95,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114416,
+      "directive": "BANNER $01BEF0   planes. This clears the silhouette to zero; it does not by",
+      "line": 96,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114416,
+      "directive": "BANNER $01BEF0   itself restore background colors. Registers are not preserved.",
+      "line": 97,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076 RESTORE BACKGROUND BITS AND ACCUMULATE TWO CONTACT MASKS",
+      "line": 100,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076 WHAT THE PLAYER SEES:",
+      "line": 101,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076   Bombs can detect a kick and fragments can hit a fighter while",
+      "line": 102,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076   the drawing path also restores background pixels.",
+      "line": 103,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076 HOW THE DATA IS REPRESENTED:",
+      "line": 104,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076   Uses the same input layout and OR restoration as $1BFA8.",
+      "line": 105,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076   D3 accumulates intersections with the one-bit image at pointer",
+      "line": 106,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076   $96CC; D4 uses $96D0. Mask rows advance 40 bytes, while display",
+      "line": 107,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076   rows advance 160. These are bitwise OR accumulators, not pixel",
+      "line": 108,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076   counts. Fully rejected offscreen exits clear both results;",
+      "line": 109,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076   partially clipped draws still test their remaining pixels.",
+      "line": 110,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076   In bomb mode the second image represents the kick region;",
+      "line": 111,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 114806,
+      "directive": "BANNER $01C076   its existing ShieldCollisionBufferPtr name comes from ball mode.",
+      "line": 112,
+      "path": "disassembly/annotations/shared-runtime.cnf"
+    },
+    {
+      "address": 36190,
+      "directive": "BANNER $008D5E PANEL COLUMN ADDRESS: UNSIGNED BYTE, NO COLUMN MASK",
+      "line": 39,
+      "path": "disassembly/annotations/text-painter-contracts.cnf"
+    },
+    {
+      "address": 36190,
+      "directive": "BANNER $008D5E HOW THE DATA IS REPRESENTED:",
+      "line": 40,
+      "path": "disassembly/annotations/text-painter-contracts.cnf"
+    },
+    {
+      "address": 36190,
+      "directive": "BANNER $008D5E   D0.L=zeroextend8($653); A0=DrawFramebufferPtr+$4920+D0.",
+      "line": 41,
+      "path": "disassembly/annotations/text-painter-contracts.cnf"
+    },
+    {
+      "address": 36190,
+      "directive": "BANNER $008D5E   Other data/address registers are untouched. The column is",
+      "line": 42,
+      "path": "disassembly/annotations/text-painter-contracts.cnf"
+    },
+    {
+      "address": 36190,
+      "directive": "BANNER $008D5E   not masked to six bits here and not clamped to 0..39.",
+      "line": 43,
+      "path": "disassembly/annotations/text-painter-contracts.cnf"
+    },
+    {
+      "address": 36190,
+      "directive": "BANNER $008D5E   Values beyond a plane's 40 bytes are flat memory offsets.",
+      "line": 44,
+      "path": "disassembly/annotations/text-painter-contracts.cnf"
+    },
+    {
+      "address": 36190,
+      "directive": "BANNER $008D5E   Reread DrawFramebufferPtr for every column-helper call.",
+      "line": 45,
+      "path": "disassembly/annotations/text-painter-contracts.cnf"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+; R9: human-input translation and fighter-interpreter contracts.
+; All ranges were executable/data already. No CODE declarations or opcode edits.
+; Existing R2/R3/R6 labels remain authoritative; new entries are internal blocks.
+
+LABEL FighterUpdateSlotLimit $0008FB
+LABEL TranslateEnabledHumanSlot $006D38
+LABEL ClearResultModeHumanRequest $006D44
+LABEL SampleHumanMoveInput $006D4E
+LABEL TestOtherPlayerThreatForContext $006D64
+LABEL TestThirdFighterForContext $006D94
+LABEL TestHumanContextDistance $006DB6
+LABEL LoadMirroredHumanContextMove $006DD8
+LABEL LoadNormalHumanContextMove $006DE8
+LABEL LoadHumanMoveWithTurnCorrection $006DF8
+LABEL StoreTranslatedHumanMove $006E2E
+LABEL AdvanceHumanInputSlot $006E42
+LABEL BeginFighterUpdateRange $00778A
+LABEL UpdateNextFighterSlot $00778E
+LABEL SelectIdleWithoutVariation $0097EC
+LABEL DispatchFighterPlaybackDirection $009A1A
+LABEL StoreForwardFighterPose $009A92
+LABEL ReleasePreviouslyHeldFighterPose $009B1E
+LABEL IncrementFighterPoseHoldCount $009B5E
+LABEL ApplyFighterDrawPriorityFlag $009C0A
+LABEL ClampMirroredFighterLeftAnchor $009D80
+LABEL ClampNormalFighterRightAnchor $009DC4
+LABEL ClampMirroredFighterRightAnchor $009DE0
+LABEL ResetWrappedFighterX $009DFE
+
+COMMENT $0008FB Exclusive loop bound; both established range entries write 3, then $77A2
+COMMENT $0008FB compares signed bytes.
+COMMENT $006D34 Only enabled player-numbered slots 0 and 1 receive translated requests; a
+COMMENT $006D34 skipped slot retains its old request.
+COMMENT $006D3C Mode 3 clears each enabled slot's request, without clearing its last-nonzero
+COMMENT $006D3C request.
+COMMENT $006D52 Preserve the full sampled byte in shared scratch $84A; this translator does
+COMMENT $006D52 not AND its table index with 31.
+
+
+COMMENT $006DD0 Context maps use the current facing byte alone; they do not XOR
+COMMENT $006DD0 FighterTurnInputFlags.
+COMMENT $006E0E Ordinary maps use byte facing XOR remembered turn flag; zero selects Normal,
+COMMENT $006E0E nonzero Mirrored.
+COMMENT $006E32 Store every translated request, including zero. Only a nonzero result
+COMMENT $006E32 updates FighterLastNonzeroRequests.
+COMMENT $006E58 Slot 1 re-enters the mode gate after its human flag was tested; no fresh
+COMMENT $006E58 register clears here.
+
+BANNER $00778A ORDERED FIGHTER UPDATES SHARE THE SAME RAM ARRAYS
+BANNER $00778A Fighters update in slot order before the completed fight frame is drawn.
+BANNER $00778A Later slots can observe earlier slots' new state. UpdateAllFighters
+BANNER $00778A translates human input once, then starts at slot 0. The $7772 entry starts
+BANNER $00778A at slot 1 without translation. Both set exclusive bound 3. Each iteration
+BANNER $00778A calls computer control, then animation, then increments CurrentFighterSlot.
+BANNER $00778A The nominal loop finishes with CurrentFighterSlot=3, not 2.
+
+COMMENT $0097BA D2.W selects the request; the zero-request idle counter instead reloads
+COMMENT $0097BA CurrentFighterSlot at $97C2.
+COMMENT $0097CA Increment the idle byte modulo 256; a negative result enters the random
+COMMENT $0097CA gate, while $FF->0 does not.
+COMMENT $0097D6 Compare the zero-extended packed-BCD round byte with 5; the history-$14
+COMMENT $0097D6 shortcut is restricted to lower values.
+COMMENT $009802 Accept low-seven-bit random values 0..7; this is a value-domain gate, not a
+COMMENT $009802 proven uniform probability.
+COMMENT $009820 Variation $20 reseeds the idle counter to (random AND 63)+1, retaining
+COMMENT $009820 D1.W=$20 for cursor setup.
+
+
+COMMENT $0025DA First loop slot 2 receives move 0; the following blank-pose write leaves
+COMMENT $0025DA D0.B=$57 for slots 1 and 0.
+COMMENT $00A34C Same retained-$57 argument pattern as title setup: only the first slot
+COMMENT $00A34C receives forced move zero.
+COMMENT $009862 Held-since-start latch becomes 1; request changes clear it but matching
+COMMENT $009862 input does not set it again.
+COMMENT $00989C Setup clears recovery/current/previous/reverse/reversible/hold/turn fields,
+COMMENT $00989C but leaves FighterThreatPhaseFlags untouched.
+
+COMMENT $00990E Mode 6 bypasses recovery, facing/control normalization and reversal/request
+COMMENT $00990E checks; forward frame flags still execute.
+COMMENT $009928 A nonzero hit-recovery timer returns before human request or computer
+COMMENT $009928 threshold tests.
+COMMENT $009952 Equality is accepted: computer recovery proceeds when zero-extended
+COMMENT $009952 wait<=threshold, not only wait<threshold.
+COMMENT $00997E The recovery follow-up clears the requested move and hit class, then chooses
+COMMENT $00997E move $23/$24/$25 from the old pose.
+COMMENT $009992 The forced recovery setup returns immediately; its first new pose is loaded
+COMMENT $009992 on a later animation call.
+
+
+COMMENT $009A86 Signed byte BLE: values $58..$7F clamp to $57, but $80..$FF pass through
+COMMENT $009A86 unchanged. Nominal stream poses are 0..69.
+
+
+COMMENT $009B0E Holding tests current request==active directly, independently of the
+COMMENT $009B0E held-since-start latch.
+COMMENT $009BA6 Move $03 can transition even to request zero; other non-$07 moves require a
+COMMENT $009BA6 nonzero request.
+COMMENT $009BDC Move $07 exit first adds -3 for facing zero or +3 for nonzero facing, modulo
+COMMENT $009BDC 256.
+COMMENT $009C3A Recovery latches now, but this same call still applies displacement and
+COMMENT $009C3A writes next=current+1.
+
+
+COMMENT $009C6A Byte cursor decrement wraps 0 to 255; with start 0 the later zero-extended
+COMMENT $009C6A comparison would not detect underflow.
+COMMENT $009CA0 Reverse pose load has no $57 clamp and reloads neither frame flags,
+COMMENT $009CA0 threat/reversible fields nor next cursor.
+COMMENT $009CBC Direction is facing XOR reverse; the shared entry immediately consumes Z,
+COMMENT $009CBC not a newly tested register value.
+
+BANNER $009D48 BYTE EXTENTS, ACTUAL-FACING CORRECTIONS AND FINAL WRAP
+BANNER $009D48 Frame steps and pose width determine the anchor near an edge. Original byte
+BANNER $009D48 wrapping and reversal rules are retained. The add path forms byte extents
+BANNER $009D48 L=X,R=X+span. The subtract path forms R=X+40,L=R-span. Every extent wraps
+BANNER $009D48 modulo 256. L<=17 takes the left correction first; otherwise R>174 takes the
+BANNER $009D48 right correction. Corrections use the stored facing, even when reversal
+BANNER $009D48 chose the opposite extent-building path. The final unsigned-byte X>=208 test
+BANNER $009D48 writes 16, with no second edge pass. This is not a generic signed-coordinate
+BANNER $009D48 clamp.
+
+COMMENT $009D8C Mirrored-left correction adds span to 17 as a BYTE, then subtracts 40 as a
+COMMENT $009D8C WORD and floors a negative result at zero.
+COMMENT $009DCE Normal-right correction is byte (174-span); mirrored-right correction is the
+COMMENT $009DCE fixed anchor 134.
+COMMENT $009E02 Final wrap fallback is 16 rather than the left-edge comparison constant 17.

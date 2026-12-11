@@ -1,0 +1,3360 @@
+{
+  "addresses": [
+    {
+      "address": 10384,
+      "r39_banner": [
+        "TICK-BASED AI SETTINGS FOR THE TITLE PRESENTATION",
+        "This helper prepares AI parameters; it does not choose or draw a move.",
+        "Set global difficulty to 5. Tick bit 3 selects target bias 6 or 0.",
+        "A second tick read uses bit 6 to select response level 1 or 5.",
+        "Initiative level is always 5. The two tick reads are not latched."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "TICK-SELECTED COMPUTER SETTINGS FOR THE PRESENTATION PATH",
+        "WHAT THE PLAYER SEES:",
+        "The presentation's computer choices can vary with its start",
+        "timing. This helper does not itself choose or draw a move.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Store global difficulty 5. Tick byte bit 3 clear selects",
+        "target bias 6; bit 3 set selects 0. A separate tick-byte read",
+        "uses bit 6 clear/set for response selector 1/5 respectively.",
+        "Initiative selector is always 5. D0.W returns 1 or 5;",
+        "D0 bits 16..31 are retained. The tick is read twice, not latched.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "TICK-SELECTED COMPUTER SETTINGS FOR THE PRESENTATION PATH",
+        "WHAT THE PLAYER SEES:",
+        "The presentation's computer choices can vary with its start",
+        "timing. This helper does not itself choose or draw a move.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Store global difficulty 5. Tick byte bit 3 clear selects",
+        "target bias 6; bit 3 set selects 0. A separate tick-byte read",
+        "uses bit 6 clear/set for response selector 1/5 respectively.",
+        "Initiative selector is always 5. D0.W returns 1 or 5;",
+        "D0 bits 16..31 are retained. The tick is read twice, not latched.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 10394,
+      "r39_banner": [],
+      "r39_comments": [
+        "Test live tick bit 3: clear keeps target bias 6; set selects 0."
+      ],
+      "source_comments": [
+        "Memory BTST reads a byte; bit 3 clear keeps the initial target bias 6."
+      ],
+      "upstream_comments": [
+        "Memory BTST reads a byte; bit 3 clear keeps the initial target bias 6."
+      ]
+    },
+    {
+      "address": 10414,
+      "r39_banner": [],
+      "r39_comments": [
+        "Read the live tick again; bit 6 selects response level 1 or 5."
+      ],
+      "source_comments": [
+        "This is a second live tick read; bit 6 clear keeps response selector 1."
+      ],
+      "upstream_comments": [
+        "This is a second live tick read; bit 6 clear keeps response selector 1."
+      ]
+    },
+    {
+      "address": 28396,
+      "r39_banner": [
+        "AI ROUND OVERRIDE TABLES",
+        "Index with RoundNumberBcd AND 7; this is packed BCD, not decimal MOD 8.",
+        "Response and initiative start from FightDifficultyIndex.",
+        "A zero table byte keeps that value; a nonzero byte replaces it.",
+        "Negative selector bytes have special meanings at the later gates.",
+        "Target bias is always copied and is 0 or 6."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "PER-ROUND COMPUTER SETTINGS",
+        "WHAT THE PLAYER SEES:",
+        "The computer's responses, initiative and preferred target can",
+        "vary between rounds as well as with the overall difficulty.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three parallel eight-byte tables use RoundNumberBcd AND 7.",
+        "This is the low three bits of packed BCD, not decimal round MOD 8.",
+        "A zero response/initiative override keeps FightDifficultyIndex;",
+        "a nonzero byte replaces it. Negative bytes select special paths.",
+        "Target bias is always copied and is either 0 or 6.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "PER-ROUND COMPUTER SETTINGS",
+        "WHAT THE PLAYER SEES:",
+        "The computer's responses, initiative and preferred target can",
+        "vary between rounds as well as with the overall difficulty.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three parallel eight-byte tables use RoundNumberBcd AND 7.",
+        "This is the low three bits of packed BCD, not decimal round MOD 8.",
+        "A zero response/initiative override keeps FightDifficultyIndex;",
+        "a nonzero byte replaces it. Negative bytes select special paths.",
+        "Target bias is always copied and is either 0 or 6.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 28420,
+      "r39_banner": [
+        "SET AI PARAMETERS FOR THIS ROUND",
+        "Copy global difficulty to the response and initiative selectors.",
+        "Use the low three bits of the packed-BCD round byte for the tables.",
+        "Store target bias first, then apply nonzero selector overrides.",
+        "Presentation code can also write these three fields directly."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "CONFIGURE COMPUTER CONTROL FOR THE ROUND",
+        "WHAT THE PLAYER SEES:",
+        "A new round can change how readily computer fighters respond",
+        "or act, and whether a lone human is their preferred opponent.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$83D is the shared six-level difficulty index. This routine",
+        "initializes the response and initiative selectors at $8FF/$900,",
+        "then applies the eight-phase overrides and target bias at $901.",
+        "Other presentation paths can set these three bytes directly;",
+        "the selectors are not immutable copies of the global difficulty.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "CONFIGURE COMPUTER CONTROL FOR THE ROUND",
+        "WHAT THE PLAYER SEES:",
+        "A new round can change how readily computer fighters respond",
+        "or act, and whether a lone human is their preferred opponent.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$83D is the shared six-level difficulty index. This routine",
+        "initializes the response and initiative selectors at $8FF/$900,",
+        "then applies the eight-phase overrides and target bias at $901.",
+        "Other presentation paths can set these three bytes directly;",
+        "the selectors are not immutable copies of the global difficulty.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 28442,
+      "r39_banner": [],
+      "r39_comments": [
+        "Use the low three bits of the packed-BCD round byte."
+      ],
+      "source_comments": [
+        "Index the low three bits of packed BCD; do not decimalize the round."
+      ],
+      "upstream_comments": [
+        "Index the low three bits of packed BCD; do not decimalize the round."
+      ]
+    },
+    {
+      "address": 28450,
+      "r39_banner": [],
+      "r39_comments": [
+        "Store target bias before the two optional selector overrides."
+      ],
+      "source_comments": [
+        "Target bias is stored before either conditional response/initiative override."
+      ],
+      "upstream_comments": [
+        "Target bias is stored before either conditional response/initiative override."
+      ]
+    },
+    {
+      "address": 28482,
+      "r39_banner": [
+        "CHOOSE A TARGET FOR ONE COMPUTER FIGHTER",
+        "Input: ActingFighterSlot. Output: OtherFighterSlot and D1.W.",
+        "With 0 or 2 humans, compare the other fighters' round points.",
+        "The larger signed byte wins; a tie keeps the first candidate.",
+        "Other human counts use one-human target tables and a 0/6 bias.",
+        "If the first target is reacting, use one fallback entry.",
+        "This is table selection, not a nearest-fighter search."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "SELECT A COMPUTER FIGHTER'S OPPONENT",
+        "WHAT THE PLAYER SEES:",
+        "The computer considers another fighter before choosing a move.",
+        "With one human, round settings can favor the human or the other",
+        "computer; a target already in a hit reaction triggers fallback.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Input is ActingFighterSlot at $67B. Output is OtherFighterSlot",
+        "at $686, also zero-extended in D1.W with its high word retained.",
+        "HumanPlayerCount is built at $63B8. Counts 0/2 compare signed",
+        "round-point bytes; the greater wins and a tie keeps the first.",
+        "A hit target is remapped through FighterFirstOpponentSlots.",
+        "Every other count takes the ordinary one-human table path:",
+        "byte-wrap actingSlot + 3*HumanControlledFighters[1] + bias.",
+        "The two twelve-byte table views overlap by six bytes. Preserve",
+        "the original remapping; it is not a nearest-opponent search.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "SELECT A COMPUTER FIGHTER'S OPPONENT",
+        "WHAT THE PLAYER SEES:",
+        "The computer considers another fighter before choosing a move.",
+        "With one human, round settings can favor the human or the other",
+        "computer; a target already in a hit reaction triggers fallback.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Input is ActingFighterSlot at $67B. Output is OtherFighterSlot",
+        "at $686, also zero-extended in D1.W with its high word retained.",
+        "HumanPlayerCount is built at $63B8. Counts 0/2 compare signed",
+        "round-point bytes; the greater wins and a tie keeps the first.",
+        "A hit target is remapped through FighterFirstOpponentSlots.",
+        "Every other count takes the ordinary one-human table path:",
+        "byte-wrap actingSlot + 3*HumanControlledFighters[1] + bias.",
+        "The two twelve-byte table views overlap by six bytes. Preserve",
+        "the original remapping; it is not a nearest-opponent search.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 28492,
+      "r39_banner": [],
+      "r39_comments": [
+        "Only count 0 falls through; count 2 rejoins at $6F9E."
+      ],
+      "source_comments": [
+        "Only count zero takes this fallthrough; the later equality test also admits count 2."
+      ],
+      "upstream_comments": [
+        "Only count zero takes this fallthrough; the later equality test also admits count 2."
+      ]
+    },
+    {
+      "address": 28528,
+      "r39_banner": [],
+      "r39_comments": [
+        "CMP.B and BLT compare signed round-point bytes."
+      ],
+      "source_comments": [
+        "CMP.B plus BLT compares signed bytes; this is not an unsigned BCS test."
+      ],
+      "upstream_comments": [
+        "CMP.B plus BLT compares signed bytes; this is not an unsigned BCS test."
+      ]
+    },
+    {
+      "address": 28532,
+      "r39_banner": [],
+      "r39_comments": [
+        "Higher points win; equal points keep the first candidate."
+      ],
+      "source_comments": [
+        "Signed-byte comparison keeps the higher point value; equality keeps the first."
+      ],
+      "upstream_comments": [
+        "Signed-byte comparison keeps the higher point value; equality keeps the first."
+      ]
+    },
+    {
+      "address": 28540,
+      "r39_banner": [
+        "ONE FALLBACK CHECK FOR A TARGET ALREADY REACTING",
+        "Read the chosen target's hit class once. If it is nonzero, replace",
+        "the target through FighterFirstOpponentSlots. Do not test again.",
+        "The table can return the acting slot; the code does not exclude it."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "CHECK THE SELECTED CANDIDATE ONCE",
+        "WHAT THE PLAYER SEES:",
+        "A fighter already in a hit state can redirect the computer's",
+        "attention. The helper does not measure distance here.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The preceding CMP.B/BLT chooses by signed round-point bytes;",
+        "ordinary point values are small, and a tie keeps candidate 1.",
+        "A nonzero chosen hit byte replaces the target with the first",
+        "opponent-table entry indexed by that target. No second hit",
+        "check or acting-slot exclusion follows. Acting slot 0 can",
+        "therefore remap either hit candidate back to itself; slot 1",
+        "can remap hit candidate 0 to itself. This is a local contract.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "CHECK THE SELECTED CANDIDATE ONCE",
+        "WHAT THE PLAYER SEES:",
+        "A fighter already in a hit state can redirect the computer's",
+        "attention. The helper does not measure distance here.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The preceding CMP.B/BLT chooses by signed round-point bytes;",
+        "ordinary point values are small, and a tie keeps candidate 1.",
+        "A nonzero chosen hit byte replaces the target with the first",
+        "opponent-table entry indexed by that target. No second hit",
+        "check or acting-slot exclusion follows. Acting slot 0 can",
+        "therefore remap either hit candidate back to itself; slot 1",
+        "can remap hit candidate 0 to itself. This is a local contract.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 28556,
+      "r39_banner": [],
+      "r39_comments": [
+        "Direct table remap only; there is no second target search."
+      ],
+      "source_comments": [
+        "This is a direct table remap of the chosen slot, not a second search."
+      ],
+      "upstream_comments": [
+        "This is a direct table remap of the chosen slot, not a second search."
+      ]
+    },
+    {
+      "address": 28574,
+      "r39_banner": [],
+      "r39_comments": [
+        "All human counts except 0 and 2 use the table path."
+      ],
+      "source_comments": [
+        "Counts other than 0 and 2 take the table path; there is no explicit count==1 test."
+      ],
+      "upstream_comments": [
+        "Counts other than 0 and 2 take the table path; there is no explicit count==1 test."
+      ]
+    },
+    {
+      "address": 28592,
+      "r39_banner": [],
+      "r39_comments": [
+        "The byte additions wrap; D2.W then receives a zero-extended index."
+      ],
+      "source_comments": [
+        "All four additions wrap in D0.B; the following CLR.W/MOVE.B zero-extends the index."
+      ],
+      "upstream_comments": [
+        "All four additions wrap in D0.B; the following CLR.W/MOVE.B zero-extends the index."
+      ]
+    },
+    {
+      "address": 28622,
+      "r39_banner": [],
+      "r39_comments": [
+        "Use the same index for fallback; do not test the new target again."
+      ],
+      "source_comments": [
+        "Fallback uses the same original table index and is not checked for another hit."
+      ],
+      "upstream_comments": [
+        "Fallback uses the same original table index and is not checked for another hit."
+      ]
+    },
+    {
+      "address": 28656,
+      "r39_banner": [
+        "COMPUTER-FIGHTER DECISION ENTRY",
+        "Return for a human-controlled slot. Outside fight mode 1,",
+        "ComputerControlOutsideFight must be nonzero.",
+        "Choose a target and pair geometry before testing move timing.",
+        "A running move can change only at a frame with transition bit $10.",
+        "Then try a threat response or choose a proactive move.",
+        "Every selected table value is a move ID, not a pose ID."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPUTER CONTROL: CHOOSE A NEW MOVE AT AN ALLOWED TRANSITION",
+        "WHAT THE PLAYER SEES:",
+        "Computer fighters react to opponents and initiate movements,",
+        "while human fighters retain their translated joystick requests.",
+        "A running computer move normally completes its current phase",
+        "before the decision code can select another sequence.",
+        "HOW THE DATA IS REPRESENTED:",
+        "CurrentFighterSlot identifies the slot. A human-control flag",
+        "returns immediately. Outside game mode 1, $8F8 must be nonzero.",
+        "Select an opponent, classify pair geometry, then allow choice",
+        "only for active move 0 or a frame with transition flag $10.",
+        "Threat-response and proactive paths select numeric move IDs.",
+        "StartComputerSelectedMove initializes the sequence, then clears",
+        "the request. The outer loop subsequently advances its animation.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPUTER CONTROL: CHOOSE A NEW MOVE AT AN ALLOWED TRANSITION",
+        "WHAT THE PLAYER SEES:",
+        "Computer fighters react to opponents and initiate movements,",
+        "while human fighters retain their translated joystick requests.",
+        "A running computer move normally completes its current phase",
+        "before the decision code can select another sequence.",
+        "HOW THE DATA IS REPRESENTED:",
+        "CurrentFighterSlot identifies the slot. A human-control flag",
+        "returns immediately. Outside game mode 1, $8F8 must be nonzero.",
+        "Select an opponent, classify pair geometry, then allow choice",
+        "only for active move 0 or a frame with transition flag $10.",
+        "Threat-response and proactive paths select numeric move IDs.",
+        "StartComputerSelectedMove initializes the sequence, then clears",
+        "the request. The outer loop subsequently advances its animation.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 28686,
+      "r39_banner": [],
+      "r39_comments": [
+        "Save the acting slot before the human-control early return."
+      ],
+      "source_comments": [
+        "Store the acting slot before the human-control early return; mode rejection precedes this store."
+      ],
+      "upstream_comments": [
+        "Store the acting slot before the human-control early return; mode rejection precedes this store."
+      ]
+    },
+    {
+      "address": 28720,
+      "r39_banner": [],
+      "r39_comments": [
+        "Refresh pair geometry before the later move-timing test."
+      ],
+      "source_comments": [
+        "Pair scratch is refreshed before the acting move's transition gate can reject a new choice."
+      ],
+      "upstream_comments": [
+        "Pair scratch is refreshed before the acting move's transition gate can reject a new choice."
+      ]
+    },
+    {
+      "address": 28750,
+      "r39_banner": [],
+      "r39_comments": [
+        "A running move can change only at transition bit $10."
+      ],
+      "source_comments": [
+        "A non-idle move may change only on a frame with transition bit $10."
+      ],
+      "upstream_comments": [
+        "A non-idle move may change only on a frame with transition bit $10."
+      ]
+    },
+    {
+      "address": 28764,
+      "r39_banner": [
+        "TRY TO RESPOND TO THE TARGET'S THREAT PHASE",
+        "Threat bit $40 is an animation hint, not a hit result.",
+        "Require a nonzero threat byte, target hold below 4 and q below 9.",
+        "The target's active move selects a response class.",
+        "A negative class skips to the initiative gate.",
+        "Moves $02, $05 and $06 first try a four-choice response.",
+        "Other cases, or a failed first test, use eight choices."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "RESPONSE TO AN OPPONENT'S THREAT PHASE",
+        "WHAT THE PLAYER SEES:",
+        "A nearby opponent in a threat phase can cause a different",
+        "response from the computer's ordinary movement choices.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The target must have a nonzero threat-phase flag and a pose-hold",
+        "count below 4. Quarter-distance must be below 9 for a response.",
+        "The target's active move indexes a response-class byte.",
+        "Negative classes fall back to the initiative gate. Geometry folds",
+        "to c=g for g<4, else c=(g AND 3) XOR 3. The response index is",
+        "[8*(2*c + responseClass) + choice] AND $FF. Classes 0/1 use",
+        "the eight-by-eight response table; see the move $28 caveat below.",
+        "For opponent moves $02/$05/$06 a first threshold can restrict",
+        "choice to 0..3; the general response path uses choice 0..7.",
+        "Each response draw occurs before the negative-selector bypass.",
+        "Response labels describe selection evidence, not named attacks.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "RESPONSE TO AN OPPONENT'S THREAT PHASE",
+        "WHAT THE PLAYER SEES:",
+        "A nearby opponent in a threat phase can cause a different",
+        "response from the computer's ordinary movement choices.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The target must have a nonzero threat-phase flag and a pose-hold",
+        "count below 4. Quarter-distance must be below 9 for a response.",
+        "The target's active move indexes a response-class byte.",
+        "Negative classes fall back to the initiative gate. Geometry folds",
+        "to c=g for g<4, else c=(g AND 3) XOR 3. The response index is",
+        "[8*(2*c + responseClass) + choice] AND $FF. Classes 0/1 use",
+        "the eight-by-eight response table; see the move $28 caveat below.",
+        "For opponent moves $02/$05/$06 a first threshold can restrict",
+        "choice to 0..3; the general response path uses choice 0..7.",
+        "Each response draw occurs before the negative-selector bypass.",
+        "Response labels describe selection evidence, not named attacks.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 28786,
+      "r39_banner": [
+        "TWO ROUTES TO PROACTIVE ACTION",
+        "No threat, or target hold at least 4, enters the idle route.",
+        "Idle count 48 or more bypasses the initiative random test.",
+        "Distance, class or response failures enter initiative directly.",
+        "The hold and idle bytes are zero-extended for word comparisons."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "TWO DIFFERENT ROUTES TO INITIATIVE",
+        "WHAT THE PLAYER SEES:",
+        "Waiting long enough can permit a proactive choice when the",
+        "selected opponent has no fresh threat. The exact earlier",
+        "branch determines whether that waiting counter is consulted.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Threat byte zero or zero-extended hold byte >=4 enters $7160.",
+        "That route tests zero-extended idle byte >=48 before $7176.",
+        "Fresh threat at q>=9, a negative response class, or a failed",
+        "general response enters $7176 directly, bypassing the idle",
+        "test. A stored high-bit hold/idle byte is positive at the",
+        "word comparison; these loads are not sign extensions.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "TWO DIFFERENT ROUTES TO INITIATIVE",
+        "WHAT THE PLAYER SEES:",
+        "Waiting long enough can permit a proactive choice when the",
+        "selected opponent has no fresh threat. The exact earlier",
+        "branch determines whether that waiting counter is consulted.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Threat byte zero or zero-extended hold byte >=4 enters $7160.",
+        "That route tests zero-extended idle byte >=48 before $7176.",
+        "Fresh threat at q>=9, a negative response class, or a failed",
+        "general response enters $7176 directly, bypassing the idle",
+        "test. A stored high-bit hold/idle byte is positive at the",
+        "word comparison; these loads are not sign extensions.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 28800,
+      "r39_banner": [],
+      "r39_comments": [
+        "The hold byte is zero-extended before comparison with 4."
+      ],
+      "source_comments": [
+        "D0.W is zero-extended: stored hold values $80..$FF also fail the hold<4 test."
+      ],
+      "upstream_comments": [
+        "D0.W is zero-extended: stored hold values $80..$FF also fail the hold<4 test."
+      ]
+    },
+    {
+      "address": 28808,
+      "r39_banner": [],
+      "r39_comments": [
+        "Known normal frames do not combine threat with a hold count of 4.",
+        "Retained or aliased state may still reach this path; keep it."
+      ],
+      "source_comments": [
+        "Take the idle-initiative path when the opponent's threat byte is nonzero",
+        "and its zero-extended hold counter is at least four.",
+        "No ordinary producer of that combination is established: holding a",
+        "nominal frame clears threat, while starting a move clears hold.",
+        "Aliased move IDs and a preserved-state controller handoff remain",
+        "unresolved; this is not a proof that the branch is unreachable."
+      ],
+      "upstream_comments": [
+        "Take the idle-initiative path when the opponent's threat byte is nonzero",
+        "and its zero-extended hold counter is at least four.",
+        "No ordinary producer of that combination is established: holding a",
+        "nominal frame clears threat, while starting a move clears hold.",
+        "Aliased move IDs and a preserved-state controller handoff remain",
+        "unresolved; this is not a proof that the branch is unreachable."
+      ]
+    },
+    {
+      "address": 28832,
+      "r39_banner": [
+        "LOOK UP A RESPONSE CLASS FROM THE TARGET'S ACTIVE MOVE",
+        "The active move byte indexes AiOpponentMoveResponseClasses directly.",
+        "There is no check against the 41 moves or the class-table length.",
+        "Normal threat moves read class 0 or 1, except move $28.",
+        "Move $28 reads overlapping byte $1A from the following move list.",
+        "A forced move can retain an older threat byte until a frame loads."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "RESPONSE-CLASS LOOKUP: THE ACTIVE MOVE IS AN UNCHECKED BYTE INDEX",
+        "WHAT THE PLAYER SEES:",
+        "An opponent's current move can select a different computer",
+        "response. Static analysis establishes the lookup; unusual",
+        "visible results from overlapping entries require runtime tracing.",
+        "HOW THE DATA IS REPRESENTED:",
+        "On entry through $6FF0, D2.W still has a zero high byte.",
+        "$70AE replaces only its low byte with the opponent's active",
+        "move; $70B2 reads class[$72D2 + D2.W], without a move-count test.",
+        "Of the 41 defined move streams, 13 contain threat bit $40:",
+        "twelve read class 0/1, while move $28 reads $1A at $72FA.",
+        "Its first two entries have flags $41/$40 and no hold bit.",
+        "Move initialization retains the older threat-phase byte until",
+        "$9ACE reloads it, so fresh-stream flags are not a universal",
+        "invariant across forced transitions. See ai-table-contracts.md.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "RESPONSE-CLASS LOOKUP: THE ACTIVE MOVE IS AN UNCHECKED BYTE INDEX",
+        "WHAT THE PLAYER SEES:",
+        "An opponent's current move can select a different computer",
+        "response. Static analysis establishes the lookup; unusual",
+        "visible results from overlapping entries require runtime tracing.",
+        "HOW THE DATA IS REPRESENTED:",
+        "On entry through $6FF0, D2.W still has a zero high byte.",
+        "$70AE replaces only its low byte with the opponent's active",
+        "move; $70B2 reads class[$72D2 + D2.W], without a move-count test.",
+        "Of the 41 defined move streams, 13 contain threat bit $40:",
+        "twelve read class 0/1, while move $28 reads $1A at $72FA.",
+        "Its first two entries have flags $41/$40 and no hold bit.",
+        "Move initialization retains the older threat-phase byte until",
+        "$9ACE reloads it, so fresh-stream flags are not a universal",
+        "invariant across forced transitions. See ai-table-contracts.md.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 28846,
+      "r39_banner": [],
+      "r39_comments": [
+        "Normal entry keeps D2.W high byte zero; MOVE.B changes only low byte."
+      ],
+      "source_comments": [
+        "MOVE.B retains D2.W's high byte; normal entry/geometry keep it zero."
+      ],
+      "upstream_comments": [
+        "MOVE.B retains D2.W's high byte; normal entry/geometry keep it zero."
+      ]
+    },
+    {
+      "address": 28850,
+      "r39_banner": [],
+      "r39_comments": [
+        "No move-count or response-table bound check precedes this read."
+      ],
+      "source_comments": [
+        "No 36-entry class-map or 41-move bounds check precedes this read."
+      ],
+      "upstream_comments": [
+        "No 36-entry class-map or 41-move bounds check precedes this read."
+      ]
+    },
+    {
+      "address": 28854,
+      "r39_banner": [],
+      "r39_comments": [
+        "A negative response class skips threat response and tests initiative."
+      ],
+      "source_comments": [
+        "Negative response class skips the threat table and tests initiative."
+      ],
+      "upstream_comments": [
+        "Negative response class skips the threat table and tests initiative."
+      ]
+    },
+    {
+      "address": 28860,
+      "r39_banner": [],
+      "r39_comments": [
+        "Restricted cases are tested in order $05, $06, then $02."
+      ],
+      "source_comments": [
+        "The restricted-move equality tests occur in order $05, $06, then $02."
+      ],
+      "upstream_comments": [
+        "The restricted-move equality tests occur in order $05, $06, then $02."
+      ]
+    },
+    {
+      "address": 28884,
+      "r39_banner": [
+        "RESTRICTED THREAT RESPONSE",
+        "Only target moves $02, $05 and $06 enter this first test.",
+        "Draw a random byte before checking the response selector.",
+        "A negative selector skips the threshold but still consumes the draw.",
+        "Otherwise accept when random is at least the threshold.",
+        "Use the accepted draw's low two bits. Failure draws again later."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "RESTRICTED RESPONSE: DRAW BEFORE TESTING THE SELECTOR",
+        "WHAT THE PLAYER SEES:",
+        "Opponent moves $05, $06 and $02 first allow a four-entry",
+        "response. A rejected first test can still take the general",
+        "response path using a new shared random value.",
+        "HOW THE DATA IS REPRESENTED:",
+        "RetailRandomByte supplies D0.L=0..255 before the selector",
+        "sign test. Negative selector bytes still consume this draw.",
+        "Otherwise D3.W receives the zero-extended threshold byte;",
+        "CMP.W/BLT rejects random<threshold. Equality accepts.",
+        "Acceptance retains this same sample's low two bits in $653.",
+        "$652/$653 are shared scratch bytes, not persistent AI state.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "RESTRICTED RESPONSE: DRAW BEFORE TESTING THE SELECTOR",
+        "WHAT THE PLAYER SEES:",
+        "Opponent moves $05, $06 and $02 first allow a four-entry",
+        "response. A rejected first test can still take the general",
+        "response path using a new shared random value.",
+        "HOW THE DATA IS REPRESENTED:",
+        "RetailRandomByte supplies D0.L=0..255 before the selector",
+        "sign test. Negative selector bytes still consume this draw.",
+        "Otherwise D3.W receives the zero-extended threshold byte;",
+        "CMP.W/BLT rejects random<threshold. Equality accepts.",
+        "Acceptance retains this same sample's low two bits in $653.",
+        "$652/$653 are shared scratch bytes, not persistent AI state.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 28892,
+      "r39_banner": [],
+      "r39_comments": [
+        "The earlier CLR.W D1 makes this selector load zero-extended."
+      ],
+      "source_comments": [
+        "The restricted path inherits a zero D1.W high byte; this byte load is not sign extension."
+      ],
+      "upstream_comments": [
+        "The restricted path inherits a zero D1.W high byte; this byte load is not sign extension."
+      ]
+    },
+    {
+      "address": 28896,
+      "r39_banner": [],
+      "r39_comments": [
+        "A negative selector skips the threshold after the random draw."
+      ],
+      "source_comments": [
+        "A negative response selector bypasses only the threshold; its random draw already happened."
+      ],
+      "upstream_comments": [
+        "A negative response selector bypasses only the threshold; its random draw already happened."
+      ]
+    },
+    {
+      "address": 28924,
+      "r39_banner": [
+        "BUILD THE THREAT-RESPONSE TABLE INDEX",
+        "Fold eight geometry codes to four, then combine geometry and class.",
+        "Multiply the row by eight, add the choice and keep the low byte.",
+        "Classes 0 and 1 stay inside the 64-byte response table.",
+        "Class $1A can wrap or read bytes beyond that table."
+      ],
+      "r39_comments": [],
+      "source_comments": [],
+      "upstream_comments": []
+    },
+    {
+      "address": 28944,
+      "r39_banner": [],
+      "r39_comments": [
+        "Build row 2*foldedGeometry + class, then multiply by eight."
+      ],
+      "source_comments": [
+        "Build response row 2*foldedGeometry + class, then scale by eight."
+      ],
+      "upstream_comments": [
+        "Build response row 2*foldedGeometry + class, then scale by eight."
+      ]
+    },
+    {
+      "address": 28950,
+      "r39_banner": [],
+      "r39_comments": [
+        "Byte shift wraps before zero extension; class $1A can wrap to row 0."
+      ],
+      "source_comments": [
+        "ASL.B discards overflow before the later zero-extension; class $1A can wrap to row zero."
+      ],
+      "upstream_comments": [
+        "ASL.B discards overflow before the later zero-extension; class $1A can wrap to row zero."
+      ]
+    },
+    {
+      "address": 28968,
+      "r39_banner": [],
+      "r39_comments": [
+        "Read the selected byte as a move ID, even outside the normal table."
+      ],
+      "source_comments": [
+        "Read a move byte, even when the computed address falls inside nearby code."
+      ],
+      "upstream_comments": [
+        "Read a move byte, even when the computed address falls inside nearby code."
+      ]
+    },
+    {
+      "address": 28978,
+      "r39_banner": [
+        "GENERAL THREAT RESPONSE",
+        "Draw a fresh random byte before checking the selector.",
+        "A negative selector skips the threshold after consuming that draw.",
+        "Otherwise accept when random is at least the threshold.",
+        "Use the accepted draw's low three bits.",
+        "Failure goes to initiative; it does not test idle count again."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "GENERAL RESPONSE: NEW DRAW, THEN EIGHT-ENTRY CHOICE",
+        "WHAT THE PLAYER SEES:",
+        "This response can follow a failed restricted test or handle",
+        "the other nonnegative response classes directly.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Draw a new byte before testing response-selector sign.",
+        "Negative bypass or random>=threshold accepts low three bits",
+        "of that same draw. Failure goes straight to the initiative",
+        "gate. It does not return to the idle-counter test at $7160.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "GENERAL RESPONSE: NEW DRAW, THEN EIGHT-ENTRY CHOICE",
+        "WHAT THE PLAYER SEES:",
+        "This response can follow a failed restricted test or handle",
+        "the other nonnegative response classes directly.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Draw a new byte before testing response-selector sign.",
+        "Negative bypass or random>=threshold accepts low three bits",
+        "of that same draw. Failure goes straight to the initiative",
+        "gate. It does not return to the idle-counter test at $7160.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 28990,
+      "r39_banner": [],
+      "r39_comments": [
+        "A negative selector skips the threshold after this new random draw."
+      ],
+      "source_comments": [
+        "General negative-selector bypass also follows a random draw, unlike the initiative gate."
+      ],
+      "upstream_comments": [
+        "General negative-selector bypass also follows a random draw, unlike the initiative gate."
+      ]
+    },
+    {
+      "address": 29024,
+      "r39_banner": [
+        "IDLE SHORTCUT BEFORE THE INITIATIVE GATE",
+        "This entry is used for no threat or a stale or held threat.",
+        "If the acting fighter's idle count is at least 48, act now.",
+        "Otherwise continue to the initiative gate."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPUTER INITIATIVE AND DISTANCE-BASED MOVE SELECTION",
+        "WHAT THE PLAYER SEES:",
+        "Without a fresh threat response, the computer may wait or start",
+        "a move suited to the target's direction, range and hit state.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The no-threat/stale-threat path bypasses its random initiative",
+        "gate after the acting slot's idle counter reaches 48. Other",
+        "fallback paths enter the gate directly, without that idle test.",
+        "A negative selector returns before drawing; otherwise random>=the",
+        "selected threshold proceeds. A hit target uses a twelve-entry",
+        "move list. Facing-away geometry uses ranges q<8, 8..11, >=12;",
+        "the middle range chooses move $0E. Facing-toward geometry uses",
+        "a twelve-entry far list for q>=10, else a twelve-byte distance",
+        "row with a difficulty-limited prefix. q is byte distance >> 2.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPUTER INITIATIVE AND DISTANCE-BASED MOVE SELECTION",
+        "WHAT THE PLAYER SEES:",
+        "Without a fresh threat response, the computer may wait or start",
+        "a move suited to the target's direction, range and hit state.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The no-threat/stale-threat path bypasses its random initiative",
+        "gate after the acting slot's idle counter reaches 48. Other",
+        "fallback paths enter the gate directly, without that idle test.",
+        "A negative selector returns before drawing; otherwise random>=the",
+        "selected threshold proceeds. A hit target uses a twelve-entry",
+        "move list. Facing-away geometry uses ranges q<8, 8..11, >=12;",
+        "the middle range chooses move $0E. Facing-toward geometry uses",
+        "a twelve-entry far list for q>=10, else a twelve-byte distance",
+        "row with a difficulty-limited prefix. q is byte distance >> 2.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 29042,
+      "r39_banner": [],
+      "r39_comments": [
+        "Only the idle route can bypass initiative at count 48."
+      ],
+      "source_comments": [
+        "Only this entry bypasses the initiative gate after 48 idle counts."
+      ],
+      "upstream_comments": [
+        "Only this entry bypasses the initiative gate after 48 idle counts."
+      ]
+    },
+    {
+      "address": 29046,
+      "r39_banner": [
+        "INITIATIVE GATE",
+        "A negative initiative selector returns without a random draw.",
+        "For selectors 0..5, draw once and proceed when random is at least",
+        "the selected threshold. This order differs from the response gates."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "INITIATIVE: TEST THE SELECTOR BEFORE DRAWING",
+        "WHAT THE PLAYER SEES:",
+        "The computer may retain its present move at this gate.",
+        "An earlier idle-counter bypass can still choose proactively.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Negative AiInitiativeDifficulty jumps to return without a",
+        "random call. Nonnegative selector 0..5 draws once and accepts",
+        "random>=zero-extended threshold. This order differs from",
+        "both response gates. No local clamp protects indexes 6..127.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "INITIATIVE: TEST THE SELECTOR BEFORE DRAWING",
+        "WHAT THE PLAYER SEES:",
+        "The computer may retain its present move at this gate.",
+        "An earlier idle-counter bypass can still choose proactively.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Negative AiInitiativeDifficulty jumps to return without a",
+        "random call. Nonnegative selector 0..5 draws once and accepts",
+        "random>=zero-extended threshold. This order differs from",
+        "both response gates. No local clamp protects indexes 6..127.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 29052,
+      "r39_banner": [],
+      "r39_comments": [
+        "A negative initiative selector returns before the random draw."
+      ],
+      "source_comments": [
+        "A negative initiative selector returns before the random call at $7180."
+      ],
+      "upstream_comments": [
+        "A negative initiative selector returns before the random call at $7180."
+      ]
+    },
+    {
+      "address": 29076,
+      "r39_banner": [],
+      "r39_comments": [
+        "Proceed when the random byte is at least the selected threshold."
+      ],
+      "source_comments": [
+        "Random byte at or above the threshold permits a proactive choice."
+      ],
+      "upstream_comments": [
+        "Random byte at or above the threshold permits a proactive choice."
+      ]
+    },
+    {
+      "address": 29086,
+      "r39_banner": [
+        "CHOOSE A PROACTIVE MOVE",
+        "First check whether the target is already reacting.",
+        "A reacting target uses a 12-entry list and ignores range.",
+        "Otherwise use pair geometry and quarter-distance q.",
+        "Facing away: q<8 close list, 8..11 move $0E, q>=12 far list.",
+        "Facing toward: q>=10 far list; q<10 uses a distance row.",
+        "Close-row counts are 12,10,8,8,6,6 by global difficulty.",
+        "All selected table bytes are move IDs."
+      ],
+      "r39_comments": [],
+      "source_comments": [],
+      "upstream_comments": []
+    },
+    {
+      "address": 29102,
+      "r39_banner": [],
+      "r39_comments": [
+        "A reacting target uses the 12-entry list before geometry tests."
+      ],
+      "source_comments": [
+        "Test target hit state before geometry; this path ignores the range and global choice-count table."
+      ],
+      "upstream_comments": [
+        "Test target hit state before geometry; this path ignores the range and global choice-count table."
+      ]
+    },
+    {
+      "address": 29146,
+      "r39_banner": [],
+      "r39_comments": [
+        "Draw the 12-entry index before testing away-facing distance."
+      ],
+      "source_comments": [
+        "Draw the bound-12 index before testing either away-facing distance boundary."
+      ],
+      "upstream_comments": [
+        "Draw the bound-12 index before testing either away-facing distance boundary."
+      ]
+    },
+    {
+      "address": 29156,
+      "r39_banner": [],
+      "r39_comments": [
+        "The index is already drawn even when q=8..11 chooses fixed $0E."
+      ],
+      "source_comments": [
+        "The random list index has already been drawn even when q=8..11 selects fixed move $0E."
+      ],
+      "upstream_comments": [
+        "The random list index has already been drawn even when q=8..11 selects fixed move $0E."
+      ]
+    },
+    {
+      "address": 29176,
+      "r39_banner": [],
+      "r39_comments": [
+        "Away-facing q=8..11 always selects move $0E."
+      ],
+      "source_comments": [
+        "Fixed request $0E still follows a completed bounded random draw, including any retries.",
+        "Away-facing middle distance q=8..11 selects move $0E directly."
+      ],
+      "upstream_comments": [
+        "Fixed request $0E still follows a completed bounded random draw, including any retries.",
+        "Away-facing middle distance q=8..11 selects move $0E directly."
+      ]
+    },
+    {
+      "address": 29256,
+      "r39_banner": [],
+      "r39_comments": [
+        "This branch admits q=0..9; pair geometry can produce q up to 32."
+      ],
+      "source_comments": [
+        "Geometry-derived q is 0..32; this branch admits only 0..9."
+      ],
+      "upstream_comments": [
+        "Geometry-derived q is 0..32; this branch admits only 0..9."
+      ]
+    },
+    {
+      "address": 29272,
+      "r39_banner": [],
+      "r39_comments": [
+        "Close-row choice count uses global difficulty, not initiative level."
+      ],
+      "source_comments": [
+        "This table uses global difficulty, independently of the initiative override."
+      ],
+      "upstream_comments": [
+        "This table uses global difficulty, independently of the initiative override."
+      ]
+    },
+    {
+      "address": 29282,
+      "r39_banner": [],
+      "r39_comments": [
+        "Use only the first 12,10,8,8,6,6 entries of the selected row."
+      ],
+      "source_comments": [
+        "Limit choices to the first 12,10,8,8,6,6 bytes of the selected row."
+      ],
+      "upstream_comments": [
+        "Limit choices to the first 12,10,8,8,6,6 bytes of the selected row."
+      ]
+    },
+    {
+      "address": 29298,
+      "r39_banner": [],
+      "r39_comments": [
+        "The standard row plus choice stays inside the 108-byte table."
+      ],
+      "source_comments": [
+        "D2.W retains zero in its high byte; row+choice is at most 107 on the standard path."
+      ],
+      "upstream_comments": [
+        "D2.W retains zero in its high byte; row+choice is at most 107 on the standard path."
+      ]
+    },
+    {
+      "address": 29310,
+      "r39_banner": [
+        "START THE SELECTED COMPUTER MOVE",
+        "D0.B is the move ID. Store it as a one-shot request.",
+        "SelectRequestedFighterMove initializes the active move and cursors.",
+        "Clear the request afterward; the active move remains.",
+        "No pose is loaded or drawn until the later animation update."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "COMMIT A COMPUTER MOVE REQUEST",
+        "WHAT THE PLAYER SEES:",
+        "The selected action begins through the same move initialization",
+        "used by the normal animation engine.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.B is the selected move ID; ActingFighterSlot reloads D2.",
+        "Store the request, call SelectRequestedFighterMove, then clear",
+        "that slot's requested byte. Active move and cursors retain the",
+        "new sequence. This is an internal branch destination, not a",
+        "separate register-preserving public subroutine.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "COMMIT A COMPUTER MOVE REQUEST",
+        "WHAT THE PLAYER SEES:",
+        "The selected action begins through the same move initialization",
+        "used by the normal animation engine.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.B is the selected move ID; ActingFighterSlot reloads D2.",
+        "Store the request, call SelectRequestedFighterMove, then clear",
+        "that slot's requested byte. Active move and cursors retain the",
+        "new sequence. This is an internal branch destination, not a",
+        "separate register-preserving public subroutine.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 29322,
+      "r39_banner": [],
+      "r39_comments": [
+        "Move setup changes state; it does not load or draw a pose yet."
+      ],
+      "source_comments": [
+        "Move initialization does not itself load or draw the next pose; request zero has its own idle logic."
+      ],
+      "upstream_comments": [
+        "Move initialization does not itself load or draw the next pose; request zero has its own idle logic."
+      ]
+    },
+    {
+      "address": 29328,
+      "r39_banner": [
+        "CLEAR THE ONE-SHOT COMPUTER REQUEST",
+        "Reload and mask the acting slot before clearing its request byte.",
+        "Do not clear the active move or animation cursors.",
+        "A zero request can select idle variation $20 during setup."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE TRANSIENT REQUEST AFTER MOVE INITIALIZATION",
+        "WHAT THE PLAYER SEES:",
+        "The chosen request has been handed to the animation setup.",
+        "Actual pose loading and drawing occur in later stages.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Reload ActingFighterSlot and mask D2.W to $00FF before",
+        "clearing its request byte. A zero request may have selected",
+        "idle variation $20 inside $97B0; requested ID and resulting",
+        "active ID need not match in that case. The cleanup does not",
+        "undo initialized cursors, active ID or retained threat state.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "CLEAR THE TRANSIENT REQUEST AFTER MOVE INITIALIZATION",
+        "WHAT THE PLAYER SEES:",
+        "The chosen request has been handed to the animation setup.",
+        "Actual pose loading and drawing occur in later stages.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Reload ActingFighterSlot and mask D2.W to $00FF before",
+        "clearing its request byte. A zero request may have selected",
+        "idle variation $20 inside $97B0; requested ID and resulting",
+        "active ID need not match in that case. The cleanup does not",
+        "undo initialized cursors, active ID or retained threat state.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 29332,
+      "r39_banner": [],
+      "r39_comments": [
+        "Mask the reloaded slot before indexing the request array."
+      ],
+      "source_comments": [
+        "Cleanup explicitly removes D2.W high-byte residue after the initializer."
+      ],
+      "upstream_comments": [
+        "Cleanup explicitly removes D2.W high-byte residue after the initializer."
+      ]
+    },
+    {
+      "address": 29340,
+      "r39_banner": [],
+      "r39_comments": [
+        "Clear only the request; active move and cursors remain."
+      ],
+      "source_comments": [
+        "Clear the one-shot request after initializing the active move."
+      ],
+      "upstream_comments": [
+        "Clear the one-shot request after initializing the active move."
+      ]
+    },
+    {
+      "address": 29346,
+      "r39_banner": [
+        "AI THRESHOLDS, GEOMETRY FLAGS AND MOVE LISTS",
+        "Six-entry tables hold two response thresholds, initiative thresholds",
+        "and close-range choice counts. Counts are 12,10,8,8,6,6.",
+        "Move-list bytes are animation move IDs, not pose IDs.",
+        "The response-class table has no bounds guard; nearby data matters.",
+        "See the overlap at AiMove26ResponseClassAlias."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPUTER CHOICE THRESHOLDS AND MOVE LISTS",
+        "WHAT THE PLAYER SEES:",
+        "Difficulty changes the chance of selecting a response and the",
+        "subset of moves considered at each close-range distance.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four six-byte tables hold restricted-response thresholds,",
+        "general-response thresholds, initiative thresholds and distance",
+        "choice counts. The counts are 12,10,8,8,6,6; rows retain all",
+        "twelve original entries. Geometry flags have eight entries.",
+        "Move-table bytes are animation sequence IDs, not pose IDs.",
+        "The next named table starts 36 bytes after the response map.",
+        "Move $28 also carries threat flags: its lookup reads $1A from",
+        "$72FA inside that next list. Byte-wrapped response addressing",
+        "then need not stay in the nominal response grid. This overlap",
+        "is preserved; its player-visible runtime effect is unresolved.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPUTER CHOICE THRESHOLDS AND MOVE LISTS",
+        "WHAT THE PLAYER SEES:",
+        "Difficulty changes the chance of selecting a response and the",
+        "subset of moves considered at each close-range distance.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four six-byte tables hold restricted-response thresholds,",
+        "general-response thresholds, initiative thresholds and distance",
+        "choice counts. The counts are 12,10,8,8,6,6; rows retain all",
+        "twelve original entries. Geometry flags have eight entries.",
+        "Move-table bytes are animation sequence IDs, not pose IDs.",
+        "The next named table starts 36 bytes after the response map.",
+        "Move $28 also carries threat flags: its lookup reads $1A from",
+        "$72FA inside that next list. Byte-wrapped response addressing",
+        "then need not stay in the nominal response grid. This overlap",
+        "is preserved; its player-visible runtime effect is unresolved.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 29386,
+      "r39_banner": [],
+      "r39_comments": [
+        "Eight stored tail bytes are outside the normal geometry 0..7 lookup."
+      ],
+      "source_comments": [
+        "Eight additional stored flag bytes; normal geometry 0..7 reads only the preceding eight."
+      ],
+      "upstream_comments": [
+        "Eight additional stored flag bytes; normal geometry 0..7 reads only the preceding eight."
+      ]
+    },
+    {
+      "address": 29432,
+      "r39_banner": [
+        "OVERLAPPING RESPONSE-CLASS AND MOVE-LIST BYTES",
+        "These bytes are proactive moves $19,$1B,$1A and also class bytes",
+        "for active moves $26,$27,$28. Move $28 can carry threat bit $40.",
+        "Class $1A makes the byte-sized index leave the normal response grid.",
+        "Some resulting instruction bytes are read as move requests.",
+        "Preserve the overlap exactly; its visible frequency is unknown."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "TWO TABLE VIEWS SHARE THESE MOVE BYTES",
+        "WHAT THE PLAYER SEES:",
+        "The computer can choose move $28 from eight ordinary response",
+        "cells. A later response to its threat can read nearby code bytes",
+        "as move requests; this is a conditional static finding.",
+        "HOW THE DATA IS REPRESENTED:",
+        "These bytes are entries 2,3,4 in the hit-target proactive list,",
+        "and unchecked class entries for moves $26,$27,$28 respectively.",
+        "Their values are $19,$1B,$1A. Moves $26/$27 have no fresh",
+        "threat frames; applying those classes requires retained state.",
+        "For class $1A, folded geometries 0,1,2,3 read eight bytes at",
+        "$73F7,$7407,$7417,$7327. The last row wraps in byte arithmetic.",
+        "The first three rows include 12 distinct requests above $28.",
+        "No clamp or substitute class belongs in this reconstruction.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "TWO TABLE VIEWS SHARE THESE MOVE BYTES",
+        "WHAT THE PLAYER SEES:",
+        "The computer can choose move $28 from eight ordinary response",
+        "cells. A later response to its threat can read nearby code bytes",
+        "as move requests; this is a conditional static finding.",
+        "HOW THE DATA IS REPRESENTED:",
+        "These bytes are entries 2,3,4 in the hit-target proactive list,",
+        "and unchecked class entries for moves $26,$27,$28 respectively.",
+        "Their values are $19,$1B,$1A. Moves $26/$27 have no fresh",
+        "threat frames; applying those classes requires retained state.",
+        "For class $1A, folded geometries 0,1,2,3 read eight bytes at",
+        "$73F7,$7407,$7417,$7327. The last row wraps in byte arithmetic.",
+        "The first three rows include 12 distinct requests above $28.",
+        "No clamp or substitute class belongs in this reconstruction.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 29434,
+      "r39_banner": [],
+      "r39_comments": [
+        "Move $28 class byte and hit-target entry 4 share value $1A."
+      ],
+      "source_comments": [
+        "Class read for opponent move $28, also hit-target list entry 4: original value $1A."
+      ],
+      "upstream_comments": [
+        "Class read for opponent move $28, also hit-target list entry 4: original value $1A."
+      ]
+    },
+    {
+      "address": 29442,
+      "r39_banner": [],
+      "r39_comments": [
+        "Thirteenth stored hit-target byte; the bound-12 call cannot choose it."
+      ],
+      "source_comments": [
+        "Thirteenth stored hit-target byte; the bound-12 caller does not select it."
+      ],
+      "upstream_comments": [
+        "Thirteenth stored hit-target byte; the bound-12 caller does not select it."
+      ]
+    },
+    {
+      "address": 29479,
+      "r39_banner": [
+        "THREAT-RESPONSE MOVE TABLE",
+        "Eight rows contain eight move IDs each.",
+        "Row = 2*foldedGeometry + responseClass.",
+        "The restricted path uses the first four entries.",
+        "The general path uses all eight entries."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPUTER THREAT RESPONSES: EIGHT ROWS OF EIGHT MOVE IDS",
+        "WHAT THE PLAYER SEES:",
+        "Responses differ with the fighters' orientations and the kind",
+        "of threat phase; repeated encounters can choose different moves.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Row is 2*foldedGeometry + responseClass. Random choice selects",
+        "one of its first four or all eight bytes. Values are move IDs;",
+        "these are not jump addresses or executable instruction words.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPUTER THREAT RESPONSES: EIGHT ROWS OF EIGHT MOVE IDS",
+        "WHAT THE PLAYER SEES:",
+        "Responses differ with the fighters' orientations and the kind",
+        "of threat phase; repeated encounters can choose different moves.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Row is 2*foldedGeometry + responseClass. Random choice selects",
+        "one of its first four or all eight bytes. Values are move IDs;",
+        "these are not jump addresses or executable instruction words.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 29543,
+      "r39_banner": [
+        "FACING-TARGET CLOSE-RANGE MOVE ROWS",
+        "Nine rows contain twelve move IDs each and serve q=0..9.",
+        "q=0 and q=1 share row 0; q=2..9 use rows 1..8.",
+        "Difficulty limits a row to its first 12,10,8,8,6,6 entries.",
+        "The stored q=10 offset is not used by this branch."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPUTER CLOSE-RANGE MOVES: NINE ROWS OF TWELVE IDS",
+        "WHAT THE PLAYER SEES:",
+        "A computer facing its target uses different move lists as their",
+        "separation changes, with difficulty restricting available choices.",
+        "HOW THE DATA IS REPRESENTED:",
+        "108 move bytes form nine rows. Quarter-distance 0..9 indexes",
+        "offsets 0,0,12,24,36,48,60,72,84,96 in the following table;",
+        "its eleventh stored byte also equals 96 but this path requires",
+        "q<10. A sampled index below the difficulty's choice count is",
+        "added to the row offset. Higher difficulty uses a shorter prefix.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPUTER CLOSE-RANGE MOVES: NINE ROWS OF TWELVE IDS",
+        "WHAT THE PLAYER SEES:",
+        "A computer facing its target uses different move lists as their",
+        "separation changes, with difficulty restricting available choices.",
+        "HOW THE DATA IS REPRESENTED:",
+        "108 move bytes form nine rows. Quarter-distance 0..9 indexes",
+        "offsets 0,0,12,24,36,48,60,72,84,96 in the following table;",
+        "its eleventh stored byte also equals 96 but this path requires",
+        "q<10. A sampled index below the difficulty's choice count is",
+        "added to the row offset. Higher difficulty uses a shorter prefix.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 29661,
+      "r39_banner": [],
+      "r39_comments": [
+        "Stored q=10 row offset 96; the close-range branch requires q<10."
+      ],
+      "source_comments": [
+        "Stored q=10 offset 96; the close-row branch requires q<10."
+      ],
+      "upstream_comments": [
+        "Stored q=10 offset 96; the close-row branch requires q<10."
+      ]
+    },
+    {
+      "address": 29662,
+      "r39_banner": [
+        "CHOOSE A BOUNDED RANDOM LIST INDEX",
+        "Input D1.B is the bound; known callers use 6, 8, 10 or 12.",
+        "Try sample AND 31. If too large, try the same sample AND 15.",
+        "Only a second failure draws another random byte.",
+        "Return the accepted index in D1.W and restore D0.L.",
+        "Replacing this with remainder would change random consumption."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "BOUNDED RANDOM INDEX FOR COMPUTER MOVE LISTS",
+        "WHAT THE PLAYER SEES:",
+        "Eligible move lists are sampled using the retail random stream.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Input D1.B is a positive bound; observed callers use 6,8,10,12.",
+        "Return D1.W is below that bound and D0.L is restored. Each",
+        "draw first masks to five bits; if too large, it folds to four",
+        "bits and checks again before drawing another random byte.",
+        "Replacing this with remainder changes random-stream consumption.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "BOUNDED RANDOM INDEX FOR COMPUTER MOVE LISTS",
+        "WHAT THE PLAYER SEES:",
+        "Eligible move lists are sampled using the retail random stream.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Input D1.B is a positive bound; observed callers use 6,8,10,12.",
+        "Return D1.W is below that bound and D0.L is restored. Each",
+        "draw first masks to five bits; if too large, it folds to four",
+        "bits and checks again before drawing another random byte.",
+        "Replacing this with remainder changes random-stream consumption.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 29674,
+      "r39_banner": [],
+      "r39_comments": [
+        "Mask D1.W to the caller's unsigned byte bound."
+      ],
+      "source_comments": [
+        "Mask the whole word: caller residue above D1.B cannot enlarge the random bound."
+      ],
+      "upstream_comments": [
+        "Mask the whole word: caller residue above D1.B cannot enlarge the random bound."
+      ]
+    },
+    {
+      "address": 29684,
+      "r39_banner": [
+        "SECOND BOUND CHECK USES THE SAME RANDOM BYTE",
+        "After the first rejection, mask the same sample to four bits.",
+        "Retry only when that value is still at least the bound.",
+        "Bound zero cannot finish; the loop has no fixed retry limit.",
+        "Final N/Z come from restoring D0.L, not from the index in D1.W."
+      ],
+      "r39_comments": [],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "SECOND RANDOM-INDEX CHECK REUSES THE SAME DRAW",
+        "WHAT THE PLAYER SEES:",
+        "Choosing a list entry can consume several shared random bytes.",
+        "A later choice therefore depends on accepted and rejected draws.",
+        "HOW THE DATA IS REPRESENTED:",
+        "First test sample AND 31 against unsigned byte bound D1.B.",
+        "Only after rejection test the same sample AND 15. A second",
+        "rejection retries the draw. Bounds used here are 6,8,10,12;",
+        "for these bounds acceptance is (sample AND 15)<bound.",
+        "Bound zero can never accept. No finite retry limit exists.",
+        "The final MOVE.L restores D0 and sets N/Z from that restored",
+        "longword, not from the accepted D1.W index. V and C are clear.",
+        "------------------------------------------------------------------------------"
+      ],
+      "upstream_comments": [
+        "------------------------------------------------------------------------------",
+        "SECOND RANDOM-INDEX CHECK REUSES THE SAME DRAW",
+        "WHAT THE PLAYER SEES:",
+        "Choosing a list entry can consume several shared random bytes.",
+        "A later choice therefore depends on accepted and rejected draws.",
+        "HOW THE DATA IS REPRESENTED:",
+        "First test sample AND 31 against unsigned byte bound D1.B.",
+        "Only after rejection test the same sample AND 15. A second",
+        "rejection retries the draw. Bounds used here are 6,8,10,12;",
+        "for these bounds acceptance is (sample AND 15)<bound.",
+        "Bound zero can never accept. No finite retry limit exists.",
+        "The final MOVE.L restores D0 and sets N/Z from that restored",
+        "longword, not from the accepted D1.W index. V and C are clear.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    {
+      "address": 29692,
+      "r39_banner": [],
+      "r39_comments": [
+        "Return the accepted nonnegative index in D1.W."
+      ],
+      "source_comments": [
+        "Return the accepted nonnegative word index; restore the caller's complete D0.L."
+      ],
+      "upstream_comments": [
+        "Return the accepted nonnegative word index; restore the caller's complete D0.L."
+      ]
+    },
+    {
+      "address": 29694,
+      "r39_banner": [],
+      "r39_comments": [
+        "Restoring D0.L sets N/Z; return Z does not describe the index."
+      ],
+      "source_comments": [
+        "D0.L is restored, but its MOVE sets N/Z; accepted index zero does not define return Z."
+      ],
+      "upstream_comments": [
+        "D0.L is restored, but its MOVE sets N/Z; accepted index zero does not define return Z."
+      ]
+    }
+  ],
+  "baseline": "R38",
+  "notes": [
+    "This file preserves the exact R38 full-line comments replaced by R39.",
+    "Instructions, data rows, labels and inline address comments are unchanged."
+  ],
+  "removed_directives": [
+    {
+      "address": 10384,
+      "directive": "BANNER $002890 TICK-SELECTED COMPUTER SETTINGS FOR THE PRESENTATION PATH",
+      "line": 24,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10384,
+      "directive": "BANNER $002890 WHAT THE PLAYER SEES:",
+      "line": 25,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10384,
+      "directive": "BANNER $002890   The presentation's computer choices can vary with its start",
+      "line": 26,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10384,
+      "directive": "BANNER $002890   timing. This helper does not itself choose or draw a move.",
+      "line": 27,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10384,
+      "directive": "BANNER $002890 HOW THE DATA IS REPRESENTED:",
+      "line": 28,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10384,
+      "directive": "BANNER $002890   Store global difficulty 5. Tick byte bit 3 clear selects",
+      "line": 29,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10384,
+      "directive": "BANNER $002890   target bias 6; bit 3 set selects 0. A separate tick-byte read",
+      "line": 30,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10384,
+      "directive": "BANNER $002890   uses bit 6 clear/set for response selector 1/5 respectively.",
+      "line": 31,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10384,
+      "directive": "BANNER $002890   Initiative selector is always 5. D0.W returns 1 or 5;",
+      "line": 32,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10384,
+      "directive": "BANNER $002890   D0 bits 16..31 are retained. The tick is read twice, not latched.",
+      "line": 33,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C CHECK THE SELECTED CANDIDATE ONCE",
+      "line": 35,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C WHAT THE PLAYER SEES:",
+      "line": 36,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C   A fighter already in a hit state can redirect the computer's",
+      "line": 37,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C   attention. The helper does not measure distance here.",
+      "line": 38,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C HOW THE DATA IS REPRESENTED:",
+      "line": 39,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C   The preceding CMP.B/BLT chooses by signed round-point bytes;",
+      "line": 40,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C   ordinary point values are small, and a tie keeps candidate 1.",
+      "line": 41,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C   A nonzero chosen hit byte replaces the target with the first",
+      "line": 42,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C   opponent-table entry indexed by that target. No second hit",
+      "line": 43,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C   check or acting-slot exclusion follows. Acting slot 0 can",
+      "line": 44,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C   therefore remap either hit candidate back to itself; slot 1",
+      "line": 45,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28540,
+      "directive": "BANNER $006F7C   can remap hit candidate 0 to itself. This is a local contract.",
+      "line": 46,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072 TWO DIFFERENT ROUTES TO INITIATIVE",
+      "line": 48,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072 WHAT THE PLAYER SEES:",
+      "line": 49,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072   Waiting long enough can permit a proactive choice when the",
+      "line": 50,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072   selected opponent has no fresh threat. The exact earlier",
+      "line": 51,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072   branch determines whether that waiting counter is consulted.",
+      "line": 52,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072 HOW THE DATA IS REPRESENTED:",
+      "line": 53,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072   Threat byte zero or zero-extended hold byte >=4 enters $7160.",
+      "line": 54,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072   That route tests zero-extended idle byte >=48 before $7176.",
+      "line": 55,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072   Fresh threat at q>=9, a negative response class, or a failed",
+      "line": 56,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072   general response enters $7176 directly, bypassing the idle",
+      "line": 57,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072   test. A stored high-bit hold/idle byte is positive at the",
+      "line": 58,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28786,
+      "directive": "BANNER $007072   word comparison; these loads are not sign extensions.",
+      "line": 59,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4 RESTRICTED RESPONSE: DRAW BEFORE TESTING THE SELECTOR",
+      "line": 61,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4 WHAT THE PLAYER SEES:",
+      "line": 62,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4   Opponent moves $05, $06 and $02 first allow a four-entry",
+      "line": 63,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4   response. A rejected first test can still take the general",
+      "line": 64,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4   response path using a new shared random value.",
+      "line": 65,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4 HOW THE DATA IS REPRESENTED:",
+      "line": 66,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4   RetailRandomByte supplies D0.L=0..255 before the selector",
+      "line": 67,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4   sign test. Negative selector bytes still consume this draw.",
+      "line": 68,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4   Otherwise D3.W receives the zero-extended threshold byte;",
+      "line": 69,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4   CMP.W/BLT rejects random<threshold. Equality accepts.",
+      "line": 70,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4   Acceptance retains this same sample's low two bits in $653.",
+      "line": 71,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28884,
+      "directive": "BANNER $0070D4   $652/$653 are shared scratch bytes, not persistent AI state.",
+      "line": 72,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28978,
+      "directive": "BANNER $007132 GENERAL RESPONSE: NEW DRAW, THEN EIGHT-ENTRY CHOICE",
+      "line": 74,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28978,
+      "directive": "BANNER $007132 WHAT THE PLAYER SEES:",
+      "line": 75,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28978,
+      "directive": "BANNER $007132   This response can follow a failed restricted test or handle",
+      "line": 76,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28978,
+      "directive": "BANNER $007132   the other nonnegative response classes directly.",
+      "line": 77,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28978,
+      "directive": "BANNER $007132 HOW THE DATA IS REPRESENTED:",
+      "line": 78,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28978,
+      "directive": "BANNER $007132   Draw a new byte before testing response-selector sign.",
+      "line": 79,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28978,
+      "directive": "BANNER $007132   Negative bypass or random>=threshold accepts low three bits",
+      "line": 80,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28978,
+      "directive": "BANNER $007132   of that same draw. Failure goes straight to the initiative",
+      "line": 81,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28978,
+      "directive": "BANNER $007132   gate. It does not return to the idle-counter test at $7160.",
+      "line": 82,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29046,
+      "directive": "BANNER $007176 INITIATIVE: TEST THE SELECTOR BEFORE DRAWING",
+      "line": 84,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29046,
+      "directive": "BANNER $007176 WHAT THE PLAYER SEES:",
+      "line": 85,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29046,
+      "directive": "BANNER $007176   The computer may retain its present move at this gate.",
+      "line": 86,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29046,
+      "directive": "BANNER $007176   An earlier idle-counter bypass can still choose proactively.",
+      "line": 87,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29046,
+      "directive": "BANNER $007176 HOW THE DATA IS REPRESENTED:",
+      "line": 88,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29046,
+      "directive": "BANNER $007176   Negative AiInitiativeDifficulty jumps to return without a",
+      "line": 89,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29046,
+      "directive": "BANNER $007176   random call. Nonnegative selector 0..5 draws once and accepts",
+      "line": 90,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29046,
+      "directive": "BANNER $007176   random>=zero-extended threshold. This order differs from",
+      "line": 91,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29046,
+      "directive": "BANNER $007176   both response gates. No local clamp protects indexes 6..127.",
+      "line": 92,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29328,
+      "directive": "BANNER $007290 CLEAR THE TRANSIENT REQUEST AFTER MOVE INITIALIZATION",
+      "line": 94,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29328,
+      "directive": "BANNER $007290 WHAT THE PLAYER SEES:",
+      "line": 95,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29328,
+      "directive": "BANNER $007290   The chosen request has been handed to the animation setup.",
+      "line": 96,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29328,
+      "directive": "BANNER $007290   Actual pose loading and drawing occur in later stages.",
+      "line": 97,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29328,
+      "directive": "BANNER $007290 HOW THE DATA IS REPRESENTED:",
+      "line": 98,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29328,
+      "directive": "BANNER $007290   Reload ActingFighterSlot and mask D2.W to $00FF before",
+      "line": 99,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29328,
+      "directive": "BANNER $007290   clearing its request byte. A zero request may have selected",
+      "line": 100,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29328,
+      "directive": "BANNER $007290   idle variation $20 inside $97B0; requested ID and resulting",
+      "line": 101,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29328,
+      "directive": "BANNER $007290   active ID need not match in that case. The cleanup does not",
+      "line": 102,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29328,
+      "directive": "BANNER $007290   undo initialized cursors, active ID or retained threat state.",
+      "line": 103,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4 SECOND RANDOM-INDEX CHECK REUSES THE SAME DRAW",
+      "line": 105,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4 WHAT THE PLAYER SEES:",
+      "line": 106,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4   Choosing a list entry can consume several shared random bytes.",
+      "line": 107,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4   A later choice therefore depends on accepted and rejected draws.",
+      "line": 108,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4 HOW THE DATA IS REPRESENTED:",
+      "line": 109,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4   First test sample AND 31 against unsigned byte bound D1.B.",
+      "line": 110,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4   Only after rejection test the same sample AND 15. A second",
+      "line": 111,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4   rejection retries the draw. Bounds used here are 6,8,10,12;",
+      "line": 112,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4   for these bounds acceptance is (sample AND 15)<bound.",
+      "line": 113,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4   Bound zero can never accept. No finite retry limit exists.",
+      "line": 114,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4   The final MOVE.L restores D0 and sets N/Z from that restored",
+      "line": 115,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29684,
+      "directive": "BANNER $0073F4   longword, not from the accepted D1.W index. V and C are clear.",
+      "line": 116,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10394,
+      "directive": "COMMENT $00289A Memory BTST reads a byte; bit 3 clear keeps the initial target bias 6.",
+      "line": 118,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 10414,
+      "directive": "COMMENT $0028AE This is a second live tick read; bit 6 clear keeps response selector 1.",
+      "line": 119,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28450,
+      "directive": "COMMENT $006F22 Target bias is stored before either conditional response/initiative override.",
+      "line": 120,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28492,
+      "directive": "COMMENT $006F4C Only count zero takes this fallthrough; the later equality test also admits count 2.",
+      "line": 121,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28528,
+      "directive": "COMMENT $006F70 CMP.B plus BLT compares signed bytes; this is not an unsigned BCS test.",
+      "line": 122,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28574,
+      "directive": "COMMENT $006F9E Counts other than 0 and 2 take the table path; there is no explicit count==1 test.",
+      "line": 123,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28592,
+      "directive": "COMMENT $006FB0 All four additions wrap in D0.B; the following CLR.W/MOVE.B zero-extends the index.",
+      "line": 124,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28622,
+      "directive": "COMMENT $006FCE Fallback uses the same original table index and is not checked for another hit.",
+      "line": 125,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28686,
+      "directive": "COMMENT $00700E Store the acting slot before the human-control early return; mode rejection precedes this store.",
+      "line": 126,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28720,
+      "directive": "COMMENT $007030 Pair scratch is refreshed before the acting move's transition gate can reject a new choice.",
+      "line": 127,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28800,
+      "directive": "COMMENT $007080 D0.W is zero-extended: stored hold values $80..$FF also fail the hold<4 test.",
+      "line": 128,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28860,
+      "directive": "COMMENT $0070BC The restricted-move equality tests occur in order $05, $06, then $02.",
+      "line": 129,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28896,
+      "directive": "COMMENT $0070E0 A negative response selector bypasses only the threshold; its random draw already happened.",
+      "line": 130,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28990,
+      "directive": "COMMENT $00713E General negative-selector bypass also follows a random draw, unlike the initiative gate.",
+      "line": 131,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29052,
+      "directive": "COMMENT $00717C A negative initiative selector returns before the random call at $7180.",
+      "line": 132,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29102,
+      "directive": "COMMENT $0071AE Test target hit state before geometry; this path ignores the range and global choice-count table.",
+      "line": 133,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29146,
+      "directive": "COMMENT $0071DA Draw the bound-12 index before testing either away-facing distance boundary.",
+      "line": 134,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29176,
+      "directive": "COMMENT $0071F8 Fixed request $0E still follows a completed bounded random draw, including any retries.",
+      "line": 135,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29322,
+      "directive": "COMMENT $00728A Move initialization does not itself load or draw the next pose; request zero has its own idle logic.",
+      "line": 136,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29332,
+      "directive": "COMMENT $007294 Cleanup explicitly removes D2.W high-byte residue after the initializer.",
+      "line": 137,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 29694,
+      "directive": "COMMENT $0073FE D0.L is restored, but its MOVE sets N/Z; accepted index zero does not define return Z.",
+      "line": 138,
+      "path": "disassembly/annotations/ai-runtime-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0 RESPONSE-CLASS LOOKUP: THE ACTIVE MOVE IS AN UNCHECKED BYTE INDEX",
+      "line": 17,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0 WHAT THE PLAYER SEES:",
+      "line": 18,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   An opponent's current move can select a different computer",
+      "line": 19,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   response. Static analysis establishes the lookup; unusual",
+      "line": 20,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   visible results from overlapping entries require runtime tracing.",
+      "line": 21,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0 HOW THE DATA IS REPRESENTED:",
+      "line": 22,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   On entry through $6FF0, D2.W still has a zero high byte.",
+      "line": 23,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   $70AE replaces only its low byte with the opponent's active",
+      "line": 24,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   move; $70B2 reads class[$72D2 + D2.W], without a move-count test.",
+      "line": 25,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   Of the 41 defined move streams, 13 contain threat bit $40:",
+      "line": 26,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   twelve read class 0/1, while move $28 reads $1A at $72FA.",
+      "line": 27,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   Its first two entries have flags $41/$40 and no hold bit.",
+      "line": 28,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   Move initialization retains the older threat-phase byte until",
+      "line": 29,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   $9ACE reloads it, so fresh-stream flags are not a universal",
+      "line": 30,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28832,
+      "directive": "BANNER $0070A0   invariant across forced transitions. See ai-table-contracts.md.",
+      "line": 31,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8 TWO TABLE VIEWS SHARE THESE MOVE BYTES",
+      "line": 33,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8 WHAT THE PLAYER SEES:",
+      "line": 34,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   The computer can choose move $28 from eight ordinary response",
+      "line": 35,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   cells. A later response to its threat can read nearby code bytes",
+      "line": 36,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   as move requests; this is a conditional static finding.",
+      "line": 37,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8 HOW THE DATA IS REPRESENTED:",
+      "line": 38,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   These bytes are entries 2,3,4 in the hit-target proactive list,",
+      "line": 39,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   and unchecked class entries for moves $26,$27,$28 respectively.",
+      "line": 40,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   Their values are $19,$1B,$1A. Moves $26/$27 have no fresh",
+      "line": 41,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   threat frames; applying those classes requires retained state.",
+      "line": 42,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   For class $1A, folded geometries 0,1,2,3 read eight bytes at",
+      "line": 43,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   $73F7,$7407,$7417,$7327. The last row wraps in byte arithmetic.",
+      "line": 44,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   The first three rows include 12 distinct requests above $28.",
+      "line": 45,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29432,
+      "directive": "BANNER $0072F8   No clamp or substitute class belongs in this reconstruction.",
+      "line": 46,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28846,
+      "directive": "COMMENT $0070AE MOVE.B retains D2.W's high byte; normal entry/geometry keep it zero.",
+      "line": 49,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28850,
+      "directive": "COMMENT $0070B2 No 36-entry class-map or 41-move bounds check precedes this read.",
+      "line": 50,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28892,
+      "directive": "COMMENT $0070DC The restricted path inherits a zero D1.W high byte; this byte load is not sign extension.",
+      "line": 51,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28950,
+      "directive": "COMMENT $007116 ASL.B discards overflow before the later zero-extension; class $1A can wrap to row zero.",
+      "line": 52,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28968,
+      "directive": "COMMENT $007128 Read a move byte, even when the computed address falls inside nearby code.",
+      "line": 53,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29156,
+      "directive": "COMMENT $0071E4 The random list index has already been drawn even when q=8..11 selects fixed move $0E.",
+      "line": 54,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29256,
+      "directive": "COMMENT $007248 Geometry-derived q is 0..32; this branch admits only 0..9.",
+      "line": 55,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29272,
+      "directive": "COMMENT $007258 This table uses global difficulty, independently of the initiative override.",
+      "line": 56,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29298,
+      "directive": "COMMENT $007272 D2.W retains zero in its high byte; row+choice is at most 107 on the standard path.",
+      "line": 57,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29386,
+      "directive": "COMMENT $0072CA Eight additional stored flag bytes; normal geometry 0..7 reads only the preceding eight.",
+      "line": 58,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29434,
+      "directive": "COMMENT $0072FA Class read for opponent move $28, also hit-target list entry 4: original value $1A.",
+      "line": 59,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29442,
+      "directive": "COMMENT $007302 Thirteenth stored hit-target byte; the bound-12 caller does not select it.",
+      "line": 60,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29661,
+      "directive": "COMMENT $0073DD Stored q=10 offset 96; the close-row branch requires q<10.",
+      "line": 61,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29674,
+      "directive": "COMMENT $0073EA Mask the whole word: caller residue above D1.B cannot enlarge the random bound.",
+      "line": 62,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 29692,
+      "directive": "COMMENT $0073FC Return the accepted nonnegative word index; restore the caller's complete D0.L.",
+      "line": 63,
+      "path": "disassembly/annotations/ai-table-contracts.cnf"
+    },
+    {
+      "address": 28808,
+      "directive": "COMMENT $007088 Take the idle-initiative path when the opponent's threat byte is nonzero",
+      "line": 306,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 28808,
+      "directive": "COMMENT $007088 and its zero-extended hold counter is at least four.",
+      "line": 307,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 28808,
+      "directive": "COMMENT $007088 No ordinary producer of that combination is established: holding a",
+      "line": 308,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 28808,
+      "directive": "COMMENT $007088 nominal frame clears threat, while starting a move clears hold.",
+      "line": 309,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 28808,
+      "directive": "COMMENT $007088 Aliased move IDs and a preserved-state controller handoff remain",
+      "line": 310,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 28808,
+      "directive": "COMMENT $007088 unresolved; this is not a proof that the branch is unreachable.",
+      "line": 311,
+      "path": "disassembly/annotations/editorial-current-contracts.cnf"
+    },
+    {
+      "address": 28396,
+      "directive": "BANNER $006EEC PER-ROUND COMPUTER SETTINGS",
+      "line": 59,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28396,
+      "directive": "BANNER $006EEC WHAT THE PLAYER SEES:",
+      "line": 60,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28396,
+      "directive": "BANNER $006EEC   The computer's responses, initiative and preferred target can",
+      "line": 61,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28396,
+      "directive": "BANNER $006EEC   vary between rounds as well as with the overall difficulty.",
+      "line": 62,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28396,
+      "directive": "BANNER $006EEC HOW THE DATA IS REPRESENTED:",
+      "line": 63,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28396,
+      "directive": "BANNER $006EEC   Three parallel eight-byte tables use RoundNumberBcd AND 7.",
+      "line": 64,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28396,
+      "directive": "BANNER $006EEC   This is the low three bits of packed BCD, not decimal round MOD 8.",
+      "line": 65,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28396,
+      "directive": "BANNER $006EEC   A zero response/initiative override keeps FightDifficultyIndex;",
+      "line": 66,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28396,
+      "directive": "BANNER $006EEC   a nonzero byte replaces it. Negative bytes select special paths.",
+      "line": 67,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28396,
+      "directive": "BANNER $006EEC   Target bias is always copied and is either 0 or 6.",
+      "line": 68,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28420,
+      "directive": "BANNER $006F04 CONFIGURE COMPUTER CONTROL FOR THE ROUND",
+      "line": 70,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28420,
+      "directive": "BANNER $006F04 WHAT THE PLAYER SEES:",
+      "line": 71,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28420,
+      "directive": "BANNER $006F04   A new round can change how readily computer fighters respond",
+      "line": 72,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28420,
+      "directive": "BANNER $006F04   or act, and whether a lone human is their preferred opponent.",
+      "line": 73,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28420,
+      "directive": "BANNER $006F04 HOW THE DATA IS REPRESENTED:",
+      "line": 74,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28420,
+      "directive": "BANNER $006F04   $83D is the shared six-level difficulty index. This routine",
+      "line": 75,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28420,
+      "directive": "BANNER $006F04   initializes the response and initiative selectors at $8FF/$900,",
+      "line": 76,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28420,
+      "directive": "BANNER $006F04   then applies the eight-phase overrides and target bias at $901.",
+      "line": 77,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28420,
+      "directive": "BANNER $006F04   Other presentation paths can set these three bytes directly;",
+      "line": 78,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28420,
+      "directive": "BANNER $006F04   the selectors are not immutable copies of the global difficulty.",
+      "line": 79,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42 SELECT A COMPUTER FIGHTER'S OPPONENT",
+      "line": 81,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42 WHAT THE PLAYER SEES:",
+      "line": 82,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   The computer considers another fighter before choosing a move.",
+      "line": 83,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   With one human, round settings can favor the human or the other",
+      "line": 84,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   computer; a target already in a hit reaction triggers fallback.",
+      "line": 85,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42 HOW THE DATA IS REPRESENTED:",
+      "line": 86,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   Input is ActingFighterSlot at $67B. Output is OtherFighterSlot",
+      "line": 87,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   at $686, also zero-extended in D1.W with its high word retained.",
+      "line": 88,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   HumanPlayerCount is built at $63B8. Counts 0/2 compare signed",
+      "line": 89,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   round-point bytes; the greater wins and a tie keeps the first.",
+      "line": 90,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   A hit target is remapped through FighterFirstOpponentSlots.",
+      "line": 91,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   Every other count takes the ordinary one-human table path:",
+      "line": 92,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   byte-wrap actingSlot + 3*HumanControlledFighters[1] + bias.",
+      "line": 93,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   The two twelve-byte table views overlap by six bytes. Preserve",
+      "line": 94,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28482,
+      "directive": "BANNER $006F42   the original remapping; it is not a nearest-opponent search.",
+      "line": 95,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0 COMPUTER CONTROL: CHOOSE A NEW MOVE AT AN ALLOWED TRANSITION",
+      "line": 97,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0 WHAT THE PLAYER SEES:",
+      "line": 98,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   Computer fighters react to opponents and initiate movements,",
+      "line": 99,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   while human fighters retain their translated joystick requests.",
+      "line": 100,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   A running computer move normally completes its current phase",
+      "line": 101,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   before the decision code can select another sequence.",
+      "line": 102,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0 HOW THE DATA IS REPRESENTED:",
+      "line": 103,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   CurrentFighterSlot identifies the slot. A human-control flag",
+      "line": 104,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   returns immediately. Outside game mode 1, $8F8 must be nonzero.",
+      "line": 105,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   Select an opponent, classify pair geometry, then allow choice",
+      "line": 106,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   only for active move 0 or a frame with transition flag $10.",
+      "line": 107,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   Threat-response and proactive paths select numeric move IDs.",
+      "line": 108,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   StartComputerSelectedMove initializes the sequence, then clears",
+      "line": 109,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28656,
+      "directive": "BANNER $006FF0   the request. The outer loop subsequently advances its animation.",
+      "line": 110,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C RESPONSE TO AN OPPONENT'S THREAT PHASE",
+      "line": 112,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C WHAT THE PLAYER SEES:",
+      "line": 113,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   A nearby opponent in a threat phase can cause a different",
+      "line": 114,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   response from the computer's ordinary movement choices.",
+      "line": 115,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C HOW THE DATA IS REPRESENTED:",
+      "line": 116,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   The target must have a nonzero threat-phase flag and a pose-hold",
+      "line": 117,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   count below 4. Quarter-distance must be below 9 for a response.",
+      "line": 118,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   The target's active move indexes a response-class byte.",
+      "line": 119,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   Negative classes fall back to the initiative gate. Geometry folds",
+      "line": 120,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   to c=g for g<4, else c=(g AND 3) XOR 3. The response index is",
+      "line": 121,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   [8*(2*c + responseClass) + choice] AND $FF. Classes 0/1 use",
+      "line": 122,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   the eight-by-eight response table; see the move $28 caveat below.",
+      "line": 123,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   For opponent moves $02/$05/$06 a first threshold can restrict",
+      "line": 124,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   choice to 0..3; the general response path uses choice 0..7.",
+      "line": 125,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   Each response draw occurs before the negative-selector bypass.",
+      "line": 126,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28764,
+      "directive": "BANNER $00705C   Response labels describe selection evidence, not named attacks.",
+      "line": 127,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160 COMPUTER INITIATIVE AND DISTANCE-BASED MOVE SELECTION",
+      "line": 129,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160 WHAT THE PLAYER SEES:",
+      "line": 130,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   Without a fresh threat response, the computer may wait or start",
+      "line": 131,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   a move suited to the target's direction, range and hit state.",
+      "line": 132,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160 HOW THE DATA IS REPRESENTED:",
+      "line": 133,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   The no-threat/stale-threat path bypasses its random initiative",
+      "line": 134,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   gate after the acting slot's idle counter reaches 48. Other",
+      "line": 135,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   fallback paths enter the gate directly, without that idle test.",
+      "line": 136,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   A negative selector returns before drawing; otherwise random>=the",
+      "line": 137,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   selected threshold proceeds. A hit target uses a twelve-entry",
+      "line": 138,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   move list. Facing-away geometry uses ranges q<8, 8..11, >=12;",
+      "line": 139,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   the middle range chooses move $0E. Facing-toward geometry uses",
+      "line": 140,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   a twelve-entry far list for q>=10, else a twelve-byte distance",
+      "line": 141,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29024,
+      "directive": "BANNER $007160   row with a difficulty-limited prefix. q is byte distance >> 2.",
+      "line": 142,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29310,
+      "directive": "BANNER $00727E COMMIT A COMPUTER MOVE REQUEST",
+      "line": 144,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29310,
+      "directive": "BANNER $00727E WHAT THE PLAYER SEES:",
+      "line": 145,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29310,
+      "directive": "BANNER $00727E   The selected action begins through the same move initialization",
+      "line": 146,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29310,
+      "directive": "BANNER $00727E   used by the normal animation engine.",
+      "line": 147,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29310,
+      "directive": "BANNER $00727E HOW THE DATA IS REPRESENTED:",
+      "line": 148,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29310,
+      "directive": "BANNER $00727E   D0.B is the selected move ID; ActingFighterSlot reloads D2.",
+      "line": 149,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29310,
+      "directive": "BANNER $00727E   Store the request, call SelectRequestedFighterMove, then clear",
+      "line": 150,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29310,
+      "directive": "BANNER $00727E   that slot's requested byte. Active move and cursors retain the",
+      "line": 151,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29310,
+      "directive": "BANNER $00727E   new sequence. This is an internal branch destination, not a",
+      "line": 152,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29310,
+      "directive": "BANNER $00727E   separate register-preserving public subroutine.",
+      "line": 153,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2 COMPUTER CHOICE THRESHOLDS AND MOVE LISTS",
+      "line": 155,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2 WHAT THE PLAYER SEES:",
+      "line": 156,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   Difficulty changes the chance of selecting a response and the",
+      "line": 157,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   subset of moves considered at each close-range distance.",
+      "line": 158,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2 HOW THE DATA IS REPRESENTED:",
+      "line": 159,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   Four six-byte tables hold restricted-response thresholds,",
+      "line": 160,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   general-response thresholds, initiative thresholds and distance",
+      "line": 161,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   choice counts. The counts are 12,10,8,8,6,6; rows retain all",
+      "line": 162,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   twelve original entries. Geometry flags have eight entries.",
+      "line": 163,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   Move-table bytes are animation sequence IDs, not pose IDs.",
+      "line": 164,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   The next named table starts 36 bytes after the response map.",
+      "line": 165,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   Move $28 also carries threat flags: its lookup reads $1A from",
+      "line": 166,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   $72FA inside that next list. Byte-wrapped response addressing",
+      "line": 167,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   then need not stay in the nominal response grid. This overlap",
+      "line": 168,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29346,
+      "directive": "BANNER $0072A2   is preserved; its player-visible runtime effect is unresolved.",
+      "line": 169,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29479,
+      "directive": "BANNER $007327 COMPUTER THREAT RESPONSES: EIGHT ROWS OF EIGHT MOVE IDS",
+      "line": 171,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29479,
+      "directive": "BANNER $007327 WHAT THE PLAYER SEES:",
+      "line": 172,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29479,
+      "directive": "BANNER $007327   Responses differ with the fighters' orientations and the kind",
+      "line": 173,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29479,
+      "directive": "BANNER $007327   of threat phase; repeated encounters can choose different moves.",
+      "line": 174,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29479,
+      "directive": "BANNER $007327 HOW THE DATA IS REPRESENTED:",
+      "line": 175,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29479,
+      "directive": "BANNER $007327   Row is 2*foldedGeometry + responseClass. Random choice selects",
+      "line": 176,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29479,
+      "directive": "BANNER $007327   one of its first four or all eight bytes. Values are move IDs;",
+      "line": 177,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29479,
+      "directive": "BANNER $007327   these are not jump addresses or executable instruction words.",
+      "line": 178,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29543,
+      "directive": "BANNER $007367 COMPUTER CLOSE-RANGE MOVES: NINE ROWS OF TWELVE IDS",
+      "line": 180,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29543,
+      "directive": "BANNER $007367 WHAT THE PLAYER SEES:",
+      "line": 181,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29543,
+      "directive": "BANNER $007367   A computer facing its target uses different move lists as their",
+      "line": 182,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29543,
+      "directive": "BANNER $007367   separation changes, with difficulty restricting available choices.",
+      "line": 183,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29543,
+      "directive": "BANNER $007367 HOW THE DATA IS REPRESENTED:",
+      "line": 184,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29543,
+      "directive": "BANNER $007367   108 move bytes form nine rows. Quarter-distance 0..9 indexes",
+      "line": 185,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29543,
+      "directive": "BANNER $007367   offsets 0,0,12,24,36,48,60,72,84,96 in the following table;",
+      "line": 186,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29543,
+      "directive": "BANNER $007367   its eleventh stored byte also equals 96 but this path requires",
+      "line": 187,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29543,
+      "directive": "BANNER $007367   q<10. A sampled index below the difficulty's choice count is",
+      "line": 188,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29543,
+      "directive": "BANNER $007367   added to the row offset. Higher difficulty uses a shorter prefix.",
+      "line": 189,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE BOUNDED RANDOM INDEX FOR COMPUTER MOVE LISTS",
+      "line": 191,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE WHAT THE PLAYER SEES:",
+      "line": 192,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE   Eligible move lists are sampled using the retail random stream.",
+      "line": 193,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE HOW THE DATA IS REPRESENTED:",
+      "line": 194,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE   Input D1.B is a positive bound; observed callers use 6,8,10,12.",
+      "line": 195,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE   Return D1.W is below that bound and D0.L is restored. Each",
+      "line": 196,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE   draw first masks to five bits; if too large, it folds to four",
+      "line": 197,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE   bits and checks again before drawing another random byte.",
+      "line": 198,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29662,
+      "directive": "BANNER $0073DE   Replacing this with remainder changes random-stream consumption.",
+      "line": 199,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28442,
+      "directive": "COMMENT $006F1A Index the low three bits of packed BCD; do not decimalize the round.",
+      "line": 201,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28532,
+      "directive": "COMMENT $006F74 Signed-byte comparison keeps the higher point value; equality keeps the first.",
+      "line": 202,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28556,
+      "directive": "COMMENT $006F8C This is a direct table remap of the chosen slot, not a second search.",
+      "line": 203,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28750,
+      "directive": "COMMENT $00704E A non-idle move may change only on a frame with transition bit $10.",
+      "line": 204,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28854,
+      "directive": "COMMENT $0070B6 Negative response class skips the threat table and tests initiative.",
+      "line": 205,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 28944,
+      "directive": "COMMENT $007110 Build response row 2*foldedGeometry + class, then scale by eight.",
+      "line": 206,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29042,
+      "directive": "COMMENT $007172 Only this entry bypasses the initiative gate after 48 idle counts.",
+      "line": 207,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29076,
+      "directive": "COMMENT $007194 Random byte at or above the threshold permits a proactive choice.",
+      "line": 208,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29176,
+      "directive": "COMMENT $0071F8 Away-facing middle distance q=8..11 selects move $0E directly.",
+      "line": 209,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29282,
+      "directive": "COMMENT $007262 Limit choices to the first 12,10,8,8,6,6 bytes of the selected row.",
+      "line": 210,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    },
+    {
+      "address": 29340,
+      "directive": "COMMENT $00729C Clear the one-shot request after initializing the active move.",
+      "line": 211,
+      "path": "disassembly/annotations/fighter-ai.cnf"
+    }
+  ],
+  "schema": "ikplus-r39-ai-editorial-history-v1",
+  "topic": "computer opponent selection and move choice"
+}

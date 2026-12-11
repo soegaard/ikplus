@@ -1,0 +1,21 @@
+; R6 bounded AI table contracts and the move-$28 overlapping class read.
+; No CODE additions or executable changes. These are data aliases and
+; existing internal branch blocks, not new independently callable routines.
+; Exact extraction/enumeration: tools/analyze-ai-table-contracts.py.
+
+LABEL LoadAiOpponentResponseClass $0070A0
+LABEL FoldAiThreatResponseRow $007110
+LABEL PairGeometrySinglePointStoredTail $0072CA
+LABEL AiMove26ResponseClassAlias $0072F8
+LABEL AiMove27ResponseClassAlias $0072F9
+LABEL AiMove28ResponseClassAlias $0072FA
+LABEL AiHitTargetListUnusedTail $007302
+LABEL AiDistanceOffsetForQ10 $0073DD
+LABEL RetryAiChoiceSample $0073E0
+LABEL AcceptAiChoiceSample $0073FC
+
+
+
+
+COMMENT $0097B6 The AI's one-byte request is zero-extended before any move-start lookup.
+COMMENT $0098A0 The separate $817+slot threat byte survives this initializer.

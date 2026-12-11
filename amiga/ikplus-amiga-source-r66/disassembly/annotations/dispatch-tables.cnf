@@ -1,0 +1,20 @@
+; R5: audit all seven register-indirect JSR/JMP sites in recovered code.
+; Six stored tables contain 68 absolute pointers (272 bytes), 63 distinct
+; destinations and no null pointers. The border callback adds two immediate
+; A6 assignments; it has no stored pointer table. Existing names are retained.
+; Exact bytes, ordered slots and selector proofs: docs/dispatch-tables.json.
+; tools/format-dispatch-tables.py emits checked symbolic DC.L rows.
+
+
+
+
+
+COMMENT $002ADA Signed word comparison of stage*4 with $80; normal stage indices are 0..31.
+COMMENT $005448 Direction comes from the verified 14/15-word script; no separate 0..3 clamp.
+COMMENT $009384 Index 3 stays 3 here, although table slots 2 and 3 call the same painter.
+COMMENT $00A4F2 First immediate A6 callback selection; there is no stored border-handler
+COMMENT $00A4F2 table.
+COMMENT $00A51C Second pass uses the drawing callback; the later ANDI #7 selects artwork
+COMMENT $00A51C only.
+COMMENT $01922A Tail dispatch through eight masked slots; index 0 is the event selector
+COMMENT $01922A itself.

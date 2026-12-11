@@ -1,0 +1,1104 @@
+{
+  "schema_version": 1,
+  "version": "R18",
+  "provenance": {
+    "origin": 1536,
+    "image_bytes": 362496,
+    "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "retained_catalog_sha256": {
+      "effect-samples.json": "7f53e23f9b4c325ffa275407614d158f1fc92e7e4bb6b20feabe4223131569f5",
+      "effect-runtime-contracts.json": "ca8fa35a584604a69e2f2b6aac18d30b18debd6d3203ba20e01586a581ca3886"
+    },
+    "instruction_census_sha256": "91ff75940f48a32f4a97291b3b6b3faebf1dd66756209315d505d4bead887278",
+    "external_include_sha256": {
+      "hardware/dmabits.i": "0225ad6de9831f7e1375cb3303b2ed1f5890f23e01b851ef219504a5b5df4a4a",
+      "hardware/intbits.i": "aac0f65d82f2b29f1c081e0956b93d3eb5b78fa909a5b94b59fe5d6b8c4cf900"
+    }
+  },
+  "summary": {
+    "rewritten_instructions": 18,
+    "command_mask_operands": 16,
+    "existing_address_operands": 2,
+    "include_constants": 10,
+    "new_equates": 0,
+    "pinned_blocks": 6,
+    "pinned_instruction_rows": 126,
+    "pinned_instruction_bytes": 666,
+    "read_modify_write_masks": 1,
+    "new_runtime_labels": 0,
+    "new_cpu_bytes": 0
+  },
+  "constants": [],
+  "include_constants": [
+    {
+      "name": "INTF_COPER",
+      "value": 16,
+      "include_file": "hardware/intbits.i"
+    },
+    {
+      "name": "INTF_AUD0",
+      "value": 128,
+      "include_file": "hardware/intbits.i"
+    },
+    {
+      "name": "INTF_AUD1",
+      "value": 256,
+      "include_file": "hardware/intbits.i"
+    },
+    {
+      "name": "INTF_AUD2",
+      "value": 512,
+      "include_file": "hardware/intbits.i"
+    },
+    {
+      "name": "INTF_AUD3",
+      "value": 1024,
+      "include_file": "hardware/intbits.i"
+    },
+    {
+      "name": "INTF_SETCLR",
+      "value": 32768,
+      "include_file": "hardware/intbits.i"
+    },
+    {
+      "name": "DMAF_AUD3",
+      "value": 8,
+      "include_file": "hardware/dmabits.i"
+    },
+    {
+      "name": "DMAF_AUDIO",
+      "value": 15,
+      "include_file": "hardware/dmabits.i"
+    },
+    {
+      "name": "DMAF_MASTER",
+      "value": 512,
+      "include_file": "hardware/dmabits.i"
+    },
+    {
+      "name": "DMAF_SETCLR",
+      "value": 32768,
+      "include_file": "hardware/dmabits.i"
+    }
+  ],
+  "existing_address_symbols": [
+    {
+      "name": "Audio3StopSample",
+      "value": 4806
+    },
+    {
+      "name": "EffectSampleData",
+      "value": 213962
+    }
+  ],
+  "instruction_rewrites": [
+    {
+      "address": 4648,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc001000dff09c",
+      "original_operands": "#$0010,INTREQ",
+      "canonical_operands": "#INTF_COPER,INTREQ",
+      "roles": [
+        "acknowledge the Copper request bit"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 16,
+      "destination": "INTREQ",
+      "destination_address": 14676124,
+      "expression": "INTF_COPER",
+      "symbol_terms": [
+        "INTF_COPER"
+      ]
+    },
+    {
+      "address": 4706,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09a",
+      "original_operands": "#$0400,INTENA",
+      "canonical_operands": "#INTF_AUD3,INTENA",
+      "roles": [
+        "clear audio-3 interrupt enable during first Copper phase"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 1024,
+      "destination": "INTENA",
+      "destination_address": 14676122,
+      "expression": "INTF_AUD3",
+      "symbol_terms": [
+        "INTF_AUD3"
+      ]
+    },
+    {
+      "address": 4714,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000800dff096",
+      "original_operands": "#$0008,DMACON",
+      "canonical_operands": "#DMAF_AUD3,DMACON",
+      "roles": [
+        "clear audio-3 DMA during first Copper phase"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 8,
+      "destination": "DMACON",
+      "destination_address": 14676118,
+      "expression": "DMAF_AUD3",
+      "symbol_terms": [
+        "DMAF_AUD3"
+      ]
+    },
+    {
+      "address": 4816,
+      "mnemonic": "ANDI.W",
+      "bytes": "0279040000dff01e",
+      "original_operands": "#$0400,INTREQR",
+      "canonical_operands": "#INTF_AUD3,INTREQR",
+      "roles": [
+        "retain the original read-modify-write mask at INTREQR"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 1024,
+      "destination": "INTREQR",
+      "destination_address": 14675998,
+      "expression": "INTF_AUD3",
+      "symbol_terms": [
+        "INTF_AUD3"
+      ]
+    },
+    {
+      "address": 4828,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09c",
+      "original_operands": "#$0400,INTREQ",
+      "canonical_operands": "#INTF_AUD3,INTREQ",
+      "roles": [
+        "acknowledge a qualifying audio-3 request"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 1024,
+      "destination": "INTREQ",
+      "destination_address": 14676124,
+      "expression": "INTF_AUD3",
+      "symbol_terms": [
+        "INTF_AUD3"
+      ]
+    },
+    {
+      "address": 4864,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000800dff096",
+      "original_operands": "#$0008,DMACON",
+      "canonical_operands": "#DMAF_AUD3,DMACON",
+      "roles": [
+        "clear audio-3 DMA on completion"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 8,
+      "destination": "DMACON",
+      "destination_address": 14676118,
+      "expression": "DMAF_AUD3",
+      "symbol_terms": [
+        "DMAF_AUD3"
+      ]
+    },
+    {
+      "address": 4872,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09a",
+      "original_operands": "#$0400,INTENA",
+      "canonical_operands": "#INTF_AUD3,INTENA",
+      "roles": [
+        "clear audio-3 interrupt enable on completion"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 1024,
+      "destination": "INTENA",
+      "destination_address": 14676122,
+      "expression": "INTF_AUD3",
+      "symbol_terms": [
+        "INTF_AUD3"
+      ]
+    },
+    {
+      "address": 4888,
+      "mnemonic": "MOVE.L",
+      "bytes": "23fc000012c600dff0d0",
+      "original_operands": "#$000012c6,AUD3LCH",
+      "canonical_operands": "#Audio3StopSample,AUD3LCH",
+      "roles": [
+        "write the existing placeholder data address as a longword"
+      ],
+      "immediate_width_bytes": 4,
+      "immediate_value": 4806,
+      "destination": "AUD3LCH",
+      "destination_address": 14676176,
+      "expression": "Audio3StopSample",
+      "symbol_terms": [
+        "Audio3StopSample"
+      ]
+    },
+    {
+      "address": 4910,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09c",
+      "original_operands": "#$0400,INTREQ",
+      "canonical_operands": "#INTF_AUD3,INTREQ",
+      "roles": [
+        "perform the common final audio-3 acknowledge"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 1024,
+      "destination": "INTREQ",
+      "destination_address": 14676124,
+      "expression": "INTF_AUD3",
+      "symbol_terms": [
+        "INTF_AUD3"
+      ]
+    },
+    {
+      "address": 5032,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc078000dff09a",
+      "original_operands": "#$0780,INTENA",
+      "canonical_operands": "#INTF_AUD0+INTF_AUD1+INTF_AUD2+INTF_AUD3,INTENA",
+      "roles": [
+        "clear all four audio interrupt enables"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 1920,
+      "destination": "INTENA",
+      "destination_address": 14676122,
+      "expression": "INTF_AUD0+INTF_AUD1+INTF_AUD2+INTF_AUD3",
+      "symbol_terms": [
+        "INTF_AUD0",
+        "INTF_AUD1",
+        "INTF_AUD2",
+        "INTF_AUD3"
+      ]
+    },
+    {
+      "address": 5040,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000f00dff096",
+      "original_operands": "#$000f,DMACON",
+      "canonical_operands": "#DMAF_AUDIO,DMACON",
+      "roles": [
+        "clear all four audio DMA enables"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 15,
+      "destination": "DMACON",
+      "destination_address": 14676118,
+      "expression": "DMAF_AUDIO",
+      "symbol_terms": [
+        "DMAF_AUDIO"
+      ]
+    },
+    {
+      "address": 5084,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000800dff096",
+      "original_operands": "#$0008,DMACON",
+      "canonical_operands": "#DMAF_AUD3,DMACON",
+      "roles": [
+        "clear audio-3 DMA in hardware reset"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 8,
+      "destination": "DMACON",
+      "destination_address": 14676118,
+      "expression": "DMAF_AUD3",
+      "symbol_terms": [
+        "DMAF_AUD3"
+      ]
+    },
+    {
+      "address": 5092,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09a",
+      "original_operands": "#$0400,INTENA",
+      "canonical_operands": "#INTF_AUD3,INTENA",
+      "roles": [
+        "clear audio-3 interrupt enable in hardware reset"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 1024,
+      "destination": "INTENA",
+      "destination_address": 14676122,
+      "expression": "INTF_AUD3",
+      "symbol_terms": [
+        "INTF_AUD3"
+      ]
+    },
+    {
+      "address": 5632,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09a",
+      "original_operands": "#$0400,INTENA",
+      "canonical_operands": "#INTF_AUD3,INTENA",
+      "roles": [
+        "clear audio-3 interrupt enable before DMA at promotion"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 1024,
+      "destination": "INTENA",
+      "destination_address": 14676122,
+      "expression": "INTF_AUD3",
+      "symbol_terms": [
+        "INTF_AUD3"
+      ]
+    },
+    {
+      "address": 5640,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000800dff096",
+      "original_operands": "#$0008,DMACON",
+      "canonical_operands": "#DMAF_AUD3,DMACON",
+      "roles": [
+        "clear audio-3 DMA after interrupt enable at promotion"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 8,
+      "destination": "DMACON",
+      "destination_address": 14676118,
+      "expression": "DMAF_AUD3",
+      "symbol_terms": [
+        "DMAF_AUD3"
+      ]
+    },
+    {
+      "address": 5718,
+      "mnemonic": "ADDI.L",
+      "bytes": "0683000343ca",
+      "original_operands": "#$000343ca,D3",
+      "canonical_operands": "#EffectSampleData,D3",
+      "roles": [
+        "add the existing sample-bank base to a relative start"
+      ],
+      "immediate_width_bytes": 4,
+      "immediate_value": 213962,
+      "destination": "D3",
+      "destination_address": null,
+      "expression": "EffectSampleData",
+      "symbol_terms": [
+        "EffectSampleData"
+      ]
+    },
+    {
+      "address": 5856,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc840000dff09a",
+      "original_operands": "#$8400,INTENA",
+      "canonical_operands": "#INTF_SETCLR+INTF_AUD3,INTENA",
+      "roles": [
+        "set audio-3 interrupt enable without setting master INTEN"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 33792,
+      "destination": "INTENA",
+      "destination_address": 14676122,
+      "expression": "INTF_SETCLR+INTF_AUD3",
+      "symbol_terms": [
+        "INTF_SETCLR",
+        "INTF_AUD3"
+      ]
+    },
+    {
+      "address": 5864,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc820800dff096",
+      "original_operands": "#$8208,DMACON",
+      "canonical_operands": "#DMAF_SETCLR+DMAF_MASTER+DMAF_AUD3,DMACON",
+      "roles": [
+        "set master DMA and audio-3 DMA"
+      ],
+      "immediate_width_bytes": 2,
+      "immediate_value": 33288,
+      "destination": "DMACON",
+      "destination_address": 14676118,
+      "expression": "DMAF_SETCLR+DMAF_MASTER+DMAF_AUD3",
+      "symbol_terms": [
+        "DMAF_SETCLR",
+        "DMAF_MASTER",
+        "DMAF_AUD3"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "start": 4648,
+      "end_exclusive": 4806,
+      "purpose": "Copper staging",
+      "sha256": "aad581b0d4b7ac4499a557c3532d899b9f6da04239d336eb0e0433e5d0be3c95"
+    },
+    {
+      "start": 4812,
+      "end_exclusive": 4924,
+      "purpose": "audio completion",
+      "sha256": "1326911f75f0b9acb006bc8ed54d44fb24bae43608ad6e6620a269509e144732"
+    },
+    {
+      "start": 4968,
+      "end_exclusive": 5054,
+      "purpose": "global audio stop",
+      "sha256": "b685b57e6e4f050866c9cd8940127f7ae67102237ce986e354b97a1a6807cbea"
+    },
+    {
+      "start": 5068,
+      "end_exclusive": 5110,
+      "purpose": "effect reset",
+      "sha256": "041b46bd28d68c9edce32a57b435e0fc3bde03c3befa1a56a74bc49ff0c17a5e"
+    },
+    {
+      "start": 5606,
+      "end_exclusive": 5676,
+      "purpose": "request promotion",
+      "sha256": "7c7130549732213dddf9e5cc609d3a5a6fb2130194ec8edce48de265124c15fe"
+    },
+    {
+      "start": 5676,
+      "end_exclusive": 5874,
+      "purpose": "sample programming",
+      "sha256": "e74d9fb7eda73555fb4567b4951de0469a1d3ace467515de73d2a59783d36719"
+    }
+  ],
+  "instruction_census": [
+    {
+      "address": 4648,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc001000dff09c"
+    },
+    {
+      "address": 4656,
+      "mnemonic": "MOVE",
+      "bytes": "46fc2000"
+    },
+    {
+      "address": 4660,
+      "mnemonic": "MOVEM.L",
+      "bytes": "48e7fffe"
+    },
+    {
+      "address": 4664,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c790001000015d8"
+    },
+    {
+      "address": 4672,
+      "mnemonic": "BGT.W",
+      "bytes": "6e000050"
+    },
+    {
+      "address": 4676,
+      "mnemonic": "BEQ.W",
+      "bytes": "67000030"
+    },
+    {
+      "address": 4680,
+      "mnemonic": "TST.W",
+      "bytes": "4a79000015dc"
+    },
+    {
+      "address": 4686,
+      "mnemonic": "BEQ.W",
+      "bytes": "6700006a"
+    },
+    {
+      "address": 4690,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000000dff0d8"
+    },
+    {
+      "address": 4698,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000100dff0d6"
+    },
+    {
+      "address": 4706,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09a"
+    },
+    {
+      "address": 4714,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000800dff096"
+    },
+    {
+      "address": 4722,
+      "mnemonic": "BRA.W",
+      "bytes": "60000046"
+    },
+    {
+      "address": 4726,
+      "mnemonic": "TST.W",
+      "bytes": "4a79000015dc"
+    },
+    {
+      "address": 4732,
+      "mnemonic": "BEQ.W",
+      "bytes": "6700003c"
+    },
+    {
+      "address": 4736,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc0002000012ca"
+    },
+    {
+      "address": 4744,
+      "mnemonic": "JSR",
+      "bytes": "4eb90000162c"
+    },
+    {
+      "address": 4750,
+      "mnemonic": "BRA.W",
+      "bytes": "6000002a"
+    },
+    {
+      "address": 4754,
+      "mnemonic": "TST.W",
+      "bytes": "4a79000015dc"
+    },
+    {
+      "address": 4760,
+      "mnemonic": "BEQ.W",
+      "bytes": "67000020"
+    },
+    {
+      "address": 4764,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c790001000012ca"
+    },
+    {
+      "address": 4772,
+      "mnemonic": "BEQ.W",
+      "bytes": "67000008"
+    },
+    {
+      "address": 4776,
+      "mnemonic": "JSR",
+      "bytes": "4eb90000162c"
+    },
+    {
+      "address": 4782,
+      "mnemonic": "CLR.W",
+      "bytes": "4279000015e0"
+    },
+    {
+      "address": 4788,
+      "mnemonic": "CLR.W",
+      "bytes": "4279000015dc"
+    },
+    {
+      "address": 4794,
+      "mnemonic": "ADDQ.W",
+      "bytes": "5279000015d8"
+    },
+    {
+      "address": 4800,
+      "mnemonic": "MOVEM.L",
+      "bytes": "4cdf7fff"
+    },
+    {
+      "address": 4804,
+      "mnemonic": "RTE",
+      "bytes": "4e73"
+    },
+    {
+      "address": 4812,
+      "mnemonic": "MOVEM.L",
+      "bytes": "48e7e000"
+    },
+    {
+      "address": 4816,
+      "mnemonic": "ANDI.W",
+      "bytes": "0279040000dff01e"
+    },
+    {
+      "address": 4824,
+      "mnemonic": "BEQ.W",
+      "bytes": "67000054"
+    },
+    {
+      "address": 4828,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09c"
+    },
+    {
+      "address": 4836,
+      "mnemonic": "MOVE.W",
+      "bytes": "303c000c"
+    },
+    {
+      "address": 4840,
+      "mnemonic": "MOVE.L",
+      "bytes": "223900078000"
+    },
+    {
+      "address": 4846,
+      "mnemonic": "DBF",
+      "bytes": "51c8fff8"
+    },
+    {
+      "address": 4850,
+      "mnemonic": "SUBQ.W",
+      "bytes": "537812ca"
+    },
+    {
+      "address": 4854,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c78000112ca"
+    },
+    {
+      "address": 4860,
+      "mnemonic": "BEQ.W",
+      "bytes": "67000030"
+    },
+    {
+      "address": 4864,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000800dff096"
+    },
+    {
+      "address": 4872,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09a"
+    },
+    {
+      "address": 4880,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000100dff0d6"
+    },
+    {
+      "address": 4888,
+      "mnemonic": "MOVE.L",
+      "bytes": "23fc000012c600dff0d0"
+    },
+    {
+      "address": 4898,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000100dff0d4"
+    },
+    {
+      "address": 4906,
+      "mnemonic": "CLR.W",
+      "bytes": "4278094e"
+    },
+    {
+      "address": 4910,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09c"
+    },
+    {
+      "address": 4918,
+      "mnemonic": "MOVEM.L",
+      "bytes": "4cdf0007"
+    },
+    {
+      "address": 4922,
+      "mnemonic": "RTE",
+      "bytes": "4e73"
+    },
+    {
+      "address": 4968,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000000dff0a8"
+    },
+    {
+      "address": 4976,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000000dff0b8"
+    },
+    {
+      "address": 4984,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000000dff0c8"
+    },
+    {
+      "address": 4992,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000000dff0d8"
+    },
+    {
+      "address": 5000,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000100dff0a6"
+    },
+    {
+      "address": 5008,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000100dff0b6"
+    },
+    {
+      "address": 5016,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000100dff0c6"
+    },
+    {
+      "address": 5024,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000100dff0d6"
+    },
+    {
+      "address": 5032,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc078000dff09a"
+    },
+    {
+      "address": 5040,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000f00dff096"
+    },
+    {
+      "address": 5048,
+      "mnemonic": "CLR.B",
+      "bytes": "42380610"
+    },
+    {
+      "address": 5052,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 5068,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000000dff0d8"
+    },
+    {
+      "address": 5076,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000100dff0d6"
+    },
+    {
+      "address": 5084,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000800dff096"
+    },
+    {
+      "address": 5092,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09a"
+    },
+    {
+      "address": 5100,
+      "mnemonic": "MOVE.L",
+      "bytes": "21fc000012cc0070"
+    },
+    {
+      "address": 5108,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 5606,
+      "mnemonic": "MOVE.W",
+      "bytes": "31f815da15dc"
+    },
+    {
+      "address": 5612,
+      "mnemonic": "BEQ.W",
+      "bytes": "67000026"
+    },
+    {
+      "address": 5616,
+      "mnemonic": "CLR.W",
+      "bytes": "427815da"
+    },
+    {
+      "address": 5620,
+      "mnemonic": "MOVE.W",
+      "bytes": "31f815de15e0"
+    },
+    {
+      "address": 5626,
+      "mnemonic": "MOVE.W",
+      "bytes": "31fcffff094e"
+    },
+    {
+      "address": 5632,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc040000dff09a"
+    },
+    {
+      "address": 5640,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc000800dff096"
+    },
+    {
+      "address": 5648,
+      "mnemonic": "BRA.W",
+      "bytes": "60000018"
+    },
+    {
+      "address": 5652,
+      "mnemonic": "MOVE.W",
+      "bytes": "31f815e415dc"
+    },
+    {
+      "address": 5658,
+      "mnemonic": "BEQ.W",
+      "bytes": "6700000e"
+    },
+    {
+      "address": 5662,
+      "mnemonic": "CLR.W",
+      "bytes": "427815e4"
+    },
+    {
+      "address": 5666,
+      "mnemonic": "MOVE.W",
+      "bytes": "31f815e215e0"
+    },
+    {
+      "address": 5672,
+      "mnemonic": "BRA.S",
+      "bytes": "60d0"
+    },
+    {
+      "address": 5674,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    },
+    {
+      "address": 5676,
+      "mnemonic": "MOVE.W",
+      "bytes": "323815e0"
+    },
+    {
+      "address": 5680,
+      "mnemonic": "ANDI.W",
+      "bytes": "0241001f"
+    },
+    {
+      "address": 5684,
+      "mnemonic": "CMPI.B",
+      "bytes": "0c010012"
+    },
+    {
+      "address": 5688,
+      "mnemonic": "BLT.W",
+      "bytes": "6d00000e"
+    },
+    {
+      "address": 5692,
+      "mnemonic": "CLR.W",
+      "bytes": "427815dc"
+    },
+    {
+      "address": 5696,
+      "mnemonic": "CLR.W",
+      "bytes": "427815da"
+    },
+    {
+      "address": 5700,
+      "mnemonic": "BRA.W",
+      "bytes": "600000aa"
+    },
+    {
+      "address": 5704,
+      "mnemonic": "LSL.W",
+      "bytes": "e549"
+    },
+    {
+      "address": 5706,
+      "mnemonic": "LEA",
+      "bytes": "4df9000342ca"
+    },
+    {
+      "address": 5712,
+      "mnemonic": "MOVE.L",
+      "bytes": "26361000"
+    },
+    {
+      "address": 5716,
+      "mnemonic": "MOVE.L",
+      "bytes": "2803"
+    },
+    {
+      "address": 5718,
+      "mnemonic": "ADDI.L",
+      "bytes": "0683000343ca"
+    },
+    {
+      "address": 5724,
+      "mnemonic": "ANDI.W",
+      "bytes": "0243fffe"
+    },
+    {
+      "address": 5728,
+      "mnemonic": "MOVE.L",
+      "bytes": "23c300dff0d0"
+    },
+    {
+      "address": 5734,
+      "mnemonic": "LEA",
+      "bytes": "4df90003434a"
+    },
+    {
+      "address": 5740,
+      "mnemonic": "MOVE.L",
+      "bytes": "26361000"
+    },
+    {
+      "address": 5744,
+      "mnemonic": "SUB.L",
+      "bytes": "9684"
+    },
+    {
+      "address": 5746,
+      "mnemonic": "LSR.W",
+      "bytes": "e24b"
+    },
+    {
+      "address": 5748,
+      "mnemonic": "ANDI.L",
+      "bytes": "028300007ffe"
+    },
+    {
+      "address": 5754,
+      "mnemonic": "MOVE.W",
+      "bytes": "33c300dff0d4"
+    },
+    {
+      "address": 5760,
+      "mnemonic": "MOVE.W",
+      "bytes": "343c0166"
+    },
+    {
+      "address": 5764,
+      "mnemonic": "CMPI.B",
+      "bytes": "0c3800070678"
+    },
+    {
+      "address": 5770,
+      "mnemonic": "BEQ.W",
+      "bytes": "67000046"
+    },
+    {
+      "address": 5774,
+      "mnemonic": "CMPI.B",
+      "bytes": "0c3800050678"
+    },
+    {
+      "address": 5780,
+      "mnemonic": "BNE.W",
+      "bytes": "6600001e"
+    },
+    {
+      "address": 5784,
+      "mnemonic": "MOVE.W",
+      "bytes": "343c01a4"
+    },
+    {
+      "address": 5788,
+      "mnemonic": "CLR.W",
+      "bytes": "4240"
+    },
+    {
+      "address": 5790,
+      "mnemonic": "MOVE.B",
+      "bytes": "1038069c"
+    },
+    {
+      "address": 5794,
+      "mnemonic": "ADD.W",
+      "bytes": "d040"
+    },
+    {
+      "address": 5796,
+      "mnemonic": "SUB.W",
+      "bytes": "9440"
+    },
+    {
+      "address": 5798,
+      "mnemonic": "MOVE.B",
+      "bytes": "10380608"
+    },
+    {
+      "address": 5802,
+      "mnemonic": "ANDI.W",
+      "bytes": "02400007"
+    },
+    {
+      "address": 5806,
+      "mnemonic": "ADD.W",
+      "bytes": "d440"
+    },
+    {
+      "address": 5808,
+      "mnemonic": "BRA.W",
+      "bytes": "60000020"
+    },
+    {
+      "address": 5812,
+      "mnemonic": "JSR",
+      "bytes": "4eb90000785c"
+    },
+    {
+      "address": 5818,
+      "mnemonic": "ANDI.W",
+      "bytes": "0240003f"
+    },
+    {
+      "address": 5822,
+      "mnemonic": "MOVE.W",
+      "bytes": "3200"
+    },
+    {
+      "address": 5824,
+      "mnemonic": "JSR",
+      "bytes": "4eb90000785c"
+    },
+    {
+      "address": 5830,
+      "mnemonic": "ANDI.W",
+      "bytes": "0240000f"
+    },
+    {
+      "address": 5834,
+      "mnemonic": "ADD.W",
+      "bytes": "d041"
+    },
+    {
+      "address": 5836,
+      "mnemonic": "ADDI.W",
+      "bytes": "0640013a"
+    },
+    {
+      "address": 5840,
+      "mnemonic": "MOVE.W",
+      "bytes": "3400"
+    },
+    {
+      "address": 5842,
+      "mnemonic": "MOVE.W",
+      "bytes": "33c200dff0d6"
+    },
+    {
+      "address": 5848,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc004000dff0d8"
+    },
+    {
+      "address": 5856,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc840000dff09a"
+    },
+    {
+      "address": 5864,
+      "mnemonic": "MOVE.W",
+      "bytes": "33fc820800dff096"
+    },
+    {
+      "address": 5872,
+      "mnemonic": "RTS",
+      "bytes": "4e75"
+    }
+  ],
+  "limits": [
+    "Only the eighteen enumerated operand spellings change; instruction widths, ordering and values are preserved.",
+    "External include names are references, not new source equates or runtime addresses.",
+    "Addition combines distinct named bits; each resulting immediate equals its original encoded value.",
+    "The ANDI.W at INTREQR remains a read-modify-write instruction; no physical effect is inferred.",
+    "Set/clear commands are not complete register readback values; $8400 omits master INTEN.",
+    "Sample addresses are existing data labels; no new sample identity, reachability or listening result is claimed."
+  ]
+}

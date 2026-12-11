@@ -1,0 +1,16 @@
+; R13: exact scenery-reset write set and retained state. No new code/pointer ranges.
+LABEL ClearSelectedSceneryState $018980
+LABEL ClearSceneryRequestsAndCursors $0189AA
+LABEL ForgetSceneryDrawAddresses $0189DA
+LABEL ClearLandedLeafHistoryEntry $0189FC
+
+COMMENT $01897A The helper seeds 21 phases/steps, clears two 21-word work arrays and seeds
+COMMENT $01897A foam offsets 6/7 to 32; masks remain.
+
+
+COMMENT $0189C8 Only script index, cursor and hold are cleared here; $18922..$18927 is
+COMMENT $0189C8 retained.
+
+
+COMMENT $0189F6 Clearing the history forgets addresses; it neither erases landed pixels nor
+COMMENT $0189F6 resets LandedLeafCursor.

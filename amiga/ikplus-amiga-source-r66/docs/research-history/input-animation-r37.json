@@ -1,0 +1,2509 @@
+{
+  "schema": "ikplus-r38-input-animation-history-v1",
+  "source_revision": "R37",
+  "anchors": [
+    {
+      "address": 7006,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "INPUT: READ BOTH AMIGA JOYSTICKS",
+        "WHAT THE PLAYER SEES:",
+        "Direction and fire-button combinations select movements.",
+        "HOW THE DATA IS REPRESENTED:",
+        "JOY0DAT plus CIAA port bit 6 becomes the byte at $851;",
+        "JOY1DAT plus CIAA port bit 7 becomes the byte at $850.",
+        "The low four bits encode direction; bit 4 denotes fire.",
+        "These bytes index 32-entry move maps, not ASCII keys.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        10
+      ],
+      "new_banner": [
+        "READ BOTH JOYSTICKS INTO PLAYER INPUT BYTES",
+        "WHAT THE PLAYER SEES:",
+        "  Direction and Fire select a movement or attack.",
+        "HOW THE DATA IS REPRESENTED:",
+        "  Read JOY0DAT and JOY1DAT separately. CIAA supplies one Fire bit",
+        "  for each port. Normalize each result to a five-bit table index.",
+        "  Controller 0 is stored for player slot 1 at $851; controller 1",
+        "  is stored for player slot 0 at $850. These are ordered reads."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 7026,
+      "old_rendered_comments": [
+        "Physical controller 0 is stored in player slot 1 at $851 before controller 1 is sampled."
+      ],
+      "old_label_offsets": [],
+      "new_banner": [],
+      "new_comments": [
+        "Controller 0 supplies player slot 1. Controller 1 is sampled next."
+      ]
+    },
+    {
+      "address": 7030,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "PHYSICAL CONTROLLER ONE SUPPLIES PLAYER SLOT ZERO",
+        "WHAT THE PLAYER SEES:",
+        "The usual joystick port supplies the first player's controls;",
+        "the mouse/controller-zero port supplies the second player's.",
+        "HOW THE DATA IS REPRESENTED:",
+        "JOY0DAT plus the first CIAA_PRA read's bit 6 was stored at $851.",
+        "Now read JOY1DAT and CIAA_PRA again; its bit 7 supplies fire,",
+        "and the resulting byte is stored at $850. These are ordered",
+        "reads, not an atomic two-controller snapshot. No human-control",
+        "flag, game-mode test or keyboard-to-joystick selection occurs.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        12
+      ],
+      "new_banner": [
+        "READ CONTROLLER 1 FOR PLAYER SLOT 0",
+        "  JOY1DAT and CIAA bit 7 are packed and stored at $850. This",
+        "  routine only samples hardware; it does not check game mode or",
+        "  whether the player slot is enabled."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 7054,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "INPUT: CONVERT QUADRATURE BITS TO A FIVE-BIT INDEX",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0 supplies JOYxDAT; D7 bit 7 supplies the chosen fire line.",
+        "Direction tests combine bits 0/1 and 8/9 with XOR. The",
+        "final XOR $1F produces the table index returned in D0.",
+        "D1-D3 and D7 are scratch; bit 4 is the pressed-fire flag.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        8
+      ],
+      "new_banner": [
+        "PACK DIRECTION AND FIRE INTO A FIVE-BIT MAP INDEX",
+        "INPUT:",
+        "  D0.W is JOYxDAT. D7 bit 7 is the selected active-low Fire line.",
+        "OUTPUT:",
+        "  D0.W is 0..31. Bits 0..3 encode direction terms and bit 4 is",
+        "  set when Fire is pressed. The caller uses this value as a move",
+        "  table index. D1-D3 and D7 are scratch."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 7060,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "DIRECTION AND FIRE USE DIFFERENT FINAL POLARITIES",
+        "WHAT THE PLAYER SEES:",
+        "Direction plus fire selects a move-map entry. Neutral, with",
+        "either fire state, maps to request zero in all four fight maps.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Before XOR $1F, bits 0..3 are active Up,Down,Left,Right terms;",
+        "bit 4 is the selected released-fire line from CIAA_PRA.",
+        "After XOR, direction bits are 1 when INACTIVE, but fire is 1",
+        "when PRESSED. Neutral indices are $0F/$1F, not zero. Only",
+        "JOY bits 0,1,8,9 and the selected fire line affect the index.",
+        "D0.W is 0..31; D0's upper word is not cleared by this helper.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "new_banner": [
+        "NORMALIZE THE JOYSTICK SWITCH POLARITIES",
+        "  The Amiga direction and Fire signals do not use the same",
+        "  polarity. Build the four direction terms, add the selected",
+        "  Fire line, then XOR $1F. Neutral maps to $0F without Fire and",
+        "  $1F with Fire; both entries request move zero in the fight maps."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 27940,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHT INPUT: TRANSLATE JOYSTICK COMBINATIONS INTO MOVES",
+        "WHAT THE PLAYER SEES:",
+        "The same physical directions are interpreted relative to",
+        "the fighter's orientation, with different moves while firing.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Two sampled bytes at $850 index 32-byte move maps. Facing",
+        "and a remembered orientation flag select normal/mirrored maps",
+        "at $6E6C/$6E8C; a separate context path uses $6EAC/$6ECC.",
+        "Requested move IDs are stored at $7F3+slot. Nonzero IDs",
+        "also update the remembered-request array at $820+slot.",
+        "IMPLEMENTATION:",
+        "This translator visits enabled player slots 0 and 1.",
+        "The CPU-controlled fighter obtains requests elsewhere.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        15
+      ],
+      "new_banner": [
+        "TRANSLATE HUMAN INPUT INTO MOVE REQUESTS",
+        "WHAT THE PLAYER SEES:",
+        "  Joystick directions are interpreted relative to the fighter.",
+        "  Holding Fire selects the second set of eight standard moves.",
+        "HOW THE DATA IS REPRESENTED:",
+        "  Visit enabled human slots 0 and 1. Use the sampled byte at $850",
+        "  or $851 to index one of four 32-byte maps. The result is a move",
+        "  ID, not a pose ID. Store every result at $7F3+slot; remember only",
+        "  nonzero requests at $820+slot. Fighter 2 is controlled elsewhere."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 28000,
+      "old_rendered_comments": [
+        "A nonzero hold counter bypasses context selection and uses the turn-corrected ordinary map."
+      ],
+      "old_label_offsets": [],
+      "new_banner": [],
+      "new_comments": [
+        "A held human pose uses the ordinary map; it skips the context test."
+      ]
+    },
+    {
+      "address": 28004,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "HUMAN CONTEXT INPUT: THREAT, FACING AND DISTANCE GATES",
+        "WHAT THE PLAYER SEES:",
+        "A small subset of joystick combinations can request different",
+        "moves when another fighter is in the qualifying nearby state.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D7 retains the input slot. First require a nonzero threat byte",
+        "in slot inputSlot XOR 1; its human-control flag is not tested.",
+        "Classify that other slot against this one. Geometry 1 or 6",
+        "proceeds directly to distance<8. Only if that facing test",
+        "fails, classify this slot against fighter 2 and apply the",
+        "same facing/distance tests. A facing first pair that is too",
+        "far does NOT fall back to fighter 2. No contact result is read.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        14
+      ],
+      "new_banner": [
+        "USE THE CONTEXT MAP DURING A NEARBY THREAT WINDOW",
+        "  First require a nonzero threat-phase byte in slot (input slot XOR 1).",
+        "  That byte comes from frame flag $40; it is not a hit result.",
+        "  The opponent must face this fighter (geometry 1 or 6) and have",
+        "  quarter-distance below 8. Only a failed facing test tries fighter 2;",
+        "  a facing opponent that is too far goes straight to the ordinary map.",
+        "  The fighter-2 test still uses the first opponent's threat byte."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 28086,
+      "old_rendered_comments": [
+        "Quarter distance is abs(signed wrapped reference-X difference)>>2; require 0..7, not distance<=8."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Require abs(signed wrapped reference-X difference) >> 2 to be 0..7."
+      ]
+    },
+    {
+      "address": 28152,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "A MOVE REQUEST DOES NOT DIRECTLY SET FACING",
+        "Ordinary maps use facing XOR the remembered turn-input flag.",
+        "Left/Right requests walk. Down+Fire requests move $0D in all four",
+        "maps; animation entry 65 has turn flag $02 and flips facing at",
+        "$9BFA before displacement.",
+        "Ordinary Up+Right+Fire selects $0A when normal and $10 mirrored;",
+        "Up+Left+Fire selects $10 normal and $0A mirrored.",
+        "Context maps have separate overrides. New move setup clears the",
+        "turn latch; physical direction alone does not identify the active pose.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        11
+      ],
+      "new_banner": [
+        "SELECT THE ORDINARY MAP WITH THE EFFECTIVE FACING",
+        "  Ordinary input uses facing XOR FighterTurnInputFlags. The context",
+        "  path uses current facing alone. A move request does not itself",
+        "  turn the fighter or draw a pose; the selected sequence does that",
+        "  later through its frame data."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 28268,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "new_banner": [
+        "HUMAN MOVE MAPS: SIXTEEN STANDARD MOVES AND ONE CONTEXT MOVE",
+        "  Normal and mirrored maps contain move IDs $00..$10. They express",
+        "  Forward and Back relative to the fighter, not fixed screen sides.",
+        "  The context maps keep the forward-side choices. On the back side,",
+        "  Back and Up+Back select move $14 with or without Fire. Down+Back",
+        "  selects move $06 with or without Fire. Neutral still selects $00.",
+        "  Move $14 is a stationary context move; its original name is unknown."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 29872,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "ORDINARY ATTACK TABLES: TEN CONTACT POSES",
+        "WHAT THE PLAYER SEES:",
+        "Each attacking pose has its own reach, contact width, eligible",
+        "body lanes, recovery time, score award and reaction.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ten pose IDs are followed by parallel ten-byte tables. The",
+        "pose list's trailing $FF is not an eleventh attack entry.",
+        "X offsets and widths use the game's coarse coordinate units.",
+        "Six mask bits select eligible target lanes. Score increments",
+        "are packed BCD hundreds: $02 means 200, $10 means 1000 points.",
+        "Floating award graphics use separate IDs and are not derived",
+        "from the numeric score. Original entries differ for poses",
+        "$14 and $20: their scores are twice the depicted award value.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        15
+      ],
+      "new_banner": [
+        "CONTACT ATTACK TABLES: TEN POSES CAN STRIKE",
+        "  The contact pass recognizes these ten visible pose IDs. A move ID",
+        "  or frame flag does not by itself make an attack able to hit.",
+        "  Parallel tables give each attack its X origin, width, target lanes,",
+        "  score, floating graphic, recovery time and reaction descriptor.",
+        "  Values use coarse X units. The trailing $FF ends the pose list; it",
+        "  is not an eleventh attack."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 29980,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "HIT REACTIONS: MOVE ID PLUS OPTIONAL GRAPHIC FLAG",
+        "WHAT THE PLAYER SEES:",
+        "A connected blow starts a reaction chosen for the attack and",
+        "the orientations of both fighters.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Ten groups of four bytes use index 4*attack+facingPair.",
+        "Low seven bits are the requested reaction move. Bit 7 is",
+        "saved separately at $8E0[target] for an additional effect.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        10
+      ],
+      "new_banner": [
+        "HIT REACTIONS: CHOOSE A MOVE FROM ATTACK AND FACING",
+        "  Four bytes per attack cover the four facing pairs. The low seven",
+        "  bits are the target reaction move. Bit 7 enables an extra burst",
+        "  effect. Reaction setup happens after score and round points."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 30020,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "TARGET CONTACT SHAPES: POSES MAP TO SIX HORIZONTAL ANCHORS",
+        "WHAT THE PLAYER SEES:",
+        "The target's current posture changes which blows can land.",
+        "HOW THE DATA IS REPRESENTED:",
+        "This 73-byte pose map selects a row in the following table.",
+        "$FF skips the target. Each shape has six X-offset bytes;",
+        "$80 means that lane has no target anchor. There are 36 rows:",
+        "mapped shape 23 with attack index 2 becomes row 35 at",
+        "$790A, although the ordinary map only reaches row 34.",
+        "Mapped shape 19 becomes row 0 for geometry codes 0 or 7.",
+        "These tables describe contact geometry, not bitmap masks.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "new_banner": [
+        "TARGET POSES SELECT CONTACT SHAPES",
+        "  The target's visible pose maps to one of 36 rows of six X anchors.",
+        "  $FF means that pose has no ordinary target shape, so the hit is",
+        "  rejected. $80 means one lane has no anchor. These are coarse",
+        "  geometry tables, not bitmap or pixel masks."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 30310,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "NORMAL FIGHT CONTACT PASS: SIX DIRECTED FIGHTER PAIRS",
+        "WHAT THE PLAYER SEES:",
+        "A fighter can hit either opponent. A held attacking pose",
+        "does not keep awarding hits throughout its hold, and a",
+        "target already reacting is skipped by this contact pass.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy three pose-hold counts to $8FC and clear hit flags $80E.",
+        "Pair cursor 5..0 uses attacker/target tables at $78C0/$78C6.",
+        "The ordinary order is 2->0,2->1,1->0,1->2,0->1,0->2.",
+        "The ten-pose lookup determines attack index $7D0. Signed",
+        "hold snapshots 2..127 reject; within nominal 0..120, only",
+        "0/1 pass. Arbitrary $80..$FF also pass this signed test.",
+        "Nonzero target hit class prevents the call; the attacker's",
+        "hit class is not a gate. Holds use the earlier snapshot,",
+        "even if reaction setup has since cleared a live hold byte.",
+        "Successful contact adjusts the cursor through $78BA before",
+        "decrementing; retain this order for same-frame outcomes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        19
+      ],
+      "new_banner": [
+        "CHECK SIX DIRECTED ATTACKER/TARGET PAIRS",
+        "  For each pair, require a recognized attack pose. In the normal",
+        "  hold-count range, only hold snapshots 0 or 1 may attack; this stops",
+        "  a held pose from scoring repeatedly. The target must not already",
+        "  have a nonzero hit class. The resolver then checks the target pose,",
+        "  eligible lane, facing and horizontal reach. Frame flags $01 and $40",
+        "  are not hit gates."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 30412,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FIRST RECOGNIZED ATTACK POSE IS NOT FIRST SUCCESSFUL HIT",
+        "WHAT THE PLAYER SEES:",
+        "Recognizing an attacking pose need not award points: hold,",
+        "target-state and horizontal-contact gates still follow.",
+        "HOW THE DATA IS REPRESENTED:",
+        "If $84E is signed negative, replace it with the recognized",
+        "attacker slot before testing hold or target hit state.",
+        "Normal-round setup writes FF at $63A4; this pass does not",
+        "reset it. The name records that limited write contract,",
+        "without assigning an unverified scoring/priority purpose.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        12
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Record the first recognized attack pose, not the first successful hit."
+      ]
+    },
+    {
+      "address": 30424,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Use the hold count copied at the start of this contact pass."
+      ]
+    },
+    {
+      "address": 30468,
+      "old_rendered_comments": [
+        "Only the target must have hit class zero. A previously hit attacker is not rejected here."
+      ],
+      "old_label_offsets": [],
+      "new_banner": [],
+      "new_comments": [
+        "A target with a nonzero hit class is already reacting and is skipped."
+      ]
+    },
+    {
+      "address": 38832,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER ANIMATION: SELECT A REQUESTED MOVE OR IDLE VARIATION",
+        "WHAT THE PLAYER SEES:",
+        "A new command starts a complete pose sequence. With no command,",
+        "the fighter normally returns to the idle pose. An idle counter",
+        "and the original random generator can select variation $20.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2.W is the fighter slot. The command is one byte; sequence",
+        "starts are byte offsets, not absolute code or bitmap pointers.",
+        "ForceFighterMove stores D0.B but indexes boundaries with D0.W;",
+        "ordinary byte IDs therefore need a zero higher index byte.",
+        "Initialization writes both cursors and clears reversal, hold,",
+        "turn-input, current/previous flag and recovery latches.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        14
+      ],
+      "new_banner": [
+        "CHOOSE A REQUESTED MOVE OR AN IDLE SEQUENCE",
+        "  A nonzero request selects that move sequence. Request zero normally",
+        "  selects idle move $00; an idle counter and the random service can",
+        "  select variation $20. This routine prepares stream cursors only.",
+        "  It does not immediately load or draw the first pose."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 38960,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FORCED MOVE SETUP CONSUMES A WORD-SIZED INDEX",
+        "WHAT THE PLAYER SEES:",
+        "A forced reaction or presentation sequence is prepared for a",
+        "later animation call; this entry does not draw a new pose.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2.W is the slot. D0.B is written to idle/active-move bytes,",
+        "but MOVE.W D0,D1 at $9842 supplies the signed .W table index.",
+        "Callers using an ordinary byte move need D0.W's high byte zero.",
+        "There is no move-count check. The requested-move array, pose,",
+        "facing, position and threat byte are not reset by this entry.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        12
+      ],
+      "new_banner": [
+        "FORCE A MOVE SEQUENCE",
+        "  D2.W selects the fighter. Store D0.B as the idle and active move,",
+        "  then initialize its stream cursors. The start-table lookup uses the",
+        "  full D0.W, so ordinary byte move IDs require a zero high byte.",
+        "  The request, visible pose, facing, position and threat byte remain."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 38966,
+      "old_rendered_comments": [
+        "The idle counter receives the numeric move ID here; it is not reset to zero.",
+        "Store the move byte into the idle counter; this is not an unconditional idle-counter clear."
+      ],
+      "old_label_offsets": [],
+      "new_banner": [],
+      "new_comments": [
+        "Store the move ID in the idle counter; this is not a zero reset."
+      ]
+    },
+    {
+      "address": 38980,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "AI REQUESTS ABOVE THE DEFINED MOVE RANGE ARE ALSO INITIALIZED",
+        "WHAT THE PLAYER SEES:",
+        "An overlapping AI response can initialize an unintended part",
+        "of the existing animation streams. Whether a listed span is",
+        "actually displayed depends on later control and animation steps.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The AI enters $97B0, which clears D0.W/D1.W before loading",
+        "the request. $983E stores that unsigned byte as the active move,",
+        "and this block uses it without checking the 41-move count.",
+        "Start is byte[$9E0A+move]; end later comes from $9E0B+move.",
+        "Move $29 reads the end sentinel; moves $2A..$FF read pose",
+        "bytes after the offset table. Start >= end requests another",
+        "move before loading a frame. A nonempty interval uses those",
+        "offsets in all three original streams, retaining the active ID.",
+        "Initialization clears hold and frame flags, but not the",
+        "separate threat-phase byte at $817+slot.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        18
+      ],
+      "new_banner": [
+        "INITIALIZE MOVE CURSORS AND ANIMATION LATCHES",
+        "  Read start[move] from $9E0A and write it to both cursor arrays.",
+        "  There is no local check that move is within $00..$28. Set the",
+        "  held-since-start latch. Clear reverse, reversible, hold-count,",
+        "  turn-input, current/previous frame flags and recovery. Keep the",
+        "  visible pose, facing, X position, hit class and threat-phase byte."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 38986,
+      "old_rendered_comments": [
+        "No rejection of move IDs above $28; $2A..$FF alias the following pose bytes."
+      ],
+      "old_label_offsets": [],
+      "new_banner": [],
+      "new_comments": [
+        "No move-count check: IDs above $28 read bytes beyond the offset table."
+      ]
+    },
+    {
+      "address": 39160,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER ANIMATION: ONE SLOT'S STATE MACHINE",
+        "WHAT THE PLAYER SEES:",
+        "Walking and fighting progress through original poses. Some",
+        "poses remain held while their command is held. Releasing or",
+        "changing a command can finish, interrupt or reverse a sequence,",
+        "depending on that frame's flags. Recovery has a separate wait.",
+        "HOW THE DATA IS REPRESENTED:",
+        "CurrentFighterSlot supplies D2=0..2. Per-slot byte fields hold",
+        "the active move, two stream cursors and independent latches.",
+        "The next move-start offset is the current move's exclusive end.",
+        "Each stream index selects a pose byte, a signed X-delta byte",
+        "and a flag byte. The drawing packet supplies vertical detail;",
+        "this state machine has no separate fighter Y integrator.",
+        "Game mode 6 bypasses recovery and human hold/cancel handling.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        16
+      ],
+      "new_banner": [
+        "UPDATE ONE FIGHTER'S ANIMATION STATE",
+        "  CurrentFighterSlot selects the fighter. Recovery is handled first.",
+        "  Normal play then compares the human request with the active move,",
+        "  handles reversal, hold and transition rules, and loads one entry",
+        "  from the three parallel streams. That entry supplies pose, signed",
+        "  X step and frame flags. Vertical shape comes from the pose artwork."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 39188,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "RECOVERY: WAIT, THEN SELECT A FOLLOW-UP SEQUENCE",
+        "WHAT THE PLAYER SEES:",
+        "A fighter can remain in a stopped recovery pose before rising",
+        "through the follow-up sequence appropriate to that pose.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A recovery latch first waits for the per-slot $8BE countdown.",
+        "Human control can proceed on a request or when $698 reaches",
+        "zero; the computer compares $698 with a difficulty threshold.",
+        "Pose $27 chooses move $23; pose $2B chooses $24; other stopped",
+        "poses choose $25. The requested move and hit reaction are reset.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        12
+      ],
+      "new_banner": [
+        "WAIT IN HIT RECOVERY, THEN START A RECOVERY MOVE",
+        "  A nonzero hit timer keeps the current pose. When recovery may start,",
+        "  the old pose chooses move $23, $24 or $25. Clear the request and hit",
+        "  class, then force the recovery move. Its first pose is loaded by a",
+        "  later animation update."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 39346,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "HUMAN REQUEST LATCHES ARE DISTINCT FROM THE CURRENT COMMAND",
+        "WHAT THE PLAYER SEES:",
+        "Changing input can cancel, retract or leave an action running,",
+        "depending on the most recently loaded frame's control flags.",
+        "HOW THE DATA IS REPRESENTED:",
+        "First mask facing and human-control bytes with 1 in RAM. This",
+        "normalization is skipped by recovery and mode 6. For a human,",
+        "request!=active clears MoveHeldFlags; equality never restores",
+        "it. A cleared held latch plus a nonzero reversible flag sets",
+        "the reverse latch. Once set, reversal continues until another",
+        "path explicitly clears it or initializes a new move.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "new_banner": [
+        "COMPARE THE HUMAN REQUEST WITH THE ACTIVE MOVE",
+        "  If request and active move differ, clear the held-since-start latch.",
+        "  When the current frame is reversible, that change also sets reverse",
+        "  playback. A later matching request does not restore the latch.",
+        "  Recovery and mode 6 bypass this normal request handling."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 39486,
+      "old_rendered_comments": [
+        "Active move zero always reselects/reinitializes before loading a frame; its second stored idle entry is not ordinarily reached."
+      ],
+      "old_label_offsets": [],
+      "new_banner": [],
+      "new_comments": [
+        "Active move $00 reselects idle before a frame is loaded; its second",
+        "stored entry is not reached by ordinary forward playback."
+      ]
+    },
+    {
+      "address": 39528,
+      "old_rendered_comments": [
+        "Cursor and end bytes are compared as zero-extended words; cursor>=end reselects a request, with no move-ID bound check."
+      ],
+      "old_label_offsets": [],
+      "new_banner": [],
+      "new_comments": [
+        "Cursor at or beyond the next move boundary ends the sequence."
+      ]
+    },
+    {
+      "address": 39630,
+      "old_rendered_comments": [
+        "This frame-load store refreshes the threat byte from current frame flag bit $40."
+      ],
+      "old_label_offsets": [],
+      "new_banner": [],
+      "new_comments": [
+        "Copy frame bit $40 to the threat-phase byte. This is not hit permission."
+      ]
+    },
+    {
+      "address": 39634,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "LOADED FRAME FIELDS PRECEDE HUMAN HOLD AND TRANSITION GATES",
+        "WHAT THE PLAYER SEES:",
+        "A held pose can stay visible while input changes later permit",
+        "continuation or a different move.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Pose/current/previous flags and reversible/threat masks have",
+        "already been stored. A matching request on bit $08 enters",
+        "HoldFighterPose and returns before turn/priority/recovery",
+        "side effects. A released previously held pose clears its hold",
+        "and reversal state, sets next cursor=current+1 modulo 256,",
+        "and re-enters request processing within this same call.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [],
+      "new_banner": [
+        "POSE, X STEP AND FLAGS COME FROM THE SAME STREAM INDEX",
+        "  The pose and current flags are already stored before human hold and",
+        "  transition tests. A human frame with bit $08 can stay visible while",
+        "  the request still matches the active move. Releasing it advances the",
+        "  next cursor and lets request handling run again."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 39756,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "HELD POSE: APPLY ITS DISPLACEMENT ONLY ONCE",
+        "WHAT THE PLAYER SEES:",
+        "Holding the same command can keep the fighter in one pose",
+        "without sliding forward again on every subsequent update.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Frame flag $08 enables this path for a human-controlled slot.",
+        "On the first visit the frame's X delta is applied. Later visits",
+        "only increment the hold counter, capped at 120; the cursor does",
+        "not advance. A changed request releases the held pose.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        11
+      ],
+      "new_banner": [
+        "HOLD A HUMAN POSE WITHOUT REPEATING ITS MOVEMENT",
+        "  Bit $08 enables this path. Apply the frame X step on the first visit.",
+        "  Later visits keep the same pose and position and increment the hold",
+        "  count, up to 120. The contact pass uses this count: normal values 2",
+        "  or greater prevent the held attacking pose from scoring again."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 39830,
+      "old_rendered_comments": [
+        "Transition needs both frame bit $10 and a cleared held-since-start latch."
+      ],
+      "old_label_offsets": [],
+      "new_banner": [],
+      "new_comments": [
+        "A transition needs frame bit $10 and a cleared held-since-start latch."
+      ]
+    },
+    {
+      "address": 39910,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FRAME FLAGS: TURN, PRIORITY AND RECOVERY SIDE EFFECTS",
+        "WHAT THE PLAYER SEES:",
+        "A scripted turn changes the fighter's direction. A priority",
+        "request draws that fighter in front when slots 0 and 1 overlap.",
+        "A recovery flag leaves the fighter waiting in the current pose.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$02 flips facing and sets the turn-input latch, which the input",
+        "translator XORs with facing while this move remains active.",
+        "$01 selects slot 0 or 1 in $829 to be drawn last. $20 sets the",
+        "recovery latch and clears the corresponding byte at $8E0.",
+        "Earlier in the dispatcher, $04 permits reversal, $08 holds a",
+        "human pose, $10 permits a move transition, and $40 is copied",
+        "into the threat-phase field read by input translation and AI.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        15
+      ],
+      "new_banner": [
+        "APPLY FRAME-FLAG SIDE EFFECTS",
+        "  $02 turns the fighter before this frame's X step. $01 asks slots 0",
+        "  or 1 to be drawn last. $20 enters recovery after the step. Earlier",
+        "  tests use $04 for reverse playback, $08 for a human hold and $10",
+        "  for a move transition. $40 is a threat hint used by input and AI.",
+        "  $01 is drawing priority, not attack priority. $40 does not mean",
+        "  that the current pose can hit."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 40458,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER MOVE INDEX: 41 VARIABLE-LENGTH POSE SEQUENCES",
+        "WHAT THE PLAYER SEES:",
+        "Each action has its own succession of body poses and steps.",
+        "Moves $03 and $07 form the mirrored forward/backward walk pair.",
+        "HOW THE DATA IS REPRESENTED:",
+        "There are 42 start offsets: one for each move 0..$28, followed",
+        "by an end sentinel of 243. Move M uses entries Start[M] through",
+        "Start[M+1]-1. FighterMoveEndOffsets is the same table plus one.",
+        "The three streams each reserve 244 bytes: 243 indexed entries",
+        "followed by a zero padding byte. Padding is not a 42nd move.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        12
+      ],
+      "new_banner": [
+        "MOVE TABLE: 41 SEQUENCES SHARE THREE PARALLEL STREAMS",
+        "  The 42 boundary bytes define moves $00..$28 plus end sentinel 243.",
+        "  Move m uses entries start[m] through start[m+1]-1 in all streams.",
+        "  A move ID is not a pose ID. Moves $01..$10 are the sixteen standard",
+        "  human controls; move $14 is selected by the context input map.",
+        "  Other moves serve reactions, recovery, AI or presentation code."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 40500,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER POSE STREAM: ONE VISIBLE POSE ID PER SEQUENCE ENTRY",
+        "HOW THE DATA IS REPRESENTED:",
+        "These are byte indices into the normal/mirrored drawing-packet",
+        "tables, not addresses. The used entries contain pose IDs 0..69.",
+        "The same index addresses XDeltaStream and FrameFlagStream.",
+        "------------------------------------------------------------------------------",
+        "Move $00: 2 entries, stream offsets 0..1"
+      ],
+      "old_label_offsets": [
+        7
+      ],
+      "new_banner": [
+        "POSE STREAM: ONE VISIBLE POSE ID PER ENTRY",
+        "  Pose IDs index the normal or mirrored drawing-packet tables. Reusing",
+        "  a pose ID reuses exactly the same artwork. The row comments give the",
+        "  game's names for moves $01..$10; other names stay numeric unless",
+        "  their role is established."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 40744,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER X DELTAS: SIGNED BYTES IN COARSE X UNITS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Values $80..$FF are negative two's-complement steps. For",
+        "example, $FF is -1 and $FB is -5; each unit is two displayed",
+        "pixels before drawing offsets. Facing reverses normal motion.",
+        "------------------------------------------------------------------------------",
+        "Move $00: 2 entries, stream offsets 0..1"
+      ],
+      "old_label_offsets": [
+        7
+      ],
+      "new_banner": [
+        "X-DELTA STREAM: SIGNED STEPS IN COARSE X UNITS",
+        "  Interpret each byte as signed two's-complement. One unit is two",
+        "  displayed pixels before drawing offsets. Facing chooses the direction",
+        "  in which the step is applied. The row uses the same entries as pose",
+        "  and frame flags."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 40988,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHTER FRAME FLAGS: PARALLEL TO POSES AND X DELTAS",
+        "HOW THE DATA IS REPRESENTED:",
+        "Bit masks: $01 slot-priority request; $02 scripted turn;",
+        "$04 reversible phase; $08 holdable human pose; $10 transition",
+        "point; $20 recovery wait; $40 threat-phase input/AI hint.",
+        "Flag combinations belong to individual sequence entries. They",
+        "do not replace the separate pose-based contact tables.",
+        "------------------------------------------------------------------------------",
+        "Move $00: 2 entries, stream offsets 0..1"
+      ],
+      "old_label_offsets": [
+        9
+      ],
+      "new_banner": [
+        "FRAME-FLAG STREAM: CONTROL BITS FOR EACH ANIMATION ENTRY",
+        "  $01 draw slots 0/1 last; $02 turn; $04 allow reverse playback;",
+        "  $08 allow a human hold; $10 allow a move transition; $20 enter",
+        "  recovery; $40 mark a threat phase for input and AI. Combinations",
+        "  belong to stream entries. Attack eligibility is separate: the",
+        "  contact pass recognizes ten pose IDs from AttackPoseIds."
+      ],
+      "new_comments": []
+    }
+  ],
+  "removed_directives": [
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 48,
+      "directive": "BANNER $009844 AI REQUESTS ABOVE THE DEFINED MOVE RANGE ARE ALSO INITIALIZED",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 49,
+      "directive": "BANNER $009844 WHAT THE PLAYER SEES:",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 50,
+      "directive": "BANNER $009844   An overlapping AI response can initialize an unintended part",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 51,
+      "directive": "BANNER $009844   of the existing animation streams. Whether a listed span is",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 52,
+      "directive": "BANNER $009844   actually displayed depends on later control and animation steps.",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 53,
+      "directive": "BANNER $009844 HOW THE DATA IS REPRESENTED:",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 54,
+      "directive": "BANNER $009844   The AI enters $97B0, which clears D0.W/D1.W before loading",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 55,
+      "directive": "BANNER $009844   the request. $983E stores that unsigned byte as the active move,",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 56,
+      "directive": "BANNER $009844   and this block uses it without checking the 41-move count.",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 57,
+      "directive": "BANNER $009844   Start is byte[$9E0A+move]; end later comes from $9E0B+move.",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 58,
+      "directive": "BANNER $009844   Move $29 reads the end sentinel; moves $2A..$FF read pose",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 59,
+      "directive": "BANNER $009844   bytes after the offset table. Start >= end requests another",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 60,
+      "directive": "BANNER $009844   move before loading a frame. A nonempty interval uses those",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 61,
+      "directive": "BANNER $009844   offsets in all three original streams, retaining the active ID.",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 62,
+      "directive": "BANNER $009844   Initialization clears hold and frame flags, but not the",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 63,
+      "directive": "BANNER $009844   separate threat-phase byte at $817+slot.",
+      "address": 38980
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 82,
+      "directive": "COMMENT $009836 The idle counter receives the numeric move ID here; it is not reset to zero.",
+      "address": 38966
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 83,
+      "directive": "COMMENT $00984A No rejection of move IDs above $28; $2A..$FF alias the following pose bytes.",
+      "address": 38986
+    },
+    {
+      "path": "disassembly/annotations/ai-table-contracts.cnf",
+      "line": 85,
+      "directive": "COMMENT $009ACE This frame-load store refreshes the threat byte from current frame flag bit $40.",
+      "address": 39630
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 301,
+      "directive": "BANNER $006DF8 A MOVE REQUEST DOES NOT DIRECTLY SET FACING",
+      "address": 28152
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 302,
+      "directive": "BANNER $006DF8 Ordinary maps use facing XOR the remembered turn-input flag.",
+      "address": 28152
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 303,
+      "directive": "BANNER $006DF8 Left/Right requests walk. Down+Fire requests move $0D in all four",
+      "address": 28152
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 304,
+      "directive": "BANNER $006DF8 maps; animation entry 65 has turn flag $02 and flips facing at",
+      "address": 28152
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 305,
+      "directive": "BANNER $006DF8 $9BFA before displacement.",
+      "address": 28152
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 306,
+      "directive": "BANNER $006DF8 Ordinary Up+Right+Fire selects $0A when normal and $10 mirrored;",
+      "address": 28152
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 307,
+      "directive": "BANNER $006DF8 Up+Left+Fire selects $10 normal and $0A mirrored.",
+      "address": 28152
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 308,
+      "directive": "BANNER $006DF8 Context maps have separate overrides. New move setup clears the",
+      "address": 28152
+    },
+    {
+      "path": "disassembly/annotations/editorial-current-contracts.cnf",
+      "line": 309,
+      "directive": "BANNER $006DF8 turn latch; physical direction alone does not identify the active pose.",
+      "address": 28152
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 75,
+      "directive": "BANNER $0074B0 ORDINARY ATTACK TABLES: TEN CONTACT POSES",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 76,
+      "directive": "BANNER $0074B0 WHAT THE PLAYER SEES:",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 77,
+      "directive": "BANNER $0074B0   Each attacking pose has its own reach, contact width, eligible",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 78,
+      "directive": "BANNER $0074B0   body lanes, recovery time, score award and reaction.",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 79,
+      "directive": "BANNER $0074B0 HOW THE DATA IS REPRESENTED:",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 80,
+      "directive": "BANNER $0074B0   Ten pose IDs are followed by parallel ten-byte tables. The",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 81,
+      "directive": "BANNER $0074B0   pose list's trailing $FF is not an eleventh attack entry.",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 82,
+      "directive": "BANNER $0074B0   X offsets and widths use the game's coarse coordinate units.",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 83,
+      "directive": "BANNER $0074B0   Six mask bits select eligible target lanes. Score increments",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 84,
+      "directive": "BANNER $0074B0   are packed BCD hundreds: $02 means 200, $10 means 1000 points.",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 85,
+      "directive": "BANNER $0074B0   Floating award graphics use separate IDs and are not derived",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 86,
+      "directive": "BANNER $0074B0   from the numeric score. Original entries differ for poses",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 87,
+      "directive": "BANNER $0074B0   $14 and $20: their scores are twice the depicted award value.",
+      "address": 29872
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 89,
+      "directive": "BANNER $00751C HIT REACTIONS: MOVE ID PLUS OPTIONAL GRAPHIC FLAG",
+      "address": 29980
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 90,
+      "directive": "BANNER $00751C WHAT THE PLAYER SEES:",
+      "address": 29980
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 91,
+      "directive": "BANNER $00751C   A connected blow starts a reaction chosen for the attack and",
+      "address": 29980
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 92,
+      "directive": "BANNER $00751C   the orientations of both fighters.",
+      "address": 29980
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 93,
+      "directive": "BANNER $00751C HOW THE DATA IS REPRESENTED:",
+      "address": 29980
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 94,
+      "directive": "BANNER $00751C   Ten groups of four bytes use index 4*attack+facingPair.",
+      "address": 29980
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 95,
+      "directive": "BANNER $00751C   Low seven bits are the requested reaction move. Bit 7 is",
+      "address": 29980
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 96,
+      "directive": "BANNER $00751C   saved separately at $8E0[target] for an additional effect.",
+      "address": 29980
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 98,
+      "directive": "BANNER $007544 TARGET CONTACT SHAPES: POSES MAP TO SIX HORIZONTAL ANCHORS",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 99,
+      "directive": "BANNER $007544 WHAT THE PLAYER SEES:",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 100,
+      "directive": "BANNER $007544   The target's current posture changes which blows can land.",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 101,
+      "directive": "BANNER $007544 HOW THE DATA IS REPRESENTED:",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 102,
+      "directive": "BANNER $007544   This 73-byte pose map selects a row in the following table.",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 103,
+      "directive": "BANNER $007544   $FF skips the target. Each shape has six X-offset bytes;",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 104,
+      "directive": "BANNER $007544   $80 means that lane has no target anchor. There are 36 rows:",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 105,
+      "directive": "BANNER $007544   mapped shape 23 with attack index 2 becomes row 35 at",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 106,
+      "directive": "BANNER $007544   $790A, although the ordinary map only reaches row 34.",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 107,
+      "directive": "BANNER $007544   Mapped shape 19 becomes row 0 for geometry codes 0 or 7.",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 108,
+      "directive": "BANNER $007544   These tables describe contact geometry, not bitmap masks.",
+      "address": 30020
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 110,
+      "directive": "BANNER $007666 NORMAL FIGHT CONTACT PASS: SIX DIRECTED FIGHTER PAIRS",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 111,
+      "directive": "BANNER $007666 WHAT THE PLAYER SEES:",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 112,
+      "directive": "BANNER $007666   A fighter can hit either opponent. A held attacking pose",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 113,
+      "directive": "BANNER $007666   does not keep awarding hits throughout its hold, and a",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 114,
+      "directive": "BANNER $007666   target already reacting is skipped by this contact pass.",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 115,
+      "directive": "BANNER $007666 HOW THE DATA IS REPRESENTED:",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 116,
+      "directive": "BANNER $007666   Copy three pose-hold counts to $8FC and clear hit flags $80E.",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 117,
+      "directive": "BANNER $007666   Pair cursor 5..0 uses attacker/target tables at $78C0/$78C6.",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 118,
+      "directive": "BANNER $007666   The ordinary order is 2->0,2->1,1->0,1->2,0->1,0->2.",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 119,
+      "directive": "BANNER $007666   The ten-pose lookup determines attack index $7D0. Signed",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 120,
+      "directive": "BANNER $007666   hold snapshots 2..127 reject; within nominal 0..120, only",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 121,
+      "directive": "BANNER $007666   0/1 pass. Arbitrary $80..$FF also pass this signed test.",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 122,
+      "directive": "BANNER $007666   Nonzero target hit class prevents the call; the attacker's",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 123,
+      "directive": "BANNER $007666   hit class is not a gate. Holds use the earlier snapshot,",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 124,
+      "directive": "BANNER $007666   even if reaction setup has since cleared a live hold byte.",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 125,
+      "directive": "BANNER $007666   Successful contact adjusts the cursor through $78BA before",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fight-contacts.cnf",
+      "line": 126,
+      "directive": "BANNER $007666   decrementing; retain this order for same-frame outcomes.",
+      "address": 30310
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 55,
+      "directive": "BANNER $0076CC FIRST RECOGNIZED ATTACK POSE IS NOT FIRST SUCCESSFUL HIT",
+      "address": 30412
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 56,
+      "directive": "BANNER $0076CC WHAT THE PLAYER SEES:",
+      "address": 30412
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 57,
+      "directive": "BANNER $0076CC   Recognizing an attacking pose need not award points: hold,",
+      "address": 30412
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 58,
+      "directive": "BANNER $0076CC   target-state and horizontal-contact gates still follow.",
+      "address": 30412
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 59,
+      "directive": "BANNER $0076CC HOW THE DATA IS REPRESENTED:",
+      "address": 30412
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 60,
+      "directive": "BANNER $0076CC   If $84E is signed negative, replace it with the recognized",
+      "address": 30412
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 61,
+      "directive": "BANNER $0076CC   attacker slot before testing hold or target hit state.",
+      "address": 30412
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 62,
+      "directive": "BANNER $0076CC   Normal-round setup writes FF at $63A4; this pass does not",
+      "address": 30412
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 63,
+      "directive": "BANNER $0076CC   reset it. The name records that limited write contract,",
+      "address": 30412
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 64,
+      "directive": "BANNER $0076CC   without assigning an unverified scoring/priority purpose.",
+      "address": 30412
+    },
+    {
+      "path": "disassembly/annotations/fighter-contact-contracts.cnf",
+      "line": 67,
+      "directive": "COMMENT $007704 Only the target must have hit class zero. A previously hit attacker is not rejected here.",
+      "address": 30468
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 34,
+      "directive": "COMMENT $006D60 A nonzero hold counter bypasses context selection and uses the turn-corrected ordinary map.",
+      "address": 28000
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 36,
+      "directive": "BANNER $006D64 HUMAN CONTEXT INPUT: THREAT, FACING AND DISTANCE GATES",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 37,
+      "directive": "BANNER $006D64 WHAT THE PLAYER SEES:",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 38,
+      "directive": "BANNER $006D64   A small subset of joystick combinations can request different",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 39,
+      "directive": "BANNER $006D64   moves when another fighter is in the qualifying nearby state.",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 40,
+      "directive": "BANNER $006D64 HOW THE DATA IS REPRESENTED:",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 41,
+      "directive": "BANNER $006D64   D7 retains the input slot. First require a nonzero threat byte",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 42,
+      "directive": "BANNER $006D64   in slot inputSlot XOR 1; its human-control flag is not tested.",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 43,
+      "directive": "BANNER $006D64   Classify that other slot against this one. Geometry 1 or 6",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 44,
+      "directive": "BANNER $006D64   proceeds directly to distance<8. Only if that facing test",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 45,
+      "directive": "BANNER $006D64   fails, classify this slot against fighter 2 and apply the",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 46,
+      "directive": "BANNER $006D64   same facing/distance tests. A facing first pair that is too",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 47,
+      "directive": "BANNER $006D64   far does NOT fall back to fighter 2. No contact result is read.",
+      "address": 28004
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 49,
+      "directive": "COMMENT $006DB6 Quarter distance is abs(signed wrapped reference-X difference)>>2; require 0..7, not distance<=8.",
+      "address": 28086
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 72,
+      "directive": "BANNER $009830 FORCED MOVE SETUP CONSUMES A WORD-SIZED INDEX",
+      "address": 38960
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 73,
+      "directive": "BANNER $009830 WHAT THE PLAYER SEES:",
+      "address": 38960
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 74,
+      "directive": "BANNER $009830   A forced reaction or presentation sequence is prepared for a",
+      "address": 38960
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 75,
+      "directive": "BANNER $009830   later animation call; this entry does not draw a new pose.",
+      "address": 38960
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 76,
+      "directive": "BANNER $009830 HOW THE DATA IS REPRESENTED:",
+      "address": 38960
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 77,
+      "directive": "BANNER $009830   D2.W is the slot. D0.B is written to idle/active-move bytes,",
+      "address": 38960
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 78,
+      "directive": "BANNER $009830   but MOVE.W D0,D1 at $9842 supplies the signed .W table index.",
+      "address": 38960
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 79,
+      "directive": "BANNER $009830   Callers using an ordinary byte move need D0.W's high byte zero.",
+      "address": 38960
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 80,
+      "directive": "BANNER $009830   There is no move-count check. The requested-move array, pose,",
+      "address": 38960
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 81,
+      "directive": "BANNER $009830   facing, position and threat byte are not reset by this entry.",
+      "address": 38960
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 85,
+      "directive": "COMMENT $009836 Store the move byte into the idle counter; this is not an unconditional idle-counter clear.",
+      "address": 38966
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 95,
+      "directive": "BANNER $0099B2 HUMAN REQUEST LATCHES ARE DISTINCT FROM THE CURRENT COMMAND",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 96,
+      "directive": "BANNER $0099B2 WHAT THE PLAYER SEES:",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 97,
+      "directive": "BANNER $0099B2   Changing input can cancel, retract or leave an action running,",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 98,
+      "directive": "BANNER $0099B2   depending on the most recently loaded frame's control flags.",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 99,
+      "directive": "BANNER $0099B2 HOW THE DATA IS REPRESENTED:",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 100,
+      "directive": "BANNER $0099B2   First mask facing and human-control bytes with 1 in RAM. This",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 101,
+      "directive": "BANNER $0099B2   normalization is skipped by recovery and mode 6. For a human,",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 102,
+      "directive": "BANNER $0099B2   request!=active clears MoveHeldFlags; equality never restores",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 103,
+      "directive": "BANNER $0099B2   it. A cleared held latch plus a nonzero reversible flag sets",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 104,
+      "directive": "BANNER $0099B2   the reverse latch. Once set, reversal continues until another",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 105,
+      "directive": "BANNER $0099B2   path explicitly clears it or initializes a new move.",
+      "address": 39346
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 107,
+      "directive": "COMMENT $009A3E Active move zero always reselects/reinitializes before loading a frame; its second stored idle entry is not ordinarily reached.",
+      "address": 39486
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 108,
+      "directive": "COMMENT $009A68 Cursor and end bytes are compared as zero-extended words; cursor>=end reselects a request, with no move-ID bound check.",
+      "address": 39528
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 111,
+      "directive": "BANNER $009AD2 LOADED FRAME FIELDS PRECEDE HUMAN HOLD AND TRANSITION GATES",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 112,
+      "directive": "BANNER $009AD2 WHAT THE PLAYER SEES:",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 113,
+      "directive": "BANNER $009AD2   A held pose can stay visible while input changes later permit",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 114,
+      "directive": "BANNER $009AD2   continuation or a different move.",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 115,
+      "directive": "BANNER $009AD2 HOW THE DATA IS REPRESENTED:",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 116,
+      "directive": "BANNER $009AD2   Pose/current/previous flags and reversible/threat masks have",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 117,
+      "directive": "BANNER $009AD2   already been stored. A matching request on bit $08 enters",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 118,
+      "directive": "BANNER $009AD2   HoldFighterPose and returns before turn/priority/recovery",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 119,
+      "directive": "BANNER $009AD2   side effects. A released previously held pose clears its hold",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 120,
+      "directive": "BANNER $009AD2   and reversal state, sets next cursor=current+1 modulo 256,",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 121,
+      "directive": "BANNER $009AD2   and re-enters request processing within this same call.",
+      "address": 39634
+    },
+    {
+      "path": "disassembly/annotations/fighter-control-contracts.cnf",
+      "line": 124,
+      "directive": "COMMENT $009B96 Transition needs both frame bit $10 and a cleared held-since-start latch.",
+      "address": 39830
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 59,
+      "directive": "BANNER $001B5E INPUT: READ BOTH AMIGA JOYSTICKS",
+      "address": 7006
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 60,
+      "directive": "BANNER $001B5E WHAT THE PLAYER SEES:",
+      "address": 7006
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 61,
+      "directive": "BANNER $001B5E   Direction and fire-button combinations select movements.",
+      "address": 7006
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 62,
+      "directive": "BANNER $001B5E HOW THE DATA IS REPRESENTED:",
+      "address": 7006
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 63,
+      "directive": "BANNER $001B5E   JOY0DAT plus CIAA port bit 6 becomes the byte at $851;",
+      "address": 7006
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 64,
+      "directive": "BANNER $001B5E   JOY1DAT plus CIAA port bit 7 becomes the byte at $850.",
+      "address": 7006
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 65,
+      "directive": "BANNER $001B5E   The low four bits encode direction; bit 4 denotes fire.",
+      "address": 7006
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 66,
+      "directive": "BANNER $001B5E   These bytes index 32-entry move maps, not ASCII keys.",
+      "address": 7006
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 68,
+      "directive": "BANNER $001B8E INPUT: CONVERT QUADRATURE BITS TO A FIVE-BIT INDEX",
+      "address": 7054
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 69,
+      "directive": "BANNER $001B8E HOW THE DATA IS REPRESENTED:",
+      "address": 7054
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 70,
+      "directive": "BANNER $001B8E   D0 supplies JOYxDAT; D7 bit 7 supplies the chosen fire line.",
+      "address": 7054
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 71,
+      "directive": "BANNER $001B8E   Direction tests combine bits 0/1 and 8/9 with XOR. The",
+      "address": 7054
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 72,
+      "directive": "BANNER $001B8E   final XOR $1F produces the table index returned in D0.",
+      "address": 7054
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 73,
+      "directive": "BANNER $001B8E   D1-D3 and D7 are scratch; bit 4 is the pressed-fire flag.",
+      "address": 7054
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 75,
+      "directive": "BANNER $006D24 FIGHT INPUT: TRANSLATE JOYSTICK COMBINATIONS INTO MOVES",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 76,
+      "directive": "BANNER $006D24 WHAT THE PLAYER SEES:",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 77,
+      "directive": "BANNER $006D24   The same physical directions are interpreted relative to",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 78,
+      "directive": "BANNER $006D24   the fighter's orientation, with different moves while firing.",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 79,
+      "directive": "BANNER $006D24 HOW THE DATA IS REPRESENTED:",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 80,
+      "directive": "BANNER $006D24   Two sampled bytes at $850 index 32-byte move maps. Facing",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 81,
+      "directive": "BANNER $006D24   and a remembered orientation flag select normal/mirrored maps",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 82,
+      "directive": "BANNER $006D24   at $6E6C/$6E8C; a separate context path uses $6EAC/$6ECC.",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 83,
+      "directive": "BANNER $006D24   Requested move IDs are stored at $7F3+slot. Nonzero IDs",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 84,
+      "directive": "BANNER $006D24   also update the remembered-request array at $820+slot.",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 85,
+      "directive": "BANNER $006D24 IMPLEMENTATION:",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 86,
+      "directive": "BANNER $006D24   This translator visits enabled player slots 0 and 1.",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-graphics.cnf",
+      "line": 87,
+      "directive": "BANNER $006D24   The CPU-controlled fighter obtains requests elsewhere.",
+      "address": 27940
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 87,
+      "directive": "BANNER $0097B0 FIGHTER ANIMATION: SELECT A REQUESTED MOVE OR IDLE VARIATION",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 88,
+      "directive": "BANNER $0097B0 WHAT THE PLAYER SEES:",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 89,
+      "directive": "BANNER $0097B0   A new command starts a complete pose sequence. With no command,",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 90,
+      "directive": "BANNER $0097B0   the fighter normally returns to the idle pose. An idle counter",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 91,
+      "directive": "BANNER $0097B0   and the original random generator can select variation $20.",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 92,
+      "directive": "BANNER $0097B0 HOW THE DATA IS REPRESENTED:",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 93,
+      "directive": "BANNER $0097B0   D2.W is the fighter slot. The command is one byte; sequence",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 94,
+      "directive": "BANNER $0097B0   starts are byte offsets, not absolute code or bitmap pointers.",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 95,
+      "directive": "BANNER $0097B0   ForceFighterMove stores D0.B but indexes boundaries with D0.W;",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 96,
+      "directive": "BANNER $0097B0   ordinary byte IDs therefore need a zero higher index byte.",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 97,
+      "directive": "BANNER $0097B0   Initialization writes both cursors and clears reversal, hold,",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 98,
+      "directive": "BANNER $0097B0   turn-input, current/previous flag and recovery latches.",
+      "address": 38832
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 108,
+      "directive": "BANNER $0098F8 FIGHTER ANIMATION: ONE SLOT'S STATE MACHINE",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 109,
+      "directive": "BANNER $0098F8 WHAT THE PLAYER SEES:",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 110,
+      "directive": "BANNER $0098F8   Walking and fighting progress through original poses. Some",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 111,
+      "directive": "BANNER $0098F8   poses remain held while their command is held. Releasing or",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 112,
+      "directive": "BANNER $0098F8   changing a command can finish, interrupt or reverse a sequence,",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 113,
+      "directive": "BANNER $0098F8   depending on that frame's flags. Recovery has a separate wait.",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 114,
+      "directive": "BANNER $0098F8 HOW THE DATA IS REPRESENTED:",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 115,
+      "directive": "BANNER $0098F8   CurrentFighterSlot supplies D2=0..2. Per-slot byte fields hold",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 116,
+      "directive": "BANNER $0098F8   the active move, two stream cursors and independent latches.",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 117,
+      "directive": "BANNER $0098F8   The next move-start offset is the current move's exclusive end.",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 118,
+      "directive": "BANNER $0098F8   Each stream index selects a pose byte, a signed X-delta byte",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 119,
+      "directive": "BANNER $0098F8   and a flag byte. The drawing packet supplies vertical detail;",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 120,
+      "directive": "BANNER $0098F8   this state machine has no separate fighter Y integrator.",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 121,
+      "directive": "BANNER $0098F8   Game mode 6 bypasses recovery and human hold/cancel handling.",
+      "address": 39160
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 123,
+      "directive": "BANNER $009914 RECOVERY: WAIT, THEN SELECT A FOLLOW-UP SEQUENCE",
+      "address": 39188
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 124,
+      "directive": "BANNER $009914 WHAT THE PLAYER SEES:",
+      "address": 39188
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 125,
+      "directive": "BANNER $009914   A fighter can remain in a stopped recovery pose before rising",
+      "address": 39188
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 126,
+      "directive": "BANNER $009914   through the follow-up sequence appropriate to that pose.",
+      "address": 39188
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 127,
+      "directive": "BANNER $009914 HOW THE DATA IS REPRESENTED:",
+      "address": 39188
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 128,
+      "directive": "BANNER $009914   A recovery latch first waits for the per-slot $8BE countdown.",
+      "address": 39188
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 129,
+      "directive": "BANNER $009914   Human control can proceed on a request or when $698 reaches",
+      "address": 39188
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 130,
+      "directive": "BANNER $009914   zero; the computer compares $698 with a difficulty threshold.",
+      "address": 39188
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 131,
+      "directive": "BANNER $009914   Pose $27 chooses move $23; pose $2B chooses $24; other stopped",
+      "address": 39188
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 132,
+      "directive": "BANNER $009914   poses choose $25. The requested move and hit reaction are reset.",
+      "address": 39188
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 134,
+      "directive": "BANNER $009B4C HELD POSE: APPLY ITS DISPLACEMENT ONLY ONCE",
+      "address": 39756
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 135,
+      "directive": "BANNER $009B4C WHAT THE PLAYER SEES:",
+      "address": 39756
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 136,
+      "directive": "BANNER $009B4C   Holding the same command can keep the fighter in one pose",
+      "address": 39756
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 137,
+      "directive": "BANNER $009B4C   without sliding forward again on every subsequent update.",
+      "address": 39756
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 138,
+      "directive": "BANNER $009B4C HOW THE DATA IS REPRESENTED:",
+      "address": 39756
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 139,
+      "directive": "BANNER $009B4C   Frame flag $08 enables this path for a human-controlled slot.",
+      "address": 39756
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 140,
+      "directive": "BANNER $009B4C   On the first visit the frame's X delta is applied. Later visits",
+      "address": 39756
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 141,
+      "directive": "BANNER $009B4C   only increment the hold counter, capped at 120; the cursor does",
+      "address": 39756
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 142,
+      "directive": "BANNER $009B4C   not advance. A changed request releases the held pose.",
+      "address": 39756
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 144,
+      "directive": "BANNER $009BE6 FRAME FLAGS: TURN, PRIORITY AND RECOVERY SIDE EFFECTS",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 145,
+      "directive": "BANNER $009BE6 WHAT THE PLAYER SEES:",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 146,
+      "directive": "BANNER $009BE6   A scripted turn changes the fighter's direction. A priority",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 147,
+      "directive": "BANNER $009BE6   request draws that fighter in front when slots 0 and 1 overlap.",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 148,
+      "directive": "BANNER $009BE6   A recovery flag leaves the fighter waiting in the current pose.",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 149,
+      "directive": "BANNER $009BE6 HOW THE DATA IS REPRESENTED:",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 150,
+      "directive": "BANNER $009BE6   $02 flips facing and sets the turn-input latch, which the input",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 151,
+      "directive": "BANNER $009BE6   translator XORs with facing while this move remains active.",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 152,
+      "directive": "BANNER $009BE6   $01 selects slot 0 or 1 in $829 to be drawn last. $20 sets the",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 153,
+      "directive": "BANNER $009BE6   recovery latch and clears the corresponding byte at $8E0.",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 154,
+      "directive": "BANNER $009BE6   Earlier in the dispatcher, $04 permits reversal, $08 holds a",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 155,
+      "directive": "BANNER $009BE6   human pose, $10 permits a move transition, and $40 is copied",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 156,
+      "directive": "BANNER $009BE6   into the threat-phase field read by input translation and AI.",
+      "address": 39910
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 175,
+      "directive": "BANNER $009E0A FIGHTER MOVE INDEX: 41 VARIABLE-LENGTH POSE SEQUENCES",
+      "address": 40458
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 176,
+      "directive": "BANNER $009E0A WHAT THE PLAYER SEES:",
+      "address": 40458
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 177,
+      "directive": "BANNER $009E0A   Each action has its own succession of body poses and steps.",
+      "address": 40458
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 178,
+      "directive": "BANNER $009E0A   Moves $03 and $07 form the mirrored forward/backward walk pair.",
+      "address": 40458
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 179,
+      "directive": "BANNER $009E0A HOW THE DATA IS REPRESENTED:",
+      "address": 40458
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 180,
+      "directive": "BANNER $009E0A   There are 42 start offsets: one for each move 0..$28, followed",
+      "address": 40458
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 181,
+      "directive": "BANNER $009E0A   by an end sentinel of 243. Move M uses entries Start[M] through",
+      "address": 40458
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 182,
+      "directive": "BANNER $009E0A   Start[M+1]-1. FighterMoveEndOffsets is the same table plus one.",
+      "address": 40458
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 183,
+      "directive": "BANNER $009E0A   The three streams each reserve 244 bytes: 243 indexed entries",
+      "address": 40458
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 184,
+      "directive": "BANNER $009E0A   followed by a zero padding byte. Padding is not a 42nd move.",
+      "address": 40458
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 186,
+      "directive": "BANNER $009E34 FIGHTER POSE STREAM: ONE VISIBLE POSE ID PER SEQUENCE ENTRY",
+      "address": 40500
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 187,
+      "directive": "BANNER $009E34 HOW THE DATA IS REPRESENTED:",
+      "address": 40500
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 188,
+      "directive": "BANNER $009E34   These are byte indices into the normal/mirrored drawing-packet",
+      "address": 40500
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 189,
+      "directive": "BANNER $009E34   tables, not addresses. The used entries contain pose IDs 0..69.",
+      "address": 40500
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 190,
+      "directive": "BANNER $009E34   The same index addresses XDeltaStream and FrameFlagStream.",
+      "address": 40500
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 192,
+      "directive": "BANNER $009F28 FIGHTER X DELTAS: SIGNED BYTES IN COARSE X UNITS",
+      "address": 40744
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 193,
+      "directive": "BANNER $009F28 HOW THE DATA IS REPRESENTED:",
+      "address": 40744
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 194,
+      "directive": "BANNER $009F28   Values $80..$FF are negative two's-complement steps. For",
+      "address": 40744
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 195,
+      "directive": "BANNER $009F28   example, $FF is -1 and $FB is -5; each unit is two displayed",
+      "address": 40744
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 196,
+      "directive": "BANNER $009F28   pixels before drawing offsets. Facing reverses normal motion.",
+      "address": 40744
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 198,
+      "directive": "BANNER $00A01C FIGHTER FRAME FLAGS: PARALLEL TO POSES AND X DELTAS",
+      "address": 40988
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 199,
+      "directive": "BANNER $00A01C HOW THE DATA IS REPRESENTED:",
+      "address": 40988
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 200,
+      "directive": "BANNER $00A01C   Bit masks: $01 slot-priority request; $02 scripted turn;",
+      "address": 40988
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 201,
+      "directive": "BANNER $00A01C   $04 reversible phase; $08 holdable human pose; $10 transition",
+      "address": 40988
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 202,
+      "directive": "BANNER $00A01C   point; $20 recovery wait; $40 threat-phase input/AI hint.",
+      "address": 40988
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 203,
+      "directive": "BANNER $00A01C   Flag combinations belong to individual sequence entries. They",
+      "address": 40988
+    },
+    {
+      "path": "disassembly/annotations/fighter-state.cnf",
+      "line": 204,
+      "directive": "BANNER $00A01C   do not replace the separate pose-based contact tables.",
+      "address": 40988
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 50,
+      "directive": "COMMENT $001B72 Physical controller 0 is stored in player slot 1 at $851 before controller 1 is sampled.",
+      "address": 7026
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 52,
+      "directive": "BANNER $001B76 PHYSICAL CONTROLLER ONE SUPPLIES PLAYER SLOT ZERO",
+      "address": 7030
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 53,
+      "directive": "BANNER $001B76 WHAT THE PLAYER SEES:",
+      "address": 7030
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 54,
+      "directive": "BANNER $001B76   The usual joystick port supplies the first player's controls;",
+      "address": 7030
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 55,
+      "directive": "BANNER $001B76   the mouse/controller-zero port supplies the second player's.",
+      "address": 7030
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 56,
+      "directive": "BANNER $001B76 HOW THE DATA IS REPRESENTED:",
+      "address": 7030
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 57,
+      "directive": "BANNER $001B76   JOY0DAT plus the first CIAA_PRA read's bit 6 was stored at $851.",
+      "address": 7030
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 58,
+      "directive": "BANNER $001B76   Now read JOY1DAT and CIAA_PRA again; its bit 7 supplies fire,",
+      "address": 7030
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 59,
+      "directive": "BANNER $001B76   and the resulting byte is stored at $850. These are ordered",
+      "address": 7030
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 60,
+      "directive": "BANNER $001B76   reads, not an atomic two-controller snapshot. No human-control",
+      "address": 7030
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 61,
+      "directive": "BANNER $001B76   flag, game-mode test or keyboard-to-joystick selection occurs.",
+      "address": 7030
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 63,
+      "directive": "BANNER $001B94 DIRECTION AND FIRE USE DIFFERENT FINAL POLARITIES",
+      "address": 7060
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 64,
+      "directive": "BANNER $001B94 WHAT THE PLAYER SEES:",
+      "address": 7060
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 65,
+      "directive": "BANNER $001B94   Direction plus fire selects a move-map entry. Neutral, with",
+      "address": 7060
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 66,
+      "directive": "BANNER $001B94   either fire state, maps to request zero in all four fight maps.",
+      "address": 7060
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 67,
+      "directive": "BANNER $001B94 HOW THE DATA IS REPRESENTED:",
+      "address": 7060
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 68,
+      "directive": "BANNER $001B94   Before XOR $1F, bits 0..3 are active Up,Down,Left,Right terms;",
+      "address": 7060
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 69,
+      "directive": "BANNER $001B94   bit 4 is the selected released-fire line from CIAA_PRA.",
+      "address": 7060
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 70,
+      "directive": "BANNER $001B94   After XOR, direction bits are 1 when INACTIVE, but fire is 1",
+      "address": 7060
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 71,
+      "directive": "BANNER $001B94   when PRESSED. Neutral indices are $0F/$1F, not zero. Only",
+      "address": 7060
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 72,
+      "directive": "BANNER $001B94   JOY bits 0,1,8,9 and the selected fire line affect the index.",
+      "address": 7060
+    },
+    {
+      "path": "disassembly/annotations/input-sampling.cnf",
+      "line": 73,
+      "directive": "BANNER $001B94   D0.W is 0..31; D0's upper word is not cleared by this helper.",
+      "address": 7060
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+; R18: verified offsets, counts and Q6 shifts; no new address names or ranges.
+COMMENT $00300E A1 is the particle-record base; A0 indexes a separate X/Y direction-pair
+COMMENT $00300E table.
+COMMENT $003000 LeadingCount-1 remains 24: this arm redirects records 0..24 only.
+COMMENT $00302A The second arm also changes only the first 25 records, preserving
+COMMENT $00302A coordinates and prior-pixel metadata.
+COMMENT $0030B6 Count-LeadingCount is 275. Since D7=299-record_index, D7>=275 selects
+COMMENT $0030B6 records 0..24.
+COMMENT $0030FA FractionBits is six; retain the logical word shift after the Q6 coordinate
+COMMENT $0030FA update.
+COMMENT $00311A PreviousMask is a sixteen-bit mask; PreviousOffset counts bytes but
+COMMENT $00311A addresses a framebuffer WORD.

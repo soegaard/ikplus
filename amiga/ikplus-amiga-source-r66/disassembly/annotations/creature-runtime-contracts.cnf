@@ -1,0 +1,113 @@
+; R13: spider, crawler and fish control/painter contracts.
+; New names denote internal instruction locations or verified data views.
+; Existing code coverage, pointer classification and entry names are retained.
+
+LABEL WaterRow17Phase $01887A
+LABEL CheckSpiderMasterPhase $0196B0
+LABEL CheckSpiderWaterPhase $0196BC
+LABEL StepSpiderVerticalDirection $0196D2
+LABEL RaiseSpiderOneStep $0196DE
+LABEL FinishSpiderAscent $0196E8
+LABEL LowerSpiderOneStep $0196F4
+LABEL PrepareSpiderPoseWindow $019720
+LABEL LocateSpiderScreenWord $019746
+LABEL BeginSpiderSevenRowPaint $019792
+LABEL PaintSpiderRow $019796
+LABEL RestoreTransparentSpiderRow $0197A0
+LABEL ComposeSpiderRowFromBackground $0197CA
+LABEL AdvanceSpiderPaintRow $019806
+LABEL ReturnSpiderService $019818
+LABEL SpiderPose1MaskWords $01983A
+LABEL SpiderDestinationRowOffsets $01985A
+LABEL SpiderSourceRevealOffsets $0198AC
+LABEL SpiderRevealOffsetPadding $0198FE
+LABEL LoadPreviousCrawlerAddress $019910
+LABEL ClearPreviousCrawlerAddress $019924
+LABEL ReturnCrawlerRestore $01992A
+LABEL AdvanceCrawlerPose $01993A
+LABEL AdvanceCrawlerLoopPosition $01994C
+LABEL CheckCrawlerEndpoint $019958
+LABEL FinishCrawlerEvent $01997A
+LABEL PaintCrawlerPose $019986
+LABEL ReturnCrawlerService $0199CA
+LABEL InitializeFishAnimation $019A1A
+LABEL ChooseFishLocationAndDirection $019A36
+LABEL ChooseFishRepeatCount $019A64
+LABEL AdvanceFishFrameTick $019A7A
+LABEL CheckFishCycleBoundary $019A9E
+LABEL DecrementFishRepeatCount $019AAA
+LABEL RestartFishCycle $019AB4
+LABEL FinishFishEvent $019ADC
+LABEL CheckFishPoseSixShift $019AE8
+LABEL ShiftFishAtPoseSix $019AFE
+LABEL PrepareFishPoseDraw $019B14
+LABEL PaintFishPose $019B4E
+LABEL ReturnFishService $019B68
+LABEL LoadPreviousFishAddress $019B76
+LABEL ClearPreviousFishAddress $019B8A
+LABEL ReturnFishRestore $019B90
+LABEL RestoreSceneryStripRow $019BA6
+
+
+
+
+
+
+BANNER $01985A SPIDER FRAME-INDEXED POSITION AND REVEAL TABLES
+BANNER $01985A Early partial emergence and later vertical displacement use separate tables
+BANNER $01985A rather than moving a fixed rectangle at first. Forty-one destination words
+BANNER $01985A at $1985A are followed by forty-one source-offset words at $198AC. The six
+BANNER $01985A extra zero bytes at $198FE..$19904 are preserved as a separate tail. Each
+BANNER $01985A frame selects one word from each table with index 2*frame.
+
+
+
+
+
+
+
+
+
+
+BANNER $019BA6 RECTANGULAR SCENERY RESTORE: BODY-FIRST DBF COUNTER
+BANNER $019BA6 A previous creature mark is replaced with the original background. Each
+BANNER $019BA6 iteration copies one longword in each of four planes. D6.W is an inclusive
+BANNER $019BA6 DBF counter: four restores five rows, fourteen restores fifteen, and $FFFF
+BANNER $019BA6 would execute 65536 rows. Destination is full incoming D1.L; source is
+BANNER $019BA6 $2C5CA+(D1.L AND $7FFE). The helper has no clipping/row gate. General
+BANNER $019BA6 registers survive its MOVEM; condition codes do not.
+
+COMMENT $0196AC Ineligible scenery ticks skip both movement and the direct spider painter.
+COMMENT $0196B8 Master bytes 0..63 take the direction window; other bytes permit a vertical
+COMMENT $0196B8 step.
+COMMENT $0196C4 Signed comparison: phase 0..14 and 128..255 toggle; 15..127 retain motion.
+COMMENT $0196C8 Toggle bit zero only; this window leaves the frame byte unchanged.
+COMMENT $0196E4 Test N after SUBQ.B: old 0 ends, while old $80 wraps to $7F and continues.
+COMMENT $019714 Signed frame-limit comparison; ordinary site limits are 19,29,35 or 39.
+COMMENT $019718 Assign the whole motion byte to one, clearing any other bits.
+COMMENT $01973C The reveal-offset table begins 82 bytes after the destination table.
+COMMENT $019778 Background and screen bases include a two-byte left adjustment.
+COMMENT $019798 Seven successive words, including blank words that restore background.
+COMMENT $0197CA ROR.L starts from a zero-extended word; only the low result word is used.
+COMMENT $019814 D6 started at 6: seven rows, four planes, two framebuffers.
+COMMENT $01991A Inclusive DBF count 4 restores five rows; the crawler paint call uses four.
+COMMENT $019924 Clear the saved mark after the shared helper returns; event/address gates
+COMMENT $019924 retain it.
+COMMENT $019948 Signed new-phase test: ordinary 12..127 resets; high-bit results do not.
+COMMENT $019974 Both byte coordinates were zero-extended, so CMP.W orders 0..255 naturally.
+COMMENT $0199BA Four actual rows, coarse X, zero record mode, row-stepped stencil.
+COMMENT $019A36 Position, direction and repeat eligibility all come from this second random
+COMMENT $019A36 byte.
+COMMENT $019A6E High two bits enable repeats; bit 4 does not affect any initialized fish
+COMMENT $019A6E field.
+COMMENT $019A8E Signed comparison follows the wrapped tick increment.
+COMMENT $019AA6 Phase bytes 128..255 take the signed-less-than path toward drawing.
+COMMENT $019AB0 N after SUBQ.B governs completion; incoming $80 becomes $7F and can restart.
+COMMENT $019ACC Restart returns without a draw even when the new X moved left.
+COMMENT $019AD8 Rightward restart also returns before draw; Y and period are retained.
+COMMENT $019AFA A phase-six frame held at a nonzero tick does not repeat the X correction.
+COMMENT $019B48 Directional sheet displacement $8C0 equals fourteen prepared 160-byte rows.
+COMMENT $019B58 Fourteen painted rows; the separate restoration wrapper copies fifteen.
+COMMENT $019B80 Inclusive DBF count 14 restores fifteen rows / 240 bytes.
+COMMENT $019B98 Normalize only the background source offset; A1 already holds the full
+COMMENT $019B98 destination.

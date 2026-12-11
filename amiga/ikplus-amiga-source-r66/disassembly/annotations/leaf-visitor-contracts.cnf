@@ -1,0 +1,85 @@
+; R13: exact leaf and circular-visitor service contracts. No new code ranges.
+; Internal labels identify stages inside existing entries, not new subroutines.
+
+LABEL InitializeFallingLeaf $019CEE
+LABEL RestoreMovingLeafMarks $019D20
+LABEL SampleLeafHorizontalDrift $019D52
+LABEL NudgeLeafFromLeftBoundary $019D7C
+LABEL CheckLeafVerticalTick $019D82
+LABEL AdvanceLeafAndSampleLanding $019D8C
+LABEL FoldLeafLandingThreshold $019DA2
+LABEL CompareLeafLandingHeight $019DA6
+LABEL MarkLeafLanded $019DB6
+LABEL PrepareLeafSpriteDraw $019DBC
+LABEL DrawLandedLeafInBothBuffers $019DE0
+LABEL SelectLandedLeafHistorySlot $019DF8
+LABEL EraseOldestLandedLeafMarks $019E12
+LABEL RememberNewLandedLeafAddress $019E34
+LABEL DrawAirborneLeaf $019E52
+LABEL ReturnFromLeafService $019E66
+
+LABEL InitializeVisitorPath $019EE2
+LABEL RestorePreviousVisitorMark $019F16
+LABEL CheckVisitorFrameTick $019F30
+LABEL WrapVisitorFrameIndex $019F4E
+LABEL LoadVisitorPathStep $019F54
+LABEL CheckVisitorMovementTick $019F6A
+LABEL AdvanceVisitorPathX $019F76
+LABEL CompleteVisitorPath $019F8A
+LABEL SelectVisitorFrameSource $019FA2
+LABEL LoadVisitorFramePointer $019FBC
+LABEL SelectVisitorStencilMode $019FD4
+LABEL EnableVisitorSceneStencil $019FF2
+LABEL DrawVisitorFrame $019FF8
+LABEL RememberVisitorDrawAddress $01A000
+LABEL ReturnFromVisitorService $01A00A
+
+LABEL VisitorLeftFrameSource0 $02247C
+LABEL VisitorLeftFrameSource1 $02247E
+LABEL VisitorLeftFrameSource2 $022480
+LABEL VisitorLeftFrameSource3 $022482
+LABEL VisitorLeftFrameSource4 $022E80
+LABEL VisitorRightFrameSource0 $022982
+LABEL VisitorRightFrameSource1 $022980
+LABEL VisitorRightFrameSource2 $02297E
+LABEL VisitorRightFrameSource3 $02297C
+LABEL VisitorRightFrameSource4 $022E82
+LABEL FallingLeafSpriteColumn $022FAC
+
+
+COMMENT $019D1A Initialization forgets the old extended address before testing whether to
+COMMENT $019D1A restore it.
+
+COMMENT $019D40 RestoreSceneryStrip preserves D1; subtract $8000 to reach the second fixed
+COMMENT $019D40 buffer.
+
+COMMENT $019D70 Signed comparison follows the wrapped word addition; high-bit words take the
+COMMENT $019D70 nudge.
+
+COMMENT $019D8C Y increments as a word before the signed comparison; wrapping is preserved.
+COMMENT $019DB6 Landing clears the event before drawing and recording the new landed mark.
+
+COMMENT $019DE0 A zero event selects the landed path even if supplied directly without a
+COMMENT $019DE0 landing comparison.
+COMMENT $019E0A Read the reused history slot after painting the new leaf in both buffers.
+COMMENT $019E34 Restoration preserves A0/D0 and does not change LastSpriteDrawAddress; store
+COMMENT $019E34 the second paint's address.
+COMMENT $019E42 Only sixteen slots exist; the first lookup was masked even when the incoming
+COMMENT $019E42 cursor word was noncanonical.
+COMMENT $019E52 Airborne drawing samples DisplayFramebufferPtr; D0=0 requests no generic
+COMMENT $019E52 restore-list record.
+
+
+
+COMMENT $019F42 Compare the wrapped incremented frame word as signed; do not replace all
+COMMENT $019F42 word states with modulo ten.
+
+COMMENT $019F8A Completion advances the stored path only here, then bypasses every
+COMMENT $019F8A source-pointer and draw operation.
+
+COMMENT $019FBC Frame selection has no local bounds check; ten slots require an ordinary
+COMMENT $019FBC initialized frame index.
+COMMENT $019FC0 Visitor drawing samples VBlankFramebufferPtr, whereas airborne leaves sample
+COMMENT $019FC0 DisplayFramebufferPtr.
+COMMENT $019FF8 D0.W=0 disables a generic restore-list record; the handler keeps its own
+COMMENT $019FF8 saved address.

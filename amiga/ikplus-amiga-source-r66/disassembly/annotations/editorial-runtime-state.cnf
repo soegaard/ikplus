@@ -1,0 +1,251 @@
+; Current explanation of global RAM, session state and parallel state arrays.
+; Comments only: no labels, instructions, stored data or code boundaries.
+; Exact earlier comments are retained in docs/research-history/runtime-state-r51.json.
+
+BANNER $000608 GLOBAL CONTROL BYTES OUTSIDE THE SESSION CLEAR
+BANNER $000608 These bytes hold the VBlank low-byte clock, three human-control flags, the
+BANNER $000608 human-player count and mask, command delay, fight-speed choice and the
+BANNER $000608 music/effect enable switches. The session clear starts later at $650.
+
+BANNER $000612 TIMING ADJUSTMENT BYTE
+BANNER $000612 Startup clears this byte. Frame pacing adds it to a table index modulo 256,
+BANNER $000612 the speed badge subtracts it, and music skips work while it is nonzero. No
+BANNER $000612 dedicated nonzero writer is known; do not name it as a video standard.
+
+BANNER $000613 PRESENTATION AND BUFFER SELECTORS
+BANNER $000613 SceneAccentColorOffset selects one Copper color. BufferSetOffset is kept at
+BANNER $000613 0 or 4 when a fight frame is published. InVBlankService marks interrupt
+BANNER $000613 work, and MessageSpeakerPoseBias changes the speaking-figure pose. $614 is
+BANNER $000613 stored state with no dedicated name.
+
+BANNER $000618 GLOBAL DISPLAY, PALETTE AND OPTION WORDS
+BANNER $000618 ScreenUpdatesSuppressed and StartupDiskCheckFailed are word flags. The words
+BANNER $000618 $61C..$624 are copied into mutable Copper color slots. This group also holds
+BANNER $000618 music volume, keyboard-reset count, title layout, glyph-edge state, a CIA
+BANNER $000618 toggle word and the language selector. It lies outside the session clear.
+
+BANNER $000634 FRAMEBUFFER AND RESTORE POINTERS
+BANNER $000634 These five longwords separately name the displayed buffer, the foreground
+BANNER $000634 drawing buffer, the restore-list base and cursor, and the buffer sampled by
+BANNER $000634 VBlank drawing. Do not treat them as one interchangeable screen pointer.
+
+BANNER $000648 RESTART PC AND STARTUP SIGNATURE
+BANNER $000648 SavedMainProgramCounter is used by the foreground-freeze/restart transfer.
+BANNER $000648 StartupInitializedSignature distinguishes one-time machine preparation from
+BANNER $000648 a warm entry. Both longwords lie outside the ordinary session clear.
+
+BANNER $000650 SESSION STATE CLEAR RANGE
+BANNER $000650 SessionStateBlock marks the first byte of the 828-byte range cleared for a
+BANNER $000650 new game session: $650 through $98B inclusive. The high-score arrays begin
+BANNER $000650 at $98E and are not part of that clear. The first two bytes have no separate
+BANNER $000650 established field meaning beyond belonging to this range.
+
+BANNER $000652 SHARED SCRATCH AND HIGH-SCORE SORT STATE
+BANNER $000652 $652..$654 are reused by unrelated services as counters, indexes and masks;
+BANNER $000652 they have no single persistent meaning. $655 is a high-score source row,
+BANNER $000652 $656 is the shrinking sort-pair limit, and $657 remains unnamed.
+
+BANNER $000658 SMALL-TEXT CELL BASE AND RESERVED SPACE
+BANNER $000658 Known code reads and writes the word at $658 as a 40-column cell index. The
+BANNER $000658 declaration reserves 32 bytes through $677; the remaining bytes have no
+BANNER $000658 separate maintained fields. GameMode begins at $678.
+
+BANNER $000678 GAME MODE AND CURRENT-SLOT SELECTORS
+BANNER $000678 GameMode selects the foreground service. The next three bytes identify a
+BANNER $000678 sequence slot, the slot currently being updated, and the slot acting in the
+BANNER $000678 current calculation. SharedScanIndex is reused by several bounded loops.
+
+BANNER $00067D FIGHTER POSE, POSITION AND FACING ARRAYS
+BANNER $00067D Three separate three-byte arrays hold visible pose IDs, coarse X positions
+BANNER $00067D and facing values for fighter slots 0..2. X uses two-pixel units. Facing
+BANNER $00067D selects normal or mirrored artwork. These are parallel arrays, not records.
+
+BANNER $000686 PAIR-GEOMETRY WORK AREA
+BANNER $000686 OtherFighterSlot is used as a byte at $686; the next three bytes are
+BANNER $000686 unnamed. $68A..$690 hold quarter-distance, absolute distance, geometry, two
+BANNER $000686 reference X values and the two slot numbers for one current pair
+BANNER $000686 calculation.
+
+BANNER $000691 MESSAGE REQUEST, STANDINGS AND RESULT BYTES
+BANNER $000691 The first two bytes hold the requested scene message and its redraw cache.
+BANNER $000691 The remaining bytes hold the ranked-human mask, result message, packed
+BANNER $000691 standing order and the second- and third-place fighter slots.
+
+BANNER $000698 FIGHTER RECOVERY WAITS AND BONUS CONTROL
+BANNER $000698 The first three bytes at $698 are fighter-indexed recovery waits; the fourth
+BANNER $000698 byte is not a maintained field. $69C..$6A6 hold shared bonus counters, mode
+BANNER $000698 flags, sound cooldowns, the current object slot and the shield-draw switch.
+
+BANNER $0006A7 BALL CONTACT RESULT ARRAYS
+BANNER $0006A7 Two ten-byte arrays store fighter-mask and shield-mask results. The ball
+BANNER $0006A7 contact loop clears and reads only object slots 0..3. Stored slot 4 is not
+BANNER $0006A7 the shield object in these result arrays.
+
+BANNER $0006BB SHARED BONUS-OBJECT ARRAYS
+BANNER $0006BB Each array has ten bytes, indexed by object slot 0..9. Position and velocity
+BANNER $0006BB use split 8.8 components kept in separate parallel arrays; they are not
+BANNER $0006BB adjacent words. X integer uses two-pixel units and draw Y is Yinteger+96.
+BANNER $0006BB Flags mark active slots; sprite, phase, gravity, floor and bounce are
+BANNER $0006BB separate.
+
+BANNER $000747 BOMB-ONLY OBJECT ARRAYS
+BANNER $000747 Five ten-byte arrays hold handler state, fuse phase, fuse wait, explosion
+BANNER $000747 cursor and fragment graphic. Bombs use slots 0 and 1; their fragment groups
+BANNER $000747 are slots 2..5 and 6..9. These arrays sit beside, not inside, the motion
+BANNER $000747 fields.
+
+BANNER $00077A BONUS DRAWING HISTORY POINTERS
+BANNER $00077A Two arrays of ten longwords remember each object's previous framebuffer base
+BANNER $00077A and previous floor-shadow address. These are pointer arrays, not additional
+BANNER $00077A ten-byte object fields.
+
+BANNER $0007CA SPAWN, PAUSE AND ROUND SELECTORS
+BANNER $0007CA BombSpawnInterval and BombSpawnCountdown control bomb creation. Three pause
+BANNER $0007CA sequence cursors follow. RoundNumberBcd is packed BCD; AttackTypeIndex is
+BANNER $0007CA the current contact-table row, and SceneHoldVBlanks is a shared hold
+BANNER $0007CA countdown.
+
+BANNER $0007D2 ROUND POINTS, TOTAL SCORES AND FIGHT TIME
+BANNER $0007D2 Three byte values hold round points. Numerical scores are three separate
+BANNER $0007D2 three-byte packed-BCD totals: high, hundreds and units pairs. FightTimeBcd
+BANNER $0007D2 is a separate packed-BCD byte. Round points, total score and award graphics
+BANNER $0007D2 are different systems.
+
+BANNER $0007E0 ACTIVE-VBLANK COUNTER AND UNNAMED STORAGE
+BANNER $0007E0 Known code increments only the byte at $7E0. The declaration reserves
+BANNER $0007E0 thirteen bytes through $7EC, but no three-longword counter structure is
+BANNER $0007E0 established. FighterTurnInputFlags begins at $7ED.
+
+BANNER $0007ED FIGHTER TURN-INPUT FLAGS
+BANNER $0007ED The first three bytes form a fighter-slot array set by scripted turns and
+BANNER $0007ED read by normal human-input translation. The following three bytes through
+BANNER $0007ED $7F2 are unnamed storage before FighterRequestedMoves.
+
+BANNER $0007F3 FIGHTER MOVE AND ANIMATION ARRAYS
+BANNER $0007F3 Requested move, current and next stream cursor, active move, held state,
+BANNER $0007F3 hold count, reverse state and reversible state are separate three-byte
+BANNER $0007F3 arrays. Cursors index the shared pose, X-step and frame-flag streams. A move
+BANNER $0007F3 ID is not a pose ID, and a threat flag is not a collision result.
+
+BANNER $00080B FIGHTER HIT, RECOVERY AND FRAME-STATE ARRAYS
+BANNER $00080B Three-byte arrays hold target hit class, attacker-hit-this-pass, idle count,
+BANNER $00080B recovery state, threat phase, current frame flags, previous frame flags and
+BANNER $00080B last nonzero request. Their meanings are independent even when updated
+BANNER $00080B together.
+
+BANNER $000829 DRAW ORDER, HIGH-SCORE ORDER AND VBLANK PACING
+BANNER $000829 ForegroundFighterSelector chooses which normal fighter is drawn last.
+BANNER $000829 HighScoreFighter2OverRows chooses one high-score drawing order. The byte at
+BANNER $000829 $82E is the frame VBlank counter; intervening bytes are not one packed
+BANNER $000829 record.
+
+BANNER $000835 CONTACT CALCULATION WORK AREA
+BANNER $000835 These fields hold the selected target shape, horizontal delta, facing pair,
+BANNER $000835 contact width and attacker/target contact X values for one contact test.
+BANNER $000835 PendingScoreHundredsBcd and FightDifficultyIndex follow as separate state.
+
+BANNER $000842 PENDING AWARDS, ROUND SCORE AND SHARED INPUT SCRATCH
+BANNER $000842 PendingRoundPointIncrement and the packed-BCD round-score bytes are separate
+BANNER $000842 from the three total scores. SharedInputCodeScratch is reused by human input
+BANNER $000842 and shield control. Message number, bonus-round count and first recognized
+BANNER $000842 attacker follow; unnamed bytes between labels are not a declared structure.
+
+BANNER $000850 JOYSTICK SAMPLES AND INITIALS-ENTRY STATE
+BANNER $000850 $850/$851 hold the two normalized five-bit joystick codes. Initials entry
+BANNER $000850 uses $85A..$861 for player, row, repeat delay, glyph, fire-edge, direction
+BANNER $000850 and character index. The eight bytes between these groups are unnamed
+BANNER $000850 storage.
+
+BANNER $000862 UI WRAP COUNT AND POSE-SOUND STATE
+BANNER $000862 UiVBlankWrapCount is used as a byte although two bytes are reserved. The
+BANNER $000862 next fields remember three fighter poses, the selected pose sound,
+BANNER $000862 pose/flag/slot scratch, and the one shared delayed-sound countdown and ID.
+
+BANNER $000872 SCENE-MESSAGE POSITION STATE
+BANNER $000872 Width includes both panel-border cells. Visible is a byte latch. Speaker and
+BANNER $000872 left columns are positions in the 40-column message grid, not pixel X
+BANNER $000872 values.
+
+BANNER $000876 SPEAKER-PLACEMENT SPANS
+BANNER $000876 Three byte arrays hold occupied starts, exclusive ends and spans. The
+BANNER $000876 selected free-run start and length are stored at $87F/$880. Equal-length
+BANNER $000876 runs keep the earlier, leftmost result.
+
+BANNER $000881 SCENE-MESSAGE INTERPRETER STATE
+BANNER $000881 The byte offset, fighter-name offset, double-height flag, line, column and
+BANNER $000881 glyph describe one interpreter visit. They are parser/drawing state, not
+BANNER $000881 message text.
+
+BANNER $000888 SAVED MESSAGE LINE AND DECORATION ARRAYS
+BANNER $000888 SceneMessageSavedLine stores temporary message-band data. The following
+BANNER $000888 phase, X-offset and Y-offset arrays plus MessageDecorationSlot control the
+BANNER $000888 small speaker decorations. They are separate from fighter animation state.
+
+BANNER $0008BA CONTACT-PASS CURSOR AND HIT-FEEDBACK ARRAYS
+BANNER $0008BA ContactPairCursor selects one directed fighter pair. Three-slot arrays hold
+BANNER $0008BA award timers, recovery timers, reaction phases, award image, attacker slot
+BANNER $0008BA and saved X/Y positions. These values present an accepted hit; they do not
+BANNER $0008BA test it.
+
+BANNER $0008D3 BONUS SPAWN TUNING AND REACTION STATE
+BANNER $0008D3 Ball spawn speed and distance use separate fraction/integer bytes.
+BANNER $0008D3 BombFuseWaitBase and BonusHitReactionMove are independent controls. The byte
+BANNER $0008D3 at $8DA is written during bonus setup, but no dedicated reader or field
+BANNER $0008D3 meaning is established.
+
+BANNER $0008DD BONUS VIEW, HIT BURST, DIFFICULTY AND OUTCOME STATE
+BANNER $0008DD This group holds shield view, spawn drawing/gravity, three hit-burst flags
+BANNER $0008DD and X positions, separate ball/bomb difficulty bytes, decoration budget and
+BANNER $0008DD the round-outcome index. The fields belong to different services despite
+BANNER $0008DD adjacency.
+
+BANNER $0008EC PAUSE, HUD, HIGH-SCORE AND AI WORK STATE
+BANNER $0008EC Pause saves three positions and facings, followed by pause and marker
+BANNER $0008EC timers. High-score viewport bytes, fighter-loop limit and contact hold
+BANNER $0008EC snapshots share this area with AI response/initiative/bias and the music
+BANNER $0008EC skip counter.
+
+
+BANNER $000904 SCENE-SPEAKER OCCUPANCY MAP
+BANNER $000904 Forty bytes represent message-grid columns 0..39. Zero means free; a nonzero
+BANNER $000904 byte marks a column covered by a fighter span during the current placement
+BANNER $000904 pass.
+
+BANNER $00092C TEXT COLORS, RANDOM CURSOR AND RENDER COUNTER
+BANNER $00092C SceneMessageTextColor, HudTextColor and SmallTextColor are palette indexes.
+BANNER $00092C RandomLookupCursor is the 16-bit cursor of the shared random service.
+BANNER $00092C RenderFrameCounter is a separate longword; $934 is unnamed storage.
+
+BANNER $000936 INITIALS, RESTART AND DRAWING-SERVICE STATE
+BANNER $000936 Three bytes hold the current initials glyphs. The remaining words and bytes
+BANNER $000936 control restart, small-font rows, borrowed fighter drawing, high-score
+BANNER $000936 border, alternate shield art, pause sounds, foreground freeze and audio-3
+BANNER $000936 ownership.
+
+BANNER $000952 AUXILIARY MESSAGE STATE
+BANNER $000952 Ticks is a signed word countdown. ID is masked to five bits by the
+BANNER $000952 interpreter. RowCellBase is an index in the 40-column text grid, not a byte
+BANNER $000952 address.
+
+BANNER $000958 ROUND-RECOVERY SOUND GATE AND RESERVED WORD
+BANNER $000958 RoundRecoverySoundSuppressed is a longword flag used by result-time
+BANNER $000958 recovery. The following word at $95C has no maintained field name.
+
+BANNER $00095E TITLE-STAGE STATE
+BANNER $00095E These words hold palette step, stage index, advance request, finished flag,
+BANNER $00095E stage ticks, exit-frame count, preview readiness/frame and help-color
+BANNER $00095E cursors. They belong to the title service and are cleared with the session
+BANNER $00095E state block.
+
+BANNER $000976 PACKED AND RECENT KEY HISTORY
+BANNER $000976 PackedRecentKeyHistory is the four-byte command signature.
+BANNER $000976 PreviousRawKeyboardEvent reserves twelve bytes. RecentKeyHistory is a
+BANNER $000976 five-byte press/release history; the command packer omits its fifth byte.
+
+BANNER $00098E HIGH-SCORE TABLES: SIX PARALLEL 51-BYTE ARRAYS
+BANNER $00098E The arrays hold score high byte, score low byte, candidate marker and three
+BANNER $00098E glyph indexes. Rows 0..49 are displayed; row 50 is insertion workspace.
+BANNER $00098E Stored scores omit the final two decimal zeros. Initials are font indexes,
+BANNER $00098E not ASCII. These arrays begin outside the ordinary session-clear range.
+COMMENT $00098E Cold startup fills all 306 bytes. Sorting moves the same row in all six
+COMMENT $00098E arrays.

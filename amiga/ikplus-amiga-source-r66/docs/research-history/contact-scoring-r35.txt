@@ -1,0 +1,405 @@
+R35 contact/scoring commentary retained by the R36 editorial pass
+Source: source/ikplus.asm from the unchanged R35 full archive.
+This is historical research prose, not the current source contract.
+The following semicolon-prefixed lines are copied exactly.
+No instructions, data directives or inline opcode comments are removed.
+
+Address $0078D2; original source lines 11200..11220
+; ------------------------------------------------------------------------------
+; ORDINARY FIGHTER CONTACT: LANE ELIGIBILITY AND X INTERVALS
+; WHAT THE PLAYER SEES:
+; A qualifying blow starts the opponent's hit reaction, shows
+; a short score label and updates the attacker's score/pips.
+; HOW THE DATA IS REPRESENTED:
+; $67B and $686 identify attacker and target; $7D0 selects the
+; attack tables. The target pose selects six contact anchors.
+; Each eligible lane tests an oriented byte X difference in
+; the inclusive range 0..width. Normal offsets use X+offset;
+; mirrored offsets use X+40-offset. No pixel masks are tested.
+; Geometry table $72C2 chooses class 1 or 2, which is also the
+; round-point increment. Each class has independent score,
+; floating label and recovery-time tables. Write the display
+; timer as recovery-25; active VBlank service can intervene.
+; Commit target hit class/feedback before selecting attacker
+; and calling score, then pips. Select target and initialize
+; the low-seven-bit reaction move, retaining its visible pose
+; until a later animation update. The first passing lane
+; commits once; the caller rereads target hit class on return.
+; ------------------------------------------------------------------------------
+
+Address $0078E8; original source lines 11229..11229
+; No local target-pose bound check precedes this map read; every negative result rejects, not just FF.
+
+Address $0078F6; original source lines 11233..11244
+; ------------------------------------------------------------------------------
+; TWO TARGET-SHAPE SUBSTITUTIONS PRECEDE LANE TESTS
+; WHAT THE PLAYER SEES:
+; Contact depends on pose and relative orientation; the
+; visible pose is not changed by selecting a contact shape.
+; HOW THE DATA IS REPRESENTED:
+; Mapped shape $17 with attack index 2 becomes shape $23.
+; After geometry classification, mapped shape $13 becomes
+; shape 0 for geometry 0 or 7. In the stored map these are
+; target poses $20 and $1A respectively. Geometry uses
+; byte-wrapped body references X+12/X+28 for binary facings.
+; ------------------------------------------------------------------------------
+
+Address $00790A; original source lines 11251..11262
+; R31 replays an authentic red-attacker/white-target input sequence
+; to this PRE-DISPATCH stop. Red has attack type 2 and pose $12;
+; white has pose $20, whose mapped shape is $17. This boundary
+; does not yet execute the substitution or establish a hit.
+; The dependent zero-frame continuation actually executes this
+; instruction and the following byte store once each. D0 becomes
+; $23 and the ONLY changed Chip RAM byte is $835: $00 -> $23.
+; No points are awarded in the subsequent 25-frame continuation.
+; See docs/contact-investigation.md and contact-runtime.json.
+; This $23 selects contact shape 35. It does not select drawing pose $23.
+; R26 gap 29: normal_candidate (1 instruction(s)); zero dispatches in the
+; R21-R25 union. See docs/unvisited-regions.md.
+
+Address $00790E; original source lines 11265..11266
+; The R31 post-store checkpoint stops before $7912: $790A/$790E
+; have dispatched, and all other Chip RAM bytes are unchanged.
+
+Address $00791E; original source lines 11271..11271
+; Keep geometry bits 0..1 as ContactFacingPair. The complete geometry byte remains at $68C for class selection.
+
+Address $007926; original source lines 11275..11287
+; ------------------------------------------------------------------------------
+; R35 STATIC CONTRACT: MOVE $0A, POSE $1A AND CONTACT SHAPE $13
+; The target map assigns shape $13 to visible pose $1A. These
+; are different index spaces, not alternative names for one move.
+; Move $0A visits poses $19,$1B,$1A,$00 at stream indices 48..51.
+; A human holding that request stops at pose $1B (frame flag $08).
+; Releasing the held request admits the following pose $1A;
+; its flag $10 is a transition point, not a held-pose flag.
+; Geometry 0 or 7 changes only shared contact-shape byte $835
+; from $13 to zero; it does not change the target's visible pose.
+; The later class-two test uses geometry 1 or 6 AFTER a lane
+; passes reach. Shape-zero substitution is not a two-point award.
+; ------------------------------------------------------------------------------
+
+Address $00793A; original source lines 11293..11308
+; None of the six bounded R31 shape13/geometry phase scripts
+; reaches this comparison. Older captures already include this
+; instruction and its $793E branch and $7942 clear, but R31 has
+; no paired geometry-seven/nonseven before/after witness.
+; R29 ordinary high-score setup captures dispatch this comparison
+; and the following branch. These two starts were absent from the
+; R28 union; the R26 zero-counter note remains historical. Counters
+; alone do not establish a new contact outcome. See
+; docs/highscore-progress.json.
+; R35 LIVE RETAINED-SHAPE CONTROL: target white has pose $1A,
+; shape $13 and geometry 6. At this pre-dispatch stop D0.B=6.
+; The compare and following branch execute once each before
+; $7946; all 2097152 Chip RAM bytes remain identical. This is
+; the nonseven path, not the still-unobserved geometry-7 case.
+; R26 gap 30: normal_candidate (2 instruction(s)); zero dispatches in the
+; R21-R25 union. See docs/unvisited-regions.md.
+
+Address $007942; original source lines 11312..11317
+; Shape $13 becomes zero only for pair-geometry bytes 0 or 7 on this path.
+; R35 LIVE SHAPE-ZERO CONTROL: white attacks blue pose $1A,
+; both facing 0. Geometry 0 reaches this pre-dispatch stop.
+; One actual CLR.B changes ONLY $835: $13 -> $00 before $7946.
+; The target pose and every other Chip RAM byte are unchanged.
+; This is contact-shape selection, not a successful hit by itself.
+
+Address $007960; original source lines 11326..11326
+; Zero facing adds the attack offset; every nonzero facing takes byte X+40-offset. No facing normalization occurs here.
+
+Address $00799A; original source lines 11343..11355
+; ------------------------------------------------------------------------------
+; SIX ORDERED LANES: THE FIRST QUALIFYING ONE COMMITS
+; WHAT THE PLAYER SEES:
+; One accepted target contact causes one award/reaction
+; sequence, even if another anchor could also overlap.
+; HOW THE DATA IS REPRESENTED:
+; Shared loop byte $67C visits lanes 0..5. Masks use bits
+; $20,$10,$08,$04,$02,$01 in that order. A disabled lane
+; skips the shape read. Shape*6+lane is formed as a byte;
+; ordinary shapes 0..35 stay in the 216 contact bytes.
+; Any negative anchor is absent; stored rows use $80.
+; A successful commit returns instead of advancing a lane.
+; ------------------------------------------------------------------------------
+
+Address $0079D0; original source lines 11372..11372
+; $653 is reused scratch: here it receives the byte shape-row/lane index, not a persistent fighter field.
+
+Address $0079DE; original source lines 11377..11377
+; BPL tests the loaded byte's sign; all $80..$FF values would take the absent-lane path.
+
+Address $007A22; original source lines 11397..11409
+; ------------------------------------------------------------------------------
+; ORIENTED BYTE SEPARATION INCLUDES BOTH ENDPOINTS
+; WHAT THE PLAYER SEES:
+; Contact reach is checked against pose anchors in coarse X
+; units. This routine does not intersect drawn pixel masks.
+; HOW THE DATA IS REPRESENTED:
+; Let A/T be byte attack/target anchors and W the width.
+; Facing-pair 0,1,2,3 forms A-T+W,A-T,T-A,T-A+W,
+; each modulo 256. Negative results reject; remaining bytes
+; are zero-extended and accepted for 0<=delta<=W. Equality
+; branches directly to acceptance before the BGE rejection.
+; Stored widths are 4..7; a signed negative is not clamped.
+; ------------------------------------------------------------------------------
+
+Address $007A9C; original source lines 11446..11446
+; Equality accepts the far endpoint; replacing the following test with delta<width would lose it.
+
+Address $007AA2; original source lines 11450..11456
+; R34 live white-on-red witness: slot 0 pose $15, attack index 4,
+; target slot 1 pose $20/shape $17, both facing 0. Lane 2 has
+; attacker X=55+26=81, target X=74+10=84, width=5 and
+; delta=81-84+5=2, so its inclusive contact test succeeds.
+; Pair geometry 0 chooses class 1. This is original joystick
+; execution, not an injected pose or theoretical contact.
+; For binary facings geometry is 0..7. Only table entries 1/6 are zero and select class 2; the others select class 1.
+
+Address $007ADE; original source lines 11471..11471
+; Display byte receives recovery-25 modulo 256. Active interrupt service can run between this sequence's stores.
+
+Address $007AF4; original source lines 11478..11490
+; ------------------------------------------------------------------------------
+; R35 STATIC CONTRACT: TWO ROUND POINTS, INDEPENDENT SCORE TABLES
+; For binary facings only full geometry 1 or 6 selects this path,
+; and only after a contact lane passes its inclusive reach test.
+; At this pre-dispatch entry D0.B is the zero class-selection
+; flag, not hit class 2. D1.B still holds geometry; the next
+; instruction replaces it with the target slot. D2.B is attack.
+; The class-two score, graphic and recovery arrays are independent.
+; Two round points do not imply twice every class-one numeric
+; score: attack indices 7 and 9 store $10 BCD hundreds (1000)
+; in BOTH score tables. The binary hit class 2 is loaded at
+; $7B2C, then shared by the target hit state and pending points.
+; ------------------------------------------------------------------------------
+
+Address $007B20; original source lines 11501..11501
+; Same byte subtraction for class 2; these are timer values, not a promise of uninterrupted wall-clock duration.
+
+Address $007B30; original source lines 11506..11540
+; ------------------------------------------------------------------------------
+; ACCEPTED CONTACT COMMITS TARGET STATE BEFORE ATTACKER SCORE
+; WHAT THE PLAYER SEES:
+; A hit supplies the target's reaction/award feedback while
+; the attacker receives score and round-point pips.
+; HOW THE DATA IS REPRESENTED:
+; Write target hit class and pending point increment, then
+; target-indexed award color-slot/X/Y and secondary wait.
+; Award X is byte targetX+12; target slots 0/1/2 get Y
+; 121/125/129. Clear the score latch; nominal attacker 0/1
+; replaces the foreground selector. Select the attacker,
+; mark $80E+attacker=1, call score, then call pips. The
+; target's move is initialized only after those HUD calls.
+; ------------------------------------------------------------------------------
+; R34 stops BEFORE this instruction at frame +117 with white slot 0
+; attacking red slot 1, D0.W=1 and round points [0,0,0].
+; The genuine zero-frame continuation stops BEFORE $7D02:
+; red hit class $80C=1, white hit-this-pass $80E=1, pending
+; points $842=1, white points $7D2=1. Class-one index 4
+; sets the BCD hundreds award $02: white score bytes $846
+; and $7D7 change 00 -> 02 (200 displayed points).
+; Exactly 85 Chip RAM bytes differ across the two snapshots:
+; 50 saved-stack bytes, 11 low-RAM game fields and 24 score-HUD
+; byte positions split equally between both screen buffers.
+; This boundary does NOT yet execute $7D02 or repaint pips.
+; See docs/fighting-investigation.md for full machine evidence.
+; R35 ALSO HAS A LIVE HUMAN CLASS-TWO COMMIT: white slot 0 attacks
+; blue slot 2, pose $15/attack 4, geometry 1. Lane 2 anchors are 105;
+; delta 0 is the included near endpoint of width 5. Here D0.W=2.
+; The actual point add changes white 3 -> 5 and BCD score 600 ->
+; 1000; the next 25-frame successor shows the floating 400 award.
+; The pending-point byte was already 2 from an earlier hit; use
+; the executed commit stores and point change, not that byte
+; alone, as evidence. See docs/special-contact-investigation.md.
+
+Address $007B76; original source lines 11559..11559
+; Difficulty 0..5 selects raw wait bytes 255,200,150,100,75,50, with no local index bound check.
+
+Address $007B88; original source lines 11564..11564
+; Signed byte comparison; the ordinary attacker domain 0..2 gives foreground updates only for slots 0/1.
+
+Address $007B9C; original source lines 11571..11571
+; HitThisPass marks the attacker that connected, whereas FighterHitClasses marks the target.
+
+Address $007BAC; original source lines 11575..11589
+; ------------------------------------------------------------------------------
+; REACTION SETUP RETAINS THE CURRENT VISIBLE POSE
+; WHAT THE PLAYER SEES:
+; The reaction's first new pose requires a later animation
+; update; selecting the move here does not draw it.
+; HOW THE DATA IS REPRESENTED:
+; Descriptor index is 4*attack+facingPair. Bit 7 becomes
+; target burst flag 0/1; low seven bits become its request
+; and forced active move. ANDI.W #$7F also establishes the
+; zero high byte required by ForceFighterMove's word index.
+; Setup clears target hold/playback/recovery fields but
+; retains pose, X, facing, threat byte and hit class. Current
+; slot remains the target; D0.W returns its start cursor,
+; not a Boolean. Successful score work also leaves D5.W=0.
+; ------------------------------------------------------------------------------
+
+Address $007BD4; original source lines 11604..11604
+; Descriptor bit 7 becomes the target's HitBurstEnabled byte (0 or 1).
+
+Address $007BE4; original source lines 11609..11609
+; Burst position is stored as a byte: targetX+4, plus 18 for a nonzero facing, even when its enable flag is zero.
+
+Address $007BF6; original source lines 11616..11616
+; Save the target's coarse X+4, with another +18 when mirrored, for the burst.
+
+Address $007C18; original source lines 11625..11625
+; A successful lane returns immediately; later lanes do not generate additional awards for this pair.
+
+Address $007CC6; original source lines 11722..11732
+; ------------------------------------------------------------------------------
+; PIP COLORS, HUD COLUMNS AND SCORE FIELD OFFSETS
+; WHAT THE PLAYER SEES:
+; Each fighter has six round pips and a separate six-digit score.
+; HOW THE DATA IS REPRESENTED:
+; Three filled colors [1,4,5] precede three empty colors [3,3,3].
+; $7D38 holds pip columns [0,10,20]; $7D3B score cells [40,50,60].
+; $7D3E holds total-score byte offsets [0,3,6], followed by
+; score colors [1,4,5]. The score routine reads columns at -3
+; and colors at +3 relative to the $7D3E base.
+; ------------------------------------------------------------------------------
+
+Address $007CCC; original source lines 11741..11754
+; ------------------------------------------------------------------------------
+; ROUND POINTS: ADD ONE OR TWO AND REDRAW SIX PIPS
+; WHAT THE PLAYER SEES:
+; A successful blow fills point markers beside the attacker's
+; score. One or two markers are earned according to hit class.
+; HOW THE DATA IS REPRESENTED:
+; Add $842 to the current slot's byte in $7D2, wrapping first.
+; A signed-byte clamp maps results 7..127 to 7; $80..$FF
+; remain. Ordinary small nonnegative counts cap at seven,
+; with six glyphs: stored 7 draws six full, high-bit counts
+; draw none under the signed fill test. Filled/empty colors
+; come from the two three-byte groups at $7CC6. Increment
+; zero still redraws; the pending increment is not cleared.
+; ------------------------------------------------------------------------------
+
+Address $007CF0; original source lines 11768..11787
+; ------------------------------------------------------------------------------
+; ROUND PIPS USE A SIGNED BYTE CLAMP AFTER WRAPPED ADDITION
+; WHAT THE PLAYER SEES:
+; Ordinary counts display zero through six filled cells;
+; a two-point award from five can store seven with six full.
+; HOW THE DATA IS REPRESENTED:
+; Add pending increment modulo 256. Signed results >=7
+; become 7: bytes 7..127 clamp, while $80..$FF remain.
+; Each index 0..5 is compared with the stored count as a
+; signed byte. High-bit counts therefore draw zero filled
+; cells in the bounded arbitrary-byte model. Zero increment
+; still redraws; the increment is retained and no score
+; latch is consulted. Reviewed paths preserve D0-D7/A0-A6.
+; ------------------------------------------------------------------------------
+; R35 LIVE FIVE-PLUS-TWO: red AI slot 1 has 5, D0.B=2, D2.W=1
+; and A0=$7D2 immediately before this instruction. ADD/CMPI/BLT
+; execute exactly once; only Chip RAM byte $7D3 changes 5 -> 7.
+; The class-two attack is pose $14/index 3 at geometry 6. Numeric
+; score 1800 -> 2600 is separate from its graphic selector 2.
+; This proves the shared AI path, not a human-at-five witness.
+
+Address $007CF4; original source lines 11789..11789
+; Signed byte clamp. The normal small nonnegative point counts cap at seven; arbitrary high-bit values do not obey an unsigned cap.
+
+Address $007CFC; original source lines 11792..11819
+; One R31 scoring run naturally observes white at five and then
+; six round points, not five plus a two-point award. This seven
+; store remains a source-derived contract in this round; no new
+; R31 dispatch or before/after saturation capture is claimed.
+; Historical R21-R30 coverage already visited this instruction.
+; R34's four fixed continuations from a genuine five-point white
+; checkpoint never dispatch the class-two branch $7AF4 or this
+; seven-point store. The observed 5 -> 6 is not a 5+2 proof.
+; ------------------------------------------------------------------------------
+; R35 STATIC BOUNDARY: THE POINT ADDITION PRECEDES THIS STORE
+; For old points 5 and pending increment 2, ADD.B at $7CF0
+; has ALREADY stored 7. The signed comparison sees equality,
+; so BLT at $7CFA falls through. A pre-$7CFC checkpoint must
+; therefore contain 7, not 5, for that ordinary five-plus-two case.
+; This instruction writes 7 again: an idempotent store. Equal
+; before/after RAM does not prove it was skipped; dispatch evidence
+; is needed. To establish 5+2, also retain the pre-add count and
+; pending increment. This store-to-$7D02 interval alone is not
+; the five-to-seven transition. Six visible pips remain separate.
+; ------------------------------------------------------------------------------
+; R35 LIVE IDEMPOTENT STORE: the isolated next instruction is
+; this MOVE.B, dispatched exactly once before pre-$7D02. All
+; 2097152 Chip RAM bytes remain equal because points are already 7.
+; CPU/device state still advances. A 25-frame successor paints
+; six full red pips and reaches mode 3 on the next round check.
+; Neither arbitrary counts above 7 nor human 5+2 is claimed.
+; R26 gap 31: normal_candidate (1 instruction(s)); zero dispatches in the
+; R21-R25 union. See docs/unvisited-regions.md.
+
+Address $007D12; original source lines 11827..11830
+; R34's 25-frame successor to the authentic hit executes the
+; $7D24 HUD paint call six times and the $7D36 return once.
+; The intervening complete frames can change other drawing state;
+; only the earlier zero-frame score/point stores are isolated.
+
+Address $007D20; original source lines 11835..11835
+; HudTextColor is left at the last cell's selected color; it is not restored with the CPU registers.
+
+Address $007D24; original source lines 11838..11838
+; Six calls repaint glyph $0C in both buffers; the separate glyph helper defines byte replacement and color-plane behavior.
+
+Address $007D44; original source lines 11862..11877
+; ------------------------------------------------------------------------------
+; SCORE AWARD: PACKED BCD HUNDREDS AND SIX DECIMAL DIGITS
+; WHAT THE PLAYER SEES:
+; The current fighter's total score changes and its six-digit
+; display is redrawn with leading zeros suppressed.
+; HOW THE DATA IS REPRESENTED:
+; $83C is a packed-BCD increment in hundreds of points. A
+; nonzero $7D5 latch suppresses a repeated award until cleared.
+; Add to low round-score byte $846[slot], then carry into the
+; corresponding high byte $843[slot], using ABCD instructions.
+; Cumulative totals at $7D6 are three BCD bytes per fighter.
+; Add to the middle byte and carry into the first; the last
+; byte's two decimal digits are untouched by these awards.
+; Example: $02 adds 200 actual points, while $10 adds 1000.
+; Each nibble becomes a glyph; the final digit is always drawn.
+; ------------------------------------------------------------------------------
+
+Address $007D46; original source lines 11880..11880
+; A nonzero latch skips both arithmetic and HUD drawing. An active zero award leaves the latch zero and still redraws.
+
+Address $007D4E; original source lines 11883..11883
+; D5 is not in this save mask; the active six-digit path returns D5.W=0, unlike the early latch-return path.
+
+Address $007D60; original source lines 11890..11903
+; ------------------------------------------------------------------------------
+; SCORE AWARD: TWO INDEPENDENT PACKED-BCD CHAINS
+; WHAT THE PLAYER SEES:
+; Pending byte $01 adds 100 points; $50 adds 5000 points.
+; The six-digit HUD redraws with leading blanks and a final digit.
+; HOW THE DATA IS REPRESENTED:
+; Add the pending BCD byte to the selected round low byte,
+; then propagate X into its high byte. Reset CCR before doing
+; the same to the first two bytes of the three-byte total.
+; CLR.W D4 preserves X between each pair of ABCD operations.
+; The total's last byte is unchanged. There is no saturation
+; or retained carry after the high byte: valid four-digit
+; hundreds wrap modulo 10000. Invalid BCD is not validated.
+; ------------------------------------------------------------------------------
+
+Address $007DDC; original source lines 11944..11944
+; HUD blank is eight-row-font index $0A; the five-row initials font uses blank index $10.
+
+Address $007DF8; original source lines 11955..11955
+; At the last of six positions, paint the actual low nibble even when all preceding digits were blanked.
+
+Address $007E18; original source lines 11968..11975
+; ------------------------------------------------------------------------------
+; AWARD WRAPPER: PRESERVE PENDING SCORE AND DUPLICATE LATCH
+; Push $83C and $7D5, clear the latch, call $7D44, then restore
+; both bytes. Used by the bonus code's call at $BB40. Each byte
+; push/pop through A7 uses the 68000 stack's alignment behavior.
+; ------------------------------------------------------------------------------
+; The wrapper restores pending/latch bytes after the forced award; it does not undo accumulated scores.
+

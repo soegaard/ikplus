@@ -1,0 +1,154 @@
+{
+  "schema": "ikplus-bonus-plan-r24-v1",
+  "stage": "R24",
+  "run_order": [
+    "late-wait-before",
+    "late-wait-after",
+    "zero-initial-wait",
+    "early-explosion-before",
+    "early-explosion-after",
+    "success-ready",
+    "award-before",
+    "award-after",
+    "turn-finish"
+  ],
+  "runs": {
+    "late-wait-before": {
+      "snapshot": "runtime/checkpoints/bomb-entry.vasnap",
+      "snapshot_sha256": "e8513d2f2bcfc8f9927c2991b0c8e10776233bafbebba0396cd02bc9f726c624",
+      "start_frame": 13918,
+      "start_pc": "0x00C5AC",
+      "depends_on": null,
+      "input_script": "runtime/late-bomb/inputs/late-gates.keys",
+      "frames": 6000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00CB14"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint"
+    },
+    "late-wait-after": {
+      "snapshot": "runtime/late-bomb-evidence/late-wait-before/final.vasnap",
+      "snapshot_sha256": "8863a07861cc34f2a5062d64ea15e788afd2e8ecb491719dcd3116beaf6de1b4",
+      "start_frame": 17560,
+      "start_pc": "0x00CB14",
+      "depends_on": "late-wait-before",
+      "input_script": "runtime/late-bomb/inputs/after-wait-clear.keys",
+      "frames": 1,
+      "sample_every": 25,
+      "break_at": [
+        "0x00CB18"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint"
+    },
+    "zero-initial-wait": {
+      "snapshot": "runtime/late-bomb-evidence/late-wait-after/final.vasnap",
+      "snapshot_sha256": "dc87d3ee49c621bb2be6344de68684535e3ec10f8937b36c6a236a3a55132aa5",
+      "start_frame": 17560,
+      "start_pc": "0x00CB18",
+      "depends_on": "late-wait-after",
+      "input_script": "runtime/late-bomb/inputs/after-wait-clear.keys",
+      "frames": 1000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00CA7A"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint"
+    },
+    "early-explosion-before": {
+      "snapshot": "runtime/checkpoints/bomb-entry.vasnap",
+      "snapshot_sha256": "e8513d2f2bcfc8f9927c2991b0c8e10776233bafbebba0396cd02bc9f726c624",
+      "start_frame": 13918,
+      "start_pc": "0x00C5AC",
+      "depends_on": null,
+      "input_script": "runtime/late-bomb/inputs/late-gates.keys",
+      "frames": 6000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00CC44"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint"
+    },
+    "early-explosion-after": {
+      "snapshot": "runtime/checkpoints/bomb-entry.vasnap",
+      "snapshot_sha256": "e8513d2f2bcfc8f9927c2991b0c8e10776233bafbebba0396cd02bc9f726c624",
+      "start_frame": 13918,
+      "start_pc": "0x00C5AC",
+      "depends_on": null,
+      "input_script": "runtime/late-bomb/inputs/late-gates.keys",
+      "frames": 6000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00CC4A"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint"
+    },
+    "success-ready": {
+      "snapshot": "runtime/checkpoints/bomb-entry.vasnap",
+      "snapshot_sha256": "e8513d2f2bcfc8f9927c2991b0c8e10776233bafbebba0396cd02bc9f726c624",
+      "start_frame": 13918,
+      "start_pc": "0x00C5AC",
+      "depends_on": null,
+      "input_script": "runtime/late-bomb/inputs/success.keys",
+      "frames": 6000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00C6C8"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint"
+    },
+    "award-before": {
+      "snapshot": "runtime/checkpoints/bomb-entry.vasnap",
+      "snapshot_sha256": "e8513d2f2bcfc8f9927c2991b0c8e10776233bafbebba0396cd02bc9f726c624",
+      "start_frame": 13918,
+      "start_pc": "0x00C5AC",
+      "depends_on": null,
+      "input_script": "runtime/late-bomb/inputs/success.keys",
+      "frames": 6000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00C6D8"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint"
+    },
+    "award-after": {
+      "snapshot": "runtime/checkpoints/bomb-entry.vasnap",
+      "snapshot_sha256": "e8513d2f2bcfc8f9927c2991b0c8e10776233bafbebba0396cd02bc9f726c624",
+      "start_frame": 13918,
+      "start_pc": "0x00C5AC",
+      "depends_on": null,
+      "input_script": "runtime/late-bomb/inputs/success.keys",
+      "frames": 6000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00C6DC"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint"
+    },
+    "turn-finish": {
+      "snapshot": "runtime/checkpoints/bomb-entry.vasnap",
+      "snapshot_sha256": "e8513d2f2bcfc8f9927c2991b0c8e10776233bafbebba0396cd02bc9f726c624",
+      "start_frame": 13918,
+      "start_pc": "0x00C5AC",
+      "depends_on": null,
+      "input_script": "runtime/late-bomb/inputs/success.keys",
+      "frames": 6000,
+      "sample_every": 25,
+      "break_at": [
+        "0x00C7C2"
+      ],
+      "resume_breakpoints": false,
+      "expected_finish": "breakpoint"
+    }
+  },
+  "interpretation": "Ordinary joystick replays in the unchanged R21 observation runner. Seven runs restore the original bomb-entry checkpoint; two continuations restore their declared parent final snapshots. Separate experiments repeat parts of a turn, so summed frames are workload rather than unique gameplay time.",
+  "fixture_runs": []
+}

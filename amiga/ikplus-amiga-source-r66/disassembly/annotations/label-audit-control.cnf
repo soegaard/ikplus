@@ -1,0 +1,116 @@
+; R15 systematic control-label audit. Internal stages only; no CODE/PTRS changes.
+
+LABEL ResetRestartRoundState $000AEA
+LABEL EnterModeDispatchAfterStartup $000B0E
+LABEL WriteNextRestartExceptionVector $000B22
+LABEL CheckRoundResultsMode $000B62
+LABEL CheckPauseMode $000B76
+LABEL CheckHighScoreMode $000B86
+LABEL CheckShieldBonusMode $000B9C
+LABEL CheckBombBonusMode $000BBC
+LABEL CheckTitleMode $000BDA
+LABEL CallTitlePresentationFromModeDispatch $000BE0
+LABEL RepeatAfterUnmatchedGameMode $000BEA
+LABEL JoinNonTitleVBlankRestart $00108A
+LABEL ClearVBlankServiceForRestart $00108C
+LABEL AdvanceBonusImpactCooldown $00113E
+LABEL JoinVBlankAfterHudBlink $0011A8
+LABEL ClearNextStartupColorRegister $001838
+LABEL UpdateContinuingFightRound $001E5C
+LABEL DrawFightFrameWithoutAuxiliaryText $001E74
+LABEL EvaluateContactsAfterFightFrame $001E86
+LABEL ReturnFightRoundStep $001EA0
+LABEL UpdateResultSceneMessageInFrame $001EC8
+LABEL GateAuxiliaryMessageInFightFrame $001ECE
+LABEL DrawColor15AuxiliaryBeforeShadows $001F08
+LABEL FilterShadowsAfterAuxiliaryGate $001F0E
+LABEL PublishFightFrameWithMessage $001F14
+LABEL GateTitleParticleRasterAdvance $002BF0
+LABEL GateTitleLateParticleWork $002C0C
+LABEL SelectTitleLateParticlePalette $002C20
+LABEL PublishTitleUpperParticlePalette $002C3A
+LABEL FinishTitleParticleStage $002C4C
+LABEL ReturnTitleParticleStage $002C52
+LABEL ReturnTitleParticleFinishStage $004E34
+LABEL ReturnTitlePuzzleStripStage $00546E
+LABEL ReturnTitlePuzzleRightStep $0054B2
+LABEL ReturnTitlePuzzleLeftStep $005502
+LABEL ReturnTitlePuzzleUpStep $005550
+LABEL ReturnTitlePuzzleDownStep $0055A2
+LABEL ReturnTitlePuzzleHoldStage $0055BA
+LABEL ReturnTitlePuzzleColorCycle $0055D8
+LABEL ReturnTitleCardSplitStage $00562C
+LABEL ReturnTitleCardHorizontalShift $0056A8
+LABEL PrepareNextPauseFighter $005B6E
+LABEL CheckNextPauseMoveBoundary $005BE8
+LABEL AdvancePauseScriptSlot $005C42
+LABEL AnimateNextPauseFighter $005C4E
+LABEL CheckPauseExitAfterFrame $005C78
+LABEL RestoreNextPausedFighter $005C9C
+LABEL AdvancePostRoundResetSlot $005E8E
+LABEL PrepareNextRankedHumanFlag $0060EC
+LABEL ReturnRoundContinuationResult $00623A
+LABEL ClearNextRoundFighterCounters $00625A
+LABEL CheckSecondInactivePlayerMarker $0062BE
+LABEL CheckRoundHumanPresence $0062D0
+LABEL ClearNextDemoTotalScoreByte $0062EA
+LABEL InitializeNextRoundClock $006308
+LABEL ConfigureAiBeforeBonusCheck $00632E
+LABEL CommitNextBonusMode $006356
+LABEL PrepareOrdinaryNextFight $006394
+LABEL ReturnRoundCycleAdvance $0063AA
+LABEL CountNextHumanFlag $0063DC
+LABEL PackNextHumanFlagLowBit $0063E8
+LABEL StoreInitialFighterFacing $006444
+LABEL PublishSingleFightFrame $006564
+LABEL DrawHeldFrameWithoutAuxiliaryText $00657C
+LABEL CheckSceneHoldAfterFrame $006598
+LABEL ScanNextFightSpeedKey $00671A
+LABEL CheckAlternateSceneAccentKey $006750
+LABEL SetKeyboardCiaToggleAndClearBit1 $006792
+LABEL StoreToggledLateRasterGray $006830
+LABEL StoreMessageSpeakerPoseBias $006904
+LABEL CheckOneHumanStartKey $0069F8
+LABEL SelectHumanOrDemoStatusText $006B5E
+LABEL SetNormalStatusTextColumn $006B7A
+LABEL SelectBlinkingPauseStatusText $006B80
+LABEL BeginFiveCharacterStatusText $006B9C
+LABEL DrawNextStatusTextCharacter $006B9E
+LABEL DrawRoundTimeDigits $006BE8
+LABEL DrawSelectedHudBadgeBothBuffers $006C4C
+LABEL CheckNextPlayerMarkerBlink $006C8E
+LABEL DrawBlinkOffPlayerMarker $006CBC
+LABEL AdvancePlayerMarkerBlinkSlot $006CC2
+LABEL DrawSelectedPlayerMarkerBothBuffers $006CFA
+LABEL LoadMirroredTurnCorrectedHumanMove $006E24
+LABEL ReturnHumanMoveTranslation $006E5C
+LABEL OffsetNormalActingFighterReferenceX $00742C
+LABEL StoreActingFighterReferenceX $007430
+LABEL OffsetNormalOtherFighterReferenceX $007452
+LABEL StoreOtherFighterReferenceX $007456
+LABEL PackFighterPairGeometryBits $007470
+LABEL StoreFighterPairDistanceMagnitude $007498
+
+
+
+
+
+COMMENT $000B0E Shared startup/restart tail; the title-entry wrapper also branches here.
+COMMENT $00108A Non-title restart joins through this preserved NOP.
+COMMENT $0011A8 Shared post-blink join retains both original NOPs.
+COMMENT $001838 D1=15 makes sixteen CLR.W stores to COLOR00..COLOR15.
+COMMENT $002BF0 An admitted raster increment returns before the timer-300 redirection test.
+COMMENT $002C3A Publish eight full palette words to RAM and COLOR08..COLOR15.
+COMMENT $002C4C The initial signed tick test reaches this only for ticks >450.
+COMMENT $00546E The earlier ANDI.W #0 keeps its following BNE untaken; its target remains
+COMMENT $00546E this shared exit.
+COMMENT $005C42 Finish one script-selection visit; the later loop advances animations
+COMMENT $005C42 separately.
+COMMENT $00623A Common return for both continuation (D0.W=1) and completion (D0.W=0).
+COMMENT $006598 The foreground polls this hold byte; it does not decrement it here.
+COMMENT $00671A Scan five speed-key bytes from index 4 down to 0.
+COMMENT $006750 Raw key $09 is a second route to the same accent-color cycling stage as $66.
+COMMENT $006792 Software toggle 1 accompanies clearing CIAA_PRA bit 1.
+COMMENT $006B9C Fixed five-character status string; no terminator scan.
+COMMENT $006E24 Ordinary map selection uses facing XOR turn-input flags; context-map
+COMMENT $006E24 selection differs.

@@ -1,0 +1,375 @@
+; R41 current explanation of sampled effects and the music interpreter.
+; Comments only: no labels, boundaries, instructions or stored data.
+; Detailed derivations remain in the music/effect research reports.
+
+
+BANNER $00114A COUNT DOWN THE ONE SHARED DELAYED EFFECT
+BANNER $00114A DelayedSoundTicks and DelayedSoundId form one mutable pair. Only eligible
+BANNER $00114A active-service VBlanks reach this code. When a nonzero count becomes zero,
+BANNER $00114A request the stored effect ID. The ID is retained after expiry.
+
+COMMENT $001156 Test the decremented byte. A count of one expires on this visit.
+
+COMMENT $001160 Promotion already ran earlier in this VBlank, so this request waits.
+
+BANNER $001228 COPPER-TIMED HANDOFF OF A SAMPLED EFFECT
+BANNER $001228 Each display Copper list requests this interrupt three times.
+BANNER $001228 CopperAudioPhase selects the stop, start and finish stages. With no active
+BANNER $001228 request, only the phase word changes. Every path restores registers and
+BANNER $001228 returns with RTE.
+
+COMMENT $001238 Compare the phase as a signed word: 1 starts the sample, positive values
+COMMENT $001238 above 1 finish it, and zero or a negative value uses the first stage.
+
+COMMENT $001252 First stage silences AUD3 and clears its interrupt and DMA bits. It keeps
+COMMENT $001252 the active request, effect owner and completion count.
+
+BANNER $001276 START THE ACTIVE EFFECT AT COPPER PHASE 1
+BANNER $001276 Require a nonzero active request, store completion count 2, then program
+BANNER $001276 audio channel 3 from the active effect ID. The active request and ID remain
+BANNER $001276 for the later Copper stage.
+
+BANNER $001292 FINISH THE LATER COPPER EFFECT STAGE
+BANNER $001292 Require a nonzero active request. Completion count 1 skips another
+BANNER $001292 programming call; every other value programs the sample again. Then clear
+BANNER $001292 active ID and active request. The audio interrupt later releases ownership
+BANNER $001292 of channel 3.
+
+COMMENT $00129C Only count 1 skips the second programming call.
+
+COMMENT $0012AE Clear active ID before active request. This does not clear channel
+COMMENT $0012AE ownership.
+
+COMMENT $0012BA Increment the phase word on every Copper-interrupt path.
+
+BANNER $0012CC AUDIO CHANNEL 3 COMPLETION INTERRUPT
+BANNER $0012CC Save D0-D2. If the AUD3 request bit is absent, acknowledge and return.
+BANNER $0012CC Otherwise acknowledge, perform the fixed memory reads, and decrement the
+BANNER $0012CC completion count. Only 2 becoming 1 keeps the effect active. Every other
+BANNER $0012CC result stops AUD3 and clears Audio3EffectActive.
+
+COMMENT $0012D0 Keep the original ANDI.W read/modify/write at INTREQR. Its AUD3 bit is also
+COMMENT $0012D0 the gate for the completion work.
+
+COMMENT $0012E4 DBF starts at 12, so this performs 13 fixed longword reads. The reads do not
+COMMENT $0012E4 define a time unit.
+
+BANNER $0012F2 DECREMENT THE EFFECT COMPLETION COUNT
+BANNER $0012F2 Incoming 2 becomes 1 and keeps channel ownership. Incoming 0 wraps to $FFFF;
+BANNER $0012F2 it and every other result take the stop path.
+
+COMMENT $001300 Stop AUD3, install the safe one-word sample, and clear the effect owner.
+COMMENT $001300 Volume, request latches, active ID and Copper phase are retained.
+
+COMMENT $001318 Write the address of Audio3StopSample, not the longword stored there.
+
+COMMENT $00132E Acknowledge AUD3 on both the serviced and unserviced paths, then RTE.
+
+BANNER $00133C SERVICE MUSIC FROM VBLANK
+BANNER $00133C The optional timing gate runs before the playback-enable test. With nonzero
+BANNER $00133C TimingAdjustment, increment the skip byte. A signed result of 6 or more
+BANNER $00133C clears it and skips this call. Otherwise, enabled music steps all four
+BANNER $00133C voices. These are service calls, not measured seconds.
+
+COMMENT $001344 No nonzero producer for TimingAdjustment is established in this program.
+
+COMMENT $00134E BLT is signed; incremented values $80..$FF also pass this gate.
+
+BANNER $001358 CHECK WHETHER MUSIC MAY ADVANCE
+BANNER $001358 Zero returns without changing any voice state. Nonzero calls
+BANNER $001358 StepAllMusicChannels. Enabling music does not reset voices.
+
+BANNER $001368 STOP ALL FOUR AUDIO CHANNELS
+BANNER $001368 Write volume 0 and period 1 to AUD0..AUD3, clear their interrupt-enable and
+BANNER $001368 DMA bits, then clear MusicPlaybackEnabled. Voice records, samples and
+BANNER $001368 pending effect requests remain in memory.
+
+BANNER $0013BE ENABLE MUSIC SERVICE
+BANNER $0013BE Set MusicPlaybackEnabled to 1 and MusicVolumeScale to 15. Do not reset the
+BANNER $0013BE skip counter or any of the four voice records.
+
+BANNER $0013CC RESET AUDIO-3 HARDWARE AND ITS INTERRUPT VECTOR
+BANNER $0013CC Silence and stop AUD3, clear its interrupt enable, and install
+BANNER $0013CC Audio3SampleInterrupt at vector $70. This routine does not clear pending
+BANNER $0013CC IDs, Copper phase, delayed sound state, completion count or the software
+BANNER $0013CC owner word.
+
+COMMENT $0013EC Install the level-4 vector address $12CC; this is a data write, not code
+COMMENT $0013EC modification.
+
+BANNER $0013F6 DISPATCH FIGHTER POSE SOUNDS
+BANNER $0013F6 When effects are enabled, visit fighter slots 2, 1 and 0. Only a changed
+BANNER $0013F6 visible pose is sent to the pose-sound tables. All three fighters share one
+BANNER $0013F6 immediate effect choice and one delayed pair.
+
+BANNER $001410 CHECK ONE FIGHTER FOR A POSE CHANGE
+BANNER $001410 Compare current pose with the saved sound pose, then save the current pose.
+BANNER $001410 On a change, copy the current frame flags and run the table selector.
+
+COMMENT $001426 Save the pose before testing whether that pose selects a sound.
+
+COMMENT $00144C Slots are visited 2, 1, 0. The last nonnegative immediate ID wins.
+
+
+BANNER $0014E6 SELECT SOUND DATA FOR ONE CHANGED POSE
+BANNER $0014E6 Find the pose among 17 rows. A hit made by this fighter uses contact data.
+BANNER $0014E6 Otherwise a nonzero hit class uses reaction data. The remaining path
+BANNER $0014E6 requires any frame bit in mask $4D and uses movement data. An immediate ID
+BANNER $0014E6 and a delayed pair are separate results.
+
+COMMENT $001506 FighterHitThisPass selects the contact-sound arrays for the attacker.
+
+COMMENT $00152E A positive delay replaces the shared delayed pair before the immediate-ID
+COMMENT $00152E test.
+
+COMMENT $001542 A target already in a hit class uses the reaction-sound array.
+
+COMMENT $00155C With no contact or reaction, test the current animation-frame flags.
+
+COMMENT $001560 Mask $4D means any of priority, reversible, hold or threat is enough.
+
+COMMENT $001580 This delayed pair can come from a different fighter than the final immediate
+COMMENT $001580 ID.
+
+BANNER $00159A REQUEST ONE SAMPLED EFFECT
+BANNER $00159A Mask D1.W to five bits, reject IDs 18..31, and require effects enabled.
+BANNER $00159A Foreground code and VBlank code use separate one-entry latches. A later
+BANNER $00159A request overwrites the selected latch; neither latch is a queue. Rejected
+BANNER $00159A input leaves any earlier pending request unchanged.
+
+COMMENT $0015AE Any nonzero InVBlankService value selects the interrupt-side latch.
+
+COMMENT $0015B6 Store interrupt-side ID first, then its pending word. The pair is not
+COMMENT $0015B6 atomic.
+
+COMMENT $0015C8 Store foreground ID first, then its pending word. This overwrites one slot.
+
+BANNER $0015E6 PROMOTE AT MOST ONE PENDING EFFECT
+BANNER $0015E6 The foreground latch has priority. If it is empty, try the VBlank latch.
+BANNER $0015E6 Copy the chosen ID to active state, clear that pending word, and mark audio
+BANNER $0015E6 channel 3 as effect-owned. Then clear AUD3 interrupt and DMA bits. With
+BANNER $0015E6 neither request, active pending becomes zero but other state remains.
+
+BANNER $001614 FOREGROUND LATCH EMPTY: TRY THE VBLANK LATCH
+BANNER $001614 A pending VBlank request is promoted exactly like a foreground request. An
+BANNER $001614 unselected request remains pending for a later VBlank.
+
+BANNER $00162C PROGRAM THE ACTIVE PCM EFFECT ON AUDIO CHANNEL 3
+BANNER $00162C IDs 0..17 select start/end offsets in the effect sample bank. Convert the
+BANNER $00162C byte extent to an even word count, choose a period from game mode and
+BANNER $00162C random/tick state, write volume 64, then enable AUD3 interrupts and DMA. The
+BANNER $00162C numeric effect ID is not an audible name.
+
+COMMENT $00163C An invalid masked ID clears active pending and main pending only. It writes
+COMMENT $00163C no audio register and leaves the VBlank latch available.
+
+BANNER $001648 WRITE SAMPLE ADDRESS, LENGTH, PERIOD AND VOLUME
+BANNER $001648 Start/end offsets are relative to EffectSampleData. The source keeps the
+BANNER $001648 original even-address and even-word-length rules. Mode 7 uses a fixed
+BANNER $001648 period; mode 5 uses bonus count and tick; other modes consume two random
+BANNER $001648 bytes.
+
+COMMENT $00167A Five IDs lose two stored tail bytes because of the original word-length
+COMMENT $00167A rule.
+
+COMMENT $00169C Zero-extend BonusSpawnCount before computing the mode-5 period word.
+
+COMMENT $0016D2 Write the selected period and volume 64 to AUD3.
+
+COMMENT $0016E0 $8400 enables the AUD3 interrupt bit; $8208 enables master DMA and AUD3 DMA.
+
+COMMENT $0016F0 Scratch registers are D0-D4 and A6. This routine does not save them.
+
+BANNER $00D284 STEP THE FOUR MUSIC VOICES
+BANNER $00D284 Select one 62-byte state record and one hardware audio channel at a time.
+BANNER $00D284 D1.W is the DMA-enable command; D5.W is the matching DMA-clear mask. When a
+BANNER $00D284 sampled effect owns AUD3, voice 3 still advances in software, but its
+BANNER $00D284 address, length, period and volume writes go to dummy RAM.
+
+BANNER $00D2E6 ROUTE MUSIC VOICE 3 AWAY FROM AUD3 DURING AN EFFECT
+BANNER $00D2E6 Use the dummy register block at $FAF4 and remove channel bit 3 from the DMA
+BANNER $00D2E6 commands. The voice record continues to advance. Returning ownership later
+BANNER $00D2E6 selects real AUD3 again; no state is copied back and no sample is restarted
+BANNER $00D2E6 automatically.
+
+COMMENT $00D2EC $8200 still writes the real DMACON master-set bit, but not AUD3 DMA.
+
+BANNER $00D308 STEP ONE MUSIC VOICE
+BANNER $00D308 A0 points to a 62-byte voice record. A2 points to AUDx registers or the
+BANNER $00D308 voice-3 dummy block. D1/D5 carry this channel's DMA commands. A nonzero
+BANNER $00D308 bypass word returns. Otherwise duration chooses event decode, note finish,
+BANNER $00D308 attack-to-loop switch, or an ordinary continuing update. Pitch slide,
+BANNER $00D308 modulation and volume envelope are separate later stages.
+
+COMMENT $00D310 A nonzero bypass word returns without advancing the voice or writing audio.
+COMMENT $00D310 All four stored bypass words are zero; no writer is identified here.
+
+BANNER $00D312 VOICE DURATION AND SAMPLE-PHASE ORDER
+BANNER $00D312 Duration 0 decodes the next event. Duration 1 finishes the note before
+BANNER $00D312 sample phase is tested. Only a larger duration can switch phase 3 from
+BANNER $00D312 attack data to loop data. Continuing paths decrement duration, then update
+BANNER $00D312 slide, modulation and envelope. Duration units are eligible voice services,
+BANNER $00D312 not fixed wall-clock time.
+
+COMMENT $00D31C Duration 1 has priority over phase 3, so a two-unit note never installs its
+COMMENT $00D31C loop here.
+
+BANNER $00D356 APPLY A PERIOD SLIDE
+BANNER $00D356 Slide mode 0 is off. Mode 1 adds the step; every other nonzero mode
+BANNER $00D356 subtracts it. Word arithmetic wraps before an unsigned limit check. On the
+BANNER $00D356 stopping case, clamp to the limit and clear the slide mode.
+
+COMMENT $00D370 For subtraction, equality clamps and stops; only a value above the limit
+COMMENT $00D370 continues.
+
+COMMENT $00D37C For addition, equality continues; only an unsigned overshoot clamps and
+COMMENT $00D37C stops.
+
+COMMENT $00D382 Store the limit as the current period and disable the slide.
+
+BANNER $00D388 APPLY PITCH MODULATION AFTER THE SLIDE
+BANNER $00D388 Phase 0 is off. A nonzero countdown only decrements. At zero, reload it and
+BANNER $00D388 change the period: phases 1/2 subtract, phases 3/4 add, then phase 5 wraps
+BANNER $00D388 to 1. The result accumulates in the same current-period word as the slide.
+
+COMMENT $00D398 A countdown of one becomes zero without changing the period on this call.
+
+COMMENT $00D3D8 Only an increment that reaches phase 5 wraps to phase 1.
+
+COMMENT $00D3DE Write the new period only when slide or modulation marked it changed.
+
+BANNER $00D3F0 APPLY THE VOICE VOLUME ENVELOPE
+BANNER $00D3F0 The envelope is a word stream. Marker $00FF holds the previous value without
+BANNER $00D3F0 advancing the cursor. Otherwise consume the current word. Multiply by
+BANNER $00D3F0 MusicVolumeScale, take the scaled low-word bits, and write the result to the
+BANNER $00D3F0 channel volume register.
+
+COMMENT $00D3F4 Read the previous envelope word before checking for the hold marker.
+
+BANNER $00D406 SCALE AND WRITE THE ENVELOPE VALUE
+BANNER $00D406 MULU uses unsigned words. Shift only D0.W right four and mask with $7F.
+BANNER $00D406 Store the possibly unchanged cursor, so a hold marker is tested again later.
+
+COMMENT $00D408 The word-sized shift and mask do not clear D0's upper product word.
+
+BANNER $00D418 START THE ATTACK PART OF A TWO-PART SAMPLE
+BANNER $00D418 Set sample phase 3, write attack address and length, enable this channel's
+BANNER $00D418 DMA bits, then apply the first envelope value.
+
+BANNER $00D430 SWITCH FROM ATTACK DATA TO LOOP DATA
+BANNER $00D430 Write loop address and length, decrement duration, and set phase 1. Then
+BANNER $00D430 continue with pitch and envelope work. This path does not write a new
+BANNER $00D430 DMA-enable command.
+
+BANNER $00D448 DECODE NOTES, RESTS AND MUSIC COMMANDS
+BANNER $00D448 Words above 100 are periods followed by a duration. Words at or below 100
+BANNER $00D448 are treated as byte offsets into a command table. The valid command offsets
+BANNER $00D448 are $00,$04,...,$28; they are not command numbers. Patterns therefore
+BANNER $00D448 describe playback rather than storing recorded audio.
+
+COMMENT $00D452 The <=100 gate is wider than the valid command-table offsets and checks no
+COMMENT $00D452 alignment.
+
+COMMENT $00D462 A new note stores encoded duration minus one and returns to onset handling.
+COMMENT $00D462 It does not apply slide or modulation on this call.
+
+COMMENT $00D470 Copy word +62 to unresolved word +60. The source is the next voice's bypass
+COMMENT $00D470 word, or the final zero sentinel. No reader of +60 is identified.
+
+COMMENT $00D47E Reset an active modulation phase to 1. Keep its countdown and the slide
+COMMENT $00D47E delay.
+
+BANNER $00D484 START A NOTE WITH DIRECT OR ATTACK/LOOP SAMPLE DATA
+BANNER $00D484 Mode 0 enables DMA and applies the envelope to the sample already loaded. A
+BANNER $00D484 nonzero mode starts attack data at phase 3. A later service with duration
+BANNER $00D484 greater than one installs the loop data. These are CPU programming stages,
+BANNER $00D484 not sample-completion callbacks.
+
+BANNER $00D49A DECODE A REST EVENT
+BANNER $00D49A Store duration minus one, commit the event cursor, restart the envelope,
+BANNER $00D49A perform the same +62-to-+60 unresolved copy, and write volume zero. A rest
+BANNER $00D49A does not disable DMA or clear slide/modulation state.
+
+COMMENT $00D4AC This is the same unresolved following-record copy used by note onset.
+
+COMMENT $00D4B2 Mute the channel by volume only; DMA and sample-phase fields remain.
+
+COMMENT $00D4DA The finishing service decrements duration to zero, then still updates pitch
+COMMENT $00D4DA and envelope.
+
+BANNER $00D4E2 DISPATCH A MUSIC CONTROL COMMAND
+BANNER $00D4E2 D0.W is used directly as a byte offset into eleven longword pointers. There
+BANNER $00D4E2 is no alignment check and no check against the table's 44-byte size. The
+BANNER $00D4E2 unchanged loaded sequences do not select commands $00,$18,$24 or $28.
+
+COMMENT $00D4E8 Index the pointer table with the unscaled byte offset in D0.W.
+
+COMMENT $00D4EC Jump to the selected handler; this is a tail dispatch.
+
+BANNER $00D4EE MUSIC COMMAND POINTER TABLE
+BANNER $00D4EE The eleven entries correspond to byte offsets $00 through $28 in steps of
+BANNER $00D4EE four. Commands can select an instrument, advance a pattern, set envelope,
+BANNER $00D4EE set or clear pitch effects, create a rest, or change CIAA port bit 1. Most
+BANNER $00D4EE setup commands continue decoding in the same voice service.
+
+BANNER $00D51A COMMAND $00: RETURN WITHOUT COMMITTING THE TEMPORARY CURSOR
+BANNER $00D51A Earlier setup writes remain, but A1 is not saved to the event cursor. The
+BANNER $00D51A unchanged voice sequences do not select this command.
+
+COMMENT $00D51C Return directly to the StepMusicChannel caller.
+
+COMMENT $00D51E Command $24 clears CIAA port bit 1 and continues decoding. It is absent from
+COMMENT $00D51E the unchanged loaded music sequences.
+
+COMMENT $00D52A Command $28 sets CIAA port bit 1 and continues decoding. It is absent from
+COMMENT $00D52A the unchanged loaded music sequences.
+
+BANNER $00D536 COMMAND $04: SELECT AN INSTRUMENT DESCRIPTOR
+BANNER $00D536 Mode 0 writes sample address and length directly to the selected channel. A
+BANNER $00D536 nonzero mode stores attack and loop fields in the voice record. This command
+BANNER $00D536 does not start DMA and continues decoding.
+
+BANNER $00D550 LOAD ATTACK AND LOOP FIELDS FROM A NONZERO-MODE DESCRIPTOR
+BANNER $00D550 Store mode, attack address/length and loop address/length in the voice. The
+BANNER $00D550 original longword copies cross the logical field boundaries. Referenced
+BANNER $00D550 nonzero-mode descriptors use mode 1.
+
+COMMENT $00D558 This longword contains attack length and the high word of loop address.
+
+COMMENT $00D55C This longword contains the low word of loop address and loop length.
+
+COMMENT $00D566 Command $08 reads the next pattern pointer; zero selects the saved restart
+COMMENT $00D566 list.
+
+COMMENT $00D56A A zero pattern pointer is a list terminator, not command word $0000.
+
+BANNER $00D574 ADVANCE TO THE NEXT PATTERN AND KEEP DECODING
+BANNER $00D574 Move the list cursor to the next longword and load that pattern at once. A
+BANNER $00D574 zero pointer reloads the saved list start before dereference. The adjacent
+BANNER $00D574 longword-one trailer is not followed on this path.
+
+COMMENT $00D580 Command $0C stores a new envelope-start pointer and continues decoding.
+
+COMMENT $00D588 Command $10 copies four period-slide words and continues decoding.
+
+COMMENT $00D594 Command $14 copies six modulation words and continues decoding.
+
+COMMENT $00D5A2 The last two command-$14 words are stored at +58 and +60. No decoded
+COMMENT $00D5A2 instruction reads either word; their purpose remains unknown.
+
+COMMENT $00D5AA Command $18 clears period-slide mode and continues decoding. It is absent
+COMMENT $00D5AA from the unchanged loaded music sequences.
+
+COMMENT $00D5BA A zero list pointer advances A1 to the trailer address, then replaces it
+COMMENT $00D5BA from the saved restart pointer before any trailer read.
+
+COMMENT $00D5BC Reload both the mutable list cursor and temporary A1 from the saved list
+COMMENT $00D5BC start.
+
+
+BANNER $00D6CC COMMON MUSIC BOOTSTRAP DATA
+BANNER $00D6CC All four voices start with the event cursor at command $08 and the list
+BANNER $00D6CC cursor at this zero pointer. Command $08 sees zero and reloads each voice's
+BANNER $00D6CC own saved pattern-list start. The adjacent longword 1 is not dereferenced.
+BANNER $00D6CC Voice 3's +62 copy also reads the first zero word here.
+

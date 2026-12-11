@@ -1,0 +1,85 @@
+; ============================================================================
+; IK+ (International Karate Plus), Commodore Amiga — annotated 68000 source
+; Source/reference edition R62
+; ============================================================================
+;
+; WHAT THIS FILE IS
+;   A byte-exact reconstruction of the unpacked Amiga retail program, not
+;   recovered author source. Descriptive labels and comments are reconstructed.
+;   Code and data remain in original address order, including unknown fields.
+;   Addresses are Amiga runtime addresses: file offset = address - $600.
+;   The complete image is 362,496 bytes, loaded at $00000600.
+;
+; WHAT THE PLAYER SEES
+;   Three fighters exchange attacks beside a shore and setting sun. Separate
+;   services animate water, creatures and other background events. Bonus
+;   rounds replace fighting with ball deflection or bomb kicking. The title,
+;   results, score display and sound have their own state and timing.
+;
+; HOW TO READ THE PROGRAM
+;   Start at DispatchGameMode, then follow StepFightRound for normal combat.
+;   Human input or AI selects a move; animation selects a visible pose.
+;   The fight loop draws and publishes before resolving contact. Reactions
+;   therefore appear on a later pass. Video refresh, fight updates and
+;   animation entries are different events; do not call them all "frames".
+;   docs/readers-guide.md gives subject-based routes and a short glossary.
+;   docs/fighting-engine.md explains one fight iteration and its data.
+;   docs/fighter-input-and-animation.md explains moves, poses and flags.
+;   docs/fighter-ai.md explains computer target and move selection.
+;   docs/fighter-contact-and-scoring.md explains contact, reactions and scoring.
+;   docs/fight-hud-feedback-and-shadows.md explains fight presentation.
+;   docs/runtime-state-layout.md explains mutable RAM, array layout and clear ranges.
+;   docs/randomness-and-unresolved-state.md explains shared random state and unknown fields.
+;   docs/residual-and-diagnostic-code.md explains coherent code with no known normal entry.
+;   docs/round-results-and-highscores.md explains standings and score entry.
+;   docs/music-and-sound.md explains sampled effects and music voices.
+;   docs/title-scenery-and-bonus.md explains presentation and ambient systems.
+;   docs/water-and-ambient-scenery.md explains water and each ambient event.
+;   docs/ball-and-shield-bonus.md explains the ball bonus in detail.
+;   docs/bomb-bonus.md explains spawning, fuses, kicks and fragments.
+;   docs/title-animation-and-panels.md explains title masks, particles and panels.
+;   docs/startup-interrupts-and-frames.md explains machine ownership and display timing.
+;   docs/cold-startup-and-data-preparation.md explains cold-only tables and artwork.
+;   docs/shared-low-level-utilities.md documents shared helper contracts.
+;   docs/static-tables-and-assets.md catalogs table counts, units and markers.
+;   docs/naming-and-uncertainty.md explains reconstructed names and their limits.
+;   docs/copper-display-and-palettes.md explains Copper lists and raster colors.
+;   docs/graphics-text-and-packed-art.md explains shared planar drawing and stored artwork.
+;   docs/fighter-drawing-and-restoration.md explains body packets, contact masks and cleanup.
+;   docs/keyboard-input-and-pause.md explains physical input, global commands and pause.
+;   docs/game-modes-and-round-flow.md explains foreground modes and round setup.
+;   docs/messages-and-localization.md explains both message bytecode systems.
+;   docs/subroutine-index.md and docs/control-flow-index.md locate entries.
+;
+; DATA CONVENTIONS
+;   Words/longwords are big-endian. Most fighter fields are parallel
+;   three-byte arrays, indexed by fighter slot 0..2, not large records.
+;   Move ID, animation cursor, pose ID and contact-shape ID are distinct.
+;   Fighter X uses coarse units of two pixels. Bonus objects instead use
+;   split 8.8 positions/velocities; title particles use six fraction bits.
+;   Round points, packed-BCD numerical scores and score graphics are separate.
+;   Graphics are planar; palette/Copper state determines displayed colours.
+;   See docs/data-representation.md for layouts, units and timing gates.
+;
+; STATUS AND EVIDENCE
+;   Local comments describe current understanding; unresolved names say so.
+;   docs/current-status.md separates established behaviour from open questions.
+;   Historical experiments and unsuccessful trials remain in the R35 evidence
+;   baseline. This source edition does not bundle their machine snapshots.
+;   docs/evidence-baseline.json identifies that unchanged archive.
+;   Original disk-check execution remains deferred; its retail call is intact.
+;
+; BUILD AND EDIT
+;   See README.md for assembly and source-only checks. Regeneration also needs
+;   the independently supplied unpacked image and IRA; it is not emulation.
+;   Maintain comments in disassembly/annotations and this introduction in
+;   tools/finish-source.py. Do not edit only the generated listing.
+;   Use tab stops every 8 columns. Preserve operand widths, address comments,
+;   label values and original byte order when improving presentation.
+;
+; AMIGA HARDWARE NAMES
+;   Register names use meithecatte/amiga-includes. Lower-case header symbols
+;   are register offsets; upper-case aliases here are absolute addresses.
+;   Assemble with the Include directory on vasm's include path.
+; ============================================================================
+

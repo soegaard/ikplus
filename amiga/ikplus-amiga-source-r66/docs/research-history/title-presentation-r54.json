@@ -1,0 +1,4562 @@
+{
+  "addresses": [
+    9566,
+    9778,
+    9846,
+    9966,
+    10094,
+    10570,
+    10652,
+    10720,
+    10874,
+    10928,
+    10964,
+    12108,
+    12450,
+    12494,
+    12534,
+    20432,
+    20644,
+    20674,
+    20826,
+    21040,
+    21434,
+    21516,
+    21616,
+    21626,
+    21694,
+    21776,
+    21960,
+    22032,
+    22088,
+    22138,
+    22244,
+    22338,
+    22414,
+    22736,
+    22802,
+    22848,
+    22884,
+    22900,
+    23010,
+    23102,
+    23162,
+    23238,
+    23282
+  ],
+  "new_rendered_comment_lines": 322,
+  "new_revision": "R55",
+  "note": "Exact R54 comments replaced by the R55 title-presentation editorial authority.",
+  "old_listing_comments": {
+    "$00255E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE HISTORY STORAGE: CLEAR NORMAL FRAMES AND ONE EXTRA LONGWORD",
+        "WHAT THE PLAYER SEES:",
+        "Earlier miniature poses begin blank before captures fill the ring.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Sixteen 800-byte masks and sixteen 200-byte masks use 16000 bytes",
+        "at $68E20. D7=$0FA0 with DBF performs 4001 longword clears:",
+        "16004 bytes, including the next four bytes at $6CCA0.",
+        "The preceding two-screen clear also blanks the mirrored history",
+        "at $78000. Working memory is outside the loaded image.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$002632": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE CAPTURE GATE: ENABLE FIGHTER SLOTS PROGRESSIVELY",
+        "WHAT THE PLAYER SEES:",
+        "The miniature scene first admits fighter zero, then the others.",
+        "HOW THE DATA IS REPRESENTED:",
+        "This test occurs after each AI/animation call and rereads finished.",
+        "Any nonzero finished word disables that fighter mask capture.",
+        "Otherwise unsigned frame>>4 admits slots <= that group until",
+        "group four; all later groups admit every ordinary slot 0..2.",
+        "Thus slots 0/1/2 begin at frame words 0/16/32. The full fighter",
+        "draw still runs; this flag controls its one-bit capture only.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "Once the stage script finishes, capture is disabled while existing history drains.",
+        "Finished is sampled separately for each fighter; other services can run between samples."
+      ],
+      "label_offsets": []
+    },
+    "$002676": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE FINISH: DRAIN HISTORY BEFORE LEAVING THE PREVIEW",
+        "WHAT THE PLAYER SEES:",
+        "Old miniature silhouettes disappear as blank captures replace them.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A separate finished-word read gates incrementing the exit word.",
+        "The comparison is signed after ADDQ.W wrap; new value >18 exits",
+        "before capture, replica drawing, frame increment and tick wait.",
+        "Starting at zero with stable finished state gives 18 such visits",
+        "and exits on visit 19. No elapsed-time claim follows from this.",
+        "Capture state is sampled per fighter and again here, not latched.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "This finished read is separate from all three fighter capture-gate reads."
+      ],
+      "label_offsets": []
+    },
+    "$0026EE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE HISTORY POINTERS: FOUR RUNTIME BANKS",
+        "WHAT THE PLAYER SEES:",
+        "Miniatures reuse a sixteen-slot history at two sizes and directions.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Large normal slots are 800 bytes at $68E20..$6C01F; small",
+        "normal slots are 200 bytes at $6C020..$6CC9F. Add $F1E0 for",
+        "each reflected bank: $78000..$7B1FF and $7B200..$7BE7F.",
+        "These are runtime work addresses, not stored artwork frames.",
+        "The caller writes slot frame&15 before selecting all replicas.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00276E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE REPLICA TABLES: PHASE, REFLECTION, HEIGHT AND PLANE",
+        "WHAT THE PLAYER SEES:",
+        "Layers of differently delayed masks color the top/bottom groups;",
+        "smaller copies appear alongside the central title panels.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Twenty-two entries, normal eleven followed by reflected eleven.",
+        "Source slot is (current frame + phase byte)&15. After capture,",
+        "phase +4 means twelve visits old and +3 means thirteen visits old.",
+        "Mirror tests bit 7. Exactly height 40 selects large/20-byte rows;",
+        "stored height 20 selects small/10-byte rows. Destinations choose",
+        "one plane each. Phase/height arrays each have one unused pad byte.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        15
+      ]
+    },
+    "$00294A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE MASK DECIMATOR: SELECT EVEN-NUMBERED WORD BITS",
+        "WHAT THE PLAYER SEES:",
+        "Fine one-pixel detail may disappear when the miniature is sampled.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eight LSR.W/ROXR.L pairs extract D0 bits14,12,...,0, then repeat",
+        "for D1. Their packed bytes form the result in D0.W. Screen-left",
+        "pixels use high bits, so this means odd pixel columns in the row.",
+        "Symbolic input-bit propagation proves the result independent of",
+        "incoming high words and X. D0/D1 and condition codes are scratch.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00299C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE MASK REFLECTION: REVERSE ALL SIXTEEN BITS",
+        "WHAT THE PLAYER SEES:",
+        "The sampled silhouette can face the opposite horizontal direction.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Sixteen LSR.W/ROXL.W pairs shift D0 into D1 in reverse order.",
+        "MOVE.W then returns that reversal in both D0.W and D1.W.",
+        "Incoming high words survive; the initial D1 low word is discarded",
+        "from the result. X returns the original D1 bit0. The capture caller",
+        "also writes words in reverse column order to mirror the whole row.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$0029E0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE REPLICA BLITTER: EXACT HEIGHT SELECTS THE ROW WIDTH",
+        "WHAT THE PLAYER SEES:",
+        "The ordinary callers paint 160x40 or 80x20 one-bit miniatures.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D4.W=40 selects five longwords per row; every other height selects",
+        "five words. Source is contiguous; destination advances160 bytes.",
+        "The body-first DBF loop treats height zero as 65536 rows.",
+        "The residual height39 caller consumes390 contiguous source bytes;",
+        "it does not retain the large-history 20-byte source stride.",
+        "MOVEM preserves D0-D7/A0-A1; A2-A6 are unused. No clipping occurs.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$002A7A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE RESET: SELECTED FLAGS AND A COPIED BLACK PALETTE",
+        "WHAT THE PLAYER SEES:",
+        "The title begins with its stage flags cleared and palette reset.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear the stage index, advance request, finished word and",
+        "preview-ready word; copy eight longwords from TitleBlackPalette.",
+        "The loaded black table is zero, but this is a copy operation.",
+        "Stage ticks, fade pacing, exit/preview counters and all four",
+        "help-color fields retain their input values in this local helper.",
+        "D0-D7 receive the copied longwords; address registers survive.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$002AB0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE PALETTE PUBLICATION PRECEDES HANDLER MUTATION",
+        "WHAT THE PLAYER SEES:",
+        "Successive title services expose the changing palette.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eight MOVEM longword stores cover COLOR00..COLOR15.",
+        "A stage handler changes the RAM palette after these stores;",
+        "its changes are published on a later supplied service call.",
+        "ServiceTitleVBlank also publishes the black table before",
+        "entering this dispatcher. No beam or Copper timing is implied.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$002AD4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE STAGE ADDRESSING: WRAPPED WORD THEN SIGNED COMPARE",
+        "WHAT THE PLAYER SEES:",
+        "Ordinary advancement stops after the help-color stage.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ASL.W produces (stage*4) AND $FFFF; BLT compares it signed",
+        "against $80. The indexed load sign-extends that low word.",
+        "Raw stage words can alias slots or address before the table.",
+        "Freeze suppresses the call only, not this pointer read.",
+        "The trailing physical slot 32 is not read by normal progression.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$002F4C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE VELOCITY CANDIDATES: WORD SIGN AND LOW BYTE HAVE SEPARATE ROLES",
+        "WHAT THE PLAYER SEES:",
+        "Points receive varied horizontal and vertical increments.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each random word gives v=low8 when bit 15 is clear, or",
+        "v=low8-256 when bit 15 is set. Thus v is -256..255, not",
+        "a sign-extended random byte. D1.W/D2.W hold absolute",
+        "magnitudes while D4.W/D5.W retain signed candidates.",
+        "Reject both candidates when their magnitude OR is below 32.",
+        "MULU then forms the full product, but CMPI.W/BGT examines",
+        "only its SIGNED LOW WORD. Reject products $2001..$7FFF;",
+        "$8000..$10000 pass this test. This is no speed normalization.",
+        "Accepted ASR.W by one rounds negative odd values downward,",
+        "storing -128..127. Both previous-pixel words are cleared.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        16
+      ]
+    },
+    "$0030A2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ORDERED POINT PAINTING: ERASE EVERY RECORD BEFORE ITS GATES",
+        "WHAT THE PLAYER SEES:",
+        "Points move, a leading group remains active, and later",
+        "visits can retain old pixels as trails. Shared pixels can",
+        "be erased by a later record; there is no ownership count.",
+        "HOW THE DATA IS REPRESENTED:",
+        "MOVEM.W sign-extends the six record words into D0-D5.",
+        "AND.W with the complemented previous mask always runs.",
+        "For stable signed ticks below 300, all 300 records move.",
+        "At 300..389, only records 0..24 move; 25..299 are erased",
+        "but retain all six words. At 390..32767 the leading 25",
+        "restore their old mask immediately after erasure, then step.",
+        "Negative tick words take the all-300 arm. The tick is read",
+        "separately within each record; it is not latched per pass.",
+        "No interrupt timing or actual interleaving is inferred here.",
+        "------------------------------------------------------------------------------",
+        "MOVEM.W reads offsets 0,2,4,6,8,10 into D0-D5, sign-extending every word; A0 does not advance."
+      ],
+      "label_offsets": [
+        17
+      ]
+    },
+    "$0030CE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "Q6 BOUNDARY RESPONSE: A FAILED ADD IS CANCELLED, NOT REFLECTED",
+        "WHAT THE PLAYER SEES:",
+        "A point at an edge reverses that component; on the",
+        "rejected visit that coordinate stays at its old value.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Add the signed word velocity. Valid X is $1540..$397F;",
+        "valid Y is $0B40..$257F. On failure NEG.W the velocity,",
+        "then add it to the ALREADY FAILED candidate, cancelling",
+        "back to the old coordinate. Legal old positions and",
+        "speeds -128..128 need at most two additions per axis.",
+        "Arbitrary invalid records can alternate forever; this",
+        "is not general-purpose coordinate clipping or repair.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$0030F6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COMMIT POSITIONS, THEN PLOT AND REMEMBER ONE PLANE-3 WORD",
+        "WHAT THE PLAYER SEES:",
+        "Legal points occupy pixels X=85..229 and Y=45..149.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Store X,Y,dX,dY before converting positions by logical",
+        "word shifts of six. Mask=word[$306E+2*(pixelX AND 15)].",
+        "Offset=160*pixelY+2*(pixelX DIV 16), within $1C2A..$5D3C.",
+        "OR.W sets that mask at $70078+offset. Store the mask at",
+        "record+8 and byte offset at +10; advance by twelve bytes.",
+        "There is no test of prior-mask validity and no save of",
+        "the background color beneath a point.",
+        "------------------------------------------------------------------------------",
+        "MOVEM.W commits only X,Y,dX,dY at offsets 0,2,4,6; the two previous-pixel words are stored later."
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$004FD0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE HOLD STAGES: SIGNED SERVICE-COUNTER THRESHOLDS",
+        "WHAT THE PLAYER SEES:",
+        "Selected title panels remain while their hold stages are active.",
+        "HOW THE DATA IS REPRESENTED:",
+        "This entry tests ticks>=300; related entries test 50 or 20.",
+        "All are signed word comparisons. High-bit tick words fail.",
+        "Passing sets advance=1 on every call; these helpers do not",
+        "increment ticks, clear the request first, or measure wall time.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$0050A4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP PREPARATION RETAINS THE SERVICE DELAY",
+        "WHAT THE PLAYER SEES:",
+        "A hold separates the preceding card effect from the help colors.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Signed ticks>=50 sets advance and clears cursor, rotation",
+        "cycles and rotation steps. TitleHelpColorDelay is retained.",
+        "The next effect's initial wait therefore depends on its",
+        "incoming delay nibble, even though its stream cursor is zero.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$0050C2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "CENTER PANEL FILL AND UPPER PALETTE RESET",
+        "WHAT THE PLAYER SEES:",
+        "The central title area disappears under the loaded black pattern.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy twenty bytes from TitleBlackPalette into each of four",
+        "planes, X80..239 and Y40..159, using 120 rows. This reads",
+        "a runtime pattern rather than synthesizing zero longwords.",
+        "Its first sixteen bytes also replace palette entries 8..15.",
+        "Request advance afterward. The logo helper's extra Y160 row",
+        "lies outside this local fill and the later 120-row help copy.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "$7190A means X80,Y40 in the fixed $70000 four-plane screen."
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$00515A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE PUZZLE INITIALIZATION: RESET STATE, CHOOSE ORDER, COPY PALETTE",
+        "WHAT THE PLAYER SEES:",
+        "Pieces appear in one of four traversal orders before the",
+        "stored strip schedule restores the production-card image.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Reset five words: move index, pixel count, move-finished,",
+        "copied count and destination tile. Random-byte AND 6 gives",
+        "byte offsets 0,2,4,6 into stride words 7,37,13,17 at $5186.",
+        "Each stride visits all 60 destinations before returning to 0.",
+        "Copy all 32 palette bytes from $5116 to $2A5A and request",
+        "advancement. This entry does not clear the bitmap or reseed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$005230": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TILE COPY: REPLACE 52 WORDS AT THE SELECTED DESTINATION",
+        "WHAT THE PLAYER SEES:",
+        "One 16-pixel by 13-row tile appears per executed reveal call.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Source $293DE is in the STARTUP-CONVERTED title sheet.",
+        "Destination $7262A is screen x80,y61, plane 0; the card",
+        "covers x80..239,y61..138. Add 2*(tile MOD10) plus",
+        "2080*(tile DIV10), then copy words at plane offsets 0,40,",
+        "80,120 for thirteen scanlines with stride 160. No masking.",
+        "The 60th copy stores count 60,destination 0 and asks to advance.",
+        "An ignored request does not inhibit an extra repeated copy.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$0053BA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FOUR DIRECTION CALLBACKS FOR THE TITLE PUZZLE",
+        "WHAT THE PLAYER SEES:",
+        "Rectangular strips move right, down, left or up as the title",
+        "puzzle rearranges. Their direction comes from the chosen script.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four absolute longwords occupy $53BA..$53CA in the order",
+        "right, down, left, up. A direction word is multiplied by four.",
+        "The two scripts contain 14 and 15 direction words, all 0..3.",
+        "Move-index bounds are checked; the direction itself is not.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00540C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "STRIP DISPATCH: POSITIVE STORED LENGTHS AND AN EXTRA FINAL VISIT",
+        "WHAT THE PLAYER SEES:",
+        "A blank tile travels through the card as neighboring strips",
+        "move into it, eventually restoring the source arrangement.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four parallel word arrays supply column,row,length,direction.",
+        "Offset=2*move index; A2=$7262A+2*column+2080*row;",
+        "D7.W=length. Direction*4 indexes right,down,left,up callbacks.",
+        "The signed index limit is 14 or 15; negative indices are not",
+        "rejected. Stored values and rectangles are independently valid.",
+        "Final pixel step sets finished; dispatcher clears it, increments",
+        "index and clears pixel count. Only the NEXT visit tests the",
+        "exhausted schedule: A=203+1 visits, B=216+1 visits.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        15
+      ]
+    },
+    "$005470": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TILE STRIP SHIFTS: CARRY PROPAGATION ACROSS BITPLANE WORDS",
+        "WHAT THE PLAYER SEES:",
+        "Rows or columns of the title card slide by one tile position.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A2 identifies the selected tile and D7 the schedule's length.",
+        "Horizontal helpers touch length+1 words in each of four",
+        "planes for 13 rows, including the receiving neighbor.",
+        "LSR/LSL seeds X separately for each plane row; ROXR/ROXL",
+        "carries across adjacent words, never across planes or rows.",
+        "Vertical helpers touch (length+1)*13 scanlines, one word",
+        "per plane, including the neighboring tile row.",
+        "Sixteen horizontal or thirteen vertical pixel steps complete",
+        "a tile-sized displacement and set TitlePuzzleMoveFinished.",
+        "The dispatcher retires that move, then tests the exhausted",
+        "schedule NEXT visit: A takes 203+1 visits; B takes 216+1.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        17
+      ]
+    },
+    "$00547A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RIGHT STRIP: ONE SEED WORD PLUS LENGTH CARRY WORDS",
+        "WHAT THE PLAYER SEES:",
+        "The selected row of pieces shifts one pixel to the right.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Thirteen rows, four planes per row. LSR at selected column",
+        "seeds X with its old bit0; length ROXR words follow through",
+        "column+length. The touched width is length+1 words, including",
+        "the destination neighbor. Left input zero; right output lost.",
+        "LEA and DBF leave X intact. Each plane row reseeds X, so no",
+        "carry crosses a plane or scanline. Sixteen visits move one tile.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$0054BE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "LEFT STRIP: SEED AT THE FAR END, CARRY THROUGH THE LEFT NEIGHBOR",
+        "WHAT THE PLAYER SEES:",
+        "The selected row of pieces shifts one pixel to the left.",
+        "HOW THE DATA IS REPRESENTED:",
+        "LSL seeds column+length-1, then length ROXL instructions",
+        "reach column-1. Thus touched columns are column-1 through",
+        "column+length-1, not merely the length named by the script.",
+        "Thirteen rows and four planes; right input zero, left output",
+        "lost. The helper has no check that the receiving tile is blank.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$005510": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "VERTICAL STRIPS: FOUR INDEPENDENT WORDS PER SCANLINE",
+        "WHAT THE PLAYER SEES:",
+        "A column of pieces moves up or down into its neighboring cell.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Up starts one tile row earlier: A2-=2080. Copy the next",
+        "scanline into the current one (length+1)*13-1 times, then",
+        "clear the final four-plane words. Total height includes one",
+        "neighboring tile. Down starts at the selected row, carrying",
+        "four words initialized to zero through (length+1)*13 rows.",
+        "Down clears the first row and discards the last old row.",
+        "Thirteen pixel visits complete either tile displacement.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$0055C8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PALETTE ROTATION: COPY SEVEN WHOLE WORDS IN RAM",
+        "WHAT THE PLAYER SEES:",
+        "Card colors cycle while the bitmap pieces move and hold.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eligible when master byte AND 3 is zero. Load entries 9..15",
+        "at $2A6C into D0..D6 with sign-extending MOVEM.W. Store",
+        "old 9..14 into 10..15, then old 15 into 9. Seven eligible calls",
+        "restore the palette; entries 0..8 and bitmap bits are untouched.",
+        "No local once-per-tick latch: repeated eligible calls rotate",
+        "again. The dispatcher publishes colors BEFORE the stage call.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$005610": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CARD SPLIT COUNTERS: EXACTLY TWO GROUPS OF 80 EXECUTED CALLS",
+        "WHAT THE PLAYER SEES:",
+        "Different palette-index planes move in different directions,",
+        "dissolving the card's colors as the transition progresses.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Horizontal helper runs every call. Vertical helper runs only",
+        "when the separately read master-byte bit 0 is set. After moving,",
+        "decrement visits; at zero reload 80 and decrement passes.",
+        "Visit 80 selects passes word 1 for the next call. Visit 160 leaves",
+        "visits 80,passes 0 and requests stage advance immediately.",
+        "Forty vertical calls per pass assumes alternating supplied",
+        "parity; it is not inferred from the local split counter alone.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$005648": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SECOND HORIZONTAL PASS: PLANE 3 HALVES MOVE INWARD",
+        "WHAT THE PLAYER SEES:",
+        "The highest palette-index bit shifts toward the card center.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Passes==1 chooses plane 3 at $726A2. Its left 80 pixels shift",
+        "right and right 80 pixels shift left. Each half is a separate",
+        "five-word chain; bits never cross the central boundary.",
+        "DBF starts at $4E: 79 rows, y61..139, including one extra",
+        "row beyond the revealed 78. Eighty calls clear both halves.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00567A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIRST HORIZONTAL PASS: PLANE 1 HALVES MOVE OUTWARD",
+        "WHAT THE PLAYER SEES:",
+        "Palette-index bit 1 shifts away from the center and disappears.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Any passes word other than 1 chooses plane 1 at $72652.",
+        "Left 80 pixels shift left, right 80 shift right, with zeros",
+        "entering at the central sides and outer bits discarded.",
+        "Both horizontal arms touch only their selected single plane.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$0056E4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CARD VERTICAL SPLIT: KEEP THE CENTER ALIAS AND BOUNDARY ROW",
+        "WHAT THE PLAYER SEES:",
+        "Plane 0 separates vertically on the first pass. Plane 2 moves",
+        "inward on the second; the effect changes palette-index bits.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each of 39 iterations copies 20 bytes upward, then 20 downward.",
+        "Relative rows use y61 as 0. First pass plane 0: old 1..39",
+        "become 0..38; old 39..77 become 40..78. Old 39 supplies BOTH",
+        "halves before row 39 is cleared twice through identical A2/A3.",
+        "Second pass plane 2: old 0..37 become 1..38; old 41..78",
+        "become 40..77. Row 39 receives two ordered copies, then clears;",
+        "row 0 also clears. Row 78 is read but NEVER cleared or written.",
+        "Nonzero plane 2 row 78 can feed the lower region repeatedly.",
+        "The earlier center clear covers this border, but the helper",
+        "itself does not guarantee a blank border or exclude other writers.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        17
+      ]
+    },
+    "$005742": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE FADE INNER LOOPS: BLUE, GREEN, RED FOR SIXTEEN WORDS",
+        "WHAT THE PLAYER SEES:",
+        "Independent component changes produce the palette transition.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2 starts at $000F and D3 at 1; each shifts four bits after",
+        "one component. Three comparisons visit blue, green and red.",
+        "A changed component adds/subtracts the corresponding word",
+        "unit in place and sets D5.B. Sixteen colors use the same loops.",
+        "A0 and A1 finish 32 bytes later; current high nibbles survive.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00578E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP WINDOW LEAD-IN: SEVEN ORDINARY ZERO WORDS",
+        "WHAT THE PLAYER SEES:",
+        "The first help colors enter an initially empty eight-color window.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Cursor 0 loads sixteen bytes from stream-14 through stream+1.",
+        "It uses seven words here plus the first stream word.",
+        "The preceding word at $578C is stored but is outside that",
+        "ordinary first window. These are data, not extra instructions.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$0058D0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP STREAM TAIL: EIGHT STORED WORDS OUTSIDE NORMAL CONSUMPTION",
+        "WHAT THE PLAYER SEES:",
+        "The help-color stage requests completion at its cursor limit.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The stream physically stores 162 words. Normal cursor values",
+        "consume 154 words through $58CE, then reach byte offset $134.",
+        "These final eight stored zero words are not loaded by that",
+        "progression. Completion is a cursor test, not a sentinel scan.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$005912": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP ROTATION: EIGHT WHOLE WORDS AND TWO WORD COUNTERS",
+        "WHAT THE PLAYER SEES:",
+        "The existing highlight palette rotates while stream motion waits.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Old entries 9..15 become 8..14; old entry 8 becomes 15.",
+        "MOVEM.W sign-extends its seven loads into D1-D7; colors are",
+        "still stored as whole words. Decrement steps after rotating.",
+        "Only a new zero step count decrements cycles; reload steps 8",
+        "only when cycles remain. Raw steps 0 wraps to $FFFF instead.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$005940": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP WINDOW: ADVANCE CURSOR, LOAD USING ITS OLD VALUE",
+        "WHAT THE PLAYER SEES:",
+        "Each new stream word shifts the eight-color window forward.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.W remembers the old byte cursor before memory cursor+=2.",
+        "Four longwords from stream+signed(old cursor)-14 replace",
+        "palette entries 8..15. The last copied word also supplies the",
+        "command nibble. The copy does not strip that high nibble.",
+        "Odd/raw cursor source accesses are outside ordinary progression.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$005964": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP COMMANDS: FOURTEEN CYCLES, FOUR CYCLES, THEN AN UNUSED THREE",
+        "WHAT THE PLAYER SEES:",
+        "Two stored commands pause stream motion for palette rotations.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The high nibble becomes a cycle count and steps is set to 8.",
+        "$EEEE at $584A produces 112 rotations; $4EEE at $584C produces 32.",
+        "The last consumed $3000 at $58CE installs 3 cycles, but cursor",
+        "completion on the next admitted call bypasses all 24 rotations.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$005974": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE LOGO: PREPARED LEFT HALF-SHEET TO A FIXED SCREEN",
+        "WHAT THE PLAYER SEES:",
+        "The central logo panel is copied into the title display.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Startup has converted each row to four 40-byte plane spans.",
+        "Copy X0..159 of source rows 0..120 into the fixed $70000",
+        "screen at X80..239,Y40..160: 121 rows and 9680 written bytes.",
+        "MOVEM.L copies five longwords per plane; opaque zero pixels",
+        "replace destination pixels too. No clipping or pointer lookup",
+        "occurs. The inclusive boundary row is original behavior.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$0059E2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "MASKED CREDIT ROWS: ZERO SOURCE COLOR IS TRANSPARENT",
+        "WHAT THE PLAYER SEES:",
+        "Credit lettering appears over the existing central artwork.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each 32-pixel block ORs all four source planes into opacity,",
+        "then replaces opaque bits in all four destination planes.",
+        "Five blocks cover 160 pixels. Both named entries supply",
+        "D7.W=40, so each paints 41 rows. Upper/lower entries share",
+        "the same source and destination boundary row at screen Y102.",
+        "Lower source row 200 is prepared background row zero.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$005A3E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "FULL CREDITS: COPY FIRST, THEN CLEAR THE SURROUNDING BANDS",
+        "WHAT THE PLAYER SEES:",
+        "The credits occupy the center while nearby title artwork is removed.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy 81 source rows, title rows 120..200, to screen Y62..142.",
+        "The final source row belongs to the adjacent prepared",
+        "background bank. All four planes are replaced without masking.",
+        "The subsequent lower clear begins at Y141, so two copied",
+        "rows are overwritten. Seventy-nine copied rows remain.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$005A7A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TWO CREDIT CLEAR BANDS, INCLUDING A TWO-ROW OVERLAP",
+        "WHAT THE PLAYER SEES:",
+        "The upper and lower edges around the credit panel become blank.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear X80..239 in all four planes for Y40..61 and Y141..162.",
+        "D7.W=21 means 22 rows in each band. Each group clears four",
+        "planes in the top band and then four in the lower band.",
+        "With the preceding copy, 2500 longword stores cover 9840",
+        "distinct bytes; 160 copied bytes receive a later zero store.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$005AC6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "CREDIT PALETTE PROMOTION CHANGES ONLY PLANE THREE",
+        "WHAT THE PLAYER SEES:",
+        "Nonzero credit pixels use the upper group of eight palette entries.",
+        "HOW THE DATA IS REPRESENTED:",
+        "For 81 rows at X80..239,Y62..142, OR planes 0..2 into plane 3.",
+        "Color zero stays zero; every other four-bit index becomes",
+        "oldIndex OR 8. Planes0..2 remain untouched, and existing",
+        "plane 3 bits are retained. No palette values are read here.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$005AF2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "HELP PANEL: PREPARED RIGHT HALF-SHEET, EXACTLY 120 ROWS",
+        "WHAT THE PLAYER SEES:",
+        "The keyboard-controls artwork replaces the central title area.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy source X160..319,Y0..119 to fixed screen X80..239,Y40..159.",
+        "Five longwords per plane per row replace all four planes,",
+        "including source color zero. This writes 9600 bytes and",
+        "does not use the display/draw pointer fields or the stencil.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    }
+  },
+  "old_maintained_disassembly_comments": {
+    "$00255E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE HISTORY STORAGE: CLEAR NORMAL FRAMES AND ONE EXTRA LONGWORD",
+        "WHAT THE PLAYER SEES:",
+        "Earlier miniature poses begin blank before captures fill the ring.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Sixteen 800-byte masks and sixteen 200-byte masks use 16000 bytes",
+        "at $68E20. D7=$0FA0 with DBF performs 4001 longword clears:",
+        "16004 bytes, including the next four bytes at $6CCA0.",
+        "The preceding two-screen clear also blanks the mirrored history",
+        "at $78000. Working memory is outside the loaded image.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$002632": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE CAPTURE GATE: ENABLE FIGHTER SLOTS PROGRESSIVELY",
+        "WHAT THE PLAYER SEES:",
+        "The miniature scene first admits fighter zero, then the others.",
+        "HOW THE DATA IS REPRESENTED:",
+        "This test occurs after each AI/animation call and rereads finished.",
+        "Any nonzero finished word disables that fighter mask capture.",
+        "Otherwise unsigned frame>>4 admits slots <= that group until",
+        "group four; all later groups admit every ordinary slot 0..2.",
+        "Thus slots 0/1/2 begin at frame words 0/16/32. The full fighter",
+        "draw still runs; this flag controls its one-bit capture only.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "Once the stage script finishes, capture is disabled while existing history drains.",
+        "Finished is sampled separately for each fighter; other services can run between samples."
+      ],
+      "label_offsets": []
+    },
+    "$002676": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE FINISH: DRAIN HISTORY BEFORE LEAVING THE PREVIEW",
+        "WHAT THE PLAYER SEES:",
+        "Old miniature silhouettes disappear as blank captures replace them.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A separate finished-word read gates incrementing the exit word.",
+        "The comparison is signed after ADDQ.W wrap; new value >18 exits",
+        "before capture, replica drawing, frame increment and tick wait.",
+        "Starting at zero with stable finished state gives 18 such visits",
+        "and exits on visit 19. No elapsed-time claim follows from this.",
+        "Capture state is sampled per fighter and again here, not latched.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "This finished read is separate from all three fighter capture-gate reads."
+      ],
+      "label_offsets": []
+    },
+    "$0026EE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE HISTORY POINTERS: FOUR RUNTIME BANKS",
+        "WHAT THE PLAYER SEES:",
+        "Miniatures reuse a sixteen-slot history at two sizes and directions.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Large normal slots are 800 bytes at $68E20..$6C01F; small",
+        "normal slots are 200 bytes at $6C020..$6CC9F. Add $F1E0 for",
+        "each reflected bank: $78000..$7B1FF and $7B200..$7BE7F.",
+        "These are runtime work addresses, not stored artwork frames.",
+        "The caller writes slot frame&15 before selecting all replicas.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00276E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE REPLICA TABLES: PHASE, REFLECTION, HEIGHT AND PLANE",
+        "WHAT THE PLAYER SEES:",
+        "Layers of differently delayed masks color the top/bottom groups;",
+        "smaller copies appear alongside the central title panels.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Twenty-two entries, normal eleven followed by reflected eleven.",
+        "Source slot is (current frame + phase byte)&15. After capture,",
+        "phase +4 means twelve visits old and +3 means thirteen visits old.",
+        "Mirror tests bit 7. Exactly height 40 selects large/20-byte rows;",
+        "stored height 20 selects small/10-byte rows. Destinations choose",
+        "one plane each. Phase/height arrays each have one unused pad byte.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        15
+      ]
+    },
+    "$00294A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE MASK DECIMATOR: SELECT EVEN-NUMBERED WORD BITS",
+        "WHAT THE PLAYER SEES:",
+        "Fine one-pixel detail may disappear when the miniature is sampled.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eight LSR.W/ROXR.L pairs extract D0 bits14,12,...,0, then repeat",
+        "for D1. Their packed bytes form the result in D0.W. Screen-left",
+        "pixels use high bits, so this means odd pixel columns in the row.",
+        "Symbolic input-bit propagation proves the result independent of",
+        "incoming high words and X. D0/D1 and condition codes are scratch.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$00299C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE MASK REFLECTION: REVERSE ALL SIXTEEN BITS",
+        "WHAT THE PLAYER SEES:",
+        "The sampled silhouette can face the opposite horizontal direction.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Sixteen LSR.W/ROXL.W pairs shift D0 into D1 in reverse order.",
+        "MOVE.W then returns that reversal in both D0.W and D1.W.",
+        "Incoming high words survive; the initial D1 low word is discarded",
+        "from the result. X returns the original D1 bit0. The capture caller",
+        "also writes words in reverse column order to mirror the whole row.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$0029E0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE REPLICA BLITTER: EXACT HEIGHT SELECTS THE ROW WIDTH",
+        "WHAT THE PLAYER SEES:",
+        "The ordinary callers paint 160x40 or 80x20 one-bit miniatures.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D4.W=40 selects five longwords per row; every other height selects",
+        "five words. Source is contiguous; destination advances160 bytes.",
+        "The body-first DBF loop treats height zero as 65536 rows.",
+        "The residual height39 caller consumes390 contiguous source bytes;",
+        "it does not retain the large-history 20-byte source stride.",
+        "MOVEM preserves D0-D7/A0-A1; A2-A6 are unused. No clipping occurs.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$002A7A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE RESET: SELECTED FLAGS AND A COPIED BLACK PALETTE",
+        "WHAT THE PLAYER SEES:",
+        "The title begins with its stage flags cleared and palette reset.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear the stage index, advance request, finished word and",
+        "preview-ready word; copy eight longwords from TitleBlackPalette.",
+        "The loaded black table is zero, but this is a copy operation.",
+        "Stage ticks, fade pacing, exit/preview counters and all four",
+        "help-color fields retain their input values in this local helper.",
+        "D0-D7 receive the copied longwords; address registers survive.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$002AB0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE PALETTE PUBLICATION PRECEDES HANDLER MUTATION",
+        "WHAT THE PLAYER SEES:",
+        "Successive title services expose the changing palette.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eight MOVEM longword stores cover COLOR00..COLOR15.",
+        "A stage handler changes the RAM palette after these stores;",
+        "its changes are published on a later supplied service call.",
+        "ServiceTitleVBlank also publishes the black table before",
+        "entering this dispatcher. No beam or Copper timing is implied.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$002AD4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE STAGE ADDRESSING: WRAPPED WORD THEN SIGNED COMPARE",
+        "WHAT THE PLAYER SEES:",
+        "Ordinary advancement stops after the help-color stage.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ASL.W produces (stage*4) AND $FFFF; BLT compares it signed",
+        "against $80. The indexed load sign-extends that low word.",
+        "Raw stage words can alias slots or address before the table.",
+        "Freeze suppresses the call only, not this pointer read.",
+        "The trailing physical slot 32 is not read by normal progression.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$002F4C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE VELOCITY CANDIDATES: WORD SIGN AND LOW BYTE HAVE SEPARATE ROLES",
+        "WHAT THE PLAYER SEES:",
+        "Points receive varied horizontal and vertical increments.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each random word gives v=low8 when bit 15 is clear, or",
+        "v=low8-256 when bit 15 is set. Thus v is -256..255, not",
+        "a sign-extended random byte. D1.W/D2.W hold absolute",
+        "magnitudes while D4.W/D5.W retain signed candidates.",
+        "Reject both candidates when their magnitude OR is below 32.",
+        "MULU then forms the full product, but CMPI.W/BGT examines",
+        "only its SIGNED LOW WORD. Reject products $2001..$7FFF;",
+        "$8000..$10000 pass this test. This is no speed normalization.",
+        "Accepted ASR.W by one rounds negative odd values downward,",
+        "storing -128..127. Both previous-pixel words are cleared.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        16
+      ]
+    },
+    "$0030A2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "ORDERED POINT PAINTING: ERASE EVERY RECORD BEFORE ITS GATES",
+        "WHAT THE PLAYER SEES:",
+        "Points move, a leading group remains active, and later",
+        "visits can retain old pixels as trails. Shared pixels can",
+        "be erased by a later record; there is no ownership count.",
+        "HOW THE DATA IS REPRESENTED:",
+        "MOVEM.W sign-extends the six record words into D0-D5.",
+        "AND.W with the complemented previous mask always runs.",
+        "For stable signed ticks below 300, all 300 records move.",
+        "At 300..389, only records 0..24 move; 25..299 are erased",
+        "but retain all six words. At 390..32767 the leading 25",
+        "restore their old mask immediately after erasure, then step.",
+        "Negative tick words take the all-300 arm. The tick is read",
+        "separately within each record; it is not latched per pass.",
+        "No interrupt timing or actual interleaving is inferred here.",
+        "------------------------------------------------------------------------------",
+        "MOVEM.W reads offsets 0,2,4,6,8,10 into D0-D5, sign-extending every word; A0 does not advance."
+      ],
+      "label_offsets": [
+        17
+      ]
+    },
+    "$0030CE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "Q6 BOUNDARY RESPONSE: A FAILED ADD IS CANCELLED, NOT REFLECTED",
+        "WHAT THE PLAYER SEES:",
+        "A point at an edge reverses that component; on the",
+        "rejected visit that coordinate stays at its old value.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Add the signed word velocity. Valid X is $1540..$397F;",
+        "valid Y is $0B40..$257F. On failure NEG.W the velocity,",
+        "then add it to the ALREADY FAILED candidate, cancelling",
+        "back to the old coordinate. Legal old positions and",
+        "speeds -128..128 need at most two additions per axis.",
+        "Arbitrary invalid records can alternate forever; this",
+        "is not general-purpose coordinate clipping or repair.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$0030F6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "COMMIT POSITIONS, THEN PLOT AND REMEMBER ONE PLANE-3 WORD",
+        "WHAT THE PLAYER SEES:",
+        "Legal points occupy pixels X=85..229 and Y=45..149.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Store X,Y,dX,dY before converting positions by logical",
+        "word shifts of six. Mask=word[$306E+2*(pixelX AND 15)].",
+        "Offset=160*pixelY+2*(pixelX DIV 16), within $1C2A..$5D3C.",
+        "OR.W sets that mask at $70078+offset. Store the mask at",
+        "record+8 and byte offset at +10; advance by twelve bytes.",
+        "There is no test of prior-mask validity and no save of",
+        "the background color beneath a point.",
+        "------------------------------------------------------------------------------",
+        "MOVEM.W commits only X,Y,dX,dY at offsets 0,2,4,6; the two previous-pixel words are stored later."
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$004FD0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE HOLD STAGES: SIGNED SERVICE-COUNTER THRESHOLDS",
+        "WHAT THE PLAYER SEES:",
+        "Selected title panels remain while their hold stages are active.",
+        "HOW THE DATA IS REPRESENTED:",
+        "This entry tests ticks>=300; related entries test 50 or 20.",
+        "All are signed word comparisons. High-bit tick words fail.",
+        "Passing sets advance=1 on every call; these helpers do not",
+        "increment ticks, clear the request first, or measure wall time.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$0050A4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP PREPARATION RETAINS THE SERVICE DELAY",
+        "WHAT THE PLAYER SEES:",
+        "A hold separates the preceding card effect from the help colors.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Signed ticks>=50 sets advance and clears cursor, rotation",
+        "cycles and rotation steps. TitleHelpColorDelay is retained.",
+        "The next effect's initial wait therefore depends on its",
+        "incoming delay nibble, even though its stream cursor is zero.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$0050C2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "CENTER PANEL FILL AND UPPER PALETTE RESET",
+        "WHAT THE PLAYER SEES:",
+        "The central title area disappears under the loaded black pattern.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy twenty bytes from TitleBlackPalette into each of four",
+        "planes, X80..239 and Y40..159, using 120 rows. This reads",
+        "a runtime pattern rather than synthesizing zero longwords.",
+        "Its first sixteen bytes also replace palette entries 8..15.",
+        "Request advance afterward. The logo helper's extra Y160 row",
+        "lies outside this local fill and the later 120-row help copy.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "$7190A means X80,Y40 in the fixed $70000 four-plane screen."
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$00515A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE PUZZLE INITIALIZATION: RESET STATE, CHOOSE ORDER, COPY PALETTE",
+        "WHAT THE PLAYER SEES:",
+        "Pieces appear in one of four traversal orders before the",
+        "stored strip schedule restores the production-card image.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Reset five words: move index, pixel count, move-finished,",
+        "copied count and destination tile. Random-byte AND 6 gives",
+        "byte offsets 0,2,4,6 into stride words 7,37,13,17 at $5186.",
+        "Each stride visits all 60 destinations before returning to 0.",
+        "Copy all 32 palette bytes from $5116 to $2A5A and request",
+        "advancement. This entry does not clear the bitmap or reseed.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$005230": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TILE COPY: REPLACE 52 WORDS AT THE SELECTED DESTINATION",
+        "WHAT THE PLAYER SEES:",
+        "One 16-pixel by 13-row tile appears per executed reveal call.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Source $293DE is in the STARTUP-CONVERTED title sheet.",
+        "Destination $7262A is screen x80,y61, plane 0; the card",
+        "covers x80..239,y61..138. Add 2*(tile MOD10) plus",
+        "2080*(tile DIV10), then copy words at plane offsets 0,40,",
+        "80,120 for thirteen scanlines with stride 160. No masking.",
+        "The 60th copy stores count 60,destination 0 and asks to advance.",
+        "An ignored request does not inhibit an extra repeated copy.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$0053BA": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FOUR DIRECTION CALLBACKS FOR THE TITLE PUZZLE",
+        "WHAT THE PLAYER SEES:",
+        "Rectangular strips move right, down, left or up as the title",
+        "puzzle rearranges. Their direction comes from the chosen script.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four absolute longwords occupy $53BA..$53CA in the order",
+        "right, down, left, up. A direction word is multiplied by four.",
+        "The two scripts contain 14 and 15 direction words, all 0..3.",
+        "Move-index bounds are checked; the direction itself is not.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00540C": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "STRIP DISPATCH: POSITIVE STORED LENGTHS AND AN EXTRA FINAL VISIT",
+        "WHAT THE PLAYER SEES:",
+        "A blank tile travels through the card as neighboring strips",
+        "move into it, eventually restoring the source arrangement.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four parallel word arrays supply column,row,length,direction.",
+        "Offset=2*move index; A2=$7262A+2*column+2080*row;",
+        "D7.W=length. Direction*4 indexes right,down,left,up callbacks.",
+        "The signed index limit is 14 or 15; negative indices are not",
+        "rejected. Stored values and rectangles are independently valid.",
+        "Final pixel step sets finished; dispatcher clears it, increments",
+        "index and clears pixel count. Only the NEXT visit tests the",
+        "exhausted schedule: A=203+1 visits, B=216+1 visits.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        15
+      ]
+    },
+    "$005470": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TILE STRIP SHIFTS: CARRY PROPAGATION ACROSS BITPLANE WORDS",
+        "WHAT THE PLAYER SEES:",
+        "Rows or columns of the title card slide by one tile position.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A2 identifies the selected tile and D7 the schedule's length.",
+        "Horizontal helpers touch length+1 words in each of four",
+        "planes for 13 rows, including the receiving neighbor.",
+        "LSR/LSL seeds X separately for each plane row; ROXR/ROXL",
+        "carries across adjacent words, never across planes or rows.",
+        "Vertical helpers touch (length+1)*13 scanlines, one word",
+        "per plane, including the neighboring tile row.",
+        "Sixteen horizontal or thirteen vertical pixel steps complete",
+        "a tile-sized displacement and set TitlePuzzleMoveFinished.",
+        "The dispatcher retires that move, then tests the exhausted",
+        "schedule NEXT visit: A takes 203+1 visits; B takes 216+1.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        17
+      ]
+    },
+    "$00547A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "RIGHT STRIP: ONE SEED WORD PLUS LENGTH CARRY WORDS",
+        "WHAT THE PLAYER SEES:",
+        "The selected row of pieces shifts one pixel to the right.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Thirteen rows, four planes per row. LSR at selected column",
+        "seeds X with its old bit0; length ROXR words follow through",
+        "column+length. The touched width is length+1 words, including",
+        "the destination neighbor. Left input zero; right output lost.",
+        "LEA and DBF leave X intact. Each plane row reseeds X, so no",
+        "carry crosses a plane or scanline. Sixteen visits move one tile.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$0054BE": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "LEFT STRIP: SEED AT THE FAR END, CARRY THROUGH THE LEFT NEIGHBOR",
+        "WHAT THE PLAYER SEES:",
+        "The selected row of pieces shifts one pixel to the left.",
+        "HOW THE DATA IS REPRESENTED:",
+        "LSL seeds column+length-1, then length ROXL instructions",
+        "reach column-1. Thus touched columns are column-1 through",
+        "column+length-1, not merely the length named by the script.",
+        "Thirteen rows and four planes; right input zero, left output",
+        "lost. The helper has no check that the receiving tile is blank.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$005510": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "VERTICAL STRIPS: FOUR INDEPENDENT WORDS PER SCANLINE",
+        "WHAT THE PLAYER SEES:",
+        "A column of pieces moves up or down into its neighboring cell.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Up starts one tile row earlier: A2-=2080. Copy the next",
+        "scanline into the current one (length+1)*13-1 times, then",
+        "clear the final four-plane words. Total height includes one",
+        "neighboring tile. Down starts at the selected row, carrying",
+        "four words initialized to zero through (length+1)*13 rows.",
+        "Down clears the first row and discards the last old row.",
+        "Thirteen pixel visits complete either tile displacement.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$0055C8": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "PALETTE ROTATION: COPY SEVEN WHOLE WORDS IN RAM",
+        "WHAT THE PLAYER SEES:",
+        "Card colors cycle while the bitmap pieces move and hold.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eligible when master byte AND 3 is zero. Load entries 9..15",
+        "at $2A6C into D0..D6 with sign-extending MOVEM.W. Store",
+        "old 9..14 into 10..15, then old 15 into 9. Seven eligible calls",
+        "restore the palette; entries 0..8 and bitmap bits are untouched.",
+        "No local once-per-tick latch: repeated eligible calls rotate",
+        "again. The dispatcher publishes colors BEFORE the stage call.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$005610": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CARD SPLIT COUNTERS: EXACTLY TWO GROUPS OF 80 EXECUTED CALLS",
+        "WHAT THE PLAYER SEES:",
+        "Different palette-index planes move in different directions,",
+        "dissolving the card's colors as the transition progresses.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Horizontal helper runs every call. Vertical helper runs only",
+        "when the separately read master-byte bit 0 is set. After moving,",
+        "decrement visits; at zero reload 80 and decrement passes.",
+        "Visit 80 selects passes word 1 for the next call. Visit 160 leaves",
+        "visits 80,passes 0 and requests stage advance immediately.",
+        "Forty vertical calls per pass assumes alternating supplied",
+        "parity; it is not inferred from the local split counter alone.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$005648": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "SECOND HORIZONTAL PASS: PLANE 3 HALVES MOVE INWARD",
+        "WHAT THE PLAYER SEES:",
+        "The highest palette-index bit shifts toward the card center.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Passes==1 chooses plane 3 at $726A2. Its left 80 pixels shift",
+        "right and right 80 pixels shift left. Each half is a separate",
+        "five-word chain; bits never cross the central boundary.",
+        "DBF starts at $4E: 79 rows, y61..139, including one extra",
+        "row beyond the revealed 78. Eighty calls clear both halves.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00567A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "FIRST HORIZONTAL PASS: PLANE 1 HALVES MOVE OUTWARD",
+        "WHAT THE PLAYER SEES:",
+        "Palette-index bit 1 shifts away from the center and disappears.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Any passes word other than 1 chooses plane 1 at $72652.",
+        "Left 80 pixels shift left, right 80 shift right, with zeros",
+        "entering at the central sides and outer bits discarded.",
+        "Both horizontal arms touch only their selected single plane.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$0056E4": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "CARD VERTICAL SPLIT: KEEP THE CENTER ALIAS AND BOUNDARY ROW",
+        "WHAT THE PLAYER SEES:",
+        "Plane 0 separates vertically on the first pass. Plane 2 moves",
+        "inward on the second; the effect changes palette-index bits.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each of 39 iterations copies 20 bytes upward, then 20 downward.",
+        "Relative rows use y61 as 0. First pass plane 0: old 1..39",
+        "become 0..38; old 39..77 become 40..78. Old 39 supplies BOTH",
+        "halves before row 39 is cleared twice through identical A2/A3.",
+        "Second pass plane 2: old 0..37 become 1..38; old 41..78",
+        "become 40..77. Row 39 receives two ordered copies, then clears;",
+        "row 0 also clears. Row 78 is read but NEVER cleared or written.",
+        "Nonzero plane 2 row 78 can feed the lower region repeatedly.",
+        "The earlier center clear covers this border, but the helper",
+        "itself does not guarantee a blank border or exclude other writers.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        17
+      ]
+    },
+    "$005742": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "TITLE FADE INNER LOOPS: BLUE, GREEN, RED FOR SIXTEEN WORDS",
+        "WHAT THE PLAYER SEES:",
+        "Independent component changes produce the palette transition.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D2 starts at $000F and D3 at 1; each shifts four bits after",
+        "one component. Three comparisons visit blue, green and red.",
+        "A changed component adds/subtracts the corresponding word",
+        "unit in place and sets D5.B. Sixteen colors use the same loops.",
+        "A0 and A1 finish 32 bytes later; current high nibbles survive.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$00578E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP WINDOW LEAD-IN: SEVEN ORDINARY ZERO WORDS",
+        "WHAT THE PLAYER SEES:",
+        "The first help colors enter an initially empty eight-color window.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Cursor 0 loads sixteen bytes from stream-14 through stream+1.",
+        "It uses seven words here plus the first stream word.",
+        "The preceding word at $578C is stored but is outside that",
+        "ordinary first window. These are data, not extra instructions.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$0058D0": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP STREAM TAIL: EIGHT STORED WORDS OUTSIDE NORMAL CONSUMPTION",
+        "WHAT THE PLAYER SEES:",
+        "The help-color stage requests completion at its cursor limit.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The stream physically stores 162 words. Normal cursor values",
+        "consume 154 words through $58CE, then reach byte offset $134.",
+        "These final eight stored zero words are not loaded by that",
+        "progression. Completion is a cursor test, not a sentinel scan.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$005912": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP ROTATION: EIGHT WHOLE WORDS AND TWO WORD COUNTERS",
+        "WHAT THE PLAYER SEES:",
+        "The existing highlight palette rotates while stream motion waits.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Old entries 9..15 become 8..14; old entry 8 becomes 15.",
+        "MOVEM.W sign-extends its seven loads into D1-D7; colors are",
+        "still stored as whole words. Decrement steps after rotating.",
+        "Only a new zero step count decrements cycles; reload steps 8",
+        "only when cycles remain. Raw steps 0 wraps to $FFFF instead.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$005940": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP WINDOW: ADVANCE CURSOR, LOAD USING ITS OLD VALUE",
+        "WHAT THE PLAYER SEES:",
+        "Each new stream word shifts the eight-color window forward.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D0.W remembers the old byte cursor before memory cursor+=2.",
+        "Four longwords from stream+signed(old cursor)-14 replace",
+        "palette entries 8..15. The last copied word also supplies the",
+        "command nibble. The copy does not strip that high nibble.",
+        "Odd/raw cursor source accesses are outside ordinary progression.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        11
+      ]
+    },
+    "$005964": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "HELP COMMANDS: FOURTEEN CYCLES, FOUR CYCLES, THEN AN UNUSED THREE",
+        "WHAT THE PLAYER SEES:",
+        "Two stored commands pause stream motion for palette rotations.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The high nibble becomes a cycle count and steps is set to 8.",
+        "$EEEE at $584A produces 112 rotations; $4EEE at $584C produces 32.",
+        "The last consumed $3000 at $58CE installs 3 cycles, but cursor",
+        "completion on the next admitted call bypasses all 24 rotations.",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        10
+      ]
+    },
+    "$005974": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TITLE LOGO: PREPARED LEFT HALF-SHEET TO A FIXED SCREEN",
+        "WHAT THE PLAYER SEES:",
+        "The central logo panel is copied into the title display.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Startup has converted each row to four 40-byte plane spans.",
+        "Copy X0..159 of source rows 0..120 into the fixed $70000",
+        "screen at X80..239,Y40..160: 121 rows and 9680 written bytes.",
+        "MOVEM.L copies five longwords per plane; opaque zero pixels",
+        "replace destination pixels too. No clipping or pointer lookup",
+        "occurs. The inclusive boundary row is original behavior.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$0059E2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "MASKED CREDIT ROWS: ZERO SOURCE COLOR IS TRANSPARENT",
+        "WHAT THE PLAYER SEES:",
+        "Credit lettering appears over the existing central artwork.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Each 32-pixel block ORs all four source planes into opacity,",
+        "then replaces opaque bits in all four destination planes.",
+        "Five blocks cover 160 pixels. Both named entries supply",
+        "D7.W=40, so each paints 41 rows. Upper/lower entries share",
+        "the same source and destination boundary row at screen Y102.",
+        "Lower source row 200 is prepared background row zero.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        14
+      ]
+    },
+    "$005A3E": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "FULL CREDITS: COPY FIRST, THEN CLEAR THE SURROUNDING BANDS",
+        "WHAT THE PLAYER SEES:",
+        "The credits occupy the center while nearby title artwork is removed.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy 81 source rows, title rows 120..200, to screen Y62..142.",
+        "The final source row belongs to the adjacent prepared",
+        "background bank. All four planes are replaced without masking.",
+        "The subsequent lower clear begins at Y141, so two copied",
+        "rows are overwritten. Seventy-nine copied rows remain.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$005A7A": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "TWO CREDIT CLEAR BANDS, INCLUDING A TWO-ROW OVERLAP",
+        "WHAT THE PLAYER SEES:",
+        "The upper and lower edges around the credit panel become blank.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear X80..239 in all four planes for Y40..61 and Y141..162.",
+        "D7.W=21 means 22 rows in each band. Each group clears four",
+        "planes in the top band and then four in the lower band.",
+        "With the preceding copy, 2500 longword stores cover 9840",
+        "distinct bytes; 160 copied bytes receive a later zero store.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        13
+      ]
+    },
+    "$005AC6": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "CREDIT PALETTE PROMOTION CHANGES ONLY PLANE THREE",
+        "WHAT THE PLAYER SEES:",
+        "Nonzero credit pixels use the upper group of eight palette entries.",
+        "HOW THE DATA IS REPRESENTED:",
+        "For 81 rows at X80..239,Y62..142, OR planes 0..2 into plane 3.",
+        "Color zero stays zero; every other four-bit index becomes",
+        "oldIndex OR 8. Planes0..2 remain untouched, and existing",
+        "plane 3 bits are retained. No palette values are read here.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    },
+    "$005AF2": {
+      "comments": [
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------",
+        "HELP PANEL: PREPARED RIGHT HALF-SHEET, EXACTLY 120 ROWS",
+        "WHAT THE PLAYER SEES:",
+        "The keyboard-controls artwork replaces the central title area.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Copy source X160..319,Y0..119 to fixed screen X80..239,Y40..159.",
+        "Five longwords per plane per row replace all four planes,",
+        "including source color zero. This writes 9600 bytes and",
+        "does not use the display/draw pointer fields or the stencil.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "label_offsets": [
+        12
+      ]
+    }
+  },
+  "old_rendered_comment_lines": 553,
+  "removed_annotation_directives": [
+    {
+      "address": 21434,
+      "directive": "BANNER $0053BA FOUR DIRECTION CALLBACKS FOR THE TITLE PUZZLE",
+      "line": 9,
+      "path": "disassembly/annotations/dispatch-tables.cnf"
+    },
+    {
+      "address": 21434,
+      "directive": "BANNER $0053BA WHAT THE PLAYER SEES:",
+      "line": 10,
+      "path": "disassembly/annotations/dispatch-tables.cnf"
+    },
+    {
+      "address": 21434,
+      "directive": "BANNER $0053BA   Rectangular strips move right, down, left or up as the title",
+      "line": 11,
+      "path": "disassembly/annotations/dispatch-tables.cnf"
+    },
+    {
+      "address": 21434,
+      "directive": "BANNER $0053BA   puzzle rearranges. Their direction comes from the chosen script.",
+      "line": 12,
+      "path": "disassembly/annotations/dispatch-tables.cnf"
+    },
+    {
+      "address": 21434,
+      "directive": "BANNER $0053BA HOW THE DATA IS REPRESENTED:",
+      "line": 13,
+      "path": "disassembly/annotations/dispatch-tables.cnf"
+    },
+    {
+      "address": 21434,
+      "directive": "BANNER $0053BA   Four absolute longwords occupy $53BA..$53CA in the order",
+      "line": 14,
+      "path": "disassembly/annotations/dispatch-tables.cnf"
+    },
+    {
+      "address": 21434,
+      "directive": "BANNER $0053BA   right, down, left, up. A direction word is multiplied by four.",
+      "line": 15,
+      "path": "disassembly/annotations/dispatch-tables.cnf"
+    },
+    {
+      "address": 21434,
+      "directive": "BANNER $0053BA   The two scripts contain 14 and 15 direction words, all 0..3.",
+      "line": 16,
+      "path": "disassembly/annotations/dispatch-tables.cnf"
+    },
+    {
+      "address": 21434,
+      "directive": "BANNER $0053BA   Move-index bounds are checked; the direction itself is not.",
+      "line": 17,
+      "path": "disassembly/annotations/dispatch-tables.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "COMMENT $30A2 MOVEM.W reads offsets 0,2,4,6,8,10 into D0-D5, sign-extending every word; A0 does not advance.",
+      "line": 5,
+      "path": "disassembly/annotations/particle-fields.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "COMMENT $30F6 MOVEM.W commits only X,Y,dX,dY at offsets 0,2,4,6; the two previous-pixel words are stored later.",
+      "line": 7,
+      "path": "disassembly/annotations/particle-fields.cnf"
+    },
+    {
+      "address": 10874,
+      "directive": "BANNER $002A7A TITLE RESET: SELECTED FLAGS AND A COPIED BLACK PALETTE",
+      "line": 43,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10874,
+      "directive": "BANNER $002A7A WHAT THE PLAYER SEES:",
+      "line": 44,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10874,
+      "directive": "BANNER $002A7A   The title begins with its stage flags cleared and palette reset.",
+      "line": 45,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10874,
+      "directive": "BANNER $002A7A HOW THE DATA IS REPRESENTED:",
+      "line": 46,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10874,
+      "directive": "BANNER $002A7A   Clear the stage index, advance request, finished word and",
+      "line": 47,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10874,
+      "directive": "BANNER $002A7A   preview-ready word; copy eight longwords from TitleBlackPalette.",
+      "line": 48,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10874,
+      "directive": "BANNER $002A7A   The loaded black table is zero, but this is a copy operation.",
+      "line": 49,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10874,
+      "directive": "BANNER $002A7A   Stage ticks, fade pacing, exit/preview counters and all four",
+      "line": 50,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10874,
+      "directive": "BANNER $002A7A   help-color fields retain their input values in this local helper.",
+      "line": 51,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10874,
+      "directive": "BANNER $002A7A   D0-D7 receive the copied longwords; address registers survive.",
+      "line": 52,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10928,
+      "directive": "BANNER $002AB0 TITLE PALETTE PUBLICATION PRECEDES HANDLER MUTATION",
+      "line": 55,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10928,
+      "directive": "BANNER $002AB0 WHAT THE PLAYER SEES:",
+      "line": 56,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10928,
+      "directive": "BANNER $002AB0   Successive title services expose the changing palette.",
+      "line": 57,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10928,
+      "directive": "BANNER $002AB0 HOW THE DATA IS REPRESENTED:",
+      "line": 58,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10928,
+      "directive": "BANNER $002AB0   Eight MOVEM longword stores cover COLOR00..COLOR15.",
+      "line": 59,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10928,
+      "directive": "BANNER $002AB0   A stage handler changes the RAM palette after these stores;",
+      "line": 60,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10928,
+      "directive": "BANNER $002AB0   its changes are published on a later supplied service call.",
+      "line": 61,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10928,
+      "directive": "BANNER $002AB0   ServiceTitleVBlank also publishes the black table before",
+      "line": 62,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10928,
+      "directive": "BANNER $002AB0   entering this dispatcher. No beam or Copper timing is implied.",
+      "line": 63,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10964,
+      "directive": "BANNER $002AD4 TITLE STAGE ADDRESSING: WRAPPED WORD THEN SIGNED COMPARE",
+      "line": 65,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10964,
+      "directive": "BANNER $002AD4 WHAT THE PLAYER SEES:",
+      "line": 66,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10964,
+      "directive": "BANNER $002AD4   Ordinary advancement stops after the help-color stage.",
+      "line": 67,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10964,
+      "directive": "BANNER $002AD4 HOW THE DATA IS REPRESENTED:",
+      "line": 68,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10964,
+      "directive": "BANNER $002AD4   ASL.W produces (stage*4) AND $FFFF; BLT compares it signed",
+      "line": 69,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10964,
+      "directive": "BANNER $002AD4   against $80. The indexed load sign-extends that low word.",
+      "line": 70,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10964,
+      "directive": "BANNER $002AD4   Raw stage words can alias slots or address before the table.",
+      "line": 71,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10964,
+      "directive": "BANNER $002AD4   Freeze suppresses the call only, not this pointer read.",
+      "line": 72,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 10964,
+      "directive": "BANNER $002AD4   The trailing physical slot 32 is not read by normal progression.",
+      "line": 73,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20432,
+      "directive": "BANNER $004FD0 TITLE HOLD STAGES: SIGNED SERVICE-COUNTER THRESHOLDS",
+      "line": 76,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20432,
+      "directive": "BANNER $004FD0 WHAT THE PLAYER SEES:",
+      "line": 77,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20432,
+      "directive": "BANNER $004FD0   Selected title panels remain while their hold stages are active.",
+      "line": 78,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20432,
+      "directive": "BANNER $004FD0 HOW THE DATA IS REPRESENTED:",
+      "line": 79,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20432,
+      "directive": "BANNER $004FD0   This entry tests ticks>=300; related entries test 50 or 20.",
+      "line": 80,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20432,
+      "directive": "BANNER $004FD0   All are signed word comparisons. High-bit tick words fail.",
+      "line": 81,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20432,
+      "directive": "BANNER $004FD0   Passing sets advance=1 on every call; these helpers do not",
+      "line": 82,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20432,
+      "directive": "BANNER $004FD0   increment ticks, clear the request first, or measure wall time.",
+      "line": 83,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20644,
+      "directive": "BANNER $0050A4 HELP PREPARATION RETAINS THE SERVICE DELAY",
+      "line": 85,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20644,
+      "directive": "BANNER $0050A4 WHAT THE PLAYER SEES:",
+      "line": 86,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20644,
+      "directive": "BANNER $0050A4   A hold separates the preceding card effect from the help colors.",
+      "line": 87,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20644,
+      "directive": "BANNER $0050A4 HOW THE DATA IS REPRESENTED:",
+      "line": 88,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20644,
+      "directive": "BANNER $0050A4   Signed ticks>=50 sets advance and clears cursor, rotation",
+      "line": 89,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20644,
+      "directive": "BANNER $0050A4   cycles and rotation steps. TitleHelpColorDelay is retained.",
+      "line": 90,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20644,
+      "directive": "BANNER $0050A4   The next effect's initial wait therefore depends on its",
+      "line": 91,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20644,
+      "directive": "BANNER $0050A4   incoming delay nibble, even though its stream cursor is zero.",
+      "line": 92,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22338,
+      "directive": "BANNER $005742 TITLE FADE INNER LOOPS: BLUE, GREEN, RED FOR SIXTEEN WORDS",
+      "line": 95,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22338,
+      "directive": "BANNER $005742 WHAT THE PLAYER SEES:",
+      "line": 96,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22338,
+      "directive": "BANNER $005742   Independent component changes produce the palette transition.",
+      "line": 97,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22338,
+      "directive": "BANNER $005742 HOW THE DATA IS REPRESENTED:",
+      "line": 98,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22338,
+      "directive": "BANNER $005742   D2 starts at $000F and D3 at 1; each shifts four bits after",
+      "line": 99,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22338,
+      "directive": "BANNER $005742   one component. Three comparisons visit blue, green and red.",
+      "line": 100,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22338,
+      "directive": "BANNER $005742   A changed component adds/subtracts the corresponding word",
+      "line": 101,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22338,
+      "directive": "BANNER $005742   unit in place and sets D5.B. Sixteen colors use the same loops.",
+      "line": 102,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22338,
+      "directive": "BANNER $005742   A0 and A1 finish 32 bytes later; current high nibbles survive.",
+      "line": 103,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22414,
+      "directive": "BANNER $00578E HELP WINDOW LEAD-IN: SEVEN ORDINARY ZERO WORDS",
+      "line": 105,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22414,
+      "directive": "BANNER $00578E WHAT THE PLAYER SEES:",
+      "line": 106,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22414,
+      "directive": "BANNER $00578E   The first help colors enter an initially empty eight-color window.",
+      "line": 107,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22414,
+      "directive": "BANNER $00578E HOW THE DATA IS REPRESENTED:",
+      "line": 108,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22414,
+      "directive": "BANNER $00578E   Cursor 0 loads sixteen bytes from stream-14 through stream+1.",
+      "line": 109,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22414,
+      "directive": "BANNER $00578E   It uses seven words here plus the first stream word.",
+      "line": 110,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22414,
+      "directive": "BANNER $00578E   The preceding word at $578C is stored but is outside that",
+      "line": 111,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22414,
+      "directive": "BANNER $00578E   ordinary first window. These are data, not extra instructions.",
+      "line": 112,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22736,
+      "directive": "BANNER $0058D0 HELP STREAM TAIL: EIGHT STORED WORDS OUTSIDE NORMAL CONSUMPTION",
+      "line": 114,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22736,
+      "directive": "BANNER $0058D0 WHAT THE PLAYER SEES:",
+      "line": 115,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22736,
+      "directive": "BANNER $0058D0   The help-color stage requests completion at its cursor limit.",
+      "line": 116,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22736,
+      "directive": "BANNER $0058D0 HOW THE DATA IS REPRESENTED:",
+      "line": 117,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22736,
+      "directive": "BANNER $0058D0   The stream physically stores 162 words. Normal cursor values",
+      "line": 118,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22736,
+      "directive": "BANNER $0058D0   consume 154 words through $58CE, then reach byte offset $134.",
+      "line": 119,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22736,
+      "directive": "BANNER $0058D0   These final eight stored zero words are not loaded by that",
+      "line": 120,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22736,
+      "directive": "BANNER $0058D0   progression. Completion is a cursor test, not a sentinel scan.",
+      "line": 121,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22802,
+      "directive": "BANNER $005912 HELP ROTATION: EIGHT WHOLE WORDS AND TWO WORD COUNTERS",
+      "line": 124,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22802,
+      "directive": "BANNER $005912 WHAT THE PLAYER SEES:",
+      "line": 125,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22802,
+      "directive": "BANNER $005912   The existing highlight palette rotates while stream motion waits.",
+      "line": 126,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22802,
+      "directive": "BANNER $005912 HOW THE DATA IS REPRESENTED:",
+      "line": 127,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22802,
+      "directive": "BANNER $005912   Old entries 9..15 become 8..14; old entry 8 becomes 15.",
+      "line": 128,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22802,
+      "directive": "BANNER $005912   MOVEM.W sign-extends its seven loads into D1-D7; colors are",
+      "line": 129,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22802,
+      "directive": "BANNER $005912   still stored as whole words. Decrement steps after rotating.",
+      "line": 130,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22802,
+      "directive": "BANNER $005912   Only a new zero step count decrements cycles; reload steps 8",
+      "line": 131,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22802,
+      "directive": "BANNER $005912   only when cycles remain. Raw steps 0 wraps to $FFFF instead.",
+      "line": 132,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22848,
+      "directive": "BANNER $005940 HELP WINDOW: ADVANCE CURSOR, LOAD USING ITS OLD VALUE",
+      "line": 134,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22848,
+      "directive": "BANNER $005940 WHAT THE PLAYER SEES:",
+      "line": 135,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22848,
+      "directive": "BANNER $005940   Each new stream word shifts the eight-color window forward.",
+      "line": 136,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22848,
+      "directive": "BANNER $005940 HOW THE DATA IS REPRESENTED:",
+      "line": 137,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22848,
+      "directive": "BANNER $005940   D0.W remembers the old byte cursor before memory cursor+=2.",
+      "line": 138,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22848,
+      "directive": "BANNER $005940   Four longwords from stream+signed(old cursor)-14 replace",
+      "line": 139,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22848,
+      "directive": "BANNER $005940   palette entries 8..15. The last copied word also supplies the",
+      "line": 140,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22848,
+      "directive": "BANNER $005940   command nibble. The copy does not strip that high nibble.",
+      "line": 141,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22848,
+      "directive": "BANNER $005940   Odd/raw cursor source accesses are outside ordinary progression.",
+      "line": 142,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22884,
+      "directive": "BANNER $005964 HELP COMMANDS: FOURTEEN CYCLES, FOUR CYCLES, THEN AN UNUSED THREE",
+      "line": 144,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22884,
+      "directive": "BANNER $005964 WHAT THE PLAYER SEES:",
+      "line": 145,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22884,
+      "directive": "BANNER $005964   Two stored commands pause stream motion for palette rotations.",
+      "line": 146,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22884,
+      "directive": "BANNER $005964 HOW THE DATA IS REPRESENTED:",
+      "line": 147,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22884,
+      "directive": "BANNER $005964   The high nibble becomes a cycle count and steps is set to 8.",
+      "line": 148,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22884,
+      "directive": "BANNER $005964   $EEEE at $584A produces 112 rotations; $4EEE at $584C produces 32.",
+      "line": 149,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22884,
+      "directive": "BANNER $005964   The last consumed $3000 at $58CE installs 3 cycles, but cursor",
+      "line": 150,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 22884,
+      "directive": "BANNER $005964   completion on the next admitted call bypasses all 24 rotations.",
+      "line": 151,
+      "path": "disassembly/annotations/title-palette-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2 ------------------------------------------------------------------------------",
+      "line": 28,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2 CENTER PANEL FILL AND UPPER PALETTE RESET",
+      "line": 29,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2 WHAT THE PLAYER SEES:",
+      "line": 30,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2   The central title area disappears under the loaded black pattern.",
+      "line": 31,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2 HOW THE DATA IS REPRESENTED:",
+      "line": 32,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2   Copy twenty bytes from TitleBlackPalette into each of four",
+      "line": 33,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2   planes, X80..239 and Y40..159, using 120 rows. This reads",
+      "line": 34,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2   a runtime pattern rather than synthesizing zero longwords.",
+      "line": 35,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2   Its first sixteen bytes also replace palette entries 8..15.",
+      "line": 36,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2   Request advance afterward. The logo helper's extra Y160 row",
+      "line": 37,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2   lies outside this local fill and the later 120-row help copy.",
+      "line": 38,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "BANNER $0050C2 ------------------------------------------------------------------------------",
+      "line": 39,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974 ------------------------------------------------------------------------------",
+      "line": 41,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974 TITLE LOGO: PREPARED LEFT HALF-SHEET TO A FIXED SCREEN",
+      "line": 42,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974 WHAT THE PLAYER SEES:",
+      "line": 43,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974   The central logo panel is copied into the title display.",
+      "line": 44,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974 HOW THE DATA IS REPRESENTED:",
+      "line": 45,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974   Startup has converted each row to four 40-byte plane spans.",
+      "line": 46,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974   Copy X0..159 of source rows 0..120 into the fixed $70000",
+      "line": 47,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974   screen at X80..239,Y40..160: 121 rows and 9680 written bytes.",
+      "line": 48,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974   MOVEM.L copies five longwords per plane; opaque zero pixels",
+      "line": 49,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974   replace destination pixels too. No clipping or pointer lookup",
+      "line": 50,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974   occurs. The inclusive boundary row is original behavior.",
+      "line": 51,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 22900,
+      "directive": "BANNER $005974 ------------------------------------------------------------------------------",
+      "line": 52,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2 ------------------------------------------------------------------------------",
+      "line": 54,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2 MASKED CREDIT ROWS: ZERO SOURCE COLOR IS TRANSPARENT",
+      "line": 55,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2 WHAT THE PLAYER SEES:",
+      "line": 56,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2   Credit lettering appears over the existing central artwork.",
+      "line": 57,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2 HOW THE DATA IS REPRESENTED:",
+      "line": 58,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2   Each 32-pixel block ORs all four source planes into opacity,",
+      "line": 59,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2   then replaces opaque bits in all four destination planes.",
+      "line": 60,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2   Five blocks cover 160 pixels. Both named entries supply",
+      "line": 61,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2   D7.W=40, so each paints 41 rows. Upper/lower entries share",
+      "line": 62,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2   the same source and destination boundary row at screen Y102.",
+      "line": 63,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2   Lower source row 200 is prepared background row zero.",
+      "line": 64,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23010,
+      "directive": "BANNER $0059E2 ------------------------------------------------------------------------------",
+      "line": 65,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E ------------------------------------------------------------------------------",
+      "line": 67,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E FULL CREDITS: COPY FIRST, THEN CLEAR THE SURROUNDING BANDS",
+      "line": 68,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E WHAT THE PLAYER SEES:",
+      "line": 69,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E   The credits occupy the center while nearby title artwork is removed.",
+      "line": 70,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E HOW THE DATA IS REPRESENTED:",
+      "line": 71,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E   Copy 81 source rows, title rows 120..200, to screen Y62..142.",
+      "line": 72,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E   The final source row belongs to the adjacent prepared",
+      "line": 73,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E   background bank. All four planes are replaced without masking.",
+      "line": 74,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E   The subsequent lower clear begins at Y141, so two copied",
+      "line": 75,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E   rows are overwritten. Seventy-nine copied rows remain.",
+      "line": 76,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23102,
+      "directive": "BANNER $005A3E ------------------------------------------------------------------------------",
+      "line": 77,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A ------------------------------------------------------------------------------",
+      "line": 79,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A TWO CREDIT CLEAR BANDS, INCLUDING A TWO-ROW OVERLAP",
+      "line": 80,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A WHAT THE PLAYER SEES:",
+      "line": 81,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A   The upper and lower edges around the credit panel become blank.",
+      "line": 82,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A HOW THE DATA IS REPRESENTED:",
+      "line": 83,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A   Clear X80..239 in all four planes for Y40..61 and Y141..162.",
+      "line": 84,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A   D7.W=21 means 22 rows in each band. Each group clears four",
+      "line": 85,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A   planes in the top band and then four in the lower band.",
+      "line": 86,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A   With the preceding copy, 2500 longword stores cover 9840",
+      "line": 87,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A   distinct bytes; 160 copied bytes receive a later zero store.",
+      "line": 88,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23162,
+      "directive": "BANNER $005A7A ------------------------------------------------------------------------------",
+      "line": 89,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23238,
+      "directive": "BANNER $005AC6 ------------------------------------------------------------------------------",
+      "line": 91,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23238,
+      "directive": "BANNER $005AC6 CREDIT PALETTE PROMOTION CHANGES ONLY PLANE THREE",
+      "line": 92,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23238,
+      "directive": "BANNER $005AC6 WHAT THE PLAYER SEES:",
+      "line": 93,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23238,
+      "directive": "BANNER $005AC6   Nonzero credit pixels use the upper group of eight palette entries.",
+      "line": 94,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23238,
+      "directive": "BANNER $005AC6 HOW THE DATA IS REPRESENTED:",
+      "line": 95,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23238,
+      "directive": "BANNER $005AC6   For 81 rows at X80..239,Y62..142, OR planes 0..2 into plane 3.",
+      "line": 96,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23238,
+      "directive": "BANNER $005AC6   Color zero stays zero; every other four-bit index becomes",
+      "line": 97,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23238,
+      "directive": "BANNER $005AC6   oldIndex OR 8. Planes0..2 remain untouched, and existing",
+      "line": 98,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23238,
+      "directive": "BANNER $005AC6   plane 3 bits are retained. No palette values are read here.",
+      "line": 99,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23238,
+      "directive": "BANNER $005AC6 ------------------------------------------------------------------------------",
+      "line": 100,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23282,
+      "directive": "BANNER $005AF2 ------------------------------------------------------------------------------",
+      "line": 102,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23282,
+      "directive": "BANNER $005AF2 HELP PANEL: PREPARED RIGHT HALF-SHEET, EXACTLY 120 ROWS",
+      "line": 103,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23282,
+      "directive": "BANNER $005AF2 WHAT THE PLAYER SEES:",
+      "line": 104,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23282,
+      "directive": "BANNER $005AF2   The keyboard-controls artwork replaces the central title area.",
+      "line": 105,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23282,
+      "directive": "BANNER $005AF2 HOW THE DATA IS REPRESENTED:",
+      "line": 106,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23282,
+      "directive": "BANNER $005AF2   Copy source X160..319,Y0..119 to fixed screen X80..239,Y40..159.",
+      "line": 107,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23282,
+      "directive": "BANNER $005AF2   Five longwords per plane per row replace all four planes,",
+      "line": 108,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23282,
+      "directive": "BANNER $005AF2   including source color zero. This writes 9600 bytes and",
+      "line": 109,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23282,
+      "directive": "BANNER $005AF2   does not use the display/draw pointer fields or the stencil.",
+      "line": 110,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 23282,
+      "directive": "BANNER $005AF2 ------------------------------------------------------------------------------",
+      "line": 111,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 20674,
+      "directive": "COMMENT $0050C2 $7190A means X80,Y40 in the fixed $70000 four-plane screen.",
+      "line": 114,
+      "path": "disassembly/annotations/title-panel-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C TITLE VELOCITY CANDIDATES: WORD SIGN AND LOW BYTE HAVE SEPARATE ROLES",
+      "line": 45,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C WHAT THE PLAYER SEES:",
+      "line": 46,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   Points receive varied horizontal and vertical increments.",
+      "line": 47,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C HOW THE DATA IS REPRESENTED:",
+      "line": 48,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   Each random word gives v=low8 when bit 15 is clear, or",
+      "line": 49,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   v=low8-256 when bit 15 is set. Thus v is -256..255, not",
+      "line": 50,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   a sign-extended random byte. D1.W/D2.W hold absolute",
+      "line": 51,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   magnitudes while D4.W/D5.W retain signed candidates.",
+      "line": 52,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   Reject both candidates when their magnitude OR is below 32.",
+      "line": 53,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   MULU then forms the full product, but CMPI.W/BGT examines",
+      "line": 54,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   only its SIGNED LOW WORD. Reject products $2001..$7FFF;",
+      "line": 55,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   $8000..$10000 pass this test. This is no speed normalization.",
+      "line": 56,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   Accepted ASR.W by one rounds negative odd values downward,",
+      "line": 57,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12108,
+      "directive": "BANNER $002F4C   storing -128..127. Both previous-pixel words are cleared.",
+      "line": 58,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2 ORDERED POINT PAINTING: ERASE EVERY RECORD BEFORE ITS GATES",
+      "line": 92,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2 WHAT THE PLAYER SEES:",
+      "line": 93,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   Points move, a leading group remains active, and later",
+      "line": 94,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   visits can retain old pixels as trails. Shared pixels can",
+      "line": 95,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   be erased by a later record; there is no ownership count.",
+      "line": 96,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2 HOW THE DATA IS REPRESENTED:",
+      "line": 97,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   MOVEM.W sign-extends the six record words into D0-D5.",
+      "line": 98,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   AND.W with the complemented previous mask always runs.",
+      "line": 99,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   For stable signed ticks below 300, all 300 records move.",
+      "line": 100,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   At 300..389, only records 0..24 move; 25..299 are erased",
+      "line": 101,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   but retain all six words. At 390..32767 the leading 25",
+      "line": 102,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   restore their old mask immediately after erasure, then step.",
+      "line": 103,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   Negative tick words take the all-300 arm. The tick is read",
+      "line": 104,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   separately within each record; it is not latched per pass.",
+      "line": 105,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12450,
+      "directive": "BANNER $0030A2   No interrupt timing or actual interleaving is inferred here.",
+      "line": 106,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE Q6 BOUNDARY RESPONSE: A FAILED ADD IS CANCELLED, NOT REFLECTED",
+      "line": 112,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE WHAT THE PLAYER SEES:",
+      "line": 113,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE   A point at an edge reverses that component; on the",
+      "line": 114,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE   rejected visit that coordinate stays at its old value.",
+      "line": 115,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE HOW THE DATA IS REPRESENTED:",
+      "line": 116,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE   Add the signed word velocity. Valid X is $1540..$397F;",
+      "line": 117,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE   valid Y is $0B40..$257F. On failure NEG.W the velocity,",
+      "line": 118,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE   then add it to the ALREADY FAILED candidate, cancelling",
+      "line": 119,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE   back to the old coordinate. Legal old positions and",
+      "line": 120,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE   speeds -128..128 need at most two additions per axis.",
+      "line": 121,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE   Arbitrary invalid records can alternate forever; this",
+      "line": 122,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12494,
+      "directive": "BANNER $0030CE   is not general-purpose coordinate clipping or repair.",
+      "line": 123,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6 COMMIT POSITIONS, THEN PLOT AND REMEMBER ONE PLANE-3 WORD",
+      "line": 128,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6 WHAT THE PLAYER SEES:",
+      "line": 129,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6   Legal points occupy pixels X=85..229 and Y=45..149.",
+      "line": 130,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6 HOW THE DATA IS REPRESENTED:",
+      "line": 131,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6   Store X,Y,dX,dY before converting positions by logical",
+      "line": 132,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6   word shifts of six. Mask=word[$306E+2*(pixelX AND 15)].",
+      "line": 133,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6   Offset=160*pixelY+2*(pixelX DIV 16), within $1C2A..$5D3C.",
+      "line": 134,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6   OR.W sets that mask at $70078+offset. Store the mask at",
+      "line": 135,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6   record+8 and byte offset at +10; advance by twelve bytes.",
+      "line": 136,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6   There is no test of prior-mask validity and no save of",
+      "line": 137,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 12534,
+      "directive": "BANNER $0030F6   the background color beneath a point.",
+      "line": 138,
+      "path": "disassembly/annotations/title-particle-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "COMMENT $002632 Once the stage script finishes, capture is disabled while existing history drains.",
+      "line": 177,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470 TILE STRIP SHIFTS: CARRY PROPAGATION ACROSS BITPLANE WORDS",
+      "line": 190,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470 WHAT THE PLAYER SEES:",
+      "line": 191,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   Rows or columns of the title card slide by one tile position.",
+      "line": 192,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470 HOW THE DATA IS REPRESENTED:",
+      "line": 193,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   A2 identifies the selected tile and D7 the schedule's length.",
+      "line": 194,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   Horizontal helpers touch length+1 words in each of four",
+      "line": 195,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   planes for 13 rows, including the receiving neighbor.",
+      "line": 196,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   LSR/LSL seeds X separately for each plane row; ROXR/ROXL",
+      "line": 197,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   carries across adjacent words, never across planes or rows.",
+      "line": 198,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   Vertical helpers touch (length+1)*13 scanlines, one word",
+      "line": 199,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   per plane, including the neighboring tile row.",
+      "line": 200,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   Sixteen horizontal or thirteen vertical pixel steps complete",
+      "line": 201,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   a tile-sized displacement and set TitlePuzzleMoveFinished.",
+      "line": 202,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   The dispatcher retires that move, then tests the exhausted",
+      "line": 203,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 21616,
+      "directive": "BANNER $005470   schedule NEXT visit: A takes 203+1 visits; B takes 216+1.",
+      "line": 204,
+      "path": "disassembly/annotations/title-presentation.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A TITLE PUZZLE INITIALIZATION: RESET STATE, CHOOSE ORDER, COPY PALETTE",
+      "line": 43,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A WHAT THE PLAYER SEES:",
+      "line": 44,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A   Pieces appear in one of four traversal orders before the",
+      "line": 45,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A   stored strip schedule restores the production-card image.",
+      "line": 46,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A HOW THE DATA IS REPRESENTED:",
+      "line": 47,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A   Reset five words: move index, pixel count, move-finished,",
+      "line": 48,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A   copied count and destination tile. Random-byte AND 6 gives",
+      "line": 49,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A   byte offsets 0,2,4,6 into stride words 7,37,13,17 at $5186.",
+      "line": 50,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A   Each stride visits all 60 destinations before returning to 0.",
+      "line": 51,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A   Copy all 32 palette bytes from $5116 to $2A5A and request",
+      "line": 52,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 20826,
+      "directive": "BANNER $00515A   advancement. This entry does not clear the bitmap or reseed.",
+      "line": 53,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230 TILE COPY: REPLACE 52 WORDS AT THE SELECTED DESTINATION",
+      "line": 68,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230 WHAT THE PLAYER SEES:",
+      "line": 69,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230   One 16-pixel by 13-row tile appears per executed reveal call.",
+      "line": 70,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230 HOW THE DATA IS REPRESENTED:",
+      "line": 71,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230   Source $293DE is in the STARTUP-CONVERTED title sheet.",
+      "line": 72,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230   Destination $7262A is screen x80,y61, plane 0; the card",
+      "line": 73,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230   covers x80..239,y61..138. Add 2*(tile MOD10) plus",
+      "line": 74,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230   2080*(tile DIV10), then copy words at plane offsets 0,40,",
+      "line": 75,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230   80,120 for thirteen scanlines with stride 160. No masking.",
+      "line": 76,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230   The 60th copy stores count 60,destination 0 and asks to advance.",
+      "line": 77,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21040,
+      "directive": "BANNER $005230   An ignored request does not inhibit an extra repeated copy.",
+      "line": 78,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C STRIP DISPATCH: POSITIVE STORED LENGTHS AND AN EXTRA FINAL VISIT",
+      "line": 87,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C WHAT THE PLAYER SEES:",
+      "line": 88,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C   A blank tile travels through the card as neighboring strips",
+      "line": 89,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C   move into it, eventually restoring the source arrangement.",
+      "line": 90,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C HOW THE DATA IS REPRESENTED:",
+      "line": 91,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C   Four parallel word arrays supply column,row,length,direction.",
+      "line": 92,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C   Offset=2*move index; A2=$7262A+2*column+2080*row;",
+      "line": 93,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C   D7.W=length. Direction*4 indexes right,down,left,up callbacks.",
+      "line": 94,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C   The signed index limit is 14 or 15; negative indices are not",
+      "line": 95,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C   rejected. Stored values and rectangles are independently valid.",
+      "line": 96,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C   Final pixel step sets finished; dispatcher clears it, increments",
+      "line": 97,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C   index and clears pixel count. Only the NEXT visit tests the",
+      "line": 98,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21516,
+      "directive": "BANNER $00540C   exhausted schedule: A=203+1 visits, B=216+1 visits.",
+      "line": 99,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21626,
+      "directive": "BANNER $00547A RIGHT STRIP: ONE SEED WORD PLUS LENGTH CARRY WORDS",
+      "line": 104,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21626,
+      "directive": "BANNER $00547A WHAT THE PLAYER SEES:",
+      "line": 105,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21626,
+      "directive": "BANNER $00547A   The selected row of pieces shifts one pixel to the right.",
+      "line": 106,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21626,
+      "directive": "BANNER $00547A HOW THE DATA IS REPRESENTED:",
+      "line": 107,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21626,
+      "directive": "BANNER $00547A   Thirteen rows, four planes per row. LSR at selected column",
+      "line": 108,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21626,
+      "directive": "BANNER $00547A   seeds X with its old bit0; length ROXR words follow through",
+      "line": 109,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21626,
+      "directive": "BANNER $00547A   column+length. The touched width is length+1 words, including",
+      "line": 110,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21626,
+      "directive": "BANNER $00547A   the destination neighbor. Left input zero; right output lost.",
+      "line": 111,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21626,
+      "directive": "BANNER $00547A   LEA and DBF leave X intact. Each plane row reseeds X, so no",
+      "line": 112,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21626,
+      "directive": "BANNER $00547A   carry crosses a plane or scanline. Sixteen visits move one tile.",
+      "line": 113,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21694,
+      "directive": "BANNER $0054BE LEFT STRIP: SEED AT THE FAR END, CARRY THROUGH THE LEFT NEIGHBOR",
+      "line": 115,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21694,
+      "directive": "BANNER $0054BE WHAT THE PLAYER SEES:",
+      "line": 116,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21694,
+      "directive": "BANNER $0054BE   The selected row of pieces shifts one pixel to the left.",
+      "line": 117,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21694,
+      "directive": "BANNER $0054BE HOW THE DATA IS REPRESENTED:",
+      "line": 118,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21694,
+      "directive": "BANNER $0054BE   LSL seeds column+length-1, then length ROXL instructions",
+      "line": 119,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21694,
+      "directive": "BANNER $0054BE   reach column-1. Thus touched columns are column-1 through",
+      "line": 120,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21694,
+      "directive": "BANNER $0054BE   column+length-1, not merely the length named by the script.",
+      "line": 121,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21694,
+      "directive": "BANNER $0054BE   Thirteen rows and four planes; right input zero, left output",
+      "line": 122,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21694,
+      "directive": "BANNER $0054BE   lost. The helper has no check that the receiving tile is blank.",
+      "line": 123,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510 VERTICAL STRIPS: FOUR INDEPENDENT WORDS PER SCANLINE",
+      "line": 128,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510 WHAT THE PLAYER SEES:",
+      "line": 129,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510   A column of pieces moves up or down into its neighboring cell.",
+      "line": 130,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510 HOW THE DATA IS REPRESENTED:",
+      "line": 131,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510   Up starts one tile row earlier: A2-=2080. Copy the next",
+      "line": 132,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510   scanline into the current one (length+1)*13-1 times, then",
+      "line": 133,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510   clear the final four-plane words. Total height includes one",
+      "line": 134,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510   neighboring tile. Down starts at the selected row, carrying",
+      "line": 135,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510   four words initialized to zero through (length+1)*13 rows.",
+      "line": 136,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510   Down clears the first row and discards the last old row.",
+      "line": 137,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21776,
+      "directive": "BANNER $005510   Thirteen pixel visits complete either tile displacement.",
+      "line": 138,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21960,
+      "directive": "BANNER $0055C8 PALETTE ROTATION: COPY SEVEN WHOLE WORDS IN RAM",
+      "line": 143,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21960,
+      "directive": "BANNER $0055C8 WHAT THE PLAYER SEES:",
+      "line": 144,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21960,
+      "directive": "BANNER $0055C8   Card colors cycle while the bitmap pieces move and hold.",
+      "line": 145,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21960,
+      "directive": "BANNER $0055C8 HOW THE DATA IS REPRESENTED:",
+      "line": 146,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21960,
+      "directive": "BANNER $0055C8   Eligible when master byte AND 3 is zero. Load entries 9..15",
+      "line": 147,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21960,
+      "directive": "BANNER $0055C8   at $2A6C into D0..D6 with sign-extending MOVEM.W. Store",
+      "line": 148,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21960,
+      "directive": "BANNER $0055C8   old 9..14 into 10..15, then old 15 into 9. Seven eligible calls",
+      "line": 149,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21960,
+      "directive": "BANNER $0055C8   restore the palette; entries 0..8 and bitmap bits are untouched.",
+      "line": 150,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21960,
+      "directive": "BANNER $0055C8   No local once-per-tick latch: repeated eligible calls rotate",
+      "line": 151,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 21960,
+      "directive": "BANNER $0055C8   again. The dispatcher publishes colors BEFORE the stage call.",
+      "line": 152,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610 CARD SPLIT COUNTERS: EXACTLY TWO GROUPS OF 80 EXECUTED CALLS",
+      "line": 156,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610 WHAT THE PLAYER SEES:",
+      "line": 157,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610   Different palette-index planes move in different directions,",
+      "line": 158,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610   dissolving the card's colors as the transition progresses.",
+      "line": 159,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610 HOW THE DATA IS REPRESENTED:",
+      "line": 160,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610   Horizontal helper runs every call. Vertical helper runs only",
+      "line": 161,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610   when the separately read master-byte bit 0 is set. After moving,",
+      "line": 162,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610   decrement visits; at zero reload 80 and decrement passes.",
+      "line": 163,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610   Visit 80 selects passes word 1 for the next call. Visit 160 leaves",
+      "line": 164,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610   visits 80,passes 0 and requests stage advance immediately.",
+      "line": 165,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610   Forty vertical calls per pass assumes alternating supplied",
+      "line": 166,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22032,
+      "directive": "BANNER $005610   parity; it is not inferred from the local split counter alone.",
+      "line": 167,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22088,
+      "directive": "BANNER $005648 SECOND HORIZONTAL PASS: PLANE 3 HALVES MOVE INWARD",
+      "line": 169,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22088,
+      "directive": "BANNER $005648 WHAT THE PLAYER SEES:",
+      "line": 170,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22088,
+      "directive": "BANNER $005648   The highest palette-index bit shifts toward the card center.",
+      "line": 171,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22088,
+      "directive": "BANNER $005648 HOW THE DATA IS REPRESENTED:",
+      "line": 172,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22088,
+      "directive": "BANNER $005648   Passes==1 chooses plane 3 at $726A2. Its left 80 pixels shift",
+      "line": 173,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22088,
+      "directive": "BANNER $005648   right and right 80 pixels shift left. Each half is a separate",
+      "line": 174,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22088,
+      "directive": "BANNER $005648   five-word chain; bits never cross the central boundary.",
+      "line": 175,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22088,
+      "directive": "BANNER $005648   DBF starts at $4E: 79 rows, y61..139, including one extra",
+      "line": 176,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22088,
+      "directive": "BANNER $005648   row beyond the revealed 78. Eighty calls clear both halves.",
+      "line": 177,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22138,
+      "directive": "BANNER $00567A FIRST HORIZONTAL PASS: PLANE 1 HALVES MOVE OUTWARD",
+      "line": 179,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22138,
+      "directive": "BANNER $00567A WHAT THE PLAYER SEES:",
+      "line": 180,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22138,
+      "directive": "BANNER $00567A   Palette-index bit 1 shifts away from the center and disappears.",
+      "line": 181,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22138,
+      "directive": "BANNER $00567A HOW THE DATA IS REPRESENTED:",
+      "line": 182,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22138,
+      "directive": "BANNER $00567A   Any passes word other than 1 chooses plane 1 at $72652.",
+      "line": 183,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22138,
+      "directive": "BANNER $00567A   Left 80 pixels shift left, right 80 shift right, with zeros",
+      "line": 184,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22138,
+      "directive": "BANNER $00567A   entering at the central sides and outer bits discarded.",
+      "line": 185,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22138,
+      "directive": "BANNER $00567A   Both horizontal arms touch only their selected single plane.",
+      "line": 186,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4 CARD VERTICAL SPLIT: KEEP THE CENTER ALIAS AND BOUNDARY ROW",
+      "line": 188,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4 WHAT THE PLAYER SEES:",
+      "line": 189,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   Plane 0 separates vertically on the first pass. Plane 2 moves",
+      "line": 190,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   inward on the second; the effect changes palette-index bits.",
+      "line": 191,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4 HOW THE DATA IS REPRESENTED:",
+      "line": 192,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   Each of 39 iterations copies 20 bytes upward, then 20 downward.",
+      "line": 193,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   Relative rows use y61 as 0. First pass plane 0: old 1..39",
+      "line": 194,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   become 0..38; old 39..77 become 40..78. Old 39 supplies BOTH",
+      "line": 195,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   halves before row 39 is cleared twice through identical A2/A3.",
+      "line": 196,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   Second pass plane 2: old 0..37 become 1..38; old 41..78",
+      "line": 197,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   become 40..77. Row 39 receives two ordered copies, then clears;",
+      "line": 198,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   row 0 also clears. Row 78 is read but NEVER cleared or written.",
+      "line": 199,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   Nonzero plane 2 row 78 can feed the lower region repeatedly.",
+      "line": 200,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   The earlier center clear covers this border, but the helper",
+      "line": 201,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 22244,
+      "directive": "BANNER $0056E4   itself does not guarantee a blank border or exclude other writers.",
+      "line": 202,
+      "path": "disassembly/annotations/title-puzzle-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E ------------------------------------------------------------------------------",
+      "line": 30,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E TITLE HISTORY STORAGE: CLEAR NORMAL FRAMES AND ONE EXTRA LONGWORD",
+      "line": 31,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E WHAT THE PLAYER SEES:",
+      "line": 32,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E   Earlier miniature poses begin blank before captures fill the ring.",
+      "line": 33,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E HOW THE DATA IS REPRESENTED:",
+      "line": 34,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E   Sixteen 800-byte masks and sixteen 200-byte masks use 16000 bytes",
+      "line": 35,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E   at $68E20. D7=$0FA0 with DBF performs 4001 longword clears:",
+      "line": 36,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E   16004 bytes, including the next four bytes at $6CCA0.",
+      "line": 37,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E   The preceding two-screen clear also blanks the mirrored history",
+      "line": 38,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E   at $78000. Working memory is outside the loaded image.",
+      "line": 39,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9566,
+      "directive": "BANNER $00255E ------------------------------------------------------------------------------",
+      "line": 40,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632 ------------------------------------------------------------------------------",
+      "line": 42,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632 TITLE CAPTURE GATE: ENABLE FIGHTER SLOTS PROGRESSIVELY",
+      "line": 43,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632 WHAT THE PLAYER SEES:",
+      "line": 44,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632   The miniature scene first admits fighter zero, then the others.",
+      "line": 45,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632 HOW THE DATA IS REPRESENTED:",
+      "line": 46,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632   This test occurs after each AI/animation call and rereads finished.",
+      "line": 47,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632   Any nonzero finished word disables that fighter mask capture.",
+      "line": 48,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632   Otherwise unsigned frame>>4 admits slots <= that group until",
+      "line": 49,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632   group four; all later groups admit every ordinary slot 0..2.",
+      "line": 50,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632   Thus slots 0/1/2 begin at frame words 0/16/32. The full fighter",
+      "line": 51,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632   draw still runs; this flag controls its one-bit capture only.",
+      "line": 52,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "BANNER $002632 ------------------------------------------------------------------------------",
+      "line": 53,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676 ------------------------------------------------------------------------------",
+      "line": 55,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676 TITLE FINISH: DRAIN HISTORY BEFORE LEAVING THE PREVIEW",
+      "line": 56,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676 WHAT THE PLAYER SEES:",
+      "line": 57,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676   Old miniature silhouettes disappear as blank captures replace them.",
+      "line": 58,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676 HOW THE DATA IS REPRESENTED:",
+      "line": 59,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676   A separate finished-word read gates incrementing the exit word.",
+      "line": 60,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676   The comparison is signed after ADDQ.W wrap; new value >18 exits",
+      "line": 61,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676   before capture, replica drawing, frame increment and tick wait.",
+      "line": 62,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676   Starting at zero with stable finished state gives 18 such visits",
+      "line": 63,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676   and exits on visit 19. No elapsed-time claim follows from this.",
+      "line": 64,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676   Capture state is sampled per fighter and again here, not latched.",
+      "line": 65,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "BANNER $002676 ------------------------------------------------------------------------------",
+      "line": 66,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE ------------------------------------------------------------------------------",
+      "line": 68,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE TITLE HISTORY POINTERS: FOUR RUNTIME BANKS",
+      "line": 69,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE WHAT THE PLAYER SEES:",
+      "line": 70,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE   Miniatures reuse a sixteen-slot history at two sizes and directions.",
+      "line": 71,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE HOW THE DATA IS REPRESENTED:",
+      "line": 72,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE   Large normal slots are 800 bytes at $68E20..$6C01F; small",
+      "line": 73,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE   normal slots are 200 bytes at $6C020..$6CC9F. Add $F1E0 for",
+      "line": 74,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE   each reflected bank: $78000..$7B1FF and $7B200..$7BE7F.",
+      "line": 75,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE   These are runtime work addresses, not stored artwork frames.",
+      "line": 76,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE   The caller writes slot frame&15 before selecting all replicas.",
+      "line": 77,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9966,
+      "directive": "BANNER $0026EE ------------------------------------------------------------------------------",
+      "line": 78,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E ------------------------------------------------------------------------------",
+      "line": 80,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E TITLE REPLICA TABLES: PHASE, REFLECTION, HEIGHT AND PLANE",
+      "line": 81,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E WHAT THE PLAYER SEES:",
+      "line": 82,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E   Layers of differently delayed masks color the top/bottom groups;",
+      "line": 83,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E   smaller copies appear alongside the central title panels.",
+      "line": 84,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E HOW THE DATA IS REPRESENTED:",
+      "line": 85,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E   Twenty-two entries, normal eleven followed by reflected eleven.",
+      "line": 86,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E   Source slot is (current frame + phase byte)&15. After capture,",
+      "line": 87,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E   phase +4 means twelve visits old and +3 means thirteen visits old.",
+      "line": 88,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E   Mirror tests bit 7. Exactly height 40 selects large/20-byte rows;",
+      "line": 89,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E   stored height 20 selects small/10-byte rows. Destinations choose",
+      "line": 90,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E   one plane each. Phase/height arrays each have one unused pad byte.",
+      "line": 91,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10094,
+      "directive": "BANNER $00276E ------------------------------------------------------------------------------",
+      "line": 92,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A ------------------------------------------------------------------------------",
+      "line": 96,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A TITLE MASK DECIMATOR: SELECT EVEN-NUMBERED WORD BITS",
+      "line": 97,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A WHAT THE PLAYER SEES:",
+      "line": 98,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A   Fine one-pixel detail may disappear when the miniature is sampled.",
+      "line": 99,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A HOW THE DATA IS REPRESENTED:",
+      "line": 100,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A   Eight LSR.W/ROXR.L pairs extract D0 bits14,12,...,0, then repeat",
+      "line": 101,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A   for D1. Their packed bytes form the result in D0.W. Screen-left",
+      "line": 102,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A   pixels use high bits, so this means odd pixel columns in the row.",
+      "line": 103,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A   Symbolic input-bit propagation proves the result independent of",
+      "line": 104,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A   incoming high words and X. D0/D1 and condition codes are scratch.",
+      "line": 105,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10570,
+      "directive": "BANNER $00294A ------------------------------------------------------------------------------",
+      "line": 106,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C ------------------------------------------------------------------------------",
+      "line": 108,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C TITLE MASK REFLECTION: REVERSE ALL SIXTEEN BITS",
+      "line": 109,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C WHAT THE PLAYER SEES:",
+      "line": 110,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C   The sampled silhouette can face the opposite horizontal direction.",
+      "line": 111,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C HOW THE DATA IS REPRESENTED:",
+      "line": 112,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C   Sixteen LSR.W/ROXL.W pairs shift D0 into D1 in reverse order.",
+      "line": 113,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C   MOVE.W then returns that reversal in both D0.W and D1.W.",
+      "line": 114,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C   Incoming high words survive; the initial D1 low word is discarded",
+      "line": 115,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C   from the result. X returns the original D1 bit0. The capture caller",
+      "line": 116,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C   also writes words in reverse column order to mirror the whole row.",
+      "line": 117,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10652,
+      "directive": "BANNER $00299C ------------------------------------------------------------------------------",
+      "line": 118,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0 ------------------------------------------------------------------------------",
+      "line": 120,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0 TITLE REPLICA BLITTER: EXACT HEIGHT SELECTS THE ROW WIDTH",
+      "line": 121,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0 WHAT THE PLAYER SEES:",
+      "line": 122,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0   The ordinary callers paint 160x40 or 80x20 one-bit miniatures.",
+      "line": 123,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0 HOW THE DATA IS REPRESENTED:",
+      "line": 124,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0   D4.W=40 selects five longwords per row; every other height selects",
+      "line": 125,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0   five words. Source is contiguous; destination advances160 bytes.",
+      "line": 126,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0   The body-first DBF loop treats height zero as 65536 rows.",
+      "line": 127,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0   The residual height39 caller consumes390 contiguous source bytes;",
+      "line": 128,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0   it does not retain the large-history 20-byte source stride.",
+      "line": 129,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0   MOVEM preserves D0-D7/A0-A1; A2-A6 are unused. No clipping occurs.",
+      "line": 130,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 10720,
+      "directive": "BANNER $0029E0 ------------------------------------------------------------------------------",
+      "line": 131,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9778,
+      "directive": "COMMENT $002632 Finished is sampled separately for each fighter; other services can run between samples.",
+      "line": 137,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    },
+    {
+      "address": 9846,
+      "directive": "COMMENT $002676 This finished read is separate from all three fighter capture-gate reads.",
+      "line": 140,
+      "path": "disassembly/annotations/title-replica-contracts.cnf"
+    }
+  ],
+  "schema": "ikplus-r55-title-presentation-history-v1",
+  "source_revision": "R54",
+  "topic": "Title preview, particles, puzzle, help and credits"
+}

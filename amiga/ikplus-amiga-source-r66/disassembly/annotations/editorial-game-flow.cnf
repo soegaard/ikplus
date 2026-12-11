@@ -1,0 +1,225 @@
+; Current explanation of game modes, fight passes and round/session setup.
+; Comments only: no labels, boundaries, instructions or stored data.
+; Detailed historical evidence remains in the subject reports and research history.
+
+BANNER $000B38 GAME MODE DISPATCH
+BANNER $000B38 Clear both contact-mask capture switches, read GameMode, and run one
+BANNER $000B38 foreground service. Handled values are 1 fight, 3 results, 4 high score, 5
+BANNER $000B38 ball bonus, 6 pause, 7 bomb bonus and 8 title. Each service returns to this
+BANNER $000B38 dispatcher. Values 0, 2 and other bytes have no service here; the loop
+BANNER $000B38 simply retries.
+
+COMMENT $000B62 Mode 3 resolves the completed fight and then returns to the dispatcher.
+
+COMMENT $000B76 Mode 6 runs the animated pause display; that routine restores mode 1 before
+COMMENT $000B76 returning.
+
+COMMENT $000B86 Mode 4 processes high-score entry, then prepares the next round or bonus.
+
+COMMENT $000B9C Mode 5 runs the ball bonus, advances its difficulty modulo eight, then
+COMMENT $000B9C advances the round cycle.
+
+COMMENT $000BBC Mode 7 runs the bomb bonus, advances its difficulty modulo eight, then
+COMMENT $000BBC advances the round cycle.
+
+COMMENT $000BDA Mode 8 runs the title presentation and resumes dispatch when the title
+COMMENT $000BDA routine returns.
+
+COMMENT $000BEA No handled mode matched. Retry without changing GameMode.
+
+BANNER $001E4A ONE NORMAL-FIGHT FOREGROUND PASS
+BANNER $001E4A Test round completion before changing fighter state. If play continues,
+BANNER $001E4A translate human input, update slots 0..2, draw and publish one fight frame,
+BANNER $001E4A then resolve contacts, pose sounds and pause input. A contact reaction is
+BANNER $001E4A drawn on a later pass. This foreground pass can span several VBlanks; it is
+BANNER $001E4A not one video refresh.
+
+COMMENT $001E54 A finished round selects mode 3. The dispatcher will call ResolveFightRound
+COMMENT $001E54 next.
+
+COMMENT $001E5C UpdateAllFighters translates human input once, then updates fighter slots 0,
+COMMENT $001E5C 1 and 2.
+
+COMMENT $001E62 A nonzero auxiliary-message timer selects the frame path that also draws the
+COMMENT $001E62 message.
+
+COMMENT $001E74 Without auxiliary text, restore the old fighter marks, draw the new poses
+COMMENT $001E74 and filter shadows.
+
+COMMENT $001E86 Both drawing paths publish the frame before contact, pose-sound and pause
+COMMENT $001E86 handling.
+
+COMMENT $001E90 CheckPauseRequest reports acceptance in Z: Z=1 accepts, Z=0 keeps fighting.
+
+COMMENT $001E9A An accepted pause request selects mode 6 for the next dispatcher pass.
+
+BANNER $006200 TEST WHETHER THE FIGHT CONTINUES
+BANNER $006200 Nonzero packed-BCD time skips the zero-time grace test. With time zero, a
+BANNER $006200 signed divider value below 20 ends the round. Otherwise test all three
+BANNER $006200 signed point bytes against six. Return D0.W=1 with Z clear to continue, or
+BANNER $006200 zero with Z set to finish.
+
+COMMENT $006208 This signed byte test treats 0..19 and $80..$FF as below 20.
+
+BANNER $006212 ROUND-POINT LIMIT
+BANNER $006212 Test slots 0, 1 and 2 in order. A signed byte value of 6..127 ends the
+BANNER $006212 round; ordinary stored values 6 and 7 therefore finish. High-bit byte values
+BANNER $006212 do not. The HUD has six pips; stored seven is a cap, not a seventh visible
+BANNER $006212 pip.
+
+COMMENT $006232 No end condition matched. Return D0.W=1 and Z clear.
+
+COMMENT $006238 A timer or point condition matched. Return D0.W=0 and Z set.
+
+BANNER $00623C PREPARE THE NEXT FIGHT OR BONUS
+BANNER $00623C Clear round-local points and secondary scores, redraw the HUD, reset the
+BANNER $00623C clock, update the round number and AI settings, then advance the three-round
+BANNER $00623C bonus cycle. Every third transition selects the alternating bonus mode;
+BANNER $00623C other transitions initialize the three fighters for an ordinary fight.
+
+COMMENT $00625A Visit fighter slots 2, 1 and 0. Clear each slot's round score, round points
+COMMENT $00625A and remembered request.
+
+COMMENT $006270 These pending-award bytes are shared, so the slot loop clears the same three
+COMMENT $006270 bytes repeatedly.
+
+COMMENT $006280 Zero pending awards let the shared score routines redraw the cleared HUD
+COMMENT $006280 values for this slot.
+
+COMMENT $00629A After all three slots, clear the three target hit-class bytes.
+
+COMMENT $0062A8 Restore the old scene-message band in both framebuffers before selecting the
+COMMENT $0062A8 next mode.
+
+COMMENT $0062B0 Draw inactive-player HUD markers for human player slots 0 and 1 only.
+
+COMMENT $0062D0 Only slots 0 and 1 count as human presence here; fighter slot 2 is the
+COMMENT $0062D0 computer fighter.
+
+BANNER $0062DC NO-HUMAN SESSION RESET
+BANNER $0062DC When both human flags are zero, reset the BCD round number, bonus-cycle
+BANNER $0062DC count and all nine packed-BCD total-score bytes. Then advance the shared
+BANNER $0062DC fight difficulty.
+
+COMMENT $0062EA D2 counts 8 down to 0, clearing all nine bytes of the three total scores.
+
+COMMENT $0062F4 Increment the difficulty byte. A signed result below 4 is retained.
+
+COMMENT $006302 A signed incremented value of 4 or more is replaced with difficulty 2.
+
+BANNER $006308 RESET THE ROUND CLOCK
+BANNER $006308 Set the VBlank divider to 25 and the displayed packed-BCD time to $30. After
+BANNER $006308 the first displayed decrement, the VBlank service reloads the divider with
+BANNER $006308 50.
+
+COMMENT $006318 Zero-extend the BCD round byte. Values $99 and above are not advanced.
+
+COMMENT $006328 ABCD adds packed-BCD $01 plus the incoming X bit; this routine does not
+COMMENT $006328 clear X locally.
+
+COMMENT $00632E Configure the computer fighters from the updated round state before
+COMMENT $00632E advancing the bonus counter.
+
+COMMENT $006334 Increment RoundsSinceBonus. Only the exact value 3 selects a bonus on this
+COMMENT $006334 pass.
+
+BANNER $006342 SELECT THE ALTERNATING BONUS MODE
+BANNER $006342 Reset the three-round counter. NextBonusIsBomb=0 selects mode 5 (ball); any
+BANNER $006342 nonzero value selects mode 7 (bomb). The flag is normalized and toggled
+BANNER $006342 after the mode store.
+
+COMMENT $006356 Store the selected bonus mode before clearing contact state and toggling the
+COMMENT $006356 next-bonus flag.
+
+COMMENT $00635A Clear all three hit-this-pass bytes and all three hit-class bytes for the
+COMMENT $00635A bonus transition.
+
+COMMENT $006372 Keep only bit 0 of NextBonusIsBomb, then flip it for the following bonus.
+
+COMMENT $00637E Advance fight difficulty after selecting a bonus. Retain signed values below
+COMMENT $00637E 6.
+
+COMMENT $00638C Replace an incremented signed value of 6 or more with the maximum difficulty
+COMMENT $00638C 5.
+
+BANNER $006394 PREPARE AN ORDINARY FIGHT
+BANNER $006394 Initialize all three fighters, clear both bonus collision-mask sets, clear
+BANNER $006394 the newest key-history byte and reset FirstRecognizedAttackSlot to $FF.
+BANNER $006394 GameMode is already 1 when this path is reached from normal fight
+BANNER $006394 progression.
+
+BANNER $0063AE NEW-ROUND START TABLES
+BANNER $0063AE Base coarse X positions are 36, 80 and 120. Each receives random jitter
+BANNER $0063AE 0..3. With fewer than two humans the facing row is 0,1,1; with two humans it
+BANNER $0063AE is 0,0,1.
+
+BANNER $0063B8 INITIALIZE THE THREE FIGHTERS
+BANNER $0063B8 Rebuild the human count and compact mask, then visit slots 2, 1 and 0. Clear
+BANNER $0063B8 the per-round fighter state, choose facing and start position, and
+BANNER $0063B8 initialize move $1C through the normal move-selection code. No pose is drawn
+BANNER $0063B8 by this routine.
+
+COMMENT $0063C0 Rebuild HumanPlayerMask and HumanPlayerCount from the three human-control
+COMMENT $0063C0 bytes.
+
+BANNER $0063DC COUNT HUMANS AND PACK THEIR LOW BITS
+BANNER $0063DC Any nonzero control byte increments HumanPlayerCount. ROXR/ROXL appends only
+BANNER $0063DC bit 0 to HumanPlayerMask. Normal 0/1 flags make the two results agree;
+BANNER $0063DC another nonzero value can increase the count while contributing a zero mask
+BANNER $0063DC bit.
+
+COMMENT $0063F0 Store the packed mask, then begin fighter initialization at slot 2.
+
+BANNER $006402 INITIALIZE ONE FIGHTER SLOT
+BANNER $006402 CurrentFighterSlot supplies the array index. A0 starts at fighter 2's pose
+BANNER $006402 byte and moves back one byte after each slot, so the same fixed
+BANNER $006402 displacements address the corresponding state fields for slots 2, 1 and 0.
+
+COMMENT $006408 Clear the visible pose and the selected move, hold, hit, recovery and timing
+COMMENT $006408 fields for this slot.
+
+COMMENT $006432 Start with the solo-facing row; use the second row when HumanPlayerCount is
+COMMENT $006432 at least two.
+
+COMMENT $006444 Store the facing before calculating the randomized start position.
+
+COMMENT $006448 Use the low two random bits as jitter and add the slot's base coarse X
+COMMENT $006448 position.
+
+COMMENT $00645A Write requested move $1C, the round-start presentation sequence.
+
+COMMENT $006466 Initialize the move cursors and latches through the normal move-selection
+COMMENT $006466 routine.
+
+COMMENT $006470 Clear the temporary request after initialization; the active move and
+COMMENT $006470 cursors remain.
+
+COMMENT $00647E Select no scene message ($FF), update the message band and return.
+
+BANNER $0077AA START A NEW FIGHT SESSION
+BANNER $0077AA Use mode 0 while setup runs, stop sampled effects on audio channel 3, clear
+BANNER $0077AA and initialize session state, then select fight mode 1 and publish the
+BANNER $0077AA prepared frame. This entry is used by RestartGame; it does not run the title
+BANNER $0077AA presentation.
+
+BANNER $0077C6 CLEAR AND INITIALIZE SESSION STATE
+BANNER $0077C6 Clear the session RAM block, install the initial framebuffer and
+BANNER $0077C6 collision-mask pointers, restore the lower scene, prepare the first round
+BANNER $0077C6 and redraw the fixed HUD. Global options below $650, shared random words and
+BANNER $0077C6 music state are outside the clear.
+
+COMMENT $0077CE Clear exactly 828 bytes in descending order: addresses $0650 through $098B
+COMMENT $0077CE inclusive.
+
+BANNER $0077D8 INSTALL THE INITIAL DOUBLE-BUFFER POINTERS
+BANNER $0077D8 Select buffer-set offset 4, draw into $78000 and display $70000. Install the
+BANNER $0077D8 matching fighter and secondary collision-mask write/read pointers, with
+BANNER $0077D8 capture disabled.
+
+COMMENT $007822 Restore the lower scene and reset restoration lists before drawing the first
+COMMENT $007822 round.
+
+COMMENT $00783E AdvanceRoundCycle turns the zeroed session state into the first fight or
+COMMENT $00783E selected bonus state.
+
+COMMENT $007842 Draw the fixed badge, speed badge, round-status HUD and fighter belt colors.

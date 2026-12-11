@@ -1,0 +1,2531 @@
+{
+  "anchors": {
+    "0x005CCA": {
+      "directives": [
+        {
+          "line": 76,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CCA ROUND ORDER: THREE COMPARISONS, FOUR TIE CLASSES"
+        },
+        {
+          "line": 77,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CCA WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 78,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CCA   First, second and third place drive the result message and"
+        },
+        {
+          "line": 79,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CCA   decide which human participants can continue."
+        },
+        {
+          "line": 80,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CCA HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 81,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CCA   Two three-byte arrays, visited from index 2 down to 0, compare"
+        },
+        {
+          "line": 82,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CCA   rank positions (0,1),(1,2),(0,1). Swap only if the left entry"
+        },
+        {
+          "line": 83,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CCA   is worse. Equal keys retain original slot order 0,1,2."
+        },
+        {
+          "line": 84,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CCA   Keys are round points, high round-score BCD, low score BCD."
+        },
+        {
+          "line": 85,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CCA   Rank-ordered human bits form mask 4*first+2*second+third."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "ROUND ORDER: THREE COMPARISONS, FOUR TIE CLASSES",
+        "WHAT THE PLAYER SEES:",
+        "First, second and third place drive the result message and",
+        "decide which human participants can continue.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Two three-byte arrays, visited from index 2 down to 0, compare",
+        "rank positions (0,1),(1,2),(0,1). Swap only if the left entry",
+        "is worse. Equal keys retain original slot order 0,1,2.",
+        "Keys are round points, high round-score BCD, low score BCD.",
+        "Rank-ordered human bits form mask 4*first+2*second+third.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x005CD0": {
+      "directives": [
+        {
+          "line": 87,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0 ROUND OUTCOMES: MESSAGE NIBBLE AND RANK-RETENTION BITS"
+        },
+        {
+          "line": 88,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 89,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0   Different ties and human-player placements select different"
+        },
+        {
+          "line": 90,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0   announcements and continuation decisions."
+        },
+        {
+          "line": 91,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 92,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0   Four groups of seven bytes use tie offsets 0,7,14,21: strict"
+        },
+        {
+          "line": 93,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0   order, tied second/third, tied first/second, all tied."
+        },
+        {
+          "line": 94,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0   Add RankedHumanMask (normally 0..6) to select one byte."
+        },
+        {
+          "line": 95,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0   High nibble is the message ID; low three bits retain ranked"
+        },
+        {
+          "line": 96,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0   humans, with bit 2=first, bit 1=second, bit 0=third."
+        },
+        {
+          "line": 97,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0   A zero human mask substitutes a random demo message from $5CEC."
+        },
+        {
+          "line": 98,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0   The table has no eighth entry per group: three humans are not"
+        },
+        {
+          "line": 99,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005CD0   supported by the ordinary two-human/one-computer arrangement."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "ROUND OUTCOMES: MESSAGE NIBBLE AND RANK-RETENTION BITS",
+        "WHAT THE PLAYER SEES:",
+        "Different ties and human-player placements select different",
+        "announcements and continuation decisions.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Four groups of seven bytes use tie offsets 0,7,14,21: strict",
+        "order, tied second/third, tied first/second, all tied.",
+        "Add RankedHumanMask (normally 0..6) to select one byte.",
+        "High nibble is the message ID; low three bits retain ranked",
+        "humans, with bit 2=first, bit 1=second, bit 0=third.",
+        "A zero human mask substitutes a random demo message from $5CEC.",
+        "The table has no eighth entry per group: three humans are not",
+        "supported by the ordinary two-human/one-computer arrangement.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x005D12": {
+      "directives": [
+        {
+          "line": 169,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005D12 RESOLVE ROUND STANDINGS AND AWARD REMAINING TIME"
+        },
+        {
+          "line": 170,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005D12 Order the three fighters, present the result and convert remaining"
+        },
+        {
+          "line": 171,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005D12 round time into score before continuing."
+        },
+        {
+          "line": 172,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005D12 $695..$697 stores a permutation of slots 0,1,2. Three comparisons"
+        },
+        {
+          "line": 173,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005D12 order round points, then the high and low BCD round-score bytes."
+        },
+        {
+          "line": 174,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005D12 The result table combines tie class with the ranked human mask."
+        },
+        {
+          "line": 175,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005D12 The loop at $605A decrements the BCD timer and awards score to"
+        },
+        {
+          "line": 176,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005D12 the highest-ranked slot."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "RESOLVE ROUND STANDINGS AND AWARD REMAINING TIME",
+        "Order the three fighters, present the result and convert remaining",
+        "round time into score before continuing.",
+        "$695..$697 stores a permutation of slots 0,1,2. Three comparisons",
+        "order round points, then the high and low BCD round-score bytes.",
+        "The result table combines tie class with the ranked human mask.",
+        "The loop at $605A decrements the BCD timer and awards score to",
+        "the highest-ranked slot.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x005D64": {
+      "directives": [
+        {
+          "line": 124,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "COMMENT $005D64 BCC retains equal keys as well as a strictly better left key."
+        },
+        {
+          "line": 198,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "COMMENT $005D64 Swap only for carry set; equal keys preserve the prior slot order."
+        }
+      ],
+      "source_comments": [
+        "BCC retains equal keys as well as a strictly better left key.",
+        "Swap only for carry set; equal keys preserve the prior slot order."
+      ]
+    },
+    "0x005D68": {
+      "directives": [
+        {
+          "line": 37,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D68 SWAP ONLY THE TWO CURRENT RANK POSITIONS"
+        },
+        {
+          "line": 38,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D68 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 39,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D68   Fighters with equal round keys retain their original slot order."
+        },
+        {
+          "line": 40,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D68 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 41,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D68   Carry from CompareFighterStandings means the left key is lower."
+        },
+        {
+          "line": 42,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D68   Reload rank positions from the two index tables before swapping"
+        },
+        {
+          "line": 43,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D68   slot bytes; the comparison itself used resolved fighter slots."
+        },
+        {
+          "line": 44,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D68   The three pairs are (0,1),(1,2),(0,1). Scratch $652 ends at $FF."
+        },
+        {
+          "line": 45,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D68   Points, score-high and score-low are compared as unsigned bytes."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "SWAP ONLY THE TWO CURRENT RANK POSITIONS",
+        "WHAT THE PLAYER SEES:",
+        "Fighters with equal round keys retain their original slot order.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Carry from CompareFighterStandings means the left key is lower.",
+        "Reload rank positions from the two index tables before swapping",
+        "slot bytes; the comparison itself used resolved fighter slots.",
+        "The three pairs are (0,1),(1,2),(0,1). Scratch $652 ends at $FF.",
+        "Points, score-high and score-low are compared as unsigned bytes.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x005D8C": {
+      "directives": [
+        {
+          "line": 47,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D8C PACK THE ORIGINAL HUMAN FLAGS IN RANK ORDER"
+        },
+        {
+          "line": 48,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D8C WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 49,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D8C   The result can distinguish which places belong to human players."
+        },
+        {
+          "line": 50,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D8C HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 51,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D8C   ASL.B and OR.B combine whole bytes: normal flags must be 0 or 1."
+        },
+        {
+          "line": 52,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D8C   The saved ranked mask is not rebuilt after an idle-player removal."
+        },
+        {
+          "line": 53,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D8C   With slot 2 computer controlled and stable initial order 0,1,2,"
+        },
+        {
+          "line": 54,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D8C   outcome indices 12,17,22,24,26 are absent from all 13 possible"
+        },
+        {
+          "line": 55,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005D8C   weak key orderings. This depends on those initialization rules."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "PACK THE ORIGINAL HUMAN FLAGS IN RANK ORDER",
+        "WHAT THE PLAYER SEES:",
+        "The result can distinguish which places belong to human players.",
+        "HOW THE DATA IS REPRESENTED:",
+        "ASL.B and OR.B combine whole bytes: normal flags must be 0 or 1.",
+        "The saved ranked mask is not rebuilt after an idle-player removal.",
+        "With slot 2 computer controlled and stable initial order 0,1,2,",
+        "outcome indices 12,17,22,24,26 are absent from all 13 possible",
+        "weak key orderings. This depends on those initialization rules.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x005DB2": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x005DC8": {
+      "directives": [
+        {
+          "line": 180,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005DC8 The top two keys match. Compare first and third to distinguish"
+        },
+        {
+          "line": 181,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005DC8 an all-three tie from a top-two tie."
+        },
+        {
+          "line": 182,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005DC8 A key includes round points and both BCD round-score bytes."
+        }
+      ],
+      "source_comments": [
+        "The top two keys match. Compare first and third to distinguish",
+        "an all-three tie from a top-two tie.",
+        "A key includes round points and both BCD round-score bytes."
+      ]
+    },
+    "0x005DD6": {
+      "directives": [
+        {
+          "line": 184,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005DD6 All three complete keys match: use tie-class offset 21."
+        },
+        {
+          "line": 185,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005DD6 Ordinary runtime execution of this all-three case is not established."
+        }
+      ],
+      "source_comments": [
+        "All three complete keys match: use tie-class offset 21.",
+        "Ordinary runtime execution of this all-three case is not established."
+      ]
+    },
+    "0x005DE0": {
+      "directives": [
+        {
+          "line": 187,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005DE0 Only the top two complete keys match: use tie-class offset 14."
+        }
+      ],
+      "source_comments": [
+        "Only the top two complete keys match: use tie-class offset 14."
+      ]
+    },
+    "0x005DEA": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x005DFC": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x005E04": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x005E38": {
+      "directives": [
+        {
+          "line": 189,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005E38 Save the selected result-message ID; recovery and drawing happen later."
+        }
+      ],
+      "source_comments": [
+        "Save the selected result-message ID; recovery and drawing happen later."
+      ]
+    },
+    "0x005E3C": {
+      "directives": [
+        {
+          "line": 101,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C POST-ROUND RECOVERY AND RESULT HOLD"
+        },
+        {
+          "line": 102,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 103,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C   Fighters keep updating recovery poses during a timed pause"
+        },
+        {
+          "line": 104,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C   before the result announcement; completion is not guaranteed."
+        },
+        {
+          "line": 105,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 106,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C   Clear held/requested moves and idle counters. Nonzero hit and"
+        },
+        {
+          "line": 107,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C   award countdowns are ANDed with $3F; nonzero secondary recovery"
+        },
+        {
+          "line": 108,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C   waits become 120. A 100-service-tick hold redraws and updates"
+        },
+        {
+          "line": 109,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C   all fighters. Pending sound ID 6 suppresses pose-sound calls"
+        },
+        {
+          "line": 110,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C   in that loop. The result then holds for 200,150,125,100,100,100"
+        },
+        {
+          "line": 111,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005E3C   ticks according to difficulty index; drawing cadence is separate."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "POST-ROUND RECOVERY AND RESULT HOLD",
+        "WHAT THE PLAYER SEES:",
+        "Fighters keep updating recovery poses during a timed pause",
+        "before the result announcement; completion is not guaranteed.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear held/requested moves and idle counters. Nonzero hit and",
+        "award countdowns are ANDed with $3F; nonzero secondary recovery",
+        "waits become 120. A 100-service-tick hold redraws and updates",
+        "all fighters. Pending sound ID 6 suppresses pose-sound calls",
+        "in that loop. The result then holds for 200,150,125,100,100,100",
+        "ticks according to difficulty index; drawing cadence is separate.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x005E58": {
+      "directives": [
+        {
+          "line": 57,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005E58 NORMALIZE RECOVERY BYTES BEFORE THE RESULT HOLD"
+        },
+        {
+          "line": 58,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005E58 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 59,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005E58   The result sequence keeps drawing while existing reactions settle."
+        },
+        {
+          "line": 60,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005E58 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 61,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005E58   Visit slots 2,1,0. Clear held moves, requested moves and idle"
+        },
+        {
+          "line": 62,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005E58   counters. Nonzero hit/award timers are ANDed with $3F; inputs"
+        },
+        {
+          "line": 63,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005E58   $40,$80,$C0 therefore become zero. A nonzero secondary wait"
+        },
+        {
+          "line": 64,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005E58   becomes 120. These fields have different update rules later."
+        },
+        {
+          "line": 65,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005E58   The next hold is 100 service ticks; it does not promise that"
+        },
+        {
+          "line": 66,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005E58   every secondary wait reaches zero before the announcement."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "NORMALIZE RECOVERY BYTES BEFORE THE RESULT HOLD",
+        "WHAT THE PLAYER SEES:",
+        "The result sequence keeps drawing while existing reactions settle.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Visit slots 2,1,0. Clear held moves, requested moves and idle",
+        "counters. Nonzero hit/award timers are ANDed with $3F; inputs",
+        "$40,$80,$C0 therefore become zero. A nonzero secondary wait",
+        "becomes 120. These fields have different update rules later.",
+        "The next hold is 100 service ticks; it does not promise that",
+        "every secondary wait reaches zero before the announcement.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x005E9E": {
+      "directives": [
+        {
+          "line": 77,
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "text": "COMMENT $005E9E Tests retained ID $06 without checking DelayedSoundTicks; an expired ID still matches."
+        }
+      ],
+      "source_comments": [
+        "Tests retained ID $06 without checking DelayedSoundTicks; an expired ID still matches."
+      ]
+    },
+    "0x005EDE": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x005EF8": {
+      "directives": [
+        {
+          "line": 124,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8 RESULT-TIME RULES FOR INACTIVE HUMAN PARTICIPANTS"
+        },
+        {
+          "line": 125,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 126,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8   Certain tied outcomes can remove an inactive player or return"
+        },
+        {
+          "line": 127,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8   an entirely inactive two-player session to the title."
+        },
+        {
+          "line": 128,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 129,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8   The extra checks require humans, outcome index other than 1,"
+        },
+        {
+          "line": 130,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8   message ID 6 or 9, and signed round byte >= $02. BCD $80..$99"
+        },
+        {
+          "line": 131,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8   fail that signed test. Both human flags set"
+        },
+        {
+          "line": 132,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8   with zero remembered requests at $820/$821 takes the title path."
+        },
+        {
+          "line": 133,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8   Otherwise a human with no remembered nonzero request and a"
+        },
+        {
+          "line": 134,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8   signed comparison of the top two BCD score bytes below $0050"
+        },
+        {
+          "line": 135,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8   is disabled. In the ordinary low score range this is 5000"
+        },
+        {
+          "line": 136,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $005EF8   points; preserve the signed-word comparison at higher scores."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "RESULT-TIME RULES FOR INACTIVE HUMAN PARTICIPANTS",
+        "WHAT THE PLAYER SEES:",
+        "Certain tied outcomes can remove an inactive player or return",
+        "an entirely inactive two-player session to the title.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The extra checks require humans, outcome index other than 1,",
+        "message ID 6 or 9, and signed round byte >= $02. BCD $80..$99",
+        "fail that signed test. Both human flags set",
+        "with zero remembered requests at $820/$821 takes the title path.",
+        "Otherwise a human with no remembered nonzero request and a",
+        "signed comparison of the top two BCD score bytes below $0050",
+        "is disabled. In the ordinary low score range this is 5000",
+        "points; preserve the signed-word comparison at higher scores.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x005F22": {
+      "directives": [
+        {
+          "line": 194,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005F22 INACTIVITY ELIGIBILITY USES SIGNED BCD COMPARISONS"
+        },
+        {
+          "line": 195,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005F22 Earlier gates require a nonzero human count, outcome index !=1"
+        },
+        {
+          "line": 196,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005F22 and result message 6 or 9. For valid BCD round numbers, this signed"
+        },
+        {
+          "line": 197,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005F22 byte comparison admits 02..79, excluding 00/01 and 80..99."
+        },
+        {
+          "line": 198,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005F22 Inactivity uses remembered nonzero requests, not current joystick state."
+        },
+        {
+          "line": 199,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005F22 Individual signed score-prefix tests admit valid totals 0..4999 and"
+        },
+        {
+          "line": 200,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005F22 800000..999999, subject to the other gates; this is a static domain."
+        },
+        {
+          "line": 201,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $005F22 Slot 0 is checked first; removing it bypasses slot 1's individual test."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "INACTIVITY ELIGIBILITY USES SIGNED BCD COMPARISONS",
+        "Earlier gates require a nonzero human count, outcome index !=1",
+        "and result message 6 or 9. For valid BCD round numbers, this signed",
+        "byte comparison admits 02..79, excluding 00/01 and 80..99.",
+        "Inactivity uses remembered nonzero requests, not current joystick state.",
+        "Individual signed score-prefix tests admit valid totals 0..4999 and",
+        "800000..999999, subject to the other gates; this is a static domain.",
+        "Slot 0 is checked first; removing it bypasses slot 1's individual test.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x005F2C": {
+      "directives": [
+        {
+          "line": 69,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005F2C BOTH-IDLE TEST REQUIRES AN EXACT BIT PATTERN"
+        },
+        {
+          "line": 70,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005F2C WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 71,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005F2C   Two inactive human participants can return together to the title."
+        },
+        {
+          "line": 72,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005F2C HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 73,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005F2C   Test ((human0 AND human1) XOR 1) OR request0 OR request1."
+        },
+        {
+          "line": 74,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005F2C   Zero means both requests are zero and the flag AND is exactly 1."
+        },
+        {
+          "line": 75,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005F2C   Normal 0/1 flags make this the expected two-human test; arbitrary"
+        },
+        {
+          "line": 76,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005F2C   nonzero flag bytes are not normalized to Boolean true here."
+        },
+        {
+          "line": 77,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005F2C   The combined removal clears HumanPlayerCount. Individual removals"
+        },
+        {
+          "line": 78,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $005F2C   only clear a flag; they do not rebuild that count at this point."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "BOTH-IDLE TEST REQUIRES AN EXACT BIT PATTERN",
+        "WHAT THE PLAYER SEES:",
+        "Two inactive human participants can return together to the title.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Test ((human0 AND human1) XOR 1) OR request0 OR request1.",
+        "Zero means both requests are zero and the flag AND is exactly 1.",
+        "Normal 0/1 flags make this the expected two-human test; arbitrary",
+        "nonzero flag bytes are not normalized to Boolean true here.",
+        "The combined removal clears HumanPlayerCount. Individual removals",
+        "only clear a flag; they do not rebuild that count at this point.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x005F54": {
+      "directives": [
+        {
+          "line": 203,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005F54 An active slot 0 with no remembered move reaches this signed"
+        },
+        {
+          "line": 204,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005F54 two-byte score-prefix test; the final total-score byte is ignored."
+        }
+      ],
+      "source_comments": [
+        "An active slot 0 with no remembered move reaches this signed",
+        "two-byte score-prefix test; the final total-score byte is ignored."
+      ]
+    },
+    "0x005F66": {
+      "directives": [
+        {
+          "line": 206,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005F66 Clear the white player's human flag, draw its inactive marker and"
+        },
+        {
+          "line": 207,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005F66 show scene message $24. HumanPlayerCount and RankedHumanMask stay"
+        },
+        {
+          "line": 208,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005F66 unchanged here; continuation skips the red player's individual test."
+        }
+      ],
+      "source_comments": [
+        "Clear the white player's human flag, draw its inactive marker and",
+        "show scene message $24. HumanPlayerCount and RankedHumanMask stay",
+        "unchanged here; continuation skips the red player's individual test."
+      ]
+    },
+    "0x005F9A": {
+      "directives": [
+        {
+          "line": 210,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005F9A Apply the same signed score-prefix test to an active slot 1"
+        },
+        {
+          "line": 211,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005F9A with no remembered nonzero move."
+        }
+      ],
+      "source_comments": [
+        "Apply the same signed score-prefix test to an active slot 1",
+        "with no remembered nonzero move."
+      ]
+    },
+    "0x005FAC": {
+      "directives": [
+        {
+          "line": 213,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005FAC Clear the red player's human flag, draw its inactive marker and"
+        },
+        {
+          "line": 214,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005FAC show scene message $25. Do not rebuild HumanPlayerCount or RankedHumanMask."
+        }
+      ],
+      "source_comments": [
+        "Clear the red player's human flag, draw its inactive marker and",
+        "show scene message $25. Do not rebuild HumanPlayerCount or RankedHumanMask."
+      ]
+    },
+    "0x005FD0": {
+      "directives": [
+        {
+          "line": 216,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005FD0 The both-idle path bypasses the individual score-prefix tests."
+        },
+        {
+          "line": 217,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005FD0 Clear both human flags and HumanPlayerCount, draw both inactive"
+        },
+        {
+          "line": 218,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $005FD0 markers and show scene message $23. The saved ranked mask is retained."
+        }
+      ],
+      "source_comments": [
+        "The both-idle path bypasses the individual score-prefix tests.",
+        "Clear both human flags and HumanPlayerCount, draw both inactive",
+        "markers and show scene message $23. The saved ranked mask is retained."
+      ]
+    },
+    "0x006002": {
+      "directives": [
+        {
+          "line": 220,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006002 After the warning, select title mode 8 and disable outside-fight"
+        },
+        {
+          "line": 221,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006002 computer control. Return without the player-retention path;"
+        },
+        {
+          "line": 222,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006002 the mode dispatcher performs the later title call."
+        }
+      ],
+      "source_comments": [
+        "After the warning, select title mode 8 and disable outside-fight",
+        "computer control. Return without the player-retention path;",
+        "the mode dispatcher performs the later title call."
+      ]
+    },
+    "0x006012": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x006044": {
+      "directives": [
+        {
+          "line": 224,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $006044 AUXILIARY TEXT OVER THE REMAINING-TIME AWARD"
+        },
+        {
+          "line": 225,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $006044 This call requires nonzero remaining time and a nonzero auxiliary"
+        },
+        {
+          "line": 226,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $006044 hold, unlike the fight renderer's signed hold >20 gate."
+        },
+        {
+          "line": 227,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $006044 Help can be accepted during mode-3 recovery. The ordinary hold"
+        },
+        {
+          "line": 228,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $006044 decrement runs in mode 1, so Help can remain on the time-award panel."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "AUXILIARY TEXT OVER THE REMAINING-TIME AWARD",
+        "This call requires nonzero remaining time and a nonzero auxiliary",
+        "hold, unlike the fight renderer's signed hold >20 gate.",
+        "Help can be accepted during mode-3 recovery. The ordinary hold",
+        "decrement runs in mode 1, so Help can remain on the time-award panel.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00605A": {
+      "directives": [
+        {
+          "line": 138,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $00605A TIME BONUS: ONE HUNDRED POINTS PER DISPLAYED TIME UNIT"
+        },
+        {
+          "line": 139,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $00605A WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 140,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $00605A   Remaining time counts down while the first-ranked score rises."
+        },
+        {
+          "line": 141,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $00605A HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 142,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $00605A   Set the BCD-hundreds award to $01, clear its duplicate latch,"
+        },
+        {
+          "line": 143,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $00605A   select FighterStandings[0], then test time before subtract/award."
+        },
+        {
+          "line": 144,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $00605A   Draw the timer and belt colors, then draw a frame with hold zero."
+        },
+        {
+          "line": 145,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $00605A   That draw still runs once. Repeat until the BCD time is zero."
+        },
+        {
+          "line": 146,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $00605A   Earlier gates can skip this whole path; do not award every tie"
+        },
+        {
+          "line": 147,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $00605A   participant merely because the result comparison found equality."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "TIME BONUS: ONE HUNDRED POINTS PER DISPLAYED TIME UNIT",
+        "WHAT THE PLAYER SEES:",
+        "Remaining time counts down while the first-ranked score rises.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Set the BCD-hundreds award to $01, clear its duplicate latch,",
+        "select FighterStandings[0], then test time before subtract/award.",
+        "Draw the timer and belt colors, then draw a frame with hold zero.",
+        "That draw still runs once. Repeat until the BCD time is zero.",
+        "Earlier gates can skip this whole path; do not award every tie",
+        "participant merely because the result comparison found equality.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x006064": {
+      "directives": [
+        {
+          "line": 230,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006064 Even the final zero-time iteration performs the setup at $605A."
+        },
+        {
+          "line": 231,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006064 With valid BCD time T, X=0 and no other timer writes, there are T"
+        },
+        {
+          "line": 232,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006064 score calls and T+1 setup visits. The last leaves award 1/latch 0"
+        },
+        {
+          "line": 233,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006064 without another score call. Initially zero time at $6012 skips the loop."
+        },
+        {
+          "line": 234,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006064 SBCD needs X=0 for a one-unit decrement; the ordinary draw tail"
+        },
+        {
+          "line": 235,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006064 establishes it. Arbitrary direct entry needs the same precondition."
+        }
+      ],
+      "source_comments": [
+        "Even the final zero-time iteration performs the setup at $605A.",
+        "With valid BCD time T, X=0 and no other timer writes, there are T",
+        "score calls and T+1 setup visits. The last leaves award 1/latch 0",
+        "without another score call. Initially zero time at $6012 skips the loop.",
+        "SBCD needs X=0 for a one-unit decrement; the ordinary draw tail",
+        "establishes it. Arbitrary direct entry needs the same precondition."
+      ]
+    },
+    "0x0060A8": {
+      "directives": [
+        {
+          "line": 149,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8 APPLY RANK-ORDERED CONTINUATION TO THE HUMAN FLAGS"
+        },
+        {
+          "line": 150,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 151,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8   Eligible participants continue, or the game enters match-over"
+        },
+        {
+          "line": 152,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8   and high-score processing after the result display."
+        },
+        {
+          "line": 153,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 154,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8   Use RoundOutcomeCodes[index] AND 7. A nonzero mask selects mode 1."
+        },
+        {
+          "line": 155,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8   If that mask is zero, RankedHumanMask zero selects mode 4;"
+        },
+        {
+          "line": 156,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8   a nonzero RankedHumanMask branches to PrepareMatchOver."
+        },
+        {
+          "line": 157,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8   The ordinary update path visits ranks 2,1,0,"
+        },
+        {
+          "line": 158,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8   AND each existing 0/1 human flag with the shifted mask, then"
+        },
+        {
+          "line": 159,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0060A8   force slot 2 to computer control. No flag is newly enabled."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "APPLY RANK-ORDERED CONTINUATION TO THE HUMAN FLAGS",
+        "WHAT THE PLAYER SEES:",
+        "Eligible participants continue, or the game enters match-over",
+        "and high-score processing after the result display.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Use RoundOutcomeCodes[index] AND 7. A nonzero mask selects mode 1.",
+        "If that mask is zero, RankedHumanMask zero selects mode 4;",
+        "a nonzero RankedHumanMask branches to PrepareMatchOver.",
+        "The ordinary update path visits ranks 2,1,0,",
+        "AND each existing 0/1 human flag with the shifted mask, then",
+        "force slot 2 to computer control. No flag is newly enabled.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x0060D0": {
+      "directives": [
+        {
+          "line": 81,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060D0 COMMIT MODE BEFORE UPDATING THE RETAINED HUMAN FLAGS"
+        },
+        {
+          "line": 82,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060D0 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 83,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060D0   The outcome selects continuation, demonstration or match-over work."
+        },
+        {
+          "line": 84,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060D0 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 85,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060D0   Nonzero retention mask selects mode 1. Mask zero with saved"
+        },
+        {
+          "line": 86,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060D0   ranked-human mask zero selects mode 4 and still updates flags."
+        },
+        {
+          "line": 87,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060D0   Mask zero with a nonzero saved ranked mask instead branches to"
+        },
+        {
+          "line": 88,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060D0   PrepareMatchOver, bypassing this update and selecting standings[2]"
+        },
+        {
+          "line": 89,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060D0   for initials. The current flag bytes do not replace the saved mask."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "COMMIT MODE BEFORE UPDATING THE RETAINED HUMAN FLAGS",
+        "WHAT THE PLAYER SEES:",
+        "The outcome selects continuation, demonstration or match-over work.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Nonzero retention mask selects mode 1. Mask zero with saved",
+        "ranked-human mask zero selects mode 4 and still updates flags.",
+        "Mask zero with a nonzero saved ranked mask instead branches to",
+        "PrepareMatchOver, bypassing this update and selecting standings[2]",
+        "for initials. The current flag bytes do not replace the saved mask.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x0060F6": {
+      "directives": [
+        {
+          "line": 91,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060F6 APPLY MASK BITS WHILE WALKING RANKS BACKWARDS"
+        },
+        {
+          "line": 92,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060F6 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 93,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060F6   Only retained human participants continue through this path."
+        },
+        {
+          "line": 94,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060F6 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 95,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060F6   Visit rank 2,1,0; AND each current flag with the entire shifted"
+        },
+        {
+          "line": 96,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060F6   byte mask. For 0/1 flags this selects the intended rank bit and"
+        },
+        {
+          "line": 97,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060F6   never re-enables a removed human. Nonbinary flags have a different"
+        },
+        {
+          "line": 98,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060F6   local result because this is not AND #1 after each shift."
+        },
+        {
+          "line": 99,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060F6   The mask ends at zero. Then force slot 2 to computer control and"
+        },
+        {
+          "line": 100,
+          "path": "disassembly/annotations/round-outcome-contracts.cnf",
+          "text": "BANNER $0060F6   set InitialsPlayerSlot=$80 before later drawing/round-cycle calls."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "APPLY MASK BITS WHILE WALKING RANKS BACKWARDS",
+        "WHAT THE PLAYER SEES:",
+        "Only retained human participants continue through this path.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Visit rank 2,1,0; AND each current flag with the entire shifted",
+        "byte mask. For 0/1 flags this selects the intended rank bit and",
+        "never re-enables a removed human. Nonbinary flags have a different",
+        "local result because this is not AND #1 after each shift.",
+        "The mask ends at zero. Then force slot 2 to computer control and",
+        "set InitialsPlayerSlot=$80 before later drawing/round-cycle calls.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x006102": {
+      "directives": [
+        {
+          "line": 237,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006102 AND the shifted retention mask into the current human flag;"
+        },
+        {
+          "line": 238,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006102 a flag cleared by inactivity stays clear. HumanPlayerCount and the"
+        },
+        {
+          "line": 239,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $006102 saved ranked mask are not recomputed by these stores."
+        }
+      ],
+      "source_comments": [
+        "AND the shifted retention mask into the current human flag;",
+        "a flag cleared by inactivity stays clear. HumanPlayerCount and the",
+        "saved ranked mask are not recomputed by these stores."
+      ]
+    },
+    "0x00619E": {
+      "directives": [
+        {
+          "line": 241,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00619E Copy the third-place slot into the separate InitialsPlayerSlot field"
+        },
+        {
+          "line": 242,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00619E before the match-over display."
+        }
+      ],
+      "source_comments": [
+        "Copy the third-place slot into the separate InitialsPlayerSlot field",
+        "before the match-over display."
+      ]
+    },
+    "0x0061D4": {
+      "directives": [
+        {
+          "line": 161,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0061D4 COMPARE TWO FIGHTERS: RESULT IS IN CONDITION CODES"
+        },
+        {
+          "line": 162,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0061D4 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 163,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0061D4   Round points outrank score; score breaks equal-point standings."
+        },
+        {
+          "line": 164,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0061D4 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 165,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0061D4   D1/D2 are slot indices; A3/A4/A5 point to points/high-BCD/low-BCD"
+        },
+        {
+          "line": 166,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0061D4   arrays. Zero-extend bytes and CMP left against right at each"
+        },
+        {
+          "line": 167,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0061D4   level, stopping on inequality. C=1 means left is worse; Z=1"
+        },
+        {
+          "line": 168,
+          "path": "disassembly/annotations/round-results.cnf",
+          "text": "BANNER $0061D4   means all three keys match. D3/D4 are scratch; D0 is unchanged."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "COMPARE TWO FIGHTERS: RESULT IS IN CONDITION CODES",
+        "WHAT THE PLAYER SEES:",
+        "Round points outrank score; score breaks equal-point standings.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D1/D2 are slot indices; A3/A4/A5 point to points/high-BCD/low-BCD",
+        "arrays. Zero-extend bytes and CMP left against right at each",
+        "level, stopping on inequality. C=1 means left is worse; Z=1",
+        "means all three keys match. D3/D4 are scratch; D0 is unchanged.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A110": {
+      "directives": [
+        {
+          "line": 402,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A110 HIGH-SCORE QUALIFICATION AND INSERTION"
+        },
+        {
+          "line": 403,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A110 A qualifying eliminated player can enter three initials."
+        },
+        {
+          "line": 404,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A110 InitialsPlayerSlot selects the controller; a negative byte browses instead."
+        },
+        {
+          "line": 405,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A110 Six parallel 51-byte arrays hold two packed-BCD score bytes, a marker"
+        },
+        {
+          "line": 406,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A110 and three glyphs. Scores are in hundreds; row 50 is the insertion workspace."
+        },
+        {
+          "line": 407,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A110 A candidate must exceed visible row 49. Its marker follows the stable"
+        },
+        {
+          "line": 408,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A110 six-array sort so the entry can be found afterward; ties keep old rows"
+        },
+        {
+          "line": 409,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A110 first."
+        },
+        {
+          "line": 410,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A110 The display shows up to six rows, with a separate bottom-window clamp."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "HIGH-SCORE QUALIFICATION AND INSERTION",
+        "A qualifying eliminated player can enter three initials.",
+        "InitialsPlayerSlot selects the controller; a negative byte browses instead.",
+        "Six parallel 51-byte arrays hold two packed-BCD score bytes, a marker",
+        "and three glyphs. Scores are in hundreds; row 50 is the insertion workspace.",
+        "A candidate must exceed visible row 49. Its marker follows the stable",
+        "six-array sort so the entry can be found afterward; ties keep old rows",
+        "first.",
+        "The display shows up to six rows, with a separate bottom-window clamp.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A120": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A132": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A152": {
+      "directives": [
+        {
+          "line": 140,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "COMMENT $00A152 Score source uses ThirdPlaceFighterSlot: zero selects total bytes 0/1, any nonzero value selects 3/4. InitialsPlayerSlot independently selects the controller."
+        }
+      ],
+      "source_comments": [
+        "Score source uses ThirdPlaceFighterSlot: zero selects total bytes 0/1, any nonzero value selects 3/4. InitialsPlayerSlot independently selects the controller."
+      ]
+    },
+    "0x00A174": {
+      "directives": [
+        {
+          "line": 127,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174 CANDIDATE ZERO GATE: WRAPPING BYTE ADDITION"
+        },
+        {
+          "line": 128,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 129,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174   This branch decides whether the initials qualification path"
+        },
+        {
+          "line": 130,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174   is attempted before the common sorted high-score browser."
+        },
+        {
+          "line": 131,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 132,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174   It tests (high_byte + low_byte) modulo 256, not the OR of"
+        },
+        {
+          "line": 133,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174   the score bytes. Besides $0000, fifteen nonzero valid BCD"
+        },
+        {
+          "line": 134,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174   words satisfy it; for example $6799 means 679900 points."
+        },
+        {
+          "line": 135,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174   A taken branch skips candidate-dot initialization. Its tail"
+        },
+        {
+          "line": 136,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174   still reaches the full 51-row sort at $A120, carrying the"
+        },
+        {
+          "line": 137,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174   workspace's retained initials with the copied score."
+        },
+        {
+          "line": 138,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174   This is a branch contract, not a claim that such a score is"
+        },
+        {
+          "line": 139,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A174   reached during an observed game."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "CANDIDATE ZERO GATE: WRAPPING BYTE ADDITION",
+        "WHAT THE PLAYER SEES:",
+        "This branch decides whether the initials qualification path",
+        "is attempted before the common sorted high-score browser.",
+        "HOW THE DATA IS REPRESENTED:",
+        "It tests (high_byte + low_byte) modulo 256, not the OR of",
+        "the score bytes. Besides $0000, fifteen nonzero valid BCD",
+        "words satisfy it; for example $6799 means 679900 points.",
+        "A taken branch skips candidate-dot initialization. Its tail",
+        "still reaches the full 51-row sort at $A120, carrying the",
+        "workspace's retained initials with the copied score.",
+        "This is a branch contract, not a claim that such a score is",
+        "reached during an observed game.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A198": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A1A2": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A1B2": {
+      "directives": [
+        {
+          "line": 425,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A1B2 Clear both human-control flags without recounting HumanPlayerCount;"
+        },
+        {
+          "line": 426,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A1B2 the cached count can therefore disagree with these flags."
+        }
+      ],
+      "source_comments": [
+        "Clear both human-control flags without recounting HumanPlayerCount;",
+        "the cached count can therefore disagree with these flags."
+      ]
+    },
+    "0x00A1C8": {
+      "directives": [
+        {
+          "line": 428,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A1C8 Show the practice recommendation with a 150-tick hold."
+        }
+      ],
+      "source_comments": [
+        "Show the practice recommendation with a 150-tick hold."
+      ]
+    },
+    "0x00A1D8": {
+      "directives": [
+        {
+          "line": 430,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A1D8 Both bypass and rejection still sort all 51 rows before browsing."
+        },
+        {
+          "line": 431,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A1D8 The zero-sum bypass retains the workspace's old initials."
+        }
+      ],
+      "source_comments": [
+        "Both bypass and rejection still sort all 51 rows before browsing.",
+        "The zero-sum bypass retains the workspace's old initials."
+      ]
+    },
+    "0x00A1DE": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A1E6": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A202": {
+      "directives": [
+        {
+          "line": 229,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "COMMENT $00A202 Keep the candidate's absolute sorted row, independent of its displayed line."
+        }
+      ],
+      "source_comments": [
+        "Keep the candidate's absolute sorted row, independent of its displayed line."
+      ]
+    },
+    "0x00A220": {
+      "directives": [
+        {
+          "line": 433,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A220 For candidate rows 45..49, select visible line row-45 and start row 45."
+        }
+      ],
+      "source_comments": [
+        "For candidate rows 45..49, select visible line row-45 and start row 45."
+      ]
+    },
+    "0x00A22C": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A244": {
+      "directives": [
+        {
+          "line": 64,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A244 HIGH-SCORE INITIALS: FIXED FIGURE POSES"
+        },
+        {
+          "line": 65,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A244 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 66,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A244   The qualifying figure stands beside the initials display,"
+        },
+        {
+          "line": 67,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A244   changes pose after entry, then returns to the first pose."
+        },
+        {
+          "line": 68,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A244 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 69,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A244   The last-ranked fighter slot receives facing 0, coarse X=20"
+        },
+        {
+          "line": 70,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A244   and pose $30. The other two slots receive empty pose $57."
+        },
+        {
+          "line": 71,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A244   After EnterHighScoreInitials, select $31, request a 40-tick"
+        },
+        {
+          "line": 72,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A244   wait, select $30 again and request a 100-tick wait."
+        },
+        {
+          "line": 73,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A244   These are direct pose writes; no new move stream is selected."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "HIGH-SCORE INITIALS: FIXED FIGURE POSES",
+        "WHAT THE PLAYER SEES:",
+        "The qualifying figure stands beside the initials display,",
+        "changes pose after entry, then returns to the first pose.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The last-ranked fighter slot receives facing 0, coarse X=20",
+        "and pose $30. The other two slots receive empty pose $57.",
+        "After EnterHighScoreInitials, select $31, request a 40-tick",
+        "wait, select $30 again and request a 100-tick wait.",
+        "These are direct pose writes; no new move stream is selected.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A27A": {
+      "directives": [
+        {
+          "line": 435,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A27A Enable the animated initials border and restart its phase at zero."
+        }
+      ],
+      "source_comments": [
+        "Enable the animated initials border and restart its phase at zero."
+      ]
+    },
+    "0x00A2F0": {
+      "directives": [
+        {
+          "line": 437,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A2F0 CLOSE THE INITIALS DISPLAY"
+        },
+        {
+          "line": 438,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A2F0 Both completed entry and timeout reach this cleanup."
+        },
+        {
+          "line": 439,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A2F0 Disable outside-fight control and the border, then restore the lower"
+        },
+        {
+          "line": 440,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A2F0 scene and message band. The common tail selects mode 8 and clears"
+        },
+        {
+          "line": 441,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A2F0 the human-control flags."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "CLOSE THE INITIALS DISPLAY",
+        "Both completed entry and timeout reach this cleanup.",
+        "Disable outside-fight control and the border, then restore the lower",
+        "scene and message band. The common tail selects mode 8 and clears",
+        "the human-control flags.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A304": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A32C": {
+      "directives": [
+        {
+          "line": 75,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A32C HIGH-SCORE BROWSER: THE TOP-50 SIGN POSE"
+        },
+        {
+          "line": 76,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A32C WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 77,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A32C   A fighter holds the TOP 50 SCORES sign beside the score list"
+        },
+        {
+          "line": 78,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A32C   while the other two fighters can continue their demonstration."
+        },
+        {
+          "line": 79,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A32C HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 80,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A32C   All slots first receive empty pose $57. Slot 0 is then set"
+        },
+        {
+          "line": 81,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A32C   to pose $3F at coarse X=18 and facing zero. Later updates"
+        },
+        {
+          "line": 82,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A32C   begin at slot 1, so they preserve the sign-holder's pose."
+        },
+        {
+          "line": 83,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A32C   HighScoreFighter2OverRows chooses whether fighter 2 is drawn"
+        },
+        {
+          "line": 84,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "BANNER $00A32C   before or after the score text; it does not select a pose."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "HIGH-SCORE BROWSER: THE TOP-50 SIGN POSE",
+        "WHAT THE PLAYER SEES:",
+        "A fighter holds the TOP 50 SCORES sign beside the score list",
+        "while the other two fighters can continue their demonstration.",
+        "HOW THE DATA IS REPRESENTED:",
+        "All slots first receive empty pose $57. Slot 0 is then set",
+        "to pose $3F at coarse X=18 and facing zero. Later updates",
+        "begin at slot 1, so they preserve the sign-holder's pose.",
+        "HighScoreFighter2OverRows chooses whether fighter 2 is drawn",
+        "before or after the score text; it does not select a pose.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A36A": {
+      "directives": [
+        {
+          "line": 443,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A36A Choose the layer order once on browser entry from random bit 0."
+        },
+        {
+          "line": 444,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A36A Zero puts fighter 2 behind the rows; one puts the fighter over them."
+        }
+      ],
+      "source_comments": [
+        "Choose the layer order once on browser entry from random bit 0.",
+        "Zero puts fighter 2 behind the rows; one puts the fighter over them."
+      ]
+    },
+    "0x00A3BA": {
+      "directives": [
+        {
+          "line": 86,
+          "path": "disassembly/annotations/special-poses.cnf",
+          "text": "COMMENT $00A3BA UpdateFightersOneAndTwo excludes slot 0 and its fixed sign pose."
+        }
+      ],
+      "source_comments": [
+        "UpdateFightersOneAndTwo excludes slot 0 and its fixed sign pose."
+      ]
+    },
+    "0x00A3EC": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A3FE": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A41A": {
+      "directives": [
+        {
+          "line": 446,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A41A Move the first visible row toward zero; the preceding guard prevents"
+        },
+        {
+          "line": 447,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A41A underflow from row zero."
+        }
+      ],
+      "source_comments": [
+        "Move the first visible row toward zero; the preceding guard prevents",
+        "underflow from row zero."
+      ]
+    },
+    "0x00A432": {
+      "directives": [
+        {
+          "line": 449,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A432 Move the first visible row toward 49; the preceding signed-byte test"
+        },
+        {
+          "line": 450,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A432 stops normal scrolling there. Workspace row 50 is not displayed."
+        }
+      ],
+      "source_comments": [
+        "Move the first visible row toward 49; the preceding signed-byte test",
+        "stops normal scrolling there. Workspace row 50 is not displayed."
+      ]
+    },
+    "0x00A440": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A468": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A49A": {
+      "directives": [
+        {
+          "line": 452,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00A49A Draw fighter 2 and its floor-shadow edges before the score rows."
+        }
+      ],
+      "source_comments": [
+        "Draw fighter 2 and its floor-shadow edges before the score rows."
+      ]
+    },
+    "0x00A4B2": {
+      "directives": [
+        {
+          "line": 454,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A4B2 DRAW FIGHTER TWO OVER THE HIGH-SCORE ROWS"
+        },
+        {
+          "line": 455,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A4B2 A nonzero HighScoreFighter2OverRows selects this order:"
+        },
+        {
+          "line": 456,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A4B2 draw the rows, draw fighter 2, filter floor-shadow edges, then publish."
+        },
+        {
+          "line": 457,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A4B2 The opposite branch draws the fighter and shadows before the rows."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "DRAW FIGHTER TWO OVER THE HIGH-SCORE ROWS",
+        "A nonzero HighScoreFighter2OverRows selects this order:",
+        "draw the rows, draw fighter 2, filter floor-shadow edges, then publish.",
+        "The opposite branch draws the fighter and shadows before the rows.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A4D0": {
+      "directives": [
+        {
+          "line": 231,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0 HIGH-SCORE BORDER: RESTORE, ADVANCE AND REDRAW"
+        },
+        {
+          "line": 232,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 233,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0   Small decorative pieces move around the highlighted area"
+        },
+        {
+          "line": 234,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0   while the game accepts the new high-score initials."
+        },
+        {
+          "line": 235,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 236,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0   A word enables the VBlank-called service. Phase advances"
+        },
+        {
+          "line": 237,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0   by two modulo 64; the pattern index wraps modulo eight."
+        },
+        {
+          "line": 238,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0   Twelve pieces are visited (4 top, 2 right, 4 bottom, 2 left)."
+        },
+        {
+          "line": 239,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0   A6 selects restore ($1BCA8) then draw ($1BAFE). The shared"
+        },
+        {
+          "line": 240,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0   walker calls that address indirectly for each bitmap piece."
+        },
+        {
+          "line": 241,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0   HighScoreBorderPieceIndex at $A5B0 is a mutable WORD between"
+        },
+        {
+          "line": 242,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00A4D0   two code ranges. Do not decode it as an instruction."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "HIGH-SCORE BORDER: RESTORE, ADVANCE AND REDRAW",
+        "WHAT THE PLAYER SEES:",
+        "Small decorative pieces move around the highlighted area",
+        "while the game accepts the new high-score initials.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A word enables the VBlank-called service. Phase advances",
+        "by two modulo 64; the pattern index wraps modulo eight.",
+        "Twelve pieces are visited (4 top, 2 right, 4 bottom, 2 left).",
+        "A6 selects restore ($1BCA8) then draw ($1BAFE). The shared",
+        "walker calls that address indirectly for each bitmap piece.",
+        "HighScoreBorderPieceIndex at $A5B0 is a mutable WORD between",
+        "two code ranges. Do not decode it as an instruction.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A6EA": {
+      "directives": [
+        {
+          "line": 462,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A6EA SELECT AND ACCEPT THREE INITIALS"
+        },
+        {
+          "line": 463,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A6EA Left/right cycles blank and A..Z; a fresh fire press accepts a glyph."
+        },
+        {
+          "line": 464,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A6EA The selection starts at A. Glyph indices $10..$2A form the cycle;"
+        },
+        {
+          "line": 465,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A6EA three separate buffer bytes begin as placeholder dots ($0C)."
+        },
+        {
+          "line": 466,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A6EA Fire is normalized here to 1=released and 0=pressed. Only a 1-to-0"
+        },
+        {
+          "line": 467,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A6EA edge accepts; holding fire cannot accept repeatedly."
+        },
+        {
+          "line": 468,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A6EA Direction repeat waits five active ticks. The timeout uses low-byte"
+        },
+        {
+          "line": 469,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A6EA VBlank wraps, not seconds; this UI resets and masks its clock state."
+        },
+        {
+          "line": 470,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A6EA Exit copies the buffered glyphs, including any unaccepted placeholders,"
+        },
+        {
+          "line": 471,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "BANNER $00A6EA into the three initial arrays at InitialsNewEntryRow."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "SELECT AND ACCEPT THREE INITIALS",
+        "Left/right cycles blank and A..Z; a fresh fire press accepts a glyph.",
+        "The selection starts at A. Glyph indices $10..$2A form the cycle;",
+        "three separate buffer bytes begin as placeholder dots ($0C).",
+        "Fire is normalized here to 1=released and 0=pressed. Only a 1-to-0",
+        "edge accepts; holding fire cannot accept repeatedly.",
+        "Direction repeat waits five active ticks. The timeout uses low-byte",
+        "VBlank wraps, not seconds; this UI resets and masks its clock state.",
+        "Exit copies the buffered glyphs, including any unaccepted placeholders,",
+        "into the three initial arrays at InitialsNewEntryRow.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A734": {
+      "directives": [
+        {
+          "line": 146,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A734 INITIALS POLL: TIMEOUT PRECEDES THE FIRE/DIRECTION TESTS"
+        },
+        {
+          "line": 147,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A734 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 148,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A734   The current blank/A..Z glyph blinks until a fresh fire press"
+        },
+        {
+          "line": 149,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A734   accepts it or the entry clock reaches the timeout branch."
+        },
+        {
+          "line": 150,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A734 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 151,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A734   A signed wrap byte >=10 finishes before sampling fire."
+        },
+        {
+          "line": 152,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A734   Each wrap is one overflow of the low VBlank byte, not a"
+        },
+        {
+          "line": 153,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A734   second. These main-code reads can be interrupted separately."
+        },
+        {
+          "line": 154,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A734   Pressed fire with previous=released accepts; held fire skips"
+        },
+        {
+          "line": 155,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A734   direction selection. Released fire arms the next edge."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "INITIALS POLL: TIMEOUT PRECEDES THE FIRE/DIRECTION TESTS",
+        "WHAT THE PLAYER SEES:",
+        "The current blank/A..Z glyph blinks until a fresh fire press",
+        "accepts it or the entry clock reaches the timeout branch.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A signed wrap byte >=10 finishes before sampling fire.",
+        "Each wrap is one overflow of the low VBlank byte, not a",
+        "second. These main-code reads can be interrupted separately.",
+        "Pressed fire with previous=released accepts; held fire skips",
+        "direction selection. Released fire arms the next edge.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A75C": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A77E": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A7B0": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A7E8": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A7EC": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00A826": {
+      "directives": [
+        {
+          "line": 161,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A826 ACCEPT AN INITIAL: BUFFERED VALUE AND NEXT SELECTION DIFFER"
+        },
+        {
+          "line": 162,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A826 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 163,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A826   Fire accepts one of the three positions; the next selection"
+        },
+        {
+          "line": 164,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A826   starts again at A and requires a release before another press."
+        },
+        {
+          "line": 165,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A826 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 166,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A826   Save the chosen index into InitialsGlyphBuffer first, then"
+        },
+        {
+          "line": 167,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A826   reset InitialsSelectedGlyph to $11 and repeat to zero."
+        },
+        {
+          "line": 168,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A826   Mask the master clock to 0..7 on every acceptance. For the"
+        },
+        {
+          "line": 169,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A826   first two only, advance the position and mask wraps to 0..3."
+        },
+        {
+          "line": 170,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A826   The third acceptance branches to the shared finish first."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "ACCEPT AN INITIAL: BUFFERED VALUE AND NEXT SELECTION DIFFER",
+        "WHAT THE PLAYER SEES:",
+        "Fire accepts one of the three positions; the next selection",
+        "starts again at A and requires a release before another press.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Save the chosen index into InitialsGlyphBuffer first, then",
+        "reset InitialsSelectedGlyph to $11 and repeat to zero.",
+        "Mask the master clock to 0..7 on every acceptance. For the",
+        "first two only, advance the position and mask wraps to 0..3.",
+        "The third acceptance branches to the shared finish first.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A880": {
+      "directives": [
+        {
+          "line": 172,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880 FINISH INITIALS: PAINT THE SELECTION, STORE THE BUFFER"
+        },
+        {
+          "line": 173,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 174,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880   The current cell is repainted in color 9 before entry returns."
+        },
+        {
+          "line": 175,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 176,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880   This tail paints InitialsSelectedGlyph but copies the three"
+        },
+        {
+          "line": 177,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880   separate buffered bytes into the sorted candidate's arrays."
+        },
+        {
+          "line": 178,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880   After the third acceptance, the painted selection is the"
+        },
+        {
+          "line": 179,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880   reset A; the stored third initial is still the accepted one."
+        },
+        {
+          "line": 180,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880   On timeout, the unaccepted selection is not stored: untouched"
+        },
+        {
+          "line": 181,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880   buffer positions retain dot $0C. Later frame drawing is a"
+        },
+        {
+          "line": 182,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "BANNER $00A880   separate operation; no permanent display mismatch is asserted."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "FINISH INITIALS: PAINT THE SELECTION, STORE THE BUFFER",
+        "WHAT THE PLAYER SEES:",
+        "The current cell is repainted in color 9 before entry returns.",
+        "HOW THE DATA IS REPRESENTED:",
+        "This tail paints InitialsSelectedGlyph but copies the three",
+        "separate buffered bytes into the sorted candidate's arrays.",
+        "After the third acceptance, the painted selection is the",
+        "reset A; the stored third initial is still the accepted one.",
+        "On timeout, the unaccepted selection is not stored: untouched",
+        "buffer positions retain dot $0C. Later frame drawing is a",
+        "separate operation; no permanent display mismatch is asserted.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00A8BC": {
+      "directives": [],
+      "source_comments": []
+    },
+    "0x00AB94": {
+      "directives": [
+        {
+          "line": 269,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AB94 HIGH-SCORE DISPLAY: A WINDOW ON THE SORTED ARRAYS"
+        },
+        {
+          "line": 270,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AB94 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 271,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AB94   Up to six rows show rank, initials, belt and six-digit score."
+        },
+        {
+          "line": 272,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AB94 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 273,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AB94   HighScoreFirstVisibleRow is an absolute array index."
+        },
+        {
+          "line": 274,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AB94   Rank is generated as packed BCD. Each row reads the same"
+        },
+        {
+          "line": 275,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AB94   index from six 51-byte arrays, derives a belt, and appends"
+        },
+        {
+          "line": 276,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AB94   two zero digits to the stored four significant score digits."
+        },
+        {
+          "line": 277,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AB94   The loop stops after six lines or after visible rank 50."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "HIGH-SCORE DISPLAY: A WINDOW ON THE SORTED ARRAYS",
+        "WHAT THE PLAYER SEES:",
+        "Up to six rows show rank, initials, belt and six-digit score.",
+        "HOW THE DATA IS REPRESENTED:",
+        "HighScoreFirstVisibleRow is an absolute array index.",
+        "Rank is generated as packed BCD. Each row reads the same",
+        "index from six 51-byte arrays, derives a belt, and appends",
+        "two zero digits to the stored four significant score digits.",
+        "The loop stops after six lines or after visible rank 50.",
+        "------------------------------------------------------------------------------"
+      ]
+    },
+    "0x00AD16": {
+      "directives": [
+        {
+          "line": 193,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "COMMENT $00AD16 Fixed 50 shrinking passes perform 1275 comparisons even when the rows are already sorted. Equal pairs never swap."
+        },
+        {
+          "line": 279,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16 HIGH-SCORE SORT: STABLE ADJACENT SWAPS"
+        },
+        {
+          "line": 280,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16 WHAT THE PLAYER SEES:"
+        },
+        {
+          "line": 281,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16   Larger scores move earlier in the ranking while their"
+        },
+        {
+          "line": 282,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16   initials and candidate marker move with them."
+        },
+        {
+          "line": 283,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "line": 284,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16   Fifty shrinking passes sort 51 entries, including scratch"
+        },
+        {
+          "line": 285,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16   row 50. D1/D2 are neighboring row indices. Compare the high"
+        },
+        {
+          "line": 286,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16   score byte first and low byte on equality; swap only when"
+        },
+        {
+          "line": 287,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16   the earlier score is lower. Equal scores keep their order."
+        },
+        {
+          "line": 288,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16   SwapHighScoreRows advances both indices by 51 for each of"
+        },
+        {
+          "line": 289,
+          "path": "disassembly/annotations/text-highscores.cnf",
+          "text": "BANNER $00AD16   six fields, then restores its saved registers."
+        }
+      ],
+      "source_comments": [
+        "------------------------------------------------------------------------------",
+        "HIGH-SCORE SORT: STABLE ADJACENT SWAPS",
+        "WHAT THE PLAYER SEES:",
+        "Larger scores move earlier in the ranking while their",
+        "initials and candidate marker move with them.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Fifty shrinking passes sort 51 entries, including scratch",
+        "row 50. D1/D2 are neighboring row indices. Compare the high",
+        "score byte first and low byte on equality; swap only when",
+        "the earlier score is lower. Equal scores keep their order.",
+        "SwapHighScoreRows advances both indices by 51 for each of",
+        "six fields, then restores its saved registers.",
+        "------------------------------------------------------------------------------",
+        "Fixed 50 shrinking passes perform 1275 comparisons even when the rows are already sorted. Equal pairs never swap."
+      ]
+    },
+    "0x00AD34": {
+      "directives": [
+        {
+          "line": 484,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00AD34 Swap only strictly out-of-order scores; equal rows retain their order."
+        }
+      ],
+      "source_comments": [
+        "Swap only strictly out-of-order scores; equal rows retain their order."
+      ]
+    },
+    "0x00AD54": {
+      "directives": [
+        {
+          "line": 194,
+          "path": "disassembly/annotations/highscore-contracts.cnf",
+          "text": "COMMENT $00AD54 Zero-extend both bytes before CMP.W. Signed branch conditions therefore order byte values 0..255 as unsigned values; this differs from the joined signed word in the belt finder."
+        }
+      ],
+      "source_comments": [
+        "Zero-extend both bytes before CMP.W. Signed branch conditions therefore order byte values 0..255 as unsigned values; this differs from the joined signed word in the belt finder."
+      ]
+    },
+    "0x00AD7E": {
+      "directives": [
+        {
+          "line": 486,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00AD7E Swap the same two rows in all six arrays, each with a 51-byte stride."
+        },
+        {
+          "line": 487,
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "text": "COMMENT $00AD7E Preserve D0-D3/A0-A3, including row indices; scratch $652 ends at zero."
+        }
+      ],
+      "source_comments": [
+        "Swap the same two rows in all six arrays, each with a 51-byte stride.",
+        "Preserve D0-D3/A0-A3, including row indices; scratch $652 ends at zero."
+      ]
+    }
+  },
+  "baseline": "R39",
+  "schema": "ikplus-r40-round-highscore-history-v1",
+  "topic": "round standings, continuation and high-score flow"
+}

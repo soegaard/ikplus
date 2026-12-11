@@ -1,0 +1,178 @@
+IK+ Amiga reconstruction R27 — verification record
+Date: 2026-10-28 (Europe/Copenhagen)
+
+RESULT: PASS
+
+SCOPE
+R27 executes the first three ordinary-input investigation groups from R26:
+requested scenery, German scene/high-score text and auxiliary-message
+composition. The native emulator was run locally. No game-RAM, register,
+program-counter or code patches were made for these experiments.
+
+The supplied runtime checkpoints retain the previously documented three NOPs
+at $180A..$180F in place of the retail disk-signature-check JSR. The assembly
+reconstruction keeps the retail bytes. This campaign does not exercise the
+special ID24 failure case. No new disk image was acquired or unpacked.
+
+BASELINE
+  filename: ikplus-amiga-source-r26.zip
+  bytes: 121879577
+  SHA-256: 51abd1e2638c127fffdb02dc23cd81c754bb60d7152f2a1b0f7543ddacb58776
+  All 685 historical runtime regular files are present and byte-identical.
+
+FINAL READABLE SOURCE
+  path: source/ikplus.asm
+  bytes: 2335416
+  lines: 48988
+  SHA-256: d8152691a4ad0214d5d06d71c09a60b228b784da7d32e7f85d728b12558fe7df
+
+FULL REGENERATION
+Run from the R27 project root:
+  python3 tools/regenerate.py \
+    --original /workspace/scratch/b68f8ee7a366/local-r25/r24-reference.bin \
+    --ira /workspace/scratch/b68f8ee7a366/local-r25/ira-amigaports/ira \
+    --assembler /workspace/scratch/b68f8ee7a366/local-r25/vasm/vasmm68k_mot \
+    --include-dir /workspace/scratch/b68f8ee7a366/local-r25/amiga-includes/Include
+
+Final result:
+  PASS: source regenerated and byte-identically reassembled; historical
+  R19-R26 evidence and the R27 protocol, source contracts, snapshots and
+  counters verified
+
+The final regeneration checks the complete R27 replay plan and retained raw
+captures, the three semantic reports, the cumulative coverage report and the
+mapping of new observations onto the historical R26 partition. The old R26
+classification report is preserved, not rewritten as if it had predicted the
+later observations.
+
+INDEPENDENT REASSEMBLY
+After full regeneration, tools/verify.py assembled the final source again:
+  vasm 2.0f
+  M68k/CPU32/ColdFire backend 2.8c
+  Motorola syntax module 3.19f
+  binary output module 2.4
+  options: -no-opt -Fbin -L <listing> -Lall
+
+  Reconstructed image: 362496 bytes
+  Retail reference:   362496 bytes
+  SHA-256 of both: 009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+  Byte-for-byte comparison: identical
+  Maintained label addresses: 2643 / 2643 match
+  Source assembly constants: 39 / 39 match
+  Selected audio include constants: 10 / 10 match
+
+  Decoded instruction starts: 10020
+  Decoded instruction bytes: 40378
+  Contiguous CPU spans: 98
+  Record-layout equates: 32
+  Banner addresses: 615
+  Instruction-layout SHA-256:
+    f43ffc13fc9fe5bd78bcf85c274d5741519a617df9df56ac9be886fb3f6012d2
+  Operand-layout SHA-256:
+    4f2a26ba5d05cf958f85f0dd4e1d53a7c900452e714c75936955271aaf53fc45
+
+No labels, instruction operands, code/data boundaries or executable bytes
+were changed. The three new annotation files add comments at 19 addresses;
+these are explanatory blocks, not newly discovered independently callable
+routines. The source introduction distinguishes R27 evidence from historical
+R26 zero-dispatch observations.
+
+OFFLINE REGRESSION TESTS
+  python3 tests/test-phase1-replay.py
+    77 tests passed
+  python3 tests/test-phase1-scenery.py
+    14 tests passed
+  python3 tests/test-phase1-german.py
+    22 tests passed
+  python3 tests/test-phase1-auxiliary.py
+    38 tests passed
+  python3 tests/test-unvisited-regions.py
+    46 tests passed
+  python3 tests/test-ball-completion-replay.py --fixture tests/fixtures/ball-replay
+    49 tests passed
+  python3 tests/test-ball-completion-runtime.py
+    60 tests passed
+  Total: 306 tests passed (151 R27 tests and 155 retained R25/R26 tests).
+
+These tests include rejection of changed provenance, missing trace records,
+incorrect input ordering, malformed stop/watch classifications, altered source
+bytes, incorrect event/token claims and incorrect whole-bitmap models. They
+mutate only in-memory or disposable test copies. They do not run the emulator
+or supply additional gameplay evidence.
+
+ACTUAL EMULATOR EXECUTION
+  Core: vAmiga 4.3.6
+  Core commit: 42bdfa2f70c0f1a34d6bad74a378c021cf04e42a
+  Observer bytes: 11902824
+  Observer SHA-256:
+    f840e0258ad4e0848a80417cb602fff6f5f52eca46cbf13fd546c74f3df83bd9
+  Observer source and patch: unchanged from the retained R21/R25 build inputs.
+
+  New complete canonical captures: 26
+    scenery: 9; German: 7; auxiliary: 10
+  New emulated frames: 27435
+  New dispatches: 361384186
+  Previously unvisited instruction starts now observed: 40
+    targeted: 23 (scenery 14, German 6, auxiliary 3)
+    incidental along the ordinary routes: 17
+
+Two complete zero-time auxiliary setups and an occluded bird frame are kept
+as valid observations, not discarded because they missed the intended result.
+The incomplete first frame-650 bird capture is retained separately under
+runtime/phase1-excluded, excluded from the canonical union, and followed by
+a complete identical-input retry. Its missing records were not reconstructed.
+
+INDEPENDENT REPLAY
+All 26 canonical scenarios were independently executed again through the
+common replay driver, using freshly produced parent snapshots for dependent
+captures. Per-address dispatch profiles, normalized complete traces,
+normalized full decoded snapshots, every Chip RAM byte and exact framebuffer
+files match. See runtime/phase1/replay-verification.json.
+
+Trace normalization removes only host input/checkpoint paths and wall-clock
+duration/rate. Snapshot normalization removes only the thumbnail timestamp.
+Input, checkpoint and observer provenance remain checked separately.
+
+A later read found one initial verification trace incomplete after its
+immediate checks had passed. Its four-capture dependency group was repeated
+unchanged and the complete retry group was used for the final comparison.
+The cause is unestablished. The report records the retry; verification build
+outputs are not bundled and are not extra entries in the gameplay union.
+
+ACCUMULATED R21-R27 COVERAGE
+  Canonical gameplay captures: 84
+  Decoded starts visited: 9610 / 10020 (95.908184%)
+  Direct-call target entries visited: 222 / 229
+  Unvisited starts: 410 in 47 contiguous runs
+  Frames across separate checkpoint workloads: 169054
+  Total recorded dispatches: 2207675145
+  Unexpected in-image starts: 0
+  Odd-PC dispatches: 0
+  Upper-alias dispatches: 0
+  Stable reference first-opcode addresses: 9609
+  Known listing-address variant: $180A, unchanged from earlier evidence.
+
+Only R26's ordinary-input candidate class changes, from 113 unvisited starts
+to 73. The other remaining classifications stay at 69 producer/data-gated,
+189 residual, 72 retail-variant, 3 timing and 4 unresolved instructions.
+The seven previously unresolved data fields remain semantically unresolved.
+
+INTERPRETATION LIMITS
+Instruction-start coverage is not branch coverage or a percentage of game
+behavior understood. A breakpoint arrival is before dispatch. A zero-frame
+continuation can still execute instructions. Event observation intervals are
+not per-instruction transition timestamps. Bitmap composition before frame
+publication is distinguished from readable on-screen text.
+
+R27 establishes the bounded cases described in docs/phase1-investigation.md.
+It does not complete the later planned tie/participant/high-score boundary
+experiments merely because some of their instructions executed incidentally.
+
+PACKAGE SCOPE
+The full archive retains the earlier source, tools, fixtures and runtime
+evidence, adds the R27 source comments and complete campaign, and excludes
+transient build products, caches and temporary hidden files. Compiler binaries,
+external includes and the separate retail reference binary are not bundled.
+The replay plan can be checked offline; a separate native observer build is
+needed to execute it. Rebuilt observers require the explicit noncanonical
+option documented in runtime/phase1/README.md.

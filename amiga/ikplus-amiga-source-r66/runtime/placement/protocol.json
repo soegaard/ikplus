@@ -1,0 +1,116 @@
+{
+  "schema": "ikplus-placement-protocol-r30-v1",
+  "baseline": {
+    "archive": "ikplus-amiga-source-r29.zip",
+    "bytes": 283752633,
+    "sha256": "79f3383de76478b4edf735d7ece6c643e450f018171bef1d36f687f509890c2e"
+  },
+  "purpose": "R26 follow-up group 6: actual speaker placement when no six-cell free interval exists.",
+  "ordinary_input_only": true,
+  "forbidden": [
+    "game RAM edits",
+    "register or PC injection",
+    "new game-code patches",
+    "coordinate/pose/facing/occupancy writes",
+    "random reseeding",
+    "AI freezing",
+    "synthetic fixtures counted as gameplay"
+  ],
+  "observer": "runtime/placement/observer.json",
+  "preparation": {
+    "name": "placement-two-human-root",
+    "checkpoint": "runtime/checkpoints/human-fight.vasnap",
+    "input": "runtime/placement/inputs/prepare.keys",
+    "frames": 250,
+    "goal": "F2 at elapsed100, F10 at200; capture a genuine two-human fight state with no joystick action."
+  },
+  "trial_order": [
+    "placement-neutral",
+    "placement-up",
+    "placement-down",
+    "placement-spread-1000-12",
+    "placement-spread-1000-24",
+    "placement-spread-1300-12"
+  ],
+  "trials": [
+    {
+      "name": "placement-neutral",
+      "input": "runtime/placement/inputs/neutral.keys",
+      "hypothesis": "Ordinary passive round provides an unforced placement control.",
+      "checkpoint": "runtime/placement-evidence/placement-two-human-root/final.vasnap",
+      "frames": 4000,
+      "breakpoint": 32970
+    },
+    {
+      "name": "placement-up",
+      "input": "runtime/placement/inputs/both-up.keys",
+      "hypothesis": "Both physical players jump; different natural recovery/facing may change the free intervals.",
+      "checkpoint": "runtime/placement-evidence/placement-two-human-root/final.vasnap",
+      "frames": 4000,
+      "breakpoint": 32970
+    },
+    {
+      "name": "placement-down",
+      "input": "runtime/placement/inputs/both-down.keys",
+      "hypothesis": "Both players hold Down during fight; actual recovered poses, not held fight poses, determine placement.",
+      "checkpoint": "runtime/placement-evidence/placement-two-human-root/final.vasnap",
+      "frames": 4000,
+      "breakpoint": 32970
+    },
+    {
+      "name": "placement-spread-1000-12",
+      "input": "runtime/placement/inputs/spread-1000-12.keys",
+      "hypothesis": "A late twelve-frame outward pulse alters the separated footprints before recovery.",
+      "checkpoint": "runtime/placement-evidence/placement-two-human-root/final.vasnap",
+      "frames": 4000,
+      "breakpoint": 32970
+    },
+    {
+      "name": "placement-spread-1000-24",
+      "input": "runtime/placement/inputs/spread-1000-24.keys",
+      "hypothesis": "A late twenty-four-frame outward pulse provides the second finite movement distance.",
+      "checkpoint": "runtime/placement-evidence/placement-two-human-root/final.vasnap",
+      "frames": 4000,
+      "breakpoint": 32970
+    },
+    {
+      "name": "placement-spread-1300-12",
+      "input": "runtime/placement/inputs/spread-1300-12.keys",
+      "hypothesis": "A later twelve-frame pulse tests phase sensitivity; trigger before input is a timing miss.",
+      "checkpoint": "runtime/placement-evidence/placement-two-human-root/final.vasnap",
+      "frames": 4000,
+      "breakpoint": 32970
+    }
+  ],
+  "stop_rule": "Stop on the first fully attributed narrow placement witness or after these six schedules; retain all complete misses. Each trial stops before $80CA, after the map scan but before its length test. A non-two-human/changed-message gate or timeout is a miss, not a fabricated eligible state. No unbounded search.",
+  "continuations": {
+    "maximum_selected_cases": 2,
+    "selection": "First successful narrow case; if none, first smallest-longest-gap trial and first distinct widest-gap control. No new movement schedules.",
+    "maximum_frames_per_boundary": 25,
+    "maximum_frames_to_visible": 25,
+    "loop_guard": "Before continuing a narrow case, require the byte-exact model to remain in map bounds and terminate within512 correction iterations; otherwise retain the entry snapshot and stop. Confirm actual per-PC counters against model. No arbitrary state termination claim.",
+    "boundaries": [
+      "$8132: correction complete / common centering",
+      "$818E: final speaker and text columns stored",
+      "$7EE2: panel/text/speaker calls returned",
+      "$65A6: drawing buffer publication entry",
+      "$663A: publication completed (pre-continuation correction; see continuations.json)",
+      "25 full-frame continuation"
+    ]
+  },
+  "capture_policy": "Write exact invocation/input identities before execution. Retain every complete miss; preserve technical failures separately without repairing raw traces.",
+  "replay_policy": "Freeze expectations from complete captures after exploration, then independently rerun with fresh parent dependencies and exact trace/profile/physical/state/framebuffer comparisons. Replays do not add gameplay coverage.",
+  "scope_exclusions": [
+    "R29 low-qualifying-score retries",
+    "R28 exact tie search",
+    "R26 contact group7",
+    "unbounded gameplay",
+    "rendering claims inferred solely from a breakpoint or counter"
+  ],
+  "schedule_records": [
+    "runtime/placement/protocol-initial.json",
+    "runtime/placement/continuations.json"
+  ],
+  "amendment": "After the unchanged six-trial sweep, before any continuation, corrected the provisional publication boundary from non-instruction $65E8 to $663A. The original protocol and exact continuation choices are retained and pinned separately; no capture used $65E8."
+}
+

@@ -1,0 +1,1365 @@
+{
+  "schema_version": 1,
+  "version": "R18",
+  "provenance": {
+    "origin": 1536,
+    "image_bytes": 362496,
+    "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "retained_particle_catalog_sha256": "c8c2be6010ed017e09236afd5cd038e54ce5fefd354757e5e906e2bd50799389",
+    "instruction_census_sha256": "73699f0e90f1d9524d8b162cd11dfd3cd7d9b59ac50afdf9eb8f7038a57f1a36"
+  },
+  "summary": {
+    "field_equates": 6,
+    "stride_equates": 1,
+    "count_equates": 2,
+    "fraction_bit_equates": 1,
+    "equates_total": 10,
+    "rewritten_instructions": 18,
+    "symbolic_operand_references": 18,
+    "explicit_field_references": 8,
+    "stride_references": 3,
+    "loop_count_references": 4,
+    "leading_threshold_references": 1,
+    "q6_shift_references": 2,
+    "pinned_blocks": 3,
+    "pinned_instruction_rows": 133,
+    "pinned_instruction_bytes": 452,
+    "preserved_postincrement_writes": 6,
+    "preserved_movem_instructions": 2,
+    "new_absolute_labels": 0,
+    "new_instruction_bytes": 0
+  },
+  "constants": [
+    {
+      "name": "TitleParticleXQ6",
+      "value": 0,
+      "kind": "field_offset"
+    },
+    {
+      "name": "TitleParticleYQ6",
+      "value": 2,
+      "kind": "field_offset"
+    },
+    {
+      "name": "TitleParticleVelocityX",
+      "value": 4,
+      "kind": "field_offset"
+    },
+    {
+      "name": "TitleParticleVelocityY",
+      "value": 6,
+      "kind": "field_offset"
+    },
+    {
+      "name": "TitleParticlePreviousMask",
+      "value": 8,
+      "kind": "field_offset"
+    },
+    {
+      "name": "TitleParticlePreviousOffset",
+      "value": 10,
+      "kind": "field_offset"
+    },
+    {
+      "name": "TitleParticleSize",
+      "value": 12,
+      "kind": "record_stride"
+    },
+    {
+      "name": "TitleParticleCount",
+      "value": 300,
+      "kind": "record_count"
+    },
+    {
+      "name": "TitleParticleLeadingCount",
+      "value": 25,
+      "kind": "record_count"
+    },
+    {
+      "name": "TitleParticleFractionBits",
+      "value": 6,
+      "kind": "fraction_bits"
+    }
+  ],
+  "fields": [
+    {
+      "offset": 0,
+      "width": 2,
+      "constant": "TitleParticleXQ6",
+      "meaning": "X Q6 word"
+    },
+    {
+      "offset": 2,
+      "width": 2,
+      "constant": "TitleParticleYQ6",
+      "meaning": "Y Q6 word"
+    },
+    {
+      "offset": 4,
+      "width": 2,
+      "constant": "TitleParticleVelocityX",
+      "meaning": "signed X increment word"
+    },
+    {
+      "offset": 6,
+      "width": 2,
+      "constant": "TitleParticleVelocityY",
+      "meaning": "signed Y increment word"
+    },
+    {
+      "offset": 8,
+      "width": 2,
+      "constant": "TitleParticlePreviousMask",
+      "meaning": "previous 16-bit pixel mask"
+    },
+    {
+      "offset": 10,
+      "width": 2,
+      "constant": "TitleParticlePreviousOffset",
+      "meaning": "previous byte displacement from $70078, used as signed word index"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "InitializeTitleParticles",
+      "start": 12062,
+      "end_exclusive": 12218,
+      "instruction_count": 54,
+      "sha256": "d51d03358a149b69acc92f9458d6c5214792f45480478ea633f510dbdb43f72d"
+    },
+    {
+      "name": "RedirectTitleLeadingParticles",
+      "start": 12258,
+      "end_exclusive": 12396,
+      "instruction_count": 33,
+      "sha256": "f0f20a740857827291d6eaa699471da864d853fcb45c06e7059734dcdb3001b4"
+    },
+    {
+      "name": "StepAndDrawTitleParticles",
+      "start": 12430,
+      "end_exclusive": 12588,
+      "instruction_count": 46,
+      "sha256": "f41820269dd87e4b9b98ae184a47813fded813a27bd08aa77d2e48a6e7a0bc62"
+    }
+  ],
+  "rewrites": [
+    {
+      "address": 12090,
+      "mnemonic": "MOVE.W",
+      "bytes": "3e3c012b",
+      "original_operand": "#$012b,D7",
+      "canonical_operand": "#TitleParticleCount-1,D7",
+      "replacements": [
+        {
+          "original_fragment": "#$012b",
+          "canonical_fragment": "#TitleParticleCount-1",
+          "kind": "loop_count",
+          "encoded_value": 299,
+          "constants": [
+            "TitleParticleCount"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12288,
+      "mnemonic": "MOVE.W",
+      "bytes": "3e3c0018",
+      "original_operand": "#$0018,D7",
+      "canonical_operand": "#TitleParticleLeadingCount-1,D7",
+      "replacements": [
+        {
+          "original_fragment": "#$0018",
+          "canonical_fragment": "#TitleParticleLeadingCount-1",
+          "kind": "loop_count",
+          "encoded_value": 24,
+          "constants": [
+            "TitleParticleLeadingCount"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12302,
+      "mnemonic": "MOVE.W",
+      "bytes": "337000000004",
+      "original_operand": "(0,A0,D0.W),(4,A1)",
+      "canonical_operand": "(0,A0,D0.W),(TitleParticleVelocityX,A1)",
+      "replacements": [
+        {
+          "original_fragment": "(4,A1)",
+          "canonical_fragment": "(TitleParticleVelocityX,A1)",
+          "kind": "field_offset",
+          "encoded_value": 4,
+          "constants": [
+            "TitleParticleVelocityX"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12308,
+      "mnemonic": "MOVE.W",
+      "bytes": "337000020006",
+      "original_operand": "(2,A0,D0.W),(6,A1)",
+      "canonical_operand": "(2,A0,D0.W),(TitleParticleVelocityY,A1)",
+      "replacements": [
+        {
+          "original_fragment": "(6,A1)",
+          "canonical_fragment": "(TitleParticleVelocityY,A1)",
+          "kind": "field_offset",
+          "encoded_value": 6,
+          "constants": [
+            "TitleParticleVelocityY"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12314,
+      "mnemonic": "LEA",
+      "bytes": "43e9000c",
+      "original_operand": "(12,A1),A1",
+      "canonical_operand": "(TitleParticleSize,A1),A1",
+      "replacements": [
+        {
+          "original_fragment": "(12,A1)",
+          "canonical_fragment": "(TitleParticleSize,A1)",
+          "kind": "record_stride",
+          "encoded_value": 12,
+          "constants": [
+            "TitleParticleSize"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12330,
+      "mnemonic": "MOVE.W",
+      "bytes": "3e3c0018",
+      "original_operand": "#$0018,D7",
+      "canonical_operand": "#TitleParticleLeadingCount-1,D7",
+      "replacements": [
+        {
+          "original_fragment": "#$0018",
+          "canonical_fragment": "#TitleParticleLeadingCount-1",
+          "kind": "loop_count",
+          "encoded_value": 24,
+          "constants": [
+            "TitleParticleLeadingCount"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12348,
+      "mnemonic": "TST.W",
+      "bytes": "4a690004",
+      "original_operand": "(4,A1)",
+      "canonical_operand": "(TitleParticleVelocityX,A1)",
+      "replacements": [
+        {
+          "original_fragment": "(4,A1)",
+          "canonical_fragment": "(TitleParticleVelocityX,A1)",
+          "kind": "field_offset",
+          "encoded_value": 4,
+          "constants": [
+            "TitleParticleVelocityX"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12358,
+      "mnemonic": "MOVE.W",
+      "bytes": "33400004",
+      "original_operand": "D0,(4,A1)",
+      "canonical_operand": "D0,(TitleParticleVelocityX,A1)",
+      "replacements": [
+        {
+          "original_fragment": "(4,A1)",
+          "canonical_fragment": "(TitleParticleVelocityX,A1)",
+          "kind": "field_offset",
+          "encoded_value": 4,
+          "constants": [
+            "TitleParticleVelocityX"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12372,
+      "mnemonic": "TST.W",
+      "bytes": "4a690006",
+      "original_operand": "(6,A1)",
+      "canonical_operand": "(TitleParticleVelocityY,A1)",
+      "replacements": [
+        {
+          "original_fragment": "(6,A1)",
+          "canonical_fragment": "(TitleParticleVelocityY,A1)",
+          "kind": "field_offset",
+          "encoded_value": 6,
+          "constants": [
+            "TitleParticleVelocityY"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12382,
+      "mnemonic": "MOVE.W",
+      "bytes": "33400006",
+      "original_operand": "D0,(6,A1)",
+      "canonical_operand": "D0,(TitleParticleVelocityY,A1)",
+      "replacements": [
+        {
+          "original_fragment": "(6,A1)",
+          "canonical_fragment": "(TitleParticleVelocityY,A1)",
+          "kind": "field_offset",
+          "encoded_value": 6,
+          "constants": [
+            "TitleParticleVelocityY"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12386,
+      "mnemonic": "LEA",
+      "bytes": "43e9000c",
+      "original_operand": "(12,A1),A1",
+      "canonical_operand": "(TitleParticleSize,A1),A1",
+      "replacements": [
+        {
+          "original_fragment": "(12,A1)",
+          "canonical_fragment": "(TitleParticleSize,A1)",
+          "kind": "record_stride",
+          "encoded_value": 12,
+          "constants": [
+            "TitleParticleSize"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12446,
+      "mnemonic": "MOVE.W",
+      "bytes": "3e3c012b",
+      "original_operand": "#$012b,D7",
+      "canonical_operand": "#TitleParticleCount-1,D7",
+      "replacements": [
+        {
+          "original_fragment": "#$012b",
+          "canonical_fragment": "#TitleParticleCount-1",
+          "kind": "loop_count",
+          "encoded_value": 299,
+          "constants": [
+            "TitleParticleCount"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12470,
+      "mnemonic": "CMPI.W",
+      "bytes": "0c470113",
+      "original_operand": "#$0113,D7",
+      "canonical_operand": "#TitleParticleCount-TitleParticleLeadingCount,D7",
+      "replacements": [
+        {
+          "original_fragment": "#$0113",
+          "canonical_fragment": "#TitleParticleCount-TitleParticleLeadingCount",
+          "kind": "leading_counter_threshold",
+          "encoded_value": 275,
+          "constants": [
+            "TitleParticleCount",
+            "TitleParticleLeadingCount"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12538,
+      "mnemonic": "LSR.W",
+      "bytes": "ec48",
+      "original_operand": "#6,D0",
+      "canonical_operand": "#TitleParticleFractionBits,D0",
+      "replacements": [
+        {
+          "original_fragment": "#6",
+          "canonical_fragment": "#TitleParticleFractionBits",
+          "kind": "q6_shift",
+          "encoded_value": 6,
+          "constants": [
+            "TitleParticleFractionBits"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12558,
+      "mnemonic": "LSR.W",
+      "bytes": "ec49",
+      "original_operand": "#6,D1",
+      "canonical_operand": "#TitleParticleFractionBits,D1",
+      "replacements": [
+        {
+          "original_fragment": "#6",
+          "canonical_fragment": "#TitleParticleFractionBits",
+          "kind": "q6_shift",
+          "encoded_value": 6,
+          "constants": [
+            "TitleParticleFractionBits"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12570,
+      "mnemonic": "MOVE.W",
+      "bytes": "31440008",
+      "original_operand": "D4,(8,A0)",
+      "canonical_operand": "D4,(TitleParticlePreviousMask,A0)",
+      "replacements": [
+        {
+          "original_fragment": "(8,A0)",
+          "canonical_fragment": "(TitleParticlePreviousMask,A0)",
+          "kind": "field_offset",
+          "encoded_value": 8,
+          "constants": [
+            "TitleParticlePreviousMask"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12574,
+      "mnemonic": "MOVE.W",
+      "bytes": "3141000a",
+      "original_operand": "D1,(10,A0)",
+      "canonical_operand": "D1,(TitleParticlePreviousOffset,A0)",
+      "replacements": [
+        {
+          "original_fragment": "(10,A0)",
+          "canonical_fragment": "(TitleParticlePreviousOffset,A0)",
+          "kind": "field_offset",
+          "encoded_value": 10,
+          "constants": [
+            "TitleParticlePreviousOffset"
+          ]
+        }
+      ]
+    },
+    {
+      "address": 12578,
+      "mnemonic": "LEA",
+      "bytes": "41e8000c",
+      "original_operand": "(12,A0),A0",
+      "canonical_operand": "(TitleParticleSize,A0),A0",
+      "replacements": [
+        {
+          "original_fragment": "(12,A0)",
+          "canonical_fragment": "(TitleParticleSize,A0)",
+          "kind": "record_stride",
+          "encoded_value": 12,
+          "constants": [
+            "TitleParticleSize"
+          ]
+        }
+      ]
+    }
+  ],
+  "accesses": [
+    {
+      "address": 12302,
+      "register": "A1",
+      "offset": 4,
+      "width": 2,
+      "access": "write",
+      "kind": "field_offset",
+      "expression": "(TitleParticleVelocityX,A1)"
+    },
+    {
+      "address": 12308,
+      "register": "A1",
+      "offset": 6,
+      "width": 2,
+      "access": "write",
+      "kind": "field_offset",
+      "expression": "(TitleParticleVelocityY,A1)"
+    },
+    {
+      "address": 12314,
+      "register": "A1",
+      "offset": 12,
+      "width": null,
+      "access": "address",
+      "kind": "record_stride",
+      "expression": "(TitleParticleSize,A1)"
+    },
+    {
+      "address": 12348,
+      "register": "A1",
+      "offset": 4,
+      "width": 2,
+      "access": "read",
+      "kind": "field_offset",
+      "expression": "(TitleParticleVelocityX,A1)"
+    },
+    {
+      "address": 12358,
+      "register": "A1",
+      "offset": 4,
+      "width": 2,
+      "access": "write",
+      "kind": "field_offset",
+      "expression": "(TitleParticleVelocityX,A1)"
+    },
+    {
+      "address": 12372,
+      "register": "A1",
+      "offset": 6,
+      "width": 2,
+      "access": "read",
+      "kind": "field_offset",
+      "expression": "(TitleParticleVelocityY,A1)"
+    },
+    {
+      "address": 12382,
+      "register": "A1",
+      "offset": 6,
+      "width": 2,
+      "access": "write",
+      "kind": "field_offset",
+      "expression": "(TitleParticleVelocityY,A1)"
+    },
+    {
+      "address": 12386,
+      "register": "A1",
+      "offset": 12,
+      "width": null,
+      "access": "address",
+      "kind": "record_stride",
+      "expression": "(TitleParticleSize,A1)"
+    },
+    {
+      "address": 12570,
+      "register": "A0",
+      "offset": 8,
+      "width": 2,
+      "access": "write",
+      "kind": "field_offset",
+      "expression": "(TitleParticlePreviousMask,A0)"
+    },
+    {
+      "address": 12574,
+      "register": "A0",
+      "offset": 10,
+      "width": 2,
+      "access": "write",
+      "kind": "field_offset",
+      "expression": "(TitleParticlePreviousOffset,A0)"
+    },
+    {
+      "address": 12578,
+      "register": "A0",
+      "offset": 12,
+      "width": null,
+      "access": "address",
+      "kind": "record_stride",
+      "expression": "(TitleParticleSize,A0)"
+    }
+  ],
+  "initializer_postincrements": [
+    {
+      "address": 12100,
+      "offset_before_store": 0,
+      "width": 2,
+      "field": "TitleParticleXQ6",
+      "a0_offset_after_store": 2
+    },
+    {
+      "address": 12104,
+      "offset_before_store": 2,
+      "width": 2,
+      "field": "TitleParticleYQ6",
+      "a0_offset_after_store": 4
+    },
+    {
+      "address": 12204,
+      "offset_before_store": 4,
+      "width": 2,
+      "field": "TitleParticleVelocityX",
+      "a0_offset_after_store": 6
+    },
+    {
+      "address": 12206,
+      "offset_before_store": 6,
+      "width": 2,
+      "field": "TitleParticleVelocityY",
+      "a0_offset_after_store": 8
+    },
+    {
+      "address": 12208,
+      "offset_before_store": 8,
+      "width": 2,
+      "field": "TitleParticlePreviousMask",
+      "a0_offset_after_store": 10
+    },
+    {
+      "address": 12210,
+      "offset_before_store": 10,
+      "width": 2,
+      "field": "TitleParticlePreviousOffset",
+      "a0_offset_after_store": 12
+    }
+  ],
+  "movem_footprints": [
+    {
+      "address": 12450,
+      "access": "read",
+      "registers": "D0-D5",
+      "field_offsets": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "width": 12,
+      "a0_increment": 0
+    },
+    {
+      "address": 12534,
+      "access": "write",
+      "registers": "D0-D3",
+      "field_offsets": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "width": 8,
+      "a0_increment": 0
+    }
+  ],
+  "record_extent": {
+    "start": 12588,
+    "end_exclusive": 16188,
+    "count": 300,
+    "stride": 12,
+    "bytes": 3600,
+    "loaded_byte": 0
+  },
+  "counter_relations": {
+    "full_dbf_initial_word": 299,
+    "leading_dbf_initial_word": 24,
+    "descending_leading_threshold": 275,
+    "leading_record_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    "leading_end_pointer": 12888
+  },
+  "instruction_census": [
+    [
+      12062,
+      "LEA",
+      "41f90000312c"
+    ],
+    [
+      12068,
+      "MOVE.W",
+      "30382f1c"
+    ],
+    [
+      12072,
+      "ADDQ.W",
+      "52782f1c"
+    ],
+    [
+      12076,
+      "LSL.W",
+      "e548"
+    ],
+    [
+      12078,
+      "ANDI.W",
+      "0240000c"
+    ],
+    [
+      12082,
+      "LEA",
+      "43f82f0c"
+    ],
+    [
+      12086,
+      "MOVEA.L",
+      "22710000"
+    ],
+    [
+      12090,
+      "MOVE.W",
+      "3e3c012b"
+    ],
+    [
+      12094,
+      "MOVE.W",
+      "3007"
+    ],
+    [
+      12096,
+      "ANDI.W",
+      "02400006"
+    ],
+    [
+      12100,
+      "MOVE.W",
+      "30f10000"
+    ],
+    [
+      12104,
+      "MOVE.W",
+      "30f10008"
+    ],
+    [
+      12108,
+      "CLR.W",
+      "4246"
+    ],
+    [
+      12110,
+      "JSR",
+      "4eb82e94"
+    ],
+    [
+      12114,
+      "TST.W",
+      "4a40"
+    ],
+    [
+      12116,
+      "BMI.W",
+      "6b000010"
+    ],
+    [
+      12120,
+      "ANDI.W",
+      "024000ff"
+    ],
+    [
+      12124,
+      "MOVE.W",
+      "3800"
+    ],
+    [
+      12126,
+      "MOVE.W",
+      "3204"
+    ],
+    [
+      12128,
+      "OR.W",
+      "8c44"
+    ],
+    [
+      12130,
+      "BRA.W",
+      "60000010"
+    ],
+    [
+      12134,
+      "ORI.W",
+      "0040ff00"
+    ],
+    [
+      12138,
+      "MOVE.W",
+      "3800"
+    ],
+    [
+      12140,
+      "NEG.W",
+      "4444"
+    ],
+    [
+      12142,
+      "OR.W",
+      "8c44"
+    ],
+    [
+      12144,
+      "MOVE.W",
+      "3204"
+    ],
+    [
+      12146,
+      "NEG.W",
+      "4444"
+    ],
+    [
+      12148,
+      "JSR",
+      "4eb82e94"
+    ],
+    [
+      12152,
+      "TST.W",
+      "4a40"
+    ],
+    [
+      12154,
+      "BMI.W",
+      "6b000010"
+    ],
+    [
+      12158,
+      "ANDI.W",
+      "024000ff"
+    ],
+    [
+      12162,
+      "MOVE.W",
+      "3a00"
+    ],
+    [
+      12164,
+      "MOVE.W",
+      "3405"
+    ],
+    [
+      12166,
+      "OR.W",
+      "8c45"
+    ],
+    [
+      12168,
+      "BRA.W",
+      "60000010"
+    ],
+    [
+      12172,
+      "ORI.W",
+      "0040ff00"
+    ],
+    [
+      12176,
+      "MOVE.W",
+      "3a00"
+    ],
+    [
+      12178,
+      "NEG.W",
+      "4445"
+    ],
+    [
+      12180,
+      "MOVE.W",
+      "3405"
+    ],
+    [
+      12182,
+      "OR.W",
+      "8c45"
+    ],
+    [
+      12184,
+      "NEG.W",
+      "4445"
+    ],
+    [
+      12186,
+      "CMPI.W",
+      "0c460020"
+    ],
+    [
+      12190,
+      "BLT.S",
+      "6dac"
+    ],
+    [
+      12192,
+      "MULU",
+      "c4c1"
+    ],
+    [
+      12194,
+      "CMPI.W",
+      "0c422000"
+    ],
+    [
+      12198,
+      "BGT.S",
+      "6ea4"
+    ],
+    [
+      12200,
+      "ASR.W",
+      "e244"
+    ],
+    [
+      12202,
+      "ASR.W",
+      "e245"
+    ],
+    [
+      12204,
+      "MOVE.W",
+      "30c4"
+    ],
+    [
+      12206,
+      "MOVE.W",
+      "30c5"
+    ],
+    [
+      12208,
+      "CLR.W",
+      "4258"
+    ],
+    [
+      12210,
+      "CLR.W",
+      "4258"
+    ],
+    [
+      12212,
+      "DBF",
+      "51cfff88"
+    ],
+    [
+      12216,
+      "RTS",
+      "4e75"
+    ],
+    [
+      12258,
+      "JSR",
+      "4eb90000785c"
+    ],
+    [
+      12264,
+      "TST.B",
+      "4a00"
+    ],
+    [
+      12266,
+      "BMI.W",
+      "6b000038"
+    ],
+    [
+      12270,
+      "ANDI.W",
+      "02400004"
+    ],
+    [
+      12274,
+      "LEA",
+      "45f82fda"
+    ],
+    [
+      12278,
+      "MOVEA.L",
+      "20720000"
+    ],
+    [
+      12282,
+      "LEA",
+      "43f90000312c"
+    ],
+    [
+      12288,
+      "MOVE.W",
+      "3e3c0018"
+    ],
+    [
+      12292,
+      "JSR",
+      "4eb90000785c"
+    ],
+    [
+      12298,
+      "ANDI.W",
+      "0240000c"
+    ],
+    [
+      12302,
+      "MOVE.W",
+      "337000000004"
+    ],
+    [
+      12308,
+      "MOVE.W",
+      "337000020006"
+    ],
+    [
+      12314,
+      "LEA",
+      "43e9000c"
+    ],
+    [
+      12318,
+      "DBF",
+      "51cfffe4"
+    ],
+    [
+      12322,
+      "RTS",
+      "4e75"
+    ],
+    [
+      12324,
+      "LEA",
+      "43f90000312c"
+    ],
+    [
+      12330,
+      "MOVE.W",
+      "3e3c0018"
+    ],
+    [
+      12334,
+      "JSR",
+      "4eb90000785c"
+    ],
+    [
+      12340,
+      "ANDI.W",
+      "0240007f"
+    ],
+    [
+      12344,
+      "ORI.W",
+      "00400020"
+    ],
+    [
+      12348,
+      "TST.W",
+      "4a690004"
+    ],
+    [
+      12352,
+      "BPL.W",
+      "6a000004"
+    ],
+    [
+      12356,
+      "NEG.W",
+      "4440"
+    ],
+    [
+      12358,
+      "MOVE.W",
+      "33400004"
+    ],
+    [
+      12362,
+      "JSR",
+      "4eb90000785c"
+    ],
+    [
+      12368,
+      "ANDI.W",
+      "0240007f"
+    ],
+    [
+      12372,
+      "TST.W",
+      "4a690006"
+    ],
+    [
+      12376,
+      "BPL.W",
+      "6a000004"
+    ],
+    [
+      12380,
+      "NEG.W",
+      "4440"
+    ],
+    [
+      12382,
+      "MOVE.W",
+      "33400006"
+    ],
+    [
+      12386,
+      "LEA",
+      "43e9000c"
+    ],
+    [
+      12390,
+      "DBF",
+      "51cfffc6"
+    ],
+    [
+      12394,
+      "RTS",
+      "4e75"
+    ],
+    [
+      12430,
+      "LEA",
+      "41f90000312c"
+    ],
+    [
+      12436,
+      "LEA",
+      "43f900070078"
+    ],
+    [
+      12442,
+      "LEA",
+      "45f8306e"
+    ],
+    [
+      12446,
+      "MOVE.W",
+      "3e3c012b"
+    ],
+    [
+      12450,
+      "MOVEM.W",
+      "4c90003f"
+    ],
+    [
+      12454,
+      "NOT.W",
+      "4644"
+    ],
+    [
+      12456,
+      "AND.W",
+      "c9715000"
+    ],
+    [
+      12460,
+      "CMPI.W",
+      "0c78012c0966"
+    ],
+    [
+      12466,
+      "BLT.W",
+      "6d00001a"
+    ],
+    [
+      12470,
+      "CMPI.W",
+      "0c470113"
+    ],
+    [
+      12474,
+      "BLT.W",
+      "6d000066"
+    ],
+    [
+      12478,
+      "CMPI.W",
+      "0c7801860966"
+    ],
+    [
+      12484,
+      "BLT.W",
+      "6d000008"
+    ],
+    [
+      12488,
+      "NOT.W",
+      "4644"
+    ],
+    [
+      12490,
+      "OR.W",
+      "89715000"
+    ],
+    [
+      12494,
+      "ADD.W",
+      "d042"
+    ],
+    [
+      12496,
+      "CMPI.W",
+      "0c401540"
+    ],
+    [
+      12500,
+      "BGE.W",
+      "6c000006"
+    ],
+    [
+      12504,
+      "NEG.W",
+      "4442"
+    ],
+    [
+      12506,
+      "BRA.S",
+      "60f2"
+    ],
+    [
+      12508,
+      "CMPI.W",
+      "0c403980"
+    ],
+    [
+      12512,
+      "BGE.S",
+      "6cf6"
+    ],
+    [
+      12514,
+      "ADD.W",
+      "d243"
+    ],
+    [
+      12516,
+      "CMPI.W",
+      "0c410b40"
+    ],
+    [
+      12520,
+      "BGE.W",
+      "6c000006"
+    ],
+    [
+      12524,
+      "NEG.W",
+      "4443"
+    ],
+    [
+      12526,
+      "BRA.S",
+      "60f2"
+    ],
+    [
+      12528,
+      "CMPI.W",
+      "0c412580"
+    ],
+    [
+      12532,
+      "BGE.S",
+      "6cf6"
+    ],
+    [
+      12534,
+      "MOVEM.W",
+      "4890000f"
+    ],
+    [
+      12538,
+      "LSR.W",
+      "ec48"
+    ],
+    [
+      12540,
+      "MOVE.W",
+      "3800"
+    ],
+    [
+      12542,
+      "ANDI.W",
+      "0244000f"
+    ],
+    [
+      12546,
+      "ADD.W",
+      "d844"
+    ],
+    [
+      12548,
+      "MOVE.W",
+      "38324000"
+    ],
+    [
+      12552,
+      "ANDI.W",
+      "024001f0"
+    ],
+    [
+      12556,
+      "LSR.W",
+      "e648"
+    ],
+    [
+      12558,
+      "LSR.W",
+      "ec49"
+    ],
+    [
+      12560,
+      "MULU",
+      "c2fc00a0"
+    ],
+    [
+      12564,
+      "ADD.W",
+      "d240"
+    ],
+    [
+      12566,
+      "OR.W",
+      "89711000"
+    ],
+    [
+      12570,
+      "MOVE.W",
+      "31440008"
+    ],
+    [
+      12574,
+      "MOVE.W",
+      "3141000a"
+    ],
+    [
+      12578,
+      "LEA",
+      "41e8000c"
+    ],
+    [
+      12582,
+      "DBF",
+      "51cfff7a"
+    ],
+    [
+      12586,
+      "RTS",
+      "4e75"
+    ]
+  ],
+  "limits": [
+    "These are reconstruction constants, not recovered author symbols or runtime-address labels.",
+    "Only the eighteen pinned operands change. Numeric pattern offsets, timer thresholds and unrelated arithmetic retain their original text.",
+    "A0 advances implicitly through six initializer stores; redirection uses A1 as its record pointer, while its A0 addresses a direction table.",
+    "MOVEM.W loads all six words with sign extension and commits only the four coordinate/velocity words; its indirect addressing encodings remain unchanged.",
+    "The previous offset counts bytes but addresses a 16-bit word using signed word indexing; it is not a pointer or a background copy.",
+    "Q6 shifts are logical word shifts after boundary stepping; no unsigned reinterpretation of signed velocity arithmetic is introduced.",
+    "The literal timer comparison 300 is not rewritten as a particle count merely because their values coincide.",
+    "The R11 rejection, boundary, timer and shared-pixel contracts are retained; no new runtime, timing or visual observation is claimed."
+  ]
+}

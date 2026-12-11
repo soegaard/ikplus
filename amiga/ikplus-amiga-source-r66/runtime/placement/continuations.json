@@ -1,0 +1,76 @@
+{
+  "schema": "ikplus-placement-continuations-r30-v1",
+  "timing": "Declared after six completed gate trials, before any continued drawing/publication captures.",
+  "selection_rule": "Protocol first minimum-longest-gap miss and first distinct maximum-longest-gap control; no further input sweep.",
+  "actual_trial_gaps": [
+    [
+      "placement-neutral",
+      17
+    ],
+    [
+      "placement-up",
+      32
+    ],
+    [
+      "placement-down",
+      11
+    ],
+    [
+      "placement-spread-1000-12",
+      13
+    ],
+    [
+      "placement-spread-1000-24",
+      11
+    ],
+    [
+      "placement-spread-1300-12",
+      7
+    ]
+  ],
+  "selected": [
+    {
+      "prefix": "placement-close",
+      "parent": "placement-spread-1300-12"
+    },
+    {
+      "prefix": "placement-wide",
+      "parent": "placement-up"
+    }
+  ],
+  "stages": [
+    {
+      "suffix": "centered",
+      "breakpoint": 33074,
+      "frames": 25
+    },
+    {
+      "suffix": "columns",
+      "breakpoint": 33166,
+      "frames": 25
+    },
+    {
+      "suffix": "drawn",
+      "breakpoint": 32482,
+      "frames": 25
+    },
+    {
+      "suffix": "publish-before",
+      "breakpoint": 26022,
+      "frames": 25
+    },
+    {
+      "suffix": "publish-after",
+      "breakpoint": 26170,
+      "frames": 25
+    },
+    {
+      "suffix": "visible",
+      "breakpoint": null,
+      "frames": 25
+    }
+  ],
+  "input": "runtime/placement/inputs/neutral.keys",
+  "correction": "The initial protocol's provisional $65E8 publication boundary was not an instruction start (it is inside EORI.B at $65E4). Before any continuation it is replaced by $663A, the actual RTS after pointer/HUD/belt work. No capture used $65E8. The unchanged initial protocol is retained separately; this amendment does not alter the six declared movement schedules.",
+  "scope": "Wide-path controls only. A seven-cell free interval is not a narrow-path success; the 23 targeted instructions remain an open runtime question."
+}

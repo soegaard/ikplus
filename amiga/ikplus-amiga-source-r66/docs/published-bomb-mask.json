@@ -1,0 +1,279 @@
+{
+  "schema": "ikplus-published-bomb-mask-r24-v1",
+  "status": "verified",
+  "method": "Offline source-packet reconstruction and complete mask comparisons in one retained R23 checkpoint.",
+  "new_emulator_runs": 0,
+  "new_coverage_starts": 0,
+  "source": {
+    "image_bytes": 362496,
+    "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "decoded_instruction_layout_sha256": "f43ffc13fc9fe5bd78bcf85c274d5741519a617df9df56ac9be886fb3f6012d2",
+    "anchors": [
+      {
+        "address": "0x001CF6",
+        "bytes": "41f900048220",
+        "purpose": "Original relative pose table"
+      },
+      {
+        "address": "0x001CFC",
+        "bytes": "43f900057820",
+        "purpose": "Generated mirrored table"
+      },
+      {
+        "address": "0x001E2A",
+        "bytes": "48e7780002800000ffff80fc00a024004842e44ac0fc00a0d0424cdf001e4e75",
+        "purpose": "Complete stored packet-offset conversion"
+      },
+      {
+        "address": "0x00660E",
+        "bytes": "23f00018000096cc",
+        "purpose": "Publication selects the fighter read mask"
+      },
+      {
+        "address": "0x00661E",
+        "bytes": "23f00028000096d4",
+        "purpose": "Publication selects the fighter write mask"
+      },
+      {
+        "address": "0x0094CC",
+        "bytes": "1038067e",
+        "purpose": "Slot-one painter reads the current RAM pose"
+      },
+      {
+        "address": "0x0094D8",
+        "bytes": "4a380684",
+        "purpose": "Slot-one facing selects the orientation"
+      },
+      {
+        "address": "0x0094E0",
+        "bytes": "41f900057820",
+        "purpose": "Nonzero facing selects generated mirrored artwork"
+      },
+      {
+        "address": "0x0094F0",
+        "bytes": "068000048220",
+        "purpose": "Both pose tables resolve against the original base"
+      },
+      {
+        "address": "0x0094FA",
+        "bytes": "1e380681",
+        "purpose": "Slot-one coarse X"
+      },
+      {
+        "address": "0x009516",
+        "bytes": "06403bfc",
+        "purpose": "Body screen anchor: row 96, minus four bytes"
+      },
+      {
+        "address": "0x009524",
+        "bytes": "3a39000096dc",
+        "purpose": "Body capture-enable word"
+      },
+      {
+        "address": "0x009552",
+        "bytes": "d0b9000096d4",
+        "purpose": "Body packet destination uses the work mask"
+      },
+      {
+        "address": "0x009578",
+        "bytes": "4843",
+        "purpose": "Align the opacity word after rotation"
+      },
+      {
+        "address": "0x00957E",
+        "bytes": "8794",
+        "purpose": "OR body opacity into the work mask"
+      },
+      {
+        "address": "0x009580",
+        "bytes": "49ec0028",
+        "purpose": "Advance the work mask by 40 bytes per row"
+      },
+      {
+        "address": "0x00C84C",
+        "bytes": "4eb9000098f8",
+        "purpose": "Bomb foreground updates animation before drawing"
+      },
+      {
+        "address": "0x00C852",
+        "bytes": "4eb900009376",
+        "purpose": "Draw the selected fighter before publication"
+      },
+      {
+        "address": "0x00C87A",
+        "bytes": "4eb865a6",
+        "purpose": "Publish the completed bomb frame after drawing"
+      },
+      {
+        "address": "0x00CEAA",
+        "bytes": "4eb90001c076",
+        "purpose": "Fragment restoration calls the two-mask contact helper"
+      },
+      {
+        "address": "0x00CEB0",
+        "bytes": "4a83",
+        "purpose": "Fragment contact tests first-mask overlap in D3"
+      },
+      {
+        "address": "0x00CEB6",
+        "bytes": "4a3806a5",
+        "purpose": "The first-hit gate checks the existing hit latch"
+      },
+      {
+        "address": "0x00CEBE",
+        "bytes": "323c0011",
+        "purpose": "Retained checkpoint is before the first-hit body"
+      },
+      {
+        "address": "0x00CEE6",
+        "bytes": "11fc000106a5",
+        "purpose": "Later hit-latch store has not dispatched"
+      },
+      {
+        "address": "0x01C120",
+        "bytes": "2679000096cc",
+        "purpose": "Contact helper reads the published fighter mask"
+      },
+      {
+        "address": "0x01C13A",
+        "bytes": "2413",
+        "purpose": "Read one longword of published body opacity"
+      },
+      {
+        "address": "0x01C13C",
+        "bytes": "c480",
+        "purpose": "Intersect it with the fragment's aligned shape"
+      },
+      {
+        "address": "0x01C13E",
+        "bytes": "8682",
+        "purpose": "Accumulate first-mask overlap in D3"
+      }
+    ]
+  },
+  "capture": {
+    "run_id": "r23/contact-right-first-hit",
+    "core_version": "4.3.6",
+    "runner_sha256": "e563674989e4f686995dc50fa5f91ebe88427d70a23bbc9747c0e616121455ae",
+    "elapsed_frames": 1528,
+    "frame": 15446,
+    "pc": "0x00CEBE",
+    "instruction_executed": false,
+    "fighter_slot": 1,
+    "fragment_slot": 6,
+    "hit_latch": 0,
+    "trace_d3": "0x00001800",
+    "normalized_decoded_snapshot_sha256": "e9fb222997173837dac96492c340e93b65a7409ed627f35143f7c09581673b4c",
+    "files": [
+      {
+        "file": "runtime/bonus-evidence/contact-right-first-hit/final.vasnap",
+        "bytes": 2791367,
+        "sha256": "7fd3ea05a255bbf10d245599fe277dd39f578c0f3a47ae72d849b81469ffc3ec"
+      },
+      {
+        "file": "runtime/bonus-evidence/contact-right-first-hit/trace.jsonl",
+        "bytes": 49610,
+        "sha256": "87be31b203b6f5294ee3415f9f371da56a69d40b5aad9230384de4cfd0ed4323"
+      },
+      {
+        "file": "runtime/bonus-evidence/contact-right-first-hit/summary.json",
+        "bytes": 1129,
+        "sha256": "348b78d9dcc22a80e4ae7a47f4a4ae837da59a204b6d81bb02c4034e213f0ccd"
+      },
+      {
+        "file": "runtime/bonus-evidence/contact-right-first-hit/coverage.json",
+        "bytes": 479584,
+        "sha256": "4fdd1e064c31c8e6b1b8a93a810b9c70a931f9248e932bfcb3cb1254fc475455"
+      },
+      {
+        "file": "runtime/bonus-evidence/contact-right-first-hit/invocation.json",
+        "bytes": 1157,
+        "sha256": "9f301d54d2d01c37e6b412d4c20eebf5b0d5d1f994d6e300c63ff22fdb1aafbb"
+      }
+    ]
+  },
+  "prepared_artwork": {
+    "table_entries_checked": 192,
+    "packet_lists_checked": 176,
+    "all_runtime_tables_and_packets_match_original_derivation": true,
+    "normal_packet_range": [
+      "0x04A1A0",
+      "0x057810"
+    ],
+    "generated_mirror_packet_range": [
+      "0x0597A0",
+      "0x066E10"
+    ],
+    "packet_and_raster_mask_models_agree_for_poses": 96
+  },
+  "state": {
+    "current_ram_pose": 59,
+    "current_ram_pose_hex": "0x3B",
+    "x": 134,
+    "facing": 1,
+    "buffer_pair_selector": 0,
+    "fighter_mask_capture_enabled": 0,
+    "fight_speed": 1,
+    "timing_adjustment": 0,
+    "vblank_counter": 2
+  },
+  "masks": {
+    "published": {
+      "pointer_field": "0x0096CC",
+      "storage_begin": "0x066E20",
+      "storage_end_exclusive": "0x068D60",
+      "pointer_pair_entry": "0x006654",
+      "matching_pose": 12,
+      "matching_pose_hex": "0x0C",
+      "x": 134,
+      "facing": 1,
+      "pose_candidates_at_fixed_x_and_facing": 96,
+      "unique_complete_match": true,
+      "bytes": 8000,
+      "sha256": "f7ac549b25f5ad20c4fc53c85cb43d9f741b1a432704b52245f877686c1b7e53",
+      "opaque_pixels": 1052,
+      "bounds": [
+        274,
+        140,
+        316,
+        192
+      ]
+    },
+    "work": {
+      "pointer_field": "0x0096D4",
+      "storage_begin": "0x068E20",
+      "storage_end_exclusive": "0x06AD60",
+      "pointer_pair_entry": "0x006664",
+      "matching_pose": 59,
+      "matching_pose_hex": "0x3B",
+      "x": 134,
+      "facing": 1,
+      "pose_candidates_at_fixed_x_and_facing": 96,
+      "unique_complete_match": true,
+      "bytes": 8000,
+      "sha256": "91d47543180c3d3f6a39fb0e16f535cd20bdf3da05cff6bad62882d974d6c89c",
+      "opaque_pixels": 1016,
+      "bounds": [
+        273,
+        140,
+        316,
+        192
+      ]
+    }
+  },
+  "comparison": {
+    "published_matches_current_ram_pose": false,
+    "work_matches_current_ram_pose": true,
+    "differing_bytes_between_masks": 57,
+    "differing_pixels_between_masks": 152,
+    "bounds_convention": "[left, top, right_exclusive, bottom_exclusive]"
+  },
+  "limits": [
+    "This is one retained pre-hit checkpoint, not a new game execution or a time series.",
+    "Pose identity comparisons hold the recorded X=134 and facing=1 fixed.",
+    "The source selects the published mask for contact. Current RAM pose is not itself the contact silhouette.",
+    "The two completed masks differ here; no universal one-VBlank or one-foreground-frame delay is inferred.",
+    "The R23 current-pose field remains correct. Its interpretation is refined without changing historical capture statistics.",
+    "No unresolved field is renamed or assigned a new meaning."
+  ]
+}

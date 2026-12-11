@@ -1,0 +1,25 @@
+; R10: original loaded counted-name records inside a generated-art destination.
+; Data labels only. No record name/value is assigned to an IK+ routine.
+
+LABEL LoadedCountedNameRecords $057E1A
+LABEL LoadedCountedNameTail $058DF4
+
+BANNER $057E1A LOADED COUNTED-NAME RECORDS IN THE MIRROR-SHADOW DESTINATION
+BANNER $057E1A Startup replaces these loaded bytes with mirrored fighter floor-shadow rows
+BANNER $057E1A before normal shadow painting uses the bank. 131 records occupy
+BANNER $057E1A [$57E1A,$58DF4). Each has two link-like longwords, a stored value, ten
+BANNER $057E1A opaque metadata bytes, a count byte and exactly that many name bytes, padded
+BANNER $057E1A to an even size. The first payload is all 15 bytes of ENCODESECTOR_ST; no
+BANNER $057E1A NUL terminator is inferred. Nonzero alignment bytes stay intact. Subtracting
+BANNER $057E1A $249AD0 maps 104 links to other included records; 53 refer beyond this
+BANNER $057E1A fragment under the same interpretation. Local links follow
+BANNER $057E1A counted-length/name ordering without cycles. Producer, metadata meanings and
+BANNER $057E1A game-code address mapping are unproven. Keep the stored values literal and
+BANNER $057E1A these bytes DATA.
+
+BANNER $058DF4 TWELVE LOADED BYTES OUTSIDE THE COMPLETE RECORD PARSE
+BANNER $058DF4 These bytes also lie in startup's mirrored-shadow destination. Preserve four
+BANNER $058DF4 zeros, $08 and the seven bytes FCOLNO3 through the loaded-image end at
+BANNER $058DF4 $58E00. They are not included in the 131-record parse. Do not infer a
+BANNER $058DF4 missing character/terminator or turn this unparsed tail into a newly named
+BANNER $058DF4 code routine.

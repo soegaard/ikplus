@@ -1,0 +1,3552 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "image_sha256": "009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d",
+    "image_bytes": 362496,
+    "origin": 1536,
+    "music_data_catalog_sha256": "cd36c8994b37f84c2c384c45bc8b11cdd8ffc3208d90317e1bc4a193ca050413",
+    "method": "Original opcode/data checks plus bounded arithmetic and abstract voice models; no hardware runtime observations"
+  },
+  "summary": {
+    "new_code_bytes": 0,
+    "instruction_rows_checked": 216,
+    "instruction_bytes_checked": 980,
+    "exact_control_anchors": 44,
+    "reused_catalog_byte_records": 1071
+  },
+  "regions": [
+    {
+      "start": 4924,
+      "end_exclusive": 5110,
+      "sha256": "878406c909b38f8a1913312e5029c150bba95818341790bf24c22ae9d74ecee7"
+    },
+    {
+      "start": 53892,
+      "end_exclusive": 54466,
+      "sha256": "327b40d2b3eed2ba64a6a34e275a1bc207d99341b3dfe4368cee420d19dd1704"
+    },
+    {
+      "start": 54474,
+      "end_exclusive": 54510,
+      "sha256": "546c0d8a2bc829ad500c2e987b035dfe037416d563fff556486fc70c6d9a423a"
+    },
+    {
+      "start": 54554,
+      "end_exclusive": 54738,
+      "sha256": "14719fb99929ac1a3401aed688d9e1c7483b24eaf7c1bb4d85fe40a5267b4327"
+    }
+  ],
+  "service_gate": {
+    "adjustment_address": 1554,
+    "skip_counter": 2306,
+    "enable_address": 1552,
+    "order": "adjustment -> increment/signed compare/reset -> enable -> voices",
+    "ordinary_cycle": [
+      "voices",
+      "voices",
+      "voices",
+      "voices",
+      "voices",
+      "skipped"
+    ],
+    "disabled_still_counts": true,
+    "zero_adjustment_preserves_counter": true,
+    "enable_resets_counter": false
+  },
+  "duration_order": [
+    "bypass word nonzero: return",
+    "duration zero: decode until a timed event or command return",
+    "duration one: optional DMA clear, decrement, pitch/envelope",
+    "otherwise phase three: install loop, decrement, phase one, pitch/envelope",
+    "otherwise: decrement, pitch/envelope"
+  ],
+  "note_and_rest": {
+    "initial_counter": "(encoded_duration-1)&65535",
+    "next_event_interval": "encoded_duration, or 65536 if encoded zero, in eligible voice calls",
+    "note_resets_modulation_phase_if_active": true,
+    "note_resets_modulation_countdown": false,
+    "note_resets_slide_delay": false,
+    "rest_writes_dma": false,
+    "rest_resets_modulation_phase": false,
+    "cross_record_copy_preserved": true
+  },
+  "slide_contract": {
+    "arithmetic": "16-bit modulo; comparisons unsigned",
+    "additive_continues": "candidate <= limit",
+    "subtractive_continues": "candidate > limit",
+    "mode_one_adds": true,
+    "other_nonzero_modes_subtract": true,
+    "nonzero_delay": "decrement only; first change occurs on a later pitch update with delay zero"
+  },
+  "modulation_contract": {
+    "normal_phase_directions": [
+      "subtract",
+      "subtract",
+      "add",
+      "add"
+    ],
+    "interval": "reload+1 eligible pitch updates",
+    "applied_after_slide": true,
+    "period_accumulates": true,
+    "normal_four_step_delta": "2*(add-subtract) modulo 65536",
+    "note_phase_reset_keeps_countdown": true
+  },
+  "envelope_contract": {
+    "marker": 255,
+    "previous_word_read_unconditionally": true,
+    "marker_holds_cursor": true,
+    "held_value_rescaled_each_update": true,
+    "expression": "((unsigned_word*unsigned_scale)&65535)>>4 &127",
+    "zero_envelope_words": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "default_scale": 15,
+    "referenced_default_register_range": [
+      0,
+      60
+    ]
+  },
+  "arbitration": [
+    {
+      "channel": 0,
+      "state": 54740,
+      "register_base": 14676128,
+      "enable_word": 33281,
+      "disable_word": 1
+    },
+    {
+      "channel": 1,
+      "state": 54802,
+      "register_base": 14676144,
+      "enable_word": 33282,
+      "disable_word": 2
+    },
+    {
+      "channel": 2,
+      "state": 54864,
+      "register_base": 14676160,
+      "enable_word": 33284,
+      "disable_word": 4
+    },
+    {
+      "channel": 3,
+      "state": 54926,
+      "register_base": 14676176,
+      "enable_word": 33288,
+      "disable_word": 8
+    },
+    {
+      "channel": 3,
+      "effect_active": true,
+      "state": 54926,
+      "register_base": 64244,
+      "enable_word": 33280,
+      "disable_word": 0
+    }
+  ],
+  "register_contract": {
+    "one_voice_may_change": [
+      "A1",
+      "A3",
+      "A4",
+      "D0",
+      "D2",
+      "D3",
+      "D4",
+      "D7"
+    ],
+    "one_voice_unchanged": [
+      "D1",
+      "D5",
+      "D6",
+      "A0",
+      "A2",
+      "A5",
+      "A6"
+    ],
+    "all_voice_unchanged": [
+      "D6",
+      "A5",
+      "A6"
+    ],
+    "all_voice_final_a0": 54926,
+    "skipped_or_disabled_general_registers_unchanged": true,
+    "condition_codes_preserved": false,
+    "dummy_block_copied_back": false
+  },
+  "command_return": {
+    "saved_event_cursor_committed": false,
+    "consequence": "An untimed prefix ending with command zero can repeat next call; prior state writes remain"
+  },
+  "opcode_anchors": [
+    {
+      "address": 4932,
+      "bytes_hex": "52380902",
+      "meaning": "Advance skip counter before the playback-enable test"
+    },
+    {
+      "address": 4942,
+      "bytes_hex": "6d000008",
+      "meaning": "Skip-counter comparison branches on signed less-than"
+    },
+    {
+      "address": 4946,
+      "bytes_hex": "42380902600e",
+      "meaning": "Skipped service resets the counter and returns"
+    },
+    {
+      "address": 4952,
+      "bytes_hex": "4a38061067000008",
+      "meaning": "Playback enable is tested only after skip handling"
+    },
+    {
+      "address": 5054,
+      "bytes_hex": "11fc0001061031fc000f0626",
+      "meaning": "Enable writes only the flag and scale 15"
+    },
+    {
+      "address": 53996,
+      "bytes_hex": "323c82003a3c0000",
+      "meaning": "Borrowed channel retains master-enable word $8200 and zero clear mask"
+    },
+    {
+      "address": 54024,
+      "bytes_hex": "0c500000670000044e75",
+      "meaning": "Bypass returns before all duration and register work"
+    },
+    {
+      "address": 54034,
+      "bytes_hex": "0c68000000026700012e",
+      "meaning": "Zero duration enters event decoding"
+    },
+    {
+      "address": 54044,
+      "bytes_hex": "0c6800010002670001a6",
+      "meaning": "Duration one finishes before phase-three loop handling"
+    },
+    {
+      "address": 54054,
+      "bytes_hex": "0c680003000467000102",
+      "meaning": "Only other durations test sample phase three"
+    },
+    {
+      "address": 54064,
+      "bytes_hex": "53680002",
+      "meaning": "Continuing service decrements duration before pitch/envelope"
+    },
+    {
+      "address": 54068,
+      "bytes_hex": "42790000d5d2",
+      "meaning": "Shared change flag is cleared per pitch update"
+    },
+    {
+      "address": 54094,
+      "bytes_hex": "5368000e60000034",
+      "meaning": "Nonzero slide delay is decremented without applying a step"
+    },
+    {
+      "address": 54126,
+      "bytes_hex": "9443b842650000146000000a",
+      "meaning": "Subtractive slide continues only while result is above unsigned limit"
+    },
+    {
+      "address": 54138,
+      "bytes_hex": "d443b84264000008",
+      "meaning": "Additive slide continues at equality as well as below the limit"
+    },
+    {
+      "address": 54146,
+      "bytes_hex": "340442680008",
+      "meaning": "Clamp period and clear slide mode"
+    },
+    {
+      "address": 54168,
+      "bytes_hex": "5368003260000040",
+      "meaning": "Nonzero modulation countdown waits through the decrement to zero"
+    },
+    {
+      "address": 54176,
+      "bytes_hex": "316800340032",
+      "meaning": "Reload countdown only on an actual modulation step"
+    },
+    {
+      "address": 54198,
+      "bytes_hex": "36280038944352680010",
+      "meaning": "Phases one and two subtract then increment phase"
+    },
+    {
+      "address": 54212,
+      "bytes_hex": "36280036d44352680010",
+      "meaning": "Phases at least three add then increment phase"
+    },
+    {
+      "address": 54222,
+      "bytes_hex": "0c680005001066000008317c00010010",
+      "meaning": "Only newly reached phase five wraps to one"
+    },
+    {
+      "address": 54248,
+      "bytes_hex": "3142000635420006",
+      "meaning": "Commit the combined period to state and selected register base"
+    },
+    {
+      "address": 54260,
+      "bytes_hex": "3029fffe",
+      "meaning": "Read previous envelope word even before testing the current marker"
+    },
+    {
+      "address": 54268,
+      "bytes_hex": "0c5100ff670000043019",
+      "meaning": "Hold marker leaves cursor unchanged; another value advances it"
+    },
+    {
+      "address": 54278,
+      "bytes_hex": "c0c7e8480240007f35400008",
+      "meaning": "Unsigned product, low-word shift, seven-bit register write"
+    },
+    {
+      "address": 54296,
+      "bytes_hex": "317c00030004",
+      "meaning": "Attack programming sets phase three"
+    },
+    {
+      "address": 54312,
+      "bytes_hex": "33c100dff09660c0",
+      "meaning": "Attack writes global DMACON then updates the envelope"
+    },
+    {
+      "address": 54330,
+      "bytes_hex": "53680002317c000100046000feee",
+      "meaning": "Loop transition decrements duration, sets phase one, then updates pitch"
+    },
+    {
+      "address": 54350,
+      "bytes_hex": "0c4000646300008e",
+      "meaning": "Unsigned event word <=100 dispatches as a byte offset"
+    },
+    {
+      "address": 54366,
+      "bytes_hex": "3159000253680002",
+      "meaning": "Timed note stores encoded duration minus one"
+    },
+    {
+      "address": 54374,
+      "bytes_hex": "21490016216800220012",
+      "meaning": "Note commits event cursor and resets current envelope cursor"
+    },
+    {
+      "address": 54384,
+      "bytes_hex": "3168003e003c",
+      "meaning": "Retain the established adjacent-word copy on a note"
+    },
+    {
+      "address": 54390,
+      "bytes_hex": "4a68001067000008317c00010010",
+      "meaning": "Note resets active modulation phase, but not its countdown"
+    },
+    {
+      "address": 54426,
+      "bytes_hex": "315900025368000221490016",
+      "meaning": "Rest also pre-decrements duration and commits the event cursor"
+    },
+    {
+      "address": 54450,
+      "bytes_hex": "357c00000008217c0000d4c200124e75",
+      "meaning": "Rest writes volume zero and installs the zero envelope, then returns"
+    },
+    {
+      "address": 54474,
+      "bytes_hex": "0c68000000046700000833c500dff096",
+      "meaning": "End-of-duration DMA clear depends on nonzero sample mode"
+    },
+    {
+      "address": 54490,
+      "bytes_hex": "536800026000fe54",
+      "meaning": "Finishing service still performs pitch and envelope work"
+    },
+    {
+      "address": 54554,
+      "bytes_hex": "4e714e75",
+      "meaning": "Command zero returns without committing the temporary event cursor"
+    },
+    {
+      "address": 54592,
+      "bytes_hex": "315b0004249b35530004",
+      "meaning": "Mode-zero descriptor writes sample address/length directly"
+    },
+    {
+      "address": 54608,
+      "bytes_hex": "315b0004215b0026215b002a2153002e",
+      "meaning": "Nonzero descriptor installs attack/loop fields through overlapping long stores"
+    },
+    {
+      "address": 54644,
+      "bytes_hex": "58a8001a22514ef90000d44c",
+      "meaning": "Advance list cursor, dereference pattern and decode in the same call"
+    },
+    {
+      "address": 54656,
+      "bytes_hex": "215900226000fec6",
+      "meaning": "Envelope command changes its start, not the current cursor"
+    },
+    {
+      "address": 54676,
+      "bytes_hex": "317c0001001021590032215900362159003a",
+      "meaning": "Modulation command sets phase and six payload words"
+    },
+    {
+      "address": 54714,
+      "bytes_hex": "58892168001e001a2268001a",
+      "meaning": "Trailer address is overwritten by the saved restart list before dereference"
+    }
+  ],
+  "decoded_instruction_evidence": [
+    {
+      "address": 4924,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a380612"
+    },
+    {
+      "address": 4928,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000016"
+    },
+    {
+      "address": 4932,
+      "mnemonic": "ADDQ.B",
+      "bytes_hex": "52380902"
+    },
+    {
+      "address": 4936,
+      "mnemonic": "CMPI.B",
+      "bytes_hex": "0c3800060902"
+    },
+    {
+      "address": 4942,
+      "mnemonic": "BLT.W",
+      "bytes_hex": "6d000008"
+    },
+    {
+      "address": 4946,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "42380902"
+    },
+    {
+      "address": 4950,
+      "mnemonic": "BRA.S",
+      "bytes_hex": "600e"
+    },
+    {
+      "address": 4952,
+      "mnemonic": "TST.B",
+      "bytes_hex": "4a380610"
+    },
+    {
+      "address": 4956,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 4960,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d284"
+    },
+    {
+      "address": 4966,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 4968,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000000dff0a8"
+    },
+    {
+      "address": 4976,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000000dff0b8"
+    },
+    {
+      "address": 4984,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000000dff0c8"
+    },
+    {
+      "address": 4992,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000000dff0d8"
+    },
+    {
+      "address": 5000,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000100dff0a6"
+    },
+    {
+      "address": 5008,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000100dff0b6"
+    },
+    {
+      "address": 5016,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000100dff0c6"
+    },
+    {
+      "address": 5024,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000100dff0d6"
+    },
+    {
+      "address": 5032,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc078000dff09a"
+    },
+    {
+      "address": 5040,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000f00dff096"
+    },
+    {
+      "address": 5048,
+      "mnemonic": "CLR.B",
+      "bytes_hex": "42380610"
+    },
+    {
+      "address": 5052,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 5054,
+      "mnemonic": "MOVE.B",
+      "bytes_hex": "11fc00010610"
+    },
+    {
+      "address": 5060,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31fc000f0626"
+    },
+    {
+      "address": 5066,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 5068,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000000dff0d8"
+    },
+    {
+      "address": 5076,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000100dff0d6"
+    },
+    {
+      "address": 5084,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc000800dff096"
+    },
+    {
+      "address": 5092,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33fc040000dff09a"
+    },
+    {
+      "address": 5100,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "21fc000012cc0070"
+    },
+    {
+      "address": 5108,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 53892,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f90000d5d4"
+    },
+    {
+      "address": 53898,
+      "mnemonic": "LEA",
+      "bytes_hex": "45f900dff0a0"
+    },
+    {
+      "address": 53904,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c8201"
+    },
+    {
+      "address": 53908,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3a3c0001"
+    },
+    {
+      "address": 53912,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d308"
+    },
+    {
+      "address": 53918,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f90000d612"
+    },
+    {
+      "address": 53924,
+      "mnemonic": "LEA",
+      "bytes_hex": "45f900dff0b0"
+    },
+    {
+      "address": 53930,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c8202"
+    },
+    {
+      "address": 53934,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3a3c0002"
+    },
+    {
+      "address": 53938,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d308"
+    },
+    {
+      "address": 53944,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f90000d650"
+    },
+    {
+      "address": 53950,
+      "mnemonic": "LEA",
+      "bytes_hex": "45f900dff0c0"
+    },
+    {
+      "address": 53956,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c8204"
+    },
+    {
+      "address": 53960,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3a3c0004"
+    },
+    {
+      "address": 53964,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d308"
+    },
+    {
+      "address": 53970,
+      "mnemonic": "LEA",
+      "bytes_hex": "41f90000d68e"
+    },
+    {
+      "address": 53976,
+      "mnemonic": "LEA",
+      "bytes_hex": "45f900dff0d0"
+    },
+    {
+      "address": 53982,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a78094e"
+    },
+    {
+      "address": 53986,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000014"
+    },
+    {
+      "address": 53990,
+      "mnemonic": "LEA",
+      "bytes_hex": "45f90000faf4"
+    },
+    {
+      "address": 53996,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c8200"
+    },
+    {
+      "address": 54000,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3a3c0000"
+    },
+    {
+      "address": 54004,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000000a"
+    },
+    {
+      "address": 54008,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "323c8208"
+    },
+    {
+      "address": 54012,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3a3c0008"
+    },
+    {
+      "address": 54016,
+      "mnemonic": "JSR",
+      "bytes_hex": "4eb90000d308"
+    },
+    {
+      "address": 54022,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 54024,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c500000"
+    },
+    {
+      "address": 54028,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000004"
+    },
+    {
+      "address": 54032,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 54034,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c6800000002"
+    },
+    {
+      "address": 54040,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700012e"
+    },
+    {
+      "address": 54044,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c6800010002"
+    },
+    {
+      "address": 54050,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "670001a6"
+    },
+    {
+      "address": 54054,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c6800030004"
+    },
+    {
+      "address": 54060,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000102"
+    },
+    {
+      "address": 54064,
+      "mnemonic": "SUBQ.W",
+      "bytes_hex": "53680002"
+    },
+    {
+      "address": 54068,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "42790000d5d2"
+    },
+    {
+      "address": 54074,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "34280006"
+    },
+    {
+      "address": 54078,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a680008"
+    },
+    {
+      "address": 54082,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000044"
+    },
+    {
+      "address": 54086,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a68000e"
+    },
+    {
+      "address": 54090,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700000a"
+    },
+    {
+      "address": 54094,
+      "mnemonic": "SUBQ.W",
+      "bytes_hex": "5368000e"
+    },
+    {
+      "address": 54098,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "60000034"
+    },
+    {
+      "address": 54102,
+      "mnemonic": "ADDQ.W",
+      "bytes_hex": "52790000d5d2"
+    },
+    {
+      "address": 54108,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3628000a"
+    },
+    {
+      "address": 54112,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3828000c"
+    },
+    {
+      "address": 54116,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c6800010008"
+    },
+    {
+      "address": 54122,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700000e"
+    },
+    {
+      "address": 54126,
+      "mnemonic": "SUB.W",
+      "bytes_hex": "9443"
+    },
+    {
+      "address": 54128,
+      "mnemonic": "CMP.W",
+      "bytes_hex": "b842"
+    },
+    {
+      "address": 54130,
+      "mnemonic": "BCS.W",
+      "bytes_hex": "65000014"
+    },
+    {
+      "address": 54134,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000000a"
+    },
+    {
+      "address": 54138,
+      "mnemonic": "ADD.W",
+      "bytes_hex": "d443"
+    },
+    {
+      "address": 54140,
+      "mnemonic": "CMP.W",
+      "bytes_hex": "b842"
+    },
+    {
+      "address": 54142,
+      "mnemonic": "BCC.W",
+      "bytes_hex": "64000008"
+    },
+    {
+      "address": 54146,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3404"
+    },
+    {
+      "address": 54148,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "42680008"
+    },
+    {
+      "address": 54152,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a680010"
+    },
+    {
+      "address": 54156,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000050"
+    },
+    {
+      "address": 54160,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a680032"
+    },
+    {
+      "address": 54164,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700000a"
+    },
+    {
+      "address": 54168,
+      "mnemonic": "SUBQ.W",
+      "bytes_hex": "53680032"
+    },
+    {
+      "address": 54172,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "60000040"
+    },
+    {
+      "address": 54176,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "316800340032"
+    },
+    {
+      "address": 54182,
+      "mnemonic": "ADDQ.W",
+      "bytes_hex": "52790000d5d2"
+    },
+    {
+      "address": 54188,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c6800030010"
+    },
+    {
+      "address": 54194,
+      "mnemonic": "BCC.W",
+      "bytes_hex": "64000010"
+    },
+    {
+      "address": 54198,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "36280038"
+    },
+    {
+      "address": 54202,
+      "mnemonic": "SUB.W",
+      "bytes_hex": "9443"
+    },
+    {
+      "address": 54204,
+      "mnemonic": "ADDQ.W",
+      "bytes_hex": "52680010"
+    },
+    {
+      "address": 54208,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000001c"
+    },
+    {
+      "address": 54212,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "36280036"
+    },
+    {
+      "address": 54216,
+      "mnemonic": "ADD.W",
+      "bytes_hex": "d443"
+    },
+    {
+      "address": 54218,
+      "mnemonic": "ADDQ.W",
+      "bytes_hex": "52680010"
+    },
+    {
+      "address": 54222,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c6800050010"
+    },
+    {
+      "address": 54228,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000008"
+    },
+    {
+      "address": 54232,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "317c00010010"
+    },
+    {
+      "address": 54238,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a790000d5d2"
+    },
+    {
+      "address": 54244,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "6700000a"
+    },
+    {
+      "address": 54248,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31420006"
+    },
+    {
+      "address": 54252,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "35420006"
+    },
+    {
+      "address": 54256,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "22680012"
+    },
+    {
+      "address": 54260,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3029fffe"
+    },
+    {
+      "address": 54264,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3e380626"
+    },
+    {
+      "address": 54268,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c5100ff"
+    },
+    {
+      "address": 54272,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000004"
+    },
+    {
+      "address": 54276,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3019"
+    },
+    {
+      "address": 54278,
+      "mnemonic": "MULU",
+      "bytes_hex": "c0c7"
+    },
+    {
+      "address": 54280,
+      "mnemonic": "LSR.W",
+      "bytes_hex": "e848"
+    },
+    {
+      "address": 54282,
+      "mnemonic": "ANDI.W",
+      "bytes_hex": "0240007f"
+    },
+    {
+      "address": 54286,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "35400008"
+    },
+    {
+      "address": 54290,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "21490012"
+    },
+    {
+      "address": 54294,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 54296,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "317c00030004"
+    },
+    {
+      "address": 54302,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "24a80026"
+    },
+    {
+      "address": 54306,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3568002a0004"
+    },
+    {
+      "address": 54312,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33c100dff096"
+    },
+    {
+      "address": 54318,
+      "mnemonic": "BRA.S",
+      "bytes_hex": "60c0"
+    },
+    {
+      "address": 54320,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "24a8002c"
+    },
+    {
+      "address": 54324,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "356800300004"
+    },
+    {
+      "address": 54330,
+      "mnemonic": "SUBQ.W",
+      "bytes_hex": "53680002"
+    },
+    {
+      "address": 54334,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "317c00010004"
+    },
+    {
+      "address": 54340,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000feee"
+    },
+    {
+      "address": 54344,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "22680016"
+    },
+    {
+      "address": 54348,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3019"
+    },
+    {
+      "address": 54350,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c400064"
+    },
+    {
+      "address": 54354,
+      "mnemonic": "BLS.W",
+      "bytes_hex": "6300008e"
+    },
+    {
+      "address": 54358,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31400006"
+    },
+    {
+      "address": 54362,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "35400006"
+    },
+    {
+      "address": 54366,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31590002"
+    },
+    {
+      "address": 54370,
+      "mnemonic": "SUBQ.W",
+      "bytes_hex": "53680002"
+    },
+    {
+      "address": 54374,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "21490016"
+    },
+    {
+      "address": 54378,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "216800220012"
+    },
+    {
+      "address": 54384,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3168003e003c"
+    },
+    {
+      "address": 54390,
+      "mnemonic": "TST.W",
+      "bytes_hex": "4a680010"
+    },
+    {
+      "address": 54394,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 54398,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "317c00010010"
+    },
+    {
+      "address": 54404,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c6800000004"
+    },
+    {
+      "address": 54410,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000004"
+    },
+    {
+      "address": 54414,
+      "mnemonic": "BRA.S",
+      "bytes_hex": "6088"
+    },
+    {
+      "address": 54416,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33c100dff096"
+    },
+    {
+      "address": 54422,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000ff58"
+    },
+    {
+      "address": 54426,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "31590002"
+    },
+    {
+      "address": 54430,
+      "mnemonic": "SUBQ.W",
+      "bytes_hex": "53680002"
+    },
+    {
+      "address": 54434,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "21490016"
+    },
+    {
+      "address": 54438,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "216800220012"
+    },
+    {
+      "address": 54444,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "3168003e003c"
+    },
+    {
+      "address": 54450,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "357c00000008"
+    },
+    {
+      "address": 54456,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "217c0000d4c20012"
+    },
+    {
+      "address": 54464,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 54474,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c6800000004"
+    },
+    {
+      "address": 54480,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000008"
+    },
+    {
+      "address": 54484,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "33c500dff096"
+    },
+    {
+      "address": 54490,
+      "mnemonic": "SUBQ.W",
+      "bytes_hex": "53680002"
+    },
+    {
+      "address": 54494,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000fe54"
+    },
+    {
+      "address": 54498,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "267c0000d4ee"
+    },
+    {
+      "address": 54504,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "28730000"
+    },
+    {
+      "address": 54508,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ed4"
+    },
+    {
+      "address": 54554,
+      "mnemonic": "NOP",
+      "bytes_hex": "4e71"
+    },
+    {
+      "address": 54556,
+      "mnemonic": "RTS",
+      "bytes_hex": "4e75"
+    },
+    {
+      "address": 54558,
+      "mnemonic": "BCLR",
+      "bytes_hex": "08b9000100bfe001"
+    },
+    {
+      "address": 54566,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000ff24"
+    },
+    {
+      "address": 54570,
+      "mnemonic": "BSET",
+      "bytes_hex": "08f9000100bfe001"
+    },
+    {
+      "address": 54578,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000ff18"
+    },
+    {
+      "address": 54582,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "2659"
+    },
+    {
+      "address": 54584,
+      "mnemonic": "CMPI.W",
+      "bytes_hex": "0c530000"
+    },
+    {
+      "address": 54588,
+      "mnemonic": "BNE.W",
+      "bytes_hex": "66000012"
+    },
+    {
+      "address": 54592,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "315b0004"
+    },
+    {
+      "address": 54596,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "249b"
+    },
+    {
+      "address": 54598,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "35530004"
+    },
+    {
+      "address": 54602,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef90000d44c"
+    },
+    {
+      "address": 54608,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "315b0004"
+    },
+    {
+      "address": 54612,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "215b0026"
+    },
+    {
+      "address": 54616,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "215b002a"
+    },
+    {
+      "address": 54620,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "2153002e"
+    },
+    {
+      "address": 54624,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef90000d44c"
+    },
+    {
+      "address": 54630,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "2268001a"
+    },
+    {
+      "address": 54634,
+      "mnemonic": "CMPI.L",
+      "bytes_hex": "0c9100000000"
+    },
+    {
+      "address": 54640,
+      "mnemonic": "BEQ.W",
+      "bytes_hex": "67000048"
+    },
+    {
+      "address": 54644,
+      "mnemonic": "ADDQ.L",
+      "bytes_hex": "58a8001a"
+    },
+    {
+      "address": 54648,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "2251"
+    },
+    {
+      "address": 54650,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef90000d44c"
+    },
+    {
+      "address": 54656,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "21590022"
+    },
+    {
+      "address": 54660,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000fec6"
+    },
+    {
+      "address": 54664,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "21590008"
+    },
+    {
+      "address": 54668,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "2159000c"
+    },
+    {
+      "address": 54672,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000feba"
+    },
+    {
+      "address": 54676,
+      "mnemonic": "MOVE.W",
+      "bytes_hex": "317c00010010"
+    },
+    {
+      "address": 54682,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "21590032"
+    },
+    {
+      "address": 54686,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "21590036"
+    },
+    {
+      "address": 54690,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "2159003a"
+    },
+    {
+      "address": 54694,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000fea4"
+    },
+    {
+      "address": 54698,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "42680008"
+    },
+    {
+      "address": 54702,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000fe9c"
+    },
+    {
+      "address": 54706,
+      "mnemonic": "CLR.W",
+      "bytes_hex": "42680010"
+    },
+    {
+      "address": 54710,
+      "mnemonic": "BRA.W",
+      "bytes_hex": "6000fe94"
+    },
+    {
+      "address": 54714,
+      "mnemonic": "ADDQ.L",
+      "bytes_hex": "5889"
+    },
+    {
+      "address": 54716,
+      "mnemonic": "MOVE.L",
+      "bytes_hex": "2168001e001a"
+    },
+    {
+      "address": 54722,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "2268001a"
+    },
+    {
+      "address": 54726,
+      "mnemonic": "ADDQ.L",
+      "bytes_hex": "58a8001a"
+    },
+    {
+      "address": 54730,
+      "mnemonic": "MOVEA.L",
+      "bytes_hex": "2251"
+    },
+    {
+      "address": 54732,
+      "mnemonic": "JMP",
+      "bytes_hex": "4ef90000d44c"
+    }
+  ],
+  "arithmetic_checks": {
+    "service_gate_cases": 1024,
+    "duration_branch_cases": 196608,
+    "slide_word_cases": 1572864,
+    "modulation_phase_cases": 65536,
+    "modulation_countdown_cases": 65536,
+    "envelope_product_cases": 393216
+  },
+  "representative_checks": {
+    "duration_traces": [
+      {
+        "mode": 0,
+        "encoded_duration": 0,
+        "next_event_service": 65536,
+        "finish_services": [
+          65535
+        ],
+        "loop_services": [],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 0
+            },
+            "duration": 65535,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "continue",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 65534,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 2,
+            "path": "continue",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 65533,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 65535,
+            "path": "finish",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 0,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 65536,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 0,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 0,
+        "encoded_duration": 1,
+        "next_event_service": 1,
+        "finish_services": [],
+        "loop_services": [],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 1
+            },
+            "duration": 0,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 0,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 0,
+        "encoded_duration": 2,
+        "next_event_service": 2,
+        "finish_services": [
+          1
+        ],
+        "loop_services": [],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 2
+            },
+            "duration": 1,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "finish",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 0,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 2,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 0,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 0,
+        "encoded_duration": 3,
+        "next_event_service": 3,
+        "finish_services": [
+          2
+        ],
+        "loop_services": [],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "continue",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 1,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 2,
+            "path": "finish",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 0,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 3,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 0,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 0,
+        "encoded_duration": 6,
+        "next_event_service": 6,
+        "finish_services": [
+          5
+        ],
+        "loop_services": [],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 6
+            },
+            "duration": 5,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "continue",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 4,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 2,
+            "path": "continue",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 3,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 5,
+            "path": "finish",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 0,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 6,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 0,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 0,
+        "encoded_duration": 65535,
+        "next_event_service": 65535,
+        "finish_services": [
+          65534
+        ],
+        "loop_services": [],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 65535
+            },
+            "duration": 65534,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "continue",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 65533,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 2,
+            "path": "continue",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 65532,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 65534,
+            "path": "finish",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 0,
+            "phase": 0,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 65535,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 0,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "encoded_duration": 0,
+        "next_event_service": 65536,
+        "finish_services": [
+          65535
+        ],
+        "loop_services": [
+          1
+        ],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 0
+            },
+            "duration": 65535,
+            "phase": 3,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676128,
+                "width": 4,
+                "value": 12288,
+                "reason": "attack_address"
+              },
+              {
+                "address": 14676132,
+                "width": 2,
+                "value": 10,
+                "reason": "attack_length"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "loop",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 65534,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676128,
+                "width": 4,
+                "value": 12320,
+                "reason": "loop_address"
+              },
+              {
+                "address": 14676132,
+                "width": 2,
+                "value": 4,
+                "reason": "loop_length"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 2,
+            "path": "continue",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 65533,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 65535,
+            "path": "finish",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 0,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 1,
+                "reason": "duration_finish"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 65536,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 1,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "encoded_duration": 1,
+        "next_event_service": 1,
+        "finish_services": [],
+        "loop_services": [],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 1
+            },
+            "duration": 0,
+            "phase": 3,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676128,
+                "width": 4,
+                "value": 12288,
+                "reason": "attack_address"
+              },
+              {
+                "address": 14676132,
+                "width": 2,
+                "value": 10,
+                "reason": "attack_length"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 3,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "encoded_duration": 2,
+        "next_event_service": 2,
+        "finish_services": [
+          1
+        ],
+        "loop_services": [],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 2
+            },
+            "duration": 1,
+            "phase": 3,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676128,
+                "width": 4,
+                "value": 12288,
+                "reason": "attack_address"
+              },
+              {
+                "address": 14676132,
+                "width": 2,
+                "value": 10,
+                "reason": "attack_length"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "finish",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 0,
+            "phase": 3,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 1,
+                "reason": "duration_finish"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 2,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 3,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "encoded_duration": 3,
+        "next_event_service": 3,
+        "finish_services": [
+          2
+        ],
+        "loop_services": [
+          1
+        ],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 3,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676128,
+                "width": 4,
+                "value": 12288,
+                "reason": "attack_address"
+              },
+              {
+                "address": 14676132,
+                "width": 2,
+                "value": 10,
+                "reason": "attack_length"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "loop",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 1,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676128,
+                "width": 4,
+                "value": 12320,
+                "reason": "loop_address"
+              },
+              {
+                "address": 14676132,
+                "width": 2,
+                "value": 4,
+                "reason": "loop_length"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 2,
+            "path": "finish",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 0,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 1,
+                "reason": "duration_finish"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 3,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 1,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "encoded_duration": 6,
+        "next_event_service": 6,
+        "finish_services": [
+          5
+        ],
+        "loop_services": [
+          1
+        ],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 6
+            },
+            "duration": 5,
+            "phase": 3,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676128,
+                "width": 4,
+                "value": 12288,
+                "reason": "attack_address"
+              },
+              {
+                "address": 14676132,
+                "width": 2,
+                "value": 10,
+                "reason": "attack_length"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "loop",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 4,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676128,
+                "width": 4,
+                "value": 12320,
+                "reason": "loop_address"
+              },
+              {
+                "address": 14676132,
+                "width": 2,
+                "value": 4,
+                "reason": "loop_length"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 2,
+            "path": "continue",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 3,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 5,
+            "path": "finish",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 0,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 1,
+                "reason": "duration_finish"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 6,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 1,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "encoded_duration": 65535,
+        "next_event_service": 65535,
+        "finish_services": [
+          65534
+        ],
+        "loop_services": [
+          1
+        ],
+        "selected_services": [
+          {
+            "service": 0,
+            "path": "decode",
+            "return_category": "envelope",
+            "event": {
+              "address": 8192,
+              "kind": "note",
+              "period": 500,
+              "duration": 65535
+            },
+            "duration": 65534,
+            "phase": 3,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676134,
+                "width": 2,
+                "value": 500,
+                "reason": "note_period"
+              },
+              {
+                "address": 14676128,
+                "width": 4,
+                "value": 12288,
+                "reason": "attack_address"
+              },
+              {
+                "address": 14676132,
+                "width": 2,
+                "value": 10,
+                "reason": "attack_length"
+              },
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 33281,
+                "reason": "note_enable"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 1,
+            "path": "loop",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 65533,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676128,
+                "width": 4,
+                "value": 12320,
+                "reason": "loop_address"
+              },
+              {
+                "address": 14676132,
+                "width": 2,
+                "value": 4,
+                "reason": "loop_length"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 2,
+            "path": "continue",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 65532,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 65534,
+            "path": "finish",
+            "return_category": "envelope",
+            "event": null,
+            "duration": 0,
+            "phase": 1,
+            "a1": 8450,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676118,
+                "width": 2,
+                "value": 1,
+                "reason": "duration_finish"
+              },
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 60,
+                "reason": "envelope"
+              }
+            ]
+          },
+          {
+            "service": 65535,
+            "path": "decode",
+            "return_category": "rest",
+            "event": {
+              "address": 8196,
+              "kind": "rest",
+              "duration": 3
+            },
+            "duration": 2,
+            "phase": 1,
+            "a1": 8200,
+            "period": 500,
+            "modulation_phase": 0,
+            "modulation_countdown": 0,
+            "writes": [
+              {
+                "address": 14676136,
+                "width": 2,
+                "value": 0,
+                "reason": "rest_zero"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "command_return": {
+      "first": {
+        "path": "decode",
+        "return_category": "command_return",
+        "event": null,
+        "duration": 0,
+        "phase": 1,
+        "a1": 8200,
+        "period": 0,
+        "modulation_phase": 0,
+        "modulation_countdown": 0,
+        "writes": []
+      },
+      "second": {
+        "path": "decode",
+        "return_category": "command_return",
+        "event": null,
+        "duration": 0,
+        "phase": 1,
+        "a1": 8200,
+        "period": 0,
+        "modulation_phase": 0,
+        "modulation_countdown": 0,
+        "writes": []
+      },
+      "saved_event_cursor": 8192,
+      "repeated_envelope_commands": 2
+    },
+    "held_envelope_scale_change": [
+      {
+        "path": "decode",
+        "return_category": "envelope",
+        "event": {
+          "address": 8192,
+          "kind": "note",
+          "period": 500,
+          "duration": 6
+        },
+        "duration": 5,
+        "phase": 0,
+        "a1": 8450,
+        "period": 500,
+        "modulation_phase": 0,
+        "modulation_countdown": 0,
+        "writes": [
+          {
+            "address": 14676134,
+            "width": 2,
+            "value": 500,
+            "reason": "note_period"
+          },
+          {
+            "address": 14676118,
+            "width": 2,
+            "value": 33281,
+            "reason": "note_enable"
+          },
+          {
+            "address": 14676136,
+            "width": 2,
+            "value": 60,
+            "reason": "envelope"
+          }
+        ]
+      },
+      {
+        "path": "continue",
+        "return_category": "envelope",
+        "event": null,
+        "duration": 4,
+        "phase": 0,
+        "a1": 8450,
+        "period": 500,
+        "modulation_phase": 0,
+        "modulation_countdown": 0,
+        "writes": [
+          {
+            "address": 14676136,
+            "width": 2,
+            "value": 32,
+            "reason": "envelope"
+          }
+        ]
+      }
+    ],
+    "note_retains_delays": {
+      "path": "decode",
+      "return_category": "envelope",
+      "event": {
+        "address": 8192,
+        "kind": "note",
+        "period": 500,
+        "duration": 6
+      },
+      "duration": 5,
+      "phase": 3,
+      "a1": 8450,
+      "period": 500,
+      "modulation_phase": 1,
+      "modulation_countdown": 9,
+      "writes": [
+        {
+          "address": 14676134,
+          "width": 2,
+          "value": 500,
+          "reason": "note_period"
+        },
+        {
+          "address": 14676128,
+          "width": 4,
+          "value": 12288,
+          "reason": "attack_address"
+        },
+        {
+          "address": 14676132,
+          "width": 2,
+          "value": 10,
+          "reason": "attack_length"
+        },
+        {
+          "address": 14676118,
+          "width": 2,
+          "value": 33281,
+          "reason": "note_enable"
+        },
+        {
+          "address": 14676136,
+          "width": 2,
+          "value": 60,
+          "reason": "envelope"
+        }
+      ]
+    },
+    "slide_then_modulation": {
+      "path": "continue",
+      "return_category": "envelope",
+      "event": null,
+      "duration": 1,
+      "phase": 1,
+      "a1": 8450,
+      "period": 995,
+      "modulation_phase": 2,
+      "modulation_countdown": 1,
+      "writes": [
+        {
+          "address": 14676134,
+          "width": 2,
+          "value": 995,
+          "reason": "pitch"
+        },
+        {
+          "address": 14676136,
+          "width": 2,
+          "value": 60,
+          "reason": "envelope"
+        }
+      ]
+    },
+    "rest_retains_state": {
+      "path": "decode",
+      "return_category": "rest",
+      "event": {
+        "address": 8192,
+        "kind": "rest",
+        "duration": 3
+      },
+      "duration": 2,
+      "phase": 3,
+      "a1": 8196,
+      "period": 0,
+      "modulation_phase": 4,
+      "modulation_countdown": 9,
+      "writes": [
+        {
+          "address": 14676136,
+          "width": 2,
+          "value": 0,
+          "reason": "rest_zero"
+        }
+      ]
+    },
+    "following_rest_service": {
+      "path": "loop",
+      "return_category": "envelope",
+      "event": null,
+      "duration": 1,
+      "phase": 1,
+      "a1": 54468,
+      "period": 0,
+      "modulation_phase": 4,
+      "modulation_countdown": 8,
+      "writes": [
+        {
+          "address": 14676128,
+          "width": 4,
+          "value": 12320,
+          "reason": "loop_address"
+        },
+        {
+          "address": 14676132,
+          "width": 2,
+          "value": 4,
+          "reason": "loop_length"
+        },
+        {
+          "address": 14676136,
+          "width": 2,
+          "value": 0,
+          "reason": "envelope"
+        }
+      ]
+    },
+    "ownership_handback": {
+      "borrowed_onset": {
+        "path": "decode",
+        "return_category": "envelope",
+        "event": {
+          "address": 8192,
+          "kind": "note",
+          "period": 500,
+          "duration": 6
+        },
+        "duration": 5,
+        "phase": 3,
+        "a1": 8450,
+        "period": 500,
+        "modulation_phase": 0,
+        "modulation_countdown": 0,
+        "writes": [
+          {
+            "address": 64250,
+            "width": 2,
+            "value": 500,
+            "reason": "note_period"
+          },
+          {
+            "address": 64244,
+            "width": 4,
+            "value": 12288,
+            "reason": "attack_address"
+          },
+          {
+            "address": 64248,
+            "width": 2,
+            "value": 10,
+            "reason": "attack_length"
+          },
+          {
+            "address": 14676118,
+            "width": 2,
+            "value": 33280,
+            "reason": "note_enable"
+          },
+          {
+            "address": 64252,
+            "width": 2,
+            "value": 60,
+            "reason": "envelope"
+          }
+        ]
+      },
+      "loop_phase": {
+        "path": "loop",
+        "return_category": "envelope",
+        "event": null,
+        "duration": 4,
+        "phase": 1,
+        "a1": 8450,
+        "period": 500,
+        "modulation_phase": 0,
+        "modulation_countdown": 0,
+        "writes": [
+          {
+            "address": 14676176,
+            "width": 4,
+            "value": 12320,
+            "reason": "loop_address"
+          },
+          {
+            "address": 14676180,
+            "width": 2,
+            "value": 4,
+            "reason": "loop_length"
+          },
+          {
+            "address": 14676184,
+            "width": 2,
+            "value": 60,
+            "reason": "envelope"
+          }
+        ]
+      },
+      "steady_phase": {
+        "path": "continue",
+        "return_category": "envelope",
+        "event": null,
+        "duration": 3,
+        "phase": 1,
+        "a1": 8450,
+        "period": 500,
+        "modulation_phase": 0,
+        "modulation_countdown": 0,
+        "writes": [
+          {
+            "address": 14676184,
+            "width": 2,
+            "value": 60,
+            "reason": "envelope"
+          }
+        ]
+      }
+    },
+    "bypass": {
+      "path": "bypass",
+      "return_category": "unchanged",
+      "event": null,
+      "duration": 0,
+      "phase": 1,
+      "a1": 305419896,
+      "period": 0,
+      "modulation_phase": 0,
+      "modulation_countdown": 0,
+      "writes": []
+    }
+  },
+  "catalog_checks": {
+    "cycles": [
+      {
+        "channel": 0,
+        "first_cycle_service_units": 22848,
+        "modeled_calls_including_next_cycle_onset": 22849,
+        "timed_event_occurrences_before_restart": 738,
+        "maximum_same_call_event_words": 4,
+        "pattern_restarts_including_bootstrap": 2,
+        "path_counts": {
+          "continue": 20699,
+          "decode": 739,
+          "finish": 738,
+          "loop": 673
+        },
+        "write_counts": {
+          "attack_address": 674,
+          "attack_length": 674,
+          "duration_finish": 738,
+          "envelope": 22784,
+          "loop_address": 673,
+          "loop_length": 673,
+          "note_enable": 674,
+          "note_period": 674,
+          "rest_zero": 65
+        },
+        "trace_sha256": "faeeed1208325fce6f7c031bcd65942dc2d77ed53d6e078acbec2ea05e5fb2f3",
+        "final_state_hex": "00000005000300df000000000000000000000000fa180000f3200000da960000da920000fa16000135a700dc0000f9d60010000000000000000000000000"
+      },
+      {
+        "channel": 1,
+        "first_cycle_service_units": 22848,
+        "modeled_calls_including_next_cycle_onset": 22849,
+        "timed_event_occurrences_before_restart": 2554,
+        "maximum_same_call_event_words": 7,
+        "pattern_restarts_including_bootstrap": 2,
+        "path_counts": {
+          "continue": 15273,
+          "decode": 2555,
+          "finish": 2554,
+          "loop": 2467
+        },
+        "write_counts": {
+          "attack_address": 2468,
+          "attack_length": 2468,
+          "direct_descriptor_address": 4,
+          "direct_descriptor_length": 4,
+          "duration_finish": 2537,
+          "envelope": 22769,
+          "loop_address": 2467,
+          "loop_length": 2467,
+          "note_enable": 2475,
+          "note_period": 2475,
+          "pitch": 764,
+          "rest_zero": 80
+        },
+        "trace_sha256": "541a239b85829d39a008c1dd5630ee90bb619f706430e12d26d4b1f250693e63",
+        "final_state_hex": "0000005f000301be0000000a0153000000000000fa080000f8300000d6da0000d6d60000fa06000149050c510000f9d60010000100010001000100080000"
+      },
+      {
+        "channel": 2,
+        "first_cycle_service_units": 22848,
+        "modeled_calls_including_next_cycle_onset": 22849,
+        "timed_event_occurrences_before_restart": 1393,
+        "maximum_same_call_event_words": 6,
+        "pattern_restarts_including_bootstrap": 2,
+        "path_counts": {
+          "continue": 19042,
+          "decode": 1394,
+          "finish": 1393,
+          "loop": 1020
+        },
+        "write_counts": {
+          "attack_address": 1021,
+          "attack_length": 1021,
+          "direct_descriptor_address": 13,
+          "direct_descriptor_length": 13,
+          "duration_finish": 1096,
+          "envelope": 22707,
+          "loop_address": 1020,
+          "loop_length": 1020,
+          "note_enable": 1252,
+          "note_period": 1252,
+          "pitch": 4000,
+          "rest_zero": 142
+        },
+        "trace_sha256": "c4d6f6088929c59794327f8d291582f9bbf2d24f35000cbcb9a5e1a4c065dae9",
+        "final_state_hex": "0000000b000300ca000000000000000000010000fa6a0000e9f40000de760000de6e0000fa68000161a805b0000161a80010000100010002000200050000"
+      },
+      {
+        "channel": 3,
+        "first_cycle_service_units": 22848,
+        "modeled_calls_including_next_cycle_onset": 22849,
+        "timed_event_occurrences_before_restart": 2811,
+        "maximum_same_call_event_words": 5,
+        "pattern_restarts_including_bootstrap": 2,
+        "path_counts": {
+          "continue": 14588,
+          "decode": 2812,
+          "finish": 2811,
+          "loop": 2638
+        },
+        "write_counts": {
+          "attack_address": 2638,
+          "attack_length": 2638,
+          "direct_descriptor_address": 1,
+          "direct_descriptor_length": 1,
+          "duration_finish": 2776,
+          "envelope": 22684,
+          "loop_address": 2638,
+          "loop_length": 2638,
+          "note_enable": 2647,
+          "note_period": 2647,
+          "pitch": 4030,
+          "rest_zero": 165
+        },
+        "trace_sha256": "f40cda8819148842c6a7c9e3168f16c52f99aa41008e866db6d0f795cc9e59df",
+        "final_state_hex": "000000050001026e000000000000000000030000d4c20000f3960000e1060000e1020000fa16000135a700dc0000f9d60010000000010002000200060000"
+      }
+    ],
+    "borrowed_voice3": {
+      "modeled_calls": 22849,
+      "state_and_timed_events_equal": true,
+      "dma_writes": [
+        {
+          "value": 0,
+          "count": 2776
+        },
+        {
+          "value": 33280,
+          "count": 2647
+        }
+      ]
+    },
+    "distinct_physical_timed_records": 811,
+    "duration_counts": [
+      {
+        "duration": 6,
+        "records": 432
+      },
+      {
+        "duration": 12,
+        "records": 225
+      },
+      {
+        "duration": 18,
+        "records": 25
+      },
+      {
+        "duration": 24,
+        "records": 72
+      },
+      {
+        "duration": 30,
+        "records": 2
+      },
+      {
+        "duration": 36,
+        "records": 14
+      },
+      {
+        "duration": 48,
+        "records": 18
+      },
+      {
+        "duration": 54,
+        "records": 1
+      },
+      {
+        "duration": 60,
+        "records": 6
+      },
+      {
+        "duration": 72,
+        "records": 10
+      },
+      {
+        "duration": 84,
+        "records": 1
+      },
+      {
+        "duration": 96,
+        "records": 3
+      },
+      {
+        "duration": 108,
+        "records": 1
+      },
+      {
+        "duration": 288,
+        "records": 1
+      }
+    ],
+    "referenced_envelope_values": [
+      0,
+      1,
+      2,
+      5,
+      10,
+      12,
+      15,
+      17,
+      20,
+      25,
+      27,
+      28,
+      30,
+      35,
+      39,
+      40,
+      45,
+      50,
+      60,
+      64
+    ],
+    "scope": "Independent catalog timeline versus bounded abstract interpreter; scale 15, enabled, no bypass, no external state changes, no interrupts or hardware playback"
+  },
+  "limits": [
+    "No processor, DMA, sample-position, audio-interrupt or wall-clock simulation",
+    "Register-write order is established; audible timing or instrument identity is not",
+    "Abstract command decoding is bounded at 512 words and rejects undefined command offsets; the original dispatcher has no equivalent guard",
+    "Unusual duration, phase and word-wrap examples are synthetic unless separately present in the catalog",
+    "No complete claim of reentrancy or interrupt interleaving safety",
+    "Original +62-to-+60 copies, mode fields, phase ordering and hardware write words are preserved"
+  ],
+  "hardware_reference": {
+    "title": "Amiga Hardware Reference Manual, Appendix A: DMACON and AUDxVOL",
+    "url": "https://www.theflatnet.de/pub/cbm/amiga/AmigaDevDocs/hard_a.html",
+    "scope": "Primary manual mirror used only for register-bit semantics; local hardware/dmabits.i agrees"
+  }
+}

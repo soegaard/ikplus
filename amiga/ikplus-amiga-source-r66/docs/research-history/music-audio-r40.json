@@ -1,0 +1,4559 @@
+{
+  "schema": "ikplus-r41-music-audio-history-v1",
+  "baseline": "R40",
+  "anchors": [
+    {
+      "address": 4034,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "EARLY VBLANK WORK PRECEDES PRESENTATION GATES",
+        "WHAT THE PLAYER SEES:",
+        "Audio servicing and input sampling can continue while the",
+        "foreground is frozen or the ordinary scene is suppressed.",
+        "HOW THE DATA IS REPRESENTED:",
+        "MasterVBlankTick, its wrap byte and SceneHoldVBlanks were",
+        "already advanced. This block promotes sound, calls music,",
+        "writes bitplane pointers, captures the selected display",
+        "pointer, refreshes colors and samples input before $FE2.",
+        "Global keyboard commands come later. Their returning path",
+        "may change the freeze, restart and mode decisions below.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 55,
+          "text": "BANNER $000FC2 EARLY VBLANK WORK PRECEDES PRESENTATION GATES"
+        },
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 56,
+          "text": "BANNER $000FC2 WHAT THE PLAYER SEES:"
+        },
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 57,
+          "text": "BANNER $000FC2   Audio servicing and input sampling can continue while the"
+        },
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 58,
+          "text": "BANNER $000FC2   foreground is frozen or the ordinary scene is suppressed."
+        },
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 59,
+          "text": "BANNER $000FC2 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 60,
+          "text": "BANNER $000FC2   MasterVBlankTick, its wrap byte and SceneHoldVBlanks were"
+        },
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 61,
+          "text": "BANNER $000FC2   already advanced. This block promotes sound, calls music,"
+        },
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 62,
+          "text": "BANNER $000FC2   writes bitplane pointers, captures the selected display"
+        },
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 63,
+          "text": "BANNER $000FC2   pointer, refreshes colors and samples input before $FE2."
+        },
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 64,
+          "text": "BANNER $000FC2   Global keyboard commands come later. Their returning path"
+        },
+        {
+          "path": "disassembly/annotations/frame-timing.cnf",
+          "line": 65,
+          "text": "BANNER $000FC2   may change the freeze, restart and mode decisions below."
+        }
+      ],
+      "new_banner": [
+        "EARLY VBLANK AUDIO ORDER",
+        "Promote one pending sampled effect before stepping the music voices.",
+        "A sound requested later in this VBlank waits for a later promotion.",
+        "Music runs before display pointers, colours and input are updated."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 4426,
+      "old_rendered_comments": [
+        "Delay units are eligible services: title, frozen and suppressed paths skip this block."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 68,
+          "text": "COMMENT $00114A Delay units are eligible services: title, frozen and suppressed paths skip this block."
+        }
+      ],
+      "new_banner": [
+        "COUNT DOWN THE ONE SHARED DELAYED EFFECT",
+        "DelayedSoundTicks and DelayedSoundId form one mutable pair.",
+        "Only eligible active-service VBlanks reach this code.",
+        "When a nonzero count becomes zero, request the stored effect ID.",
+        "The ID is retained after expiry."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 4438,
+      "old_rendered_comments": [
+        "The conditional branch uses the delayed count's byte result; expiry retains the delayed ID even if RequestSoundEffect rejects it."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 94,
+          "text": "COMMENT $001156 The conditional branch uses the delayed count's byte result; expiry retains the delayed ID even if RequestSoundEffect rejects it."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Test the decremented byte. A count of one expires on this visit."
+      ]
+    },
+    {
+      "address": 4448,
+      "old_rendered_comments": [
+        "The delayed ID remains stored after expiry; promotion already ran at $FC2."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 69,
+          "text": "COMMENT $001160 The delayed ID remains stored after expiry; promotion already ran at $FC2."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Promotion already ran earlier in this VBlank, so this request waits."
+      ]
+    },
+    {
+      "address": 4648,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "COPPER INTERRUPT: STAGE AN AUDIO-3 EFFECT",
+        "Queued effects take over audio channel 3 at scheduled display positions.",
+        "VBlank resets the phase word; each display Copper list requests three",
+        "interrupts. Each stage skips its body when ActiveSoundRequest is zero.",
+        "Signed phase <=0 takes the first stage. Phase 1 stores",
+        "countdown 2 and programs the active sample. Signed phase >1 programs",
+        "unless countdown is 1, then clears active ID before active pending.",
+        "Those clears do not release channel ownership. Every path increments",
+        "the phase modulo 65536, restores the saved registers and returns by RTE.",
+        "Entry acknowledges COPER, writes SR=$2000, then saves D0-D7/A0-A6.",
+        "INTF_*/DMAF_* operands are commands: SETCLR sets bits; its absence",
+        "clears them. They are not complete custom-register readback values.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        14
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 40,
+          "text": "BANNER $001228 COPPER INTERRUPT: STAGE AN AUDIO-3 EFFECT"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 41,
+          "text": "BANNER $001228 Queued effects take over audio channel 3 at scheduled display positions."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 42,
+          "text": "BANNER $001228 VBlank resets the phase word; each display Copper list requests three"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 43,
+          "text": "BANNER $001228 interrupts. Each stage skips its body when ActiveSoundRequest is zero."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 44,
+          "text": "BANNER $001228 Signed phase <=0 takes the first stage. Phase 1 stores"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 45,
+          "text": "BANNER $001228 countdown 2 and programs the active sample. Signed phase >1 programs"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 46,
+          "text": "BANNER $001228 unless countdown is 1, then clears active ID before active pending."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 47,
+          "text": "BANNER $001228 Those clears do not release channel ownership. Every path increments"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 48,
+          "text": "BANNER $001228 the phase modulo 65536, restores the saved registers and returns by RTE."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 49,
+          "text": "BANNER $001228 Entry acknowledges COPER, writes SR=$2000, then saves D0-D7/A0-A6."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 50,
+          "text": "BANNER $001228 INTF_*/DMAF_* operands are commands: SETCLR sets bits; its absence"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 51,
+          "text": "BANNER $001228 clears them. They are not complete custom-register readback values."
+        }
+      ],
+      "new_banner": [
+        "COPPER-TIMED HANDOFF OF A SAMPLED EFFECT",
+        "Each display Copper list requests this interrupt three times.",
+        "CopperAudioPhase selects the stop, start and finish stages.",
+        "With no active request, only the phase word changes.",
+        "Every path restores registers and returns with RTE."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 4664,
+      "old_rendered_comments": [
+        "Signed word comparison: phase 1 selects the second stage; $0002..$7FFF select later processing; zero and $8000..$FFFF take the first stage."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 32,
+          "text": "COMMENT $001238 Signed word comparison: phase 1 selects the second stage; $0002..$7FFF select later processing; zero and $8000..$FFFF take the first stage."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Compare the phase as a signed word: 1 starts the sample, positive values",
+        "above 1 finish it, and zero or a negative value uses the first stage."
+      ]
+    },
+    {
+      "address": 4690,
+      "old_rendered_comments": [
+        "First-stage write order: volume zero, period one, interrupt clear, DMA clear; ownership and countdown remain."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 33,
+          "text": "COMMENT $001252 First-stage write order: volume zero, period one, interrupt clear, DMA clear; ownership and countdown remain."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "First stage silences AUD3 and clears its interrupt and DMA bits.",
+        "It keeps the active request, effect owner and completion count."
+      ]
+    },
+    {
+      "address": 4726,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "COPPER PHASE ONE: SET COUNTDOWN BEFORE PROGRAMMING",
+        "WHAT THE PLAYER SEES:",
+        "An accepted effect request reaches the channel-programming",
+        "stage. The audible outcome still depends on hardware service.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A nonzero active-request WORD stores countdown WORD 2,",
+        "then calls $162C. A valid programmer call leaves the active",
+        "ID/request in place. An invalid masked ID clears active",
+        "and main pending only. This stage does not set $94E anew.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        11
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 35,
+          "text": "BANNER $001276 COPPER PHASE ONE: SET COUNTDOWN BEFORE PROGRAMMING"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 36,
+          "text": "BANNER $001276 WHAT THE PLAYER SEES:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 37,
+          "text": "BANNER $001276   An accepted effect request reaches the channel-programming"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 38,
+          "text": "BANNER $001276   stage. The audible outcome still depends on hardware service."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 39,
+          "text": "BANNER $001276 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 40,
+          "text": "BANNER $001276   A nonzero active-request WORD stores countdown WORD 2,"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 41,
+          "text": "BANNER $001276   then calls $162C. A valid programmer call leaves the active"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 42,
+          "text": "BANNER $001276   ID/request in place. An invalid masked ID clears active"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 43,
+          "text": "BANNER $001276   and main pending only. This stage does not set $94E anew."
+        }
+      ],
+      "new_banner": [
+        "START THE ACTIVE EFFECT AT COPPER PHASE 1",
+        "Require a nonzero active request, store completion count 2,",
+        "then program audio channel 3 from the active effect ID.",
+        "The active request and ID remain for the later Copper stage."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 4754,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "LATER SIGNED COPPER PHASE: CONDITIONALLY PROGRAM AND CONSUME",
+        "WHAT THE PLAYER SEES:",
+        "One promoted request can cause one or two programming calls",
+        "depending on the supplied order of Copper and audio entries.",
+        "HOW THE DATA IS REPRESENTED:",
+        "This branch is reached for signed phase >1, not every unsigned",
+        "word >=2. With a nonzero request, countdown WORD 1 skips",
+        "programming; all other words call it again. Clear active ID",
+        "before active pending. Neither clear releases the owner word.",
+        "Every Copper path increments phase modulo 65536 before RTE.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        12
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 45,
+          "text": "BANNER $001292 LATER SIGNED COPPER PHASE: CONDITIONALLY PROGRAM AND CONSUME"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 46,
+          "text": "BANNER $001292 WHAT THE PLAYER SEES:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 47,
+          "text": "BANNER $001292   One promoted request can cause one or two programming calls"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 48,
+          "text": "BANNER $001292   depending on the supplied order of Copper and audio entries."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 49,
+          "text": "BANNER $001292 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 50,
+          "text": "BANNER $001292   This branch is reached for signed phase >1, not every unsigned"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 51,
+          "text": "BANNER $001292   word >=2. With a nonzero request, countdown WORD 1 skips"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 52,
+          "text": "BANNER $001292   programming; all other words call it again. Clear active ID"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 53,
+          "text": "BANNER $001292   before active pending. Neither clear releases the owner word."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 54,
+          "text": "BANNER $001292   Every Copper path increments phase modulo 65536 before RTE."
+        }
+      ],
+      "new_banner": [
+        "FINISH THE LATER COPPER EFFECT STAGE",
+        "Require a nonzero active request. Completion count 1 skips another",
+        "programming call; every other value programs the sample again.",
+        "Then clear active ID and active request. The audio interrupt later",
+        "releases ownership of channel 3."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 4764,
+      "old_rendered_comments": [
+        "Countdown 1 skips programming; after phase one stored 2, one qualifying audio entry can produce it. The word alone does not prove that history."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 122,
+          "text": "COMMENT $00129C Countdown 1 skips programming; after phase one stored 2, one qualifying audio entry can produce it. The word alone does not prove that history."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Only count 1 skips the second programming call."
+      ]
+    },
+    {
+      "address": 4782,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "Clear active ID before active request. This does not clear channel ownership."
+      ]
+    },
+    {
+      "address": 4794,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "Increment the phase word on every Copper-interrupt path."
+      ]
+    },
+    {
+      "address": 4812,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "AUDIO-3 INTERRUPT: COMPLETE THE EFFECT HANDOFF",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "A short effect finishes and channel 3 becomes available",
+        "to the music service again.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Save D0-D2; the body uses D0/D1. Original ANDI at read-address",
+        "INTREQR gates the work. A clear AUD3 read skips to the final",
+        "acknowledge. A set read acknowledges, performs thirteen",
+        "longword reads at $78000, then decrements the countdown WORD.",
+        "Only incoming 2 becomes 1 and avoids stopping; otherwise",
+        "clear DMA, clear interrupt enable, write period 1, LONG",
+        "pointer $12C6, length 1, then clear owner $94E. Volume,",
+        "request state and phase remain. Final AUD3 acknowledge and",
+        "RTE are common. No hardware effect of the INTREQR write is",
+        "inferred by the supplied-read model.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        17
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 124,
+          "text": "BANNER $0012CC AUDIO-3 INTERRUPT: COMPLETE THE EFFECT HANDOFF"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 125,
+          "text": "BANNER $0012CC WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 126,
+          "text": "BANNER $0012CC   A short effect finishes and channel 3 becomes available"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 127,
+          "text": "BANNER $0012CC   to the music service again."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 128,
+          "text": "BANNER $0012CC HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 129,
+          "text": "BANNER $0012CC   Save D0-D2; the body uses D0/D1. Original ANDI at read-address"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 130,
+          "text": "BANNER $0012CC   INTREQR gates the work. A clear AUD3 read skips to the final"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 131,
+          "text": "BANNER $0012CC   acknowledge. A set read acknowledges, performs thirteen"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 132,
+          "text": "BANNER $0012CC   longword reads at $78000, then decrements the countdown WORD."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 133,
+          "text": "BANNER $0012CC   Only incoming 2 becomes 1 and avoids stopping; otherwise"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 134,
+          "text": "BANNER $0012CC   clear DMA, clear interrupt enable, write period 1, LONG"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 135,
+          "text": "BANNER $0012CC   pointer $12C6, length 1, then clear owner $94E. Volume,"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 136,
+          "text": "BANNER $0012CC   request state and phase remain. Final AUD3 acknowledge and"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 137,
+          "text": "BANNER $0012CC   RTE are common. No hardware effect of the INTREQR write is"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 138,
+          "text": "BANNER $0012CC   inferred by the supplied-read model."
+        }
+      ],
+      "new_banner": [
+        "AUDIO CHANNEL 3 COMPLETION INTERRUPT",
+        "Save D0-D2. If the AUD3 request bit is absent, acknowledge and return.",
+        "Otherwise acknowledge, perform the fixed memory reads, and decrement",
+        "the completion count. Only 2 becoming 1 keeps the effect active.",
+        "Every other result stops AUD3 and clears Audio3EffectActive."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 4816,
+      "old_rendered_comments": [
+        "INTF_AUD3 replaces only $0400: retain the original ANDI.W read-modify-write at INTREQR, including its logical write.",
+        "Preserve the original ANDI read-modify-write at read-address INTREQR; only a supplied read with bit 10 set enters completion work."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-operands.cnf",
+          "line": 3,
+          "text": "COMMENT $0012D0 INTF_AUD3 replaces only $0400: retain the original ANDI.W read-modify-write at INTREQR, including its logical write."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 56,
+          "text": "COMMENT $0012D0 Preserve the original ANDI read-modify-write at read-address INTREQR; only a supplied read with bit 10 set enters completion work."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Keep the original ANDI.W read/modify/write at INTREQR.",
+        "Its AUD3 bit is also the gate for the completion work."
+      ]
+    },
+    {
+      "address": 4836,
+      "old_rendered_comments": [
+        "DBF starts at twelve: thirteen MOVE.L reads from fixed $78000, with no elapsed-time claim."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 57,
+          "text": "COMMENT $0012E4 DBF starts at twelve: thirteen MOVE.L reads from fixed $78000, with no elapsed-time claim."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "DBF starts at 12, so this performs 13 fixed longword reads.",
+        "The reads do not define a time unit."
+      ]
+    },
+    {
+      "address": 4850,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "QUALIFYING AUDIO ENTRY: DECREMENT THEN TEST FOR ONE",
+        "WHAT THE PLAYER SEES:",
+        "The effect service can release channel 3 to subsequent music",
+        "updates. This is a CPU-side handback, not a measured duration.",
+        "HOW THE DATA IS REPRESENTED:",
+        "SUBQ.W wraps the countdown. Only incoming WORD 2 becomes 1",
+        "and retains ownership. Incoming 0 becomes $FFFF and takes",
+        "the stop path. That path writes DMA clear, interrupt clear,",
+        "period 1, LONG pointer $12C6, length 1, then clears $94E.",
+        "AUD3VOL, request latches, active ID and phase are retained.",
+        "Final INTREQ $0400 occurs even when the initial bit was clear.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 59,
+          "text": "BANNER $0012F2 QUALIFYING AUDIO ENTRY: DECREMENT THEN TEST FOR ONE"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 60,
+          "text": "BANNER $0012F2 WHAT THE PLAYER SEES:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 61,
+          "text": "BANNER $0012F2   The effect service can release channel 3 to subsequent music"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 62,
+          "text": "BANNER $0012F2   updates. This is a CPU-side handback, not a measured duration."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 63,
+          "text": "BANNER $0012F2 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 64,
+          "text": "BANNER $0012F2   SUBQ.W wraps the countdown. Only incoming WORD 2 becomes 1"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 65,
+          "text": "BANNER $0012F2   and retains ownership. Incoming 0 becomes $FFFF and takes"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 66,
+          "text": "BANNER $0012F2   the stop path. That path writes DMA clear, interrupt clear,"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 67,
+          "text": "BANNER $0012F2   period 1, LONG pointer $12C6, length 1, then clears $94E."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 68,
+          "text": "BANNER $0012F2   AUD3VOL, request latches, active ID and phase are retained."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 69,
+          "text": "BANNER $0012F2   Final INTREQ $0400 occurs even when the initial bit was clear."
+        }
+      ],
+      "new_banner": [
+        "DECREMENT THE EFFECT COMPLETION COUNT",
+        "Incoming 2 becomes 1 and keeps channel ownership.",
+        "Incoming 0 wraps to $FFFF; it and every other result take the stop path."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 4864,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "Stop AUD3, install the safe one-word sample, and clear the effect owner.",
+        "Volume, request latches, active ID and Copper phase are retained."
+      ]
+    },
+    {
+      "address": 4888,
+      "old_rendered_comments": [
+        "Audio3StopSample is an immediate data ADDRESS ($12C6), not a load of the placeholder contents; the original LONG write is retained."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-operands.cnf",
+          "line": 4,
+          "text": "COMMENT $001318 Audio3StopSample is an immediate data ADDRESS ($12C6), not a load of the placeholder contents; the original LONG write is retained."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Write the address of Audio3StopSample, not the longword stored there."
+      ]
+    },
+    {
+      "address": 4910,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "Acknowledge AUD3 on both the serviced and unserviced paths, then RTE."
+      ]
+    },
+    {
+      "address": 4924,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "VBLANK MUSIC SERVICE",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "The music advances independently of the paced fighter loop.",
+        "HOW THE DATA IS REPRESENTED:",
+        "With TimingAdjustment nonzero, first increment the byte",
+        "MusicSkipTickCounter. A signed result >=6 clears it and",
+        "returns; all other results reach MusicPlaybackEnabled.",
+        "The ordinary 0..5 cycle skips every sixth call, even while",
+        "playback is disabled. Zero adjustment leaves the counter.",
+        "Remaining calls step voices only when playback is enabled.",
+        "These are service-call rules, not measured audio timing.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 140,
+          "text": "BANNER $00133C VBLANK MUSIC SERVICE"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 141,
+          "text": "BANNER $00133C WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 142,
+          "text": "BANNER $00133C   The music advances independently of the paced fighter loop."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 143,
+          "text": "BANNER $00133C HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 144,
+          "text": "BANNER $00133C   With TimingAdjustment nonzero, first increment the byte"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 145,
+          "text": "BANNER $00133C   MusicSkipTickCounter. A signed result >=6 clears it and"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 146,
+          "text": "BANNER $00133C   returns; all other results reach MusicPlaybackEnabled."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 147,
+          "text": "BANNER $00133C   The ordinary 0..5 cycle skips every sixth call, even while"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 148,
+          "text": "BANNER $00133C   playback is disabled. Zero adjustment leaves the counter."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 149,
+          "text": "BANNER $00133C   Remaining calls step voices only when playback is enabled."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 150,
+          "text": "BANNER $00133C   These are service-call rules, not measured audio timing."
+        }
+      ],
+      "new_banner": [
+        "SERVICE MUSIC FROM VBLANK",
+        "The optional timing gate runs before the playback-enable test.",
+        "With nonzero TimingAdjustment, increment the skip byte. A signed result",
+        "of 6 or more clears it and skips this call. Otherwise, enabled music",
+        "steps all four voices. These are service calls, not measured seconds."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 4932,
+      "old_rendered_comments": [
+        "This optional skip counter requires nonzero TimingAdjustment.",
+        "That byte is loaded as zero and its identified stores clear it;",
+        "no nonzero producer or PAL/NTSC-selector meaning is established."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 55,
+          "text": "COMMENT $001344 This optional skip counter requires nonzero TimingAdjustment."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 56,
+          "text": "COMMENT $001344 That byte is loaded as zero and its identified stores clear it;"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 57,
+          "text": "COMMENT $001344 no nonzero producer or PAL/NTSC-selector meaning is established."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "No nonzero producer for TimingAdjustment is established in this program."
+      ]
+    },
+    {
+      "address": 4942,
+      "old_rendered_comments": [
+        "BLT is signed: after byte increment, $80..$FF also take the eligible path."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 46,
+          "text": "COMMENT $00134E BLT is signed: after byte increment, $80..$FF also take the eligible path."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "BLT is signed; incremented values $80..$FF also pass this gate."
+      ]
+    },
+    {
+      "address": 4952,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC SERVICE GATES RUN BEFORE ANY VOICE UPDATE",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Enabling or suspending music controls whether its saved voice",
+        "states advance; this routine alone does not restart the score.",
+        "HOW THE DATA IS REPRESENTED:",
+        "First test TimingAdjustment. If nonzero, increment the byte",
+        "MusicSkipTickCounter and compare it SIGNED with 6. Values >=6",
+        "reset the counter and return before this playback-enable test.",
+        "The ordinary 0..5 cycle runs five calls and skips the sixth.",
+        "A disabled service can still advance/reset that counter; zero",
+        "TimingAdjustment leaves it unchanged. EnableMusicPlayback sets",
+        "only the enable byte and volume scale 15, not the records/counter.",
+        "Skipped/disabled paths change no general registers. Active work",
+        "does not save its scratch registers; D6/A5/A6 remain untouched.",
+        "------------------------------------------------------------------------------",
+        "The skip-counter work has already happened, even when this enable byte is zero."
+      ],
+      "old_label_offsets": [
+        16
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 32,
+          "text": "BANNER $001358 MUSIC SERVICE GATES RUN BEFORE ANY VOICE UPDATE"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 33,
+          "text": "BANNER $001358 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 34,
+          "text": "BANNER $001358   Enabling or suspending music controls whether its saved voice"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 35,
+          "text": "BANNER $001358   states advance; this routine alone does not restart the score."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 36,
+          "text": "BANNER $001358 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 37,
+          "text": "BANNER $001358   First test TimingAdjustment. If nonzero, increment the byte"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 38,
+          "text": "BANNER $001358   MusicSkipTickCounter and compare it SIGNED with 6. Values >=6"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 39,
+          "text": "BANNER $001358   reset the counter and return before this playback-enable test."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 40,
+          "text": "BANNER $001358   The ordinary 0..5 cycle runs five calls and skips the sixth."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 41,
+          "text": "BANNER $001358   A disabled service can still advance/reset that counter; zero"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 42,
+          "text": "BANNER $001358   TimingAdjustment leaves it unchanged. EnableMusicPlayback sets"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 43,
+          "text": "BANNER $001358   only the enable byte and volume scale 15, not the records/counter."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 44,
+          "text": "BANNER $001358   Skipped/disabled paths change no general registers. Active work"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 45,
+          "text": "BANNER $001358   does not save its scratch registers; D6/A5/A6 remain untouched."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 47,
+          "text": "COMMENT $001358 The skip-counter work has already happened, even when this enable byte is zero."
+        }
+      ],
+      "new_banner": [
+        "CHECK WHETHER MUSIC MAY ADVANCE",
+        "Zero returns without changing any voice state.",
+        "Nonzero calls StepAllMusicChannels. Enabling music does not reset voices."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 4968,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "STOP ALL AUDIO CHANNELS AND DISABLE MUSIC TICKS",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "All four audio outputs are silenced by a global stop path.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Clear each AUDxVOL, set each AUDxPER to 1, clear the four",
+        "audio interrupt-enable bits and four DMA bits, then clear",
+        "MusicPlaybackEnabled. The state words and samples remain.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        9
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 153,
+          "text": "BANNER $001368 STOP ALL AUDIO CHANNELS AND DISABLE MUSIC TICKS"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 154,
+          "text": "BANNER $001368 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 155,
+          "text": "BANNER $001368   All four audio outputs are silenced by a global stop path."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 156,
+          "text": "BANNER $001368 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 157,
+          "text": "BANNER $001368   Clear each AUDxVOL, set each AUDxPER to 1, clear the four"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 158,
+          "text": "BANNER $001368   audio interrupt-enable bits and four DMA bits, then clear"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 159,
+          "text": "BANNER $001368   MusicPlaybackEnabled. The state words and samples remain."
+        }
+      ],
+      "new_banner": [
+        "STOP ALL FOUR AUDIO CHANNELS",
+        "Write volume 0 and period 1 to AUD0..AUD3, clear their interrupt-enable",
+        "and DMA bits, then clear MusicPlaybackEnabled.",
+        "Voice records, samples and pending effect requests remain in memory."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5054,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [
+        "ENABLE MUSIC SERVICE",
+        "Set MusicPlaybackEnabled to 1 and MusicVolumeScale to 15.",
+        "Do not reset the skip counter or any of the four voice records."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5068,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "RESET AUDIO-3 HARDWARE AND VECTOR, RETAIN SOFTWARE STATE",
+        "WHAT THE PLAYER SEES:",
+        "Setup silences and stops the effect channel and reinstalls",
+        "its interrupt entry point before game services resume.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Write volume 0, period 1, DMA clear $0008, interrupt clear",
+        "$0400, then vector LONG $70=$12CC. No request ID/pending,",
+        "phase, completion count, delayed pair or $94E owner is cleared.",
+        "The separate session clear covers $650..$98B: it clears",
+        "the owner and pose/delay bytes, but not $12CA or $15D8..$15E5.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        12
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 71,
+          "text": "BANNER $0013CC RESET AUDIO-3 HARDWARE AND VECTOR, RETAIN SOFTWARE STATE"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 72,
+          "text": "BANNER $0013CC WHAT THE PLAYER SEES:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 73,
+          "text": "BANNER $0013CC   Setup silences and stops the effect channel and reinstalls"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 74,
+          "text": "BANNER $0013CC   its interrupt entry point before game services resume."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 75,
+          "text": "BANNER $0013CC HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 76,
+          "text": "BANNER $0013CC   Write volume 0, period 1, DMA clear $0008, interrupt clear"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 77,
+          "text": "BANNER $0013CC   $0400, then vector LONG $70=$12CC. No request ID/pending,"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 78,
+          "text": "BANNER $0013CC   phase, completion count, delayed pair or $94E owner is cleared."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 79,
+          "text": "BANNER $0013CC   The separate session clear covers $650..$98B: it clears"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 80,
+          "text": "BANNER $0013CC   the owner and pose/delay bytes, but not $12CA or $15D8..$15E5."
+        }
+      ],
+      "new_banner": [
+        "RESET AUDIO-3 HARDWARE AND ITS INTERRUPT VECTOR",
+        "Silence and stop AUD3, clear its interrupt enable, and install",
+        "Audio3SampleInterrupt at vector $70.",
+        "This routine does not clear pending IDs, Copper phase, delayed sound",
+        "state, completion count or the software owner word."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5100,
+      "old_rendered_comments": [
+        "Reinstall the audio-3 level-4 vector $70 -> $12CC; this store does not modify code."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/exception-transfers.cnf",
+          "line": 45,
+          "text": "COMMENT $0013EC Reinstall the audio-3 level-4 vector $70 -> $12CC; this store does not modify code."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Install the level-4 vector address $12CC; this is a data write, not code modification."
+      ]
+    },
+    {
+      "address": 5110,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FIGHT SOUNDS: RESPOND TO CHANGED POSES",
+        "WHAT THE PLAYER SEES:",
+        "The movement and impact sounds accompany changes of fighter pose.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Three previous-pose bytes at $864 are compared with $67D.",
+        "Changed pose IDs and frame flags select sound-table entries;",
+        "$611 enables this service. This is not the music sequencer.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        9
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/fight-control.cnf",
+          "line": 73,
+          "text": "BANNER $0013F6 FIGHT SOUNDS: RESPOND TO CHANGED POSES"
+        },
+        {
+          "path": "disassembly/annotations/fight-control.cnf",
+          "line": 74,
+          "text": "BANNER $0013F6 WHAT THE PLAYER SEES:"
+        },
+        {
+          "path": "disassembly/annotations/fight-control.cnf",
+          "line": 75,
+          "text": "BANNER $0013F6   The movement and impact sounds accompany changes of fighter pose."
+        },
+        {
+          "path": "disassembly/annotations/fight-control.cnf",
+          "line": 76,
+          "text": "BANNER $0013F6 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/fight-control.cnf",
+          "line": 77,
+          "text": "BANNER $0013F6   Three previous-pose bytes at $864 are compared with $67D."
+        },
+        {
+          "path": "disassembly/annotations/fight-control.cnf",
+          "line": 78,
+          "text": "BANNER $0013F6   Changed pose IDs and frame flags select sound-table entries;"
+        },
+        {
+          "path": "disassembly/annotations/fight-control.cnf",
+          "line": 79,
+          "text": "BANNER $0013F6   $611 enables this service. This is not the music sequencer."
+        }
+      ],
+      "new_banner": [
+        "DISPATCH FIGHTER POSE SOUNDS",
+        "When effects are enabled, visit fighter slots 2, 1 and 0.",
+        "Only a changed visible pose is sent to the pose-sound tables.",
+        "All three fighters share one immediate effect choice and one delayed pair."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5136,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "POSE HISTORY AND SHARED EFFECT SELECTION",
+        "WHAT THE PLAYER SEES:",
+        "Changed poses can choose an immediate effect and a separate",
+        "delayed request; the two winners may be different fighters.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Enabled dispatch visits slots 2,1,0, storing each previous",
+        "pose before testing change. Disabled dispatch does not update",
+        "that history. A positive signed delay stores count before ID;",
+        "a nonnegative immediate ID independently replaces the choice.",
+        "The final slot byte is $FF. Helper indexing relies on D1's",
+        "high byte being zero, established by the dispatcher's CLR.W.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 82,
+          "text": "BANNER $001410 POSE HISTORY AND SHARED EFFECT SELECTION"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 83,
+          "text": "BANNER $001410 WHAT THE PLAYER SEES:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 84,
+          "text": "BANNER $001410   Changed poses can choose an immediate effect and a separate"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 85,
+          "text": "BANNER $001410   delayed request; the two winners may be different fighters."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 86,
+          "text": "BANNER $001410 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 87,
+          "text": "BANNER $001410   Enabled dispatch visits slots 2,1,0, storing each previous"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 88,
+          "text": "BANNER $001410   pose before testing change. Disabled dispatch does not update"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 89,
+          "text": "BANNER $001410   that history. A positive signed delay stores count before ID;"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 90,
+          "text": "BANNER $001410   a nonnegative immediate ID independently replaces the choice."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 91,
+          "text": "BANNER $001410   The final slot byte is $FF. Helper indexing relies on D1's"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 92,
+          "text": "BANNER $001410   high byte being zero, established by the dispatcher's CLR.W."
+        }
+      ],
+      "new_banner": [
+        "CHECK ONE FIGHTER FOR A POSE CHANGE",
+        "Compare current pose with the saved sound pose, then save the current pose.",
+        "On a change, copy the current frame flags and run the table selector."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5158,
+      "old_rendered_comments": [
+        "Remember the current pose even when later tests select no effect."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 70,
+          "text": "COMMENT $001426 Remember the current pose even when later tests select no effect."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Save the pose before testing whether that pose selects a sound."
+      ]
+    },
+    {
+      "address": 5196,
+      "old_rendered_comments": [
+        "Slots 2,1,0: the last nonnegative immediate ID wins this single request."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 71,
+          "text": "COMMENT $00144C Slots 2,1,0: the last nonnegative immediate ID wins this single request."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Slots are visited 2, 1, 0. The last nonnegative immediate ID wins."
+      ]
+    },
+    {
+      "address": 5212,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "SEVENTEEN POSES AND SEVEN PARALLEL SOUND-CONTROL ARRAYS",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "A changed fighter pose can request an immediate effect,",
+        "a delayed effect, both, or neither, according to contact",
+        "state and animation flags. A request can be overwritten.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eight byte arrays each have 17 entries in this pose order.",
+        "The seven parallel arrays hold movement ID/delay/later ID,",
+        "contact ID/delay/later ID, and reaction ID. $FF is negative:",
+        "it does not select an immediate ID or schedule a delay.",
+        "Positive delays update the shared $86E/$86F latch before",
+        "the immediate ID is checked. Slots are visited 2,1,0;",
+        "final immediate and delayed choices can be from different",
+        "fighters. Two zero alignment bytes follow at $14E4.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        16
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 28,
+          "text": "BANNER $00145C SEVENTEEN POSES AND SEVEN PARALLEL SOUND-CONTROL ARRAYS"
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 29,
+          "text": "BANNER $00145C WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 30,
+          "text": "BANNER $00145C   A changed fighter pose can request an immediate effect,"
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 31,
+          "text": "BANNER $00145C   a delayed effect, both, or neither, according to contact"
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 32,
+          "text": "BANNER $00145C   state and animation flags. A request can be overwritten."
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 33,
+          "text": "BANNER $00145C HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 34,
+          "text": "BANNER $00145C   Eight byte arrays each have 17 entries in this pose order."
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 35,
+          "text": "BANNER $00145C   The seven parallel arrays hold movement ID/delay/later ID,"
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 36,
+          "text": "BANNER $00145C   contact ID/delay/later ID, and reaction ID. $FF is negative:"
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 37,
+          "text": "BANNER $00145C   it does not select an immediate ID or schedule a delay."
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 38,
+          "text": "BANNER $00145C   Positive delays update the shared $86E/$86F latch before"
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 39,
+          "text": "BANNER $00145C   the immediate ID is checked. Slots are visited 2,1,0;"
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 40,
+          "text": "BANNER $00145C   final immediate and delayed choices can be from different"
+        },
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 41,
+          "text": "BANNER $00145C   fighters. Two zero alignment bytes follow at $14E4."
+        }
+      ],
+      "new_banner": [
+        "POSE-SOUND TABLES: 17 ROWS",
+        "One pose-ID array indexes seven parallel byte arrays:",
+        "movement ID/delay/delayed ID, contact ID/delay/delayed ID,",
+        "and reaction ID. Negative IDs mean no selection.",
+        "Only a positive delay replaces the one shared delayed-effect pair."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5350,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "CHOOSE SOUNDS FROM POSE AND CONTACT STATE",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Movement, contact and reaction poses can produce different",
+        "effects, sometimes followed by a delayed second sound.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Seventeen pose IDs index parallel byte tables. HitThisPass",
+        "selects contact tables; otherwise HitClasses selects the",
+        "reaction table. The remaining path requires frame bits $4D.",
+        "Negative sound IDs mean no selection; positive delay bytes",
+        "update the shared $86E/$86F delayed-effect latch. This is",
+        "not one independent audio channel per fighter.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 161,
+          "text": "BANNER $0014E6 CHOOSE SOUNDS FROM POSE AND CONTACT STATE"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 162,
+          "text": "BANNER $0014E6 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 163,
+          "text": "BANNER $0014E6   Movement, contact and reaction poses can produce different"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 164,
+          "text": "BANNER $0014E6   effects, sometimes followed by a delayed second sound."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 165,
+          "text": "BANNER $0014E6 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 166,
+          "text": "BANNER $0014E6   Seventeen pose IDs index parallel byte tables. HitThisPass"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 167,
+          "text": "BANNER $0014E6   selects contact tables; otherwise HitClasses selects the"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 168,
+          "text": "BANNER $0014E6   reaction table. The remaining path requires frame bits $4D."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 169,
+          "text": "BANNER $0014E6   Negative sound IDs mean no selection; positive delay bytes"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 170,
+          "text": "BANNER $0014E6   update the shared $86E/$86F delayed-effect latch. This is"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 171,
+          "text": "BANNER $0014E6   not one independent audio channel per fighter."
+        }
+      ],
+      "new_banner": [
+        "SELECT SOUND DATA FOR ONE CHANGED POSE",
+        "Find the pose among 17 rows. A hit made by this fighter uses contact data.",
+        "Otherwise a nonzero hit class uses reaction data. The remaining path",
+        "requires any frame bit in mask $4D and uses movement data.",
+        "An immediate ID and a delayed pair are separate results."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5382,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "FighterHitThisPass selects the contact-sound arrays for the attacker."
+      ]
+    },
+    {
+      "address": 5422,
+      "old_rendered_comments": [
+        "Positive delay is assigned before checking whether the immediate ID is negative."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 72,
+          "text": "COMMENT $00152E Positive delay is assigned before checking whether the immediate ID is negative."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A positive delay replaces the shared delayed pair before the immediate-ID test."
+      ]
+    },
+    {
+      "address": 5442,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "A target already in a hit class uses the reaction-sound array."
+      ]
+    },
+    {
+      "address": 5468,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "With no contact or reaction, test the current animation-frame flags."
+      ]
+    },
+    {
+      "address": 5472,
+      "old_rendered_comments": [
+        "Any selected bit suffices: (frame flags AND $4D) must be nonzero."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 73,
+          "text": "COMMENT $001560 Any selected bit suffices: (frame flags AND $4D) must be nonzero."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Mask $4D means any of priority, reversible, hold or threat is enough."
+      ]
+    },
+    {
+      "address": 5504,
+      "old_rendered_comments": [
+        "This delay can come from a different fighter than the final immediate ID."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 74,
+          "text": "COMMENT $001580 This delay can come from a different fighter than the final immediate ID."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "This delayed pair can come from a different fighter than the final immediate ID."
+      ]
+    },
+    {
+      "address": 5530,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "REQUEST A SOUND EFFECT",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Gameplay can ask for an effect from the foreground loop",
+        "or from services executing inside the VBlank handler.",
+        "HOW THE DATA IS REPRESENTED:",
+        "D1.W is masked to five bits and IDs 18..31 are rejected.",
+        "SoundEffectsEnabled gates requests. InVBlankService chooses",
+        "one of two single-entry ID/pending latches. Repeated calls",
+        "overwrite that latch; these are not FIFO queues.",
+        "------------------------------------------------------------------------------",
+        "Only D1.W is masked; D1's upper word is retained. BGE compares a byte already limited to 0..31."
+      ],
+      "old_label_offsets": [
+        11
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 173,
+          "text": "BANNER $00159A REQUEST A SOUND EFFECT"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 174,
+          "text": "BANNER $00159A WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 175,
+          "text": "BANNER $00159A   Gameplay can ask for an effect from the foreground loop"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 176,
+          "text": "BANNER $00159A   or from services executing inside the VBlank handler."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 177,
+          "text": "BANNER $00159A HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 178,
+          "text": "BANNER $00159A   D1.W is masked to five bits and IDs 18..31 are rejected."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 179,
+          "text": "BANNER $00159A   SoundEffectsEnabled gates requests. InVBlankService chooses"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 180,
+          "text": "BANNER $00159A   one of two single-entry ID/pending latches. Repeated calls"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 181,
+          "text": "BANNER $00159A   overwrite that latch; these are not FIFO queues."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 95,
+          "text": "COMMENT $00159A Only D1.W is masked; D1's upper word is retained. BGE compares a byte already limited to 0..31."
+        }
+      ],
+      "new_banner": [
+        "REQUEST ONE SAMPLED EFFECT",
+        "Mask D1.W to five bits, reject IDs 18..31, and require effects enabled.",
+        "Foreground code and VBlank code use separate one-entry latches.",
+        "A later request overwrites the selected latch; neither latch is a queue.",
+        "Rejected input leaves any earlier pending request unchanged."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5550,
+      "old_rendered_comments": [
+        "Any nonzero byte selects the interrupt-side latch; the value need not equal one."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 96,
+          "text": "COMMENT $0015AE Any nonzero byte selects the interrupt-side latch; the value need not equal one."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Any nonzero InVBlankService value selects the interrupt-side latch."
+      ]
+    },
+    {
+      "address": 5558,
+      "old_rendered_comments": [
+        "Store interrupt ID WORD before pending WORD 1; these are separate instructions, not an atomic pair."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 97,
+          "text": "COMMENT $0015B6 Store interrupt ID WORD before pending WORD 1; these are separate instructions, not an atomic pair."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Store interrupt-side ID first, then its pending word. The pair is not atomic."
+      ]
+    },
+    {
+      "address": 5576,
+      "old_rendered_comments": [
+        "Store main ID WORD before pending WORD 1; rejection never clears an earlier request."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 98,
+          "text": "COMMENT $0015C8 Store main ID WORD before pending WORD 1; rejection never clears an earlier request."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Store foreground ID first, then its pending word. This overwrites one slot."
+      ]
+    },
+    {
+      "address": 5606,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "PROMOTE ONE PENDING EFFECT AT VBLANK",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "A pending effect reserves audio channel 3 for a later",
+        "Copper phase to program and start.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The main-loop latch has priority over the interrupt latch.",
+        "Copy the tested pending WORD verbatim into active pending,",
+        "including zero. With neither request pending, active pending",
+        "becomes zero; active ID and owner remain. A selected request clears",
+        "its pending word, copies its ID and sets owner $94E to $FFFF,",
+        "then clears interrupt enable before DMA. Both source IDs,",
+        "unselected pending, phase, countdown and delayed pair remain.",
+        "An interrupt-side request created later in this VBlank",
+        "remains queued for a subsequent promotion.",
+        "------------------------------------------------------------------------------",
+        "Unconditionally overwrite active pending with the main word before testing it; noncanonical nonzero pending values are copied verbatim."
+      ],
+      "old_label_offsets": [
+        16
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 183,
+          "text": "BANNER $0015E6 PROMOTE ONE PENDING EFFECT AT VBLANK"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 184,
+          "text": "BANNER $0015E6 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 185,
+          "text": "BANNER $0015E6   A pending effect reserves audio channel 3 for a later"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 186,
+          "text": "BANNER $0015E6   Copper phase to program and start."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 187,
+          "text": "BANNER $0015E6 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 188,
+          "text": "BANNER $0015E6   The main-loop latch has priority over the interrupt latch."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 189,
+          "text": "BANNER $0015E6   Copy the tested pending WORD verbatim into active pending,"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 190,
+          "text": "BANNER $0015E6   including zero. With neither request pending, active pending"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 191,
+          "text": "BANNER $0015E6   becomes zero; active ID and owner remain. A selected request clears"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 192,
+          "text": "BANNER $0015E6   its pending word, copies its ID and sets owner $94E to $FFFF,"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 193,
+          "text": "BANNER $0015E6   then clears interrupt enable before DMA. Both source IDs,"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 194,
+          "text": "BANNER $0015E6   unselected pending, phase, countdown and delayed pair remain."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 195,
+          "text": "BANNER $0015E6   An interrupt-side request created later in this VBlank"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 196,
+          "text": "BANNER $0015E6   remains queued for a subsequent promotion."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 99,
+          "text": "COMMENT $0015E6 Unconditionally overwrite active pending with the main word before testing it; noncanonical nonzero pending values are copied verbatim."
+        }
+      ],
+      "new_banner": [
+        "PROMOTE AT MOST ONE PENDING EFFECT",
+        "The foreground latch has priority. If it is empty, try the VBlank latch.",
+        "Copy the chosen ID to active state, clear that pending word, and mark",
+        "audio channel 3 as effect-owned. Then clear AUD3 interrupt and DMA bits.",
+        "With neither request, active pending becomes zero but other state remains."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5652,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FOREGROUND LATCH EMPTY: TRY THE INTERRUPT LATCH",
+        "WHAT THE PLAYER SEES:",
+        "Foreground requests take precedence over effects queued by",
+        "VBlank services. A later interrupt request can remain pending.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Main pending was zero. Copy interrupt pending to active,",
+        "including zero. A selected latch is cleared before copying",
+        "its ID; both source IDs remain stored. If neither is pending,",
+        "active pending becomes zero while active ID and owner remain.",
+        "Promotion never changes phase, completion count or delay pair.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        12
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 101,
+          "text": "BANNER $001614 FOREGROUND LATCH EMPTY: TRY THE INTERRUPT LATCH"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 102,
+          "text": "BANNER $001614 WHAT THE PLAYER SEES:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 103,
+          "text": "BANNER $001614   Foreground requests take precedence over effects queued by"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 104,
+          "text": "BANNER $001614   VBlank services. A later interrupt request can remain pending."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 105,
+          "text": "BANNER $001614 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 106,
+          "text": "BANNER $001614   Main pending was zero. Copy interrupt pending to active,"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 107,
+          "text": "BANNER $001614   including zero. A selected latch is cleared before copying"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 108,
+          "text": "BANNER $001614   its ID; both source IDs remain stored. If neither is pending,"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 109,
+          "text": "BANNER $001614   active pending becomes zero while active ID and owner remain."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 110,
+          "text": "BANNER $001614   Promotion never changes phase, completion count or delay pair."
+        }
+      ],
+      "new_banner": [
+        "FOREGROUND LATCH EMPTY: TRY THE VBLANK LATCH",
+        "A pending VBlank request is promoted exactly like a foreground request.",
+        "An unselected request remains pending for a later VBlank."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5676,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "PROGRAM A RETAIL PCM EFFECT ON AUDIO CHANNEL 3",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "The selected sampled effect plays with pitch variation",
+        "depending on the current game mode and random/tick state.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eighteen valid IDs index two longword offset tables at",
+        "$342CA/$3434A; both reserve 32 slots. Add base $343CA to",
+        "the start offset. End-minus-start is converted into the",
+        "exact even word count written to AUD3LEN. AUD3VOL is 64.",
+        "Mode 7 uses period $166. Mode 5 uses $1A4-2*byte[$69C]",
+        "plus tick&7. Other modes use $13A+(random&63)+(random&15).",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 198,
+          "text": "BANNER $00162C PROGRAM A RETAIL PCM EFFECT ON AUDIO CHANNEL 3"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 199,
+          "text": "BANNER $00162C WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 200,
+          "text": "BANNER $00162C   The selected sampled effect plays with pitch variation"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 201,
+          "text": "BANNER $00162C   depending on the current game mode and random/tick state."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 202,
+          "text": "BANNER $00162C HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 203,
+          "text": "BANNER $00162C   Eighteen valid IDs index two longword offset tables at"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 204,
+          "text": "BANNER $00162C   $342CA/$3434A; both reserve 32 slots. Add base $343CA to"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 205,
+          "text": "BANNER $00162C   the start offset. End-minus-start is converted into the"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 206,
+          "text": "BANNER $00162C   exact even word count written to AUD3LEN. AUD3VOL is 64."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 207,
+          "text": "BANNER $00162C   Mode 7 uses period $166. Mode 5 uses $1A4-2*byte[$69C]"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 208,
+          "text": "BANNER $00162C   plus tick&7. Other modes use $13A+(random&63)+(random&15)."
+        }
+      ],
+      "new_banner": [
+        "PROGRAM THE ACTIVE PCM EFFECT ON AUDIO CHANNEL 3",
+        "IDs 0..17 select start/end offsets in the effect sample bank.",
+        "Convert the byte extent to an even word count, choose a period from",
+        "game mode and random/tick state, write volume 64, then enable AUD3",
+        "interrupts and DMA. The numeric effect ID is not an audible name."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5692,
+      "old_rendered_comments": [
+        "An invalid masked ID clears active pending, then main pending.",
+        "Retain interrupt pending/ID, active ID, ownership, phase and countdown;",
+        "this rejection writes no audio hardware."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 59,
+          "text": "COMMENT $00163C An invalid masked ID clears active pending, then main pending."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 60,
+          "text": "COMMENT $00163C Retain interrupt pending/ID, active ID, ownership, phase and countdown;"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 61,
+          "text": "COMMENT $00163C this rejection writes no audio hardware."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "An invalid masked ID clears active pending and main pending only.",
+        "It writes no audio register and leaves the VBlank latch available."
+      ]
+    },
+    {
+      "address": 5704,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "ACCEPTED EFFECT: PROGRAM REGISTERS IN PRESERVED ORDER",
+        "WHAT THE PLAYER SEES:",
+        "The chosen numeric sample receives mode-dependent pitch.",
+        "A repeated programming call can consume two more random bytes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Write LONG sample address, WORD length, WORD period, WORD",
+        "volume 64, INTENA WORD $8400, then DMACON WORD $8208.",
+        "Length uses long subtraction, low-word LSR, then long $7FFE",
+        "mask. Mode 7 uses 358; mode 5 wraps 420-2*count+(tick&7)",
+        "as a WORD. Other modes call RetailRandomByte twice in order.",
+        "Valid programming retains all request/ownership state.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 113,
+          "text": "BANNER $001648 ACCEPTED EFFECT: PROGRAM REGISTERS IN PRESERVED ORDER"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 114,
+          "text": "BANNER $001648 WHAT THE PLAYER SEES:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 115,
+          "text": "BANNER $001648   The chosen numeric sample receives mode-dependent pitch."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 116,
+          "text": "BANNER $001648   A repeated programming call can consume two more random bytes."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 117,
+          "text": "BANNER $001648 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 118,
+          "text": "BANNER $001648   Write LONG sample address, WORD length, WORD period, WORD"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 119,
+          "text": "BANNER $001648   volume 64, INTENA WORD $8400, then DMACON WORD $8208."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 120,
+          "text": "BANNER $001648   Length uses long subtraction, low-word LSR, then long $7FFE"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 121,
+          "text": "BANNER $001648   mask. Mode 7 uses 358; mode 5 wraps 420-2*count+(tick&7)"
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 122,
+          "text": "BANNER $001648   as a WORD. Other modes call RetailRandomByte twice in order."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 123,
+          "text": "BANNER $001648   Valid programming retains all request/ownership state."
+        }
+      ],
+      "new_banner": [
+        "WRITE SAMPLE ADDRESS, LENGTH, PERIOD AND VOLUME",
+        "Start/end offsets are relative to EffectSampleData.",
+        "The source keeps the original even-address and even-word-length rules.",
+        "Mode 7 uses a fixed period; mode 5 uses bonus count and tick;",
+        "other modes consume two random bytes."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 5754,
+      "old_rendered_comments": [
+        "IDs $01,$0B,$0C,$0E,$0F lose two tail bytes each; all other extents are exact."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-samples.cnf",
+          "line": 76,
+          "text": "COMMENT $00167A IDs $01,$0B,$0C,$0E,$0F lose two tail bytes each; all other extents are exact."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Five IDs lose two stored tail bytes because of the original word-length rule."
+      ]
+    },
+    {
+      "address": 5788,
+      "old_rendered_comments": [
+        "CLR.W zero-extends the spawn-count byte within D0.W; counts 211..255 can produce wrapped period words, without an ordinary-reachability claim."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 125,
+          "text": "COMMENT $00169C CLR.W zero-extends the spawn-count byte within D0.W; counts 211..255 can produce wrapped period words, without an ordinary-reachability claim."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Zero-extend BonusSpawnCount before computing the mode-5 period word."
+      ]
+    },
+    {
+      "address": 5842,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "Write the selected period and volume 64 to AUD3."
+      ]
+    },
+    {
+      "address": 5856,
+      "old_rendered_comments": [
+        "INTF_SETCLR+INTF_AUD3 is $8400 and omits INTF_INTEN; the following DMA command includes DMAF_MASTER.",
+        "$8400 sets only AUD3 interrupt enable, not master INTEN; the later $8208 DMA word sets master DMA and AUD3 DMA."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-operands.cnf",
+          "line": 7,
+          "text": "COMMENT $0016E0 INTF_SETCLR+INTF_AUD3 is $8400 and omits INTF_INTEN; the following DMA command includes DMAF_MASTER."
+        },
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 126,
+          "text": "COMMENT $0016E0 $8400 sets only AUD3 interrupt enable, not master INTEN; the later $8208 DMA word sets master DMA and AUD3 DMA."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "$8400 enables the AUD3 interrupt bit; $8208 enables master DMA and AUD3 DMA."
+      ]
+    },
+    {
+      "address": 5872,
+      "old_rendered_comments": [
+        "Programmer uses D1-D4/A6; D0 is also used outside mode 7. It does not preserve the caller's general register set itself."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/effect-runtime-contracts.cnf",
+          "line": 127,
+          "text": "COMMENT $0016F0 Programmer uses D1-D4/A6; D0 is also used outside mode 7. It does not preserve the caller's general register set itself."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Scratch registers are D0-D4 and A6. This routine does not save them."
+      ]
+    },
+    {
+      "address": 53892,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "FOUR MUSIC VOICES AND EFFECT-CHANNEL ARBITRATION",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Four voices advance through music scripts; a gameplay",
+        "effect can temporarily take over the fourth audio channel.",
+        "HOW THE DATA IS REPRESENTED:",
+        "State bases are $D5D4,$D612,$D650,$D68E, spaced 62 bytes.",
+        "A0 selects state, A2 selects AUDx registers, D1.W is the DMA",
+        "enable word and D5.W the disable mask. While $94E is set,",
+        "voice 3 still advances; its sample address, length, period",
+        "and volume stores through A2 go to RAM $FAF4. Absolute",
+        "DMACON stores remain: $8200 sets master enable only;",
+        "$0000 clears no bits. The channel-3 bit is removed.",
+        "Handback selects the real A2 base, with no dummy-block copy",
+        "or automatic sample/DMA restart. Calls use scratch",
+        "registers; the outer VBlank handler preserves them.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        17
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 224,
+          "text": "BANNER $00D284 FOUR MUSIC VOICES AND EFFECT-CHANNEL ARBITRATION"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 225,
+          "text": "BANNER $00D284 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 226,
+          "text": "BANNER $00D284   Four voices advance through music scripts; a gameplay"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 227,
+          "text": "BANNER $00D284   effect can temporarily take over the fourth audio channel."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 228,
+          "text": "BANNER $00D284 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 229,
+          "text": "BANNER $00D284   State bases are $D5D4,$D612,$D650,$D68E, spaced 62 bytes."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 230,
+          "text": "BANNER $00D284   A0 selects state, A2 selects AUDx registers, D1.W is the DMA"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 231,
+          "text": "BANNER $00D284   enable word and D5.W the disable mask. While $94E is set,"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 232,
+          "text": "BANNER $00D284   voice 3 still advances; its sample address, length, period"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 233,
+          "text": "BANNER $00D284   and volume stores through A2 go to RAM $FAF4. Absolute"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 234,
+          "text": "BANNER $00D284   DMACON stores remain: $8200 sets master enable only;"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 235,
+          "text": "BANNER $00D284   $0000 clears no bits. The channel-3 bit is removed."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 236,
+          "text": "BANNER $00D284   Handback selects the real A2 base, with no dummy-block copy"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 237,
+          "text": "BANNER $00D284   or automatic sample/DMA restart. Calls use scratch"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 238,
+          "text": "BANNER $00D284   registers; the outer VBlank handler preserves them."
+        }
+      ],
+      "new_banner": [
+        "STEP THE FOUR MUSIC VOICES",
+        "Select one 62-byte state record and one hardware audio channel at a time.",
+        "D1.W is the DMA-enable command; D5.W is the matching DMA-clear mask.",
+        "When a sampled effect owns AUD3, voice 3 still advances in software,",
+        "but its address, length, period and volume writes go to dummy RAM."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 53990,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "CHANNEL THREE: REDIRECT AUDIO FIELDS, KEEP THE VOICE STATE",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "An effect can borrow the fourth audio channel while its music",
+        "event and envelope state continue to advance in software.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A2 becomes RAM $FAF4; sample address/length, period and volume",
+        "writes go there. D1=$8200 retains DMACON's master-enable bit,",
+        "while D5=0 clears no DMA bits. These DMACON stores still target",
+        "real hardware: only channel bit 3 has been removed from them.",
+        "Later handback selects AUD3 again; it does not copy the dummy",
+        "block or automatically reprogram/re-enable the current sample.",
+        "Only the subsequently selected duration/phase path makes writes.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        14
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 49,
+          "text": "BANNER $00D2E6 CHANNEL THREE: REDIRECT AUDIO FIELDS, KEEP THE VOICE STATE"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 50,
+          "text": "BANNER $00D2E6 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 51,
+          "text": "BANNER $00D2E6   An effect can borrow the fourth audio channel while its music"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 52,
+          "text": "BANNER $00D2E6   event and envelope state continue to advance in software."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 53,
+          "text": "BANNER $00D2E6 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 54,
+          "text": "BANNER $00D2E6   A2 becomes RAM $FAF4; sample address/length, period and volume"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 55,
+          "text": "BANNER $00D2E6   writes go there. D1=$8200 retains DMACON's master-enable bit,"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 56,
+          "text": "BANNER $00D2E6   while D5=0 clears no DMA bits. These DMACON stores still target"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 57,
+          "text": "BANNER $00D2E6   real hardware: only channel bit 3 has been removed from them."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 58,
+          "text": "BANNER $00D2E6   Later handback selects AUD3 again; it does not copy the dummy"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 59,
+          "text": "BANNER $00D2E6   block or automatically reprogram/re-enable the current sample."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 60,
+          "text": "BANNER $00D2E6   Only the subsequently selected duration/phase path makes writes."
+        }
+      ],
+      "new_banner": [
+        "ROUTE MUSIC VOICE 3 AWAY FROM AUD3 DURING AN EFFECT",
+        "Use the dummy register block at $FAF4 and remove channel bit 3 from",
+        "the DMA commands. The voice record continues to advance.",
+        "Returning ownership later selects real AUD3 again; no state is copied back",
+        "and no sample is restarted automatically."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 53996,
+      "old_rendered_comments": [
+        "Borrowed voice still sets the master bit in actual DMACON at note onset; channel bit 3 is untouched."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 61,
+          "text": "COMMENT $00D2EC Borrowed voice still sets the master bit in actual DMACON at note onset; channel bit 3 is untouched."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "$8200 still writes the real DMACON master-set bit, but not AUD3 DMA."
+      ]
+    },
+    {
+      "address": 54024,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "UPDATE ONE MUSIC VOICE",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Notes hold for script-defined durations, change volume,",
+        "slide in pitch and optionally alternate pitch offsets.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A0 points to mutable words and pointers: +2 duration,",
+        "+4 sample phase, +6 period, +8 slide mode, +16 modulation",
+        "phase, +18 envelope cursor and +22 event cursor. Nonzero",
+        "word +0 bypasses the voice. Sample attack and loop pointer/",
+        "length pairs reside at +38/+42 and +44/+48.",
+        "The code also copies word +62 to +60. Since bases are",
+        "only 62 bytes apart, do not assume isolated 64-byte structs.",
+        "------------------------------------------------------------------------------",
+        "NAMED MUSIC VOICE OFFSETS PRESERVE THE ORIGINAL RECORD ACCESSES",
+        "WHAT THE PLAYER HEARS:",
+        "Existing voice state controls duration, sample phase, period and envelopes.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The four established callers select 62-byte records and this body preserves A0.",
+        "MusicVoice constants are byte offsets, not absolute addresses or new routines.",
+        "Longword stores can cross field boundaries. +58/+60 remain unresolved words.",
+        "MusicVoiceSize in the two word copies reads the following record/bootstrap.",
+        "The original (A0) bypass test retains its shorter indirect addressing mode.",
+        "------------------------------------------------------------------------------",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        25
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 240,
+          "text": "BANNER $00D308 UPDATE ONE MUSIC VOICE"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 241,
+          "text": "BANNER $00D308 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 242,
+          "text": "BANNER $00D308   Notes hold for script-defined durations, change volume,"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 243,
+          "text": "BANNER $00D308   slide in pitch and optionally alternate pitch offsets."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 244,
+          "text": "BANNER $00D308 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 245,
+          "text": "BANNER $00D308   A0 points to mutable words and pointers: +2 duration,"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 246,
+          "text": "BANNER $00D308   +4 sample phase, +6 period, +8 slide mode, +16 modulation"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 247,
+          "text": "BANNER $00D308   phase, +18 envelope cursor and +22 event cursor. Nonzero"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 248,
+          "text": "BANNER $00D308   word +0 bypasses the voice. Sample attack and loop pointer/"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 249,
+          "text": "BANNER $00D308   length pairs reside at +38/+42 and +44/+48."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 250,
+          "text": "BANNER $00D308   The code also copies word +62 to +60. Since bases are"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 251,
+          "text": "BANNER $00D308   only 62 bytes apart, do not assume isolated 64-byte structs."
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 3,
+          "text": "BANNER $00D308 ------------------------------------------------------------------------------"
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 4,
+          "text": "BANNER $00D308 NAMED MUSIC VOICE OFFSETS PRESERVE THE ORIGINAL RECORD ACCESSES"
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 5,
+          "text": "BANNER $00D308 WHAT THE PLAYER HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 6,
+          "text": "BANNER $00D308 Existing voice state controls duration, sample phase, period and envelopes."
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 7,
+          "text": "BANNER $00D308 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 8,
+          "text": "BANNER $00D308 The four established callers select 62-byte records and this body preserves A0."
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 9,
+          "text": "BANNER $00D308 MusicVoice constants are byte offsets, not absolute addresses or new routines."
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 10,
+          "text": "BANNER $00D308 Longword stores can cross field boundaries. +58/+60 remain unresolved words."
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 11,
+          "text": "BANNER $00D308 MusicVoiceSize in the two word copies reads the following record/bootstrap."
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 12,
+          "text": "BANNER $00D308 The original (A0) bypass test retains its shorter indirect addressing mode."
+        },
+        {
+          "path": "disassembly/annotations/music-fields.cnf",
+          "line": 13,
+          "text": "BANNER $00D308 ------------------------------------------------------------------------------"
+        }
+      ],
+      "new_banner": [
+        "STEP ONE MUSIC VOICE",
+        "A0 points to a 62-byte voice record. A2 points to AUDx registers or",
+        "the voice-3 dummy block. D1/D5 carry this channel's DMA commands.",
+        "A nonzero bypass word returns. Otherwise duration chooses event decode,",
+        "note finish, attack-to-loop switch, or an ordinary continuing update.",
+        "Pitch slide, modulation and volume envelope are separate later stages."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54032,
+      "old_rendered_comments": [
+        "Nonzero bypass returns without advancing the voice or writing audio.",
+        "The loaded bypass words are zero; no writer is identified in this player."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 549,
+          "text": "COMMENT $00D310 Nonzero bypass returns without advancing the voice or writing audio."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 550,
+          "text": "COMMENT $00D310 The loaded bypass words are zero; no writer is identified in this player."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A nonzero bypass word returns without advancing the voice or writing audio.",
+        "All four stored bypass words are zero; no writer is identified here."
+      ]
+    },
+    {
+      "address": 54034,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC DURATION AND SAMPLE-PHASE ORDER",
+        "Durations count eligible voice services, not a fixed wall-clock interval.",
+        "After the bypass test, duration 0 decodes an event; duration 1 finishes",
+        "the note before sample phase is examined. Only larger durations can",
+        "take phase 3's attack-to-loop switch.",
+        "Continuing, loop-switch and finish paths decrement duration, then apply",
+        "period slide, modulation and envelope in that order.",
+        "A new note/rest stores encodedDuration-1 and does not step pitch yet.",
+        "Encoded 1 skips the later finish path; encoded 2 finishes before a loop",
+        "is installed. Without outside state changes, encoded 0 wraps and",
+        "lasts 65536 eligible calls.",
+        "The loaded voice sequences use durations 6..288; the shorter and zero",
+        "cases describe the interpreter, not events in those sequences.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        15
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 552,
+          "text": "BANNER $00D312 MUSIC DURATION AND SAMPLE-PHASE ORDER"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 553,
+          "text": "BANNER $00D312 Durations count eligible voice services, not a fixed wall-clock interval."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 554,
+          "text": "BANNER $00D312 After the bypass test, duration 0 decodes an event; duration 1 finishes"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 555,
+          "text": "BANNER $00D312 the note before sample phase is examined. Only larger durations can"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 556,
+          "text": "BANNER $00D312 take phase 3's attack-to-loop switch."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 557,
+          "text": "BANNER $00D312 Continuing, loop-switch and finish paths decrement duration, then apply"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 558,
+          "text": "BANNER $00D312 period slide, modulation and envelope in that order."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 559,
+          "text": "BANNER $00D312 A new note/rest stores encodedDuration-1 and does not step pitch yet."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 560,
+          "text": "BANNER $00D312 Encoded 1 skips the later finish path; encoded 2 finishes before a loop"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 561,
+          "text": "BANNER $00D312 is installed. Without outside state changes, encoded 0 wraps and"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 562,
+          "text": "BANNER $00D312 lasts 65536 eligible calls."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 563,
+          "text": "BANNER $00D312 The loaded voice sequences use durations 6..288; the shorter and zero"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 564,
+          "text": "BANNER $00D312 cases describe the interpreter, not events in those sequences."
+        }
+      ],
+      "new_banner": [
+        "VOICE DURATION AND SAMPLE-PHASE ORDER",
+        "Duration 0 decodes the next event. Duration 1 finishes the note before",
+        "sample phase is tested. Only a larger duration can switch phase 3",
+        "from attack data to loop data. Continuing paths decrement duration,",
+        "then update slide, modulation and envelope.",
+        "Duration units are eligible voice services, not fixed wall-clock time."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54044,
+      "old_rendered_comments": [
+        "Duration one has priority over phase three; a two-unit note never programs its loop here."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 63,
+          "text": "COMMENT $00D31C Duration one has priority over phase three; a two-unit note never programs its loop here."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Duration 1 has priority over phase 3, so a two-unit note never installs its loop here."
+      ]
+    },
+    {
+      "address": 54102,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "PERIOD SLIDE: WORD WRAP AND ASYMMETRIC LIMIT EQUALITY",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Script parameters can change a voice's programmed period over",
+        "successive eligible updates; no note identity is inferred here.",
+        "HOW THE DATA IS REPRESENTED:",
+        "+8=0 disables sliding. Mode 1 adds +10; every other nonzero",
+        "mode subtracts it, modulo 65536. A nonzero +14 delay is merely",
+        "decremented; the first change requires a later update at zero.",
+        "Compare the candidate with +12 UNSIGNED. Addition continues",
+        "at candidate<=limit; subtraction continues only at candidate>limit.",
+        "Otherwise clamp to the limit and clear +8. Thus equality leaves",
+        "an additive slide active but ends a subtractive one. Word wrap",
+        "precedes the test and can bypass a mathematical crossing.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        15
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 65,
+          "text": "BANNER $00D356 PERIOD SLIDE: WORD WRAP AND ASYMMETRIC LIMIT EQUALITY"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 66,
+          "text": "BANNER $00D356 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 67,
+          "text": "BANNER $00D356   Script parameters can change a voice's programmed period over"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 68,
+          "text": "BANNER $00D356   successive eligible updates; no note identity is inferred here."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 69,
+          "text": "BANNER $00D356 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 70,
+          "text": "BANNER $00D356   +8=0 disables sliding. Mode 1 adds +10; every other nonzero"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 71,
+          "text": "BANNER $00D356   mode subtracts it, modulo 65536. A nonzero +14 delay is merely"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 72,
+          "text": "BANNER $00D356   decremented; the first change requires a later update at zero."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 73,
+          "text": "BANNER $00D356   Compare the candidate with +12 UNSIGNED. Addition continues"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 74,
+          "text": "BANNER $00D356   at candidate<=limit; subtraction continues only at candidate>limit."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 75,
+          "text": "BANNER $00D356   Otherwise clamp to the limit and clear +8. Thus equality leaves"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 76,
+          "text": "BANNER $00D356   an additive slide active but ends a subtractive one. Word wrap"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 77,
+          "text": "BANNER $00D356   precedes the test and can bypass a mathematical crossing."
+        }
+      ],
+      "new_banner": [
+        "APPLY A PERIOD SLIDE",
+        "Slide mode 0 is off. Mode 1 adds the step; every other nonzero mode",
+        "subtracts it. Word arithmetic wraps before an unsigned limit check.",
+        "On the stopping case, clamp to the limit and clear the slide mode."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54128,
+      "old_rendered_comments": [
+        "CMP computes limit-candidate; BCS continues only when the unsigned candidate is greater."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 79,
+          "text": "COMMENT $00D370 CMP computes limit-candidate; BCS continues only when the unsigned candidate is greater."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "For subtraction, equality clamps and stops; only a value above the limit continues."
+      ]
+    },
+    {
+      "address": 54140,
+      "old_rendered_comments": [
+        "BCC retains an additive slide at equality; it clears only after an unsigned overshoot."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 80,
+          "text": "COMMENT $00D37C BCC retains an additive slide at equality; it clears only after an unsigned overshoot."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "For addition, equality continues; only an unsigned overshoot clamps and stops."
+      ]
+    },
+    {
+      "address": 54146,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "Store the limit as the current period and disable the slide."
+      ]
+    },
+    {
+      "address": 54152,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "PITCH MODULATION USES THE SLIDE'S UPDATED PERIOD",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "A voice can alternate period changes while an independent slide",
+        "is active. These are software period writes, not measured pitch.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Phase +16=0 disables modulation. Nonzero countdown +50 decrements",
+        "without a step; at zero reload it from +52 and change the period.",
+        "Normal phases 1/2 subtract +56; phases 3/4 add +54, then wrap",
+        "to 1. Updates are reload+1 eligible pitch calls apart. Arithmetic",
+        "accumulates into +6 modulo 65536 after the slide; four normal",
+        "steps change it by 2*(add-subtract). Referenced payloads use",
+        "equal add/subtract steps. Note onset resets an active phase to 1",
+        "but retains countdown +50; rest does not reset either field.",
+        "MusicPeriodChanged is scratch for this voice update, not a",
+        "cumulative four-channel flag; slide plus modulation can make it 2.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        17
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 82,
+          "text": "BANNER $00D388 PITCH MODULATION USES THE SLIDE'S UPDATED PERIOD"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 83,
+          "text": "BANNER $00D388 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 84,
+          "text": "BANNER $00D388   A voice can alternate period changes while an independent slide"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 85,
+          "text": "BANNER $00D388   is active. These are software period writes, not measured pitch."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 86,
+          "text": "BANNER $00D388 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 87,
+          "text": "BANNER $00D388   Phase +16=0 disables modulation. Nonzero countdown +50 decrements"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 88,
+          "text": "BANNER $00D388   without a step; at zero reload it from +52 and change the period."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 89,
+          "text": "BANNER $00D388   Normal phases 1/2 subtract +56; phases 3/4 add +54, then wrap"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 90,
+          "text": "BANNER $00D388   to 1. Updates are reload+1 eligible pitch calls apart. Arithmetic"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 91,
+          "text": "BANNER $00D388   accumulates into +6 modulo 65536 after the slide; four normal"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 92,
+          "text": "BANNER $00D388   steps change it by 2*(add-subtract). Referenced payloads use"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 93,
+          "text": "BANNER $00D388   equal add/subtract steps. Note onset resets an active phase to 1"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 94,
+          "text": "BANNER $00D388   but retains countdown +50; rest does not reset either field."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 95,
+          "text": "BANNER $00D388   MusicPeriodChanged is scratch for this voice update, not a"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 96,
+          "text": "BANNER $00D388   cumulative four-channel flag; slide plus modulation can make it 2."
+        }
+      ],
+      "new_banner": [
+        "APPLY PITCH MODULATION AFTER THE SLIDE",
+        "Phase 0 is off. A nonzero countdown only decrements.",
+        "At zero, reload it and change the period: phases 1/2 subtract,",
+        "phases 3/4 add, then phase 5 wraps to 1.",
+        "The result accumulates in the same current-period word as the slide."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54168,
+      "old_rendered_comments": [
+        "A countdown of one becomes zero without a modulation step in this call."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 97,
+          "text": "COMMENT $00D398 A countdown of one becomes zero without a modulation step in this call."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A countdown of one becomes zero without changing the period on this call."
+      ]
+    },
+    {
+      "address": 54232,
+      "old_rendered_comments": [
+        "Only a phase increment that reaches five wraps to one; arbitrary larger phase words are not normalized."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 98,
+          "text": "COMMENT $00D3D8 Only a phase increment that reaches five wraps to one; arbitrary larger phase words are not normalized."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Only an increment that reaches phase 5 wraps to phase 1."
+      ]
+    },
+    {
+      "address": 54238,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "Write the new period only when slide or modulation marked it changed."
+      ]
+    },
+    {
+      "address": 54256,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "APPLY THE VOICE'S VOLUME ENVELOPE",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "The sample's loudness changes over the course of a note.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The envelope is a word stream. $00FF holds the preceding",
+        "value without advancing. Multiply by MusicVolumeScale,",
+        "shift the low word right four, mask with $7F, then write",
+        "AUDxVOL. EnableMusicPlayback initializes the scale to 15.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        10
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 253,
+          "text": "BANNER $00D3F0 APPLY THE VOICE'S VOLUME ENVELOPE"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 254,
+          "text": "BANNER $00D3F0 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 255,
+          "text": "BANNER $00D3F0   The sample's loudness changes over the course of a note."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 256,
+          "text": "BANNER $00D3F0 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 257,
+          "text": "BANNER $00D3F0   The envelope is a word stream. $00FF holds the preceding"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 258,
+          "text": "BANNER $00D3F0   value without advancing. Multiply by MusicVolumeScale,"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 259,
+          "text": "BANNER $00D3F0   shift the low word right four, mask with $7F, then write"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 260,
+          "text": "BANNER $00D3F0   AUDxVOL. EnableMusicPlayback initializes the scale to 15."
+        }
+      ],
+      "new_banner": [
+        "APPLY THE VOICE VOLUME ENVELOPE",
+        "The envelope is a word stream. Marker $00FF holds the previous value",
+        "without advancing the cursor. Otherwise consume the current word.",
+        "Multiply by MusicVolumeScale, take the scaled low-word bits,",
+        "and write the result to the channel volume register."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54260,
+      "old_rendered_comments": [
+        "This previous-word memory read occurs even when the following current word is not a hold marker."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 112,
+          "text": "COMMENT $00D3F4 This previous-word memory read occurs even when the following current word is not a hold marker."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Read the previous envelope word before checking for the hold marker."
+      ]
+    },
+    {
+      "address": 54278,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "ENVELOPE HOLD RETAINS A SOURCE VALUE, THEN RESCALES IT",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Volume follows each note's envelope; changing the global scale",
+        "can change the written volume even while the envelope is held.",
+        "HOW THE DATA IS REPRESENTED:",
+        "A1 is the cursor stored at state+18. Read word[A1-2] first; $00FF",
+        "retains that previous word and A1. Otherwise consume word[A1]",
+        "and advance two bytes. MULU uses unsigned words; LSR.W #4 and",
+        "ANDI.W $7F select product bits 4..10 for the volume write.",
+        "The upper product word remains in D0, so D0 is not a Boolean",
+        "or uniformly zero-extended volume return. At scale 15 the",
+        "referenced envelope values 0..64 produce register words 0..60.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        14
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 100,
+          "text": "BANNER $00D406 ENVELOPE HOLD RETAINS A SOURCE VALUE, THEN RESCALES IT"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 101,
+          "text": "BANNER $00D406 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 102,
+          "text": "BANNER $00D406   Volume follows each note's envelope; changing the global scale"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 103,
+          "text": "BANNER $00D406   can change the written volume even while the envelope is held."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 104,
+          "text": "BANNER $00D406 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 105,
+          "text": "BANNER $00D406   A1 is the cursor stored at state+18. Read word[A1-2] first; $00FF"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 106,
+          "text": "BANNER $00D406   retains that previous word and A1. Otherwise consume word[A1]"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 107,
+          "text": "BANNER $00D406   and advance two bytes. MULU uses unsigned words; LSR.W #4 and"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 108,
+          "text": "BANNER $00D406   ANDI.W $7F select product bits 4..10 for the volume write."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 109,
+          "text": "BANNER $00D406   The upper product word remains in D0, so D0 is not a Boolean"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 110,
+          "text": "BANNER $00D406   or uniformly zero-extended volume return. At scale 15 the"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 111,
+          "text": "BANNER $00D406   referenced envelope values 0..64 produce register words 0..60."
+        }
+      ],
+      "new_banner": [
+        "SCALE AND WRITE THE ENVELOPE VALUE",
+        "MULU uses unsigned words. Shift only D0.W right four and mask with $7F.",
+        "Store the possibly unchanged cursor, so a hold marker is tested again later."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54280,
+      "old_rendered_comments": [
+        "Only D0.W is shifted; its upper product word survives the following word-sized mask."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 113,
+          "text": "COMMENT $00D408 Only D0.W is shifted; its upper product word survives the following word-sized mask."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The word-sized shift and mask do not clear D0's upper product word."
+      ]
+    },
+    {
+      "address": 54296,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [
+        "START THE ATTACK PART OF A TWO-PART SAMPLE",
+        "Set sample phase 3, write attack address and length, enable this channel's",
+        "DMA bits, then apply the first envelope value."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54320,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [
+        "SWITCH FROM ATTACK DATA TO LOOP DATA",
+        "Write loop address and length, decrement duration, and set phase 1.",
+        "Then continue with pitch and envelope work. This path does not write",
+        "a new DMA-enable command."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54344,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "DECODE MUSIC NOTES AND CONTROL COMMANDS",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Music patterns select instruments, notes, rests, envelopes",
+        "and pitch effects without storing a recording of the song.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Event words greater than 100 are hardware periods followed",
+        "by a duration word. Smaller words enter an indexed jump",
+        "table: valid command offsets are 0,4,...,40, not ordinal",
+        "command numbers. The dispatcher does not scale the word.",
+        "Eleven longword handlers follow at $D4EE. The zero-envelope",
+        "data at $D4C2 and this pointer table must remain DATA.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 262,
+          "text": "BANNER $00D448 DECODE MUSIC NOTES AND CONTROL COMMANDS"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 263,
+          "text": "BANNER $00D448 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 264,
+          "text": "BANNER $00D448   Music patterns select instruments, notes, rests, envelopes"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 265,
+          "text": "BANNER $00D448   and pitch effects without storing a recording of the song."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 266,
+          "text": "BANNER $00D448 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 267,
+          "text": "BANNER $00D448   Event words greater than 100 are hardware periods followed"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 268,
+          "text": "BANNER $00D448   by a duration word. Smaller words enter an indexed jump"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 269,
+          "text": "BANNER $00D448   table: valid command offsets are 0,4,...,40, not ordinal"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 270,
+          "text": "BANNER $00D448   command numbers. The dispatcher does not scale the word."
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 271,
+          "text": "BANNER $00D448   Eleven longword handlers follow at $D4EE. The zero-envelope"
+        },
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 272,
+          "text": "BANNER $00D448   data at $D4C2 and this pointer table must remain DATA."
+        }
+      ],
+      "new_banner": [
+        "DECODE NOTES, RESTS AND MUSIC COMMANDS",
+        "Words above 100 are periods followed by a duration.",
+        "Words at or below 100 are treated as byte offsets into a command table.",
+        "The valid command offsets are $00,$04,...,$28; they are not command numbers.",
+        "Patterns therefore describe playback rather than storing recorded audio."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54354,
+      "old_rendered_comments": [
+        "This unsigned <=$64 command gate is weaker than the table's valid offsets $00..$28 by four."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 60,
+          "text": "COMMENT $00D452 This unsigned <=$64 command gate is weaker than the table's valid offsets $00..$28 by four."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The <=100 gate is wider than the valid command-table offsets and checks no alignment."
+      ]
+    },
+    {
+      "address": 54370,
+      "old_rendered_comments": [
+        "New note consumes its first duration unit immediately; no slide/modulation step occurs on this path."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 128,
+          "text": "COMMENT $00D462 New note consumes its first duration unit immediately; no slide/modulation step occurs on this path."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A new note stores encoded duration minus one and returns to onset handling.",
+        "It does not apply slide or modulation on this call."
+      ]
+    },
+    {
+      "address": 54384,
+      "old_rendered_comments": [
+        "Read beyond this record: +62 is the next voice's bypass word, or the",
+        "final sentinel at $D6CC. Destination +60 has no identified player read."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 566,
+          "text": "COMMENT $00D470 Read beyond this record: +62 is the next voice's bypass word, or the"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 567,
+          "text": "COMMENT $00D470 final sentinel at $D6CC. Destination +60 has no identified player read."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Copy word +62 to unresolved word +60. The source is the next voice's",
+        "bypass word, or the final zero sentinel. No reader of +60 is identified."
+      ]
+    },
+    {
+      "address": 54398,
+      "old_rendered_comments": [
+        "Reset only the active modulation phase; countdown +50 and slide delay +14 are retained."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 129,
+          "text": "COMMENT $00D47E Reset only the active modulation phase; countdown +50 and slide delay +14 are retained."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Reset an active modulation phase to 1. Keep its countdown and the slide delay."
+      ]
+    },
+    {
+      "address": 54404,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "NOTE ONSET SELECTS DIRECT OR ATTACK/LOOP SAMPLE HANDLING",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "A note selects a new period and restarts its envelope; some",
+        "descriptors also provide separate initial and repeated sample data.",
+        "HOW THE DATA IS REPRESENTED:",
+        "The period write, duration-1, committed event cursor, envelope",
+        "reset and original +62-to-+60 copy have already occurred. If",
+        "sample mode +4 is zero, just write D1 to DMACON and the envelope.",
+        "Otherwise set phase 3, write attack address/length, write D1 to",
+        "DMACON, then apply the first envelope word. A later eligible",
+        "phase-3 call with duration>1 writes loop address/length, sets",
+        "phase 1 and performs pitch/envelope work; it writes no DMA enable.",
+        "These are CPU programming stages, not sample-completion callbacks.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        15
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 115,
+          "text": "BANNER $00D484 NOTE ONSET SELECTS DIRECT OR ATTACK/LOOP SAMPLE HANDLING"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 116,
+          "text": "BANNER $00D484 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 117,
+          "text": "BANNER $00D484   A note selects a new period and restarts its envelope; some"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 118,
+          "text": "BANNER $00D484   descriptors also provide separate initial and repeated sample data."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 119,
+          "text": "BANNER $00D484 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 120,
+          "text": "BANNER $00D484   The period write, duration-1, committed event cursor, envelope"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 121,
+          "text": "BANNER $00D484   reset and original +62-to-+60 copy have already occurred. If"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 122,
+          "text": "BANNER $00D484   sample mode +4 is zero, just write D1 to DMACON and the envelope."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 123,
+          "text": "BANNER $00D484   Otherwise set phase 3, write attack address/length, write D1 to"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 124,
+          "text": "BANNER $00D484   DMACON, then apply the first envelope word. A later eligible"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 125,
+          "text": "BANNER $00D484   phase-3 call with duration>1 writes loop address/length, sets"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 126,
+          "text": "BANNER $00D484   phase 1 and performs pitch/envelope work; it writes no DMA enable."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 127,
+          "text": "BANNER $00D484   These are CPU programming stages, not sample-completion callbacks."
+        }
+      ],
+      "new_banner": [
+        "START A NOTE WITH DIRECT OR ATTACK/LOOP SAMPLE DATA",
+        "Mode 0 enables DMA and applies the envelope to the sample already loaded.",
+        "A nonzero mode starts attack data at phase 3. A later service with",
+        "duration greater than one installs the loop data.",
+        "These are CPU programming stages, not sample-completion callbacks."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54426,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [
+        "DECODE A REST EVENT",
+        "Store duration minus one, commit the event cursor, restart the envelope,",
+        "perform the same +62-to-+60 unresolved copy, and write volume zero.",
+        "A rest does not disable DMA or clear slide/modulation state."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54444,
+      "old_rendered_comments": [
+        "Rest setup makes the same +62-to-+60 copy; it is not a proven inter-voice musical control."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 436,
+          "text": "COMMENT $00D4AC Rest setup makes the same +62-to-+60 copy; it is not a proven inter-voice musical control."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "This is the same unresolved following-record copy used by note onset."
+      ]
+    },
+    {
+      "address": 54450,
+      "old_rendered_comments": [
+        "Rest writes zero volume, not a DMA disable; sample phase, slide and modulation fields remain in place."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 130,
+          "text": "COMMENT $00D4B2 Rest writes zero volume, not a DMA disable; sample phase, slide and modulation fields remain in place."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Mute the channel by volume only; DMA and sample-phase fields remain."
+      ]
+    },
+    {
+      "address": 54490,
+      "old_rendered_comments": [
+        "Even the finishing call runs pitch and envelope updates after duration reaches zero."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 131,
+          "text": "COMMENT $00D4DA Even the finishing call runs pitch and envelope updates after duration reaches zero."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The finishing service decrements duration to zero, then still updates pitch and envelope."
+      ]
+    },
+    {
+      "address": 54498,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC COMMAND DISPATCH",
+        "The event word is a byte offset into eleven longword handler pointers.",
+        "The decoder admits words through 100; this dispatcher does not check",
+        "four-byte alignment or the table's upper bound.",
+        "Commands $00, $18, $24 and $28 occur at no physical event boundary,",
+        "including the unlisted fragments. The four unchanged voice lists",
+        "therefore do not select them. Payload words are not command events.",
+        "This bound assumes unchanged events/lists and no outside cursor write.",
+        "See docs/music-reachability.md.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        11
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 569,
+          "text": "BANNER $00D4E2 MUSIC COMMAND DISPATCH"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 570,
+          "text": "BANNER $00D4E2 The event word is a byte offset into eleven longword handler pointers."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 571,
+          "text": "BANNER $00D4E2 The decoder admits words through 100; this dispatcher does not check"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 572,
+          "text": "BANNER $00D4E2 four-byte alignment or the table's upper bound."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 573,
+          "text": "BANNER $00D4E2 Commands $00, $18, $24 and $28 occur at no physical event boundary,"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 574,
+          "text": "BANNER $00D4E2 including the unlisted fragments. The four unchanged voice lists"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 575,
+          "text": "BANNER $00D4E2 therefore do not select them. Payload words are not command events."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 576,
+          "text": "BANNER $00D4E2 This bound assumes unchanged events/lists and no outside cursor write."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 577,
+          "text": "BANNER $00D4E2 See docs/music-reachability.md."
+        }
+      ],
+      "new_banner": [
+        "DISPATCH A MUSIC CONTROL COMMAND",
+        "D0.W is used directly as a byte offset into eleven longword pointers.",
+        "There is no alignment check and no check against the table's 44-byte size.",
+        "The unchanged loaded sequences do not select commands $00,$18,$24 or $28."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54504,
+      "old_rendered_comments": [
+        "D0 is already a byte offset into eleven longword handler addresses."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 273,
+          "text": "COMMENT $00D4E8 D0 is already a byte offset into eleven longword handler addresses."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Index the pointer table with the unscaled byte offset in D0.W."
+      ]
+    },
+    {
+      "address": 54508,
+      "old_rendered_comments": [
+        "Tail dispatch: D0 is already the byte offset; no alignment or eleven-slot bounds check."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 61,
+          "text": "COMMENT $00D4EC Tail dispatch: D0 is already the byte offset; no alignment or eleven-slot bounds check."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Jump to the selected handler; this is a tail dispatch."
+      ]
+    },
+    {
+      "address": 54510,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC COMMAND POINTERS: BYTE OFFSETS, NOT CONSECUTIVE IDS",
+        "WHAT THE PLAYER HEARS:",
+        "Sequenced notes can change instrument, envelope, pitch behavior",
+        "or duration. Several commands continue decoding within one tick.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Eleven distinct nonzero absolute pointers occupy $D4EE..$D51A.",
+        "Valid command words are byte offsets $00,$04,...,$28. The",
+        "decoder only checks unsigned <=$64: it does not verify either",
+        "four-byte alignment or this table's 44-byte extent. Slot 0",
+        "returns, slot 8 consumes a rest duration, and the other nine",
+        "commands continue decoding. NOP/RTS at $D51A is real code,",
+        "not another pointer or a table sentinel.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        14
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 30,
+          "text": "BANNER $00D4EE MUSIC COMMAND POINTERS: BYTE OFFSETS, NOT CONSECUTIVE IDS"
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 31,
+          "text": "BANNER $00D4EE WHAT THE PLAYER HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 32,
+          "text": "BANNER $00D4EE   Sequenced notes can change instrument, envelope, pitch behavior"
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 33,
+          "text": "BANNER $00D4EE   or duration. Several commands continue decoding within one tick."
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 34,
+          "text": "BANNER $00D4EE HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 35,
+          "text": "BANNER $00D4EE   Eleven distinct nonzero absolute pointers occupy $D4EE..$D51A."
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 36,
+          "text": "BANNER $00D4EE   Valid command words are byte offsets $00,$04,...,$28. The"
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 37,
+          "text": "BANNER $00D4EE   decoder only checks unsigned <=$64: it does not verify either"
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 38,
+          "text": "BANNER $00D4EE   four-byte alignment or this table's 44-byte extent. Slot 0"
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 39,
+          "text": "BANNER $00D4EE   returns, slot 8 consumes a rest duration, and the other nine"
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 40,
+          "text": "BANNER $00D4EE   commands continue decoding. NOP/RTS at $D51A is real code,"
+        },
+        {
+          "path": "disassembly/annotations/dispatch-tables.cnf",
+          "line": 41,
+          "text": "BANNER $00D4EE   not another pointer or a table sentinel."
+        }
+      ],
+      "new_banner": [
+        "MUSIC COMMAND POINTER TABLE",
+        "The eleven entries correspond to byte offsets $00 through $28 in steps of four.",
+        "Commands can select an instrument, advance a pattern, set envelope,",
+        "set or clear pitch effects, create a rest, or change CIAA port bit 1.",
+        "Most setup commands continue decoding in the same voice service."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54554,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "UNTIMED RETURN LEAVES THE SAVED EVENT CURSOR UNCHANGED",
+        "Command zero ends the voice service without saving temporary A1.",
+        "An untimed prefix ending here can repeat on the next duration-zero",
+        "call; its earlier state writes remain. This is not a bypass store.",
+        "Zero list pointers use the separate restart path. Command zero is",
+        "absent from the unchanged physical events and loaded voice lists.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        8
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 579,
+          "text": "BANNER $00D51A UNTIMED RETURN LEAVES THE SAVED EVENT CURSOR UNCHANGED"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 580,
+          "text": "BANNER $00D51A Command zero ends the voice service without saving temporary A1."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 581,
+          "text": "BANNER $00D51A An untimed prefix ending here can repeat on the next duration-zero"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 582,
+          "text": "BANNER $00D51A call; its earlier state writes remain. This is not a bypass store."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 583,
+          "text": "BANNER $00D51A Zero list pointers use the separate restart path. Command zero is"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 584,
+          "text": "BANNER $00D51A absent from the unchanged physical events and loaded voice lists."
+        }
+      ],
+      "new_banner": [
+        "COMMAND $00: RETURN WITHOUT COMMITTING THE TEMPORARY CURSOR",
+        "Earlier setup writes remain, but A1 is not saved to the event cursor.",
+        "The unchanged voice sequences do not select this command."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54556,
+      "old_rendered_comments": [
+        "Return to the StepMusicChannel caller without saving the temporary A1 event position."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 133,
+          "text": "COMMENT $00D51C Return to the StepMusicChannel caller without saving the temporary A1 event position."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Return directly to the StepMusicChannel caller."
+      ]
+    },
+    {
+      "address": 54558,
+      "old_rendered_comments": [
+        "Clear CIAA port bit 1, named CIAB_LED by the include file.",
+        "Command $24 is absent from the unchanged music event streams."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 586,
+          "text": "COMMENT $00D51E Clear CIAA port bit 1, named CIAB_LED by the include file."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 587,
+          "text": "COMMENT $00D51E Command $24 is absent from the unchanged music event streams."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Command $24 clears CIAA port bit 1 and continues decoding.",
+        "It is absent from the unchanged loaded music sequences."
+      ]
+    },
+    {
+      "address": 54570,
+      "old_rendered_comments": [
+        "Set CIAA port bit 1, named CIAB_LED by the include file.",
+        "Command $28 is absent from the unchanged music event streams."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 589,
+          "text": "COMMENT $00D52A Set CIAA port bit 1, named CIAB_LED by the include file."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 590,
+          "text": "COMMENT $00D52A Command $28 is absent from the unchanged music event streams."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Command $28 sets CIAA port bit 1 and continues decoding.",
+        "It is absent from the unchanged loaded music sequences."
+      ]
+    },
+    {
+      "address": 54582,
+      "old_rendered_comments": [
+        "Instrument descriptor: mode word, then hardware or attack/loop fields."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 274,
+          "text": "COMMENT $00D536 Instrument descriptor: mode word, then hardware or attack/loop fields."
+        }
+      ],
+      "new_banner": [
+        "COMMAND $04: SELECT AN INSTRUMENT DESCRIPTOR",
+        "Mode 0 writes sample address and length directly to the selected channel.",
+        "A nonzero mode stores attack and loop fields in the voice record.",
+        "This command does not start DMA and continues decoding."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54608,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "INSTRUMENT COMMAND COPIES PARAMETERS WITHOUT STARTING DMA",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Subsequent note events use the descriptor selected by their",
+        "command prefix; data addresses retain numeric identities.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Mode zero at $D540 programs address/length directly through A2.",
+        "This nonzero branch stores mode and attack/loop fields in the",
+        "voice, using long copies across +42/+44/+48 field boundaries.",
+        "Neither branch writes DMACON, consumes duration or commits +22;",
+        "both continue decoding through A1 in the same call. Nonzero",
+        "descriptors in the referenced data all contain mode 1.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 135,
+          "text": "BANNER $00D550 INSTRUMENT COMMAND COPIES PARAMETERS WITHOUT STARTING DMA"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 136,
+          "text": "BANNER $00D550 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 137,
+          "text": "BANNER $00D550   Subsequent note events use the descriptor selected by their"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 138,
+          "text": "BANNER $00D550   command prefix; data addresses retain numeric identities."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 139,
+          "text": "BANNER $00D550 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 140,
+          "text": "BANNER $00D550   Mode zero at $D540 programs address/length directly through A2."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 141,
+          "text": "BANNER $00D550   This nonzero branch stores mode and attack/loop fields in the"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 142,
+          "text": "BANNER $00D550   voice, using long copies across +42/+44/+48 field boundaries."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 143,
+          "text": "BANNER $00D550   Neither branch writes DMACON, consumes duration or commits +22;"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 144,
+          "text": "BANNER $00D550   both continue decoding through A1 in the same call. Nonzero"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 145,
+          "text": "BANNER $00D550   descriptors in the referenced data all contain mode 1."
+        }
+      ],
+      "new_banner": [
+        "LOAD ATTACK AND LOOP FIELDS FROM A NONZERO-MODE DESCRIPTOR",
+        "Store mode, attack address/length and loop address/length in the voice.",
+        "The original longword copies cross the logical field boundaries.",
+        "Referenced nonzero-mode descriptors use mode 1."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54616,
+      "old_rendered_comments": [
+        "This longword fills attack length.W and the high word of loop address.L."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 592,
+          "text": "COMMENT $00D558 This longword fills attack length.W and the high word of loop address.L."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "This longword contains attack length and the high word of loop address."
+      ]
+    },
+    {
+      "address": 54620,
+      "old_rendered_comments": [
+        "This longword fills the low word of loop address.L and loop length.W."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 594,
+          "text": "COMMENT $00D55C This longword fills the low word of loop address.L and loop length.W."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "This longword contains the low word of loop address and loop length."
+      ]
+    },
+    {
+      "address": 54630,
+      "old_rendered_comments": [
+        "Read the next pattern pointer; a zero pointer restarts the saved list."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 275,
+          "text": "COMMENT $00D566 Read the next pattern pointer; a zero pointer restarts the saved list."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Command $08 reads the next pattern pointer; zero selects the saved restart list."
+      ]
+    },
+    {
+      "address": 54634,
+      "old_rendered_comments": [
+        "A zero longword pattern pointer selects restart before event decoding. It is not an event word $0000 and does not dispatch MusicCommandReturn."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-reachability.cnf",
+          "line": 3,
+          "text": "COMMENT $00D56A A zero longword pattern pointer selects restart before event decoding. It is not an event word $0000 and does not dispatch MusicCommandReturn."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A zero pattern pointer is a list terminator, not command word $0000."
+      ]
+    },
+    {
+      "address": 54644,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "PATTERN ADVANCE CONTINUES DECODING WITHOUT A TIMED GAP",
+        "WHAT THE PLAYER SEES AND HEARS:",
+        "Pattern boundaries can lead directly into the next note/rest;",
+        "a setup-only pattern does not require a separate timed service.",
+        "HOW THE DATA IS REPRESENTED:",
+        "Increment +26 by four and decode the pointed-to stream at once.",
+        "A zero list pointer uses +30 to restart; the adjacent longword-1",
+        "trailer is never dereferenced in that branch. +22 is committed",
+        "only when a subsequent note/rest consumes its duration. The",
+        "bounded raw-data model matches all four catalog timelines at",
+        "22848 eligible voice calls per list cycle, not a measured time.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 147,
+          "text": "BANNER $00D574 PATTERN ADVANCE CONTINUES DECODING WITHOUT A TIMED GAP"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 148,
+          "text": "BANNER $00D574 WHAT THE PLAYER SEES AND HEARS:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 149,
+          "text": "BANNER $00D574   Pattern boundaries can lead directly into the next note/rest;"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 150,
+          "text": "BANNER $00D574   a setup-only pattern does not require a separate timed service."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 151,
+          "text": "BANNER $00D574 HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 152,
+          "text": "BANNER $00D574   Increment +26 by four and decode the pointed-to stream at once."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 153,
+          "text": "BANNER $00D574   A zero list pointer uses +30 to restart; the adjacent longword-1"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 154,
+          "text": "BANNER $00D574   trailer is never dereferenced in that branch. +22 is committed"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 155,
+          "text": "BANNER $00D574   only when a subsequent note/rest consumes its duration. The"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 156,
+          "text": "BANNER $00D574   bounded raw-data model matches all four catalog timelines at"
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 157,
+          "text": "BANNER $00D574   22848 eligible voice calls per list cycle, not a measured time."
+        }
+      ],
+      "new_banner": [
+        "ADVANCE TO THE NEXT PATTERN AND KEEP DECODING",
+        "Move the list cursor to the next longword and load that pattern at once.",
+        "A zero pointer reloads the saved list start before dereference.",
+        "The adjacent longword-one trailer is not followed on this path."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54656,
+      "old_rendered_comments": [],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [],
+      "new_banner": [],
+      "new_comments": [
+        "Command $0C stores a new envelope-start pointer and continues decoding."
+      ]
+    },
+    {
+      "address": 54664,
+      "old_rendered_comments": [
+        "Read two longwords containing four period-slide parameter words."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 276,
+          "text": "COMMENT $00D588 Read two longwords containing four period-slide parameter words."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Command $10 copies four period-slide words and continues decoding."
+      ]
+    },
+    {
+      "address": 54676,
+      "old_rendered_comments": [
+        "Read three longwords containing six pitch-modulation parameter words."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/audio-interrupts.cnf",
+          "line": 277,
+          "text": "COMMENT $00D594 Read three longwords containing six pitch-modulation parameter words."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Command $14 copies six modulation words and continues decoding."
+      ]
+    },
+    {
+      "address": 54690,
+      "old_rendered_comments": [
+        "Copy modulation parameters 5 and 6 to words +58/+60.",
+        "No decoded player instruction reads these words; their purpose is unknown."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 596,
+          "text": "COMMENT $00D5A2 Copy modulation parameters 5 and 6 to words +58/+60."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 597,
+          "text": "COMMENT $00D5A2 No decoded player instruction reads these words; their purpose is unknown."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "The last two command-$14 words are stored at +58 and +60.",
+        "No decoded instruction reads either word; their purpose remains unknown."
+      ]
+    },
+    {
+      "address": 54698,
+      "old_rendered_comments": [
+        "Clear period-slide mode, then continue decoding in this service.",
+        "Command $18 is absent from the unchanged music event streams."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 599,
+          "text": "COMMENT $00D5AA Clear period-slide mode, then continue decoding in this service."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 600,
+          "text": "COMMENT $00D5AA Command $18 is absent from the unchanged music event streams."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Command $18 clears period-slide mode and continues decoding.",
+        "It is absent from the unchanged loaded music sequences."
+      ]
+    },
+    {
+      "address": 54714,
+      "old_rendered_comments": [
+        "A1 advances toward the trailer, but is replaced from +30 before that trailer is dereferenced.",
+        "The increment reaches the trailer address, but the next stores replace A1 before any trailer read."
+      ],
+      "old_label_offsets": [
+        0
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 437,
+          "text": "COMMENT $00D5BA A1 advances toward the trailer, but is replaced from +30 before that trailer is dereferenced."
+        },
+        {
+          "path": "disassembly/annotations/music-runtime-contracts.cnf",
+          "line": 158,
+          "text": "COMMENT $00D5BA The increment reaches the trailer address, but the next stores replace A1 before any trailer read."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "A zero list pointer advances A1 to the trailer address, then replaces it",
+        "from the saved restart pointer before any trailer read."
+      ]
+    },
+    {
+      "address": 54716,
+      "old_rendered_comments": [
+        "Reload mutable +26 from the image-initialized +30 restart pointer.",
+        "Reload the next-pattern cursor from the voice restart field. The temporary address after the zero pointer is replaced before dereference, so the longword-one trailer is not followed."
+      ],
+      "old_label_offsets": [],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 438,
+          "text": "COMMENT $00D5BC Reload mutable +26 from the image-initialized +30 restart pointer."
+        },
+        {
+          "path": "disassembly/annotations/music-reachability.cnf",
+          "line": 4,
+          "text": "COMMENT $00D5BC Reload the next-pattern cursor from the voice restart field. The temporary address after the zero pointer is replaced before dereference, so the longword-one trailer is not followed."
+        }
+      ],
+      "new_banner": [],
+      "new_comments": [
+        "Reload both the mutable list cursor and temporary A1 from the saved list start."
+      ]
+    },
+    {
+      "address": 54740,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "MUSIC VOICE STATE: FOUR 62-BYTE RECORDS",
+        "Each voice retains duration, pitch, sample and envelope state between",
+        "services. Enabling/stopping music does not rebuild these records.",
+        "The records start at $D5D4, $D612, $D650 and $D68E. MusicVoice* equates",
+        "name their 24 mixed-width fields; the stride is 62 bytes, not 64.",
+        "Initially each record contains 22 zero bytes, three longword pointers,",
+        "then 28 zero bytes. The pointers at decimal offsets 22, 26 and 30 are",
+        "the event cursor, next-pattern cursor and restart-list pointer.",
+        "Words +58/+60 are written but have no identified reader in this player.",
+        "Note/rest setup copies +62 into +60: it reads the next record's bypass",
+        "word, or the final sentinel at $D6CC. No audible purpose is established.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 602,
+          "text": "BANNER $00D5D4 MUSIC VOICE STATE: FOUR 62-BYTE RECORDS"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 603,
+          "text": "BANNER $00D5D4 Each voice retains duration, pitch, sample and envelope state between"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 604,
+          "text": "BANNER $00D5D4 services. Enabling/stopping music does not rebuild these records."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 605,
+          "text": "BANNER $00D5D4 The records start at $D5D4, $D612, $D650 and $D68E. MusicVoice* equates"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 606,
+          "text": "BANNER $00D5D4 name their 24 mixed-width fields; the stride is 62 bytes, not 64."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 607,
+          "text": "BANNER $00D5D4 Initially each record contains 22 zero bytes, three longword pointers,"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 608,
+          "text": "BANNER $00D5D4 then 28 zero bytes. The pointers at decimal offsets 22, 26 and 30 are"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 609,
+          "text": "BANNER $00D5D4 the event cursor, next-pattern cursor and restart-list pointer."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 610,
+          "text": "BANNER $00D5D4 Words +58/+60 are written but have no identified reader in this player."
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 611,
+          "text": "BANNER $00D5D4 Note/rest setup copies +62 into +60: it reads the next record's bypass"
+        },
+        {
+          "path": "disassembly/annotations/editorial-current-contracts.cnf",
+          "line": 612,
+          "text": "BANNER $00D5D4 word, or the final sentinel at $D6CC. No audible purpose is established."
+        }
+      ],
+      "new_banner": [
+        "MUSIC VOICE STATE: FOUR RECORDS OF 62 BYTES",
+        "Each voice keeps duration, period, slide, modulation, envelope, event",
+        "and sample state between services. Stop/enable routines do not rebuild it.",
+        "The records begin at $D5D4,$D612,$D650,$D68E. The stride is $3E, not $40.",
+        "Words +58 and +60 are written but have no identified reader.",
+        "Note/rest onset copies +62 to +60, crossing into the next record or sentinel.",
+        "No audible purpose is assigned to that copy."
+      ],
+      "new_comments": []
+    },
+    {
+      "address": 54988,
+      "old_rendered_comments": [
+        "------------------------------------------------------------------------------",
+        "COMMON MUSIC BOOTSTRAP SENTINEL AND EVENT",
+        "WHAT THE PLAYER SEES:",
+        "The first music service selects each voice's own sequence without a",
+        "separate bulk state-initialization routine in the decoded player.",
+        "HOW THE DATA IS REPRESENTED:",
+        "$D6CC is a zero longword initially addressed by all +26 cursors.",
+        "$D6D0 contains longword 1; its purpose is not assigned here.",
+        "$D6D4 is command word $0008, the initial +22 cursor for all voices.",
+        "That command sees the zero pointer and reloads +26 from the voice's",
+        "+30 restart pointer. The intervening longword 1 is not dereferenced.",
+        "Voice 3's +62 read also lands on the first word of this zero sentinel.",
+        "------------------------------------------------------------------------------"
+      ],
+      "old_label_offsets": [
+        13
+      ],
+      "old_directives": [
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 321,
+          "text": "BANNER $00D6CC COMMON MUSIC BOOTSTRAP SENTINEL AND EVENT"
+        },
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 322,
+          "text": "BANNER $00D6CC WHAT THE PLAYER SEES:"
+        },
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 323,
+          "text": "BANNER $00D6CC   The first music service selects each voice's own sequence without a"
+        },
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 324,
+          "text": "BANNER $00D6CC   separate bulk state-initialization routine in the decoded player."
+        },
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 325,
+          "text": "BANNER $00D6CC HOW THE DATA IS REPRESENTED:"
+        },
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 326,
+          "text": "BANNER $00D6CC   $D6CC is a zero longword initially addressed by all +26 cursors."
+        },
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 327,
+          "text": "BANNER $00D6CC   $D6D0 contains longword 1; its purpose is not assigned here."
+        },
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 328,
+          "text": "BANNER $00D6CC   $D6D4 is command word $0008, the initial +22 cursor for all voices."
+        },
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 329,
+          "text": "BANNER $00D6CC   That command sees the zero pointer and reloads +26 from the voice's"
+        },
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 330,
+          "text": "BANNER $00D6CC   +30 restart pointer. The intervening longword 1 is not dereferenced."
+        },
+        {
+          "path": "disassembly/annotations/music-data.cnf",
+          "line": 331,
+          "text": "BANNER $00D6CC   Voice 3's +62 read also lands on the first word of this zero sentinel."
+        }
+      ],
+      "new_banner": [
+        "COMMON MUSIC BOOTSTRAP DATA",
+        "All four voices start with the event cursor at command $08 and the list",
+        "cursor at this zero pointer. Command $08 sees zero and reloads each voice's",
+        "own saved pattern-list start. The adjacent longword 1 is not dereferenced.",
+        "Voice 3's +62 copy also reads the first zero word here."
+      ],
+      "new_comments": []
+    }
+  ]
+}

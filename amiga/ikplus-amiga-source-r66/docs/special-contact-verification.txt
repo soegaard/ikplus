@@ -1,0 +1,163 @@
+IK+ Amiga reconstruction R35 — special contact and two-point awards
+Date: 2026-10-29 (Europe/Copenhagen)
+
+RESULT: PASS — HUMAN CLASS TWO, AI FIVE-PLUS-TWO AND SHAPE CONTROLS;
+               EXACT GEOMETRY-SEVEN SHAPE CASE STILL OPEN
+
+SCOPE AND ORIGINAL RETAIL IMAGE
+  The retail disk-check investigation remains explicitly deferred.
+  The source recreates the unpacked program; it is not recovered author source.
+  The full retail game binary, ADF and boot disk are not distributed.
+  Historical runtime-only disk-check NOPs remain documented and isolated.
+  The original retail assembly keeps its original disk-check call.
+  No new game-code patch, RAM/CPU/RNG edit, pose injection or AI freeze.
+
+R34 PRESERVATION
+  baseline: ikplus-amiga-source-r34.zip
+  bytes: 393541998
+  SHA-256: bb672536ef69a21a00e7fd71c7263ce2bd1d0136768d3a731ab2fb11b5116759
+  original files retained: 2917 / 2917
+  original files byte-identical: 2908
+  intentional source/comment/index/documentation/tool updates: 9
+  missing prior paths: 0
+  original runtime files: 2250, all byte-identical
+  original runtime file bytes: 867111280
+  detailed baseline: docs/special-contact-r34-file-manifest.json
+  final preservation proof: docs/special-contact-preservation.json
+  Both existing R34 archives were rehashed and remain unchanged.
+  R34 small ZIP SHA-256:
+    a180a5ce0384a14b6d8e075fa2ecd98246a0ad4631d5cd198292a5b76cc7b10d
+
+R35 CANONICAL CAPTURES AND INDEPENDENT REPLAY
+  initial protocol and all possible input files frozen before capture
+  complete initial cases: 11
+  qualifying, predeclared dependent controls: 9
+  complete canonical captures: 20
+  actual complete emulated frames: 6500
+  actual CPU instruction dispatches: 87912968
+  ordinary physical keyboard/joystick input only: YES
+  unfinished or excluded technical captures: NONE
+  independent replay: PASS, 20 / 20, all on first attempt
+  dependent parents independently replayed before child continuations: YES
+  normalized snapshots, CPU, full traces, per-PC counts, physical logs
+    and framebuffer pixels match for every replay
+  independent verification executions counted as gameplay: NO
+  runtime report: docs/special-contact-runtime.json
+  exact replay record: runtime/special-contact/replay-verification.json
+  protocol, inputs and reproduction: runtime/special-contact/
+
+HUMAN CLASS-TWO CONTACT
+  White slot 0 attacks blue slot 2 at pre-$7AF4 after 1000+20 frames.
+  Attacker pose $15 / attack index 4; target pose $00 / contact shape 0.
+  Pair geometry 1, lane 2, anchors 105/105, delta 0, reach width 5.
+  Equality is an accepted inclusive endpoint, not a missed contact.
+  D0.B=0 at pre-$7AF4 is a selection flag, not the final hit class.
+  The dependent pre-$7B30 state has D0.W=2 and pending BCD score $04.
+  Zero-complete-frame continuation to pre-$7D02:
+    white round points: 3 -> 5
+    white numeric score: 600 -> 1000
+    blue hit class: 2
+    all 2 MiB Chip RAM compared: 76 changed byte positions
+    point add executed once; seven-store not executed
+  Pending points $842 was already 2; its unchanged value is not the proof.
+  The controller schedule explicitly reasserts Down+Right after release;
+    this is ordinary input, not a claim of an uninterrupted held stream.
+  Twenty-five-frame successor: six pip paints, floating 400 label.
+  Native PPM and lossless PNG retained and pixel-verified.
+
+ACTUAL AI FIVE-PLUS-TWO BOUNDARY
+  Preserved R27 scenery-fish keyboard prefix: 1300 frames.
+  Neutral continuation reaches class-two selection after five more frames.
+  Red AI slot 1 attacks blue slot 2, pose $14 / attack index 3.
+  Pair geometry 6, lane 1, anchors 51/52, delta 1, width 5.
+  Pre-$7CF0: red points 5, $842=2, D0.B=2, D2.W=1, A0=$7D2.
+  $7CF0 -> pre-$7CFC: exactly three instructions (ADD, CMP, BLT).
+    Only Chip RAM $7D3 differs: 5 -> 7.
+  $7CFC -> pre-$7D02: exactly one dispatched seven-store.
+    Complete Chip RAM is identical: the store writes 7 over 7.
+    CPU/device state advances; equality is not claimed for all machine state.
+  Numeric score: 1800 -> 2600, an 800-point increment.
+  Independent floating graphic selector 2 depicts 400, not 800.
+  Twenty-five-frame successor: points [0,7,2], six red pips, mode 3.
+  This proves the shared routine with an AI attacker, not a human at five.
+  No live wrapped result above seven is claimed.
+  General signed-byte clamp model: all 65536 byte-addition combinations.
+
+SPECIAL SHAPE CONTROLS AND LIMITS
+  Move $0A, pose $1A and mapped shape $13 are distinct index domains.
+  Shape-$13 replacement uses pair geometry 0/7.
+  Class-two award selection instead uses geometry 1/6 after lane acceptance.
+  Actual geometry-0 control, $7942 -> pre-$7946:
+    one CLR.B; only $835 changes $13 -> 0; visible pose unchanged.
+  Actual geometry-6 control, $793A -> pre-$7946:
+    two instructions; no Chip RAM changes; shape $13 retained.
+  Contact-shape anchors change; the pair-geometry byte does not.
+  Geometry-seven setup: both human turn requests accepted, but both human
+    facing bytes remained zero. Four fixed 160-frame phase probes missed.
+  These are retained failed-setup results, not proof of unreachability.
+  No adaptive additional search followed the frozen family.
+
+NATIVE OBSERVER
+  core: vAmigaWeb 4.3.6
+  pinned commit: 42bdfa2f70c0f1a34d6bad74a378c021cf04e42a
+  historical observer patch unchanged
+  R34 binary reused unchanged, not rebuilt this round
+  bytes: 11902824
+  SHA-256: 149bfddecf7b45bb12ec841b61e0f1c277c73f67664d377ef1d7e87409f28a98
+  Native build products and vendor source tree excluded from release ZIPs.
+
+ASSEMBLY AND MAINTAINED SYMBOLS
+  assembler: vasm 2.0f, Motorola 68000 backend 2.8c
+  source: source/ikplus.asm
+  source bytes: 2371043
+  source lines: 49526
+  source SHA-256:
+    fc7df3f187b4da920f218af2fb5a8879f90cc973773862c38d291541c7c2be60
+  noncomment original lines: 39240, exact R34 content and order
+  noncomment SHA-256:
+    a961bd6acf7c351c3b6f32f52d24dfd3faa9cee29d44010c73af290fdc3d4a29
+  decoded instruction records / instruction bytes: 10020 / 40378
+  assembled reference: 362496 bytes, origin $600
+  assembled SHA-256:
+    009e1389283b19e22da364879da6c739ece9c4dd126eb17e2f8c671cc0a12e8d
+  maintained label addresses: 2643 / 2643 identical
+  assembly constants: 39 / 39 identical
+  selected include constants: 10 / 10 identical
+  No instruction, operand, address, original data or code/data range changed.
+  Both annotated listings retain exact R34 noncomment lines.
+  Nine new annotation groups match fragment order in both listings.
+  Source introduction matches tools/finish-source.py.
+  Full IRA-from-independent-original regeneration was NOT repeated: the
+    separately unpacked original input was not reacquired in this workspace.
+    The established original byte reference and prior reports remain intact.
+
+FULL REGRESSION RUN
+  historical suites: 20 / 20 PASS, 1117 historical tests
+  new model suite: 52 tests PASS
+  new runtime/evidence suite: 60 tests PASS
+  complete total: 22 suites, 1229 tests, all PASS
+  execution record: docs/special-contact-regressions.json
+  immutable per-suite output and completion records:
+    docs/special-contact-verification/
+  The source listing checksum stayed constant throughout the complete run.
+  Frozen protocol/input identity, runtime report, replay completeness,
+    native image pixels and cumulative coverage checks: PASS.
+  Completed captures and independent replays were not repeated at release.
+
+CUMULATIVE CANONICAL GAMEPLAY
+  complete canonical workloads: 219
+  actual frames: 286677
+  actual instruction dispatches: 3774928257
+  visited decoded instruction starts: 9653 / 10020 (96.34%)
+  unvisited starts / contiguous regions: 367 / 41
+  visited direct-call targets: 222 / 229
+  new instruction starts / direct-call targets in R35: 0 / 0
+  unexpected starts, odd PCs, upper aliases, outside-image dispatches: 0
+  The historical synthetic fixture remains isolated and excluded.
+  Replayed prefixes are separate workloads, not new continuous play time.
+
+NEXT QUESTION
+  Observe a completed ordinary-input human turn and released move-$0A pose
+  before another bounded geometry-seven experiment. Human five-plus-two is
+  a narrower possible follow-up; the shared arithmetic already has a real
+  AI five-plus-two witness. The retail disk-check task remains deferred.

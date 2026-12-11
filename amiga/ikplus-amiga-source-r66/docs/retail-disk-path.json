@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "stage": "R22",
+  "scope": "static instructions, saved checkpoint, and pure scan fixtures",
+  "emulator_run_performed": false,
+  "gameplay_coverage_added": false,
+  "source": {
+    "code_interval": [
+      "0x02475C",
+      "0x0248C8"
+    ],
+    "instruction_count": 87,
+    "instruction_bytes": 364,
+    "instruction_bytes_sha256": "caaf4d32151e7d861baaee78bd9f473b701f4d77995eee82a0b9f6357b0aa978",
+    "outer_anchors": {
+      "0x0017C0": "46fc2700",
+      "0x0017E0": "4eb900001a2c",
+      "0x0017FE": "4eb80b16",
+      "0x001802": "08f9000100bfe001",
+      "0x00180A": "4eb90002475c",
+      "0x001956": "21fc000019b80064",
+      "0x001A26": "46fc2000"
+    },
+    "incoming_direct_transfers": [
+      {
+        "source": "0x00180A",
+        "kind": "JSR",
+        "target": "0x02475C"
+      },
+      {
+        "source": "0x024772",
+        "kind": "DBcc",
+        "target": "0x024770"
+      },
+      {
+        "source": "0x0247CC",
+        "kind": "DBcc",
+        "target": "0x0247C6"
+      },
+      {
+        "source": "0x0247D0",
+        "kind": "DBcc",
+        "target": "0x0247C6"
+      },
+      {
+        "source": "0x02480C",
+        "kind": "DBcc",
+        "target": "0x024804"
+      },
+      {
+        "source": "0x024810",
+        "kind": "Bcc",
+        "target": "0x02482E"
+      },
+      {
+        "source": "0x02481C",
+        "kind": "Bcc",
+        "target": "0x0247FA"
+      },
+      {
+        "source": "0x024828",
+        "kind": "BSR",
+        "target": "0x024878"
+      },
+      {
+        "source": "0x02483E",
+        "kind": "Bcc",
+        "target": "0x02481E"
+      },
+      {
+        "source": "0x02484A",
+        "kind": "BSR",
+        "target": "0x024878"
+      },
+      {
+        "source": "0x0248AA",
+        "kind": "BSR",
+        "target": "0x0248C0"
+      },
+      {
+        "source": "0x0248B2",
+        "kind": "BSR",
+        "target": "0x0248C0"
+      },
+      {
+        "source": "0x0248BA",
+        "kind": "BSR",
+        "target": "0x0248C0"
+      },
+      {
+        "source": "0x0248C2",
+        "kind": "DBcc",
+        "target": "0x0248C2"
+      }
+    ],
+    "direct_transfer_limit": "Decoded listing boundaries only; does not exclude every computed or patched entry.",
+    "live_finish": {
+      "entry": "0x024878",
+      "rts": "0x02488E",
+      "calls_delay": false
+    },
+    "residual_island": {
+      "entry": "0x024890",
+      "rts": "0x0248BE",
+      "delay": "0x0248C0",
+      "delay_dbf_executions": 65536,
+      "established_external_entries": []
+    }
+  },
+  "checkpoint": {
+    "checkpoint": "runtime/checkpoints/ikplus-unpacked-entry.vAmiga",
+    "encoded_sha256": "c12e6c190e6920c471ce4154218934daf19aa5d5277246767883a8378f16b81c",
+    "version": [
+      4,
+      3,
+      6,
+      0
+    ],
+    "component_count": 69,
+    "game_image_sha256": "0040eb10593d1c8884506f952e6659c530554c3550498071c9e9fa0828d8f863",
+    "call_site_bytes": "4e714e714e71",
+    "disk_controller": {
+      "component_index": 22,
+      "selected_drive": -1,
+      "state_enum": 0,
+      "dsklen": "0x4000",
+      "dsksync": "0x4489",
+      "prb": "0xFF",
+      "speed": 1,
+      "lock_dsk_sync": false,
+      "auto_dsk_sync": false
+    },
+    "df0": {
+      "component_index": 35,
+      "connected": true,
+      "disk_inserted": true,
+      "cylinder": 40,
+      "head": 0,
+      "track": 80,
+      "byte_offset": 9240,
+      "motor": true,
+      "prb": "0xFF",
+      "disk_diameter_enum": 0,
+      "disk_density_enum": 1,
+      "current_track_mfm_bytes": 12668,
+      "embedded_mfm_array_sha256": "c3014ee5dc4850bb489a1418f85d47e55c153468eb1d483d02abb714f818255c"
+    },
+    "ram_bytes": {
+      "0x00061A": "0000",
+      "0x0248C8": "0000",
+      "0x077FFE": "0000000000000000",
+      "0x07BA00": "0000000000000000"
+    },
+    "interpretation": "DF0 has an inserted disk, but the disk controller selects no drive. In the pinned core readByte therefore supplies zero data bytes. This is not an original-loader retail-entry state.",
+    "checksum_limit": "Component framing and exact checkpoint hash checked; typed component checksums are not independently recomputed."
+  },
+  "core_pin": {
+    "repository": "https://github.com/vAmigaWeb/vAmigaWeb",
+    "commit": "42bdfa2f70c0f1a34d6bad74a378c021cf04e42a",
+    "version": "4.3.6",
+    "source_file_sha256": {
+      "Core/Peripherals/Drive/FloppyDrive.h": "075b90d27f67ade0b6ea1d0587d2bea1a8f2b1b2bf5cca2d9b754d46a209531b",
+      "Core/Peripherals/Drive/FloppyDrive.cpp": "0159e64164566f9a0d20623664f68dbaf4316d548ed3c5232d88cd2ccfea9fc6",
+      "Core/Peripherals/Drive/FloppyDisk.h": "2c7b890318da329345d10b1240f08c3b601d86b6b3ac64223809ddad92d1b816",
+      "Core/Components/Paula/DiskController/DiskController.h": "02760f7f2f153f0a649a800f4318076839dacc0026b55811628c81e8684d5b80",
+      "Core/Components/Paula/DiskController/DiskController.cpp": "00897ab5fea8dc1336abb10d0e573fab6daea069c9e0b77d60c39698881d5d94",
+      "Core/Components/Paula/DiskController/DiskControllerRegs.cpp": "86a1b4244479de7bbc52e50a1c53932b645e9368527c697fbf6a80d0d86b5327",
+      "Core/Infrastructure/Serializable.h": "7c5bffd3b81d5752cc30311f2d77e6ce091aa9f8ee5b13d26268ce7989c3e7fd",
+      "Core/Infrastructure/CoreComponent.cpp": "c59c1368e579b16ff532da240b9a2931e9e1a6ff90ce0e1b377d68009632d3d7",
+      "Core/Components/Amiga.cpp": "3fbbaeaed1a265c4327cf9f0920da53db7bb224ce09cbf3491fbacc46a6883a8",
+      "Core/Components/Paula/Paula.cpp": "cb0234f5b1072a41591672b5a41b1bc89ece72e003132bb7c7eba7bd623d5032"
+    },
+    "layout": {
+      "framing": "postorder [BE64 size, BE64 checksum, state]",
+      "disk_controller_component": 22,
+      "df0_component": 35,
+      "integer_enums_and_track_lengths": "serialized as BE64; bool and u8 occupy one byte",
+      "df0_state_offsets": {
+        "cylinder": 0,
+        "head": 8,
+        "byte_offset": 16,
+        "motor": 24,
+        "prb": 77,
+        "connected": 86,
+        "has_disk": 111,
+        "raw_mfm": 144
+      },
+      "controller_state_offsets": {
+        "selected": 0,
+        "state": 8,
+        "dsklen": 54,
+        "dsksync": 56,
+        "prb": 58,
+        "speed": 59,
+        "lock_dsk_sync": 67,
+        "auto_dsk_sync": 68
+      }
+    }
+  },
+  "disk_contract": {
+    "cpu_sr_at_call": "0x2700",
+    "level_1_masked": true,
+    "completion_word": "0x0248C8",
+    "poll_tests_if_completion_stays_zero": 1376256,
+    "clear_interval": [
+      "0x078000",
+      "0x07B000"
+    ],
+    "clear_bytes": 12288,
+    "dsklen_start_value": "0x9D00",
+    "dma_words_requested": 7424,
+    "dma_interval": [
+      "0x078000",
+      "0x07BA00"
+    ],
+    "dma_bytes_requested": 14848,
+    "adkcon_set_value": "0x9100",
+    "word_sync_enabled": false,
+    "selects_drive_or_track_before_read": false,
+    "scan_alignment_count": 16,
+    "candidate_reads_per_alignment_max": 7425,
+    "candidate_stride_bytes": 2,
+    "candidate_read_bytes": 4,
+    "last_candidate_read_interval": [
+      "0x07BA00",
+      "0x07BA04"
+    ],
+    "first_candidate_predecessor_read_interval": [
+      "0x077FFE",
+      "0x078002"
+    ],
+    "wrong_first_predecessor": "immediate failure, no search for a later candidate",
+    "result_word": "0x00061A",
+    "success_value": "0x0000",
+    "failure_value": "0xFFFF"
+  },
+  "scan_model_fixtures": {
+    "kind": "pure synthetic scan model; no emulator execution or disk capture",
+    "cases": {
+      "all_zero": {
+        "status": "no_candidate",
+        "failure_word": "0xFFFF",
+        "candidate_reads": 118800
+      },
+      "valid_alignment_00": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 0,
+        "candidate": "0x078008",
+        "candidate_reads": 5
+      },
+      "valid_alignment_01": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 1,
+        "candidate": "0x078008",
+        "candidate_reads": 7430
+      },
+      "valid_alignment_02": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 2,
+        "candidate": "0x078008",
+        "candidate_reads": 14855
+      },
+      "valid_alignment_03": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 3,
+        "candidate": "0x078008",
+        "candidate_reads": 22280
+      },
+      "valid_alignment_04": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 4,
+        "candidate": "0x078008",
+        "candidate_reads": 29705
+      },
+      "valid_alignment_05": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 5,
+        "candidate": "0x078008",
+        "candidate_reads": 37130
+      },
+      "valid_alignment_06": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 6,
+        "candidate": "0x078008",
+        "candidate_reads": 44555
+      },
+      "valid_alignment_07": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 7,
+        "candidate": "0x078008",
+        "candidate_reads": 51980
+      },
+      "valid_alignment_08": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 8,
+        "candidate": "0x078008",
+        "candidate_reads": 59405
+      },
+      "valid_alignment_09": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 9,
+        "candidate": "0x078008",
+        "candidate_reads": 66830
+      },
+      "valid_alignment_10": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 10,
+        "candidate": "0x078008",
+        "candidate_reads": 74255
+      },
+      "valid_alignment_11": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 11,
+        "candidate": "0x078008",
+        "candidate_reads": 81680
+      },
+      "valid_alignment_12": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 12,
+        "candidate": "0x078008",
+        "candidate_reads": 89105
+      },
+      "valid_alignment_13": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 13,
+        "candidate": "0x078008",
+        "candidate_reads": 96530
+      },
+      "valid_alignment_14": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 14,
+        "candidate": "0x078008",
+        "candidate_reads": 103955
+      },
+      "valid_alignment_15": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 15,
+        "candidate": "0x078008",
+        "candidate_reads": 111380
+      },
+      "bad_first_candidate_then_valid_pair": {
+        "status": "wrong_predecessor",
+        "failure_word": "0xFFFF",
+        "alignment": 0,
+        "candidate": "0x078004",
+        "candidate_reads": 3
+      },
+      "first_position_lookback": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 0,
+        "candidate": "0x078000",
+        "candidate_reads": 1
+      },
+      "last_position_beyond_dma": {
+        "status": "accepted",
+        "failure_word": "0x0000",
+        "alignment": 0,
+        "candidate": "0x07BA00",
+        "candidate_reads": 7425
+      }
+    },
+    "case_count": 20
+  },
+  "conclusions": [
+    "Restoring only the retail JSR in this checkpoint would not recreate the original loader's drive selection and raw-track conditions.",
+    "A bounded restored-call run could investigate a controlled failure path, but would require a separately identified runner/variant and must not enter normal-gameplay coverage.",
+    "The live finish routine returns at $2488E. Its neighboring $24890 residual island owns all three direct calls to the $248C0 delay.",
+    "A faithful success test needs a verified original-path boot or pre-check checkpoint, including appropriate disk bitstream and inherited drive/controller state."
+  ]
+}
