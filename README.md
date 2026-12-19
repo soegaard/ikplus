@@ -18,12 +18,16 @@ https://en.wikipedia.org/wiki/International_Karate_%2B
 
 ## Launch
 
-Use the desktop edition of Racket CS 8.18 or later. Install Skia with the
-`raco` from the same Racket installation.
+Use the desktop edition of Racket CS 8.18 or later. Install Skia 0.80 with
+the `raco` from the same Racket installation.
 
 ```sh
 raco pkg install --auto skia
 ```
+
+For an existing `skia` installation, run `raco pkg update --auto skia`.
+The package installs both `skia-core-lib` and the GUI and bitmap adapters in
+`skia-lib`.
 
 From the IK+ repository root on macOS or Linux, run:
 
@@ -41,10 +45,9 @@ From PowerShell on Windows, run:
 Omit `--fullscreen` for a window. Use `--help` for game options. Rendering
 defaults to Metal on macOS and raster on Linux and Windows.
 
-The Skia package selects native libraries on macOS ARM64 and x86-64, glibc
-Linux x86-64, and Windows x86-64. On desktop Linux, install fontconfig and a
-system font. See [Skia setup](https://github.com/soegaard/skia-for-racket#readme)
-for other configurations.
+The Skia package selects native libraries on macOS, glibc Linux, and Windows
+on x86-64 and ARM64. On desktop Linux, install fontconfig and a system font.
+[Skia setup guide](https://github.com/soegaard/skia-for-racket#readme)
 
 For sound, use a [racket-audio checkout with the direct PCM API](https://git.dijkewijk.nl/soegaard/racket-audio)
 (`ao-open-pcm`, `ao-write-pcm!`, and related operations). You can register that
@@ -58,7 +61,9 @@ The scripts accept `IKPLUS_RACKET` as the executable path. On macOS and Linux,
 `run.sh` also finds a sibling development Racket. The launcher can find
 `skia-for-racket` and `racket-audio` checkouts beside this repo if the collections
 are absent from Racket. Set `IKPLUS_SKIA` or `IKPLUS_AUDIO` to select a checkout
-explicitly. `IKPLUS_SKIA` accepts the repository or its `skia-lib/` directory.
+explicitly. `IKPLUS_SKIA` accepts the Skia repository or either of its
+`skia-core-lib/` and `skia-lib/` directories. For a Skia source checkout, follow
+Skia's native library setup for that checkout.
 Relative score and trace paths resolve from your working directory.
 
 See the [game guide](game/README.md), [controls](game/docs/controllers.md), and

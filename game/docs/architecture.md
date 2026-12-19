@@ -105,10 +105,12 @@ rather than parsing Racket source text. Set `IKPLUS_RACKET` when the selected
 Racket is not the sibling development checkout or on PATH.
 
 `run.rkt` at the repository root resolves installed collections and optional
-checkout overrides before loading the game. It uses Racket's collection links
-so the audio place inherits the same paths on each platform.
-`tools/run-racket.sh` supplies the Unix development environment for separate
-validation processes and accepts `--raco` for compilation and testing.
+checkout overrides before loading the game. It links the core and adapters
+from a Skia 0.80 checkout into the same `skia` collection. The audio place
+inherits those links and the `racket-audio` link on each platform.
+`tools/run-racket.sh` uses separate `PLTCOLLECTS` roots for the two Skia package
+directories so child validation processes resolve the same imports. It accepts
+`--raco` for compilation and testing.
 Set `IKPLUS_RACKET`, `IKPLUS_SKIA`, and `IKPLUS_AUDIO` for nonstandard locations.
 
 ## Source and documentation maintenance
