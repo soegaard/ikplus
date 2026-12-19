@@ -1,0 +1,52 @@
+name: Native audio packages
+
+on:
+  push:
+    paths:
+      - .github/workflows/audio.yml
+      - install-audio.rkt
+      - game/audio/**
+      - game/assets/sounds/**
+  pull_request:
+    paths:
+      - .github/workflows/audio.yml
+      - install-audio.rkt
+      - game/audio/**
+      - game/assets/sounds/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audio:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            architecture: arm64
+          - runner: ubuntu-22.04
+            architecture: x64
+          - runner: ubuntu-22.04-arm
+            architecture: arm64
+          - runner: windows-2022
+            architecture: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: Bogdanp/setup-racket@8889db76ff6cdc86df8aa09fdd1729cd090b7144
+        with:
+          version: '9.3'
+          architecture: ${{ matrix.architecture }}
+          distribution: full
+          variant: CS
+      - name: Install the published native audio package
+        run: racket install-audio.rkt
+      - name: Resample and write a WAV through the installed libraries
+        env:
+          IKPLUS_TEST_NATIVE_AUDIO: '1'
+        run: raco test game/audio/tests/sample-bank-tests.rkt

@@ -3,12 +3,12 @@
 ;;; IK+ / Repository Launcher
 
 ;; Runs the desktop entry point relative to this file on macOS, Linux and Windows.
-;; Installed Racket collections are the default. IKPLUS_SKIA and IKPLUS_AUDIO select development
-;; checkouts explicitly, and valid sibling checkouts fill in for uninstalled collections.
+;; Uses installed Skia by default. IKPLUS_SKIA selects a development checkout explicitly, and a
+;; sibling checkout fills in when required Skia modules are missing.
 ;;
 ;; The collection links map a Racket collection symbol to a list of absolute directory paths.
 ;; Skia 0.80 contributes its core and GUI adapters from two directories to one collection.
-;; The links take effect before the application loads and are inherited by the audio place.
+;; The links take effect before the application loads.
 ;; The game receives the original command line and uses the caller's working directory.
 
 (require (only-in compiler/compilation-path get-compilation-bytecode-file)
@@ -55,52 +55,36 @@
                              (has-sources? candidate skia-adapter-modules)))
        (list candidate))]))
 
-; audio-checkout : path? -> (or/c #f (non-empty-listof path?))
-;   Finds the direct PCM binding in a local racket-audio checkout.
-(define (audio-checkout directory)
-  (and (file-exists? (build-path directory "libao.rkt")) (list directory)))
-
-; collection-module-exists? : string? string? -> boolean?
+; skia-module-exists? : string? -> boolean?
 ;   Checks for source or bytecode because collection-file-path can return a missing source path.
-(define (collection-module-exists? name module)
-  (define source (collection-file-path module name #:fail (lambda (_) #f)))
+(define (skia-module-exists? module)
+  (define source (collection-file-path module "skia" #:fail (lambda (_) #f)))
   (and source
        (or (file-exists? source)
            (and (pair? (use-compiled-file-paths))
                 (pair? (current-compiled-file-roots))
                 (file-exists? (get-compilation-bytecode-file source))))))
 
-; local-collection : string? string? string? (listof string?)
-;   (-> path? (or/c #f (non-empty-listof path?))) -> (or/c #f (non-empty-listof path?))
-;   Resolves an explicit override or a sibling checkout when the required imports are missing.
-;   Returns #f when no extra collection links are needed or available.
-(define (local-collection name variable sibling modules find-checkout)
-  (define override (getenv variable))
+; local-skia : -> (or/c #f (non-empty-listof path?))
+;   Resolves IKPLUS_SKIA or a sibling checkout when the required Skia imports are missing.
+(define (local-skia)
+  (define override (getenv "IKPLUS_SKIA"))
   (cond
     [(and override (not (string=? override "")))
-     (or (find-checkout (simplify-path (path->complete-path override) #f))
-         (raise-user-error 'ikplus "~a does not point to a ~a checkout: ~a"
-                           variable name override))]
-    [(for/and ([module (in-list modules)]) (collection-module-exists? name module)) #f]
-    [else (find-checkout (simplify-path (build-path repository 'up sibling) #f))]))
+     (or (skia-checkout (simplify-path (path->complete-path override) #f))
+         (raise-user-error 'ikplus "IKPLUS_SKIA does not point to a Skia checkout: ~a" override))]
+    [(andmap skia-module-exists? (append skia-core-modules skia-adapter-modules)) #f]
+    [else (skia-checkout (simplify-path (build-path repository 'up "skia-for-racket") #f))]))
 
 ; run-game : -> void?
-;   Connects any local collections and invokes the game's main submodule with the original options.
+;   Links a local Skia checkout when needed and invokes the game's main submodule.
 (define (run-game)
   (when (version<? (version) "8.18")
     (raise-user-error 'ikplus "Racket 8.18 or newer is required for Skia; found ~a" (version)))
-  (define skia (local-collection "skia" "IKPLUS_SKIA" "skia-for-racket"
-                                 (append skia-core-modules skia-adapter-modules) skia-checkout))
-  (define audio
-    (local-collection "racket-audio" "IKPLUS_AUDIO" "racket-audio" '("libao.rkt") audio-checkout))
-  (define links
-    (for/hasheq ([name (in-list '(skia racket-audio))]
-                 [directories (in-list (list skia audio))]
-                 #:when directories)
-      (values name directories)))
+  (define skia (local-skia))
   ;; The main eventspace dispatches startup after this module returns.
-  ;; Keep these links active for later GUI callbacks and their audio places.
-  (current-library-collection-links (cons links (current-library-collection-links)))
+  (when skia
+    (current-library-collection-links (cons (hasheq 'skia skia) (current-library-collection-links))))
   (dynamic-require `(submod ,game-entry main) #f))
 
 (module+ main

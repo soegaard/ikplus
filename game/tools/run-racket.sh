@@ -6,13 +6,11 @@ game_dir=$(CDPATH='' cd -- "$tools_dir/.." && pwd)
 projects_dir=$(CDPATH='' cd -- "$game_dir/../.." && pwd)
 racket_bin=${IKPLUS_RACKET:-$projects_dir/racket/racket/bin/racket}
 skia_dir=${IKPLUS_SKIA:-$projects_dir/skia-for-racket}
-audio_dir=${IKPLUS_AUDIO:-$projects_dir/racket-audio}
-if [ ! -x "$racket_bin" ] || [ ! -d "$skia_dir" ] || [ ! -d "$audio_dir" ]; then
-    echo "Set IKPLUS_RACKET, IKPLUS_SKIA and IKPLUS_AUDIO to the local development checkouts." >&2
+if [ ! -x "$racket_bin" ] || [ ! -d "$skia_dir" ]; then
+    echo "Set IKPLUS_RACKET and IKPLUS_SKIA to the local development checkouts." >&2
     exit 1
 fi
 skia_dir=$(CDPATH='' cd -- "$skia_dir" && pwd)
-audio_dir=$(CDPATH='' cd -- "$audio_dir" && pwd)
 skia_checkout=$skia_dir
 case "${skia_dir##*/}" in
     skia-core-lib|skia-lib) skia_checkout=${skia_dir%/*} ;;
@@ -37,12 +35,10 @@ cleanup() {
     if [ -L "$collections/adapters/skia" ]; then unlink "$collections/adapters/skia"; fi
     if [ -d "$collections/adapters" ]; then rmdir "$collections/adapters"; fi
     if [ -L "$collections/skia" ]; then unlink "$collections/skia"; fi
-    if [ -L "$collections/racket-audio" ]; then unlink "$collections/racket-audio"; fi
     rmdir "$collections"
 }
 trap cleanup EXIT
 ln -s "$skia_dir" "$collections/skia"
-ln -s "$audio_dir" "$collections/racket-audio"
 collection_paths=$collections
 if [ -n "$skia_adapters" ]; then
     mkdir "$collections/adapters"

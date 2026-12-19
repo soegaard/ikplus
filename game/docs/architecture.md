@@ -20,7 +20,7 @@ input, audio and diagnostics. Model modules do not import the application.
 | `bonus/common/` | Projectile coordinates/motion, sound requests and award records shared by ball and bomb. Never imports either bonus. |
 | `bonus/ball/`, `bonus/bomb/` | Each bonus’s rules, tables, contacts and presentation. Ball world/session retain compatibility re-exports of shared records. |
 | `scenery/`, `christmas/` | Original scheduler and seasonal state; drawing stays separate from model service. |
-| `audio/` | Sample/music/MOD interpretation, mixing, the worker protocol and racket-audio backend. No application dependency. |
+| `audio/` | Sample/music/MOD interpretation, mixing, the worker protocol and libao/libsoxr bindings. No application dependency. |
 | `graphics/` | Image ownership, integer viewport geometry, retail font and scene-independent shadow runs. Ball fighter-pose lookup lives in `bonus/ball/shadows.rkt`. |
 | `app/`, `diagnostics/` | GUI coordination, render adapters, optional diagnostics and captures. |
 | `tools/` | Development executables and offline Python packages. Runtime modules never import these tools. |
@@ -104,14 +104,19 @@ Python validation reads numeric tables through `tools/racket/validation-data.rkt
 rather than parsing Racket source text. Set `IKPLUS_RACKET` when the selected
 Racket is not the sibling development checkout or on PATH.
 
-`run.rkt` at the repository root resolves installed collections and optional
+`run.rkt` at the repository root resolves the installed Skia collection and optional
 checkout overrides before loading the game. It links the core and adapters
-from a Skia 0.80 checkout into the same `skia` collection. The audio place
-inherits those links and the `racket-audio` link on each platform.
+from a Skia 0.80 checkout into the same `skia` collection.
 `tools/run-racket.sh` uses separate `PLTCOLLECTS` roots for the two Skia package
 directories so child validation processes resolve the same imports. It accepts
 `--raco` for compilation and testing.
-Set `IKPLUS_RACKET`, `IKPLUS_SKIA`, and `IKPLUS_AUDIO` for nonstandard locations.
+Set `IKPLUS_RACKET` and `IKPLUS_SKIA` for nonstandard locations.
+
+The audio place uses the bindings in `audio/` and searches for libao and
+libsoxr in Racket's normal foreign-library directories. On Linux natipkg
+builds, it also searches the installed bundle directly. The root
+`install-audio.rkt` installs the platform bundle from the published
+racket-audio native library distribution.
 
 ## Source and documentation maintenance
 

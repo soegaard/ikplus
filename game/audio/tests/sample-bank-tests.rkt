@@ -6,14 +6,13 @@
 ;; signed samples verify eight-to-sixteen-bit expansion, gain scaling, stereo duplication and padding
 ;; of a final output block.
 ;;
-;; The ordinary tests are device-free. A separately enabled native resampling case checks fractional
-;; Paula source rates and the final frame count after draining libsoxr, preventing pitch/duration
-;; errors caused by rounding or an omitted resampler tail.
+;; The ordinary tests are device-free. Native cases check fractional Paula source rates and the
+;; final frame count after draining libsoxr, and read back a libao WAV containing a short tail.
 ;;
 ;; Run with raco test for the default checks; the native smoke workflow enables the optional
 ;; resampling path with the game's audio dependencies.
 
-(require rackunit "../sample-bank.rkt" "../pcm-backend.rkt")
+(require rackunit racket/file "../sample-bank.rkt" "../pcm-backend.rkt")
 
 (test-case "the bank contains the six programmed hardware ranges"
   (define bank (read-sample-bank))
@@ -35,14 +34,13 @@
   (check-equal? (signed-samples (scale-pcm-block data 3 4 2 1/4 #:pad? #t))
                 '(64 64 8128 8128 0 0 0 0)))
 
-;; Device-free by default. The native smoke suite enables this separately.
+;; Exercise both installed native libraries without requiring a physical audio output.
 (when (getenv "IKPLUS_TEST_NATIVE_AUDIO")
   (test-case "fractional Paula rates and drained soxr durations"
-    (define resample (dynamic-require 'racket-audio/resampler 'resample-bytes))
     (define impulse (make-bytes 400))
     (integer->integer-bytes 16384 2 #t (system-big-endian?) impulse 200)
     (define ratio (/ output-rate (/ pal-clock 423)))
-    (define rendered (signed-samples (resample-pcm resample impulse (/ pal-clock 423))))
+    (define rendered (signed-samples (resample-pcm impulse (/ pal-clock 423))))
     (define maximum (apply max rendered))
     (define peak (for/first ([s (in-list rendered)] [i (in-naturals)] #:when (= s
                                                                                 maximum)) i))
@@ -54,4 +52,32 @@
     (for* ([id (in-list effect-ids)] [period (in-range 292 428)])
       (define expected (round (/ (* (bytes-length (hash-ref bank id)) output-rate period)
                                  pal-clock)))
-      (check-equal? (bytes-length (hash-ref prepared (cons id period))) (* 2 expected)))))
+      (check-equal? (bytes-length (hash-ref prepared (cons id period))) (* 2 expected))))
+
+  (test-case "libao writes a stereo WAV with a partial final block"
+    (define directory (make-temporary-file "ikplus-wav-~a" 'directory))
+    (dynamic-wind
+      void
+      (lambda ()
+        (define path (build-path directory "native.wav"))
+        (define stream (open-pcm-backend #:file path))
+        (define full (make-bytes (* pcm-block-frames 4) 1))
+        (define tail (make-bytes (* 97 4) 2))
+        (dynamic-wind
+          void
+          (lambda ()
+            (check-equal? (pcm-backend-channels stream) 2)
+            ((pcm-backend-write! stream) full)
+            ((pcm-backend-write! stream) tail))
+          (pcm-backend-close! stream))
+        (define wav (file->bytes path))
+        (define samples (bytes-append full tail))
+        (define sample-start (- (bytes-length wav) (bytes-length samples)))
+        (check-equal? (subbytes wav 0 4) #"RIFF")
+        (check-equal? (subbytes wav 8 12) #"WAVE")
+        (check-equal? (integer-bytes->integer wav #f #f 4 8) (- (bytes-length wav) 8))
+        (check-equal? (subbytes wav (- sample-start 8) (- sample-start 4)) #"data")
+        (check-equal? (integer-bytes->integer wav #f #f (- sample-start 4) sample-start)
+                      (bytes-length samples))
+        (check-equal? (subbytes wav sample-start) samples))
+      (lambda () (delete-directory/files directory)))))

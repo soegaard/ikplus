@@ -1,6 +1,6 @@
 #lang racket/base
 
-;;; Audio / racket-audio Output Adapter
+;;; Audio / PCM Output Adapter
 
 ;; Opens the native PCM sink and supplies the block-format operations needed by the audio worker.
 ;; Device-specific details stay here rather than in the sequencer or game model.
@@ -11,11 +11,14 @@
 ;; File output receives a finalized WAV length on close because the underlying file sink can leave a
 ;; placeholder header.
 ;;
-;; open-pcm-backend creates the racket-audio sink. scale-pcm-block copies a mono effect range,
+;; open-pcm-backend creates the libao sink. scale-pcm-block copies a mono effect range,
 ;; applies gain, duplicates it for stereo when requested and optionally pads the final block. The
 ;; backend's close callback releases the device and finalizes file output.
 
-(require racket/file "sample-bank.rkt")
+(require racket/file racket/lazy-require "sample-bank.rkt")
+
+(lazy-require ["libao-pcm.rkt" (open-libao-pcm libao-pcm-write! libao-pcm-close!
+                                             libao-pcm-driver libao-pcm-prime-ms)])
 
 (provide (struct-out pcm-backend) open-pcm-backend pcm-block-frames
          pcm-block-ms scale-pcm-block)
@@ -78,23 +81,18 @@
 
 ; open-pcm-backend : [#:file (or/c #f path-string?)] [#:buffer-ms exact-positive-integer?] ->
 ;     pcm-backend?
-;   Opens a racket-audio PCM sink, preferring stereo and falling back to mono, with callbacks for
+;   Opens a libao PCM sink, preferring stereo and falling back to mono, with callbacks for
 ;   writing and closing it.
 (define (open-pcm-backend #:file [file #f] #:buffer-ms [buffer-ms 100])
-  (define open (dynamic-require 'racket-audio/libao 'ao-open-pcm))
-  (define write! (dynamic-require 'racket-audio/libao 'ao-write-pcm!))
-  (define close! (dynamic-require 'racket-audio/libao 'ao-close-pcm!))
-  (define get-driver (dynamic-require 'racket-audio/libao 'ao-pcm-driver))
-  (define prime-ms (dynamic-require 'racket-audio/libao 'ao-pcm-prime-ms))
-  (define stereo (open output-rate 2 #:file file #:buffer-ms buffer-ms))
+  (define stereo (open-libao-pcm output-rate 2 file buffer-ms))
   (define channels (if stereo 2 1))
-  (define device (or stereo (open output-rate 1 #:file file #:buffer-ms buffer-ms)))
+  (define device (or stereo (open-libao-pcm output-rate 1 file buffer-ms)))
   (unless device (error 'open-pcm-backend "could not open the audio device"))
-  (pcm-backend (lambda (data) (write! device data))
+  (pcm-backend (lambda (data) (libao-pcm-write! device data))
                (lambda ()
-                 (close! device)
+                 (libao-pcm-close! device)
                  (when file (finish-wave-file! file)))
-               (get-driver device) channels (prime-ms device)))
+               (libao-pcm-driver device) channels (libao-pcm-prime-ms device)))
 
 ;; Copy up to one mono block, applying gain and duplicating frames for stereo.
 ;; Playback counts complete frames. The live stream can pad its final block.

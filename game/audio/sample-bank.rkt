@@ -16,7 +16,9 @@
 ;; count, and prepare-effect-bank builds the playback lookup. pal-clock, output-rate and effect-ids
 ;; expose the shared timing and sample conventions.
 
-(require json racket/file racket/runtime-path)
+(require json racket/file racket/runtime-path racket/lazy-require)
+
+(lazy-require ["soxr-pcm.rkt" (resample-mono-s16)])
 
 (provide effect-ids pal-clock output-rate
          effect-period read-sample-bank signed8->signed16
@@ -104,19 +106,15 @@
                             2 #t (system-big-endian?) wide (* 2 i)))
   wide)
 
-; resample-pcm : (-> bytes? (and/c real? positive?) (and/c real? positive?) exact-positive-integer?
-;     #:input-format symbol? #:output-format symbol? #:quality symbol? #:no-dither? boolean? (values
-;     bytes? exact-nonnegative-integer?)) bytes? (and/c real? positive?) -> bytes?
+; resample-pcm : bytes? (and/c real? positive?) -> bytes?
 ;   Converts mono signed sixteen-bit PCM to the output rate with libsoxr and normalizes its length to
 ;   the expected frame count.
-(define (resample-pcm resample-bytes samples input-rate)
+(define (resample-pcm samples input-rate)
   (define frames (inexact->exact (round (/ (* (quotient (bytes-length samples) 2)
                                               output-rate)
                                            input-rate))))
   (define-values (converted reported-frames)
-    (resample-bytes samples (exact->inexact input-rate) output-rate 1
-                    #:input-format 's16 #:output-format 's16
-                    #:quality 'mq #:no-dither? #t))
+    (resample-mono-s16 samples input-rate output-rate))
   (unless (and (= (bytes-length converted) (* 2 reported-frames))
                (<= (abs (- frames reported-frames)) 1))
     (error 'resample-pcm "libsoxr returned ~a frames, expected ~a" reported-frames frames))
@@ -129,7 +127,6 @@
 ;   Precomputes output-rate PCM for each supported sound ID and pitch period so playback needs no
 ;   resampling.
 (define (prepare-effect-bank #:fight? [fight? #f])
-  (define resample-bytes (dynamic-require 'racket-audio/resampler 'resample-bytes))
   (define signed
     (for/hash ([(id data) (in-hash (read-sample-bank #:fight? fight?))])
       (values id (signed8->signed16 data))))
@@ -137,4 +134,4 @@
     (if (memv id effect-ids) (in-range 292 428) (in-range 314 393)))
   (for*/hash ([(id samples) (in-hash signed)] [period (periods id)])
     (values (cons id period)
-            (resample-pcm resample-bytes samples (/ pal-clock period)))))
+            (resample-pcm samples (/ pal-clock period)))))

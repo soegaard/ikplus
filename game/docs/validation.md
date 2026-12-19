@@ -32,6 +32,12 @@ actually executes. It does not claim a new physical NES30 test. Existing recorde
 NES30 fixtures cover assignments, Fire edges, releases and disconnects. Windows
 and Linux native behavior requires testing on those platforms.
 
+The audio workflow installs the published native package on macOS, Linux and
+Windows and exercises both libsoxr resampling and a libao WAV write. It sets
+`IKPLUS_TEST_NATIVE_AUDIO=1` for `raco test audio/tests/sample-bank-tests.rkt`
+from this directory. Use `racket tools/racket/audio-smoke.rkt --live` after
+installing the audio libraries for a check on a machine with an output device.
+
 ## Module composition checks
 
 The application now uses ordinary module constructors and explicit callback wiring.

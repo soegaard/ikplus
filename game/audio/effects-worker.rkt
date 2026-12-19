@@ -3,7 +3,7 @@
 ;;; Audio / PCM Rendering Place
 
 ;; Runs audio independently of GUI callbacks, preloading sample variants and music before opening the
-;; racket-audio backend. It owns the device and maintains the playback submission clock, normally
+;; libao backend. It owns the device and maintains the playback submission clock, normally
 ;; writing 10 ms PCM blocks with limited headroom.
 ;;
 ;; Incoming playback-state snapshots carry generation, gain, music/pause settings and an optional
